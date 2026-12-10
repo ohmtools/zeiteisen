@@ -79,6 +79,9 @@ design's, in `src/styles/ohmtools.css`.
     easing; a swipe's close stays its own); the tab indicator 560 ms.
   - `checkbox.tsx`: the indicator renders `MinusIcon` instead of `CheckIcon`
     when `indeterminate` is set, so a partial pick reads as partial.
+  - `input.tsx`: date and time fields drop their native appearance. WebKit's
+    own minimum size ignored `w-full` and `h-9`: the subject editor's start
+    and end ran into each other and out of the dialog on an iPad.
   - `sonner.tsx`: shadcn's version imports `useTheme` from `next-themes`,
     which this project never uses; `theme="system"` instead (sonner then
     reads `prefers-color-scheme`, the same source as `ThemeProvider`).

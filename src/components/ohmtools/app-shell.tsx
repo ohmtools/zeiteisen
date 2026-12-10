@@ -210,6 +210,19 @@ export function AppShell({
             ref={refs.page}
             className="absolute inset-0 z-10 flex flex-col bg-background pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] empty:hidden"
           />
+          {/* iOS 26 blurs and darkens the top edge of an installed web app
+              (the "scroll edge effect"), over the status bar and the top of
+              the header, unless a fixed box over 10px tall paints one colour
+              there; then it fills the status bar with that colour. The
+              header is not fixed, so this band stands in for it: the
+              ground, as tall as the status bar plus 6px of the header's own
+              padding (its buttons start 6px down on `short:` screens), under
+              every popup (`z-50`). Without a status bar (a phone turned
+              sideways: an inset of 0) it is gone. Installed iOS apps only. */}
+          <div
+            aria-hidden
+            className="pointer-events-none fixed inset-x-0 top-0 z-40 hidden h-[min(calc(env(safe-area-inset-top)*100),calc(env(safe-area-inset-top)+6px))] bg-background supports-[-webkit-touch-callout:none]:[@media(display-mode:standalone)]:block"
+          />
           <AppToaster />
         </div>
       </ThemeProvider>

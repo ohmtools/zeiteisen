@@ -76,16 +76,7 @@
   (`src/styles/ohmtools.css`: shadcn's CSS with the theme, kind colours, red
   accent, warning, grid lines, Geist, the `compact`, `wide` and `short`
   variants, `popup-glass`, the view transitions and the reduced-motion
-  rule) and adds zeiteisen's own CSS below it: two WebKit workarounds that
-  belong in the design once it takes them (its copies are not edited here).
-  `.top-edge` (a band in `index.html`) is a fixed, opaque strip as tall as
-  the status bar plus 8px, in installed iOS apps only, so iOS 26 paints the
-  status bar in the page's ground instead of blurring and darkening the top
-  of the header (the "scroll edge effect"; WebKit skips it only for a fixed
-  box over 10px tall in one colour at the top edge). Date and time fields
-  drop their native appearance: WebKit's own minimum size ignored the
-  `Input`'s width and height, so the subject editor's start and end ran into
-  each other and out of the dialog.
+  rule) and adds zeiteisen's own CSS below it (none yet).
 - Tests sit beside their module, pure logic only (no component tests), and
   reuse `primitives/fixtures.test-util.ts`. `src/test-setup.ts` stubs
   `localStorage` because paraglide reads the locale from it.
