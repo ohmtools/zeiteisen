@@ -83,6 +83,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   spacing unit (24px, 16px on phones) around every divider — change the
   paddings together so edges stay aligned. Safe areas pad header, grid,
   pages, bottom bar and sheets (`viewport-fit=cover` in `index.html`).
+  In the installed iOS app `AppShell` lays a fixed band of the ground over
+  the status bar and the header's top 6px: without one, iOS 26 blurs and
+  darkens the top edge (the design's "No haze over the status bar").
 - Settings (`Settings.tsx`, the design's `Area`; design on the canvas
   "Zeiteisen Einstellungen"): five sections, the same on every step (user
   decision). Wide: a dialog of up to 1000×720 (user decision, was 760×560;
