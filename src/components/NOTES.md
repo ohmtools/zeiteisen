@@ -42,9 +42,10 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   - **Wide** (from 64rem AND 700px height, the design's: large iPads, iPads
     in landscape, desktops; a laptop with about 650px under the browser's
     bars is compact): the week beside a 340px sidebar, **closable** (user
-    decision; was always there). It opens on the groups (user decision),
-    elsewhere panels start closed; a first visit has no groups yet, so the
-    sidebar opens once the welcome brought a timetable in. Not persisted.
+    decision; was always there). It opens on the notes (user decision
+    2026-12-13; was the groups), elsewhere panels start closed; on a first
+    visit the sidebar opens once the welcome brought a timetable in. Not
+    persisted.
   - Panels are groups and notes only. **The settings are an area** (user
     decision, room for more settings later; was a panel): a dialog on wide
     screens beside whatever panel is open, a page on phones and compact

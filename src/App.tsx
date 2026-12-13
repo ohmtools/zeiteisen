@@ -194,22 +194,22 @@ export default function App() {
   // A first visit: one profile, still empty.
   const welcome = !hasTimetables && profiles.profiles.length <= 1;
 
-  // Groups or notes: open beside the grid on wide screens (groups
-  // at first, user decision: they are what the app is for), else closed until
-  // asked for. Not persisted. A first visit has no groups yet: the sidebar
-  // waits until the welcome brought a timetable in.
+  // Groups or notes: open beside the grid on wide screens (the notes at
+  // first, user decision 2026-12-13; were the groups), else closed until
+  // asked for. Not persisted. A first visit waits until the welcome brought a
+  // timetable in.
   const [panel, setPanel] = useState<Panel | null>(() =>
-    currentStep() === "wide" && !welcome ? "groups" : null,
+    currentStep() === "wide" && !welcome ? "notes" : null,
   );
   // The panel the container shows: the open one, or while a sheet slides
   // out the one that was open.
-  const [shownPanel, setShownPanel] = useState<Panel>(panel ?? "groups");
+  const [shownPanel, setShownPanel] = useState<Panel>(panel ?? "notes");
   const [wasWelcome, setWasWelcome] = useState(welcome);
   if (wasWelcome !== welcome) {
     setWasWelcome(welcome);
     if (!welcome && panel === null && step === "wide") {
-      setPanel("groups");
-      setShownPanel("groups");
+      setPanel("notes");
+      setShownPanel("notes");
     }
   }
   // The groups panel's category view, if one is open (`GroupTree`).
