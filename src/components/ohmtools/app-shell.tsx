@@ -154,7 +154,7 @@ export function AppShell({
           <h1 className="sr-only">{title}</h1>
           <header
             inert={inert}
-            className="flex shrink-0 flex-col border-b pt-[env(safe-area-inset-top)]"
+            className="flex shrink-0 flex-col border-b pt-[env(safe-area-inset-top)] supports-[-webkit-touch-callout:none]:[@media(display-mode:standalone)]:[@media(height>=600px),(orientation:portrait)]:pt-[calc(env(safe-area-inset-top)+2px)]"
           >
             <div
               ref={header}
@@ -208,20 +208,25 @@ export function AppShell({
           />
           <div
             ref={refs.page}
-            className="absolute inset-0 z-10 flex flex-col bg-background pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] empty:hidden"
+            className="absolute inset-0 z-10 flex flex-col bg-background pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] empty:hidden supports-[-webkit-touch-callout:none]:[@media(display-mode:standalone)]:[@media(height>=600px),(orientation:portrait)]:pt-[calc(env(safe-area-inset-top)+2px)]"
           />
           {/* iOS 26 blurs and darkens the top edge of an installed web app
-              (the "scroll edge effect"), over the status bar and the top of
-              the header, unless a fixed box over 10px tall paints one colour
-              there; then it fills the status bar with that colour. The
-              header is not fixed, so this band stands in for it: the
-              ground, as tall as the status bar plus 6px of the header's own
-              padding (its buttons start 6px down on `short:` screens), under
-              every popup (`z-50`). Without a status bar (a phone turned
-              sideways: an inset of 0) it is gone. Installed iOS apps only. */}
+              (the "scroll edge effect", about 40pt deep: over the status bar
+              and the header's top half) unless a fixed box more than 10px
+              tall paints one colour at the top edge; then it fills the status
+              bar with that colour. An open dialog's scrim is one, the header
+              is not, so this band stands in for it: the ground, 12px under
+              the status bar. The status bar of an installed app is no part of
+              the page (no `black-translucent`: the inset is 0), so the band
+              is the header's own top padding, 2px more of it here so the
+              buttons (and a page's, which the band covers too) start below
+              the band. It takes the hit tests WebKit finds the box by, so it
+              is no `pointer-events-none`; it covers padding only. Under every
+              popup (`z-50`). Installed iOS apps only, not on `short:` screens
+              (a phone turned sideways shows no status bar). */}
           <div
             aria-hidden
-            className="pointer-events-none fixed inset-x-0 top-0 z-40 hidden h-[min(calc(env(safe-area-inset-top)*100),calc(env(safe-area-inset-top)+6px))] bg-background supports-[-webkit-touch-callout:none]:[@media(display-mode:standalone)]:block"
+            className="fixed inset-x-0 top-0 z-40 hidden h-[calc(env(safe-area-inset-top)+12px)] bg-background supports-[-webkit-touch-callout:none]:[@media(display-mode:standalone)]:[@media(height>=600px),(orientation:portrait)]:block"
           />
           <AppToaster />
         </div>
