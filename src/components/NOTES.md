@@ -153,6 +153,10 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   never a panel; on phones above the bottom bar (`--bottom-bar`), elsewhere
   bottom right. Copying the link toasts too
   (user decision), on top of the button's inline "Copied".
+- A region that scrolls inside a dialog clips what its children draw
+  outside their box: a field's 3px focus ring was cut off on the left. Such
+  a region with fields in it keeps 4px of room on every side (`-m-1 p-1`,
+  the subject editor and the degree names).
 - Popups (`Popup`, DESIGN.md "Popups"): on phones every menu, popover,
   dialog and question is a drawer from the bottom (the content 16px under
   the swipe handle, buttons 44px, the main one on top); from compact on a

@@ -140,7 +140,7 @@ export function DegreeNamesDialog({
         </>
       }
     >
-      <div className="relative flex max-h-80 flex-col gap-4 overflow-y-auto">
+      <div className="relative -m-1 flex max-h-80 flex-col gap-4 overflow-y-auto p-1">
         {files.map((file, i) => (
           <div key={i} className="flex flex-col gap-2">
             <Label htmlFor={`degree-name-${i}`}>{m.degree_name_label({ file: file.name })}</Label>
