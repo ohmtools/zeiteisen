@@ -175,7 +175,7 @@ function SectionBody({
 }
 
 // One group: an optional title over its controls, divider lines between
-// groups (no boxes, user decision), 24px around each.
+// groups, 24px around each.
 function Group({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3 py-6 first:pt-2 compact:first:pt-4">

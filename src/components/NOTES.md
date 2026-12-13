@@ -79,7 +79,7 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   place and height; on `short` screens "All | Even | Odd" (one header row
   holds it only with less in each part, the design's rule). It filters G and U only (user decision): G1, G2, U1 and
   U2 stay and show their code, SH1/SH2 and listed dates stay in Other.
-- **No boxes** (user decision): sections are split by divider lines. One
+- Sections are split by divider lines. One
   spacing unit (24px, 16px on phones) around every divider — change the
   paddings together so edges stay aligned. Safe areas pad header, grid,
   pages, bottom bar and sheets (`viewport-fit=cover` in `index.html`).
