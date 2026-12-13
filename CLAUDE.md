@@ -71,7 +71,10 @@ semesters.
   settings, profile menu, dialogs — comes from the deferred chunk
   (`src/components/deferred.ts`). Toasts via `@/lib/ohmtools/toast`.
 - **The design** ([ohmtools/design](https://github.com/ohmtools/design),
-  rules in its `DESIGN.md`) wins over this app where they disagree.
+  rules in its `DESIGN.md`) gives what every ohmtools project shares: the
+  colour scheme, the app shell's element groups, spacing, the logo. There
+  it wins over this app. This app's own look (type sizes, surfaces, the
+  grid's blocks) is `DESIGN.md` here and is decided here.
   `src/components/ui/`, `src/components/ohmtools/`, `src/lib/ohmtools/` and
   `src/styles/ohmtools.css` are its copies: never edit them here; change the
   design, then `npx --yes github:ohmtools/design add <name>` (CI checks
