@@ -19,7 +19,7 @@ components are its `shadcn/NOTES.md`.
   stylesheet: [`shadcn/src/styles/ohmtools.css`](https://github.com/ohmtools/design/blob/main/shadcn/src/styles/ohmtools.css),
   imported by the app's `src/index.css` ([`shadcn/index.css`](https://github.com/ohmtools/design/blob/main/shadcn/index.css)).
 - **The design's own theme on shadcn's components**: OLED black and white
-  grounds, a neutral `primary`, red (`accent-red`) as the one accent, data
+  grounds, a neutral `primary`, red (`accent-red`) as the brand colour, data
   coloured by kind. The theme lives in the design's stylesheet only; components keep
   shadcn's classes apart from the hand-edits listed under "Components".
   Components that more than one app needs are shared from
@@ -35,10 +35,6 @@ components are its `shadcn/NOTES.md`.
   in dark mode; `card`, `popover` and `surface` one step above it.
 - **`primary` is neutral**: the main action is black on light, white on
   dark. Everything else is grey.
-- **Red is the one accent** (`accent-red`, `bg-red` / `text-red`, the same
-  `#dc2626` in both modes), and only for what must stand out: today, the
-  now-line, the picked day, the app tile, a dot for "update waiting", and the
-  fill of destructive buttons. Never decoration, never a second red.
 - **In documents and reading pages red marks what is added** to an original
   text or to a task: an added passage ("Ergänzung"), a solution, a mark drawn
   into a figure or a form. Original text and original figures carry no red.
@@ -50,17 +46,8 @@ components are its `shadcn/NOTES.md`.
   `accent-red-foreground`.
 - `warning`: amber text for hints and warnings ("partly picked", a broken
   rule), one line per kind of warning; never a fill, never a counter.
-- **Data told apart by colour** (zeiteisen's lecture kinds, series,
-  categories) uses the data colours, a fill plus a 1px border each, in this
-  order: `kind-su` neutral, `kind-ue` blue, `kind-pr` orange, `kind-tu` teal,
-  `kind-s` violet, `kind-wf` lime. Text on them is `foreground`, with
-  `block-kind` and `block-room` for the second and third line. The names are
-  zeiteisen's; other apps use the same tokens in the same order.
 - **Colour is never the only cue**: the kind, name or label is written on
-  the block itself; a plot's curves are named where they are entered or
-  listed, each name with a short stroke in its colour before it (no legend
-  box), and a shaded area has a second cue (hatching in its border colour
-  over its fill).
+  the block itself.
 - Lines inside a grid or chart are `grid` (fainter than `border`), their
   labels `hour`, in mono.
 - A mark drawn over coloured content (the now-line over blocks, faltung's
@@ -91,14 +78,12 @@ components are its `shadcn/NOTES.md`.
   too large next to zeiteisen). Formulas (KaTeX) scale with it.
 - Reading pages (long text, see "Reading pages") and documents add larger
   headings for their content; the shell around them keeps the three sizes.
-- **No uppercase text and no wide letter spacing** (`uppercase`,
-  `tracking-wider`, `tracking-widest`). Strip them after every `shadcn add`.
+- No wide letter spacing (`tracking-wider`, `tracking-widest`). Uppercase
+  text is ruled out for every project, in ohmtools/design.
 - Codes and names are never cut short or broken inside a word; what does not
   fit is collected ("+n"), not truncated.
 - A name inside a sentence is quoted in the text itself: English “…”, German
   „…“. Not in titles, button labels or file names.
-- **No counters and no legends**, except where a number tells things apart
-  ("14 of 40 picked", "2 own").
 
 ## Shape and surfaces
 
@@ -106,8 +91,6 @@ components are its `shadcn/NOTES.md`.
   badges, tab fields; **8px** (`rounded-md`) buttons, inputs, menus,
   popovers; **10px** (`rounded-lg`) grid frames, dialogs, drawers and sheets
   (their free corners). App icons have their own (see below).
-- **No boxes.** Sections are split by 1px divider lines (`border`), not by
-  cards, background fills or shadows. Structure comes from lines and space.
 - Only overlays float: popovers, menus, dialogs, drawers, sheets and toasts,
   all alike as frosted glass (`popup-glass`): `popover` at 72 % over a
   backdrop blurred by 24px (saturation 150 %), a 1px ring of `foreground` at
@@ -124,9 +107,7 @@ components are its `shadcn/NOTES.md`.
 - Tabs: a `muted` track; the picked tab is one indicator (`background` with a
   small shadow, in dark mode an `input` border on `input` at 30 %) that glides
   from tab to tab. The tabs themselves stay flat.
-- Buttons: **ghost unless they are the main action** (default = `primary`),
-  outline and secondary where shadcn uses them, destructive filled red.
-  Ghost buttons in a list sit flush with the text beside them. Heights: 36px
+- Buttons: destructive ones are filled red. Heights: 36px
   (`h-9`, default) on iPad and desktop, 40px on phones, 44px in a phone's
   drawer; `sm` 32px, `xs` 24px. Icon buttons of one row stand without gaps,
   in headers 8px apart. An open panel's or pressed toggle's button is filled

@@ -128,17 +128,15 @@ npm run hooks     # point git at .githooks/ (also run by npm install)
 
 - The redesign (user decision, a complete switch): shadcn `base-vega` (Base
   UI) with the design's theme (`src/styles/ohmtools.css`) — OLED black / white
-  grounds, neutral primary, red (`--accent-red`) as the ONE accent, blocks
+  grounds, neutral primary, red (`--accent-red`) as the brand colour, blocks
   coloured by kind (`--kind-*`), never by timetable. Geist and Geist Mono
   via `@fontsource` (no CDN: the app runs offline); mono only for times,
   rooms, dates, week numbers, group numbers, file endings. Radii 6px
   (blocks, badges, tab fields), 8px (buttons, fields, menus), 10px (grid
-  frame, dialogs, drawers). Buttons are ghost unless they are the main
-  action. Every popup (popover, menu, dialog, sheet, drawer, toast) is
+  frame, dialogs, drawers). Every popup (popover, menu, dialog, sheet, drawer, toast) is
   frosted glass with a stronger edge (`popup-glass`, user decision).
-- **No uppercase text, no boxes** (divider lines instead), **no theme
-  toggle**, no counters or legends except where a number tells things apart
-  ("14 of 40 picked") — user decisions, do not bring back.
+- **No uppercase text**, **no theme toggle** — user decisions, do not
+  bring back.
 - Three steps, the same content in other containers (`compact:` / `wide:`
   variants, `@/lib/ohmtools/steps`): narrow (below 40rem: one day, panels
   and settings as pages, every popup a drawer, tabs + week + day bar at the
