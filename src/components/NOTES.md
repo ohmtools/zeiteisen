@@ -7,8 +7,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
 
 ## Shell
 
-- **The design's element groups** (ohmtools/design, DESIGN.md "Elements by
-  step", "Which group"; the copies in `ohmtools/`, never edited here): App
+- **The design's element groups** (ohmtools/design, DESIGN.md "Which group",
+  specs/app-shell.md "Elements by step"; the copies in `ohmtools/`, never edited here): App
   names the group, the group picks the element per step. `AppShell` (header,
   content, wide sidebar, the bar at the bottom on phones, pages over
   everything, toaster, colour scheme), `Views` ("Week | General") and

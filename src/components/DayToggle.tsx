@@ -7,7 +7,7 @@ import { dateOf, dayName, shortDate } from "@/lib/subjects";
 // Phones show one day at a time; this bar at the bottom picks it. App owns
 // the day because the bar sits apart from the grid. In the week view each
 // weekday carries its day of the month under its name; the picked day is red,
-// the one accent, gliding over.
+// gliding over.
 export function DayToggle({
   value,
   onChange,

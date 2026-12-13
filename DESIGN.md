@@ -35,17 +35,13 @@ components are its `shadcn/NOTES.md`.
   in dark mode; `card`, `popover` and `surface` one step above it.
 - **`primary` is neutral**: the main action is black on light, white on
   dark. Everything else is grey.
-- **In documents and reading pages red marks what is added** to an original
-  text or to a task: an added passage ("Ergänzung"), a solution, a mark drawn
-  into a figure or a form. Original text and original figures carry no red.
-  See "Documents" and "Reading pages".
 - Red text uses `destructive` (`#dc2626` light, `#ef4444` dark, readable on
   black); red fills, lines and dots use `accent-red`.
 - `destructive`: red text for errors, invalid fields and destructive menu
   items. A destructive **button** is filled `accent-red` with
   `accent-red-foreground`.
 - `warning`: amber text for hints and warnings ("partly picked", a broken
-  rule), one line per kind of warning; never a fill, never a counter.
+  rule), one line per kind of warning; never a fill.
 - **Colour is never the only cue**: the kind, name or label is written on
   the block itself.
 - Lines inside a grid or chart are `grid` (fainter than `border`), their
@@ -58,9 +54,7 @@ components are its `shadcn/NOTES.md`.
 
 - **Geist** for text and headings (`--font-heading` is `--font-sans`),
   **Geist Mono** only for times, rooms, dates, week numbers, group numbers,
-  version numbers and file endings (documents and reading pages add the
-  numbers named there: points, pages, values, chapter and equation
-  numbers). Bundled with the app
+  version numbers and file endings. Bundled with the app
   (`@fontsource-variable/geist`, `@fontsource-variable/geist-mono`), never
   from a font CDN: apps run offline. Other toolchains use Geist where they
   have it, else their sans-serif.
@@ -76,8 +70,6 @@ components are its `shadcn/NOTES.md`.
 - An app sets `text-sm` on its root, so text without a size of its own is
   14px, never the browser's 16px (faltung's pages fell back to 16px and read
   too large next to zeiteisen). Formulas (KaTeX) scale with it.
-- Reading pages (long text, see "Reading pages") and documents add larger
-  headings for their content; the shell around them keeps the three sizes.
 - No wide letter spacing (`tracking-wider`, `tracking-widest`). Uppercase
   text is ruled out for every project, in ohmtools/design.
 - Codes and names are never cut short or broken inside a word; what does not

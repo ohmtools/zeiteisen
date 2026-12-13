@@ -261,7 +261,7 @@ export default function App() {
   const gridRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      // No keyboard shortcuts on phones (DESIGN.md, "Elements by step").
+      // No keyboard shortcuts on phones (design: specs/app-shell.md, "Elements by step").
       if (!isNotesShortcut(event) || currentStep() === "narrow") return;
       event.preventDefault();
       editPending.current = true;
@@ -771,8 +771,8 @@ export default function App() {
               noted={noted}
               flash={flashed}
               // Swipes change the week where a finger may be the pointer:
-              // phones and compact screens, never wide ones (DESIGN.md,
-              // "Elements by step"); the buttons stay.
+              // phones and compact screens, never wide ones (design:
+              // specs/app-shell.md, "Elements by step"); the buttons stay.
               onSwipeWeek={
                 view === "week" && step !== "wide"
                   ? (direction, nextDay) => pickWeek(addWeeks(weekStart, direction), nextDay)
