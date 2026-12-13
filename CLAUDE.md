@@ -73,7 +73,7 @@ semesters.
 - **The design** ([ohmtools/design](https://github.com/ohmtools/design),
   rules in its `DESIGN.md`) gives what every ohmtools project shares: the
   colour scheme, the app shell's element groups, spacing, the three type
-  sizes, no uppercase text, the logo. There it wins over this app. This
+  sizes, no uppercase text, no sharp corners, the logo. There it wins over this app. This
   app's own look (surfaces, the grid's blocks, which size goes where) is `DESIGN.md` here and is decided here.
   `src/components/ui/`, `src/components/ohmtools/`, `src/lib/ohmtools/` and
   `src/styles/ohmtools.css` are its copies: never edit them here; change the
