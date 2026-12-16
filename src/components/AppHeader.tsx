@@ -96,8 +96,11 @@ export function HeaderActions({
   );
 }
 
-// The header's left side: the profile menu (its trigger), from compact on
-// with the lock beside it; a first visit shows the app's tile and name.
+// The header's left side, as in every ohmtools app: the tile and the app's
+// name (not on phones, upright or sideways (`short:`): it does not fit beside
+// the profile, the views and the buttons), then after a divider the profile
+// menu (its trigger), from compact on with the lock beside it. A first visit
+// shows the tile and name alone.
 export function HeaderBrand({
   step,
   profile,
@@ -112,16 +115,25 @@ export function HeaderBrand({
   onToggleLock: () => void;
   welcome?: boolean;
 }) {
+  const name = (
+    <span className="font-heading text-base font-semibold whitespace-nowrap">{m.app_title()}</span>
+  );
   if (welcome) {
     return (
-      <span className="flex min-w-0 items-center gap-2 text-base font-semibold">
+      <>
         <AppTile />
-        {m.app_title()}
-      </span>
+        {name}
+      </>
     );
   }
   return (
     <>
+      <AppTile />
+      {step !== "narrow" && <span className="contents short:hidden">{name}</span>}
+      {/* 16px on both sides from compact on, like the shell's divider before
+          the views (8px on phones, where the profile's name needs the room);
+          the profile trigger's -8px margin takes back its ghost padding. */}
+      <div aria-hidden className="h-6 w-px shrink-0 bg-border compact:mx-2" />
       {profile}
       {step !== "narrow" && <LockButton locked={locked} onToggle={onToggleLock} />}
     </>

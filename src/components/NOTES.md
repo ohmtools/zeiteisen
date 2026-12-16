@@ -51,7 +51,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
     screens beside whatever panel is open, a page on phones and compact
     screens (the design's, 2026-10-25; was a dialog from compact on).
 - Header (`HeaderBrand` / `HeaderActions` in `AppShell`, entry chunk): the
-  profile menu's trigger (the logo, name, chevrons; a disabled look-alike
+  logo and the app's name as in Faltung (user decision 2026-12-16; the name
+  not on phones, upright or sideways: it does not fit), a divider, the
+  profile menu's trigger (profile name, chevrons; a disabled look-alike
   until the deferred chunk arrives), lock, a divider, the view tabs "Week |
   General", the week nav or the filter; right "Groups" (with its label on
   wide screens), notes, settings, 8px apart. An open panel's button is

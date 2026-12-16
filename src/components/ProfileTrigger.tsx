@@ -4,8 +4,8 @@ import { m } from "@/i18n";
 import { Button } from "@/components/ui/button";
 
 // The app's mark (`public/logo.svg`, inline so it is there without a fetch;
-// the backdrop's hairline is dropped, invisible at this size) and the one
-// place the profile shows.
+// the backdrop's hairline is dropped, invisible at this size), first in the
+// header.
 export function AppTile({ className }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 512 512" className={cn("size-7 shrink-0", className)}>
@@ -20,13 +20,13 @@ export function AppTile({ className }: { className?: string }) {
   );
 }
 
-// What the profile menu's trigger shows: the tile, the active profile's name
-// and the up-down chevrons. Also the disabled look-alike App shows while the
-// menu (deferred chunk) loads, so nothing shifts.
+// What the profile menu's trigger shows: the active profile's name and the
+// up-down chevrons (the tile stands before it, `HeaderBrand`). Also the
+// disabled look-alike App shows while the menu (deferred chunk) loads, so
+// nothing shifts.
 export function ProfileTriggerContent({ name }: { name: string }) {
   return (
     <>
-      <AppTile />
       <span className="truncate font-semibold">{name}</span>
       <ChevronsUpDown className="text-muted-foreground" />
     </>
