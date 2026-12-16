@@ -140,7 +140,10 @@ following steps 2-4 of `degree/instructions.md`:
   `startTime`, `endTime` and no `dates`; individual-date `repeat` has `type`
   `"I"` and a non-empty `dates` array and no `day`; `degreeProgram`, if
   present, is the same on every entry, a bare name without extension or `/`
-  (`B-ABC`, not `B-ABC.degree`) that follows the file name rules above.
+  (`B-ABC`, not `B-ABC.degree`) that follows the file name rules above; a
+  group's `index` is at most its `category` (category n has groups n.1 to
+  n.n: `2.3` does not exist).
+- **Dates file:** `lectureEnd` is not before `lectureStart`.
 - **Degree file:** every code only once; each description at most
   100 words per language (count them); all texts one line, no Markdown.
   `lp`, when present, is a number (not a string), equals the LP of the

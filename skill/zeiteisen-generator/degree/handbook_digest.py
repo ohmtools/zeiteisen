@@ -42,6 +42,16 @@ def norm(line):
     return re.sub(r"\d+", "#", " ".join(line.split()))
 
 
+def edge_lines(page):
+    """A page's first and last non-blank line, where running headers and
+    footers sit: {line index: (side, normalised text)}."""
+    filled = [i for i, line in enumerate(page) if line.strip()]
+    if not filled:
+        return {}
+    first, last = filled[0], filled[-1]
+    return {last: ("bottom", norm(page[last])), first: ("top", norm(page[first]))}
+
+
 def indent(line):
     return len(line) - len(line.lstrip())
 
@@ -62,24 +72,31 @@ def main():
     if pages and not "".join(pages[-1]).strip():
         pages.pop()
 
-    # running headers/footers: lines (digits normalised) found on >= 85 % of pages.
-    # A strict threshold on purpose: repeated field lines such as "Umfang: 4 SWS"
-    # must never disappear; a missed header only costs a few tokens.
+    # running headers/footers: lines (digits normalised) at the very top or
+    # bottom of >= 85 % of pages, removed only there. Strict on purpose:
+    # repeated field lines such as "Umfang: 4 SWS" (one module per page puts
+    # them on every page) must never disappear; a missed header line (a
+    # second one, one above the page number) only costs a few tokens.
+    edges = [edge_lines(p) for p in pages]
     seen = Counter()
-    for p in pages:
-        seen.update({norm(l) for l in p if l.strip()})
+    for edge in edges:
+        seen.update(set(edge.values()))
     running = {
-        k for k, c in seen.items() if len(k) >= 15 and c >= max(3, 0.85 * len(pages))
+        k
+        for k, c in seen.items()
+        if len(k[1]) >= 15 and c >= max(3, 0.85 * len(pages))
     }
 
     toc, out, dropped = [], [], 0
     # while dropping a block: the column its values start in (can span pages);
     # pending = label column of a label line without a value (next line decides)
     drop_col, pending = None, None
-    for no, p in enumerate(pages, 1):
+    for no, (p, edge) in enumerate(zip(pages, edges), 1):
         out.append(f"=== p.{no} ===")
-        for line in p:
-            if not line.strip() or norm(line) in running or PAGE_NO.match(line):
+        for i, line in enumerate(p):
+            if not line.strip() or PAGE_NO.match(line):
+                continue
+            if edge.get(i) in running:
                 continue
             m = TOC_LINE.match(line)
             if m and no <= 8:

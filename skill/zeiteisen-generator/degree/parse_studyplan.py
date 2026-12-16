@@ -179,7 +179,13 @@ def main():
                 continue
             if hd is None:
                 continue
-            if STOP_RE.match(first) or (SECTION_RE.match(first) and len(line) > 1):
+            # "2.1 Physik 4 5" is a row whose ID looks like a section number:
+            # a section heading carries no SWS or LP
+            if STOP_RE.match(first) or (
+                SECTION_RE.match(first)
+                and len(line) > 1
+                and parse_row(line, hd)[2:] == (None, None)
+            ):
                 hd, last = None, None
                 continue
             if any(w["t"].lower().startswith("summe") for w in line):

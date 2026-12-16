@@ -103,8 +103,10 @@ def clean_name(code, name):
             if n.endswith(" " + t) or n == t:
                 rest = n[: -len(t)].rstrip()
                 # "Experimentelles Praktikum": an adjective before the type word makes it the name
+                # (-ell, -al, -iv, -är only as -es / -er: "Signale", "Modelle" are nouns)
                 if re.search(
-                    r"(isch|lich|ig)(e|er|es|en)$", rest.split()[-1] if rest else ""
+                    r"(isch|lich|ig)(e|er|es|en)$|(ell|al|iv|är)(es|er)$",
+                    rest.split()[-1] if rest else "",
                 ):
                     break
                 n = rest

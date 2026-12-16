@@ -38,6 +38,7 @@ Exit code 0 = valid. Anything else = do NOT deliver the file.
 """
 
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -121,8 +122,19 @@ def uri_problems(instance, schema, path="$"):
     schema = resolve(instance, schema)
     errors = []
     if schema.get("format") == "uri" and isinstance(instance, str):
-        parsed = urlparse(instance)
-        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        try:
+            parsed = urlparse(instance)
+            # raises on a port that is no number or out of range
+            parsed.port
+        except ValueError:
+            parsed = None
+        if (
+            parsed is None
+            or parsed.scheme not in ("http", "https")
+            or not parsed.hostname
+            # characters a browser (and the app) refuses in a host name
+            or any(c in "<>^|%\\" for c in parsed.hostname)
+        ):
             errors.append(f"{path}: not an absolute http(s) URL")
         if any(c.isspace() or ord(c) > 127 for c in instance):
             errors.append(
@@ -140,6 +152,21 @@ def uri_problems(instance, schema, path="$"):
     return errors
 
 
+def is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def finite_float(text):
+    value = float(text)
+    if math.isinf(value):
+        raise ValueError(f"number {text} is out of range")
+    return value
+
+
+def no_constant(name):
+    raise ValueError(f"{name} is not valid JSON (write a number or null)")
+
+
 def timetable_problems(data):
     """Rules of the app's timetable format that the JSON schema can't express."""
     errors = []
@@ -147,11 +174,12 @@ def timetable_problems(data):
         return errors
 
     def minutes(t):
-        return (
-            t["hour"] * 60 + t["minute"]
-            if isinstance(t, dict) and "hour" in t and "minute" in t
-            else None
-        )
+        # a malformed time is reported by the schema; it is skipped here
+        if not isinstance(t, dict) or not all(
+            is_number(t.get(key)) for key in ("hour", "minute")
+        ):
+            return None
+        return t["hour"] * 60 + t["minute"]
 
     programs = {
         s["degreeProgram"]
@@ -181,7 +209,8 @@ def timetable_problems(data):
         group = s.get("group")
         if isinstance(group, dict):
             cat, idx = group.get("category"), group.get("index")
-            if isinstance(cat, int) and isinstance(idx, int) and idx > cat:
+            # 2.0 is an integer to the schema too
+            if is_number(cat) and is_number(idx) and idx > cat:
                 errors.append(
                     f"$[{i}].group ({name}): index {idx} exceeds category {cat}; "
                     f"category n has groups n.1 to n.n"
@@ -367,8 +396,13 @@ def main():
         sys.exit(4)
 
     try:
-        data = json.loads(Path(output_path).read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        # Python reads NaN, Infinity and 1e400; JSON.parse in the app does not
+        data = json.loads(
+            Path(output_path).read_text(encoding="utf-8"),
+            parse_constant=no_constant,
+            parse_float=finite_float,
+        )
+    except (OSError, ValueError) as exc:
         print(f"OUTPUT ERROR: {output_path} is not valid JSON ({exc}).")
         sys.exit(1)
 

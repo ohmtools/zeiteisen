@@ -163,6 +163,20 @@ deciding when to ask).
 
 ## 10. Change log
 
+- Fixes from a code review: `validate.py` refuses `NaN`, `Infinity` and
+  numbers out of range (the app's `JSON.parse` / zod refuse them), applies
+  the group rule to `2.0`-style numbers too, reports a malformed time or URL
+  (bad port, characters a browser refuses in a host) instead of crashing or
+  passing it. `handbook_digest.py` takes only a page's first and last line
+  as running header / footer, so field lines repeated on every page stay.
+  `parse_list.py` keeps a type word after adjectives in -ell, -al, -iv, -är
+  (`Experimentelles Praktikum`). `parse.py` joins a bracket or `bei Bedarf`
+  wrapped onto the next line, reads a four-digit year in the header and
+  reports an end not after the start and a group index above its category
+  as issues. `parse_studyplan.py` no longer reads a row with an ID like
+  `2.1` as a section heading. `no-shell.md` lists the group rule and the
+  dates' `lectureEnd` rule.
+
 - Checks: `validate.py` compares degree codes in any case, as the app does
   (it looks them up upper case), and reports a malformed field instead of
   crashing on it. `parse_studyplan.py` reads a table that runs on to the

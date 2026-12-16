@@ -186,12 +186,30 @@ def parse_title(src):
         cat, _, idx = parts[2].partition(".")
         if not (cat.isdigit() and idx.isdigit()):
             return None
+        if not 1 <= int(idx) <= int(cat):
+            return None
         entry["group"] = {"category": int(cat), "index": int(idx)}
     return entry
 
 
+def joined_wraps(line_texts):
+    """A bracket or "bei Bedarf" wrapped onto the next line, joined back into
+    its line: the lines are read one by one below."""
+    out = []
+    for ln in line_texts:
+        if out and (
+            out[-1].count("[") > out[-1].count("]")
+            or (re.search(r"(^|\s)#?bei$", out[-1].rstrip()) and ln.lstrip().startswith("Bedarf"))
+        ):
+            out[-1] = out[-1].rstrip() + " " + ln.lstrip()
+        else:
+            out.append(ln)
+    return out
+
+
 def parse_box(line_texts, issues, where, prefixes=PREFIXES, kinds=KINDS, room=ROOM):
     """line_texts: text-layer lines of one box, top to bottom."""
+    line_texts = joined_wraps(line_texts)
     full = " ".join(line_texts)
     on_demand = "bei Bedarf" in full
     brackets = [b.strip() for b in re.findall(r"\[([^\]]*)\]", full)]
@@ -241,7 +259,10 @@ def parse_box(line_texts, issues, where, prefixes=PREFIXES, kinds=KINDS, room=RO
         src = title
     entry = parse_title(src)
     if entry is None:
-        issues.append(f"{where}: title {src!r} does not match NAME:KIND[:GROUP]")
+        issues.append(
+            f"{where}: title {src!r} does not match NAME:KIND[:GROUP] "
+            f"(group n.i with 1 <= i <= n)"
+        )
         return None
     bad = [k for k in entry["kind"] if k not in kinds]
     if bad:
@@ -301,7 +322,8 @@ def main():
             key=lambda l: l["x0"],
         )
         header = " ".join(l["text"] for l in head)
-        m = re.search(r"(Winter|Sommer|Summer)\s*(\d{2})(?:/\d{2})?", header)
+        # "Winter 26/27", "Winter 2026/27", "Sommer 2027"
+        m = re.search(r"(Winter|Sommer|Summer)\s*(\d{4}|\d{2})(?!\d)(?:/\d{2})?", header)
         # the code is printed at the right end of the header, after "Fakultät <faculty>"
         code_m = re.search(r"Fakultät\s+\S+\s+([A-Z][A-Za-z0-9-]*)\s*$", header)
         if not m:
@@ -310,7 +332,7 @@ def main():
             )
             return 1
         half = "winter" if m.group(1) == "Winter" else "summer"
-        year = 2000 + int(m.group(2))
+        year = int(m.group(2)) if len(m.group(2)) == 4 else 2000 + int(m.group(2))
         code = args.code or (code_m.group(1) if code_m else None)
         if not code:
             print(
@@ -381,7 +403,12 @@ def main():
             dur = to_min(end["hour"], end["minute"]) - to_min(
                 start["hour"], start["minute"]
             )
-            if dur not in (90, 195):
+            if dur <= 0:
+                issues.append(
+                    f"{col[0]} {where}: end {end['hour']}:{end['minute']:02d} is not after "
+                    f"start ({entry['name']}); the app refuses it - re-check edges"
+                )
+            elif dur not in (90, 195):
                 issues.append(
                     f"{col[0]} {where}: INFO unusual duration {dur} min ({entry['name']}); re-check edges"
                 )
