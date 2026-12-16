@@ -163,6 +163,11 @@ deciding when to ask).
 
 ## 10. Change log
 
+- Schema change (user decision, from the app): a group's `category` is at
+  most 99 (`maximum` in the timetable schema): an absurd one from a typo
+  hung the app's group tree. `CONIN$` and `CONOUT$` are reserved names like
+  `CON` (`validate.py`, SKILL.md, no-shell.md).
+
 - Fixes from a code review: `validate.py` refuses `NaN`, `Infinity` and
   numbers out of range (the app's `JSON.parse` / zod refuse them), applies
   the group rule to `2.0`-style numbers too, reports a malformed time or URL

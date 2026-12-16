@@ -4,7 +4,13 @@ import { requestPersistence } from "@/lib/persist";
 import { toast } from "@/lib/ohmtools/toast";
 import { loadUpload } from "@/lib/uploader";
 import { m } from "@/i18n";
-import { Catalog, parseDates, type CatalogEntry, type FetchJson } from "@/lib/primitives/catalog";
+import {
+  Catalog,
+  isEntryContent,
+  parseDates,
+  type CatalogEntry,
+  type FetchJson,
+} from "@/lib/primitives/catalog";
 import type { SemesterDates } from "@/lib/primitives/meta";
 import { DATES_KEY, loadDates, saveDates } from "@/lib/primitives/storage";
 
@@ -96,7 +102,9 @@ export function useSemesterDates(sources: Sources) {
     switchToCatalogDates: async (fetchJson: FetchJson) => {
       const at = drops.current;
       const entry = (await Catalog.load(fetchJson)).dates;
-      const next = entry ? parseDates(await fetchJson(entry.path)) : null;
+      const raw = entry ? await fetchJson(entry.path) : undefined;
+      // Only the file the index lists (see `useCatalog`).
+      const next = entry && isEntryContent(entry, raw) ? parseDates(raw) : null;
       if (drops.current !== at) return;
       if (!entry || !next) {
         toast.error(m.catalog_error_fetch({ file: entry?.path ?? "dates.json" }));

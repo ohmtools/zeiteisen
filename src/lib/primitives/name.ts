@@ -15,8 +15,9 @@ const FORBIDDEN_RUNS = /[<>:"/\\|?*\u0000-\u001f\u007f]+/gu;
 export const FORBIDDEN_CHARS = '< > : " / \\ | ? *';
 
 // Device names Windows refuses as a file name, with any extension too
-// ("CON.profile"), in any case.
-const RESERVED = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])$/iu;
+// ("CON.profile"), in any case; the console's CONIN$ / CONOUT$ too (user
+// decision, no migration).
+const RESERVED = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]|conin\$|conout\$)$/iu;
 
 // 255 bytes is the file name limit (ext4, UTF-8); the longest extension the
 // app appends, ".timetable", leaves this much for the name.
@@ -26,13 +27,24 @@ export type NameProblem = "empty" | "chars" | "end" | "reserved" | "long";
 
 const bytes = (text: string) => new TextEncoder().encode(text).length;
 
-// `text` cut to at most `max` UTF-8 bytes, by code point, so a character is
-// never cut in half.
+// What a reader sees as one character: an emoji with its joiners and
+// modifiers, a flag, a letter with its accents. By code point where the
+// browser has no `Intl.Segmenter` (Firefox before 125).
+const characters = (text: string): Iterable<string> =>
+  typeof Intl.Segmenter === "function"
+    ? Array.from(
+        new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text),
+        (one) => one.segment,
+      )
+    : text;
+
+// `text` cut to at most `max` UTF-8 bytes, between characters as a reader
+// sees them, so neither a code point nor an emoji or flag is cut in half.
 function cutToBytes(text: string, max: number): string {
   if (bytes(text) <= max) return text;
   let kept = "";
   let size = 0;
-  for (const char of text) {
+  for (const char of characters(text)) {
     size += bytes(char);
     if (size > max) break;
     kept += char;

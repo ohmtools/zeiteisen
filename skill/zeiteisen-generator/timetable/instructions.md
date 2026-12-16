@@ -196,7 +196,8 @@ intent (see "Layouts differ" above).
      similar-looking allowed value (`Sem` is not `S`); ask the user. The
      schema is the source of truth; if it changes, follow it.
    - `GROUP` is `category.index` like `2.1`, `10.10`. Split on `.` into
-     `{ "category": number, "index": number }`; `10.10` is index `10`.
+     `{ "category": number, "index": number }`; `10.10` is index `10`. The
+     index is at most the category, the category at most 99.
      No `:GROUP` suffix -> omit `group`.
    - In small boxes instructor and room may follow on the same line as the
      title (e.g. `MOD1:Pr:10.5 Muster Max XY.123`); split them off.

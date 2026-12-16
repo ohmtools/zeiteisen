@@ -58,6 +58,9 @@ test("nameProblem: names the first thing wrong", () => {
   expect(nameProblem("CON")).toBe("reserved");
   expect(nameProblem("nul.backup")).toBe("reserved");
   expect(nameProblem("com¹")).toBe("reserved");
+  expect(nameProblem("CONIN$")).toBe("reserved");
+  expect(nameProblem("conout$.profile")).toBe("reserved");
+  expect(nameProblem("CONIN")).toBeNull();
   expect(nameProblem("ä".repeat(MAX_NAME_BYTES / 2 + 1))).toBe("long");
 });
 
@@ -67,6 +70,7 @@ test("cleanName: a valid name stays, anything else changes as little as possible
   expect(cleanName('a<>:"b', "x")).toBe("a-b");
   expect(cleanName("Plan. . ", "x")).toBe("Plan");
   expect(cleanName("CON", "x")).toBe("CON_");
+  expect(cleanName("CONOUT$", "x")).toBe("CONOUT$_");
   expect(cleanName("aux.x", "x")).toBe("aux_.x");
   expect(cleanName("...", "x")).toBe("x");
   expect(cleanName("a\u0308", "x")).toBe("\u00e4");
@@ -75,6 +79,24 @@ test("cleanName: a valid name stays, anything else changes as little as possible
   for (const name of ["a/b.", " . ", "LPT1", "x\u0000y", "é".repeat(300) + ".", long]) {
     expect(nameProblem(cleanName(name, "fallback"))).toBeNull();
   }
+});
+
+test("a long name is cut between characters as a reader sees them", () => {
+  const family = "\u{1F468}\u200D\u{1F469}\u200D\u{1F467}";
+  const flag = "\u{1F1E9}\u{1F1EA}";
+  // Room for the first code point of the last character, not for all of it.
+  // "x" with an accent: no code point NFC could make of it.
+  for (const [end, room] of [
+    [family, 4],
+    [flag, 4],
+    ["x\u0301", 1],
+  ] as const) {
+    const kept = "a".repeat(MAX_NAME_BYTES - room);
+    expect(cleanName(kept + end, "x")).toBe(kept);
+  }
+  // " 2" takes two bytes of the room.
+  const kept = "a".repeat(MAX_NAME_BYTES - 6);
+  expect(uniqueName([kept + family], kept + family)).toBe(kept + " 2");
 });
 
 test("compareNames: numbers as numbers, case ignored", () => {

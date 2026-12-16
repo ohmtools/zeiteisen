@@ -30,7 +30,8 @@ Checks, in addition to the JSON schema itself:
   * the file name saves on Windows, macOS / iOS, Linux and Android (the app
     names a timetable after its file): none of < > : " / \\ | ? * or control
     characters, no trailing dot or space, no reserved Windows device name
-    (CON, PRN, AUX, NUL, COM1-9, LPT1-9, also before an extension), at most
+    (CON, PRN, AUX, NUL, COM1-9, LPT1-9, CONIN$, CONOUT$, also before an
+    extension), at most
     255 bytes; and the extension the task uses.
 The output file must contain JSON, whatever its extension (timetables use
 `.timetable`, degree files `.degree`, all other tasks `.json`).
@@ -61,7 +62,7 @@ MAX_DESCRIPTION_WORDS = 100
 # are the strictest of the systems the files land on, so theirs apply.
 FORBIDDEN_NAME = re.compile(r'[<>:"/\\|?*\x00-\x1f\x7f]')
 RESERVED_NAME = re.compile(
-    r"^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])$", re.IGNORECASE
+    r"^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]|conin\$|conout\$)$", re.IGNORECASE
 )
 
 

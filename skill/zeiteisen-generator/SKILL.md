@@ -190,5 +190,6 @@ into the expected pattern.
     each run of them in a code or slug with `-` (a code printed `ABC3/4` gives
     `timetable_ABC3-4_winter2026.timetable`) and mention the replacement in the
     chat summary. It never ends with a dot or a space, and its part before the
-    first dot is never `CON`, `PRN`, `AUX`, `NUL`, `COM1`-`COM9` or
-    `LPT1`-`LPT9` (any case). `validate.py` checks the name too.
+    first dot is never `CON`, `PRN`, `AUX`, `NUL`, `COM1`-`COM9`,
+    `LPT1`-`LPT9`, `CONIN$` or `CONOUT$` (any case). `validate.py` checks
+    the name too.

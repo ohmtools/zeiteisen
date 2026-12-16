@@ -124,7 +124,8 @@ following steps 2-4 of `degree/instructions.md`:
 - **Top level:** an array for timetables, an object for the other tasks.
 - **File name:** exactly the pattern from SKILL.md; none of
   `< > : " / \ | ? *`, no trailing dot or space, no `CON`, `PRN`, `AUX`,
-  `NUL`, `COM1`-`COM9`, `LPT1`-`LPT9` before the first dot.
+  `NUL`, `COM1`-`COM9`, `LPT1`-`LPT9`, `CONIN$`, `CONOUT$` before the first
+  dot.
 - **Degree file, most important:** go through the abbreviation list
   row by row and confirm every code is in the file, spelled exactly as
   printed, each exactly once (in any case: `ABC1` and `abc1` are one code
@@ -134,7 +135,8 @@ following steps 2-4 of `degree/instructions.md`:
   define, at any level (e.g. no `day` at the top level of a timetable entry).
 - **Values:** every enum value exactly as listed in the schema (case
   matters); integers where integers are required (`8`, not `"8"` or `8.0`);
-  numeric limits (hours 0-23, minutes 0-59, group numbers > 0); date strings
+  numeric limits (hours 0-23, minutes 0-59, group numbers > 0, a group's
+  category at most 99); date strings
   as `YYYY-MM-DD` with real calendar dates; required strings not empty.
 - **Structure-specific:** for timetables, weekly `repeat` has `type`, `day`,
   `startTime`, `endTime` and no `dates`; individual-date `repeat` has `type`

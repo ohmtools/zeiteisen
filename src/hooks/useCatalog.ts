@@ -7,6 +7,7 @@ import {
   Catalog,
   datesToInstall,
   emptyCatalogCache,
+  isEntryContent,
   parseDates,
   refreshCache,
   type CatalogCache,
@@ -153,7 +154,10 @@ export function useCatalog({ mode, url, sources, onDates, onDropDates, own }: Op
       const { sources: recorded, onDates: install } = optionsRef.current;
       const entry = datesToInstall(recorded, fresh, current === "auto");
       if (!entry) return;
-      const dates = parseDates(cached(next, entry) ?? (await fresh.json(entry.path)));
+      // Only the file the index lists: an older copy installed would be
+      // recorded under the new hash and never replaced.
+      const raw = cached(next, entry) ?? (await fresh.json(entry.path));
+      const dates = isEntryContent(entry, raw) ? parseDates(raw) : null;
       if (stale() || !dates) return;
       install(dates, entry, { quiet: recorded.dates === null });
     };

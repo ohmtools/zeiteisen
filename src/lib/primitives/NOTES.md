@@ -18,7 +18,10 @@ parameter so tests run without a browser.
   every name is a valid file name on Windows, Linux, Android and iOS (user
   decision, `name.ts`). Windows/FAT set the rule: no `< > : " / \ | ? *` or
   control characters, no trailing dot or space, no `CON`/`NUL`/`COM1`…
-  (with any extension), at most 245 UTF-8 bytes (255 minus ".timetable").
+  or `CONIN$`/`CONOUT$` (with any extension; the latter two added later,
+  user decision, no migration), at most 245 UTF-8 bytes (255 minus
+  ".timetable"); a long name is cut between characters as a reader sees
+  them (`Intl.Segmenter`), never inside an emoji or a flag.
   "Unique" ignores case and Unicode form (`sameName`: NFC, lower case), as
   those file systems do; typed names are stored NFC (`normalizeName`).
   `nameProblem` checks (typed names are refused), `cleanName` repairs
@@ -38,6 +41,10 @@ parameter so tests run without a browser.
 - Optional keys are left out, never `undefined` (`sameSubject` compares the
   serialized form). `repeatSchema` stores `dates` sorted and deduplicated, so
   the same dates in another order hash the same.
+- A group's category is at most `MAX_CATEGORY` (99, two digits as the
+  university writes them; user decision, a bound in the schema without
+  migration): the tree draws every group of a category, and one from a typo
+  or a broken file ("50000000.1") hung it on every start.
 - Every slot (weekly or dated) ends after it starts; the schema refuses
   anything else (reported on `endTime`). A dates file's lecture period ends
   on or after its start (reported on `lectureEnd`): inverted, the week view
@@ -160,9 +167,19 @@ A timetable entry's `hash` in `index.json` MUST be `Subjects.hash()` of its
 content (`scripts/catalog-index.mjs` computes it with this very code), so a
 timetable is matched without a download; `Catalog.subjects` re-checks the
 hash on every load (a pick, a link, an accepted update), so a stale index
-hands out nothing rather than other content. `httpFetcher` gives each request
-`FETCH_TIMEOUT_MS` (15 s, body included), then reads it as missing: a stalled
-connection must not hold the one running refresh or a dialog's download.
+hands out nothing rather than other content. The small files are kept under
+the hash of what they hold (`shortHash`, as the generator writes it): one
+that is not what the index lists (an index newer than its files, an edge
+cache's stale copy) is still used, but counts as stale and is asked for
+again, instead of being kept under the new hash for good; catalog dates are
+installed only when they are what the index lists (`isEntryContent`).
+`httpFetcher` gives each request `FETCH_TIMEOUT_MS` (15 s, body included),
+then reads it as missing: a stalled connection must not hold the one running
+refresh or a dialog's download; `refreshCache` asks for the small files at
+once, so a stall costs one timeout, not one per file. Each name of a path is
+encoded (`#`, `%` in a file name). An index entry the app cannot read (a
+kind of a later version) is left out alone (`parseCatalogIndex`), not the
+whole catalog.
 Origin paths are relative to `timetables/`. `degrees/` is flat (user
 decision): `*.degree` right in it, the index generator refuses a
 subdirectory; an entry in one or without `.degree` is ignored

@@ -25,6 +25,7 @@ import {
 import type { Timetable, TimetableSubjectExtra } from "@/lib/primitives/timetable";
 import type { Subjects } from "@/lib/primitives/subject";
 import { DAYS } from "@/lib/primitives/week";
+import { MAX_CATEGORY } from "@/lib/primitives/group";
 import { degreeTableOf } from "@/lib/primitives/overrides";
 import {
   draftOf,
@@ -358,7 +359,7 @@ function SubjectEditor({
 const PROBLEM_TEXT: Record<DraftProblem, () => string> = {
   name: () => m.subject_error_name(),
   kinds: () => m.subject_error_kinds(),
-  group: () => m.subject_error_group(),
+  group: () => m.subject_error_group({ max: MAX_CATEGORY }),
   time: () => m.subject_error_time(),
   dates: () => m.subject_error_dates(),
   date: () => m.subject_error_date(),

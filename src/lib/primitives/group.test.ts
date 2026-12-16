@@ -1,12 +1,19 @@
 import { expect, test } from "vitest";
 import { base64UrlToBoolArray, boolArrayToBase64Url } from "./bitCodec";
-import { isOverlapping, parseGroupName } from "./group";
+import { groupSchema, isOverlapping, MAX_CATEGORY, parseGroupName } from "./group";
 
 test("parseGroupName", () => {
   expect(parseGroupName("3.2")).toEqual({ category: 3, index: 2 });
-  for (const bad of ["foo", "2.3", "2.0", "0.0", "1.1.1", "1.", " 1.1"]) {
+  expect(parseGroupName("99.99")).toEqual({ category: 99, index: 99 });
+  for (const bad of ["foo", "2.3", "2.0", "0.0", "1.1.1", "1.", " 1.1", "100.1", "50000000.1"]) {
     expect(parseGroupName(bad)).toBeNull();
   }
+});
+
+test("groupSchema: a category above MAX_CATEGORY is refused", () => {
+  expect(groupSchema.safeParse({ category: MAX_CATEGORY, index: 1 }).success).toBe(true);
+  expect(groupSchema.safeParse({ category: MAX_CATEGORY + 1, index: 1 }).success).toBe(false);
+  expect(groupSchema.safeParse({ category: 4294967296, index: 1 }).success).toBe(false);
 });
 
 test("isOverlapping leaves the input order alone", () => {

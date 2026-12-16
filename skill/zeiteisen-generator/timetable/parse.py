@@ -186,7 +186,8 @@ def parse_title(src):
         cat, _, idx = parts[2].partition(".")
         if not (cat.isdigit() and idx.isdigit()):
             return None
-        if not 1 <= int(idx) <= int(cat):
+        # category n has groups n.1 to n.n; the app takes categories up to 99
+        if not 1 <= int(idx) <= int(cat) <= 99:
             return None
         entry["group"] = {"category": int(cat), "index": int(idx)}
     return entry
@@ -261,7 +262,7 @@ def parse_box(line_texts, issues, where, prefixes=PREFIXES, kinds=KINDS, room=RO
     if entry is None:
         issues.append(
             f"{where}: title {src!r} does not match NAME:KIND[:GROUP] "
-            f"(group n.i with 1 <= i <= n)"
+            f"(group n.i with 1 <= i <= n <= 99)"
         )
         return None
     bad = [k for k in entry["kind"] if k not in kinds]

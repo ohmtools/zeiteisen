@@ -7,13 +7,15 @@ import {
   emptyCatalogCache,
   emptySources,
   httpFetcher,
+  isEntryContent,
+  parseCatalogIndex,
   parseDates,
   parseDegree,
   refreshCache,
   timetableNameOf,
 } from "./catalog";
 import { fakeCatalog, subject } from "./fixtures.test-util";
-import { subjectsHash } from "./subject";
+import { shortHash, subjectsHash } from "./subject";
 
 const bei3 = [subject("ELK1"), subject("M1")];
 
@@ -93,6 +95,75 @@ describe("refreshCache", () => {
     const kept = await refreshCache(stale, catalog, false);
     expect(kept.cache.files["locations.json"].hash).toBe("old");
   });
+
+  test("keeps a copy that is not what the index lists, but asks again next time", async () => {
+    const locations = { locations: [{ code: "WE" }] };
+    const { catalog, fetched } = fakeCatalog(
+      { "locations.json": locations },
+      { "locations.json": shortHash({ locations: [] }) },
+    );
+    const first = await refreshCache(emptyCatalogCache, catalog);
+    expect(first.cache.files["locations.json"]).toEqual({
+      hash: shortHash(locations),
+      data: locations,
+    });
+    expect(isEntryContent(catalog.entries(CatalogKind.Locations)[0], locations)).toBe(false);
+    await refreshCache(first.cache, catalog);
+    expect(fetched).toEqual(["locations.json", "locations.json"]);
+    // The file the index lists: current from then on.
+    const fixed = fakeCatalog(
+      { "locations.json": locations },
+      { "locations.json": shortHash(locations) },
+    );
+    const current = await refreshCache(first.cache, fixed.catalog);
+    expect(current.updated.size).toBe(0);
+    expect(fixed.fetched).toEqual([]);
+  });
+
+  test("downloads the small files at once", async () => {
+    let running = 0;
+    let most = 0;
+    const files: Record<string, unknown> = {
+      "locations.json": { locations: [] },
+      "degrees/a.degree": { subjects: [] },
+      "degrees/b.degree": { subjects: [] },
+    };
+    const catalog = new Catalog(
+      {
+        version: 1,
+        files: Object.keys(files).map((path) => ({
+          path,
+          kind: path.startsWith("degrees/") ? CatalogKind.Degrees : CatalogKind.Locations,
+          hash: shortHash(files[path]),
+        })),
+      },
+      async (path) => {
+        most = Math.max(most, ++running);
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        running--;
+        return files[path];
+      },
+    );
+    const { cache } = await refreshCache(emptyCatalogCache, catalog);
+    expect(Object.keys(cache.files)).toEqual(Object.keys(files));
+    expect(most).toBe(3);
+  });
+});
+
+describe("parseCatalogIndex", () => {
+  test("leaves out an entry it cannot read, not the whole index", () => {
+    const index = parseCatalogIndex({
+      version: 1,
+      files: [
+        { path: "locations.json", kind: "locations", hash: "a" },
+        { path: "rooms.json", kind: "rooms", hash: "b" },
+        { path: "dates.json", kind: "dates", hash: "c", modified: "26.10.2026" },
+      ],
+    });
+    expect(index?.files.map((entry) => entry.path)).toEqual(["locations.json"]);
+    expect(parseCatalogIndex({ version: 2, files: [] })).toBeNull();
+    expect(parseCatalogIndex(undefined)).toBeNull();
+  });
 });
 
 const info = (code: string, de: string, en: string) => ({
@@ -162,5 +233,20 @@ describe("httpFetcher", () => {
     });
     expect(await httpFetcher("https://example.org/catalog")("index.json")).toEqual({ version: 1 });
     expect(asked).toEqual(["https://example.org/catalog/index.json"]);
+  });
+
+  test("asks for a path with # or % in a name as it is", async () => {
+    const asked: string[] = [];
+    vi.stubGlobal("fetch", async (url: URL) => {
+      asked.push(url.href);
+      return new Response("[]");
+    });
+    const fetchJson = httpFetcher("https://example.org/catalog/");
+    await fetchJson("timetables/C#-Kurs.json");
+    await fetchJson("timetables/100% Plan.json");
+    expect(asked).toEqual([
+      "https://example.org/catalog/timetables/C%23-Kurs.json",
+      "https://example.org/catalog/timetables/100%25%20Plan.json",
+    ]);
   });
 });

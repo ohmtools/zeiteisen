@@ -8,6 +8,7 @@ import {
   type SemesterDates,
 } from "./meta";
 import {
+  shortHash,
   subjectsFileSchema,
   subjectsHash,
   type DegreeProgram,
@@ -79,6 +80,32 @@ export const catalogIndexSchema: z.ZodMiniType<CatalogIndex> = z.object({
   files: z._default(z.array(entrySchema), []),
 });
 
+const indexHeadSchema = z.object({
+  version: z.literal(1),
+  generated: z.optional(z.string()),
+  files: z._default(z.array(z.unknown()), []),
+});
+
+// `index.json` as the app reads it: an entry it cannot read (a kind of a
+// later version, a `modified` written by hand) is left out alone rather than
+// hiding the whole catalog; another `version` is no catalog (breaking).
+export function parseCatalogIndex(data: unknown): CatalogIndex | null {
+  const head = indexHeadSchema.safeParse(data);
+  if (!head.success) return null;
+  const files = head.data.files.flatMap((one) => {
+    const entry = entrySchema.safeParse(one);
+    return entry.success ? [entry.data] : [];
+  });
+  return { ...head.data, files };
+}
+
+// Whether a small file (locations, degrees, dates) is the content its entry's
+// hash stands for (`scripts/catalog-index.mjs` writes `shortHash` of it): an
+// index newer than its files, or an edge cache's stale copy, is not.
+export function isEntryContent(entry: CatalogEntry, data: unknown): boolean {
+  return shortHash(data) === entry.hash;
+}
+
 // Reads one catalog file by its path, `undefined` when it is not there.
 export type FetchJson = (path: string) => Promise<unknown>;
 
@@ -94,7 +121,9 @@ export function httpFetcher(baseUrl = "catalog/", timeoutMs = FETCH_TIMEOUT_MS):
   const base = baseUrl.endsWith("/") ? baseUrl : baseUrl + "/";
   return async (path) => {
     try {
-      const url = new URL(path, new URL(base, globalThis.location?.href));
+      // Each name as it is: a `#` would start the fragment, a `%` an escape.
+      const encoded = path.split("/").map(encodeURIComponent).join("/");
+      const url = new URL(encoded, new URL(base, globalThis.location?.href));
       // `no-cache` revalidates instead of serving a stale HTTP-cache copy; the
       // service worker still answers when offline.
       const response = await fetch(url, {
@@ -145,8 +174,7 @@ export class Catalog {
   // Reads `index.json`. No index (offline, no catalog, unreadable) gives a
   // catalog that lists nothing.
   static async load(fetchJson: FetchJson): Promise<Catalog> {
-    const parsed = catalogIndexSchema.safeParse(await fetchJson("index.json"));
-    return new Catalog(parsed.success ? parsed.data : null, fetchJson);
+    return new Catalog(parseCatalogIndex(await fetchJson("index.json")), fetchJson);
   }
 
   entries(kind: CatalogKind): CatalogEntry[] {
@@ -226,7 +254,12 @@ export function cached(cache: CatalogCache, entry: CatalogEntry, allowStale = fa
 // cache has no current copy of and drops files the index no longer lists. With
 // `refresh` false (auto-update off) only files with no copy at all are
 // downloaded. `updated` names the kinds whose content really changed — a first
-// download is not an update.
+// download is not an update. The downloads run at once: a stalled server
+// holds the refresh for one `FETCH_TIMEOUT_MS`, not one per file. A copy is
+// kept under the hash of what it holds: one that is not what the index
+// lists (an index newer than its files, an edge cache's stale copy) is still
+// used, an older copy beats no names, but counts as stale, so the next
+// refresh asks again instead of keeping it for good.
 export async function refreshCache(
   cache: CatalogCache,
   catalog: Catalog,
@@ -235,23 +268,25 @@ export async function refreshCache(
   const updated = new Set<CatalogKind>();
   if (!catalog.index) return { cache, updated };
 
+  const small = catalog.index.files.filter((entry) => entry.kind !== CatalogKind.Timetables);
+  const current = small.map((entry) => cached(cache, entry, !refresh) !== undefined);
+  const downloads = await Promise.all(
+    small.map((entry, i) => (current[i] ? Promise.resolve(undefined) : catalog.json(entry.path))),
+  );
   const files: CatalogCache["files"] = {};
-  for (const entry of catalog.index.files) {
-    if (entry.kind === CatalogKind.Timetables) continue;
+  small.forEach((entry, i) => {
     const before = cache.files[entry.path];
-    if (cached(cache, entry, !refresh) !== undefined) {
-      files[entry.path] = before;
-      continue;
-    }
-    const data = await catalog.json(entry.path);
-    if (data === undefined) {
+    const data = downloads[i];
+    if (current[i] || data === undefined) {
       // A failed download keeps the previous copy, if any.
       if (before) files[entry.path] = before;
-      continue;
+      return;
     }
-    files[entry.path] = { hash: entry.hash, data };
-    if (before && before.hash !== entry.hash) updated.add(entry.kind);
-  }
+    // `entry.hash` when it is what the index lists (`isEntryContent`).
+    const hash = shortHash(data);
+    files[entry.path] = { hash, data };
+    if (before && before.hash !== hash) updated.add(entry.kind);
+  });
 
   return { cache: { index: catalog.index, files }, updated };
 }

@@ -15,15 +15,21 @@ export function groupName(g: Group): GroupName {
   return g.category + "." + g.index;
 }
 
+// The largest category: two digits, as the university writes them. A
+// category is shown with every one of its groups (a ruler of n cells), so
+// one from a typo or a broken file ("50000000.1") hung the group tree on
+// every start (user decision: a bound in the schema, no migration).
+export const MAX_CATEGORY = 99;
+
 // Get group name type from a string using the official university notation.
-// Returns null unless name is "n.i" with 1 <= i <= n.
+// Returns null unless name is "n.i" with 1 <= i <= n <= `MAX_CATEGORY`.
 export function parseGroupName(name: GroupName): Group | null {
   const match = /^(\d+)\.(\d+)$/.exec(name);
   if (!match) return null;
 
   const category = Number(match[1]);
   const index = Number(match[2]);
-  if (index < 1 || index > category) return null;
+  if (index < 1 || index > category || category > MAX_CATEGORY) return null;
 
   return { category, index };
 }
@@ -68,7 +74,7 @@ export function isOverlapping(groups: Group[]): [boolean, string] {
 // Category n has exactly n groups, so the index is 1..n.
 export const groupSchema = z
   .object({
-    category: z.int().check(z.positive()),
+    category: z.int().check(z.positive(), z.maximum(MAX_CATEGORY)),
     index: z.int().check(z.positive()),
   })
   .check(z.refine((g) => g.index <= g.category, { message: "group index exceeds its category" }));
