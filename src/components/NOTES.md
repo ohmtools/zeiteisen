@@ -50,6 +50,13 @@ Designentscheidungen"; this file keeps what the code has to hold to.
     decision, room for more settings later; was a panel): a dialog on wide
     screens beside whatever panel is open, a page on phones and compact
     screens (the design's, 2026-10-25; was a dialog from compact on).
+  - Their open state is the design's (`@/lib/ohmtools/open-state`):
+    `usePanels()` with one panel at a time, `useArea()` for the settings.
+    Both panels share one `Panel` in App whose header and body follow the
+    open one (`shownPanel` keeps the last one while a compact sheet slides
+    out): switching swaps the sheet's content instead of sliding one sheet
+    out and another in. What changes with a panel (the category view, the
+    highlight) goes in `also`, inside the same transition.
 - Header (`HeaderBrand` / `HeaderActions` in `AppShell`, entry chunk): the
   logo and the app's name as in Faltung (user decision 2026-12-16; the name
   not on phones, upright or sideways: it does not fit), a divider, the
@@ -374,8 +381,8 @@ label]`, several as `@[day day … time? label]` (the time when they share
   keeps the links the picker wrote for it, released ones included.
   A link followed after an edit is written back in the picker's order.
 - N anywhere outside a field, dialog or menu (App, `isNotesShortcut`) opens
-  the notes panel with the caret at the end (`flushSync`: the text area has
-  to be on screen to take the focus). Escape in the text area goes back to the
+  the notes panel with the caret at the end (`flushSync` and
+  `motion: false`: the text area has to be on screen to take the focus). Escape in the text area goes back to the
   grid.
 - Download: `zeiteisen-notes-<date>.txt` (localized), `text/plain`.
 - Upload: any `.txt` (`notesFromFile`): UTF-8 only, BOM dropped, CRLF made

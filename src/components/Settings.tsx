@@ -13,6 +13,7 @@ import {
   type DataProps,
 } from "@/components/DataControls";
 import { Area, type AreaSection } from "@/components/ohmtools/area";
+import type { AreaState } from "@/lib/ohmtools/open-state";
 import { GitHubLink } from "@/components/ohmtools/github-link";
 import { LanguageTabs, languageName } from "@/components/ohmtools/settings";
 import { Button } from "@/components/ui/button";
@@ -42,11 +43,7 @@ const SECTIONS: readonly { key: Section; icon: LucideIcon; label: () => string }
 
 type Controls = ReturnType<typeof useDataControls>;
 
-export function Settings({
-  open,
-  onClose,
-  ...props
-}: DataProps & { open: boolean; onClose: () => void }) {
+export function Settings({ state, ...props }: DataProps & { state: AreaState }) {
   const controls = useDataControls(props);
   const own = controls.ownCount;
   // What is set now, at the right of a section's row on the page.
@@ -74,8 +71,7 @@ export function Settings({
 
   return (
     <Area
-      open={open}
-      onClose={onClose}
+      state={state}
       title={m.tab_settings()}
       sections={sections}
       closeLabel={m.panel_close()}

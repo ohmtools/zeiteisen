@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { addWeeks, parseISO, startOfISOWeek } from "date-fns";
 import { CalendarDays, Plus } from "lucide-react";
@@ -62,7 +62,7 @@ import {
 import { insertInline, insertLine } from "@/lib/notes";
 import { payloadFromLocation } from "@/lib/share";
 import { sameHighlight, type Highlight, type SubjectRef } from "@/lib/link";
-import { transition } from "@/lib/ohmtools/motion";
+import { useArea, usePanels } from "@/lib/ohmtools/open-state";
 import { toast } from "@/lib/ohmtools/toast";
 import { currentStep, SHORT_QUERY, useMedia, useStep } from "@/lib/ohmtools/steps";
 import { dateLabel, shortDate } from "@/lib/subjects";
@@ -198,19 +198,21 @@ export default function App() {
   // first, user decision 2026-12-13; were the groups), else closed until
   // asked for. Not persisted. A first visit waits until the welcome brought a
   // timetable in.
-  const [panel, setPanel] = useState<Panel | null>(() =>
-    currentStep() === "wide" && !welcome ? "notes" : null,
-  );
+  // One at a time (`usePanels()`), in one container (`PanelGroup` below):
+  // switching panels on a compact screen swaps the sheet's content instead
+  // of sliding one sheet out and another in.
+  const panels = usePanels<Panel>({
+    initial: currentStep() === "wide" && !welcome ? ["notes"] : [],
+  });
+  const panel = panels.open[0] ?? null;
   // The panel the container shows: the open one, or while a sheet slides
   // out the one that was open.
   const [shownPanel, setShownPanel] = useState<Panel>(panel ?? "notes");
+  if (panel && panel !== shownPanel) setShownPanel(panel);
   const [wasWelcome, setWasWelcome] = useState(welcome);
   if (wasWelcome !== welcome) {
     setWasWelcome(welcome);
-    if (!welcome && panel === null && step === "wide") {
-      setPanel("notes");
-      setShownPanel("notes");
-    }
+    if (!welcome && panel === null && step === "wide") panels.show("notes", { motion: false });
   }
   // The groups panel's category view, if one is open (`GroupTree`).
   const [category, setCategory] = useState<CategoryRef | null>(null);
@@ -218,10 +220,12 @@ export default function App() {
   const [highlight, setHighlight] = useState<Highlight | null>(null);
   // The notes came by N: the compact sheet leaves the focus to them.
   const [notesByKey, setNotesByKey] = useState(false);
+  // Opens a panel or closes the open one, with the design's motion
+  // (`usePanels()`): the sidebar slides in or out beside the grid, a phone's
+  // page comes in from the right and goes back the way it came; the compact
+  // sheet brings its own animation.
   const openPanel = (next: Panel | null) => {
-    const update = () => {
-      setPanel(next);
-      if (next) setShownPanel(next);
+    const also = () => {
       setNotesByKey(false);
       if (next !== "groups") {
         setCategory(null);
@@ -229,24 +233,14 @@ export default function App() {
         setHighlight(null);
       }
     };
-    // The design's motion for panels (as `usePanel()`, which holds one
-    // panel, not two): the sidebar slides in or out beside the grid, a
-    // phone's page comes in from the right and goes back the way it came;
-    // the compact sheet brings its own animation.
-    if (next === panel || step === "compact") update();
-    else if (step === "wide") transition("panel", update);
-    else transition(next === null ? "back" : "forward", update);
+    if (next) panels.show(next, { also });
+    else panels.hideAll({ also });
   };
 
-  // The settings, an area (`Settings`): a dialog on wide screens, beside
-  // whatever panel is open; elsewhere a page coming in from the right (as
-  // `useArea()`).
-  const [settings, setSettings] = useState(false);
-  const openSettings = (open: boolean) => {
-    const update = () => setSettings(open);
-    if (step !== "wide" && open !== settings) transition(open ? "forward" : "back", update);
-    else update();
-  };
+  // The settings, an area (`Settings`, `useArea()`): a dialog on wide
+  // screens, beside whatever panel is open; elsewhere a page coming in from
+  // the right.
+  const settings = useArea();
 
   // N, anywhere but in a field, a dialog or a menu: to the notes, caret at
   // the end. Escape in them goes back to the grid. Before the deferred chunk
@@ -259,25 +253,28 @@ export default function App() {
     editNow(editPending, handle);
   };
   const gridRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      // No keyboard shortcuts on phones (design: specs/app-shell.md, "Elements by step").
-      if (!isNotesShortcut(event) || currentStep() === "narrow") return;
-      event.preventDefault();
-      editPending.current = true;
-      // The notes have to be on screen before the text area takes the focus.
-      flushSync(() => {
-        setPanel("notes");
-        setShownPanel("notes");
-        setSettings(false);
-        setNotesByKey(true);
-        setHighlight(null);
+  const onNotesShortcut = useEffectEvent((event: KeyboardEvent) => {
+    // No keyboard shortcuts on phones (design: specs/app-shell.md, "Elements by step").
+    if (!isNotesShortcut(event) || currentStep() === "narrow") return;
+    event.preventDefault();
+    editPending.current = true;
+    // The notes have to be on screen before the text area takes the focus.
+    flushSync(() => {
+      panels.show("notes", {
+        motion: false,
+        also: () => {
+          setNotesByKey(true);
+          setHighlight(null);
+        },
       });
-      // Already on screen, no new handle came: edit now.
-      editNow(editPending, notesRef.current);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+      settings.hide({ motion: false });
+    });
+    // Already on screen, no new handle came: edit now.
+    editNow(editPending, notesRef.current);
+  });
+  useEffect(() => {
+    window.addEventListener("keydown", onNotesShortcut);
+    return () => window.removeEventListener("keydown", onNotesShortcut);
   }, []);
 
   // Tree ↔ grid, shared by panel and grid. Wide screens: the group cell under
@@ -329,7 +326,7 @@ export default function App() {
     editPending.current = next.caret;
     flushSync(() => {
       openPanel("notes");
-      setSettings(false);
+      settings.hide({ motion: false });
     });
     editNow(editPending, notesRef.current);
   };
@@ -710,8 +707,8 @@ export default function App() {
             onToggleLock={profiles.toggleLock}
             panel={panel}
             onPanel={openPanel}
-            settings={settings}
-            onSettings={() => openSettings(!settings)}
+            settings={settings.open}
+            onSettings={() => settings.toggle()}
             welcome={welcome}
           />
         }
@@ -797,7 +794,7 @@ export default function App() {
         </PanelGroup>
 
         <Suspense fallback={null}>
-          <Settings open={settings} onClose={() => openSettings(false)} {...dataProps} />
+          <Settings state={settings} {...dataProps} />
           <AppDialogs
             profiles={watchedProfiles}
             catalog={offerCatalog}
