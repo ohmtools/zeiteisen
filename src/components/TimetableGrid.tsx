@@ -1,5 +1,4 @@
 import {
-  lazy,
   Suspense,
   useEffect,
   useLayoutEffect,
@@ -22,6 +21,7 @@ import {
   type Popup,
   type Press,
 } from "@/components/SubjectBlock";
+import { lazyDeferred } from "@/components/lazyDeferred";
 import { NowLine } from "@/components/NowLine";
 import { useSlideOnChange } from "@/hooks/useSlideOnChange";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -38,9 +38,7 @@ import { dateOf, dayName as dayLabel, shortDate } from "@/lib/subjects";
 
 // On phones the details are a drawer from the bottom, on a phone turned
 // sideways a sheet from the right (deferred chunk, with the dialogs).
-const DetailsSheet = lazy(() =>
-  import("@/components/deferred").then((d) => ({ default: d.DetailsSheet })),
-);
+const DetailsSheet = lazyDeferred((d) => d.DetailsSheet);
 
 // Current-week extras; null in the general view.
 export type WeekView = WeekEvents & {

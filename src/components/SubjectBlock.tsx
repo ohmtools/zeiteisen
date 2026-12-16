@@ -514,7 +514,8 @@ export function SubjectDetails({
     <div className="flex flex-col gap-4 text-sm">
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap gap-1.5">
-          {subject.kind.map((kind) => (
+          {/* A file may list a kind twice: one badge. */}
+          {[...new Set(subject.kind)].map((kind) => (
             <span
               key={kind}
               className={cn(

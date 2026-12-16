@@ -55,6 +55,17 @@ describe("notesLines", () => {
     expect(rebuilt(text)).toBe("See |the plan|. And |wiki");
   });
 
+  it("knows where a link ends in the text", () => {
+    const text = "See [the plan](https://a.de/x), www.b.de.";
+    const ends = notesLines(text)[0].pieces.flatMap((piece) =>
+      piece.kind === "link" ? [text.slice(0, piece.end)] : [],
+    );
+    expect(ends).toEqual([
+      "See [the plan](https://a.de/x)",
+      "See [the plan](https://a.de/x), www.b.de",
+    ]);
+  });
+
   it("leaves a named link to another scheme, or without text, as typed", () => {
     const [line] = notesLines("[x](javascript:alert(1)) [ ](https://a.de) [y](www.b.de)");
     expect(line.pieces.map((piece) => [piece.kind, piece.text])).toEqual([

@@ -11,13 +11,20 @@ goes through primitives `storage.ts`.
   name (the dialogs check first; this is the guard behind them). Deleting the
   last profile starts a fresh default. Toasts fire outside state updaters (an
   updater may run twice). A write carries every timetable (~25 KB each); a
-  browser that refuses it gets ONE `upload_error_storage` toast.
+  browser that refuses it gets ONE `upload_error_storage` toast. Profiles
+  taken over from another tab are not written back, nor this tab's active
+  profile with them: that put the idle tab's active profile over the one
+  the user had just chosen elsewhere (or a restored backup's), so the next
+  start opened the wrong one. A profile picked or changed here afterwards
+  is written as ever.
 - Every hook that owns a key re-reads it when ANOTHER tab writes it
   (`useStorageSync`, the `storage` event): otherwise a second open tab's next
   write throws away what the first saved (a restored backup too). All
   settings and data are synced (user decision); the language too, by a reload
   (`src/NOTES.md`). Only `useInstallHint`'s one-time flag is left out: it is
-  read once, on the page's first render. Profiles keep this tab's active
+  read once, on the page's first render. A page back from the back/forward
+  cache missed those events: `useStorageSync` reads its keys again on
+  `pageshow` (`persisted`). Profiles keep this tab's active
   profile while it exists. A tab that takes a change over does not act on it
   again: what the change brought along (the drop of the old catalog) was
   written by the tab it came from, and arrives the same way.
@@ -27,6 +34,10 @@ goes through primitives `storage.ts`.
   details (the settings has no panel). Only a successful write records where
   the dates came from, and only the user's own uploads ask for persistent
   storage — the catalog's first install must not trigger Firefox's prompt.
+  A refused write of what the catalog installs by itself is toasted once
+  until a write succeeds (it tries again on every refresh), the user's own
+  every time. "Use catalog dates" still downloading when a drop of the
+  catalog's dates comes (ignore, another URL) installs nothing.
 - `useOwnData` — `tt.locations.v1` + `tt.degrees.v1`. Own locations
   are used INSTEAD of the catalog's ("Use catalog locations" drops the file;
   the catalog's copy stays cached, never shown or toasted meanwhile). Own
@@ -68,6 +79,9 @@ goes through primitives `storage.ts`.
   auto-updated**: the catalog only offers, on the user's click.
 - `useNotes` — `tt.notes.v1`, written on every change (no debounce: a few
   KB of text). A refused write toasts once until a write succeeds again.
+- `useNow` — owns nothing: the time, every minute and at once when the page
+  comes back (`visibilitychange`, `pageshow`): a phone app resumed the next
+  morning showed yesterday's day for up to a minute.
 - `useSlideOnChange` — owns nothing: calls back with the direction a number
   moved (week, day, category) in a layout effect, so the animation started
   there covers the new state from its first frame; never on mount.

@@ -67,7 +67,8 @@
   the import one must work before a profile holds anything. A link opened
   directly is read on the first render; `useStripSharedUrl` strips the URL when the
   import dialog closes (import or cancel), so a reload keeps the link; a link
-  some profile already shares exactly opens no dialog.
+  some profile already shares exactly opens no dialog. One that does not
+  read (cut short, from a newer version) is a toast, not silence.
 - Toasts only through the design's `@/lib/ohmtools/toast` (sonner's
   `toast`), never `sonner` directly. A toast fired before `AppShell`'s
   toaster subscribed is replayed by sonner, so the state hooks may toast

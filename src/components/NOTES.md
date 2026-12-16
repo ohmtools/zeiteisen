@@ -217,7 +217,10 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   with the caret at the end (links and checkboxes are out of the Tab order,
   they would vanish under it); a click on the view's text
   opens the text area with the caret on that character (`caretAt`, each
-  piece carries its offset as `data-start`); a drag selection stays a
+  piece carries its offset as `data-start`); right of a line's last
+  character at the line's end, after a link's `)` at a link's end (lines,
+  links and chips carry `data-end`: they show other text than they stand
+  for); a drag selection stays a
   selection for copying. Leaving the text area returns to the view. Empty
   notes are the text area alone (its placeholder explains links, tasks and
   N). The view copies the text area's box and type so no line moves;
@@ -314,6 +317,9 @@ label]`, several as `@[day day … time? label]` (the time when they share
   profile's grid (`seriesIn`, the lecture period widened to every listed
   date), a press picks its next date; a date ("9.11"), "heute"/"morgen", a
   weekday ("mi") or a week ("kw46") in the field narrows to those dates.
+  "2.1" is both a day and a group: the classes of group 2.1 read it as
+  their group, the rest as the day ("2.1." or "2.1.2027" is a day only); a
+  day that does not exist ("31.2") is a word.
   Step 2, the calendar at a row's end: every date of the class as its label
   names it (all its weekdays and times, `datesByLabel`; a lecture and its
   exam with the same label are one), a month per line, "Pick all" above;
@@ -553,6 +559,12 @@ label]`, several as `@[day day … time? label]` (the time when they share
   decision), "Add to BEI3 anyway" is the other way; a local timetable is
   never asked about. `SubjectEditor` (in `AppDialogs`) holds the request,
   the question and the editor, read against the current timetables.
+- Subject editor: every opening starts from the stored subject (the
+  editor stays mounted while closed, and the same timetable and index may
+  name another class by now, or none: "Add" again); like the link popup,
+  only its fields are keyed per opening. Save stays off while the form
+  gives the subject back as stored or merely trimmed (a file's trailing
+  space is no change that should end catalog updates).
 - Subject editor: an optional "Degree program" select (None + every degree
   file on the device, by its bare name, after the name because it decides the
   name hints). The draft's own value stays listed even when its file is not

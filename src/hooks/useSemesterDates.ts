@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useStorageSync } from "@/hooks/useStorageSync";
 import { requestPersistence } from "@/lib/persist";
 import { toast } from "@/lib/ohmtools/toast";
@@ -28,13 +28,26 @@ export function useSemesterDates(sources: Sources) {
   // reload, and the caller records nothing about where they came from.
   // `persist` only for the user's own actions: the catalog installing its
   // dates on a first visit must not trigger Firefox's storage prompt.
+  // A refused write is said once for what the catalog does by itself (it
+  // tries again on every refresh) until a write succeeds again; every time
+  // for what the user did.
+  const refused = useRef(false);
   const apply = (next: SemesterDates | null, persist: boolean): boolean => {
     setDates(next);
     const saved = saveDates(next);
-    if (saved && persist) requestPersistence();
-    if (!saved) toast.error(m.upload_error_storage());
+    if (saved) {
+      refused.current = false;
+      if (persist) requestPersistence();
+    } else if (persist || !refused.current) {
+      refused.current = true;
+      toast.error(m.upload_error_storage());
+    }
     return saved;
   };
+  // Counts the drops of catalog dates: a switch to the catalog's dates still
+  // downloading when the catalog is switched off or another one set must
+  // not install the old one's after the drop.
+  const drops = useRef(0);
 
   return {
     dates,
@@ -68,6 +81,7 @@ export function useSemesterDates(sources: Sources) {
     // with it. The user's own dates stay.
     // `quiet` when another catalog is about to install its own.
     removeCatalogDates: (options?: { quiet?: boolean }) => {
+      drops.current++;
       if (sources.datesManual || sources.sources.dates === null) return;
       if (!apply(null, false)) return;
       sources.forgetDates();
@@ -80,8 +94,10 @@ export function useSemesterDates(sources: Sources) {
     // Not named `use…`: it is no hook, and the React Compiler would refuse
     // the component calling it from a callback.
     switchToCatalogDates: async (fetchJson: FetchJson) => {
+      const at = drops.current;
       const entry = (await Catalog.load(fetchJson)).dates;
       const next = entry ? parseDates(await fetchJson(entry.path)) : null;
+      if (drops.current !== at) return;
       if (!entry || !next) {
         toast.error(m.catalog_error_fetch({ file: entry?.path ?? "dates.json" }));
         return;

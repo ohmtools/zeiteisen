@@ -244,13 +244,15 @@ export function DeleteDataDialog({
   );
 }
 
-// An absolute http(s) URL, the only kind storage keeps.
-function validUrl(value: string): boolean {
+// An absolute http(s) URL, the only kind storage keeps, written out in full:
+// the browser reads "https:/host/c" as "https://host/c", storage refuses
+// anything without "//" (and the next start would read the built-in one).
+function catalogUrlOf(value: string): string | null {
   try {
     const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -277,7 +279,8 @@ export function CatalogUrlDialog({
   }
 
   const trimmed = value.trim();
-  const invalid = trimmed !== "" && !validUrl(trimmed);
+  const typed = trimmed === "" ? null : catalogUrlOf(trimmed);
+  const invalid = trimmed !== "" && typed === null;
 
   const save = (next: string | null) => {
     if (next !== url) {
@@ -309,7 +312,7 @@ export function CatalogUrlDialog({
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
             {m.cancel()}
           </Button>
-          <Button disabled={invalid} onClick={() => save(trimmed || null)}>
+          <Button disabled={invalid} onClick={() => save(typed)}>
             {m.catalog_url_save()}
           </Button>
         </>
@@ -326,7 +329,7 @@ export function CatalogUrlDialog({
           aria-invalid={invalid || undefined}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === "Enter" && !invalid) save(trimmed || null);
+            if (event.key === "Enter" && !invalid) save(typed);
           }}
         />
         {invalid && <p className="text-sm text-destructive">{m.catalog_url_invalid()}</p>}

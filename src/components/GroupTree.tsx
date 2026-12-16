@@ -31,6 +31,7 @@ import { TimetableDialog } from "@/components/TimetableDialog";
 import type { EditRequest } from "@/components/SubjectEditor";
 import type { Catalog } from "@/lib/primitives/catalog";
 import { groupName, type GroupCategory } from "@/lib/primitives/group";
+import { sameName } from "@/lib/primitives/name";
 import type { Subjects } from "@/lib/primitives/subject";
 import {
   timetableHasUpdate,
@@ -258,7 +259,9 @@ export function GroupTree({
 
       <TimetableDialog
         name={managing}
-        taken={(name) => timetables.some((one) => one.name !== managing && one.name === name)}
+        taken={(name) =>
+          timetables.some((one) => one.name !== managing && sameName(one.name, name))
+        }
         locked={locked}
         onClose={() => setManaging(null)}
         onRename={(to) => managing && onRename(managing, to)}

@@ -84,7 +84,8 @@ export function restoredState(
   after: ProfilesState,
   name: ProfileName,
 ): ProfilesState {
-  if (state.profiles === after.profiles) return before;
+  // A switch of the active profile keeps the list as it is: it counts too.
+  if (state.profiles === after.profiles && state.active === after.active) return before;
   const profile = profileByName(before.profiles, name);
   if (!profile || nameTaken(state.profiles, name)) return state;
   const profiles = [...state.profiles];

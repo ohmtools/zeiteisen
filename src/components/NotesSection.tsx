@@ -472,6 +472,7 @@ export function NotesSection({
             <div
               key={start}
               data-start={start}
+              data-end={lineEnd(notes, start)}
               data-line={start}
               className={cn(
                 "-mx-1 rounded-sm px-1 transition-colors duration-500",
@@ -657,7 +658,15 @@ export function NotesActions({
     );
 
   const onUpload = async (file: File) => {
-    const read = notesFromFile(await file.arrayBuffer(), MAX_NOTES_LENGTH);
+    let bytes: ArrayBuffer;
+    try {
+      bytes = await file.arrayBuffer();
+    } catch {
+      // Moved or deleted since it was picked.
+      toast.error(`${file.name}: ${m.upload_error_json()}`);
+      return;
+    }
+    const read = notesFromFile(bytes, MAX_NOTES_LENGTH);
     if ("error" in read) {
       toast.error(
         `${file.name}: ${
@@ -744,6 +753,7 @@ function Pieces({ pieces, links }: { pieces: NotesPiece[]; links: Links }) {
       <a
         key={piece.start}
         data-start={piece.start}
+        data-end={piece.end}
         href={piece.href}
         tabIndex={-1}
         target="_blank"
@@ -802,6 +812,7 @@ function MentionChip({
         type="button"
         tabIndex={-1}
         data-start={mention.start}
+        data-end={mention.start + mention.text.length}
         title={isOne(mention) ? m.mention_show() : m.mention_show_next()}
         onClick={() => links.onJump(mention)}
         className={cn(
@@ -890,12 +901,16 @@ function MentionChip({
           : m.mention_broken_text({ date: dayDateLabel(mention.days[0]) })
       }
       actions={[
-        ...status.candidates.map((entry) => ({
-          label: m.mention_relink(),
-          detail: `${entry.subject.kind.join(", ")}${entry.subject.group ? ` ${groupName(entry.subject.group)}` : ""} ${formatTime(entry.meeting.startTime)}`,
-          icon: <Link2 />,
-          run: () => replace(mentionToken(entry)),
-        })),
+        // The same class twice that day (in two timetables, or listed twice)
+        // is one link: one button.
+        ...[...new Map(status.candidates.map((entry) => [mentionToken(entry), entry]))].map(
+          ([token, entry]) => ({
+            label: m.mention_relink(),
+            detail: `${entry.subject.kind.join(", ")}${entry.subject.group ? ` ${groupName(entry.subject.group)}` : ""} ${formatTime(entry.meeting.startTime)}`,
+            icon: <Link2 />,
+            run: () => replace(token),
+          }),
+        ),
         keepText,
       ]}
     />
@@ -979,6 +994,7 @@ function NoticeChip({
           type="button"
           tabIndex={-1}
           data-start={mention.start}
+          data-end={mention.start + mention.text.length}
           className={cn(
             CHIP,
             "cursor-pointer border-dashed",
@@ -1009,9 +1025,9 @@ function NoticeChip({
         </div>
       </div>
       <div className="-mx-2 flex flex-col">
-        {actions.map((action) => (
+        {actions.map((action, i) => (
           <Button
-            key={action.label + (action.detail ?? "")}
+            key={i}
             variant="ghost"
             className="justify-start gap-2 px-2"
             onClick={() => {
@@ -1031,6 +1047,12 @@ function NoticeChip({
   );
 }
 
+// Where the line starting at `start` ends, before its line break.
+function lineEnd(notes: string, start: number): number {
+  const end = notes.indexOf("\n", start);
+  return end === -1 ? notes.length : end;
+}
+
 // The offset in the notes of the character under a click on the view, `null`
 // below the last line (the caret then goes to the end).
 function caretAt(x: number, y: number): number | null {
@@ -1047,9 +1069,33 @@ function caretAt(x: number, y: number): number | null {
     offset = range?.startOffset ?? 0;
   }
   if (!node) return null;
+  // Right of a line's last character: its end, also when the line ends in a
+  // chip or a link, which show other text than they stand for.
+  const row = (node instanceof Element ? node : node.parentElement)?.closest<HTMLElement>(
+    "[data-line]",
+  );
+  if (row?.dataset.end !== undefined) {
+    const range = document.createRange();
+    range.selectNodeContents(row);
+    const rects = range.getClientRects();
+    const last = rects[rects.length - 1];
+    const bottom = row.getBoundingClientRect().bottom;
+    if (last && x > last.right && y >= last.top && y <= bottom) return Number(row.dataset.end);
+  }
   if (node.nodeType === Node.TEXT_NODE) {
     const piece = node.parentElement?.closest<HTMLElement>("[data-start]");
-    return piece ? Number(piece.dataset.start) + offset : null;
+    if (!piece) return null;
+    // A link or a chip shows other text than it stands for: a click beside
+    // a chip (right of a line ending in one) goes before or after it, one
+    // at a link's end after its `)`, not into the brackets.
+    if (piece.dataset.end !== undefined) {
+      if (piece.tagName === "BUTTON") {
+        const { left, width } = piece.getBoundingClientRect();
+        return Number(x > left + width / 2 ? piece.dataset.end : piece.dataset.start);
+      }
+      if (offset >= (piece.textContent ?? "").length) return Number(piece.dataset.end);
+    }
+    return Number(piece.dataset.start) + offset;
   }
   // An empty line, or the space beside a checkbox: the line's start.
   const line = node instanceof HTMLElement ? node.closest<HTMLElement>("[data-start]") : null;

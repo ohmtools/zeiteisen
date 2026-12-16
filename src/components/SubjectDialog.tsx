@@ -103,12 +103,33 @@ function SubjectEditor({
   // Field problems show once the user tried to save, not while they type.
   const [tried, setTried] = useState(false);
   const id = useId();
+  // Every opening starts from the stored subject: the editor stays mounted
+  // while closed, and the same timetable and index may name another class by
+  // now (one before it deleted) or none ("Add" again). Only the fields are
+  // keyed per opening, the `Popup` stays (`components/NOTES.md`).
+  const [wasOpen, setWasOpen] = useState(open);
+  const [openings, setOpenings] = useState(0);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (open) {
+      setOpenings(openings + 1);
+      setDraft(draftOf(original ?? undefined));
+      setTried(false);
+    }
+  }
 
   const result = subjectOfDraft(draft);
   const subject = "subject" in result ? result.subject : null;
   const duplicate =
     subject !== null && isDuplicate(timetable.subjects, subject, index ?? undefined);
-  const unchanged = subject !== null && original !== null && sameSubject(subject, original);
+  // The form trims what it reads: a subject stored with a space at an end
+  // (catalog, files) is unchanged as long as the form gives it back trimmed.
+  const reread = subjectOfDraft(draftOf(original ?? undefined));
+  const trimmed = original !== null && "subject" in reread ? reread.subject : null;
+  const unchanged =
+    subject !== null &&
+    original !== null &&
+    (sameSubject(subject, original) || (trimmed !== null && sameSubject(subject, trimmed)));
   const problems = new Set(tried ? result.problems : []);
   const { degrees } = use(OverridesContext);
   // Name hints come from the draft's own degree file only.
@@ -180,6 +201,7 @@ function SubjectEditor({
       }
     >
       <form
+        key={openings}
         className="relative -m-1 -mr-4 flex min-h-0 flex-col gap-4 overflow-y-auto p-1 pr-4"
         onSubmit={(event) => {
           event.preventDefault();

@@ -78,7 +78,8 @@ export function draftOf(subject?: Subject): SubjectDraft {
   const { repeat } = subject;
   const common = {
     name: subject.name,
-    kinds: [...subject.kind],
+    // A file may list a kind twice; the toggles hold each once.
+    kinds: [...new Set(subject.kind)],
     degreeProgram: subject.degreeProgram ?? "",
     group: subject.group ? groupName(subject.group) : "",
     onDemand: subject.onDemand,

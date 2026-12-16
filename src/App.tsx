@@ -168,6 +168,14 @@ export default function App() {
     return link && !isKnownSharedProfile(link, profiles.profiles) ? link : null;
   });
   const [importing, setImportingState] = useState(() => linkPayload !== null);
+  // A link that does not read (cut short by a chat app, from a newer
+  // version) is said, not dropped in silence.
+  const [badLink] = useState(
+    () => window.location.hash.length > 1 && payloadFromLocation() === null,
+  );
+  useEffect(() => {
+    if (badLink) toast.error(m.import_error(), { id: "bad-link" });
+  }, [badLink]);
   // Which timetables the picker may offer, and which of its two modes it is in.
   const [picking, setPickingState] = useState<"new-profile" | "add" | null>(null);
   // Both dialogs offer catalog timetables: ask the catalog again on opening,
@@ -456,13 +464,19 @@ export default function App() {
     entries = weekEntries(timetables, weekStart, events);
   }
 
+  // The general view's blocks have no date (a block of listed dates stands
+  // for every one of them): only links to every Termin of a class point at
+  // them there, dated links and spans in the week view only.
+  const matches = (mention: MentionTarget, entry: Entry) =>
+    (week !== null || isEvery(mention)) && mentionMatches(mention, entry);
+
   const actions: DetailActions = {
     locked: profiles.locked,
     onDisable: (entry) => profiles.setEnabled(entry.timetableName, [entry.index], false),
     onEdit: (entry) => setEditing({ name: entry.timetableName, index: entry.index }),
     onJump: (entry) => jumpToGroup({ timetableName: entry.timetableName, index: entry.index }),
     onInfo: setSubjectInfo,
-    mentionsOf: (entry) => mentions.filter((mention) => mentionMatches(mention, entry)),
+    mentionsOf: (entry) => mentions.filter((mention) => matches(mention, entry)),
     onOpenNote: openNote,
     onMention: mentionInNotes,
   };
@@ -482,7 +496,7 @@ export default function App() {
     const next = status.entry;
     const shown =
       week === null
-        ? onScreen.some((entry) => mentionMatches(mention, entry))
+        ? onScreen.some((entry) => matches(mention, entry))
         : onScreen.some(
             (entry) => entry.key === next.key && entry.meeting.date === next.meeting.date,
           );
@@ -500,9 +514,7 @@ export default function App() {
   const flashed = blockFlash
     ? {
         keys: new Set(
-          entries
-            .filter((entry) => mentionMatches(blockFlash.mention, entry))
-            .map((entry) => entry.key),
+          entries.filter((entry) => matches(blockFlash.mention, entry)).map((entry) => entry.key),
         ),
         nonce: blockFlash.nonce,
       }
@@ -518,7 +530,7 @@ export default function App() {
       .filter(
         (entry) =>
           (anyClass || (entry.meeting.date !== null && mentionedDates.has(entry.meeting.date))) &&
-          mentions.some((mention) => mentionMatches(mention, entry)),
+          mentions.some((mention) => matches(mention, entry)),
       )
       .map((entry) => entry.key),
   );

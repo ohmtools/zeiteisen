@@ -1,4 +1,4 @@
-import { parseQuery, parseURL, withQuery } from "ufo";
+import { parseQuery, withQuery } from "ufo";
 import * as z from "zod/mini";
 import { appRoot } from "@/lib/catalog";
 import { getProfileFile, getSharedTimetables, type Profile } from "@/lib/primitives/profile";
@@ -56,11 +56,15 @@ export function decodeShare(query: string): SharedTimetable[] | null {
 }
 
 // Accepts a whole link, `#v=1&t=…` or the query alone, so the import dialog
-// takes whatever the user copied.
+// takes whatever the user copied: a link inside a message too (words before
+// it, a sentence's full stop or words after it). Both halves of a `t` are
+// base64url, so the punctuation cut off is never part of the link.
 export function decodeShareInput(input: string): SharedTimetable[] | null {
   const text = input.trim();
   if (!text) return null;
-  return decodeShare(text.includes("#") ? parseURL(text).hash.slice(1) : text);
+  const at = text.indexOf("#");
+  const [query] = (at < 0 ? text : text.slice(at + 1)).split(/\s/);
+  return decodeShare(query.replace(/[.,;:!?)\]>'"]+$/, ""));
 }
 
 // The link that was opened directly. Read once on the first render, before

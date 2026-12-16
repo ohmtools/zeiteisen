@@ -52,6 +52,13 @@ describe("decodeShareInput", () => {
     expect(decodeShareInput(`  ${query}  `)).toEqual(expected);
   });
 
+  it("takes a link out of a message", () => {
+    const link = `https://example.org/s/#${query}`;
+    expect(decodeShareInput(`Plan: ${link}`)).toEqual(expected);
+    expect(decodeShareInput(`Hier mein Plan: ${link}. Bis morgen!`)).toEqual(expected);
+    expect(decodeShareInput(`(${link})`)).toEqual(expected);
+  });
+
   it("is null for empty or broken input", () => {
     expect(decodeShareInput("   ")).toBeNull();
     expect(decodeShareInput("https://example.org/#v=1&t=")).toBeNull();

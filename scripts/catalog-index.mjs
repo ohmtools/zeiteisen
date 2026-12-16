@@ -115,6 +115,11 @@ function checkPath(relative, kind) {
     const problem = nameProblem(segment);
     if (problem) process.stderr.write(`warning: ${relative}: "${segment}" ${problems[problem]}\n`);
   }
+  // The app requests the path as it stands: `#` starts the URL's fragment
+  // and `%` an escape, so the download misses while the picker lists it.
+  if (/[#%]/.test(relative)) {
+    process.stderr.write(`warning: ${relative}: contains # or %, the app cannot download it\n`);
+  }
   if (kind !== "timetables") return;
   const name = nameFromFile(relative);
   const shown = cleanName(name, "Timetable");

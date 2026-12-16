@@ -20,7 +20,9 @@ import {
   seriesIn,
   successorIndex,
 } from "@/lib/mentions";
+import { groupName } from "@/lib/primitives/group";
 import type { Subjects } from "@/lib/primitives/subject";
+import type { Entry } from "@/lib/layout";
 import type { Timetable } from "@/lib/primitives/timetable";
 
 const DATES: SemesterDates = {
@@ -601,6 +603,27 @@ describe("the picker", () => {
       date: "2026-10-26",
       weekday: null,
       week: null,
+      group: null,
     });
+  });
+
+  it("reads a day that does not exist as a word", () => {
+    expect(parseMentionQuery("31.2", TODAY)).toMatchObject({ words: ["31.2"], date: null });
+    expect(parseMentionQuery("13.13", TODAY)).toMatchObject({ words: ["13.13"], date: null });
+    expect(parseMentionQuery("29.2.2027", TODAY)).toMatchObject({ date: null });
+    // No 29.2. from last year to next year.
+    expect(parseMentionQuery("29.2", TODAY)).toMatchObject({ words: ["29.2"], date: null });
+  });
+
+  it("reads a date typed like a group as the group of a class of it", () => {
+    const grouped = (entry: Entry) =>
+      `${haystack(entry)} ${entry.subject.group ? groupName(entry.subject.group) : ""}`;
+    const query = parseMentionQuery("ma3 2.1", TODAY);
+    expect(query.group).toBe("2.1");
+    const rows = pickerRows(series, query, grouped, TODAY);
+    expect(rows.map((row) => [row.entry.meeting.date, row.exact])).toEqual([["2026-10-26", false]]);
+    // With a dot or a year it is a day only.
+    expect(parseMentionQuery("2.1.", TODAY).group).toBeNull();
+    expect(pickerRows(series, parseMentionQuery("ma3 2.1.", TODAY), grouped, TODAY)).toEqual([]);
   });
 });

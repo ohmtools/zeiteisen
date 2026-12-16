@@ -48,8 +48,9 @@ re-implements primitive logic.
   every Termin of a class, or hand-typed of part of a label, several days,
   `@[date+ …]` / `@[date- …]` from / up to a day, the words in any order
   (`mentionFields`: `days`, `from`, `until`, `time`), all hidden in the UI:
-  `src/components/NOTES.md`; never for words), every piece with
-  its offset in the text; `toggleTask` changes the one box character;
+  `src/components/NOTES.md`; never for words; a stray `@[` before a link
+  does not take it in), every piece with its offset in the text (links
+  their end too); `toggleTask` changes the one box character;
   `insertLine` / `insertInline` / `opensMention` are the insert bar's and
   the picker's text edits. `notesFromFile` reads an uploaded notes file
   (UTF-8, line ends, limit).
@@ -100,6 +101,9 @@ re-implements primitive logic.
   app fetches must resolve against `appRoot()` (`catalog.ts`), not the page:
   on `/s/` the built-in `catalog/` would miss.
   `MAX_SHARE_LENGTH` 1500; four real-size timetables stay far below.
+  `decodeShareInput` takes a link out of a message too: from its `#` to the
+  next space, a sentence's punctuation after it cut off (base64url never
+  holds it).
 - `download.ts` — Blob URL downloads. The URL is revoked after 10s: revoking
   in the same task as `click()` cancels the download in Chromium when several
   files are saved in one go.

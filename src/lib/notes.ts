@@ -9,8 +9,8 @@ import { Kind } from "@/lib/primitives/subject";
 export type NotesPiece =
   | { kind: "text"; start: number; text: string }
   // A bare address is its own text; `[text](url)` shows its text alone,
-  // `start` is where that text begins.
-  | { kind: "link"; start: number; text: string; href: string }
+  // `start` is where that text begins, `end` where the link's `)` ends.
+  | { kind: "link"; start: number; end: number; text: string; href: string }
   // `@[2026-10-26 09:45 MA3 Ue 2.1]`: the Termin on that date at that start
   // time whose name, kinds and group the label spells (`@/lib/mentions`).
   // `@[MA3 Ue 2.1]`, without date and time: every Termin of that class.
@@ -51,8 +51,9 @@ const HEADING = /^#{1,3} /;
 // A link to a Termin: date, start time and label, brackets around; without
 // date and time a link to every Termin of the class; a sign after the date:
 // every Termin from / up to it, the time optional. Read word by word
-// (`mentionFields`), so in any order.
-const MENTION = /@\[([^\]\n]+)\]/g;
+// (`mentionFields`), so in any order. A stray `@[` before one does not take
+// it in: the link starts at the last `@[` before its `]`.
+const MENTION = /@\[((?:(?!@\[)[^\]\n])+)\]/g;
 const DATE = /^(\d{4}-\d{2}-\d{2})([+-])?$/;
 const TIME = /^(\d{1,2}):(\d{2})$/;
 const GROUP = /^\d+\.\d+$/;
@@ -233,7 +234,13 @@ function namedLinkPieces(text: string, start: number): NotesPiece[] {
     if (!href || label.trim() === "") continue;
     const at = match.index;
     if (at > last) pieces.push(...linkPieces(text.slice(last, at), start + last));
-    pieces.push({ kind: "link", start: start + at + 1, text: label, href });
+    pieces.push({
+      kind: "link",
+      start: start + at + 1,
+      end: start + at + match[0].length,
+      text: label,
+      href,
+    });
     last = at + match[0].length;
   }
   if (last < text.length) pieces.push(...linkPieces(text.slice(last), start + last));
@@ -249,7 +256,13 @@ function linkPieces(text: string, start: number): NotesPiece[] {
     if (!href) continue;
     const at = match.index;
     if (at > last) pieces.push({ kind: "text", start: start + last, text: text.slice(last, at) });
-    pieces.push({ kind: "link", start: start + at, text: link, href });
+    pieces.push({
+      kind: "link",
+      start: start + at,
+      end: start + at + link.length,
+      text: link,
+      href,
+    });
     last = at + link.length;
   }
   if (last < text.length)
@@ -294,7 +307,9 @@ export function insertLine(
   at: number,
   prefix: string,
 ): { text: string; caret: number } {
-  const lineStart = text.lastIndexOf("\n", at - 1) + 1;
+  // `lastIndexOf` reads -1 as 0: at the very start, a line break there is the
+  // end of this line, not the start.
+  const lineStart = at === 0 ? 0 : text.lastIndexOf("\n", at - 1) + 1;
   const found = text.indexOf("\n", at);
   const lineEnd = found === -1 ? text.length : found;
   if (text.slice(lineStart, lineEnd).trim() === "") {
@@ -355,7 +370,8 @@ export function insertLink(
 export function linkHref(url: string): string | null {
   const typed = url.trim();
   if (typed === "" || /\s/.test(typed)) return null;
-  const absolute = /^[a-z][a-z\d+.-]*:/i.test(typed) ? typed : `https://${typed}`;
+  // "example.com:8080/x" names a port, not a scheme.
+  const absolute = /^[a-z][a-z\d+.-]*:(?!\d)/i.test(typed) ? typed : `https://${typed}`;
   try {
     const parsed = new URL(absolute);
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;

@@ -54,10 +54,26 @@ export function useProfiles() {
   const refused = useRef(false);
   // What storage held on load: writing it back is no change of the user's.
   const loaded = useRef(state.profiles);
+  // The profiles another tab wrote, as this tab took them over, and the
+  // active profile it went on with (`undefined` until that render): storage
+  // holds them already. Writing them back would put this tab's active
+  // profile over the one the other tab chose (a restored backup's too); a
+  // tab that takes a change over does not act on it. A profile picked here
+  // afterwards is written as ever.
+  const takenOver = useRef<{ profiles: Profile[]; active?: ProfileName | null } | null>(null);
 
   // Every change is persisted. The write carries every timetable, so a browser
   // that refuses it costs real data on the next reload — say so once.
   useEffect(() => {
+    const over = takenOver.current;
+    if (over?.profiles === state.profiles) {
+      if (over.active === undefined) over.active = state.active;
+      else if (state.active !== over.active) {
+        if (state.active) saveActive(state.active);
+        over.active = null;
+      }
+      return;
+    }
     if (saveProfiles(state.profiles)) {
       refused.current = false;
       if (state.profiles !== loaded.current) requestPersistence();
@@ -74,6 +90,7 @@ export function useProfiles() {
   useStorageSync([PROFILES_KEY], () => {
     const profiles = loadProfiles();
     loaded.current = profiles;
+    takenOver.current = { profiles };
     setState((previous) => syncedState(previous, profiles));
   });
 

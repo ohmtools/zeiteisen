@@ -113,6 +113,15 @@ describe("restoredState (undo a deleted profile)", () => {
     expect(back.active).toBe("D");
   });
 
+  it("keeps a profile switched to since", () => {
+    const before = state("A", a, b, profile("C", []));
+    const after = removedState(before, "B");
+    const switched = { ...after, active: "C" };
+    const back = restoredState(switched, before, after, "B");
+    expect(names(back)).toEqual(["A", "B", "C"]);
+    expect(back.active).toBe("C");
+  });
+
   it("leaves it gone when its name is taken by now", () => {
     const before = state("A", a, b);
     const after = removedState(before, "B");

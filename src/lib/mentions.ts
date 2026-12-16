@@ -1,5 +1,5 @@
 import { addDays, addWeeks, isAfter, parseISO, startOfISOWeek } from "date-fns";
-import { groupName } from "@/lib/primitives/group";
+import { groupName, parseGroupName } from "@/lib/primitives/group";
 import type { SemesterDates } from "@/lib/primitives/meta";
 import { lectureRange, type DateRange } from "@/lib/primitives/occurrence";
 import type { Profile, ProfileName } from "@/lib/primitives/profile";
@@ -576,12 +576,14 @@ export function seriesIn(
 // What the picker's field narrows by: words (name, kind, group, room, …)
 // and at most one day: a date ("9.11", "9.11.2026"), "heute" / "today",
 // "morgen" / "tomorrow", a weekday ("mi", "wed") or a calendar week
-// ("kw46", "cw46").
+// ("kw46", "cw46"). `group`: the date was typed like a group ("2.1", no
+// dot after it, no year), so a class of that group reads it as its group.
 export type MentionQuery = {
   words: string[];
   date: string | null;
   weekday: Day | null;
   week: number | null;
+  group: string | null;
 };
 
 const WEEKDAYS: Record<string, Day> = {
@@ -608,20 +610,21 @@ const WEEKDAYS: Record<string, Day> = {
 };
 
 export function parseMentionQuery(query: string, today: Date): MentionQuery {
-  const parsed: MentionQuery = { words: [], date: null, weekday: null, week: null };
+  const parsed: MentionQuery = { words: [], date: null, weekday: null, week: null, group: null };
   for (const token of query.toLowerCase().split(/\s+/).filter(Boolean)) {
-    const date = /^(\d{1,2})\.(\d{1,2})\.?(\d{4})?$/.exec(token);
+    const date = /^(\d{1,2})\.(\d{1,2})(\.?)(\d{4})?$/.exec(token);
     const week = /^(?:kw|cw)(\d{1,2})$/.exec(token);
-    if (date) {
-      const day = Number(date[1]);
-      const month = Number(date[2]) - 1;
-      parsed.date = isoDay(
-        date[3] ? new Date(Number(date[3]), month, day) : nearestDate(today, month, day),
-      );
+    // "31.2" is no day: a word, not the 3rd of March.
+    const found = date && dateOf(today, Number(date[1]), Number(date[2]) - 1, date[4]);
+    if (date && found) {
+      parsed.date = isoDay(found);
+      parsed.group = !date[3] && !date[4] && parseGroupName(token) !== null ? token : null;
     } else if (token === "heute" || token === "today") {
       parsed.date = isoDay(today);
+      parsed.group = null;
     } else if (token === "morgen" || token === "tomorrow") {
       parsed.date = isoDay(addDays(today, 1));
+      parsed.group = null;
     } else if (week) {
       parsed.week = Number(week[1]);
     } else if (token in WEEKDAYS) {
@@ -633,16 +636,33 @@ export function parseMentionQuery(query: string, today: Date): MentionQuery {
   return parsed;
 }
 
+// A typed date: with its year, else the nearest; `null` when there is no
+// such day.
+function dateOf(today: Date, day: number, month: number, year: string | undefined): Date | null {
+  return year ? realDate(Number(year), month, day) : nearestDate(today, month, day);
+}
+
+// That day, `null` when it does not exist (`new Date` would roll 31.2. over
+// into March).
+function realDate(year: number, month: number, day: number): Date | null {
+  const date = new Date(year, month, day);
+  return date.getMonth() === month && date.getDate() === day ? date : null;
+}
+
 // "9.11" without a year: the 9.11. closest to today (last year's in
-// January, next year's in December).
-function nearestDate(today: Date, month: number, day: number): Date {
+// January, next year's in December), of the three years those that have it.
+function nearestDate(today: Date, month: number, day: number): Date | null {
   const year = today.getFullYear();
   return [year - 1, year, year + 1]
-    .map((one) => new Date(one, month, day))
-    .reduce((best, one) =>
-      Math.abs(one.getTime() - today.getTime()) < Math.abs(best.getTime() - today.getTime())
-        ? one
-        : best,
+    .map((one) => realDate(one, month, day))
+    .filter((one) => one !== null)
+    .reduce<Date | null>(
+      (best, one) =>
+        best === null ||
+        Math.abs(one.getTime() - today.getTime()) < Math.abs(best.getTime() - today.getTime())
+          ? one
+          : best,
+      null,
     );
 }
 
@@ -664,30 +684,32 @@ export function pickerRows(
   haystack: (entry: Entry) => string,
   today: Date,
 ): PickerRow[] {
-  const matching = series.filter((one) => {
-    const text = haystack(one.entry).toLowerCase();
-    return query.words.every((word) => text.includes(word));
-  });
   const from = isoDay(today);
-  if (query.date !== null || query.week !== null) {
-    return matching.flatMap((one) =>
-      one.dates
+  return series.flatMap((one): PickerRow[] => {
+    const text = haystack(one.entry).toLowerCase();
+    if (!query.words.every((word) => text.includes(word))) return [];
+    // "2.1" is a day and a group: the classes of group 2.1 take it as theirs.
+    const date =
+      query.group !== null && text.split(/\s+/).includes(query.group) ? null : query.date;
+    if (date !== null || query.week !== null) {
+      return one.dates
         .filter(({ meeting }) =>
-          query.date !== null
-            ? meeting.date === query.date
+          date !== null
+            ? meeting.date === date
             : isoWeek(parseISO(meeting.date!)) === query.week &&
               (query.weekday === null || meeting.day === query.weekday),
         )
-        .map((entry) => ({ series: one, entry, exact: true })),
-    );
-  }
-  return matching
-    .filter((one) => query.weekday === null || one.entry.meeting.day === query.weekday)
-    .map((one) => ({
-      series: one,
-      entry: one.dates.find(({ meeting }) => meeting.date! >= from) ?? one.dates.at(-1)!,
-      exact: false,
-    }));
+        .map((entry) => ({ series: one, entry, exact: true }));
+    }
+    if (query.weekday !== null && one.entry.meeting.day !== query.weekday) return [];
+    return [
+      {
+        series: one,
+        entry: one.dates.find(({ meeting }) => meeting.date! >= from) ?? one.dates.at(-1)!,
+        exact: false,
+      },
+    ];
+  });
 }
 
 // A picked Termin: its block on its date (a block's key repeats weekly).
