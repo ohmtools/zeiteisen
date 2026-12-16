@@ -483,9 +483,24 @@ const timeSchema = z.object({
   minute: z.int().check(z.minimum(0), z.maximum(59)),
 });
 
+// ohash writes a text as `'…'` without escaping, so an apostrophe right
+// before `,`, `]` or `}` could pass for the text's end and the rest for
+// other fields: `X',note:'n` without a note hashed like `X` with note `n`.
+// Such texts are refused (user decision, no migration: none was ever seen;
+// "O'Neill", "don't" stay fine). A regex rather than a refine, so the AI
+// skill's JSON schema carries it as a `pattern`.
+const HASH_SAFE = /^(?:[^']|'(?![,\]}]))*$/;
+
+// Whether a subject's text would make its hash ambiguous (`HASH_SAFE`).
+export function breaksHash(text: string): boolean {
+  return !HASH_SAFE.test(text);
+}
+
+const hashSafe = z.regex(HASH_SAFE, { message: "no ' right before , ] or }" });
+
 const slotShape = {
-  professor: z._default(z.string(), ""),
-  location: z._default(z.string(), ""),
+  professor: z._default(z.string().check(hashSafe), ""),
+  location: z._default(z.string().check(hashSafe), ""),
   startTime: timeSchema,
   endTime: timeSchema,
 };
@@ -526,13 +541,13 @@ export const repeatSchema: z.ZodMiniType<Repeat> = z.discriminatedUnion("type", 
 
 export const subjectSchema: z.ZodMiniType<Subject> = z.object({
   repeat: repeatSchema,
-  name: z.string().check(z.minLength(1)),
+  name: z.string().check(z.minLength(1), hashSafe),
   kind: z.array(z.enum(enumValues(Kind))).check(z.minLength(1)),
   // Only a lookup key into the loaded degree tables, never fetched.
-  degreeProgram: z.optional(z.string().check(z.minLength(1))),
+  degreeProgram: z.optional(z.string().check(z.minLength(1), hashSafe)),
   group: z.optional(groupSchema),
   onDemand: z._default(z.boolean(), false),
-  note: z.optional(z.string()),
+  note: z.optional(z.string().check(hashSafe)),
 });
 
 // A timetable file is a plain `Subject[]`.

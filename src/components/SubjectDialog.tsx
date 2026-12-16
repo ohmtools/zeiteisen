@@ -14,6 +14,7 @@ import { LazyCalendar } from "@/components/LazyCalendar";
 import { OverridesContext } from "@/components/OverridesContext";
 import { SuggestInput, type Suggestion } from "@/components/SuggestInput";
 import {
+  breaksHash,
   isDuplicate,
   isIsoDate,
   Kind,
@@ -132,6 +133,9 @@ function SubjectEditor({
     original !== null &&
     (sameSubject(subject, original) || (trimmed !== null && sameSubject(subject, trimmed)));
   const problems = new Set(tried ? result.problems : []);
+  // The field whose text the hash could not tell apart says so.
+  const quoteProblem = (text: string) =>
+    problems.has("quote") && breaksHash(text.trim()) ? m.subject_error_quote() : null;
   const { degrees } = use(OverridesContext);
   // Name hints come from the draft's own degree file only.
   const table = degreeTableOf(draft.degreeProgram || undefined, degrees);
@@ -209,7 +213,11 @@ function SubjectEditor({
           save();
         }}
       >
-        <Field label={m.subject_name()} htmlFor={id + "name"} problem={problemOf(problems, "name")}>
+        <Field
+          label={m.subject_name()}
+          htmlFor={id + "name"}
+          problem={problemOf(problems, "name") ?? quoteProblem(draft.name)}
+        >
           <SuggestInput
             id={id + "name"}
             autoFocus
@@ -219,11 +227,15 @@ function SubjectEditor({
               const full = subjectName(code, draft.degreeProgram, degrees);
               return { value: code, hint: full === code ? undefined : full };
             })}
-            aria-invalid={problems.has("name") || undefined}
+            aria-invalid={problems.has("name") || quoteProblem(draft.name) !== null || undefined}
           />
         </Field>
 
-        <Field label={m.subject_degree_program()} htmlFor={id + "program"}>
+        <Field
+          label={m.subject_degree_program()}
+          htmlFor={id + "program"}
+          problem={quoteProblem(draft.degreeProgram)}
+        >
           <Popup
             kind="select"
             id={id + "program"}
@@ -306,6 +318,7 @@ function SubjectEditor({
             draft={draft}
             suggestions={suggestions}
             problems={problems}
+            quoteProblem={quoteProblem}
             onChange={(dates) => change({ dates })}
           />
         ) : (
@@ -313,14 +326,16 @@ function SubjectEditor({
             slot={draft.slot}
             suggestions={suggestions}
             timeProblem={problems.has("time")}
+            quoteProblem={quoteProblem}
             onChange={(slot) => change({ slot })}
           />
         )}
 
-        <Field label={m.subject_note()} htmlFor={id + "note"}>
+        <Field label={m.subject_note()} htmlFor={id + "note"} problem={quoteProblem(draft.note)}>
           <Input
             id={id + "note"}
             value={draft.note}
+            aria-invalid={quoteProblem(draft.note) !== null || undefined}
             onChange={(event) => change({ note: event.target.value })}
           />
         </Field>
@@ -360,6 +375,7 @@ const PROBLEM_TEXT: Record<DraftProblem, () => string> = {
   name: () => m.subject_error_name(),
   kinds: () => m.subject_error_kinds(),
   group: () => m.subject_error_group({ max: MAX_CATEGORY }),
+  quote: () => m.subject_error_quote(),
   time: () => m.subject_error_time(),
   dates: () => m.subject_error_dates(),
   date: () => m.subject_error_date(),
@@ -467,30 +483,36 @@ function TimeInputs({
 function PlaceInputs({
   slot,
   suggestions,
+  quoteProblem,
   onChange,
 }: {
   slot: SlotDraft;
   suggestions: Suggestions;
+  quoteProblem: (text: string) => string | null;
   onChange: (slot: SlotDraft) => void;
 }) {
   const id = useId();
   const plain = (values: string[]): Suggestion[] => values.map((value) => ({ value }));
+  const location = quoteProblem(slot.location);
+  const professor = quoteProblem(slot.professor);
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <Field label={m.subject_location()} htmlFor={id + "location"}>
+      <Field label={m.subject_location()} htmlFor={id + "location"} problem={location}>
         <SuggestInput
           id={id + "location"}
           value={slot.location}
           onValueChange={(location) => onChange({ ...slot, location })}
           suggestions={plain(suggestions.locations)}
+          aria-invalid={location !== null || undefined}
         />
       </Field>
-      <Field label={m.subject_professor()} htmlFor={id + "professor"}>
+      <Field label={m.subject_professor()} htmlFor={id + "professor"} problem={professor}>
         <SuggestInput
           id={id + "professor"}
           value={slot.professor}
           onValueChange={(professor) => onChange({ ...slot, professor })}
           suggestions={plain(suggestions.professors)}
+          aria-invalid={professor !== null || undefined}
         />
       </Field>
     </div>
@@ -503,11 +525,13 @@ function SlotEditor({
   slot,
   suggestions,
   timeProblem,
+  quoteProblem,
   onChange,
 }: {
   slot: SlotDraft;
   suggestions: Suggestions;
   timeProblem: boolean;
+  quoteProblem: (text: string) => string | null;
   onChange: (slot: SlotDraft) => void;
 }) {
   return (
@@ -522,7 +546,12 @@ function SlotEditor({
         {timeProblem && <p className="text-xs text-destructive">{m.subject_error_time()}</p>}
         <SlotChips slot={slot} suggestions={suggestions} onChange={onChange} />
       </div>
-      <PlaceInputs slot={slot} suggestions={suggestions} onChange={onChange} />
+      <PlaceInputs
+        slot={slot}
+        suggestions={suggestions}
+        quoteProblem={quoteProblem}
+        onChange={onChange}
+      />
     </>
   );
 }
@@ -566,11 +595,13 @@ function DatesEditor({
   draft,
   suggestions,
   problems,
+  quoteProblem,
   onChange,
 }: {
   draft: SubjectDraft;
   suggestions: Suggestions;
   problems: ReadonlySet<DraftProblem>;
+  quoteProblem: (text: string) => string | null;
   onChange: (dates: SubjectDraft["dates"]) => void;
 }) {
   const { dates } = draft;
@@ -621,6 +652,7 @@ function DatesEditor({
               <PlaceInputs
                 slot={dated}
                 suggestions={suggestions}
+                quoteProblem={quoteProblem}
                 onChange={(slot) => setRow(i, slot)}
               />
             </li>

@@ -1,6 +1,7 @@
 import { addDays, format, parseISO } from "date-fns";
 import { groupName, parseGroupName } from "@/lib/primitives/group";
 import {
+  breaksHash,
   Day,
   endsAfterStart,
   formatTime,
@@ -46,7 +47,7 @@ export type SubjectDraft = {
 };
 
 // What stops a draft from becoming a subject, one code per broken field.
-export type DraftProblem = "name" | "kinds" | "group" | "time" | "dates" | "date";
+export type DraftProblem = "name" | "kinds" | "group" | "time" | "dates" | "date" | "quote";
 
 function slotDraft(slot: Slot): SlotDraft {
   return {
@@ -133,6 +134,11 @@ export function subjectOfDraft(draft: SubjectDraft): DraftResult {
     if (!slot) problems.push("time");
     else repeat = { type: draft.type, day: draft.day, ...slot };
   }
+  // A text the hash could not tell apart (`breaksHash`); its field says which.
+  const slots = draft.type === "I" ? draft.dates : [draft.slot];
+  const texts = [draft.name, draft.degreeProgram, draft.note];
+  texts.push(...slots.flatMap((slot) => [slot.professor, slot.location]));
+  if (texts.some((text) => breaksHash(text.trim()))) problems.push("quote");
   if (problems.length > 0 || !repeat) return { problems };
 
   // Optional keys are left out rather than set to `undefined`: content

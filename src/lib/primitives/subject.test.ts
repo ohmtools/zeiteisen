@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { dated, subject } from "./fixtures.test-util";
 import {
+  breaksHash,
   formatTime,
   HASH_LENGTH,
   isDuplicate,
@@ -58,6 +59,47 @@ test("a slot must end after it starts, weekly and dated alike", () => {
   const [slot] = once.dates;
   const late = { ...once, dates: [{ ...slot, startTime: { hour: 10, minute: 0 } }] };
   expect(subjectSchema.safeParse({ ...weekly, repeat: late }).success).toBe(false);
+});
+
+test("an apostrophe right before , ] or } is refused: the hash could not tell it apart", () => {
+  // Without the rule these two hashed alike.
+  const forged = { ...subject("X',note:'n") };
+  const real = { ...subject("X"), note: "n" };
+  expect(subjectSchema.safeParse(forged).success).toBe(false);
+  expect(subjectSchema.safeParse(real).success).toBe(true);
+  for (const text of ["a',b", "a']", "a'}", "'}"]) expect(breaksHash(text)).toBe(true);
+  for (const text of ["O'Neill", "don't", "it's'", "'", "Raum 'A'", "a\n'b", ""]) {
+    expect(breaksHash(text)).toBe(false);
+  }
+  // Every free text of a subject: name, note, degree program, room, lecturer.
+  const base = subject("M1");
+  const weeklyRepeat = base.repeat as Extract<typeof base.repeat, { day: unknown }>;
+  for (const bad of [
+    { ...base, note: "a',b" },
+    { ...base, degreeProgram: "B-EI',x" },
+    { ...base, repeat: { ...weeklyRepeat, location: "WE']" } },
+    { ...base, repeat: { ...weeklyRepeat, professor: "O'}" } },
+    {
+      ...base,
+      repeat: {
+        type: "I",
+        dates: [
+          {
+            date: "2026-10-05",
+            professor: "x',y",
+            location: "",
+            startTime: { hour: 8, minute: 0 },
+            endTime: { hour: 9, minute: 30 },
+          },
+        ],
+      },
+    },
+  ]) {
+    expect(subjectSchema.safeParse(bad).success).toBe(false);
+  }
+  expect(subjectSchema.safeParse({ ...base, note: "Prof. O'Neill, don't forget" }).success).toBe(
+    true,
+  );
 });
 
 test("times read and write as HH:MM", () => {

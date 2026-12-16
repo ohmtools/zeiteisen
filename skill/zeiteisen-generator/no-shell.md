@@ -144,7 +144,9 @@ following steps 2-4 of `degree/instructions.md`:
   present, is the same on every entry, a bare name without extension or `/`
   (`B-ABC`, not `B-ABC.degree`) that follows the file name rules above; a
   group's `index` is at most its `category` (category n has groups n.1 to
-  n.n: `2.3` does not exist).
+  n.n: `2.3` does not exist); no `name`, `note`, `degreeProgram`,
+  `professor` or `location` has an apostrophe `'` right before `,`, `]` or
+  `}` (write `’` or leave it out).
 - **Dates file:** `lectureEnd` is not before `lectureStart`.
 - **Degree file:** every code only once; each description at most
   100 words per language (count them); all texts one line, no Markdown.

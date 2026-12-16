@@ -163,6 +163,12 @@ deciding when to ask).
 
 ## 10. Change log
 
+- Schema change (user decision, from the app): no subject text (`name`,
+  `note`, `degreeProgram`, `professor`, `location`) holds an apostrophe `'`
+  right before `,`, `]` or `}` (a `pattern` in the timetable schema;
+  `validate.py` words it): the app's fingerprint of a timetable could not
+  tell such a text apart from other fields.
+
 - Schema change (user decision, from the app): a group's `category` is at
   most 99 (`maximum` in the timetable schema): an absurd one from a typo
   hung the app's group tree. `CONIN$` and `CONOUT$` are reserved names like

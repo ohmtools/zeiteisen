@@ -35,7 +35,14 @@ parameter so tests run without a browser.
   every hash cut to 8 characters (`shortHash`): a device holds at most a few
   hundred subjects. Recomputed on every call on purpose, no caching.
   `subject.test.ts` pins one hash so an ohash upgrade that changes `serialize`
-  fails a test.
+  fails a test. `serialize` writes a text as `'…'` without escaping, so an
+  apostrophe right before `,`, `]` or `}` could pass for its end (`X',note:'n`
+  without a note hashed like `X` with note `n`): the schema refuses exactly
+  that in every free text of a subject (name, note, degree program, room,
+  lecturer; `breaksHash`, a regex so the JSON schema keeps it). User
+  decision, without migration: never seen in real data; "O'Neill" and
+  "don't" stay fine. Changing the hash instead would break every link,
+  catalog and `rejected`.
 - `SubjectID` (`name:kinds:group`) is not unique (BEI3 lists `ELK1:SU:2.1`
   twice): a subject is addressed by its index into its `Subjects`.
 - Optional keys are left out, never `undefined` (`sameSubject` compares the

@@ -92,7 +92,10 @@ async function read(relative) {
 // defaults filled in by the schema count the same as written-out ones.
 function timetableHash(json) {
   const parsed = subjectsFileSchema.safeParse(json);
-  if (!parsed.success) throw new Error("not a list of subjects");
+  if (!parsed.success) {
+    const [issue] = parsed.error.issues;
+    throw new Error(`not a timetable the app reads (${issue.path.join(".")}: ${issue.message})`);
+  }
   return subjectsHash(parsed.data);
 }
 

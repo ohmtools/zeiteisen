@@ -12,7 +12,8 @@ Checks, in addition to the JSON schema itself:
   * `uri` formats are absolute http(s) URLs without raw spaces/non-ASCII
   * timetable: a group index is at most its category (group 2.3 does not
     exist), and every slot ends after it starts; the app refuses the first
-    and cannot show the second
+    and cannot show the second; no text holds an apostrophe ' right before
+    , ] or } (the app refuses it: its fingerprint could not tell it apart)
   * dates: `lectureEnd` is not before `lectureStart`; the app refuses it
   * timetable: `degreeProgram`, if present, is one value on every entry, the
     bare name of a degree file (`B-ABC` for `B-ABC.degree`): a valid file
@@ -310,6 +311,12 @@ def describe(error):
         return [
             f"{jpath(error)}: matches none (or several) of the allowed shapes; "
             f'`type` must be "I" (with `dates`) or a weekly value (with `day`)'
+        ]
+    if error.validator == "pattern" and "'(?!" in str(error.validator_value):
+        # the app's fingerprint rule (`breaksHash` in src/lib/primitives/subject.ts)
+        return [
+            f"{jpath(error)}: {error.instance!r} has an apostrophe ' right before , ] or }}; "
+            f"the app refuses it (write ’ or leave the apostrophe out)"
         ]
     return [f"{jpath(error)}: {error.message}"]
 

@@ -42,6 +42,27 @@ describe("draft round trip", () => {
     expect(subjectOfDraft(draft).problems).toEqual(["name", "kinds", "group", "time"]);
     expect(subjectOfDraft({ ...draftOf(), name: "M1", type: "I" }).problems).toEqual(["dates"]);
   });
+
+  it("refuses a text the hash could not tell apart, wherever it is typed", () => {
+    const slot = { professor: "", location: "", start: "08:00", end: "09:30" };
+    const draft = { ...draftOf(), name: "M1", slot };
+    expect(subjectOfDraft(draft).problems).toEqual([]);
+    expect(subjectOfDraft({ ...draft, name: "M1',x" }).problems).toEqual(["quote"]);
+    expect(subjectOfDraft({ ...draft, note: "a']" }).problems).toEqual(["quote"]);
+    expect(subjectOfDraft({ ...draft, slot: { ...slot, professor: "O'}" } }).problems).toEqual([
+      "quote",
+    ]);
+    expect(
+      subjectOfDraft({
+        ...draft,
+        type: "I",
+        dates: [{ ...slot, date: "2026-10-05", location: "WE',1" }],
+      }).problems,
+    ).toEqual(["quote"]);
+    expect(subjectOfDraft({ ...draft, slot: { ...slot, professor: "O'Neill" } }).problems).toEqual(
+      [],
+    );
+  });
 });
 
 describe("dates", () => {

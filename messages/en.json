@@ -148,6 +148,7 @@
   "subject_error_date": "Every date needs a day.",
   "subject_error_dates": "Add at least one date.",
   "subject_error_duplicate": "This timetable already holds exactly this subject.",
+  "subject_error_quote": "An apostrophe ' may not stand right before , ] or }.",
   "subject_error_group": "Write the group as category.index, e.g. 2.1, the category at most {max}, or leave it empty.",
   "subject_error_kinds": "Pick at least one kind.",
   "subject_error_name": "Enter the subject's name.",

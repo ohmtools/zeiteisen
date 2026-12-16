@@ -562,7 +562,9 @@ label]`, several as `@[day day … time? label]` (the time when they share
 - Subject editor: every opening starts from the stored subject (the
   editor stays mounted while closed, and the same timetable and index may
   name another class by now, or none: "Add" again); like the link popup,
-  only its fields are keyed per opening. Save stays off while the form
+  only its fields are keyed per opening. A text with an apostrophe right
+  before `,`, `]` or `}` (`breaksHash`) is refused at its own field. Save
+  stays off while the form
   gives the subject back as stored or merely trimmed (a file's trailing
   space is no change that should end catalog updates).
 - Subject editor: an optional "Degree program" select (None + every degree

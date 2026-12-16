@@ -26,11 +26,13 @@
                     },
                     "professor": {
                       "default": "",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^(?:[^']|'(?![,\\]}]))*$"
                     },
                     "location": {
                       "default": "",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^(?:[^']|'(?![,\\]}]))*$"
                     },
                     "startTime": {
                       "type": "object",
@@ -114,11 +116,13 @@
               },
               "professor": {
                 "default": "",
-                "type": "string"
+                "type": "string",
+                "pattern": "^(?:[^']|'(?![,\\]}]))*$"
               },
               "location": {
                 "default": "",
-                "type": "string"
+                "type": "string",
+                "pattern": "^(?:[^']|'(?![,\\]}]))*$"
               },
               "startTime": {
                 "type": "object",
@@ -170,7 +174,8 @@
       },
       "name": {
         "type": "string",
-        "minLength": 1
+        "minLength": 1,
+        "pattern": "^(?:[^']|'(?![,\\]}]))*$"
       },
       "kind": {
         "minItems": 1,
@@ -189,7 +194,8 @@
       },
       "degreeProgram": {
         "type": "string",
-        "minLength": 1
+        "minLength": 1,
+        "pattern": "^(?:[^']|'(?![,\\]}]))*$"
       },
       "group": {
         "type": "object",
@@ -215,7 +221,8 @@
         "type": "boolean"
       },
       "note": {
-        "type": "string"
+        "type": "string",
+        "pattern": "^(?:[^']|'(?![,\\]}]))*$"
       }
     },
     "required": [

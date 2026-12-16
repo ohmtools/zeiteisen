@@ -148,6 +148,7 @@
   "subject_error_date": "Jeder Termin braucht einen Tag.",
   "subject_error_dates": "Füge mindestens einen Termin hinzu.",
   "subject_error_duplicate": "Dieser Stundenplan enthält genau dieses Fach schon.",
+  "subject_error_quote": "Ein Apostroph ' darf nicht direkt vor , ] oder } stehen.",
   "subject_error_group": "Schreib die Gruppe als Kategorie.Index, z. B. 2.1, die Kategorie höchstens {max}, oder lass sie leer.",
   "subject_error_kinds": "Wähle mindestens eine Art.",
   "subject_error_name": "Gib den Namen des Fachs ein.",
