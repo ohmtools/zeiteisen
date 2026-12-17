@@ -56,20 +56,25 @@
   The plugin's manifest `skill/zeiteisen-generator/.claude-plugin/plugin.json`
   stays out of the zip as a dotfile.
 - `scripts/app-icons.mjs` (`node scripts/app-icons.mjs`, by hand after a
-  logo change) renders `public/logo.svg` to the app icons, all committed:
-  `apple-touch-icon.png` 180×180 full-bleed (square backdrop, no rim: iOS
-  rounds corners itself and paints transparency black; `index.html` links it,
-  iOS never reads the manifest's icons), `icon-192.png` / `icon-512.png` as
-  drawn with transparent corners (the manifest's PNGs next to the SVG, for
-  Android browsers that take no SVG) and `icon-maskable-512.png` full-bleed
-  (Android crops to its own shape; without it, the icon shrinks onto a white
-  plate). The watch stays inside the maskable safe zone (circle of 40%
-  radius) as drawn: check that after a logo change. The service worker skips
-  all four (read once, at install). The logo is the old pocket watch, flat in
-  the redesign's colours (user decision): black backdrop, white bezel, the
-  blocks red `#dc2626`, white and orange `#f97316`. `favicon.svg` is the
-  same watch without backdrop, with a black halo so the white bezel shows on
-  light tab strips.
+  logo change) renders the app icons, all committed, as the ohmtools design
+  asks (its `specs/icons.md`: one glyph, each platform's own ground).
+  `public/logo.svg` is the glyph without a backdrop; from it come
+  `apple-touch-icon.png` 180×180 on the gradient of Apple's dark icons
+  (full-bleed: iOS rounds corners itself and paints transparency black;
+  `index.html` links it, iOS never reads the manifest's icons),
+  `icon-maskable-512.png` on the dark Material surface `#1f1f1f`
+  (full-bleed, Android crops to its own shape; without it, the icon shrinks
+  onto a white plate) and `icon-monochrome-512.png` (one colour with its
+  alpha, for Android's themed icons). `icon-192.png` / `icon-512.png`, the
+  manifest's `any` icons, are `public/favicon.svg`: the glyph cropped, with
+  a black halo so the white ink shows on light tab strips and taskbars. The
+  watch stays inside the maskable safe zone (circle of 40% radius) as drawn:
+  check that after a logo change. The service worker skips the PNGs and
+  `logo.svg` (read once, at install). The logo (user decisions 2026-12-17):
+  the pocket watch as a line that ends in a red terminal, its crown, lit
+  from above with a soft shadow; the blocks white, blue and orange. The
+  header draws its own copy (`AppLogo`), its ink the text colour. The link
+  preview cards still show the old watch.
 - `scripts/og/card.mjs` (`node scripts/og/card.mjs`, by hand) write the link
   preview cards `og.svg` / `og-share.svg` from one template (favicon watch,
   mini Mo–Fr grid with blocks coloured by kind as in the dark theme, OLED

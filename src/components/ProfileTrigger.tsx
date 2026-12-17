@@ -1,27 +1,66 @@
+import { useId } from "react";
 import { ChevronsUpDown } from "lucide-react";
 import { cn } from "cn";
 import { m } from "@/i18n";
 import { Button } from "@/components/ui/button";
 
-// The app's mark (`public/logo.svg`, inline so it is there without a fetch;
-// the backdrop's hairline is dropped, invisible at this size), first in the
-// header.
-export function AppTile({ className }: { className?: string }) {
+// The app's logo (`public/logo.svg`, inline so it is there without a fetch),
+// first in the header: the glyph without a backdrop, cropped to it. Its ink
+// is the text colour, lit from above on both grounds (the lighter end is on
+// top); the shadow is fainter on the light one.
+export function AppLogo({ className }: { className?: string }) {
+  const id = useId();
   return (
-    <svg aria-hidden viewBox="0 0 512 512" className={cn("size-7 shrink-0", className)}>
-      <rect width="512" height="512" rx="112" fill="#000000" />
-      <rect x="244" y="112" width="24" height="30" rx="7" fill="#FAFAFA" />
-      <circle cx="256" cy="100" r="20" fill="none" stroke="#FAFAFA" strokeWidth="18" />
-      <circle cx="256" cy="288" r="144" fill="#0A0A0A" stroke="#FAFAFA" strokeWidth="22" />
-      <rect x="174" y="202" width="70" height="80" rx="12" fill="#DC2626" />
-      <rect x="174" y="294" width="70" height="80" rx="12" fill="#FAFAFA" />
-      <rect x="258" y="202" width="80" height="172" rx="12" fill="#F97316" />
+    <svg aria-hidden viewBox="56 60 400 400" className={cn("size-7 shrink-0", className)}>
+      <defs>
+        <linearGradient
+          id={`${id}ink`}
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1="96"
+          x2="0"
+          y2="416"
+        >
+          <stop
+            offset="0"
+            stopColor="currentColor"
+            className="[stop-opacity:0.8] dark:[stop-opacity:1]"
+          />
+          <stop offset="1" stopColor="currentColor" className="dark:[stop-opacity:0.86]" />
+        </linearGradient>
+        <linearGradient id={`${id}red`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#F04444" />
+          <stop offset="1" stopColor="#C81E1E" />
+        </linearGradient>
+        <linearGradient id={`${id}orange`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FB923C" />
+          <stop offset="1" stopColor="#EA580C" />
+        </linearGradient>
+        <linearGradient id={`${id}blue`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4C8DF6" />
+          <stop offset="1" stopColor="#1D4ED8" />
+        </linearGradient>
+      </defs>
+      <g transform="translate(0 6)">
+        <g className="opacity-[0.14] dark:opacity-[0.32]" transform="translate(0 8)">
+          <circle cx="256" cy="286" r="140" fill="none" stroke="#000000" strokeWidth="32" />
+          <rect x="178" y="212" width="66" height="68" rx="14" />
+          <rect x="178" y="292" width="66" height="68" rx="14" />
+          <rect x="258" y="212" width="76" height="148" rx="14" />
+        </g>
+        <path d="M256 150V92" stroke={`url(#${id}ink)`} strokeWidth="24" />
+        <circle cx="256" cy="286" r="140" fill="none" stroke={`url(#${id}ink)`} strokeWidth="32" />
+        <circle cx="256" cy="88" r="30" fill={`url(#${id}red)`} />
+        <rect x="178" y="212" width="66" height="68" rx="14" fill={`url(#${id}ink)`} />
+        <rect x="178" y="292" width="66" height="68" rx="14" fill={`url(#${id}blue)`} />
+        <rect x="258" y="212" width="76" height="148" rx="14" fill={`url(#${id}orange)`} />
+      </g>
     </svg>
   );
 }
 
 // What the profile menu's trigger shows: the active profile's name and the
-// up-down chevrons (the tile stands before it, `HeaderBrand`). Also the
+// up-down chevrons (the logo stands before it, `HeaderBrand`). Also the
 // disabled look-alike App shows while the menu (deferred chunk) loads, so
 // nothing shifts.
 export function ProfileTriggerContent({ name }: { name: string }) {

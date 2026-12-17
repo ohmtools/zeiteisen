@@ -117,7 +117,7 @@ export default defineConfig({
       registerType: "prompt",
       includeAssets: ["favicon.svg"],
       // The manifest's icons would be precached regardless of `globIgnores`
-      // below; they are read at install time only (`logo.svg` still comes
+      // below; they are read at install time only (`favicon.svg` still comes
       // along through `globPatterns`).
       includeManifestIcons: false,
       workbox: {
@@ -138,6 +138,8 @@ export default defineConfig({
           "og-share.png",
           "apple-touch-icon.png",
           "icon-*.png",
+          // The source of the icons; the app draws its own copy (`AppLogo`).
+          "logo.svg",
         ],
         // The catalog is served next to the app but is not part of the build,
         // so it cannot be precached. Network first keeps it fresh online and
@@ -163,18 +165,19 @@ export default defineConfig({
         name: "Zeiteisen",
         short_name: "Zeiteisen",
         description: "Personal university timetable builder.",
-        // OLED black, the dark theme's ground and the logo's backdrop: the
-        // splash screen shows the icon on the colour it is drawn on.
+        // OLED black, the dark theme's ground: the splash screen.
         theme_color: "#000000",
         background_color: "#000000",
         display: "standalone",
         start_url: "/",
-        // The SVG for browsers that take one; PNGs for Android browsers that
-        // do not; a full-bleed maskable one, or Android shrinks the icon onto
-        // a white plate. iOS ignores these (`apple-touch-icon` in
-        // `index.html`). All rendered by `scripts/app-icons.mjs`.
+        // `any` (Windows, desktop browsers): the glyph without a backdrop,
+        // with its black halo, as SVG and as PNGs for browsers that take no
+        // SVG; a full-bleed maskable one on the dark Material surface, or
+        // Android shrinks the icon onto a white plate; a monochrome one for
+        // Android's themed icons. iOS ignores these (`apple-touch-icon` in
+        // `index.html`). The PNGs are rendered by `scripts/app-icons.mjs`.
         icons: [
-          { src: "logo.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+          { src: "favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
           { src: "icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
           { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
           {
@@ -182,6 +185,12 @@ export default defineConfig({
             sizes: "512x512",
             type: "image/png",
             purpose: "maskable",
+          },
+          {
+            src: "icon-monochrome-512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "monochrome",
           },
         ],
       },

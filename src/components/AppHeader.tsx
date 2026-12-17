@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Layers, Lock, LockOpen, Settings, StickyNote } from "lucide-react";
 import { m } from "@/i18n";
 import { Button } from "@/components/ui/button";
-import { AppTile } from "@/components/ProfileTrigger";
+import { AppLogo } from "@/components/ProfileTrigger";
 import type { Step } from "@/lib/ohmtools/steps";
 
 // Groups and notes, the panels (`Panel`): a sidebar beside the grid on wide
@@ -96,11 +96,11 @@ export function HeaderActions({
   );
 }
 
-// The header's left side, as in every ohmtools app: the tile and the app's
+// The header's left side, as in every ohmtools app: the logo and the app's
 // name (not on phones, upright or sideways (`short:`): it does not fit beside
 // the profile, the views and the buttons), then after a divider the profile
 // menu (its trigger), from compact on with the lock beside it. A first visit
-// shows the tile and name alone.
+// shows the logo and name alone.
 export function HeaderBrand({
   step,
   profile,
@@ -121,14 +121,14 @@ export function HeaderBrand({
   if (welcome) {
     return (
       <>
-        <AppTile />
+        <AppLogo />
         {name}
       </>
     );
   }
   return (
     <>
-      <AppTile />
+      <AppLogo />
       {step !== "narrow" && <span className="contents short:hidden">{name}</span>}
       {/* 16px on both sides from compact on, like the shell's divider before
           the views (8px on phones, where the profile's name needs the room);

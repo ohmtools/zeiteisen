@@ -1,22 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="64 64 384 384" width="512" height="512">
-  <!-- `logo.svg` without its backdrop. A black halo behind the white parts
-       keeps them readable on light tab strips. -->
-
-  <!-- Pocket watch glyph -->
-  <g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="54 61 404 404" width="512" height="512">
+  <!-- `logo.svg` cropped to the glyph, without its shadow. A black halo
+       behind the ink keeps it readable on light tab strips and taskbars;
+       also rendered to the manifest's `any` icons. -->
+  <defs>
+    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="96" x2="0" y2="416"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DBDBDB"/></linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F04444"/><stop offset="1" stop-color="#C81E1E"/></linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FB923C"/><stop offset="1" stop-color="#EA580C"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C8DF6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient>
+  </defs>
+  <g transform="translate(0 6)">
     <!-- Halo -->
-    <rect x="236" y="104" width="40" height="46" rx="12" fill="#000000"/>
-    <circle cx="256" cy="100" r="20" fill="none" stroke="#000000" stroke-width="34"/>
-    <circle cx="256" cy="288" r="160" fill="#000000"/>
-    <!-- Winding stem -->
-    <rect x="244" y="112" width="24" height="30" rx="7" fill="#FAFAFA"/>
-    <!-- Crown / chain loop -->
-    <circle cx="256" cy="100" r="20" fill="none" stroke="#FAFAFA" stroke-width="18"/>
-    <!-- Bezel & face -->
-    <circle cx="256" cy="288" r="144" fill="#0A0A0A" stroke="#FAFAFA" stroke-width="22"/>
-    <!-- Timetable grid: centered, sized to clear the inner ring edge -->
-    <rect x="174" y="202" width="70" height="80" rx="12" fill="#DC2626"/>
-    <rect x="174" y="294" width="70" height="80" rx="12" fill="#FAFAFA"/>
-    <rect x="258" y="202" width="80" height="172" rx="12" fill="#F97316"/>
+    <circle cx="256" cy="286" r="170" fill="#000000"/>
+    <path d="M256 150V92" stroke="#000000" stroke-width="52"/>
+    <path d="M256 150V92" stroke="url(#ink)" stroke-width="24"/>
+    <circle cx="256" cy="286" r="140" fill="none" stroke="url(#ink)" stroke-width="32"/>
+    <circle cx="256" cy="88" r="30" fill="url(#red)"/>
+    <rect x="178" y="212" width="66" height="68" rx="14" fill="url(#ink)"/>
+    <rect x="178" y="292" width="66" height="68" rx="14" fill="url(#blue)"/>
+    <rect x="258" y="212" width="76" height="148" rx="14" fill="url(#orange)"/>
   </g>
 </svg>
