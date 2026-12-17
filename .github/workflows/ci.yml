@@ -16,7 +16,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
-      - name: Follows the ohmtools design (theme, copied components, no uppercase)
+      - name: Follows the OhmTools design (theme, copied components, no uppercase)
         # Pinned: a newer design changes the copies, `ohmtools-design add` then.
         run: |
           shopt -s globstar

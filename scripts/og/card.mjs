@@ -1,4 +1,4 @@
-// Link preview cards and GitHub banners, from one template, as the ohmtools
+// Link preview cards and GitHub banners, from one template, as the OhmTools
 // design draws them (specs/icons.md, "Link preview" and "Banner"): the
 // ground, an 8px red bar along the top, the logo (`public/logo.svg`), the
 // name in Geist semibold, the tagline, and a mini Mo–Fr grid with blocks

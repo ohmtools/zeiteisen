@@ -96,7 +96,7 @@ export function HeaderActions({
   );
 }
 
-// The header's left side, as in every ohmtools app: the logo and the app's
+// The header's left side, as in every OhmTools app: the logo and the app's
 // name (not on phones, upright or sideways (`short:`): it does not fit beside
 // the profile, the views and the buttons), then after a divider the profile
 // menu (its trigger), from compact on with the lock beside it. A first visit

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- The logo: a glyph without a backdrop, as the ohmtools design draws
+  <!-- The logo: a glyph without a backdrop, as the OhmTools design draws
        them (specs/icons.md). A pocket watch with a timetable on its face;
        the crown is the red terminal the stem ends in. White ink, lit from
        above, with a soft shadow. `scripts/app-icons.mjs` puts it on each

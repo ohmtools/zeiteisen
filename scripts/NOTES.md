@@ -56,7 +56,7 @@
   The plugin's manifest `skill/zeiteisen-generator/.claude-plugin/plugin.json`
   stays out of the zip as a dotfile.
 - `scripts/app-icons.mjs` (`node scripts/app-icons.mjs`, by hand after a
-  logo change) renders the app icons, all committed, as the ohmtools design
+  logo change) renders the app icons, all committed, as the OhmTools design
   asks (its `specs/icons.md`: one glyph, each platform's own ground).
   `public/logo.svg` is the glyph without a backdrop; from it come
   `apple-touch-icon.png` 180×180 on the gradient of Apple's dark icons
@@ -75,7 +75,7 @@
   from above with a soft shadow; the blocks white, blue and orange. The
   header draws its own copy (`AppLogo`), its ink the text colour.
 - `scripts/og/card.mjs` (`node scripts/og/card.mjs`, by hand) write the link
-  preview cards and the GitHub images from one template (the ohmtools
+  preview cards and the GitHub images from one template (the OhmTools
   design's link preview: `public/logo.svg`, a mini Mo–Fr grid with blocks
   coloured by kind, Geist, the app's font, from `node_modules`), each as an
   SVG next to the script, and render them with `web-shot`, all committed:

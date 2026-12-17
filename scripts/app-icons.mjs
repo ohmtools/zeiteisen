@@ -1,7 +1,7 @@
 // The app icons, rendered from `public/logo.svg` (the glyph without a
 // backdrop) and `public/favicon.svg` with `web-shot` (headless chromium).
 // Run by hand after a logo change, commit the PNGs:
-// `node scripts/app-icons.mjs`. Backdrops and sizes are the ohmtools
+// `node scripts/app-icons.mjs`. Backdrops and sizes are the OhmTools
 // design's (specs/icons.md): one glyph, each platform's own ground.
 //
 // - `apple-touch-icon.png` (180): iOS takes its home screen icon only from

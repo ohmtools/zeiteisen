@@ -4,7 +4,7 @@ How zeiteisen looks since its redesign. These rules bind this app only; they
 were once in ohmtools/design and moved here when that repository was cut
 down to what every project shares (2026-12-13).
 
-What every ohmtools project shares (the colour scheme, the app shell's
+What every OhmTools project shares (the colour scheme, the app shell's
 element groups, spacing, the logo) is in
 [ohmtools/design](https://github.com/ohmtools/design): its `DESIGN.md`, and the shared components
 at length in its `specs/app-shell.md`. "App shell", "Motion" and
