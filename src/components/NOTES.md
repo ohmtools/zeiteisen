@@ -39,9 +39,10 @@ Designentscheidungen"; this file keeps what the code has to hold to.
     sheet from the right. On `short` screens blocks show code and kinds
     only, every second hour is labelled, the header is 48px and the details
     are a sheet from the right.
-  - **Wide** (from 64rem AND 600px height, the design's: large iPads, iPads
+  - **Wide** (from 64rem at any height, the design's: large iPads, iPads
     in landscape also under Safari's tab and favourites bars, desktops and
-    laptops; user decision 2026-12-17, was 700px): the week beside a 340px sidebar, **closable** (user
+    laptops; user decision 2026-12-17, needed 700px of height before; a
+    short wide window is wide and `short:` at once): the week beside a 340px sidebar, **closable** (user
     decision; was always there). It opens on the notes (user decision
     2026-12-13; was the groups), elsewhere panels start closed; on a first
     visit the sidebar opens once the welcome brought a timetable in. Not
