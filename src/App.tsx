@@ -77,6 +77,14 @@ import {
   type Picked,
 } from "@/lib/view";
 
+// The sidebars' widths on wide screens (`Panel width`): where they start and
+// the range the user may drag them in. The groups' tree needs room for its
+// rulers, the notes are text.
+const PANEL_WIDTHS = {
+  groups: { min: 300, max: 560, initial: 340 },
+  notes: { min: 300, max: 640, initial: 340 },
+} as const;
+
 // Everything but the shell and the grid comes from one deferred chunk (see
 // `components/deferred`): rendering any of these on the first render starts
 // the download, and the grid paints without waiting for it.
@@ -799,8 +807,12 @@ export default function App() {
           onClose={() => openPanel(null)}
           {...header}
           initialFocus={!(panel === "notes" && notesByKey)}
+          // Each panel keeps the width the user dragged it to, on this device.
+          width={PANEL_WIDTHS[shownPanel]}
+          storageKey={`tt.width.${shownPanel}.v1`}
           closeLabel={m.panel_close()}
           backLabel={m.panel_back()}
+          resizeLabel={m.panel_width()}
         >
           <Suspense fallback={null}>{panelBody}</Suspense>
         </PanelGroup>

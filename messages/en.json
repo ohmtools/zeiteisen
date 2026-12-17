@@ -478,6 +478,7 @@
   "profile_menu": "Switch and export profiles",
   "panel_back": "Back",
   "panel_close": "Close",
+  "panel_width": "Sidebar width",
   "empty_title": "“{name}” has no timetables yet",
   "empty_text": "Pick timetables from the catalog or upload a file of your own.",
   "empty_add": "Add timetable",

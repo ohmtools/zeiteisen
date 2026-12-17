@@ -478,6 +478,7 @@
   "profile_menu": "Profil wechseln und exportieren",
   "panel_back": "Zurück",
   "panel_close": "Schließen",
+  "panel_width": "Breite der Seitenleiste",
   "empty_title": "„{name}“ hat noch keine Stundenpläne",
   "empty_text": "Wähle Stundenpläne aus dem Katalog oder lade eine eigene Datei.",
   "empty_add": "Stundenplan hinzufügen",

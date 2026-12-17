@@ -45,7 +45,11 @@ Designentscheidungen"; this file keeps what the code has to hold to.
     decision; was always there). It opens on the notes (user decision
     2026-12-13; was the groups), elsewhere panels start closed; on a first
     visit the sidebar opens once the welcome brought a timetable in. Not
-    persisted.
+    persisted. **Its width is the user's** (user decision 2026-12-17): they
+    drag its left edge, groups 300–560px, notes 300–640px (`PANEL_WIDTHS`
+    in `App.tsx`; the notes' insert bar needs 300), kept per panel on this
+    device in `tt.width.groups.v1` / `tt.width.notes.v1` (a plain number,
+    written by the design's `Panel`; not in the backup, a device setting).
   - Panels are groups and notes only. **The settings are an area** (user
     decision, room for more settings later; was a panel): a dialog on wide
     screens beside whatever panel is open, a page on phones and compact
