@@ -3,31 +3,21 @@
     <style>
       @font-face { font-family: Geist; src: url("../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
       text { font-family: Geist, sans-serif; letter-spacing: -0.01em; }
-      .day { font-size: 22px; font-weight: 500; fill: #A3A3A3; }
-      .subject { font-size: 24px; font-weight: 600; fill: #FAFAFA; }
-      .kind { font-size: 20px; font-weight: 500; fill: #D4D4D4; }
     </style>
   </defs>
   <rect width="1200" height="630" fill="#000000"/>
-  <rect x="0" y="0" width="1200" height="8" fill="#DC2626"/>
+  <rect width="1200" height="8" fill="#DC2626"/>
   <g transform="translate(0 0)">
-  <svg x="64" y="76" width="104" height="104" viewBox="64 64 384 384">
-  <rect x="244" y="112" width="24" height="30" rx="7" fill="#FAFAFA"/>
-  <circle cx="256" cy="100" r="20" fill="none" stroke="#FAFAFA" stroke-width="18"/>
-  <circle cx="256" cy="288" r="144" fill="#0A0A0A" stroke="#FAFAFA" stroke-width="22"/>
-  <rect x="174" y="202" width="70" height="80" rx="12" fill="#DC2626"/>
-  <rect x="174" y="294" width="70" height="80" rx="12" fill="#FAFAFA"/>
-  <rect x="258" y="202" width="80" height="172" rx="12" fill="#F97316"/>
-  </svg>
-  <text x="184" y="148" font-size="60" font-weight="600" fill="#FAFAFA">Zeiteisen</text>
+  <image x="64" y="72" width="112" height="112" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjU2IDYwIDQwMCA0MDAiPgogIDwhLS0gVGhlIGxvZ286IGEgZ2x5cGggd2l0aG91dCBhIGJhY2tkcm9wLCBhcyB0aGUgb2htdG9vbHMgZGVzaWduIGRyYXdzCiAgICAgICB0aGVtIChzcGVjcy9pY29ucy5tZCkuIEEgcG9ja2V0IHdhdGNoIHdpdGggYSB0aW1ldGFibGUgb24gaXRzIGZhY2U7CiAgICAgICB0aGUgY3Jvd24gaXMgdGhlIHJlZCB0ZXJtaW5hbCB0aGUgc3RlbSBlbmRzIGluLiBXaGl0ZSBpbmssIGxpdCBmcm9tCiAgICAgICBhYm92ZSwgd2l0aCBhIHNvZnQgc2hhZG93LiBgc2NyaXB0cy9hcHAtaWNvbnMubWpzYCBwdXRzIGl0IG9uIGVhY2gKICAgICAgIHBsYXRmb3JtJ3MgYmFja2Ryb3AgYW5kIGZpbmRzIHRoZSBzaGFkb3cgYnkgaXRzIGlkOyB0aGUgaW4tYXBwIGNvcHkgaXMKICAgICAgIGBBcHBMb2dvYC4gU3RheXMgaW5zaWRlIHRoZSBtYXNrYWJsZSBzYWZlIHpvbmUgKGNpcmNsZSByIDIwNC44KS4gLS0+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImluayIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSIwIiB5MT0iOTYiIHgyPSIwIiB5Mj0iNDE2Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRkZGRkYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNEQkRCREIiLz48L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyZWQiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGMDQ0NDQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNDODFFMUUiLz48L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJvcmFuZ2UiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGQjkyM0MiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNFQTU4MEMiLz48L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJibHVlIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNEM4REY2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMUQ0RUQ4Ii8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCA2KSI+CiAgICA8ZyBpZD0ic2hhZG93IiBvcGFjaXR5PSIwLjMyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwIDgpIj4KICAgICAgPGNpcmNsZSBjeD0iMjU2IiBjeT0iMjg2IiByPSIxNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIzMiIvPgogICAgICA8cmVjdCB4PSIxNzgiIHk9IjIxMiIgd2lkdGg9IjY2IiBoZWlnaHQ9IjY4IiByeD0iMTQiLz4KICAgICAgPHJlY3QgeD0iMTc4IiB5PSIyOTIiIHdpZHRoPSI2NiIgaGVpZ2h0PSI2OCIgcng9IjE0Ii8+CiAgICAgIDxyZWN0IHg9IjI1OCIgeT0iMjEyIiB3aWR0aD0iNzYiIGhlaWdodD0iMTQ4IiByeD0iMTQiLz4KICAgIDwvZz4KICAgIDwhLS0gU3RlbSAtLT4KICAgIDxwYXRoIGQ9Ik0yNTYgMTUwVjkyIiBzdHJva2U9InVybCgjaW5rKSIgc3Ryb2tlLXdpZHRoPSIyNCIvPgogICAgPCEtLSBCZXplbCAtLT4KICAgIDxjaXJjbGUgY3g9IjI1NiIgY3k9IjI4NiIgcj0iMTQwIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjaW5rKSIgc3Ryb2tlLXdpZHRoPSIzMiIvPgogICAgPCEtLSBDcm93bjogdGhlIHJlZCB0ZXJtaW5hbCAtLT4KICAgIDxjaXJjbGUgY3g9IjI1NiIgY3k9Ijg4IiByPSIzMCIgZmlsbD0idXJsKCNyZWQpIi8+CiAgICA8IS0tIFRpbWV0YWJsZSAtLT4KICAgIDxyZWN0IHg9IjE3OCIgeT0iMjEyIiB3aWR0aD0iNjYiIGhlaWdodD0iNjgiIHJ4PSIxNCIgZmlsbD0idXJsKCNpbmspIi8+CiAgICA8cmVjdCB4PSIxNzgiIHk9IjI5MiIgd2lkdGg9IjY2IiBoZWlnaHQ9IjY4IiByeD0iMTQiIGZpbGw9InVybCgjYmx1ZSkiLz4KICAgIDxyZWN0IHg9IjI1OCIgeT0iMjEyIiB3aWR0aD0iNzYiIGhlaWdodD0iMTQ4IiByeD0iMTQiIGZpbGw9InVybCgjb3JhbmdlKSIvPgogIDwvZz4KPC9zdmc+Cg=="/>
+  <text x="192" y="152" font-size="60" font-weight="600" fill="#FAFAFA">Zeiteisen</text>
   <text x="72" y="350" font-size="46" font-weight="600" fill="#FAFAFA">Gruppen kombinieren,</text>
   <text x="72" y="408" font-size="46" font-weight="600" fill="#FAFAFA">Stundenplan</text>
   <text x="72" y="466" font-size="46" font-weight="600" fill="#FAFAFA">ausprobieren</text>
-  <text x="674.8" y="118" text-anchor="middle" class="day">Mo</text>
-  <text x="776.4" y="118" text-anchor="middle" class="day">Di</text>
-  <text x="878" y="118" text-anchor="middle" class="day">Mi</text>
-  <text x="979.5999999999999" y="118" text-anchor="middle" class="day">Do</text>
-  <text x="1081.2" y="118" text-anchor="middle" class="day">Fr</text>
+  <text x="674.8" y="118" text-anchor="middle" font-size="22" font-weight="500" fill="#A3A3A3">Mo</text>
+  <text x="776.4" y="118" text-anchor="middle" font-size="22" font-weight="500" fill="#A3A3A3">Di</text>
+  <text x="878" y="118" text-anchor="middle" font-size="22" font-weight="500" fill="#A3A3A3">Mi</text>
+  <text x="979.5999999999999" y="118" text-anchor="middle" font-size="22" font-weight="500" fill="#A3A3A3">Do</text>
+  <text x="1081.2" y="118" text-anchor="middle" font-size="22" font-weight="500" fill="#A3A3A3">Fr</text>
   <line x1="628" x2="1128" y1="136" y2="136" stroke="#1F1F1F" stroke-width="2"/>
   <line x1="628" x2="1128" y1="203" y2="203" stroke="#1F1F1F" stroke-width="2"/>
   <line x1="628" x2="1128" y1="270" y2="270" stroke="#1F1F1F" stroke-width="2"/>
@@ -36,31 +26,31 @@
   <line x1="628" x2="1128" y1="471" y2="471" stroke="#1F1F1F" stroke-width="2"/>
   <line x1="628" x2="1128" y1="538" y2="538" stroke="#1F1F1F" stroke-width="2"/>
   <rect x="629" y="141" width="91.6" height="124" rx="11" fill="#4A1A04" stroke="#F97316" stroke-width="2"/>
-  <text x="642" y="172" class="subject">I2</text>
-  <text x="642" y="198" class="kind">Pr</text>
+  <text x="642" y="172" font-size="24" font-weight="600" fill="#FAFAFA">I2</text>
+  <text x="642" y="198" font-size="20" font-weight="500" fill="#A3A3A3">Pr</text>
   <rect x="629" y="342" width="91.6" height="124" rx="11" fill="#111111" stroke="#2E2E2E" stroke-width="2"/>
-  <text x="642" y="373" class="subject">M1</text>
-  <text x="642" y="399" class="kind">SU</text>
+  <text x="642" y="373" font-size="24" font-weight="600" fill="#FAFAFA">M1</text>
+  <text x="642" y="399" font-size="20" font-weight="500" fill="#A3A3A3">SU</text>
   <rect x="730.6" y="208" width="91.6" height="124" rx="11" fill="#111111" stroke="#2E2E2E" stroke-width="2"/>
-  <text x="743.6" y="239" class="subject">EM</text>
-  <text x="743.6" y="265" class="kind">SU</text>
+  <text x="743.6" y="239" font-size="24" font-weight="600" fill="#FAFAFA">EM</text>
+  <text x="743.6" y="265" font-size="20" font-weight="500" fill="#A3A3A3">SU</text>
   <rect x="730.6" y="409" width="91.6" height="124" rx="11" fill="#0D1F3C" stroke="#2563EB" stroke-width="2"/>
-  <text x="743.6" y="440" class="subject">M1</text>
-  <text x="743.6" y="466" class="kind">Ue</text>
+  <text x="743.6" y="440" font-size="24" font-weight="600" fill="#FAFAFA">M1</text>
+  <text x="743.6" y="466" font-size="20" font-weight="500" fill="#A3A3A3">Ue</text>
   <rect x="832.2" y="141" width="91.6" height="124" rx="11" fill="#111111" stroke="#2E2E2E" stroke-width="2"/>
-  <text x="845.2" y="172" class="subject">ELK1</text>
-  <text x="845.2" y="198" class="kind">SU</text>
+  <text x="845.2" y="172" font-size="24" font-weight="600" fill="#FAFAFA">ELK1</text>
+  <text x="845.2" y="198" font-size="20" font-weight="500" fill="#A3A3A3">SU</text>
   <rect x="832.2" y="275" width="91.6" height="124" rx="11" fill="#062B2A" stroke="#0D9488" stroke-width="2"/>
-  <text x="845.2" y="306" class="subject">EM</text>
-  <text x="845.2" y="332" class="kind">Tu</text>
+  <text x="845.2" y="306" font-size="24" font-weight="600" fill="#FAFAFA">EM</text>
+  <text x="845.2" y="332" font-size="20" font-weight="500" fill="#A3A3A3">Tu</text>
   <rect x="933.8" y="275" width="91.6" height="191" rx="11" fill="#25104D" stroke="#7C3AED" stroke-width="2"/>
-  <text x="946.8" y="306" class="subject">SDS</text>
-  <text x="946.8" y="332" class="kind">S</text>
+  <text x="946.8" y="306" font-size="24" font-weight="600" fill="#FAFAFA">SDS</text>
+  <text x="946.8" y="332" font-size="20" font-weight="500" fill="#A3A3A3">S</text>
   <rect x="1035.4" y="141" width="91.6" height="124" rx="11" fill="#4A1A04" stroke="#F97316" stroke-width="2"/>
-  <text x="1048.4" y="172" class="subject">ELK1</text>
-  <text x="1048.4" y="198" class="kind">Pr</text>
+  <text x="1048.4" y="172" font-size="24" font-weight="600" fill="#FAFAFA">ELK1</text>
+  <text x="1048.4" y="198" font-size="20" font-weight="500" fill="#A3A3A3">Pr</text>
   <rect x="1035.4" y="342" width="91.6" height="124" rx="11" fill="#111111" stroke="#2E2E2E" stroke-width="2"/>
-  <text x="1048.4" y="373" class="subject">I2</text>
-  <text x="1048.4" y="399" class="kind">SU</text>
+  <text x="1048.4" y="373" font-size="24" font-weight="600" fill="#FAFAFA">I2</text>
+  <text x="1048.4" y="399" font-size="20" font-weight="500" fill="#A3A3A3">SU</text>
   </g>
 </svg>

@@ -73,18 +73,22 @@
   `logo.svg` (read once, at install). The logo (user decisions 2026-12-17):
   the pocket watch as a line that ends in a red terminal, its crown, lit
   from above with a soft shadow; the blocks white, blue and orange. The
-  header draws its own copy (`AppLogo`), its ink the text colour. The link
-  preview cards still show the old watch.
+  header draws its own copy (`AppLogo`), its ink the text colour.
 - `scripts/og/card.mjs` (`node scripts/og/card.mjs`, by hand) write the link
-  preview cards `og.svg` / `og-share.svg` from one template (favicon watch,
-  mini Mo–Fr grid with blocks coloured by kind as in the dark theme, OLED
-  black, Geist, the app's font, from `node_modules`) and render them with `web-shot` to `public/og.png` /
-  `public/og-share.png`, 1200×630, both committed. PNG because WhatsApp
-  refuses SVG; keep each under 300 KB (WhatsApp's limit).
-  `social-preview` is the og card on GitHub's 1280×640 (the 1200×630 card
-  centred, the ground and the red bar full width), rendered to
-  `scripts/og/social-preview.png`, not served: it is uploaded by hand in the
-  repository settings (Social preview).
+  preview cards and the GitHub images from one template (the ohmtools
+  design's link preview: `public/logo.svg`, a mini Mo–Fr grid with blocks
+  coloured by kind, Geist, the app's font, from `node_modules`), each as an
+  SVG next to the script, and render them with `web-shot`, all committed:
+  - `og` / `og-share` to `public/og.png` / `public/og-share.png`, 1200×630,
+    OLED black, German. PNG because WhatsApp refuses SVG; keep each under
+    300 KB (WhatsApp's limit).
+  - `social-preview` is the og card on GitHub's 1280×640 (the 1200×630 card
+    centred, the ground and the red bar full width, the repository under the
+    tagline), rendered to `scripts/og/social-preview.png`, not served: it is
+    uploaded by hand in the repository settings (Social preview).
+  - `banner-dark` / `banner-light` are the header of `README.md`, 1280×400
+    drawn at twice the size, in English like the README, one per colour
+    scheme (`<picture>`), each a card with rounded corners.
 - `scripts/bump-version.mjs`, run by `.githooks/pre-commit` (`npm install`
   points `core.hooksPath` there through `prepare` → `npm run hooks`): bumps
   the patch version in `package.json` and `package-lock.json` on every commit
