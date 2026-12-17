@@ -142,7 +142,7 @@ npm run hooks     # point git at .githooks/ (also run by npm install)
   and settings as pages, every popup a drawer, tabs + week + day bar at the
   bottom), compact (from 40rem or a short landscape screen: the whole week,
   one header row, panels as a 380px sheet from the right, popups, settings
-  a page), wide (from 64rem AND 700px height: a closable sidebar beside
+  a page), wide (from 64rem AND 600px height: a closable sidebar beside
   the grid, 340px until the user drags it wider or narrower, settings a
   dialog). Every step is one viewport tall, no
   page scroll; grid, panels and pages scroll inside themselves.
