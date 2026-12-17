@@ -407,7 +407,10 @@ label]`, several as `@[day day … time? label]` (the time when they share
   (the design's `Drawer`), the phones' insert bar too (`useKeyboardInset`,
   which also takes back the scroll a browser makes to reveal the caret:
   the page never scrolls, and that scroll pushed its top out of view). Was
-  `resizes-content` for the notes' sake.
+  `resizes-content` for the notes' sake. Any other field the keyboard
+  covers (the subject dialog's lower fields on an iPad) lifts the whole page
+  while typed in: the design's `keepFieldsAboveKeyboard`, called in
+  `main.tsx`; it leaves drawers and the tall notes text area alone.
 
 ## Grid
 

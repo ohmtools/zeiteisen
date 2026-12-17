@@ -8,6 +8,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { LaunchMarks } from "@/components/LaunchMarks";
 import { ThemeProvider } from "@/components/ohmtools/theme-provider";
 import { followLocaleOfOtherTabs, getLocale } from "@/i18n";
+import { keepFieldsAboveKeyboard } from "@/lib/ohmtools/keyboard";
 
 // For the debug info: timings, returns from the background, errors.
 startLaunchLog();
@@ -18,6 +19,10 @@ dropRetiredKeys();
 // Screen readers and translation offers read the page's language from here.
 document.documentElement.lang = getLocale();
 followLocaleOfOtherTabs();
+
+// The field being typed in stays above the on-screen keyboard (on the iPad
+// Safari does not reliably move it there).
+keepFieldsAboveKeyboard();
 
 // A lazy chunk that fails to load after a deploy (an open tab asking for the
 // old file names): start again on the new version, at most once a minute so
