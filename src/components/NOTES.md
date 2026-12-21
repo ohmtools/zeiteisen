@@ -617,7 +617,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   Open: per used group "Only this one" and its classes with a checkbox and a
   pen; "Show other groups · n" adds the rest, each switchable alike. One row
   per entry, never merged (user decision): a class listed twice with
-  different slots is two rows.
+  different slots is two rows, told apart by the time (a single date's too)
+  and the rhythm; a line too long for the panel wraps.
 - Any subject change turns a catalog timetable local (no more updates), so
   for one the user is asked first, on "Add subject", the pen or the block's
   "Edit class", before the editor opens (user decision: never after the

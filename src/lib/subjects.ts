@@ -159,10 +159,13 @@ export function subjectLabel(subject: Subject): string {
   return `${subject.name} (${kindLabel(subject.kind)})`;
 }
 
-// "M1:SU:2.1 · Mon 08:00-09:30": one subject in the update dialog's diff. The
-// slot tells apart a class listed more than once.
+// "M1:SU:2.1 · Mon 08:00-09:30 · G1": one subject in the update dialog's diff.
+// The slot and the rhythm tell apart a class listed more than once.
 export function classLabel(subject: Subject): string {
-  return `${getSubjectID(subject)} · ${repeatLabel(subject.repeat)}`;
+  const { repeat } = subject;
+  return [getSubjectID(subject), repeatLabel(repeat), rhythmShort(repeat)]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 // Every rhythm by name, weekly and listed dates included: the subject
@@ -200,9 +203,10 @@ export function repeatName(repeat: Repeat): string | null {
   return repeatTypeName(repeat.type);
 }
 
-// The rhythm a block names in the general view, where its week is not given:
-// "even weeks" / "odd weeks", the code of the four-week rhythms and the
-// halves. Weekly and listed dates say nothing.
+// The rhythm a block names in the general view, where its week is not given,
+// and what tells classes on one slot apart in lists: "even weeks" / "odd
+// weeks", the code of the four-week rhythms and the halves. Weekly and listed
+// dates say nothing.
 export function rhythmShort(repeat: Repeat): string | null {
   switch (repeat.type) {
     case "A":

@@ -59,7 +59,7 @@ import {
   type Toggle,
 } from "@/lib/groupToggle";
 import type { Highlight, SubjectRef } from "@/lib/link";
-import { dateLabel, dayName, slotShort } from "@/lib/subjects";
+import { dateLabel, dayName, rhythmShort, slotShort } from "@/lib/subjects";
 import { warningLines } from "@/lib/warnings";
 
 // The category view open in the panel: a timetable's category (`null`: the
@@ -689,9 +689,10 @@ function SubjectFold({
           </span>
         )}
       </CollapsibleTrigger>
-      {/* Opens and closes by its height (Base UI measures it). */}
-      <CollapsibleContent className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-560 ease-out data-ending-style:h-0 data-ending-style:duration-400 data-starting-style:h-0">
-        <div className="mb-2 ml-4 flex flex-col gap-1 border-l pl-4">
+      {/* Opens and closes by its height (Base UI measures it). Clipped that
+          way only: the pens end at its right edge, their focus ring past it. */}
+      <CollapsibleContent className="flow-root h-(--collapsible-panel-height) overflow-x-visible overflow-y-clip transition-[height] duration-560 ease-out data-ending-style:h-0 data-ending-style:duration-400 data-starting-style:h-0">
+        <div className="mb-2 ml-4 flex flex-col gap-1 border-l pr-2 pl-4">
           {problem && <WarningLine>{problem}</WarningLine>}
           {shown.map((one, i) => (
             <div
@@ -716,7 +717,7 @@ function SubjectFold({
               {one.indexes.map((index) => {
                 const subject = subjects.getSubject(index);
                 return (
-                  <div key={index} className="flex h-9 items-center gap-3">
+                  <div key={index} className="flex min-h-9 items-center gap-3">
                     <label className="flex min-w-0 flex-1 items-center gap-3">
                       <Checkbox
                         checked={enabled(index)}
@@ -725,7 +726,7 @@ function SubjectFold({
                       />
                       <span
                         className={cn(
-                          "truncate font-mono text-xs",
+                          "min-w-0 py-1 font-mono text-xs wrap-break-word",
                           !enabled(index) && "text-muted-foreground",
                         )}
                       >
@@ -773,18 +774,20 @@ function SubjectFold({
   );
 }
 
-// "Fr 09:45 · WE.012": one class of a subject, as the category view lists it.
+// "Fr 09:45 · G1 · WE.012": one class of a subject, as the category view lists
+// it. Two classes may differ only in their rhythm or in the time of their one
+// date, so the line names both; what does not fit wraps, nothing is cut.
 function classLine(subject: ReturnType<Subjects<TimetableSubjectExtra>["getSubject"]>): string {
   const { repeat } = subject;
   if (repeat.type === "I") {
     const [first] = repeat.dates;
     const when =
       repeat.dates.length === 1
-        ? dateLabel(first.date)
+        ? `${dateLabel(first.date)} ${slotShort(first)}`
         : m.slot_dates({ count: repeat.dates.length });
     return [when, first?.location].filter(Boolean).join(" · ");
   }
-  return [`${dayName(repeat.day)} ${slotShort(repeat)}`, repeat.location]
+  return [`${dayName(repeat.day)} ${slotShort(repeat)}`, rhythmShort(repeat), repeat.location]
     .filter(Boolean)
     .join(" · ");
 }

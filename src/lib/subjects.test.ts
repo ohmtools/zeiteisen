@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
+import { subject, weekly } from "@/lib/primitives/fixtures.test-util";
 import type { Overrides } from "@/lib/primitives/overrides";
-import { isClassDate, subjectName } from "@/lib/subjects";
+import { classLabel, isClassDate, subjectName } from "@/lib/subjects";
 
 const info = (code: string, en: string) => ({
   code,
@@ -44,4 +45,12 @@ it("tells a date a class can have from one with a mistyped year", () => {
   for (const date of ["", "0026-02-13", "1999-12-31", "2100-01-01", "12026-02-13", "2026-02-30"]) {
     expect(isClassDate(date)).toBe(false);
   }
+});
+
+it("names the rhythm of a class in the update dialog's diff", () => {
+  const lab = (type: "A" | "G1" | "G2") =>
+    classLabel(subject("LAB", { repeat: weekly("monday", type) }));
+  expect(lab("A")).toBe("LAB:SU · Mon 08:00–09:30");
+  expect(lab("G1")).toBe("LAB:SU · Mon 08:00–09:30 · G1");
+  expect(lab("G2")).toBe("LAB:SU · Mon 08:00–09:30 · G2");
 });
