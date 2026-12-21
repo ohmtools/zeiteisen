@@ -49,7 +49,10 @@ a non-slot plan module.
   dates, URL format, unique codes, 100-word descriptions, plain text). A
   rule that can be checked mechanically belongs in the validator.
 - Codes are unique in a degree file. Never offer "two entries
-  with the same code" as an option.
+  with the same code" as an option. The app ignores their case, so list codes
+  that differ only in case share one entry, spelled like the first; which
+  name it gets is a question only if their names differ. Building codes are
+  unique in the same way.
 
 ## 4. Generic, not programme-specific
 
@@ -167,6 +170,13 @@ deciding when to ask).
    installed version is replaced, not duplicated.
 
 ## 10. Change log
+
+- `validate.py` refuses what the app would drop or refuse: an event that ends
+  before it starts, an empty degree or locations file, a building code used
+  twice (in any case; two addresses for one code are a question). Of list
+  codes that differ only in case it takes one: they are one code to the app,
+  and before no file could pass for such a list. With `--list` a code that is
+  no string is reported instead of crashing it.
 
 - `parse.py` drops no class without a word: classes filled with a strong
   colour are found, and text inside the grid that lies in no detected box is

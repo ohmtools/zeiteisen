@@ -83,6 +83,8 @@ when to ask), reading the table from the text layer:
 - Work through the list in order and in chunks (e.g. one page at a time),
   and keep a running count of rows and codes so nothing is skipped or
   duplicated. Mention the counts in the chat summary.
+- Look for codes that differ only in case (`101xyz` and `101XYZ`): they get
+  one entry, spelled like the first; ask if their names differ.
 
 ### The study plan
 
@@ -129,8 +131,8 @@ following steps 2-4 of `degree/instructions.md`:
 - **Degree file, most important:** go through the abbreviation list
   row by row and confirm every code is in the file, spelled exactly as
   printed, each exactly once (in any case: `ABC1` and `abc1` are one code
-  to the app), in list order and before any handbook-only
-  entries.
+  to the app, so list codes differing only in case share one entry), in
+  list order and before any handbook-only entries.
 - **Keys:** every required key present; no key that the schema doesn't
   define, at any level (e.g. no `day` at the top level of a timetable entry).
 - **Values:** every enum value exactly as listed in the schema (case
@@ -147,8 +149,10 @@ following steps 2-4 of `degree/instructions.md`:
   n.n: `2.3` does not exist); no `name`, `note`, `degreeProgram`,
   `professor` or `location` has an apostrophe `'` right before `,`, `]` or
   `}` (write `’` or leave it out).
-- **Dates file:** `lectureEnd` is not before `lectureStart`.
-- **Degree file:** every code only once; each description at most
+- **Dates file:** `lectureEnd` is not before `lectureStart`, and no event's
+  `endDate` before its `startDate` (check ranges over New Year).
+- **Locations file:** at least one entry; every code only once, in any case.
+- **Degree file:** at least one entry; every code only once; each description at most
   100 words per language (count them); all texts one line, no Markdown.
   `lp`, when present, is a number (not a string), equals the LP of the
   matched study plan module, and never comes from an elective slot; entries

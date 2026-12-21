@@ -70,7 +70,8 @@ Already decided, don't ask:
   URL of that page as `siteUrl`.
 - Locations without any code, such as the additional exam venues
   ("Prüfungsstandort Wilhelm-Löhe-Schule", "Mensa Insel Schütt"), are skipped.
-- One entry per code. If the same code appears twice with the same address,
+- One entry per code (`KT` and `kt` are one code to the app; the validator
+  rejects a second one). If the same code appears twice with the same address,
   keep it once.
 
 If the page mentions a building in several places (a summary list, an image

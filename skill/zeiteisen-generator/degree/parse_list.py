@@ -188,7 +188,8 @@ def main():
     for variants in lower.values():
         if len(variants) > 1:
             issues.append(
-                f"codes differing only in letter case: {variants} (kept separately)"
+                f"codes differing only in letter case: {variants} "
+                "(one entry, spelled like the first; ask only if their names differ)"
             )
 
     subjects = []

@@ -100,7 +100,8 @@ the PDF. Without a shell, read the table by hand (`no-shell.md`, section 3).
 
 List rules (already decided, don't ask):
 
-- One entry per code, spelled exactly as printed (`101xyz` and `101XYZ` are
+- One entry per code, spelled exactly as printed (`101xyz` and `101XYZ` get
+  one entry together, see "Codes are unique" below, though printed as
   two codes; the parser reports such pairs), in list order. The `Typ` column
   (`SU`, `Pr`, `Ue`, `S`, `WF`, `SU/Ue`, ...) is not output, but it hints at
   the course types when the handbook has no entry.
@@ -120,7 +121,11 @@ List rules (already decided, don't ask):
 - Codes are unique in the output: one entry per code, never two entries with
   the same code, in any case (`ABC1` and `abc1` are one code to the app; the
   validator rejects them). Don't offer that as an option
-  when asking about a name.
+  when asking about a name. List codes that differ only in case (`101xyz`,
+  `101XYZ`) share one entry, spelled like the first of them and with the
+  course types of both. If their cleaned names agree, that is all (mention it
+  in the chat summary); if they differ, ask which name it gets, because the
+  other code will show it too.
 - Keep the wording as printed, including abbreviations
   (`Grundl. d. Beispielfachs u. Anw.`) and typos. The list is the faculty's own
   naming; you may point out obvious typos in the chat summary.
@@ -386,8 +391,9 @@ invent entries for them).
 ## Ask the user (collect everything into one message, see SKILL.md)
 
 - the list parser's ISSUES that aren't `INFO`: rows of one code naming
-  different subjects without exactly one `SU` row; a `COMPLETENESS` issue
-  you can't resolve from the PDF.
+  different subjects without exactly one `SU` row; codes that differ only in
+  case and have different names; a `COMPLETENESS` issue you can't resolve from
+  the PDF.
 - a match you can't make with confidence despite the rules of step 3 (e.g.
   two handbook modules with the same name).
 - the same handbook code with different names, or, in a two-language pair, a
