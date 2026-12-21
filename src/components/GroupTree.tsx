@@ -32,6 +32,7 @@ import type { EditRequest } from "@/components/SubjectEditor";
 import type { Catalog } from "@/lib/primitives/catalog";
 import { groupName, type GroupCategory } from "@/lib/primitives/group";
 import { sameName } from "@/lib/primitives/name";
+import type { ProfileName } from "@/lib/primitives/profile";
 import type { Subjects } from "@/lib/primitives/subject";
 import {
   timetableHasUpdate,
@@ -66,6 +67,7 @@ import { warningLines } from "@/lib/warnings";
 export type CategoryRef = { timetableName: TimetableName; category: GroupCategory | null };
 
 type Props = {
+  profileName: ProfileName;
   timetables: Timetable[];
   locked: boolean;
   // What the headings show about the catalog: offline nothing can be checked.
@@ -75,6 +77,10 @@ type Props = {
   category: CategoryRef | null;
   onCategory: (category: CategoryRef | null) => void;
   onSetEnabled: (name: TimetableName, indexes: number[], enabled: boolean) => void;
+  // What each group had picked when a switch turned it off (`apply`). App
+  // holds it: this panel unmounts whenever it closes.
+  kept: ReadonlyMap<string, Kept>;
+  onKept: (kept: ReadonlyMap<string, Kept>) => void;
   // Opens the update dialog for a timetable the catalog has a new version of.
   onUpdate: (name: TimetableName) => void;
   onRename: (from: TimetableName, to: string) => void;
@@ -138,6 +144,7 @@ const STATUS_ICON = {
 // (`Panel`: sidebar, sheet or page); App gives it its header, the category's
 // title and back arrow too (`groupsHeader`). Lives in the deferred chunk.
 export function GroupTree({
+  profileName,
   timetables,
   locked,
   catalog,
@@ -146,6 +153,8 @@ export function GroupTree({
   category,
   onCategory,
   onSetEnabled,
+  kept,
+  onKept,
   onUpdate,
   onRename,
   onRemove,
@@ -156,24 +165,26 @@ export function GroupTree({
   flash = null,
 }: Props) {
   const tree = buildTree(timetables);
-  // What each group (by timetable and `groupKey`) had picked when a switch
-  // turned it off, for this session only: switching it on brings it back
-  // (user decision).
-  const [kept, setKept] = useState<ReadonlyMap<string, Kept>>(new Map());
-  const keptOf = (name: TimetableName) =>
-    new Map(
+  // What each group (by profile, timetable and `groupKey`) had picked when a
+  // switch turned it off, for this session only: switching it on brings it
+  // back (user decision).
+  const keptPrefix = (name: TimetableName) => `${profileName}\n${name}\n`;
+  const keptOf = (name: TimetableName) => {
+    const prefix = keptPrefix(name);
+    return new Map(
       [...kept]
-        .filter(([key]) => key.startsWith(`${name}\n`))
-        .map(([key, value]) => [key.slice(name.length + 1), value]),
+        .filter(([key]) => key.startsWith(prefix))
+        .map(([key, value]) => [key.slice(prefix.length), value]),
     );
+  };
   const apply = (name: TimetableName, toggle: Toggle) => {
     if (toggle.indexes.length > 0) onSetEnabled(name, toggle.indexes, toggle.enabled);
     const next = new Map(kept);
     for (const [key, value] of toggle.kept) {
-      if (value) next.set(`${name}\n${key}`, value);
-      else next.delete(`${name}\n${key}`);
+      if (value) next.set(keptPrefix(name) + key, value);
+      else next.delete(keptPrefix(name) + key);
     }
-    setKept(next);
+    onKept(next);
   };
   const highlight = (name: TimetableName) => (indexes: readonly number[] | null) =>
     onHighlight?.(indexes ? { timetableName: name, indexes } : null);

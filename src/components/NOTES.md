@@ -602,8 +602,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   decision): on (filled like a picked tab), off (plain), partly on (dashed).
   Switching off a partial group remembers its picked classes, switching it on
   brings them back (all classes when nothing is remembered or the subjects
-  moved). Several groups on at once are fine. Session memory only, per
-  timetable, in `GroupTree` (`@/lib/groupToggle`); a reload forgets it.
+  moved). Several groups on at once are fine. Session memory only, per profile
+  and timetable, in App (`@/lib/groupToggle`): `GroupTree` is gone whenever its
+  panel is closed; a reload forgets it.
 - With two or more used groups a tri-state icon next to the category's name
   switches all of them: every group on → all off, each remembering a partial
   pick; otherwise the groups that are off come back on with their pick.

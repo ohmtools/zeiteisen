@@ -62,6 +62,7 @@ import {
 } from "@/lib/mentions";
 import { insertInline, insertLine } from "@/lib/notes";
 import { payloadFromLocation } from "@/lib/share";
+import type { Kept } from "@/lib/groupToggle";
 import { sameHighlight, type Highlight, type SubjectRef } from "@/lib/link";
 import { useArea, usePanels } from "@/lib/ohmtools/open-state";
 import { toast } from "@/lib/ohmtools/toast";
@@ -247,6 +248,9 @@ export default function App() {
   }
   // The groups panel's category view, if one is open (`GroupTree`).
   const [category, setCategory] = useState<CategoryRef | null>(null);
+  // The picks partial groups remember while off, for this session, whichever
+  // panel or profile is shown meanwhile (`GroupTree`).
+  const [kept, setKept] = useState<ReadonlyMap<string, Kept>>(new Map());
   // The group cell lighting its blocks in the grid (tree ↔ grid, below).
   const [highlight, setHighlight] = useState<Highlight | null>(null);
   // The notes came by N: the compact sheet leaves the focus to them.
@@ -704,6 +708,7 @@ export default function App() {
   const panelBody =
     shownPanel === "groups" ? (
       <GroupTree
+        profileName={profiles.activeName}
         timetables={timetables}
         locked={profiles.locked}
         catalog={catalog}
@@ -712,6 +717,8 @@ export default function App() {
         category={category}
         onCategory={setCategory}
         onSetEnabled={profiles.setEnabled}
+        kept={kept}
+        onKept={setKept}
         onUpdate={setUpdating}
         onRename={profiles.renameTimetable}
         onRemove={watchedProfiles.removeTimetable}
