@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { m } from "@/i18n";
 import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ type Props = {
 // goes through `TimetablePickerDialog` instead, because a new profile picks its
 // timetables in the same step.
 export function ProfileNameDialog({ open, mode, initial, taken, onOpenChange, onSubmit }: Props) {
+  const field = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(initial);
   // Every opening starts from the suggested name: another profile's, or the
   // next free one for a duplicate.
@@ -52,6 +53,7 @@ export function ProfileNameDialog({ open, mode, initial, taken, onOpenChange, on
       open={open}
       onOpenChange={onOpenChange}
       onCancel={() => onOpenChange(false)}
+      initialFocus={field}
       title={mode === "rename" ? m.profile_rename() : m.profile_duplicate_title()}
       description={mode === "rename" ? m.profile_rename_text() : m.profile_duplicate_text()}
       closeLabel={m.panel_close()}
@@ -69,9 +71,9 @@ export function ProfileNameDialog({ open, mode, initial, taken, onOpenChange, on
       <div className="flex flex-col gap-2">
         <Label htmlFor="profile-name">{m.profile_name()}</Label>
         <Input
+          ref={field}
           id="profile-name"
           value={name}
-          autoFocus
           aria-invalid={clash || problem !== null || undefined}
           onChange={(event) => setName(event.target.value)}
           onKeyDown={(event) => {

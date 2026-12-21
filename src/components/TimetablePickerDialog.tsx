@@ -82,6 +82,7 @@ export function TimetablePickerDialog({
   const [skillOpen, setSkillOpen] = useState(false);
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const nameField = useRef<HTMLInputElement>(null);
   // Bumped by every way out: an upload or confirm still awaiting a file or a
   // download when the dialog closes finds it changed and does nothing.
   const session = useRef(0);
@@ -217,6 +218,7 @@ export function TimetablePickerDialog({
         onOpenChange(next);
       }}
       onCancel={close}
+      initialFocus={nameField}
       title={mode === "add" ? m.picker_add_title() : m.picker_new_title()}
       description={mode === "add" ? m.picker_add_text() : m.picker_new_text()}
       closeLabel={m.panel_close()}
@@ -245,9 +247,9 @@ export function TimetablePickerDialog({
           <div className="flex flex-col gap-2">
             <Label htmlFor="picker-name">{m.profile_name()}</Label>
             <Input
+              ref={nameField}
               id="picker-name"
               value={nameValue}
-              autoFocus
               aria-invalid={nameClash || nameProblem !== null || undefined}
               onChange={(event) => setName(event.target.value)}
               onKeyDown={(event) => {

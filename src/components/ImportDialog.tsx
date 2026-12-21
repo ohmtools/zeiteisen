@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { CircleAlert, CloudDownload, FileUp, Upload, User } from "lucide-react";
 import { toast } from "@/lib/ohmtools/toast";
 import { m } from "@/i18n";
@@ -73,6 +74,8 @@ export function ImportDialog({
   const [busy, setBusy] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const uploadInput = useRef<HTMLInputElement>(null);
+  // The first field of the step shown: the link, then the profile's name.
+  const field = useRef<HTMLInputElement>(null);
   // Bumped by every way out: an upload or import still awaiting a file or a
   // download when the dialog closes finds it changed and does nothing.
   const session = useRef(0);
@@ -146,15 +149,21 @@ export function ImportDialog({
 
   const detected = text.trim() ? decodeShareInput(text) : null;
 
+  // On to the link's review, or back (`null`): the popup is open already, so
+  // the new step's field takes the focus by hand.
+  const goTo = (link: SharedTimetable[] | null) => {
+    flushSync(() => setPasted(link));
+    field.current?.focus();
+  };
+
   const acceptLink = () => {
     const next = decodeShareInput(text);
-    if (next) {
-      setPasted(next);
-      // Unchecked rows are positions in the link: they mean nothing for
-      // another one pasted after going back.
-      setExcluded(new Set());
-    }
     setFailed(next === null);
+    if (!next) return;
+    // Unchecked rows are positions in the link: they mean nothing for
+    // another one pasted after going back.
+    setExcluded(new Set());
+    goTo(next);
   };
 
   // A profile file is imported as it is, named after the file ("Name 2" when
@@ -228,6 +237,7 @@ export function ImportDialog({
       }}
       // Leaving cancels the whole import, also from the second step.
       onCancel={close}
+      initialFocus={field}
       title={m.import_title()}
       description={shared ? m.import_review_text() : m.import_text()}
       closeLabel={m.panel_close()}
@@ -245,7 +255,7 @@ export function ImportDialog({
                 // Going back also calls off an import still downloading.
                 session.current++;
                 setBusy(false);
-                setPasted(null);
+                goTo(null);
               } else close();
             }}
           >
@@ -267,10 +277,10 @@ export function ImportDialog({
         <div className="flex flex-col gap-2">
           <Label htmlFor="import-link">{m.import_link()}</Label>
           <Input
+            ref={field}
             id="import-link"
             value={text}
             aria-invalid={failed || undefined}
-            autoFocus
             placeholder={m.import_link_placeholder()}
             onChange={(event) => {
               setText(event.target.value);
@@ -313,9 +323,9 @@ export function ImportDialog({
           <div className="flex flex-col gap-2">
             <Label htmlFor="import-name">{m.profile_name()}</Label>
             <Input
+              ref={field}
               id="import-name"
               value={nameValue}
-              autoFocus
               aria-invalid={nameClash || nameProblem !== null || undefined}
               onChange={(event) => setName(event.target.value)}
               onKeyDown={(event) => {

@@ -162,6 +162,7 @@ function SubjectEditor({
   const change = (patch: Partial<SubjectDraft>) =>
     setDraft((previous) => ({ ...previous, ...patch }));
 
+  const nameField = useRef<HTMLInputElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const save = () => {
     if (!subject) {
@@ -193,6 +194,7 @@ function SubjectEditor({
       open={open}
       onOpenChange={onOpenChange}
       onCancel={onClose}
+      initialFocus={nameField}
       title={index === null ? m.subject_add_title() : m.subject_edit_title()}
       description={m.subject_dialog_text({ timetable: timetable.name })}
       closeLabel={m.panel_close()}
@@ -240,8 +242,8 @@ function SubjectEditor({
           problem={problemOf(problems, "name") ?? quoteProblem(draft.name)}
         >
           <SuggestInput
+            ref={nameField}
             id={id + "name"}
-            autoFocus
             value={draft.name}
             onValueChange={(name) => change({ name })}
             suggestions={suggestions.names.map((code) => {
