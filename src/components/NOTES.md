@@ -492,8 +492,9 @@ label]`, several as `@[day day … time? label]` (the time when they share
   a degree file, opens `SubjectInfoDialog`), note, "on request"; then
   "Mention in the notes" (week view, nothing linking yet: a new task at the
   end with the link, caret after it; not locked, the notes are no part of
-  the profile), "Switch class off", "Edit class" (both hidden while
-  locked; editing asks first for a catalog timetable) and "Show in groups".
+  the profile), "Switch class off", "Edit class", "Copy class" (all three hidden
+  while locked; editing and copying ask first for a catalog timetable) and
+  "Show in groups".
   Both notes actions close the popup without handing the focus back to the
   block (`stay`): it would take the keys meant for the text area.
   The open block gets a light border. A popover on iPad and desktop, opened
@@ -567,6 +568,13 @@ label]`, several as `@[day day … time? label]` (the time when they share
   decision), "Add to BEI3 anyway" is the other way; a local timetable is
   never asked about. `SubjectEditor` (in `AppDialogs`) holds the request,
   the question and the editor, read against the current timetables.
+- **Copy class** (user request, `SubjectCopyDialog`, from a block's
+  details): a dialog lists the active profile's timetables, a press on one
+  copies the whole class there (every date of it, switched on) and a toast
+  says so. A catalog timetable asks first, in the editor's words; Cancel
+  goes back to the list. One that holds exactly this class already, its own
+  included, is greyed out ("Already has this class"), as the editor refuses
+  a duplicate. "To a new timetable" is the way on when no other can take it.
 - Subject editor: every opening starts from the stored subject (the
   editor stays mounted while closed, and the same timetable and index may
   name another class by now, or none: "Add" again); like the link popup,

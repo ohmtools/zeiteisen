@@ -35,7 +35,7 @@ import { Catalog, CatalogKind, degreeProgramOf } from "@/lib/primitives/catalog"
 import type { SubjectInformation } from "@/lib/primitives/meta";
 import { uniqueName } from "@/lib/primitives/name";
 import { isKnownSharedProfile, type Profile, type ProfileName } from "@/lib/primitives/profile";
-import { Subjects, type Day } from "@/lib/primitives/subject";
+import { Subjects, type Day, type Subject } from "@/lib/primitives/subject";
 import type { TimetableName } from "@/lib/primitives/timetable";
 import { categoriesOf } from "@/lib/primitives/tree";
 import { dayOf, eventsForWeek } from "@/lib/primitives/week";
@@ -203,6 +203,8 @@ export default function App() {
   // The subject the editor is asked for (from the tree or a block's
   // details): it asks first for a catalog timetable (`SubjectEditor`).
   const [editing, setEditing] = useState<EditRequest | null>(null);
+  // The class to copy into another timetable (from a block's details).
+  const [copying, setCopying] = useState<Subject | null>(null);
   // An opened link stays in the address bar until the import dialog closes.
   useStripSharedUrl(importing);
   const timetables = profiles.timetables;
@@ -482,6 +484,7 @@ export default function App() {
     locked: profiles.locked,
     onDisable: (entry) => profiles.setEnabled(entry.timetableName, [entry.index], false),
     onEdit: (entry) => setEditing({ name: entry.timetableName, index: entry.index }),
+    onCopy: (entry) => setCopying(entry.subject),
     onJump: (entry) => jumpToGroup({ timetableName: entry.timetableName, index: entry.index }),
     onInfo: setSubjectInfo,
     mentionsOf: (entry) => mentions.filter((mention) => matches(mention, entry)),
@@ -833,6 +836,8 @@ export default function App() {
             onLinkPayloadChange={setLinkPayload}
             editing={editing}
             onEditingChange={setEditing}
+            copying={copying}
+            onCopyingChange={setCopying}
             onAddEmpty={addEmptyTimetable}
             onRefreshCatalog={() => refreshCatalog()}
           />

@@ -1,11 +1,13 @@
 import { m } from "@/i18n";
 import { ImportDialog } from "@/components/ImportDialog";
+import { SubjectCopyDialog } from "@/components/SubjectCopyDialog";
 import { SubjectEditor, type EditRequest } from "@/components/SubjectEditor";
 import { TimetablePickerDialog } from "@/components/TimetablePickerDialog";
 import { UpdateDialog } from "@/components/UpdateDialog";
 import type { useProfiles } from "@/hooks/useProfiles";
 import type { Catalog } from "@/lib/primitives/catalog";
 import { timetableByName } from "@/lib/primitives/profile";
+import type { Subject } from "@/lib/primitives/subject";
 import type { SharedTimetable, TimetableName } from "@/lib/primitives/timetable";
 import { toast } from "@/lib/ohmtools/toast";
 
@@ -27,6 +29,8 @@ export function AppDialogs({
   onLinkPayloadChange,
   editing,
   onEditingChange,
+  copying,
+  onCopyingChange,
   onAddEmpty,
   onRefreshCatalog,
 }: {
@@ -44,6 +48,9 @@ export function AppDialogs({
   onLinkPayloadChange: (payload: SharedTimetable[] | null) => void;
   editing: EditRequest | null;
   onEditingChange: (editing: EditRequest | null) => void;
+  // The class to copy into another timetable, or `null`.
+  copying: Subject | null;
+  onCopyingChange: (copying: Subject | null) => void;
   onAddEmpty: () => TimetableName | null;
   onRefreshCatalog: () => void;
 }) {
@@ -58,6 +65,16 @@ export function AppDialogs({
         onClose={() => onEditingChange(null)}
         onSave={profiles.editSubjects}
         onDelete={profiles.removeSubject}
+        onAddEmpty={onAddEmpty}
+      />
+
+      <SubjectCopyDialog
+        subject={copying}
+        timetables={profiles.timetables}
+        profileName={profiles.activeName}
+        locked={profiles.locked}
+        onClose={() => onCopyingChange(null)}
+        onSave={profiles.editSubjects}
         onAddEmpty={onAddEmpty}
       />
 

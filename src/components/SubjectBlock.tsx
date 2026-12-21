@@ -2,6 +2,7 @@ import { use, useMemo, useRef, type ReactNode } from "react";
 import {
   ChevronRight,
   Clock,
+  Copy,
   EyeOff,
   Hand,
   Info,
@@ -342,6 +343,8 @@ export type DetailActions = {
   onDisable: (entry: Entry) => void;
   // Opens the subject editor for it.
   onEdit: (entry: Entry) => void;
+  // Asks which timetable gets a copy of its class.
+  onCopy: (entry: Entry) => void;
   // Shows its group cell in the tree.
   onJump: (entry: Entry) => void;
   // "Module description": the dialog lives in the deferred chunk.
@@ -666,6 +669,9 @@ export function SubjectDetails({
             </Action>
             <Action icon={<Pencil />} onClick={act(() => actions.onEdit(entry))}>
               {m.details_edit()}
+            </Action>
+            <Action icon={<Copy />} onClick={act(() => actions.onCopy(entry))}>
+              {m.details_copy()}
             </Action>
           </>
         )}
