@@ -97,7 +97,13 @@
   points `core.hooksPath` there through `prepare` → `npm run hooks`): bumps
   the patch version in `package.json` and `package-lock.json` on every commit
   whose staged `package.json` version equals HEAD's, so the version `Brand`
-  shows tells deploys apart (user decision). A version changed by hand is
+  shows tells deploys apart (user decision). A commit with nothing staged is
+  left alone unless it says `--allow-empty`: git refuses it after the hook,
+  and the bump would stay behind in the index. A merge without conflicts and
+  any merge made on GitHub run no pre-commit hook and keep the version (a
+  `pre-merge-commit` hook comes too late, the merge's tree is written by
+  then): commit once more before `npm run release` (`git commit --allow-empty`
+  will do). A version changed by hand is
   kept, and the lockfile is synced to it. The staged and working copies are
   rewritten separately (index blob via `update-index --cacheinfo`), so
   unstaged edits stay unstaged. `--amend` (read from the parent `git commit`

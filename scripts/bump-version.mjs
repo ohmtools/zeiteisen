@@ -81,10 +81,15 @@ function setStaged(file, version, index) {
 
 if (process.env.SKIP_VERSION_BUMP) process.exit(0);
 
-const base = parentArgs().includes("--amend") ? "HEAD~1" : "HEAD";
+const args = parentArgs();
+const base = args.includes("--amend") ? "HEAD~1" : "HEAD";
 const before = tryGit(["show", `${base}:package.json`]);
 // First commit (or amending it): nothing to compare against.
 if (before === null) process.exit(0);
+// Nothing staged: git refuses the commit, but only after this hook, and the
+// bump would stay behind in the index.
+const mayRefuse = base === "HEAD" && !args.includes("--allow-empty");
+if (mayRefuse && tryGit(["diff", "--cached", "--quiet", "HEAD"]) !== null) process.exit(0);
 
 const old = versionOf(before);
 const staged = versionOf(git(["show", ":package.json"]));
