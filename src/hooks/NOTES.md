@@ -40,7 +40,9 @@ goes through primitives `storage.ts`.
   storage — the catalog's first install must not trigger Firefox's prompt.
   A refused write of what the catalog installs by itself is toasted once
   until a write succeeds (it tries again on every refresh), the user's own
-  every time. "Use catalog dates" still downloading when a drop of the
+  every time. An uploaded file with events that end before they start is
+  loaded, with a second toast naming them (`backwardEvents`): nothing shows
+  them. "Use catalog dates" still downloading when a drop of the
   catalog's dates comes (ignore, another URL) or a restore reloads the page
   installs nothing; nor does a refresh whose dates arrive after an upload.
 - `useOwnData` — `tt.locations.v1` + `tt.degrees.v1`. Own locations
@@ -58,7 +60,9 @@ goes through primitives `storage.ts`.
   `datesManual`), `tt.catalogmode.v1` (the settings' cycling "Catalog":
   ignore → auto-update → freeze) and `tt.catalogurl.v1`. New catalog dates
   another tab installed are toasted here (`catalogDatesNews`), with the id
-  of `useSemesterDates`' own toast, so a tab never says it twice.
+  of `useSemesterDates`' own toast, so a tab never says it twice. A refused
+  write of mode or URL is toasted (`upload_error_storage`, worded for every
+  write), and the URL dialog then says nothing of a saved URL.
 - `useCatalog` — `tt.catalog.v1`. Its scheduling and the drop-on-switch
   rule are plain code in `@/lib/refresh` (tested there). Renders from cache, refreshes on every page
   load, every 5 minutes while visible, on becoming visible again (unless the

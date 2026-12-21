@@ -42,7 +42,10 @@ re-implements primitive logic.
 - `upload.ts` — reads files and words failures; dates, locations and
   degree files go through one `readJsonFile`, and the latter two refuse a
   file listing nothing (every list defaults to empty, so a dates file would
-  otherwise pass as locations). `toastUploadError` = the settings' error
+  otherwise pass as locations). `backwardEvents` names a dates file's events
+  that end before they start: no week shows them, the upload warns and loads
+  the file all the same (refusing it would refuse files, stored dates and
+  backups that read today). `toastUploadError` = the settings' error
   toast (zod details capped at 5 +
   "n more"). Runs `z.config(de() | en())` once: zod/mini ships no locale, so
   messages read "Invalid input" wherever this module was not loaded. Off the

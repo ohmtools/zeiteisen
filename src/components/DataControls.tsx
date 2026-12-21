@@ -33,7 +33,8 @@ export type DataProps = {
   // The user's catalog URL, `null` = `defaultCatalogUrl`.
   catalogUrl: string | null;
   defaultCatalogUrl: string;
-  onCatalogUrl: (url: string | null) => void;
+  // `false` when the browser refused to store it.
+  onCatalogUrl: (url: string | null) => boolean;
   datesManual: boolean;
   onUploadDates: (file: File) => void;
   onCatalogDates: () => void;
@@ -293,7 +294,7 @@ export function useDataControls({
         action={m.backup_restore_confirm()}
         destructive
         onAction={() => {
-          if (restoring && !restoreBackup(restoring)) toast.error(m.upload_error_storage());
+          if (restoring && !restoreBackup(restoring)) toast.error(m.backup_restore_refused());
           setRestoring(null);
         }}
         cancel={m.cancel()}

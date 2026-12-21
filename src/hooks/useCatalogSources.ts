@@ -46,18 +46,26 @@ export function useCatalogSources() {
     });
   };
 
+  // `false` when the browser refused the write: the setting still applies
+  // until a reload. The id: dropping the old catalog's dates may be refused
+  // in the same moment (`useSemesterDates`), said once.
+  const saved = (ok: boolean): boolean => {
+    if (!ok) toast.error(m.upload_error_storage(), { id: "storage" });
+    return ok;
+  };
+
   return {
     datesManual: sources.datesManual,
     sources,
     mode,
-    setMode: (next: CatalogMode) => {
+    setMode: (next: CatalogMode): boolean => {
       setModeState(next);
-      saveCatalogMode(next);
+      return saved(saveCatalogMode(next));
     },
     url,
-    setUrl: (next: string | null) => {
+    setUrl: (next: string | null): boolean => {
       setUrlState(next);
-      saveCatalogUrl(next);
+      return saved(saveCatalogUrl(next));
     },
     markDates: (entry: CatalogEntry) =>
       write((previous) => ({ ...previous, dates: { path: entry.path, hash: entry.hash } })),

@@ -438,7 +438,7 @@ export default function App() {
     defaultCatalogUrl: DEFAULT_CATALOG_URL,
     onCatalogUrl: (url) => {
       dropCatalogFor({ mode: sources.mode, url });
-      sources.setUrl(url);
+      return sources.setUrl(url);
     },
     datesManual: dates.manual,
     onUploadDates: (file) => void dates.upload(file),

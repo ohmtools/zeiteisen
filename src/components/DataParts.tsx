@@ -23,7 +23,8 @@ const PART_TEXT: Record<DataPart, () => string> = {
 
 // What "Delete data" can remove (`@/lib/reset`), ticked one by one, in the
 // settings' dialog and on the error screen alike; `id` keeps their checkbox
-// ids apart. Ticking keeps the parts in list order.
+// ids apart. Ticking keeps the parts in list order. On a short screen the list
+// gives way, down to three parts and the start of the next: more follow.
 export function DataPartsList({
   id,
   chosen,
@@ -35,7 +36,7 @@ export function DataPartsList({
 }) {
   return (
     <>
-      <ul className="relative flex flex-col divide-y overflow-y-auto">
+      <ul className="relative flex min-h-48 flex-col divide-y overflow-y-auto">
         {dataParts.map((part) => (
           <li key={part} className="flex items-start gap-3 py-2">
             <Checkbox

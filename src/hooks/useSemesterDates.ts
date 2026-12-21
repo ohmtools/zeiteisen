@@ -47,7 +47,8 @@ export function useSemesterDates(sources: Sources) {
       if (persist) requestPersistence();
     } else if (persist || !refused.current) {
       refused.current = true;
-      toast.error(m.upload_error_storage());
+      // One toast with the setting refused beside it (`useCatalogSources`).
+      toast.error(m.upload_error_storage(), { id: "storage" });
     }
     return saved;
   };
@@ -67,11 +68,15 @@ export function useSemesterDates(sources: Sources) {
     upload: async (file: File) => {
       const upload = await loadUpload();
       if (!upload) return;
-      const { readDatesFile, toastUploadError } = upload;
+      const { backwardEvents, readDatesFile, toastUploadError } = upload;
       const result = await readDatesFile(file);
       if ("error" in result) return toastUploadError(result.error);
       if (!apply(result.data, true)) return;
       toast.success(m.upload_dates_loaded(), { description: m.upload_own_no_updates() });
+      const backward = backwardEvents(result.data);
+      if (backward.length > 0) {
+        toast.warning(m.upload_dates_backward(), { description: backward.join(", ") });
+      }
       sources.setDatesManual(true);
     },
 

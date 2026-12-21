@@ -215,8 +215,10 @@ export function DeleteDataDialog({
       title={m.data_delete_title()}
       description={m.data_delete_text()}
       closeLabel={m.panel_close()}
-      // Five parts outgrow a short screen: the list scrolls, the buttons stay.
-      className="compact:grid-rows-[auto_minmax(0,1fr)]"
+      // The parts outgrow a short screen: the list scrolls and the buttons
+      // stay, until it is down to its own minimum (12rem, `DataPartsList`);
+      // from there on the dialog scrolls.
+      className="compact:grid-rows-[auto_minmax(12rem,1fr)]"
       footer={
         <>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
@@ -271,7 +273,8 @@ export function CatalogUrlDialog({
   onOpenChange: (open: boolean) => void;
   url: string | null;
   defaultUrl: string;
-  onSave: (url: string | null) => void;
+  // `false` when the browser refused to store it (said by a toast of its own).
+  onSave: (url: string | null) => boolean;
 }) {
   const [value, setValue] = useState(url ?? "");
   // Every opening starts from the URL in use.
@@ -286,10 +289,7 @@ export function CatalogUrlDialog({
   const invalid = trimmed !== "" && typed === null;
 
   const save = (next: string | null) => {
-    if (next !== url) {
-      onSave(next);
-      toast.success(m.toast_catalog_url_saved());
-    }
+    if (next !== url && onSave(next)) toast.success(m.toast_catalog_url_saved());
     onOpenChange(false);
   };
 

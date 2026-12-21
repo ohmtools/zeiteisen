@@ -141,7 +141,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   with "Save current backup first"; restoring replaces everything but the
   catalog cache. "Delete data…": the reset for when storage breaks the app;
   its dialog ticks parts (none at first, `@/lib/reset`, list in
-  `DataParts`), offers "Save current backup first", removes and reloads.
+  `DataParts`, never lower than 12rem: on a landscape phone it had shrunk to
+  nothing, now the dialog scrolls), offers "Save current backup first", removes and reloads.
 - Error screen (`ErrorBoundary`, first chunk): title, text, Reload. Below it
   `ErrorTools` from the deferred chunk: "Save backup" and "Delete data…",
   since the settings are out of reach and no toaster runs. If that chunk does
