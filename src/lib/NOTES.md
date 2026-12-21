@@ -106,9 +106,10 @@ re-implements primitive logic.
   app fetches must resolve against `appRoot()` (`catalog.ts`), not the page:
   on `/s/` the built-in `catalog/` would miss.
   `MAX_SHARE_LENGTH` 1500; four real-size timetables stay far below.
-  `decodeShareInput` takes a link out of a message too: from its `#` to the
-  next space, a sentence's punctuation after it cut off (base64url never
-  holds it).
+  `decodeShareInput` takes a link out of a message too: from its `#v=` (a
+  hashtag may stand before it) to the next space, a sentence's punctuation
+  after it cut off (base64url never holds it). An opened link is read the same
+  way: the full stop may have been taken into it.
 - `download.ts` — Blob URL downloads. The URL is revoked after 10s: revoking
   in the same task as `click()` cancels the download in Chromium when several
   files are saved in one go.

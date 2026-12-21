@@ -57,21 +57,24 @@ export function decodeShare(query: string): SharedTimetable[] | null {
 
 // Accepts a whole link, `#v=1&t=…` or the query alone, so the import dialog
 // takes whatever the user copied: a link inside a message too (words before
-// it, a sentence's full stop or words after it). Both halves of a `t` are
-// base64url, so the punctuation cut off is never part of the link.
+// it, a hashtag among them, a sentence's full stop or words after it). Both
+// halves of a `t` are base64url, so the punctuation cut off is never part of
+// the link.
 export function decodeShareInput(input: string): SharedTimetable[] | null {
   const text = input.trim();
   if (!text) return null;
-  const at = text.indexOf("#");
+  // `encodeShare` writes the version first.
+  const link = text.indexOf("#v=");
+  const at = link < 0 ? text.indexOf("#") : link;
   const [query] = (at < 0 ? text : text.slice(at + 1)).split(/\s/);
   return decodeShare(query.replace(/[.,;:!?)\]>'"]+$/, ""));
 }
 
 // The link that was opened directly. Read once on the first render, before
-// `useShareLink` strips the URL back to the bare page.
+// `useShareLink` strips the URL back to the bare page. As a pasted one: a mail
+// or chat program may have taken the sentence's full stop into the link.
 export function payloadFromLocation(): SharedTimetable[] | null {
-  const query = window.location.hash.slice(1);
-  return query ? decodeShare(query) : null;
+  return decodeShareInput(window.location.hash);
 }
 
 // On `/s/`, not the app root: `dist/s/index.html` is the same page with the

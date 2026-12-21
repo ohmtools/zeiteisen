@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { profile, subject, timetable } from "@/lib/primitives/fixtures.test-util";
 import { getSharedTimetables, parseProfileFile } from "@/lib/primitives/profile";
 import {
@@ -6,6 +6,7 @@ import {
   decodeShare,
   decodeShareInput,
   encodeShare,
+  payloadFromLocation,
   profileFileText,
 } from "@/lib/share";
 
@@ -57,11 +58,33 @@ describe("decodeShareInput", () => {
     expect(decodeShareInput(`Plan: ${link}`)).toEqual(expected);
     expect(decodeShareInput(`Hier mein Plan: ${link}. Bis morgen!`)).toEqual(expected);
     expect(decodeShareInput(`(${link})`)).toEqual(expected);
+    // A `#` before the link's own.
+    expect(decodeShareInput(`Gruppe #3, #BEI3: ${link}`)).toEqual(expected);
   });
 
   it("is null for empty or broken input", () => {
     expect(decodeShareInput("   ")).toBeNull();
     expect(decodeShareInput("https://example.org/#v=1&t=")).toBeNull();
+  });
+});
+
+describe("payloadFromLocation", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+  const open = (hash: string) => {
+    vi.stubGlobal("window", { location: { hash } });
+    return payloadFromLocation();
+  };
+
+  it("reads an opened link, a sentence's full stop at its end too", () => {
+    expect(open(`#${encodeShare(simon)}`)).toEqual(getSharedTimetables(simon));
+    expect(open(`#${encodeShare(simon)}.`)).toEqual(getSharedTimetables(simon));
+  });
+
+  it("is null without a fragment and for a broken one", () => {
+    expect(open("")).toBeNull();
+    expect(open("#v=2&t=abc")).toBeNull();
   });
 });
 
