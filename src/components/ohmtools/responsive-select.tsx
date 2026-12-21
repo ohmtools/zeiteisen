@@ -1,5 +1,5 @@
 // ohmtools/design: shadcn/src/components/ohmtools/responsive-select.tsx (copied by `ohmtools-design add`, do not edit)
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { PhoneDrawer } from "@/components/ohmtools/phone-drawer";
+import { PhoneDrawer, useOpenState } from "@/components/ohmtools/phone-drawer";
 import { useStep } from "@/lib/ohmtools/steps";
 
 export type ResponsiveSelectItem<Value extends string> = { value: Value; label: ReactNode };
@@ -40,7 +40,7 @@ export function ResponsiveSelect<Value extends string>({
   className?: string;
 }) {
   const narrow = useStep() === "narrow";
-  const [drawer, setDrawer] = useState(false);
+  const [shown, setShown] = useOpenState();
 
   return (
     <>
@@ -52,12 +52,10 @@ export function ResponsiveSelect<Value extends string>({
         items={items}
         disabled={disabled}
         // Phones: the trigger opens the drawer instead of the popup.
-        {...(narrow && {
-          open: false,
-          onOpenChange: (open: boolean) => {
-            if (open) setDrawer(true);
-          },
-        })}
+        open={shown && !narrow}
+        onOpenChange={(open) => {
+          if (open || !narrow) setShown(open);
+        }}
       >
         <SelectTrigger id={id} className={cn("w-full", className)}>
           <SelectValue placeholder={placeholder} />
@@ -74,8 +72,8 @@ export function ResponsiveSelect<Value extends string>({
       </Select>
       {narrow && (
         <PhoneDrawer
-          open={drawer}
-          onOpenChange={setDrawer}
+          open={shown}
+          onOpenChange={setShown}
           dismiss="close"
           title={title}
           className="gap-2"
@@ -89,7 +87,7 @@ export function ResponsiveSelect<Value extends string>({
                   className="h-11 w-full justify-start px-2 font-normal"
                   onClick={() => {
                     onValueChange(item.value);
-                    setDrawer(false);
+                    setShown(false);
                   }}
                 >
                   {item.value === value ? (

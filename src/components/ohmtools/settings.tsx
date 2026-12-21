@@ -4,9 +4,9 @@ import { ChevronRight, X, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useBack } from "@/components/ohmtools/app-shell";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
 import { transition } from "@/lib/ohmtools/motion";
+import { useBack } from "@/lib/ohmtools/use-back";
 
 // The settings in sections, the same sections on every step (DESIGN.md,
 // "Settings"): "General" first, "About" last. On wide screens a dialog with

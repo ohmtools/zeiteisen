@@ -10,7 +10,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { PhoneDrawer, dismissible } from "@/components/ohmtools/phone-drawer";
+import { PhoneDrawer, dismissible, usePopupBack } from "@/components/ohmtools/phone-drawer";
 import { useStep } from "@/lib/ohmtools/steps";
 
 // A question before something that cannot be undone (DESIGN.md, "Which
@@ -47,6 +47,7 @@ export function ResponsiveAlertDialog({
   const narrow = useStep() === "narrow";
   const dismiss = () => onCancel?.();
   const variant = destructive ? "destructive" : "default";
+  usePopupBack(open, dismiss, onOpenChange);
 
   if (narrow) {
     return (

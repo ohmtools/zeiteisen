@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
+import { useBack } from "@/lib/ohmtools/use-back";
 
 // The ways a person leaves a popup without choosing anything: a swipe down,
 // a press outside, Esc, the back gesture, the close button.
@@ -29,31 +30,44 @@ export function dismissible(
   onOpenChange: (open: boolean) => void,
 ): (open: boolean, details: ChangeDetails) => void {
   return (open, details) => {
-    if (!open && DISMISS.has(details.reason)) {
-      if (dismiss === "block") {
-        details.cancel();
-        return;
-      }
-      if (typeof dismiss === "function") dismiss();
-    }
-    onOpenChange(open);
+    if (open || !DISMISS.has(details.reason)) onOpenChange(open);
+    else if (dismiss === "block") details.cancel();
+    else leave(dismiss, onOpenChange);
   };
 }
 
-// Open state for a popup that may be controlled (`open` given) or not.
+function leave(dismiss: Exclude<Dismiss, "block">, onOpenChange: (open: boolean) => void) {
+  if (dismiss !== "close") dismiss();
+  onOpenChange(false);
+}
+
+// Over a page of its own the browser's back leaves the popup that way, too,
+// and not the page under it (specs/app-shell.md, "Back"). For the component
+// that holds the popup on every step, so its level lasts when the phone is
+// turned and the container changes.
+export function usePopupBack(
+  open: boolean,
+  dismiss: Dismiss,
+  onOpenChange: (open: boolean) => void,
+) {
+  const back = dismiss === "block" ? undefined : () => leave(dismiss, onOpenChange);
+  useBack(open, "popup", back);
+}
+
+// Open state for a popup that may be controlled (`open` given) or not, and
+// that closes without losing anything.
 export function useOpenState(
-  open: boolean | undefined,
-  onOpenChange: ((open: boolean) => void) | undefined,
+  open?: boolean,
+  onOpenChange?: (open: boolean) => void,
 ): [boolean, (open: boolean) => void] {
   const [own, setOwn] = useState(false);
   const shown = open ?? own;
-  return [
-    shown,
-    (next) => {
-      if (open === undefined) setOwn(next);
-      onOpenChange?.(next);
-    },
-  ];
+  const setShown = (next: boolean) => {
+    if (open === undefined) setOwn(next);
+    onOpenChange?.(next);
+  };
+  usePopupBack(shown, "close", setShown);
+  return [shown, setShown];
 }
 
 // A drawer from the bottom: every popup's container on phones (DESIGN.md,

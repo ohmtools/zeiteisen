@@ -3,8 +3,9 @@ import { useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 
 import { createPortal } from "react-dom";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
 import { PanelSheet } from "@/components/ohmtools/panel-sheet";
-import { useBack, usePage, useShell } from "@/components/ohmtools/app-shell";
+import { usePage, useShell } from "@/components/ohmtools/app-shell";
 import { useStep } from "@/lib/ohmtools/steps";
+import { useBack } from "@/lib/ohmtools/use-back";
 
 // The element group "Panel" (DESIGN.md, "Which group"): used beside the
 // content, for longer and again and again. A page of its own on phones (back
@@ -64,7 +65,7 @@ export function Panel({
   const { slots } = useShell();
   const page = open && step === "narrow";
   usePage(page, onClose);
-  useBack(page && onBack !== undefined, "sub", () => onBack?.());
+  useBack(page && onBack !== undefined, "sub", onBack);
   const range = { min: width.min, max: Math.max(width.min, width.max) };
   const initial = clamp(width.initial ?? DEFAULT_WIDTH.initial, range);
   const [stored, setStored] = useState(() => ({ key: storageKey, width: readWidth(storageKey) }));

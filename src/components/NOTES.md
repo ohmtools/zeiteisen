@@ -32,10 +32,12 @@ Designentscheidungen"; this file keeps what the code has to hold to.
     (or the week filter) and the two-line day bar, the picked day red. A
     panel (and the settings) is a page of its own over all that, with a back
     arrow; the rest is inert under it. The browser's back does what the
-    arrow does, level by level (the category, then the groups; a section,
-    then the settings; the design's `page-history.ts`, its
-    specs/app-shell.md "Back"): one history entry per open level, with the
-    address and `history.state` left as they are.
+    arrow does, level by level (a drawer or dialog over the page, which runs
+    its Cancel; the category, then the groups; a section, then the settings;
+    the design's `page-history.ts`, its specs/app-shell.md "Back"): one
+    history entry per open level, with the address and `history.state` left
+    as they are. A popup over the grid gets none: back leaves the app
+    (Android's closes a drawer first).
   - **Compact** (from 40rem, or under 600px height in landscape: a phone
     turned sideways, iPads upright, small laptops): the whole week, one
     header row (week nav as "‹ CW 43 [today] ›", range from `md`; what does
@@ -196,8 +198,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   the swipe handle, buttons 44px, the main one on top); from compact on a
   menu or popover at its trigger, a centred dialog or question, destructive
   buttons red next to "Cancel". Leaving without choosing (a swipe down, a
-  press outside, Esc, the close button) runs the popup's Cancel; a dialog
-  without a Cancel does nothing then and shows no swipe handle. On phones
+  press outside, Esc, the close button, over a page the browser's back) runs
+  the popup's Cancel; a dialog without a Cancel does nothing then and shows
+  no swipe handle. On phones
   the long or multi-step dialogs (subject editor, import, timetable
   picker) are pages of their own (`page`), over the groups page too, their
   back arrow and the browser's back run Cancel. A popup leaves with the

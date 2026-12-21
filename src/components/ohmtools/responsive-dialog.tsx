@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { usePageSlot } from "@/components/ohmtools/app-shell";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
-import { PhoneDrawer, dismissible } from "@/components/ohmtools/phone-drawer";
+import { PhoneDrawer, dismissible, usePopupBack } from "@/components/ohmtools/phone-drawer";
 import { slideIn } from "@/lib/ohmtools/motion";
 import { useStep } from "@/lib/ohmtools/steps";
 
@@ -21,9 +21,10 @@ import { useStep } from "@/lib/ohmtools/steps";
 // the bottom on phones, a centred dialog of at most 28rem from compact on,
 // scrolling inside itself.
 //
-// `onCancel` is the dialog's Cancel: a swipe down, a press outside, Esc and
-// the close button run it, without asking. Without `onCancel` they do
-// nothing and the dialog waits for its buttons. `footer` holds the buttons,
+// `onCancel` is the dialog's Cancel: a swipe down, a press outside, Esc, the
+// close button and, over a page of its own, the browser's back run it, without
+// asking. Without `onCancel` they do nothing and the dialog waits for its
+// buttons. `footer` holds the buttons,
 // the main one last (on the right in a dialog, on top in a drawer).
 //
 // `page`: a dialog longer than one screen or with several steps is a page of
@@ -57,12 +58,12 @@ export function ResponsiveDialog({
   children?: ReactNode;
 }) {
   const narrow = useStep() === "narrow";
+  const paged = narrow && page;
   const dismiss = onCancel ?? "block";
-  // The browser's back is a way to leave without choosing, too: without
-  // `onCancel` it does nothing.
-  const slot = usePageSlot(narrow && page && open, () => onCancel?.());
+  const slot = usePageSlot(open && paged, onCancel);
+  usePopupBack(open && !paged, dismiss, onOpenChange);
 
-  if (narrow && page && slot) {
+  if (paged && slot) {
     if (!open) return null;
     return createPortal(
       <DialogPage
