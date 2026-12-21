@@ -91,6 +91,12 @@ function inSpan(mention: MentionTarget, meeting: Entry["meeting"]): boolean {
   return after || before;
 }
 
+// A link to days named alone, not from / up to one: those days are all it can
+// stand for, wherever they lie.
+function isDays(mention: MentionTarget): boolean {
+  return mention.days.length > 0 && mention.from === null && mention.until === null;
+}
+
 // The last day a link can name, `null` when it runs on without end: past
 // once that day is.
 export function lastDay(mention: MentionTarget): string | null {
@@ -221,7 +227,8 @@ function labelLike(parts: LabelParts, subject: Subject): string {
 }
 
 export type Mention = Extract<NotesPiece, { kind: "mention" }> & {
-  // The line holding it, and the heading above that line ("" before any).
+  // The line holding it, and the heading above that line ("" before any, and
+  // for a link in a heading: its own line says it already).
   line: NotesLine;
   heading: string;
 };
@@ -233,7 +240,8 @@ export function mentionsIn(lines: readonly NotesLine[]): Mention[] {
   for (const line of lines) {
     if (line.heading) heading = plainText(line.pieces);
     for (const piece of line.pieces) {
-      if (piece.kind === "mention") found.push({ ...piece, line, heading });
+      if (piece.kind !== "mention") continue;
+      found.push({ ...piece, line, heading: line.heading ? "" : heading });
     }
   }
   return found;
@@ -319,12 +327,17 @@ export function nextOf(entries: readonly Entry[], today: Date): Entry | undefine
 // nowhere (`broken`, with the active profile's blocks of the same name that
 // day: the same class first, at another time). A link to every Termin of a
 // class stands for its next one; broken, its candidates are the active
-// grid's classes of that name, each by its next Termin.
+// grid's classes of that name, each by its next Termin the link can take.
+// `classLeft`: a profile still has the class, only no Termin of it fits.
 export type MentionStatus =
   | { kind: "ok"; entry: Entry }
   | { kind: "off"; entry: Entry }
   | { kind: "elsewhere"; entry: Entry; profile: ProfileName }
-  | { kind: "broken"; candidates: Entry[] };
+  | { kind: "broken"; candidates: Relink[]; classLeft: boolean };
+
+// A block a red link can point at instead: the link's text then, and the
+// start time in it, if any.
+export type Relink = { entry: Entry; text: string; time: string | null };
 
 export function mentionResolver(
   profiles: readonly Profile[],
@@ -335,13 +348,19 @@ export function mentionResolver(
   const day = dayLookup(dates);
   const classes = classLookup(dates, today);
   const active = profiles.find((profile) => profile.name === activeName);
+  // Where a link to several can find its next Termin: on the days it names,
+  // else in the days the picker offers.
+  const among = (mention: MentionTarget, profile: Profile, all: boolean): Entry[] =>
+    isDays(mention)
+      ? mention.days.flatMap((date) => day(profile, all, date)).sort(byDate)
+      : classes(profile, all);
   return {
     status: (mention) => {
       const find = (profile: Profile, all: boolean) =>
         isOne(mention)
           ? day(profile, all, mention.days[0]).find((entry) => mentionMatches(mention, entry))
           : nextOf(
-              classes(profile, all).filter((entry) => mentionMatches(mention, entry)),
+              among(mention, profile, all).filter((entry) => mentionMatches(mention, entry)),
               today,
             );
       if (active) {
@@ -357,33 +376,63 @@ export function mentionResolver(
       }
       const readings = labelReadings(mention.label);
       const sameNamed = (entry: Entry) => readings.some((parts) => sameName(entry.subject, parts));
+      const classLeft = profiles.some((profile) => classIn(profile, mention.label) !== null);
       if (!isOne(mention)) {
         const named = new Map<string, Entry[]>();
         if (active) {
-          for (const entry of classes(active, false)) {
+          for (const entry of among(mention, active, false)) {
             if (!sameNamed(entry)) continue;
             const label = mentionLabel(entry.subject);
             named.set(label, [...(named.get(label) ?? []), entry]);
           }
         }
-        const candidates = [...named.values()].map((entries) => nextOf(entries, today)!);
-        return { kind: "broken", candidates };
+        const candidates = [...named.values()]
+          .map((entries) => relinked(mention, entries, today))
+          .filter((one) => one !== null);
+        return { kind: "broken", candidates, classLeft };
       }
       const exact = (entry: Entry) => Number(namesClass(mention.label, entry.subject));
       const candidates = active
         ? day(active, false, mention.days[0])
             .filter(sameNamed)
             .sort((a, b) => exact(b) - exact(a))
+            .map((entry) => ({
+              entry,
+              text: mentionToken(entry),
+              time: formatTime(entry.meeting.startTime),
+            }))
         : [];
-      return { kind: "broken", candidates };
+      return { kind: "broken", candidates, classLeft };
     },
   };
+}
+
+// A link to several, linked again to the class of `entries`: its dates stay,
+// and its time where the class meets then, else the class's own (none when
+// it has several, as the picker writes it). `null` when the class does not
+// meet on those dates: that link would be as red.
+function relinked(mention: MentionTarget, entries: readonly Entry[], today: Date): Relink | null {
+  const within = (target: MentionTarget) =>
+    entries.filter((entry) => inSpan(target, entry.meeting));
+  let target = mention;
+  let found = within(target);
+  if (found.length === 0) {
+    found = within({ ...mention, time: null });
+    const times = new Set(found.map((entry) => formatTime(entry.meeting.startTime)));
+    target = { ...mention, time: times.size === 1 ? [...times][0] : null };
+  }
+  const entry = nextOf(found, today);
+  return entry
+    ? { entry, text: withLabel(target, mentionLabel(entry.subject)), time: target.time }
+    : null;
 }
 
 // Links whose class changed with a profile change (an edit, a catalog
 // update, a deletion): `before` and `after` are the profiles around it.
 // A link to every Termin of a class (bound or not) looks for the class
-// alone (any time, any date) and follows it as a class.
+// alone (any time, any date) and follows it as a class, its dates and time
+// kept; one to days alone is lost once no Termin fits on those days, also
+// when it followed.
 // A link to the class in the profile edited (`relinkIn`) follows it where
 // that is clear (the one subject that changed in its timetable, on the same
 // date, at the same start or its only one that day), even when another
@@ -414,6 +463,19 @@ export function followMentions(
   ) => profiles.some((profile) => find(profile, day, mention));
   const editedBefore = before.find((profile) => profile.name === relinkIn);
   const editedAfter = after.find((profile) => profile.name === relinkIn);
+  // Whether a link to several still stands for something.
+  const stands = (
+    profiles: readonly Profile[],
+    day: ReturnType<typeof dayLookup>,
+    mention: MentionTarget,
+  ) =>
+    profiles.some((profile) =>
+      isDays(mention)
+        ? mention.days.some((date) =>
+            day(profile, true, date).some((one) => mentionMatches(mention, one)),
+          )
+        : classIn(profile, mention.label) !== null,
+    );
   let next = text;
   let moved = 0;
   let lost = 0;
@@ -424,17 +486,17 @@ export function followMentions(
   // From the end, so the offsets before each link still hold.
   for (const mention of mentionsOfText(text).reverse()) {
     if (!isOne(mention)) {
-      const was = classIn(editedBefore, mention.label);
-      if (editedBefore && editedAfter && was && !classIn(editedAfter, mention.label)) {
+      let label = mention.label;
+      const was = classIn(editedBefore, label);
+      if (editedBefore && editedAfter && was && !classIn(editedAfter, label)) {
         const successor = followedClass(was, editedAfter);
         if (successor) {
-          replace(mention, withLabel(mention, labelLike(was.parts, successor)));
-          continue;
+          label = labelLike(was.parts, successor);
+          replace(mention, withLabel(mention, label));
         }
       }
-      const somewhere = (profiles: readonly Profile[]) =>
-        profiles.some((profile) => classIn(profile, mention.label));
-      if (somewhere(before) && !somewhere(after)) lost++;
+      if (stands(before, dayBefore, mention) && !stands(after, dayAfter, { ...mention, label }))
+        lost++;
       continue;
     }
     const was = find(editedBefore, dayBefore, mention);

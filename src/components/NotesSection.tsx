@@ -46,9 +46,7 @@ import {
   mentionsIn,
   mentionLabel,
   isOne,
-  mentionToken,
   partsFor,
-  withLabel,
   type MentionTarget,
 } from "@/lib/mentions";
 import { groupName } from "@/lib/primitives/group";
@@ -867,14 +865,18 @@ function MentionChip({
         tone="red"
         past={past}
         icon={<CircleAlert />}
-        title={m.mention_class_broken_title()}
-        text={m.mention_class_broken_text({ label: mention.label })}
+        title={status.classLeft ? m.mention_dates_broken_title() : m.mention_class_broken_title()}
+        text={
+          status.classLeft
+            ? m.mention_dates_broken_text({ label: mention.label })
+            : m.mention_class_broken_text({ label: mention.label })
+        }
         actions={[
-          ...status.candidates.map((entry) => ({
+          ...status.candidates.map(({ entry, text, time }) => ({
             label: m.mention_relink(),
-            detail: mentionLabel(entry.subject),
+            detail: [mentionLabel(entry.subject), time].filter(Boolean).join(" "),
             icon: <Link2 />,
-            run: () => replace(withLabel(mention, mentionLabel(entry.subject))),
+            run: () => replace(text),
           })),
           keepText,
         ]}
@@ -882,7 +884,9 @@ function MentionChip({
     );
   }
   // The same class that day at another time says what changed.
-  const moved = status.candidates.find((entry) => namesClass(mention.label, entry.subject));
+  const moved = status.candidates.find(({ entry }) =>
+    namesClass(mention.label, entry.subject),
+  )?.entry;
   return (
     <NoticeChip
       mention={mention}
@@ -903,12 +907,12 @@ function MentionChip({
       actions={[
         // The same class twice that day (in two timetables, or listed twice)
         // is one link: one button.
-        ...[...new Map(status.candidates.map((entry) => [mentionToken(entry), entry]))].map(
-          ([token, entry]) => ({
+        ...[...new Map(status.candidates.map((one) => [one.text, one])).values()].map(
+          ({ entry, text }) => ({
             label: m.mention_relink(),
             detail: `${entry.subject.kind.join(", ")}${entry.subject.group ? ` ${groupName(entry.subject.group)}` : ""} ${formatTime(entry.meeting.startTime)}`,
             icon: <Link2 />,
-            run: () => replace(token),
+            run: () => replace(text),
           }),
         ),
         keepText,

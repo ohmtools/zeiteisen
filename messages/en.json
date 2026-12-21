@@ -685,6 +685,8 @@
   "mention_show_next": "Show the next date in the timetable",
   "mention_class_broken_title": "Subject not found",
   "mention_class_broken_text": "{label} is in no profile any more: changed or removed.",
+  "mention_dates_broken_title": "No matching date",
+  "mention_dates_broken_text": "{label} still exists, but none of its dates fits this link.",
   "toast_mentions_moved": [
     {
       "declarations": [

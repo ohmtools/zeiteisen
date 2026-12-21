@@ -364,7 +364,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   after the last one the last) in the week view. Its blocks carry the notes' mark in the week AND the general view,
   their details list the line in both. Switched off, in another profile:
   as a dated link. Gone: "Subject not found", relinkable to the active
-  grid's classes of that name. It follows an edit of its class like a dated
+  grid's classes of that name; still in a profile but without a date
+  (`other`): "No matching date". It follows an edit of its class like a dated
   link (new label), a change of time or day leaves it as it is. Plain text,
   the stored shape stays a string: no migration (`@[…]` around anything
   but a label stays text).
@@ -399,8 +400,15 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   an ellipsis rather than over the panel's edge; struck through once the last day it can name is past
   (`lastDay`; never with an open `+`). A press shows the next Termin among
   them (the last when all are past); its blocks carry the notes' mark in
-  the week view only (the general view has no dates). Followed like a link
-  to every Termin, keeping its dates and time.
+  the week view only (the general view has no dates). Days alone are looked
+  up however far off, a span within the picker's days. Followed like a link
+  to every Termin, keeping its dates and time, so its class on another
+  weekday or at another time can leave it red: the toast counts a link to
+  days alone as pointing nowhere then, also next to "updated" when the name
+  changed too. A press on it says that the class still exists but none of
+  its dates fits; "Link again" offers the active grid's classes of that name
+  that meet on the link's dates, at their own time where the link's fits
+  none (never one that would stay red).
 - **Hidden: any order** (user request, 2026-10-26, same rule). The words in
   a link's brackets are read by their shape, wherever they stand
   (`mentionFields`, `labelParts`): `YYYY-MM-DD` with an optional `+`/`-`
@@ -439,10 +447,11 @@ Designentscheidungen"; this file keeps what the code has to hold to.
 ## Grid
 
 - A block a link in the notes points at carries the notes' icon (the
-  header's `StickyNote`) top right, week view only: a link names a date. In
-  a narrow block the code moves left for it.
-  App works it out per render for the shown week, hashing only blocks on
-  dates some link names.
+  header's `StickyNote`) top right (in a narrow block the code moves left
+  for it): a dated link in the week view only (the general view has no
+  dates), a link to every Termin of a class in both.
+  App works it out per render for the blocks shown, comparing only those on
+  days some link names, all of them once a link names a class or a span.
 
 - 08:00–19:00 (user decision, was 20:00), Mon–Fri plus **Other** as a sixth
   column of the same width (weekend events, `other` classes, SH1/SH2 and
@@ -520,7 +529,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   and the group, the full name with the code under it, time with rhythm and
   "on now" (week view only: General does not say whether it meets this
   week), lecturer, room with building, "Map" and "Campus", "In the notes"
-  (week view: each line linking to the block, its heading under it, the
+  (each line linking to the block, in the general view only links to every
+  Termin of its class; the heading above the line under it, the
   block's own link left out of the words; "Go to note" opens the notes
   scrolled to the line, lit for a moment), "Module description" (only with
   a degree file, opens `SubjectInfoDialog`), note, "on request"; then

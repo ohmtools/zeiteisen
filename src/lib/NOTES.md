@@ -73,10 +73,12 @@ re-implements primitive logic.
   any date or those in its span (`inSpan`);
   `isOne` tells a link to one Termin (one day and a time, nothing else)
   from the others, `isEvery` one without dates. `mentionResolver` gives a link's status
-  (`ok` / `off` / `elsewhere` / `broken` with candidates), one week of a
+  (`ok` / `off` / `elsewhere` / `broken` with the links that work instead
+  and whether a profile still has the class), one week of a
   profile's grid at a time (`weekEntries`, so days off and the lecture
-  period count as in the grid; a link to every Termin of a class stands for
-  its next one, in the picker's days, `nextOf`). `followMentions` moves
+  period count as in the grid; a link to several stands for its next one,
+  `nextOf`, among the days it names alone, else in the picker's days).
+  `followMentions` moves
   links along with an
   edit (`successorIndex`: the one subject that changed) and counts those a
   change lost. The picker's rows (`seriesIn`, `pickerRows`), its classes'

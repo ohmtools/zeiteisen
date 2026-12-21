@@ -366,8 +366,8 @@ export type DetailActions = {
   onJump: (entry: Entry) => void;
   // "Module description": the dialog lives in the deferred chunk.
   onInfo?: (info: SubjectInformation) => void;
-  // The links in the notes pointing at this block (week view only: a link
-  // names a date).
+  // The links in the notes pointing at this block (in the general view only
+  // those to every Termin of a class: its blocks have no date).
   mentionsOf?: (entry: Entry) => Mention[];
   // "Go to note": the notes, scrolled to the line starting at `start`.
   onOpenNote?: (start: number) => void;

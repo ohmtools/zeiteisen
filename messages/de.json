@@ -685,6 +685,8 @@
   "mention_show_next": "Nächsten Termin im Stundenplan zeigen",
   "mention_class_broken_title": "Fach nicht gefunden",
   "mention_class_broken_text": "{label} steht in keinem Profil mehr: geändert oder gelöscht.",
+  "mention_dates_broken_title": "Kein passender Termin",
+  "mention_dates_broken_text": "{label} gibt es noch, aber keinen Termin, der zu diesem Link passt.",
   "toast_mentions_moved": [
     {
       "declarations": [
