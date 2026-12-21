@@ -79,9 +79,15 @@ export function SubjectEditor({
       (taken.subject !== null &&
         index < timetable.subjects.length &&
         sameSubject(timetable.subjects.getSubject(index), taken.subject)));
+  // Dropped, not hidden: the editor would come back by itself, without what was
+  // typed, once the lock or the change is undone. A request arriving in this
+  // very render is judged in the next.
+  if (request === seen && taken !== null && (locked || !stillThere)) setTaken(null);
   const target: SubjectTarget | null =
     taken && !taken.asking && stillThere && !locked ? { timetable: timetable!, index } : null;
-  const name = taken?.request.name ?? "";
+  // The timetable last asked about stays while the question closes.
+  const [asked, setAsked] = useState<TimetableName>("");
+  if (taken?.asking && taken.request.name !== asked) setAsked(taken.request.name);
   const asking = taken !== null && taken.asking && stillThere && !locked;
   const adding = index === null;
 
@@ -110,8 +116,8 @@ export function SubjectEditor({
         onOpenChange={(open) => {
           if (!open) onClose();
         }}
-        title={m.subject_catalog_edit_title({ timetable: name })}
-        description={m.subject_catalog_edit_text({ timetable: name, profile: profileName })}
+        title={m.subject_catalog_edit_title({ timetable: asked })}
+        description={m.subject_catalog_edit_text({ timetable: asked, profile: profileName })}
         action={m.subject_catalog_edit_confirm()}
         onAction={() => setTaken(taken && { ...taken, asking: false })}
         cancel={m.cancel()}
@@ -126,13 +132,15 @@ export function SubjectEditor({
           if (!open) onClose();
         }}
         onCancel={onClose}
-        title={m.subject_catalog_add_title({ timetable: name })}
-        description={m.subject_catalog_add_text({ timetable: name })}
+        title={m.subject_catalog_add_title({ timetable: asked })}
+        description={m.subject_catalog_add_text({ timetable: asked })}
         closeLabel={m.panel_close()}
       >
         <div className="flex flex-col gap-2 *:data-[slot=button]:h-11 compact:*:data-[slot=button]:h-9">
           <Button
             onClick={() => {
+              // The button still takes presses while the dialog fades out.
+              if (!asking) return;
               const fresh = onAddEmpty();
               if (fresh)
                 setTaken({
@@ -148,7 +156,7 @@ export function SubjectEditor({
             variant="secondary"
             onClick={() => setTaken(taken && { ...taken, asking: false })}
           >
-            {m.subject_catalog_add_confirm({ timetable: name })}
+            {m.subject_catalog_add_confirm({ timetable: asked })}
           </Button>
           <Button variant="ghost" onClick={onClose}>
             {m.cancel()}

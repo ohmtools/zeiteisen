@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FilePlus } from "lucide-react";
 import { m } from "@/i18n";
 import { Popup } from "@/components/ohmtools/popup";
@@ -44,21 +44,27 @@ export function SubjectCopyDialog({
   if (subject !== null && subject !== shown) setShown(subject);
   const [asked, setAsked] = useState<TimetableName>("");
   const [asking, setAsking] = useState(false);
+  const open = subject !== null && !locked;
+  // The next opening starts with the list, not with the question.
+  if (!open && asking) setAsking(false);
+  // Locked in another tab: closed for good, or it would come back by itself
+  // with the unlock.
+  useEffect(() => {
+    if (locked && subject !== null) onClose();
+  }, [locked, subject, onClose]);
   if (!shown) return null;
 
-  const open = subject !== null && !locked;
-  const close = () => {
-    setAsking(false);
-    onClose();
-  };
   const copyInto = (name: TimetableName, subjects: Subjects<TimetableSubjectExtra>) => {
+    // The rows still take presses while the dialog fades out: a double click's
+    // second one copies nothing.
+    if (!open) return;
     onSave(name, subjects.withAdded(shown, { enabled: true }));
     const request = { name, index: subjects.length, subject: shown };
     toast.success(m.toast_subject_copied({ timetable: name }), {
       duration: 8000,
       action: { label: m.subject_catalog_edit_confirm(), onClick: () => onEdit(request) },
     });
-    close();
+    onClose();
   };
   // Read again on the answer: another tab may have changed it meanwhile.
   const target = timetables.find((one) => one.name === asked);
@@ -68,14 +74,14 @@ export function SubjectCopyDialog({
       kind="dialog"
       open={open}
       onOpenChange={(next) => {
-        if (!next) close();
+        if (!next) onClose();
       }}
-      onCancel={close}
+      onCancel={onClose}
       title={m.details_copy()}
       description={m.subject_copy_text({ subject: mentionLabel(shown) })}
       closeLabel={m.panel_close()}
       footer={
-        <Button variant="ghost" onClick={close}>
+        <Button variant="ghost" onClick={onClose}>
           {m.cancel()}
         </Button>
       }
@@ -110,6 +116,7 @@ export function SubjectCopyDialog({
           variant="ghost"
           className="h-11 shrink-0 justify-start px-2.5"
           onClick={() => {
+            if (!open) return;
             const fresh = onAddEmpty();
             if (fresh) copyInto(fresh, Subjects.empty());
           }}

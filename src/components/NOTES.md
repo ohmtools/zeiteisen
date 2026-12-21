@@ -624,7 +624,11 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   changes are made). Adding suggests a new empty timetable instead (user
   decision), "Add to BEI3 anyway" is the other way; a local timetable is
   never asked about. `SubjectEditor` (in `AppDialogs`) holds the request,
-  the question and the editor, read against the current timetables.
+  the question and the editor, read against the current timetables: what it
+  is about renamed, removed or changed in another tab, it closes, as
+  `TimetableDialog` does. That tab locking the profile closes both and the
+  copy dialog. For good, never only hidden: they came back by themselves with
+  the unlock.
 - **Copy class** (user request, `SubjectCopyDialog`, from a block's
   details): a dialog lists the active profile's timetables, a press on one
   copies the whole class there (every date of it, switched on), and the

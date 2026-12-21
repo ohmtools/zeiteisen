@@ -190,6 +190,11 @@ export function GroupTree({
     onHighlight?.(indexes ? { timetableName: name, indexes } : null);
   // The timetable whose name and removal the dialog is about.
   const [managing, setManaging] = useState<TimetableName | null>(null);
+  // Another tab locked the profile, renamed or removed the timetable: closed
+  // for good, neither saving into nothing nor coming back with the unlock.
+  if (managing !== null && (locked || !timetables.some((one) => one.name === managing))) {
+    setManaging(null);
+  }
 
   const openNode = category && tree.find((node) => node.timetable.name === category.timetableName);
   const openCategory = openNode?.categories.find((one) => one.category === category?.category);
