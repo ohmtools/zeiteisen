@@ -98,6 +98,7 @@
   "picker_new_text": "Choose the timetables the new profile starts with. It gets its own copy of each one.",
   "picker_new_title": "New profile",
   "picker_none": "No timetables to choose from yet. Upload one here.",
+  "catalog_loading": "Loading the catalog…",
   "picker_offline_warning": "You are offline. Catalog timetables are not listed until you are back online.",
   "picker_source_catalog": "Catalog",
   "picker_source_empty": "Empty, fill it in yourself",

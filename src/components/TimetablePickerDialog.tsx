@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { FilePlus, RefreshCw, Search, Sparkles, Upload, WifiOff } from "lucide-react";
 import { toast } from "@/lib/ohmtools/toast";
 import { cn } from "cn";
@@ -11,11 +11,18 @@ import { Label } from "@/components/ui/label";
 import { SkillDialog } from "@/components/SkillDialog";
 import { useWhileOpen } from "@/hooks/useWhileOpen";
 import type { Catalog } from "@/lib/primitives/catalog";
-import { uniqueName, normalizeName } from "@/lib/primitives/name";
+import { compareNames, uniqueName, normalizeName } from "@/lib/primitives/name";
 import { nameTaken, type Profile } from "@/lib/primitives/profile";
 import { Subjects } from "@/lib/primitives/subject";
 import type { TimetableSource } from "@/lib/primitives/timetable";
-import { blockedRows, finalNames, libraryRows, loadRow, type LibraryRow } from "@/lib/library";
+import {
+  blockedRows,
+  finalNames,
+  folderOf,
+  libraryRows,
+  loadRow,
+  type LibraryRow,
+} from "@/lib/library";
 import { readTimetableFiles, type UploadError } from "@/lib/upload";
 import { DURATION_OUT } from "@/lib/ohmtools/motion";
 import { nameProblemText } from "@/lib/names";
@@ -30,6 +37,10 @@ type Props = {
   catalog: Catalog;
   // Offline the catalog lists nothing, which the dialog says once per opening.
   offline: boolean;
+  // The catalog is still being read: an empty list is not the answer yet.
+  searching: boolean;
+  // Offline, or the user's own catalog does not answer: the dialog says so.
+  unreachable: boolean;
   // The profile the picks go to; undefined while a new one is being named.
   target?: Profile;
   // Asks the catalog again ("Try again" while it cannot be reached).
@@ -52,6 +63,8 @@ export function TimetablePickerDialog({
   profiles: allProfiles,
   catalog,
   offline,
+  searching,
+  unreachable,
   target: activeTarget,
   onRetry,
   onConfirm,
@@ -61,8 +74,8 @@ export function TimetablePickerDialog({
   // Empty timetables asked for here; one is created only if it is still
   // checked on confirm.
   const [empties, setEmpties] = useState<TimetableSource[]>([]);
-  // Checked rows, by row key. Held rows are never in here: they are checked
-  // and disabled on their own.
+  // Checked rows, by row key. Held rows are never in here: they are not
+  // listed.
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [errors, setErrors] = useState<UploadError[]>([]);
   const [busy, setBusy] = useState(false);
@@ -184,7 +197,9 @@ export function TimetablePickerDialog({
       else toast.error(m.catalog_error_fetch({ file: fileOf(row) }));
     }
     setBusy(false);
-    if (sources.length === 0 && mode === "add") return;
+    // Nothing picked arrived: no empty profile instead, the picks stay for
+    // another try. A new profile with nothing picked may start empty.
+    if (sources.length === 0 && (mode === "add" || names.size > 0)) return;
     if (onConfirm(normalizeName(nameValue), sources)) close();
   };
 
@@ -235,13 +250,16 @@ export function TimetablePickerDialog({
               autoFocus
               aria-invalid={nameClash || nameProblem !== null || undefined}
               onChange={(event) => setName(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") void confirm();
+              }}
             />
             {nameClash && <p className="text-sm text-destructive">{m.profile_name_taken()}</p>}
             {nameProblem && <p className="text-sm text-destructive">{nameProblem}</p>}
           </div>
         )}
 
-        {offline && (
+        {unreachable && (
           <div className="flex flex-col items-start gap-2 rounded-lg bg-muted p-3">
             <p className="flex items-center gap-2 text-sm font-medium">
               <WifiOff className="size-4" />
@@ -272,7 +290,9 @@ export function TimetablePickerDialog({
         )}
 
         {rows.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{m.picker_none()}</p>
+          <p className="text-sm text-muted-foreground">
+            {searching ? m.catalog_loading() : m.picker_none()}
+          </p>
         ) : (
           // The list scrolls inside itself: the dialog keeps its height
           // however many versions exist. Grouped: new rows first, then the
@@ -372,8 +392,9 @@ export function TimetablePickerDialog({
 type Section = { key: string; title: string | null; rows: LibraryRow[] };
 
 // The list's sections: rows made in this dialog (uploads, empties) first and
-// untitled, then the catalog by folder ("Catalog · B-EI"), then the copies in
-// other profiles. The profile's own copies are left out: they only block.
+// untitled, then the catalog by folder ("Catalog · B-EI"), its top level
+// first, then the copies in other profiles. The profile's own copies are left
+// out: they only block.
 function sectionsOf(rows: readonly LibraryRow[], query: string): Section[] {
   const wanted = query.trim().toLocaleLowerCase(getLocale());
   const sections = new Map<string, Section>();
@@ -396,14 +417,9 @@ function sectionsOf(rows: readonly LibraryRow[], query: string): Section[] {
     else add("new", null, row);
   }
   const order = (key: string) => (key === "new" ? 0 : key === "p" ? 2 : 1);
-  return [...sections.values()].sort((a, b) => order(a.key) - order(b.key));
-}
-
-// "B-EI" of "timetables/B-EI/BEI3.timetable"; "" for a file at the top.
-function folderOf(row: LibraryRow): string {
-  const { origin } = row.source;
-  if (origin.kind !== "catalog") return "";
-  return origin.path.split("/").slice(1, -1).join("/");
+  return [...sections.values()].sort(
+    (a, b) => order(a.key) - order(b.key) || compareNames(a.key, b.key),
+  );
 }
 
 // Status under the name, never beside it: the dialog is too narrow for name,
@@ -426,7 +442,9 @@ function PickerRow({
   addedAs: string | undefined;
   onToggle: (checked: boolean) => void;
 }) {
-  const id = "pick-" + row.key;
+  // Not the row's key: the label is found by this id, and names in the key may
+  // hold spaces, which end an id there.
+  const id = useId();
   return (
     <li className={cn("flex items-center gap-3 py-1.5", blocked && "opacity-50")}>
       <Checkbox

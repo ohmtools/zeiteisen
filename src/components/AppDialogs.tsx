@@ -20,6 +20,8 @@ export function AppDialogs({
   profiles,
   catalog,
   online,
+  catalogSearching,
+  catalogUnreachable,
   picking,
   onPickingChange,
   updating,
@@ -39,6 +41,10 @@ export function AppDialogs({
   // Already `Catalog.empty` while offline.
   catalog: Catalog;
   online: boolean;
+  // Still being read for the first time: what it does not list may come.
+  catalogSearching: boolean;
+  // Offline, or the user's own catalog does not answer.
+  catalogUnreachable: boolean;
   picking: "new-profile" | "add" | null;
   onPickingChange: (picking: "new-profile" | "add" | null) => void;
   updating: TimetableName | null;
@@ -90,6 +96,8 @@ export function AppDialogs({
         profiles={profiles.profiles}
         catalog={catalog}
         offline={!online}
+        searching={catalogSearching}
+        unreachable={catalogUnreachable}
         target={mode === "add" ? profiles.active : undefined}
         onRetry={onRefreshCatalog}
         onConfirm={(name, sources) => {
@@ -126,6 +134,7 @@ export function AppDialogs({
         profiles={profiles.profiles}
         catalog={catalog}
         offline={!online}
+        searching={catalogSearching}
         initial={linkPayload}
         onImport={(profile, unresolved) => {
           if (!profiles.addProfileObject(profile)) return false;

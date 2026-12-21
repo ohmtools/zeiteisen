@@ -608,18 +608,24 @@ Designentscheidungen"; this file keeps what the code has to hold to.
 
 - `TimetablePickerDialog` is the ONLY way a timetable enters a profile (new
   profile or add), one row per source (see `src/lib/NOTES.md`): a search,
-  then new rows (uploads, empties), the catalog by folder ("Catalog · B-EI")
-  with its change date, then "From other profiles" ("Copy from “X” · 14 of 40
+  then new rows (uploads, empties), the catalog by folder ("Catalog · B-EI",
+  its top level first) with its change date, then "From other profiles" ("Copy from “X” · 14 of 40
   picked"). Content the profile holds already is greyed out ("Already in the
   profile"); the profile's own copies are not listed. Below: "Empty
-  timetable", "Upload file…", "Let an AI create it…". Offline: "Catalog
-  unreachable" with "Try again". A new empty timetable is created only if
-  still checked on confirm. Every way out of a dialog resets it. A confirm or
+  timetable", "Upload file…", "Let an AI create it…". Offline, or when the
+  user's own catalog URL gives no index: "Catalog unreachable" with "Try
+  again"; never for the built-in catalog, a site may have none. Before the
+  catalog's first answer an empty list says "Loading the catalog…". A new
+  empty timetable is created only if still checked on confirm. A confirm or
   upload still waiting on a download when the dialog closes is dropped,
-  never applied late.
+  never applied late. When no pick could be downloaded the dialog stays open
+  with its picks: no empty profile instead (nothing picked at all may start
+  one). Enter in the name confirms, as in every other name field.
 - `ImportDialog` always creates a NEW profile: a profile file imports at once;
   a link asks for the name and shows per timetable where its content is found
-  (a local copy, the catalog, or missing — upload it right there).
+  (a local copy, the catalog, or missing — upload it right there; "Loading
+  the catalog…" until the catalog has answered). When no timetable could be
+  fetched nothing is created and the link stays for another try.
 - `UpdateDialog`: "New", "Changed" (old → new per field: a class whose
   `SubjectID` pairs up uniquely, `diffSubjects`) and "Dropped", then "Later",
   "Reject" (never offered again for that version) and "Apply". Never applied

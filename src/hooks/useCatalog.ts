@@ -86,6 +86,12 @@ function announce(news: { locations: boolean; degrees: boolean }) {
 export function useCatalog({ mode, url, sources, onDates, onDropDates, own }: Options): {
   // `Catalog.empty` while ignored.
   catalog: Catalog;
+  // The catalog in use has not answered yet since the page started or it was
+  // set: what the cached index lacks may still come.
+  searching: boolean;
+  // The user's own catalog URL gave no index and none is cached. Never for the
+  // built-in one: a site served without a catalog says nothing about it.
+  unreachable: boolean;
   refresh: () => void;
   // Reads the current catalog, for the settings' "Use catalog dates".
   fetchJson: FetchJson;
@@ -95,11 +101,13 @@ export function useCatalog({ mode, url, sources, onDates, onDropDates, own }: Op
   overrides: Overrides;
 } {
   const [cache, setCache] = useState<CatalogCache>(loadCatalogCache);
+  // The catalog last asked and whether it gave an index.
+  const [asked, setAsked] = useState<{ url: string | null; ok: boolean } | null>(null);
   const fetchJson = useMemo(() => catalogFetcher(url), [url]);
   // A refresh reads these when it gets there, not when it was started.
-  const optionsRef = useRef({ mode, fetchJson, sources, onDates, onDropDates, own, cache });
+  const optionsRef = useRef({ mode, url, fetchJson, sources, onDates, onDropDates, own, cache });
   useEffect(() => {
-    optionsRef.current = { mode, fetchJson, sources, onDates, onDropDates, own, cache };
+    optionsRef.current = { mode, url, fetchJson, sources, onDates, onDropDates, own, cache };
   });
   // Another tab refreshed (or dropped) the cache: show its copy right away,
   // say what changed as that tab did, and let this tab's next refresh start
@@ -132,11 +140,13 @@ export function useCatalog({ mode, url, sources, onDates, onDropDates, own }: Op
   useEffect(() => {
     // `stale()`: unmounted, or the mode or URL changed meanwhile.
     const refresh = async (stale: () => boolean) => {
-      const { fetchJson: read } = optionsRef.current;
+      const { fetchJson: read, url: from } = optionsRef.current;
       const fresh = await Catalog.load(read);
+      if (stale()) return;
+      setAsked({ url: from, ok: fresh.index !== null });
       // No index: offline, no catalog served, or an unreadable one. The cached
       // copy stays in use.
-      if (!fresh.index || stale()) return;
+      if (!fresh.index) return;
       const { mode: current, cache: before } = optionsRef.current;
       const index = current === "freeze" ? frozenIndex(before, fresh.index) : fresh.index;
       // The picker lists the fresh index right away; the small files follow.
@@ -215,14 +225,18 @@ export function useCatalog({ mode, url, sources, onDates, onDropDates, own }: Op
   const dropFor = (next: CatalogSetting) => {
     if (!dropsCatalog({ mode, url }, next)) return;
     cancelRef.current();
+    setAsked(null);
     setCache(emptyCatalogCache);
     saveCatalogCache(emptyCatalogCache);
     void dropCatalogResponses();
     onDropDates(next);
   };
 
+  const answered = asked !== null && asked.url === url;
   return {
     catalog,
+    searching: !ignored && !answered,
+    unreachable: !ignored && url !== null && answered && !asked.ok && cache.index === null,
     refresh: () => startRef.current({ force: true }),
     fetchJson,
     dropFor,

@@ -31,6 +31,8 @@ type Props = {
   // cannot be fetched.
   catalog: Catalog;
   offline: boolean;
+  // The catalog is still being read: a timetable not found yet may be in it.
+  searching: boolean;
   // A link opened directly skips the paste step: the timetables are already
   // there, the dialog only asks for a name and which ones to take.
   initial?: SharedTimetable[] | null;
@@ -55,6 +57,7 @@ export function ImportDialog({
   profiles: allProfiles,
   catalog,
   offline,
+  searching,
   initial,
   onImport,
 }: Props) {
@@ -205,6 +208,12 @@ export function ImportDialog({
     );
     // Closed while the catalog was still downloading: the user cancelled.
     if (run !== session.current) return;
+    // Nothing arrived: no empty profile, and the link stays for another try.
+    if (profile.timetables.length === 0) {
+      setBusy(false);
+      toast.error(m.import_unresolved({ count: unresolved.length }));
+      return;
+    }
     if (onImport(profile, unresolved.length)) close();
     else setBusy(false);
   };
@@ -327,6 +336,7 @@ export function ImportDialog({
                     key={i}
                     id={`import-${i}`}
                     found={row}
+                    searching={searching}
                     checked={included(i)}
                     onToggle={(checked) =>
                       setExcluded((previous) => {
@@ -356,7 +366,9 @@ export function ImportDialog({
                   a labelled button; otherwise the quiet icon fallback. */}
             {missing ? (
               <>
-                <p className="text-sm text-muted-foreground">{m.import_missing_hint()}</p>
+                {!searching && (
+                  <p className="text-sm text-muted-foreground">{m.import_missing_hint()}</p>
+                )}
                 <Button
                   variant="secondary"
                   size="sm"
@@ -389,16 +401,20 @@ export function ImportDialog({
 type RowProps = {
   id: string;
   found: Found;
+  searching: boolean;
   checked: boolean;
   onToggle: (checked: boolean) => void;
 };
 
 // A missing timetable is not an error: the upload below the list resolves it,
 // and the moment a matching file lands the row turns checked and importable.
-function SharedRow({ id, found, checked, onToggle }: RowProps) {
+// Nor is it missing before the catalog has answered.
+function SharedRow({ id, found, searching, checked, onToggle }: RowProps) {
   const { Icon, text } =
     found === null
-      ? { Icon: CircleAlert, text: m.import_missing() }
+      ? searching
+        ? { Icon: CloudDownload, text: m.catalog_loading() }
+        : { Icon: CircleAlert, text: m.import_missing() }
       : found.local
         ? { Icon: User, text: m.import_found_local({ name: found.source.name }) }
         : { Icon: CloudDownload, text: m.import_found_catalog({ name: found.source.name }) };

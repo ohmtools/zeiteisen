@@ -92,15 +92,17 @@ re-implements primitive logic.
   and the pick a partial group remembers while off (kept with its subjects,
   so an entry whose subject moved is dropped; `GroupTree` keeps it per
   timetable).
-- `library.ts` — the picker's rows. ONE ROW PER SOURCE, never merged or hidden
+- `library.ts` — the picker's rows. ONE ROW PER SOURCE, never merged
   (user decision): each catalog file, every profile's copy, uploads, new empty
   timetables. A profile row copies its timetable WITH its `enabled` flags and
   origin (`loadRow`) and shows its selection ("14 of 40 selected") so two
   copies of the same content are told apart; catalog rows, uploads and empties
   arrive all enabled. Picking a row blocks every row with the same hash, held
   rows claim first (a profile never holds the same content twice, user
-  decision). A held row's checkbox is checked but muted, not primary (user
-  decision: primary read as clickable).
+  decision). The profile's own copies (`held`) only block, the dialog does
+  not list them; a row identical to one is greyed out, unchecked, and says
+  "Already in the profile". `folderOf`: the catalog folder a row is listed
+  under, from the origin path, which starts below `timetables/`.
 - `share.ts` — the link `/s/#v=1&t=<hash>.<bits>&t=…` in the fragment (never
   reaches a server), read and written with `ufo`, validated with zod. `/s/`
   only carries the "shared" link preview card (`src/NOTES.md`);

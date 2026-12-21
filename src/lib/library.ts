@@ -26,8 +26,8 @@ export type LibraryRow = {
   kind: RowKind;
   // The profile a `profile` row's copy sits in.
   profileName?: ProfileName;
-  // A copy the target profile holds itself: shown checked and disabled, so
-  // everything identical to it is blocked.
+  // A copy the target profile holds itself: never listed, it only blocks
+  // everything identical to it.
   held: boolean;
   // The catalog file's mtime, ISO datetime.
   modified?: string;
@@ -134,6 +134,15 @@ export function libraryRows({
       compareNames(a.profileName ?? "", b.profileName ?? ""),
   );
   return [...fresh, ...sorted];
+}
+
+// The catalog folder a row is listed under: "B-EI" of "B-EI/BEI3.timetable"
+// (origin paths start below `timetables/`); "" for a file at the top and for
+// every other row.
+export function folderOf(row: LibraryRow): string {
+  const { origin } = row.source;
+  if (row.kind !== "catalog" || origin.kind !== "catalog") return "";
+  return origin.path.split("/").slice(0, -1).join("/");
 }
 
 // Rows that cannot be picked right now: identical to a held row or to a picked

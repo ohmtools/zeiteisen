@@ -83,6 +83,11 @@ goes through primitives `storage.ts`.
   links. A cache another tab wrote is taken over at once and toasted like an
   own refresh; this tab's next refresh starts from it. The toasts carry fixed
   ids, so a tab whose own refresh brings the same change says it once.
+  `searching`: the catalog in use has not answered yet since the page
+  started or it was set, so a dialog does not call missing what the first
+  read may still bring (at most one `FETCH_TIMEOUT_MS`). `unreachable`: it
+  answered without an index and none is cached, for the user's own URL only:
+  a site served without a catalog looks just the same and says nothing.
   Frozen, the copy
   on the device stays in use, however old, also of a file the catalog dropped
   or renamed since (`frozenIndex`). **Timetables are never

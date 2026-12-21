@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { fakeCatalog, profile, subject, timetable } from "@/lib/primitives/fixtures.test-util";
-import { blockedRows, finalNames, libraryRows, loadRow, type LibraryRow } from "@/lib/library";
+import {
+  blockedRows,
+  finalNames,
+  folderOf,
+  libraryRows,
+  loadRow,
+  type LibraryRow,
+} from "@/lib/library";
 
 // One row per source, never merged. Identical content is found by hash:
 // picking one row blocks its twins, and picked rows that would share a name
@@ -70,6 +77,26 @@ describe("libraryRows", () => {
     const [row] = libraryRows({ profiles: [], catalog, uploaded: [] });
     expect(fetched).toEqual([]);
     expect(await row.source.load()).toEqual(bei3);
+  });
+});
+
+describe("folderOf", () => {
+  it("names a catalog row's folder below timetables/, and no other row's", () => {
+    const { catalog } = fakeCatalog({
+      "timetables/AWPF.json": other,
+      "timetables/B-EI/BEI3.json": bei3,
+      "timetables/ws26/B-EI/BEI1.json": [subject("M2")],
+    });
+    const anna = profile("Anna", [
+      timetable("Copy", bei3, { origin: { kind: "catalog", path: "B-EI/BEI3.json" } }),
+    ]);
+    const rows = libraryRows({ profiles: [anna], catalog, uploaded: [] });
+    expect(Object.fromEntries(rows.map((row) => [row.name, folderOf(row)]))).toEqual({
+      AWPF: "",
+      BEI1: "ws26/B-EI",
+      BEI3: "B-EI",
+      Copy: "",
+    });
   });
 });
 

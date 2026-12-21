@@ -148,6 +148,8 @@ export default function App() {
   // simply lists less. Ignored, it is not read at all.
   const {
     catalog,
+    searching: catalogSearching,
+    unreachable: catalogUnreachable,
     refresh: refreshCatalog,
     fetchJson: fetchCatalogJson,
     dropFor: dropCatalogFor,
@@ -838,6 +840,8 @@ export default function App() {
             profiles={watchedProfiles}
             catalog={offerCatalog}
             online={online}
+            catalogSearching={online && catalogSearching}
+            catalogUnreachable={!online || catalogUnreachable}
             picking={picking}
             onPickingChange={setPicking}
             updating={updating}

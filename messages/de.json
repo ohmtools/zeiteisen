@@ -98,6 +98,7 @@
   "picker_new_text": "Wähle die Stundenpläne, mit denen das neue Profil startet. Es bekommt von jedem eine eigene Kopie.",
   "picker_new_title": "Neues Profil",
   "picker_none": "Noch keine Stundenpläne zur Auswahl. Lade hier einen hoch.",
+  "catalog_loading": "Katalog wird geladen…",
   "picker_offline_warning": "Du bist offline. Stundenpläne aus dem Katalog erscheinen erst wieder, wenn du online bist.",
   "picker_source_catalog": "Katalog",
   "picker_source_empty": "Leer, zum selbst Befüllen",
