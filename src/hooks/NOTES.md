@@ -19,6 +19,9 @@ goes through primitives `storage.ts`.
   is written as ever, "Undo" back to the very list taken over included.
   Every deletion's "Undo" (profile, timetable, class) that later changes rule
   out says so in a toast: the button is gone after the press either way.
+  A stored profile that no longer reads is dropped on load and overwritten by
+  the next write, without a word (user decision, 2026-12-21: no user has an
+  incompatible one).
 - Every hook that owns a key re-reads it when ANOTHER tab writes it
   (`useStorageSync`, the `storage` event): otherwise a second open tab's next
   write throws away what the first saved (a restored backup too). All

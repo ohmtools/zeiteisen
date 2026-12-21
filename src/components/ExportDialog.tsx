@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import type { DateRange } from "@/lib/primitives/occurrence";
-import { isIsoDate } from "@/lib/primitives/subject";
 import { isoDay } from "@/lib/primitives/week";
+import { isClassDate } from "@/lib/subjects";
 
 type PickerProps = {
   id: string;
@@ -35,12 +35,6 @@ function DatePicker({ id, label, value, onChange }: PickerProps) {
   );
 }
 
-// While a year is typed the field reads "0002-…", "0020-…": real dates, but an
-// export from there would expand two thousand years and freeze the page.
-function isPlausible(date: string): boolean {
-  return isIsoDate(date) && date >= "2000" && date < "2100";
-}
-
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -53,7 +47,9 @@ type Props = {
 export function ExportDialog({ open, onOpenChange, onExport }: Props) {
   const [start, setStart] = useState(() => isoDay(new Date()));
   const [end, setEnd] = useState(() => isoDay(addMonths(new Date(), 4)));
-  const complete = isPlausible(start) && isPlausible(end);
+  // While a year is typed the field reads "0002-…", "0020-…": an export from
+  // there would expand two thousand years and freeze the page.
+  const complete = isClassDate(start) && isClassDate(end);
   const invalid = complete && end < start;
 
   return (

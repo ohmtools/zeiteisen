@@ -206,11 +206,11 @@ Designentscheidungen"; this file keeps what the code has to hold to.
 - **Undo before questions** (the design's): what can be brought back is
   removed at once and the toast offers "Undo" for 8 s — a profile, a
   timetable, a class (the timetable as it was, catalog origin included,
-  while nothing changed it since) and notes replaced by an upload. The "Undo"
-  of a deletion or of moved note links that later changes rule out says so in
-  a toast instead of doing nothing. Questions
-  stay for what cannot be undone: "Delete data…", loading a backup, a
-  catalog timetable turning local.
+  while nothing changed it since) and notes replaced by an upload. An
+  "Undo" that later changes rule out (a deletion, moved note links, notes
+  typed in since the upload) says so in a toast instead of doing nothing.
+  Questions stay for what cannot be undone: "Delete data…", loading a backup,
+  a catalog timetable turning local.
 - Own file extensions, JSON inside (user decision, so users tell the files
   apart): `.timetable`, `.profile`, `.backup`, `.degree`; the pickers accept
   only their own. Downloads go out as `application/octet-stream` so no browser
@@ -685,7 +685,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
 - `UpdateDialog`: "New", "Changed" (old → new per field: a class whose
   `SubjectID` pairs up uniquely, `diffSubjects`) and "Dropped", then "Later",
   "Reject" (never offered again for that version) and "Apply". Never applied
-  by itself.
+  by itself. A class the update changed arrives switched on, also one the
+  user had switched off (user decision, 2026-12-21): what changes at the start
+  of a semester has to be seen, it may mean changing groups.
 
 ## Motion
 

@@ -696,6 +696,7 @@ export function NotesActions({
           label: m.undo(),
           onClick: () => {
             if (now() === read.text) onChange(old);
+            else toast.error(m.toast_undo_refused());
           },
         },
       });
