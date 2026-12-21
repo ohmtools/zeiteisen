@@ -19,7 +19,7 @@
 //
 // jiti loads the primitives' TypeScript directly, so the hash is computed by
 // the very code the app checks it with.
-import { readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { lstat, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { createJiti } from "jiti";
@@ -59,12 +59,29 @@ if (options.positionals.length !== 1) {
 const toStdout = options.values.stdout;
 const dir = options.positionals[0];
 
-// Every file below `sub` ending in one of `extensions`, subdirectories
-// included, as paths relative to the catalog root. Any other file is reported,
-// so a file the index leaves out never goes unnoticed. Links are not followed:
+// Links are not followed, neither a file nor a whole directory:
 // `catalog-remote` copies them as links, and the server refuses a target
 // outside its root.
+async function isLink(relative) {
+  try {
+    return (await lstat(path.join(dir, relative))).isSymbolicLink();
+  } catch {
+    return false; // missing: whoever reads it says so
+  }
+}
+
+function skipLink(relative) {
+  process.stderr.write(`skipped ${relative}: a link, not a file\n`);
+}
+
+// Every file below `sub` ending in one of `extensions`, subdirectories
+// included, as paths relative to the catalog root. Any other file is reported,
+// so a file the index leaves out never goes unnoticed.
 async function filesIn(sub, extensions) {
+  if (await isLink(sub)) {
+    skipLink(sub);
+    return [];
+  }
   let entries;
   try {
     entries = await readdir(path.join(dir, sub), { recursive: true, withFileTypes: true });
@@ -78,7 +95,7 @@ async function filesIn(sub, extensions) {
   for (const entry of entries) {
     if (entry.isDirectory()) continue;
     const known = extensions.some((extension) => entry.name.endsWith(extension));
-    if (!entry.isFile()) process.stderr.write(`skipped ${relative(entry)}: a link, not a file\n`);
+    if (!entry.isFile()) skipLink(relative(entry));
     else if (known) files.push(relative(entry));
     else process.stderr.write(`skipped ${relative(entry)}: not ${extensions.join(" or ")}\n`);
   }
@@ -142,6 +159,10 @@ function checkPath(relative, kind) {
 
 // The parsed JSON of the file added, `undefined` when it was skipped.
 async function add(relative, kind, hashOf = shortHash) {
+  if (await isLink(relative)) {
+    skipLink(relative);
+    return undefined;
+  }
   checkPath(relative, kind);
   try {
     const file = await read(relative);
@@ -223,6 +244,7 @@ function checkPrograms(relative, json) {
 // file in a subdirectory could never be found. Refused before anything is
 // written, unlike every other problem here.
 async function checkDegreesFlat() {
+  if (await isLink("degrees")) return;
   let entries;
   try {
     entries = await readdir(path.join(dir, "degrees"), { withFileTypes: true });
