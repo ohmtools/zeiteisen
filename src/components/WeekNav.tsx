@@ -1,5 +1,11 @@
 import { useRef, useState, type ReactNode } from "react";
-import { addDays, addWeeks, differenceInCalendarWeeks, startOfISOWeek } from "date-fns";
+import {
+  addDays,
+  addWeeks,
+  differenceInCalendarWeeks,
+  isSameMonth,
+  startOfISOWeek,
+} from "date-fns";
 import { CalendarCheck, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "cn";
 import { getLocale, m } from "@/i18n";
@@ -8,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { LazyCalendar } from "@/components/LazyCalendar";
 import { isoWeek } from "@/lib/primitives/week";
 import { useNow } from "@/hooks/useNow";
+import { shortDate } from "@/lib/subjects";
 import { calendarWeek } from "@/lib/view";
 import { useSlideOnChange } from "@/hooks/useSlideOnChange";
 import { slideIn } from "@/lib/ohmtools/motion";
@@ -23,11 +30,14 @@ function relativeWeekLabel(weekStart: Date, now: Date): string {
   return offset > 0 ? m.week_in({ count: offset }) : m.week_ago({ count: -offset });
 }
 
-// "19.–25.10.": the shown week's days, short.
+// "19.–25.10.", "28.12.–3.1.": the shown week's days, short. Across two years
+// `formatRange` would add both years by itself.
 function weekRangeLabel(weekStart: Date): string {
+  const end = addDays(weekStart, 6);
+  if (!isSameMonth(weekStart, end)) return `${shortDate(weekStart)}–${shortDate(end)}`;
   return new Intl.DateTimeFormat(getLocale(), { day: "numeric", month: "numeric" }).formatRange(
     weekStart,
-    addDays(weekStart, 6),
+    end,
   );
 }
 
@@ -46,7 +56,8 @@ type WeekNavProps = {
 // ‹ label · week [today] ›. The label ("This week", "In 4 weeks") opens a
 // month calendar; today sits between it and ›, disabled while week and day
 // are today's already. Compact (one header row): the week number alone, the
-// range from `md`. The ISO week, never the university's own week number.
+// range from `md`, on `short` screens from 56rem. The ISO week, never the
+// university's own week number.
 export function WeekNav({ value, onChange, onToday, atToday, step, className }: WeekNavProps) {
   const [pickerOpen, setPickerOpen] = useState(false);
   // "This week" moves on by itself on a page left open past Sunday.
@@ -61,19 +72,30 @@ export function WeekNav({ value, onChange, onToday, atToday, step, className }: 
   useSlideOnChange(value.getTime(), (direction) => {
     if (labelRef.current) slideIn(labelRef.current, direction, { distance: 12 });
   });
+  // One line high and wrapping: a range without room wraps out of sight whole,
+  // and what is left stays centred. Half a range would read as another one.
   const label = (
-    <span ref={labelRef} className="flex min-w-0 items-center gap-2">
-      {!compact && (
-        <span className="shrink-0 text-sm font-medium">{relativeWeekLabel(value, now)}</span>
-      )}
-      <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">
-        <span className={cn(compact && "font-medium text-foreground")}>
-          {m.week_number({ number: isoWeek(value) })}
-        </span>
-        <span className={cn(compact ? "hidden md:inline" : "max-[23rem]:hidden")}>
-          {compact ? " " : " · "}
-          {weekRangeLabel(value)}
-        </span>
+    <span
+      ref={labelRef}
+      className="flex h-5 min-w-0 flex-wrap items-center justify-center gap-x-2 overflow-hidden whitespace-nowrap"
+    >
+      {!compact && <span className="text-sm font-medium">{relativeWeekLabel(value, now)}</span>}
+      <span
+        className={cn(
+          "font-mono text-xs",
+          compact ? "font-medium text-foreground" : "text-muted-foreground",
+        )}
+      >
+        {m.week_number({ number: isoWeek(value) })}
+      </span>
+      <span
+        className={cn(
+          "font-mono text-xs text-muted-foreground",
+          compact && "hidden md:inline short:max-[56rem]:hidden",
+        )}
+      >
+        {!compact && "· "}
+        {weekRangeLabel(value)}
       </span>
     </span>
   );
@@ -82,7 +104,7 @@ export function WeekNav({ value, onChange, onToday, atToday, step, className }: 
   const trigger = (
     <Button
       variant="ghost"
-      className={cn("h-9 min-w-0 gap-2 px-2", step === "narrow" && "flex-1")}
+      className={cn("h-9 min-w-0 gap-2 px-2", step === "narrow" && "flex-1 px-1")}
       title={m.week_pick()}
       aria-haspopup="dialog"
     >

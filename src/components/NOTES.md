@@ -38,7 +38,11 @@ Designentscheidungen"; this file keeps what the code has to hold to.
     iPad upright in German the views take a second row), panels as a 380px
     sheet from the right. On `short` screens blocks show code and kinds
     only, every second hour is labelled, the header is 48px and the details
-    are a sheet from the right.
+    are a sheet from the right. The design's shell never gives them a second
+    row, so the one is kept tight (the range from 56rem, the profile's name
+    capped at 7rem, narrower filter tabs and divider): it fits from 740px
+    on. Below (an iPhone SE's 667px) the week nav or filter still runs under
+    the buttons; that takes a change in the shell.
   - **Wide** (from 64rem at any height, the design's: large iPads, iPads
     in landscape also under Safari's tab and favourites bars, desktops and
     laptops; user decision 2026-12-17, needed 700px of height before; a
@@ -70,9 +74,12 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   General", the week nav or the filter; right "Groups" (with its label on
   wide screens), notes, settings, 8px apart. An open panel's button is
   filled, hovered too (dark mode's ghost hover is darker than the fill). A
-  first visit (one empty profile) shows the app's name and settings only,
-  and the grid's place shows the welcome with three ways in (catalog,
-  import, empty timetable). On phones a long profile name truncates.
+  first visit (one empty, unlocked profile) shows the app's name and
+  settings only, and the grid's place shows the welcome with three ways in
+  (catalog, import, empty timetable); a locked one keeps the header, its
+  lock is the way on. A long profile name truncates on every step
+  (`PROFILE_TRIGGER`, the full one in its `title`): from compact on the
+  shell lets the brand push everything else aside.
 - The panel's header is App's (`Panel` draws it): groups with "+" (add
   timetables), a category with its title, the timetable as subtitle and a
   back arrow on every step (`onBack`), notes with upload and download
@@ -84,9 +91,11 @@ Designentscheidungen"; this file keeps what the code has to hold to.
 - `WeekNav` stays one row: ‹ · relative label ("This week", "In 4 weeks";
   opens the week picker) with "CW 43 · 19.–25.10." · today (icon only,
   user decision: back to this week and the phone's default day, disabled
-  while both are shown; on Sunday the week ahead, `src/lib/NOTES.md`) · ›.
+  while both are shown, the day on phones only; on Sunday the week ahead,
+  `src/lib/NOTES.md`) · ›. On phones the range shows only where it fits
+  whole.
   The label stays the calendar's: on Sunday the opening week reads "Next
-  week". The picker is a month with week numbers, the shown week a band,
+  week". The picker is a month with (ISO) week numbers, the shown week a band,
   today red, and "This week" under a divider (user request; the calendar
   week, so on Sunday the way back to the one ending, on a phone to Sunday's
   own list); `Popup kind="popover"`, a drawer on phones.

@@ -66,15 +66,20 @@ export function AppLogo({ className }: { className?: string }) {
 export function ProfileTriggerContent({ name }: { name: string }) {
   return (
     <>
-      <span className="truncate font-semibold">{name}</span>
+      <span className="truncate font-semibold" title={name}>
+        {name}
+      </span>
       <ChevronsUpDown className="text-muted-foreground" />
     </>
   );
 }
 
-// `shrink`: a long name truncates on phones instead of running under the
-// header's buttons (buttons do not shrink by default).
-export const PROFILE_TRIGGER = "-ml-2 h-9 min-w-0 shrink gap-2 px-2 text-sm";
+// A long name truncates instead of pushing the header's buttons over each
+// other or off the screen: on phones `shrink` does it (buttons do not shrink by
+// default), from compact on the shell keeps the brand's width, so the trigger
+// is capped. 7rem on `short` screens: one row holds everything from 740px on.
+export const PROFILE_TRIGGER =
+  "-ml-2 h-9 min-w-0 shrink gap-2 px-2 text-sm compact:max-w-56 wide:max-w-80 short:max-w-28";
 
 export function ProfileTriggerFallback({ name }: { name: string }) {
   return (

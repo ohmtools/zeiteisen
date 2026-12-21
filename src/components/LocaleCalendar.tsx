@@ -7,7 +7,8 @@ const CALENDAR_LOCALES = { en: enUS, de };
 
 // The shadcn calendar with the UI language already applied. Split out of
 // `LazyCalendar` so the whole `react-day-picker` tree (plus its locales) lands
-// in a chunk of its own, loaded the first time a picker opens.
+// in a chunk of its own, loaded the first time a picker opens. ISO weeks, as
+// `isoWeek` counts them everywhere else: `enUS` numbers them the US way.
 export function LocaleCalendar(props: ComponentProps<typeof Calendar>) {
-  return <Calendar weekStartsOn={1} locale={CALENDAR_LOCALES[getLocale()]} {...props} />;
+  return <Calendar ISOWeek locale={CALENDAR_LOCALES[getLocale()]} {...props} />;
 }

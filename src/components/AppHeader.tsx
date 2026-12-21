@@ -131,9 +131,10 @@ export function HeaderBrand({
       <AppLogo />
       {step !== "narrow" && <span className="contents short:hidden">{name}</span>}
       {/* 16px on both sides from compact on, like the shell's divider before
-          the views (8px on phones, where the profile's name needs the room);
-          the profile trigger's -8px margin takes back its ghost padding. */}
-      <div aria-hidden className="h-6 w-px shrink-0 bg-border compact:mx-2" />
+          the views (8px on phones, upright or sideways, where the profile's
+          name and the views need the room); the profile trigger's -8px margin
+          takes back its ghost padding. */}
+      <div aria-hidden className="h-6 w-px shrink-0 bg-border compact:mx-2 short:mx-0" />
       {profile}
       {step !== "narrow" && <LockButton locked={locked} onToggle={onToggleLock} />}
     </>

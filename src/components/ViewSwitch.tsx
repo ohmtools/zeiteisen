@@ -13,7 +13,7 @@ function isFilter(value: unknown): value is WeekFilter {
 
 // Shadcn's tabs as a segmented control, full width on phones.
 const LIST = "h-9 w-full compact:w-auto";
-const TRIGGER = "px-3";
+const TRIGGER = "px-3 short:px-2";
 
 const FILTER_LABEL: Record<WeekFilter, () => string> = {
   all: m.filter_all,
