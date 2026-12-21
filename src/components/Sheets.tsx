@@ -14,6 +14,7 @@ export function DetailsSheet({
   open,
   side,
   title = m.details_title(),
+  finalFocus,
   onClose,
   children,
 }: {
@@ -21,6 +22,8 @@ export function DetailsSheet({
   side: "bottom" | "right";
   // For screen readers; the content shows its own heading.
   title?: string;
+  // Where the focus goes when the sheet closes (`true`: where it was).
+  finalFocus?: () => HTMLElement | boolean | null;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -33,6 +36,7 @@ export function DetailsSheet({
         <SheetContent
           side="right"
           showCloseButton={false}
+          finalFocus={finalFocus}
           className="w-[380px] max-w-[calc(100%-2rem)] overflow-y-auto p-4 pr-[max(1rem,env(safe-area-inset-right))] data-[side=right]:sm:max-w-[380px]"
         >
           <SheetTitle className="sr-only">{title}</SheetTitle>

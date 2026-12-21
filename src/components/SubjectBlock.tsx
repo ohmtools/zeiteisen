@@ -1,4 +1,4 @@
-import { use, useMemo, useRef, type ReactNode } from "react";
+import { use, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import {
   ChevronRight,
   Clock,
@@ -17,7 +17,7 @@ import { cn } from "cn";
 import type { SubjectInformation } from "@/lib/primitives/meta";
 import { groupName } from "@/lib/primitives/group";
 import { Day, minutesOf } from "@/lib/primitives/subject";
-import { dayOf, isoDay } from "@/lib/primitives/week";
+import { isoDay } from "@/lib/primitives/week";
 import { m } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent } from "@/components/ui/popover";
@@ -72,11 +72,11 @@ const BLOCK_MOTION =
 // A tap that moved this far is a swipe (day change), not a click on the block.
 const TAP_MAX_PX = 10;
 
-// The height a block in the hour grid needs for its three lines (name, kinds,
-// room) uncut, as a CSS length: three 16px lines, the `py-1` and the border,
-// plus the 2px it keeps off the hour lines. Keep in step with the classes
-// below.
-export const BLOCK_MIN_HEIGHT = "(3 * 1rem + 0.5rem + 4px)";
+// What a block in the hour grid needs besides its lines (1rem each) to show
+// them uncut, as a CSS length: the `py-1` and the border, plus the 2px it keeps
+// off the hour lines. Keep in step with the classes below. The lines do not
+// shrink: in a block too low the truncated ones would give way to nothing.
+export const BLOCK_PADDING = "0.5rem + 4px";
 
 // A tap, click, Enter or Space: where the popup should open, the block that
 // focus returns to when it closes, and whether the keys opened it.
@@ -197,9 +197,7 @@ export function SubjectBlock({
       ? [
           datesLabel === null && meeting.day !== Day.other ? dayName(meeting.day) : datesLabel,
           timeRangeLabel(meeting),
-        ]
-          .filter((part) => part !== null)
-          .join(" · ")
+        ].filter((part) => part !== null)
       : null;
   const rhythm = general ? rhythmShort(subject.repeat) : null;
   // A screen reader has no position to go by: a block in the hour grid says
@@ -242,14 +240,18 @@ export function SubjectBlock({
       }}
     >
       {/* Never cut or broken inside: a column too narrow for it gathers its
-          blocks instead (`fitDay`). */}
+          blocks instead (`fitDay`). Beside the notes' mark in the corner
+          (12px and 4px off the edge) it stays centred while there is room,
+          then moves left: that spacer shrinks. */}
       <span
         className={cn(
-          "font-semibold break-normal whitespace-nowrap text-foreground",
-          noted && "px-3",
+          "shrink-0 font-semibold break-normal whitespace-nowrap text-foreground",
+          noted && "flex max-w-[calc(100%+1rem)]",
         )}
       >
-        {subject.name}
+        {noted && <span className="w-4.5 min-w-0" />}
+        {noted ? <span className="shrink-0">{subject.name}</span> : subject.name}
+        {noted && <span className="w-4.5 shrink-0" />}
       </span>
       {/* The notes' own icon (the header's): a link there points here. */}
       {noted && (
@@ -258,17 +260,32 @@ export function SubjectBlock({
           className="pointer-events-none absolute top-1 right-1 size-3 text-block-kind"
         />
       )}
-      <span className="max-w-full truncate text-block-kind">{kindsLine(entry)}</span>
-      {unclear && <span className="max-w-full truncate text-warning">{m.badge_sh_unclear()}</span>}
+      <span className="max-w-full shrink-0 truncate text-block-kind">{kindsLine(entry)}</span>
+      {!brief && unclear && (
+        <span className="max-w-full shrink-0 truncate text-warning">{m.badge_sh_unclear()}</span>
+      )}
+      {/* The only place that says when: date and time wrap, never cut. */}
       {!brief && when && (
-        <span className="max-w-full truncate font-mono text-block-room">{when}</span>
+        <span className="flex shrink-0 flex-wrap justify-center gap-x-2 font-mono text-block-room">
+          {when.map((part) => (
+            <span key={part} className="whitespace-nowrap">
+              {part}
+            </span>
+          ))}
+        </span>
       )}
       {/* Never cut, whatever the width (user decision): centred, it runs out
           evenly on both sides. */}
       {!brief && meeting.location && (
         <span className="font-mono whitespace-nowrap text-block-room">{meeting.location}</span>
       )}
-      {!brief && rhythm && <span className="text-muted-foreground">{rhythm}</span>}
+      {/* One line, over the padding if need be; no further, or two classes
+          side by side in even and odd weeks would run into each other. */}
+      {!brief && rhythm && (
+        <span className="max-w-[calc(100%+1rem)] shrink-0 truncate text-muted-foreground">
+          {rhythm}
+        </span>
+      )}
       <span className="sr-only">{spoken}</span>
     </div>
   );
@@ -373,6 +390,8 @@ type PopupProps = {
   keyboard: boolean;
   // Closing leaves the focus where an action put it (the notes).
   stay?: boolean;
+  // Takes the focus once the block is gone (its class switched off): the grid.
+  fallback: RefObject<HTMLElement | null>;
   onClose: () => void;
   children: ReactNode;
 };
@@ -387,9 +406,11 @@ export function SubjectPopup({
   block,
   keyboard,
   stay = false,
+  fallback,
   onClose,
   children,
 }: PopupProps) {
+  const popupRef = useRef<HTMLDivElement>(null);
   const anchor = useMemo(
     () => ({ getBoundingClientRect: () => new DOMRect(point.x, point.y, 0, 0) }),
     [point],
@@ -411,13 +432,22 @@ export function SubjectPopup({
       }}
     >
       <PopoverContent
+        ref={popupRef}
         anchor={anchor}
         align="start"
         side="right"
         sideOffset={8}
         className="w-80 gap-0 p-4"
         initialFocus={keyboard}
-        finalFocus={() => (!stay && block?.isConnected ? block : false)}
+        finalFocus={() => {
+          if (stay) return false;
+          if (block?.isConnected) return block;
+          // Only a focus the popup still holds or nothing does: another week
+          // takes the block along too, its button keeps the focus.
+          const active = document.activeElement;
+          const free = active === document.body || popupRef.current?.contains(active);
+          return free ? fallback.current : false;
+        }}
       >
         {children}
       </PopoverContent>
@@ -461,13 +491,10 @@ export function CollectedList({
   );
 }
 
-// Whether the meeting is running now: today's date (or, in the general view,
-// today's weekday) and the clock between its start and end.
-function runningNow(entry: Entry, now: Date, general: boolean): boolean {
-  const { meeting } = entry;
-  const today = general
-    ? meeting.date === null && meeting.day === dayOf(now)
-    : meeting.date === isoDay(now);
+// Whether the meeting is running now: today's date and the clock between its
+// start and end.
+function runningNow({ meeting }: Entry, now: Date): boolean {
+  const today = meeting.date === isoDay(now);
   const minutes = now.getHours() * 60 + now.getMinutes();
   return today && minutes >= minutesOf(meeting.startTime) && minutes < minutesOf(meeting.endTime);
 }
@@ -500,7 +527,9 @@ export function SubjectDetails({
   const info = subjectInfoOf(subject.name, subject.degreeProgram, overrides.degrees);
   // "WE.105" carries the building code; unknown rooms have no links.
   const links = buildingLinks(meeting.location, overrides.locations);
-  const running = runningNow(entry, now, general);
+  // The general view shows no week: whether the class meets in this one (its
+  // rhythm, days off) is the week view's to say.
+  const running = !general && runningNow(entry, now);
   const status = [repeat, running ? m.details_running() : null].filter(Boolean).join(" · ");
   const act =
     (run: () => void, stay = false) =>

@@ -434,7 +434,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
 ## Grid
 
 - A block a link in the notes points at carries the notes' icon (the
-  header's `StickyNote`) top right, week view only: a link names a date.
+  header's `StickyNote`) top right, week view only: a link names a date. In
+  a narrow block the code moves left for it.
   App works it out per render for the shown week, hashing only blocks on
   dates some link names.
 
@@ -454,34 +455,43 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   popover on iPad and desktop; in the details' drawer or sheet on phones and
   `short` screens, like a block, user request); a lecture-free day wins the
   line. Then 12px to the first hour line.
-- Height: the hours share the leftover height down to a floor that keeps the
-  shortest block's lines whole (`BLOCK_MIN_HEIGHT` × 60 / its minutes: three
-  lines, two on `short` screens; never under 24px). Below the floor the body
+- Height: the hours share the leftover height down to a floor that keeps
+  every block's lines whole (lines plus `BLOCK_PADDING`, × 60 / its minutes:
+  three lines, four with a rhythm in General or "date range unclear" in the
+  week, two on `short` screens; never under 24px). Only what the shown view
+  draws counts, so that a rhythm does not cost the week view its height on a
+  small laptop: where the floor holds, the hours may differ between the two
+  views, the one exception to the rule above. Below the floor the body
   scrolls inside the frame (iPhone SE, Safari with its bars), day names and
-  all-day row stay.
+  all-day row stay. The Other list never stretches the hours: it stands
+  outside the row's flow and scrolls on past 19:00.
 - **Colour by kind only** (user decision, was a tint per timetable): the most
   specific kind of the subject (`colourKind`: Pr, Ue, Tu, S, WF, SU), the
   kinds always also written in the block. Name never cut or broken inside;
   kinds and group, then room (mono); in General the rhythm ("even weeks",
   "G1"). Every line centred (user decision). **The room is never cut**
   (user decision): wider than the block it runs out evenly over padding,
-  border and gap (`overflow-x-visible overflow-y-clip`); only the kinds
-  line truncates.
+  border and gap (`overflow-x-visible overflow-y-clip`); only the kinds and
+  "date range unclear" truncate, and the rhythm at the block's edge (even
+  and odd weeks stand side by side). In Other the date and the time take a
+  line each where one does not hold both, never cut: they say when.
 - **No lane narrower than 48px** (user decision, `fitDay`): a column too
   narrow for every lane of a cluster keeps its first lanes and gathers the
   rest into the last one as a dashed collected block (codes stacked, "+n"
   when they do not fit, a press lists them and each opens its details). The
   column width comes from a `ResizeObserver` on the body.
 - Current week names each weekday's date: "Mo 19" in the heads, two lines
-  in the phone's day bar. Today: its date on red, the red now-line with its
-  dot at the column's left edge. A lecture-free day is covered by the
+  in the phone's day bar (which keeps that height in General). Today: its
+  date on red, the red now-line with its dot at the column's left edge. A lecture-free day is covered by the
   surface colour with "No lectures"; lectures there are gone (listed dates
   still meet, above the cover).
 - A week without classes says so over the grid, where the next ones start
-  and jumps there (`nextWeekWithEntries`, only computed for an empty week).
+  and jumps there (`nextWeekWithEntries`, only computed for an empty week),
+  on phones to the day it is shown on (`columnOf`: Other outside the hours,
+  the links in the notes too).
   A profile without timetables shows its own card there.
 - Opens on Current week inside the lecture period, General otherwise (user
-  decision).
+  decision), until a tab is picked (`src/lib/NOTES.md`, `view.ts`).
 - A horizontal touch swipe changes the day on phones, the week on compact
   screens (Current week only); never on wide ones (the design: no swipe
   gestures there), the buttons do it everywhere. On phones in Current week a
@@ -503,7 +513,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   one viewport tall, yet iOS pulled it in its rubber band.
 - Details (user decision: names NO timetable): kind badges in their colours
   and the group, the full name with the code under it, time with rhythm and
-  "on now", lecturer, room with building, "Map" and "Campus", "In the notes"
+  "on now" (week view only: General does not say whether it meets this
+  week), lecturer, room with building, "Map" and "Campus", "In the notes"
   (week view: each line linking to the block, its heading under it, the
   block's own link left out of the words; "Go to note" opens the notes
   scrolled to the line, lit for a moment), "Module description" (only with
@@ -525,7 +536,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   Enter / Space, `aria-expanded`, a press on the open block closes it, on
   another moves it there (a press on a block is no outside press). Pointer
   opens leave focus where it is, key opens move it in; closing returns it to
-  the block. A press never focuses a block (`preventDefault` on mousedown).
+  the block, or to the grid once the block is gone (its class switched off):
+  on the page the next Tab would start at the top. A press never focuses a
+  block (`preventDefault` on mousedown).
   The popup shows the entry under its key as the grid has it now: an edit
   shows at once, a block that left the grid takes the popup with it.
 - **Tree ↔ grid** (user decision): on wide screens, hovering (mouse, read off

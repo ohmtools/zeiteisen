@@ -11,7 +11,7 @@ import {
 import { cn } from "cn";
 import { getLocale, localized, m } from "@/i18n";
 import {
-  BLOCK_MIN_HEIGHT,
+  BLOCK_PADDING,
   CollectedBlock,
   CollectedList,
   SubjectBlock,
@@ -34,7 +34,7 @@ import { isHighlighted, type Highlight } from "@/lib/link";
 import type { Step } from "@/lib/ohmtools/steps";
 import { slideIn } from "@/lib/ohmtools/motion";
 import { firstAxis, swipeDirection, swipeStep } from "@/lib/swipe";
-import { dateOf, dayName as dayLabel, shortDate } from "@/lib/subjects";
+import { dateOf, dayName as dayLabel, rhythmShort, shortDate } from "@/lib/subjects";
 
 // On phones the details are a drawer from the bottom, on a phone turned
 // sideways a sheet from the right (deferred chunk, with the dialogs).
@@ -211,19 +211,27 @@ export function TimetableGrid({
     ? size.width - (selectedDay === Day.other ? 0 : 48)
     : (size.width - 56) / 6;
   const hourPx = size.height / HOURS;
-  // The hour floor: the shortest block in the grid (any day, so the rows do
-  // not change with the phone's day) keeps its lines whole, never under 24px.
-  const shortest = Math.min(
-    ...WEEKDAYS.flatMap((day) =>
-      grid[day].map(({ entry }) =>
-        Math.max(minutesOf(entry.meeting.endTime) - minutesOf(entry.meeting.startTime), 15),
-      ),
-    ),
+  const unclear = (entry: Entry) => week !== null && isUnclearRepeat(entry.subject.repeat);
+  // The hour floor: every block in the grid (any day, so the rows do not change
+  // with the phone's day) keeps its lines whole, never under 24px. Name, kinds
+  // and room, plus what only one of the views adds: the rhythm in General, the
+  // unclear dates of SH1/SH2 in the week.
+  const linesOf = (entry: Entry) => {
+    if (brief) return 2;
+    return unclear(entry) || (general && rhythmShort(entry.subject.repeat) !== null) ? 4 : 3;
+  };
+  // The shortest block's minutes per number of lines.
+  const shortest = new Map<number, number>();
+  for (const { entry } of WEEKDAYS.flatMap((day) => grid[day])) {
+    const { startTime, endTime } = entry.meeting;
+    const minutes = Math.max(minutesOf(endTime) - minutesOf(startTime), 15);
+    const lines = linesOf(entry);
+    shortest.set(lines, Math.min(shortest.get(lines) ?? minutes, minutes));
+  }
+  const floors = [...shortest].map(
+    ([lines, minutes]) => `(${lines} * 1rem + ${BLOCK_PADDING}) * ${60 / minutes}`,
   );
-  const floor = brief ? "(2 * 1rem + 0.5rem + 4px)" : BLOCK_MIN_HEIGHT;
-  const hourFloor = Number.isFinite(shortest)
-    ? `max(1.5rem, calc(${floor} * ${60 / shortest}))`
-    : "1.5rem";
+  const hourFloor = `max(${["1.5rem", ...floors].join(", ")})`;
   // A class toggle per block, nothing moves.
   const dimmed = (entry: Entry) => highlight !== null && !isHighlighted(entry, highlight);
   const related = (entry: Entry) => hovered !== null && entry.subject.name === hovered;
@@ -233,7 +241,6 @@ export function TimetableGrid({
   const [allDay, setAllDay] = useState<{ segment: AllDaySegment; open: boolean } | null>(null);
   const closeAllDay = () => setAllDay((shown) => shown && { ...shown, open: false });
 
-  const unclear = (entry: Entry) => week !== null && isUnclearRepeat(entry.subject.repeat);
   const labels = Array.from({ length: HOURS + 1 }, (_, i) => FIRST_HOUR + i).filter(
     (hour) => !short || hour % 2 === 0,
   );
@@ -302,7 +309,9 @@ export function TimetableGrid({
   return (
     <div
       ref={rootRef}
-      className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden rounded-r-[10px] border border-l-0"
+      // Takes the focus when the details close and their block is gone.
+      tabIndex={-1}
+      className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden rounded-r-[10px] border border-l-0 outline-none"
       onTouchStart={(event) => {
         const root = rootRef.current;
         if (onGrid(event.changedTouches, root).length === 0) return;
@@ -433,7 +442,11 @@ export function TimetableGrid({
                       key={shown.key}
                       entries={shown.entries}
                       place={shown}
-                      rows={Math.floor((((shown.end - shown.start) / 60) * hourPx) / 16) - 1}
+                      // 16px lines, `BLOCK_PADDING` is 12px. At the hour floor
+                      // they fit to the pixel: a hair more, for rounding.
+                      rows={Math.floor(
+                        (((shown.end - shown.start) / 60) * hourPx - 12) / 16 + 0.01,
+                      )}
                       dimmed={shown.entries.every(dimmed)}
                       expanded={openKey === shown.key}
                       flashing={shown.entries.some((entry) => flash?.keys.has(entry.key))}
@@ -449,37 +462,40 @@ export function TimetableGrid({
           {/* `other`: what the hour grid cannot hold (weekends, `other`
               classes, dates and SH1/SH2 in the general view, anything
               outside the grid hours), in time order, not aligned to the
-              hours. */}
+              hours. Out of the row's flow: a long list would stretch the
+              hours; it scrolls on past 19:00 on its own ground. */}
           {showOther && (
-            <div
-              className={cn(
-                "-mt-3 -mb-2 flex flex-col gap-0.5 bg-surface p-0.5",
-                !narrow && "border-l",
-              )}
-            >
-              <div data-slide={columns.length} className="flex flex-col gap-0.5">
-                {list.map((entry) => (
-                  <SubjectBlock
-                    key={entry.key}
-                    entry={entry}
-                    place={null}
-                    general={general}
-                    brief={short}
-                    unclear={unclear(entry)}
-                    dimmed={dimmed(entry)}
-                    related={related(entry)}
-                    onHover={setHovered}
-                    expanded={openKey === entry.key}
-                    noted={noted?.has(entry.key)}
-                    flashing={flash?.keys.has(entry.key)}
-                    onPress={press([entry.key])}
-                  />
-                ))}
-                {narrow && list.length === 0 && (
-                  <span className="p-4 text-center text-sm text-muted-foreground">
-                    {m.grid_other_empty()}
-                  </span>
+            <div className="relative -mt-3 -mb-2">
+              <div
+                className={cn(
+                  "absolute inset-x-0 top-0 min-h-full bg-surface p-0.5",
+                  !narrow && "border-l",
                 )}
+              >
+                <div data-slide={columns.length} className="flex flex-col gap-0.5">
+                  {list.map((entry) => (
+                    <SubjectBlock
+                      key={entry.key}
+                      entry={entry}
+                      place={null}
+                      general={general}
+                      brief={short}
+                      unclear={unclear(entry)}
+                      dimmed={dimmed(entry)}
+                      related={related(entry)}
+                      onHover={setHovered}
+                      expanded={openKey === entry.key}
+                      noted={noted?.has(entry.key)}
+                      flashing={flash?.keys.has(entry.key)}
+                      onPress={press([entry.key])}
+                    />
+                  ))}
+                  {narrow && list.length === 0 && (
+                    <span className="p-4 text-center text-sm text-muted-foreground">
+                      {m.grid_other_empty()}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           )}
@@ -497,6 +513,7 @@ export function TimetableGrid({
           <DetailsSheet
             open={popup?.open === true && content !== null}
             side={short ? "right" : "bottom"}
+            finalFocus={() => (popup?.block.isConnected === false ? rootRef.current : true)}
             onClose={() => closePopup()}
           >
             {details}
@@ -518,6 +535,7 @@ export function TimetableGrid({
           block={popup?.block ?? null}
           keyboard={popup?.keyboard ?? false}
           stay={popup?.stay === true}
+          fallback={rootRef}
           onClose={closePopup}
         >
           {details}
@@ -622,7 +640,11 @@ function AllDayRow({
         {DAYS.map((day, i) => (
           <div
             key={day}
-            className={cn("border-l", day === Day.other && "bg-surface")}
+            // An empty row's sentence runs over the days: no lines through it.
+            className={cn(
+              (i === 0 || day === Day.other || segments.length > 0) && "border-l",
+              day === Day.other && "bg-surface",
+            )}
             style={{ gridColumn: i + 1, gridRow: 1 }}
           />
         ))}

@@ -6,8 +6,9 @@ import { dateOf, dayName, shortDate } from "@/lib/subjects";
 
 // Phones show one day at a time; this bar at the bottom picks it. App owns
 // the day because the bar sits apart from the grid. In the week view each
-// weekday carries its day of the month under its name; the picked day is red,
-// gliding over.
+// weekday carries its day of the month under its name, in the general view the
+// bar keeps that height, so the tabs above it and the hours never move. The
+// picked day is red, gliding over.
 export function DayToggle({
   value,
   onChange,
@@ -47,8 +48,7 @@ export function DayToggle({
             role="tab"
             aria-selected={selected}
             className={cn(
-              "relative flex min-w-0 flex-1 flex-col items-center justify-center rounded-md text-sm transition-[scale] duration-560 outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95",
-              weekStart ? "h-14" : "h-10",
+              "relative flex h-14 min-w-0 flex-1 flex-col items-center justify-center rounded-md text-sm transition-[scale] duration-560 outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95",
               selected ? "font-semibold text-red-foreground" : "text-muted-foreground",
             )}
             onClick={() => onChange(day)}
