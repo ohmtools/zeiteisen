@@ -456,7 +456,6 @@
   "subject_copy_text": "Which timetable should “{subject}” be copied to?",
   "subject_copy_own": "Own timetable",
   "subject_copy_catalog": "From the catalog",
-  "subject_copy_held": "Already has this class",
   "subject_copy_new": "To a new timetable",
   "subject_catalog_copy_title": "Copy class to {timetable}?",
   "subject_catalog_copy_confirm": "Copy",

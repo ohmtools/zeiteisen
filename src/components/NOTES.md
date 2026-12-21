@@ -570,11 +570,12 @@ label]`, several as `@[day day … time? label]` (the time when they share
   the question and the editor, read against the current timetables.
 - **Copy class** (user request, `SubjectCopyDialog`, from a block's
   details): a dialog lists the active profile's timetables, a press on one
-  copies the whole class there (every date of it, switched on) and a toast
-  says so. A catalog timetable asks first, in the editor's words; Cancel
-  goes back to the list. One that holds exactly this class already, its own
-  included, is greyed out ("Already has this class"), as the editor refuses
-  a duplicate. "To a new timetable" is the way on when no other can take it.
+  copies the whole class there (every date of it, switched on), and the
+  toast offers "Edit" for the copy: identical blocks cannot be told apart.
+  A catalog timetable asks first, in the editor's words; Cancel goes back
+  to the list. Every timetable can be picked, the class's own too (user
+  decision: the copy is there to be edited next), so a timetable may hold a
+  class twice. Below the list "To a new timetable".
 - Subject editor: every opening starts from the stored subject (the
   editor stays mounted while closed, and the same timetable and index may
   name another class by now, or none: "Add" again); like the link popup,

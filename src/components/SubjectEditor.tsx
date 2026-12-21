@@ -8,7 +8,9 @@ import type { Timetable, TimetableName, TimetableSubjectExtra } from "@/lib/prim
 
 // The subject editor asked for, from the tree (pen, "add subject") or a
 // block's details: a subject by timetable name and index, `null` adds one.
-export type EditRequest = { name: TimetableName; index: number | null };
+// `subject`: what has to sit at that index, for a request made earlier (the
+// toast after a copy); something else there by now opens nothing.
+export type EditRequest = { name: TimetableName; index: number | null; subject?: Subject };
 
 // Any subject change turns a catalog timetable local (no more updates), so
 // for one the user is asked first, before the editor opens (user decision:
@@ -58,7 +60,10 @@ export function SubjectEditor({
       request && timetable
         ? {
             request,
-            subject: request.index === null ? null : timetable.subjects.getSubject(request.index),
+            subject:
+              request.index === null
+                ? null
+                : (request.subject ?? timetable.subjects.getSubject(request.index)),
             asking: timetable.origin.kind === "catalog",
           }
         : null,

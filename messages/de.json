@@ -456,7 +456,6 @@
   "subject_copy_text": "In welchen Stundenplan soll „{subject}“ kopiert werden?",
   "subject_copy_own": "Eigener Stundenplan",
   "subject_copy_catalog": "Aus dem Katalog",
-  "subject_copy_held": "Enthält diesen Termin schon",
   "subject_copy_new": "In einen neuen Stundenplan",
   "subject_catalog_copy_title": "Termin in {timetable} kopieren?",
   "subject_catalog_copy_confirm": "Kopieren",

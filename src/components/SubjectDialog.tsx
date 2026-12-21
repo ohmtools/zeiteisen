@@ -122,8 +122,6 @@ function SubjectEditor({
 
   const result = subjectOfDraft(draft);
   const subject = "subject" in result ? result.subject : null;
-  const duplicate =
-    subject !== null && isDuplicate(timetable.subjects, subject, index ?? undefined);
   // The form trims what it reads: a subject stored with a space at an end
   // (catalog, files) is unchanged as long as the form gives it back trimmed.
   const reread = subjectOfDraft(draftOf(original ?? undefined));
@@ -132,6 +130,10 @@ function SubjectEditor({
     subject !== null &&
     original !== null &&
     (sameSubject(subject, original) || (trimmed !== null && sameSubject(subject, trimmed)));
+  // Not while unchanged: a class and its fresh copy (`SubjectCopyDialog`) are
+  // the same until one is edited.
+  const duplicate =
+    subject !== null && !unchanged && isDuplicate(timetable.subjects, subject, index ?? undefined);
   const problems = new Set(tried ? result.problems : []);
   // The field whose text the hash could not tell apart says so.
   const quoteProblem = (text: string) =>

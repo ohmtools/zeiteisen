@@ -75,6 +75,7 @@ export function AppDialogs({
         locked={profiles.locked}
         onClose={() => onCopyingChange(null)}
         onSave={profiles.editSubjects}
+        onEdit={onEditingChange}
         onAddEmpty={onAddEmpty}
       />
 
