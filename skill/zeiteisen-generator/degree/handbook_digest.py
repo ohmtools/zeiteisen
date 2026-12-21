@@ -8,7 +8,7 @@ Module handbooks run 80-260 pages, mostly running headers/footers, layout
 whitespace and literature lists. Reading them raw costs far too many tokens.
 This script keeps the text and its label/value layout but:
 
-  * removes running page headers/footers and bare page numbers,
+  * removes running page headers/footers and page numbers,
   * compresses layout whitespace and drops blank lines,
   * drops literature lists (label "Literatur..." up to the next field label),
   * marks each PDF page as `=== p.N ===`,
@@ -33,8 +33,10 @@ DROP_LABEL = re.compile(
     r"|Datum der letzten Änderung|Voraussetzung für)(:|\s{2,}|\s*$|\s*\()"
 )
 PAGE_NO = re.compile(
-    r"^\s*(-\s*\d+\s*-|\d+\s*(von|/|of)\s*\d+|Seite\s+\d+(\s*(von|/)\s*\d+)?|\d+)\s*$"
+    r"^\s*(-\s*\d+\s*-|\d+\s*(von|of)\s*\d+|Seite\s+\d+(\s*(von|/)\s*\d+)?)\s*$"
 )
+# a page number only at the page's edge: elsewhere the value of a field ("4", "4 / 2")
+BARE_NO = re.compile(r"^\s*\d+(\s*/\s*\d+)?\s*$")
 TOC_LINE = re.compile(r"^(.*?\S)\s*\.{4,}\s*(\d+)\s*$")
 
 
@@ -90,14 +92,17 @@ def main():
 
     toc, out, dropped = [], [], 0
     # while dropping a block: the column its values start in (can span pages);
-    # pending = label column of a label line without a value (next line decides)
-    drop_col, pending = None, None
+    # pending = label column of a label line without a value (next line decides);
+    # label_col = label column of the block being dropped
+    drop_col, pending, label_col = None, None, 0
     for no, (p, edge) in enumerate(zip(pages, edges), 1):
         out.append(f"=== p.{no} ===")
+        filled = [i for i, line in enumerate(p) if line.strip() and edge.get(i) not in running]
+        ends = {filled[0], filled[-1]} if filled else set()
         for i, line in enumerate(p):
-            if not line.strip() or PAGE_NO.match(line):
+            if not line.strip() or edge.get(i) in running:
                 continue
-            if edge.get(i) in running:
+            if PAGE_NO.match(line) or (i in ends and BARE_NO.match(line)):
                 continue
             m = TOC_LINE.match(line)
             if m and no <= 8:
@@ -110,8 +115,9 @@ def main():
                 drop_col = ind if ind > pending + 3 else None
                 pending = None
             if drop_col is not None:
-                # a line starting clearly left of the value column is the next field label
-                if ind < drop_col - 6:
+                # a line starting clearly left of the value column, or no further in
+                # than the label itself (values set in little), is the next field label
+                if ind <= label_col or ind < drop_col - 6:
                     drop_col = None
                 else:
                     dropped += 1
@@ -119,10 +125,11 @@ def main():
             d = DROP_LABEL.match(line)
             if d:
                 rest = line[d.end() :]
+                label_col = len(d.group(1))
                 if rest.strip():
                     drop_col = len(line) - len(rest.lstrip())
                 else:
-                    pending = len(d.group(1))
+                    pending = label_col
                 dropped += 1
                 continue
             text = re.sub(r" {3,}", "   ", line.strip())
