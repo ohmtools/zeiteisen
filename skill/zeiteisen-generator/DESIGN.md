@@ -171,6 +171,12 @@ deciding when to ask).
 
 ## 10. Change log
 
+- Follow-up to the abbreviation list fixes below. A `Seite N` line is the
+  footer when no row stands beside or below it, whatever is at its left
+  margin. Adjectives in -end, -iert, -andt keep the type word only where their
+  ending fits it or they are written small, so that a noun
+  (`Beispielkalender Seminar`) loses it.
+
 - Follow-up to the study plan fixes below. A sentence with the words SWS and LP
   is skipped with its next lines, but ends no table: it can be a caption
   between two rows, and the rows below it were lost without a word. Parts

@@ -50,6 +50,10 @@ TYPE_WORDS = (
 
 HEADER = ("Fachkürzel", "Typ", "Fach")
 
+# Any short type token (not only the known SU/Pr/Ue/...): a type this script has
+# never seen still makes a row.
+TYPE = r"[A-ZÄÖÜ][A-Za-zÄÖÜäöü]{0,3}(?:/[A-ZÄÖÜ][A-Za-zÄÖÜäöü]{0,3})*"
+
 # "Beispiel-" / "und Musterkunde": the hyphen is part of the name, a space follows
 JOIN_WORDS = ("und", "u.", "oder", "bzw.", "sowie", "&")
 
@@ -89,16 +93,27 @@ def header(words):
 
 def footer(words, y_top, x_type, x_name):
     """Where the page footer ("Seite N Fakultät: ...") starts. "Seite" in the name
-    column can be a name: there it needs a number after it and no code before it."""
+    column can be a name: there it needs a number after it and no row beside or below it."""
+
+    def line_at(y):
+        return [w for w in words if abs(w[2] - y) < 3]
+
+    def is_row(y):
+        # a code is one word; "Fakultät: xyz" and "Stand 15.09.2026" are two
+        code = [w for w in line_at(y) if w[1] < x_type]
+        typ = "".join(w[0] for w in line_at(y) if x_type <= w[1] < x_name)
+        return len(code) == 1 and re.fullmatch(TYPE, typ)
+
+    below = [w for w in words if w[2] > y_top]
+    last_row = max((w[2] for w in below if w[1] < x_type and is_row(w[2])), default=y_top)
     left, right = [], []
-    for word, x0, y0, _ in words:
-        if word != "Seite" or y0 <= y_top:
+    for word, x0, y0, _ in below:
+        if word != "Seite":
             continue
-        line = [w for w in words if abs(w[2] - y0) < 3]
         if x0 < x_name:
             left.append(y0)
-        elif not any(w[1] < x_type for w in line) and any(
-            w[1] > x0 and re.search(r"\d", w[0]) for w in line
+        elif y0 > last_row + 3 and any(
+            w[1] > x0 and re.search(r"\d", w[0]) for w in line_at(y0)
         ):
             right.append(y0)
     return min(left, default=max(right, default=1e9))
@@ -111,6 +126,20 @@ def bare(code):
 
 def norm(s):
     return re.sub(r"\s+", "", s).lower()
+
+
+def is_participle(word, type_word):
+    """Whether `word`, the one before `type_word`, is an adjective such as "begleitend",
+    "integriert" or "angewandt". A noun can end like one ("Beispielkalender Seminar"), so with
+    a capital the ending must fit the type word; written small, "mit begleitender Übung" does."""
+    neuter = type_word in ("Praktikum", "Pr", "Seminar")
+    endings = "es" if neuter else "e"
+    if word[:1].islower():
+        endings += "|en" if neuter else "|en|er"
+    # "Beispielwende" and "Wochenende" fit "Übung", but are nouns
+    return bool(re.search(rf"(end|iert|andt)({endings})$", word)) and not re.search(
+        r"(w|wochen)endes?$", word, re.IGNORECASE
+    )
 
 
 def clean_name(code, name):
@@ -147,8 +176,8 @@ def clean_name(code, name):
                 # (-ell, -al, -iv, -är only as -es / -er: "Signale", "Modelle" are nouns)
                 words = rest.split() or [""]
                 if re.search(
-                    r"(isch|lich|ig|end|iert|andt)(e|er|es|en)$|(ell|al|iv|är)(es|er)$", words[-1]
-                ):
+                    r"(isch|lich|ig)(e|er|es|en)$|(ell|al|iv|är)(es|er)$", words[-1]
+                ) or is_participle(words[-1], t):
                     break
                 # "Freies Praktikum": nothing but -es words is no name of its own
                 if t in ("Praktikum", "Seminar") and all(w.endswith("es") for w in words):
@@ -293,12 +322,8 @@ def main():
     ).stdout
     raw_codes = OrderedDict()
     for line in layout.splitlines():
-        # any short type token (not only the known SU/Pr/Ue/...), so a row with a type this
-        # script has never seen is still counted; the type column is followed by 2+ spaces
-        m = re.match(
-            r"^\s*(\S+)\s+([A-ZÄÖÜ][A-Za-zÄÖÜäöü]{0,3}(?:/[A-ZÄÖÜ][A-Za-zÄÖÜäöü]{0,3})*)\s{2,}\S",
-            line,
-        )
+        # the type column is followed by 2+ spaces
+        m = re.match(rf"^\s*(\S+)\s+{TYPE}\s{{2,}}\S", line)
         if m and m.group(1) not in ("Fachkürzel",):
             raw_codes[m.group(1)] = True
     missing = [c for c in raw_codes if c not in by_code]

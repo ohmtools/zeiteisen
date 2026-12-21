@@ -110,7 +110,8 @@ List rules (already decided, don't ask):
   code is just the start of a word (`TEC Technik`, `ABC ABC-Technik`). Drop
   trailing course-type words (`Praktikum`, `Pr`, `Übung`, `Übungen`, `Uebung`,
   `Seminar`, `Vorlesung`), unless an adjective makes them the name
-  (`Experimentelles Praktikum`, `Begleitendes Seminar`, `Freies Praktikum`).
+  (`Experimentelles Praktikum`, `Begleitendes Seminar`, `Freies Praktikum`);
+  a noun that only ends like one doesn't (`Beispielkalender Seminar`).
   Type words in the middle stay (`Beispielfach Praktikum Nachzügler`).
 - Pick the name per code: if all cleaned names agree, use it; otherwise the
   name of the one row whose `Typ` contains `SU`.
