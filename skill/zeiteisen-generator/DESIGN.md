@@ -127,7 +127,8 @@ deciding when to ask).
 
 ## 7. Script conventions
 
-- Standard library plus poppler-utils (`pdftotext`); `validate.py` needs
+- Standard library plus poppler-utils (`pdftotext`, `pdftoppm`); in addition
+  `timetable/parse.py` needs `numpy`, `pillow` and `scipy`, `validate.py`
   `jsonschema`. Don't add heavier dependencies.
 - Exit codes: `0` = fine; `2` = issues need a decision; `1` = input not
   recognised / invalid output; `3` = missing dependency; `4` = broken schema.
@@ -166,6 +167,17 @@ deciding when to ask).
    installed version is replaced, not duplicated.
 
 ## 10. Change log
+
+- `parse.py` drops no class without a word: classes filled with a strong
+  colour are found, and text inside the grid that lies in no detected box is
+  an issue, as are classes on a later page and a cell that prints dates (type
+  `I` stays manual, timetable rule 9). A solid shape counts only inside the
+  grid and outside outlined classes: a logo above the grid must not become the
+  topmost box, nor a marker in a class a second one. `INFO` in a cell's text
+  no longer hides that cell's issue. It reads `Wintersemester 2026/27` and a
+  code like `ABC3/4` (`ABC3-4` in the file names), takes `--semester`, exits
+  with `3` when a package or poppler-utils is missing and reads `pdftotext` as
+  UTF-8 on every system.
 
 - Schema change (user decision, from the app): no subject text (`name`,
   `note`, `degreeProgram`, `professor`, `location`) holds an apostrophe `'`

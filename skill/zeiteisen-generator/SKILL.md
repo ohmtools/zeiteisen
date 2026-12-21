@@ -26,7 +26,9 @@ Each folder contains:
 Scripts:
 
 - `timetable/parse.py` drafts a `.timetable` from a timetable PDF and lists
-  anything that needs a decision (see `timetable/instructions.md`, step 0).
+  anything that needs a decision (see `timetable/instructions.md`, step 0). It
+  needs `numpy`, `pillow` and `scipy` (`pip install numpy pillow scipy
+  --break-system-packages` if it reports one missing).
 - `degree/parse_list.py` reads codes and German names from an
   official abbreviation list PDF (see `degree/instructions.md`, step
   1).

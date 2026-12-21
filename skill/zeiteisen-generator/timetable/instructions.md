@@ -76,18 +76,23 @@ the boxes you see.
    python3 <skill-dir>/timetable/parse.py <pdf> --outdir <drafts-dir>
    ```
 
-   It detects outlined boxes of any colour, finds the time rows and day columns
+   It detects outlined or filled boxes of any colour, finds the time rows and day columns
    from their labels (German or English), maps box edges to times, parses cells
    in the reference syntax, and prints a review table, the rendered page
    (`<code>_page.png`) and a list of ISSUES. Exit code 0 = no issues, 2 =
    something needs a decision (lines marked `INFO` are already decided but worth
-   a glance), 1 = the layout was not recognised. It was built on the reference
+   a glance), 1 = the layout was not recognised, 3 = a Python package or
+   poppler-utils is missing (install what it names and run it again). An issue
+   about text in no detected box or about a later page means the draft may lack
+   classes: add them by hand (steps 1-4). It was built on the reference
    layout. On a different layout it may fail (exit 1) or, worse, succeed with
    wrong assumptions, so always compare the review table with the image. If the
    layout differs, use its output only where it is clearly right and do the rest
    by hand (steps 1-4). Allowed kinds and repeat types are read from
    `schema.json`. Options `--prefixes`, `--kinds` and `--room-regex` adapt it to
-   other cell conventions once you know them (see `--help`);
+   other cell conventions once you know them (see `--help`); `--code` and
+   `--semester` (`winter2026`, `summer2027`) supply what it can't read from the
+   header (take it from the image or the user's answer);
    `--degree-program <name>` sets `degreeProgram` on every entry (rule 10).
 1. Render the PDF at high resolution (e.g. `pdftoppm -r 300 -png`).
 2. Crop each day column (morning and afternoon separately) and inspect it.
@@ -254,6 +259,8 @@ intent (see "Layouts differ" above).
      course `Termine: 10.10., 17.10., 24.10.`), typically in the
      `Block/n.V./Samstag` column. A box without printed dates stays weekly,
      even in that column (`day`: `"other"`).
+   - `parse.py` only reports such a cell and drafts it as weekly, with the
+     dates among the instructors: write its `repeat` by hand.
    - One `dates` entry per listed date, in printed order, each with the
      box's professor and room and the times from the geometry, unless the
      cell prints its own times; printed times win.
