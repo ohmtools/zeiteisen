@@ -36,11 +36,16 @@ export function localized(value: Localized): string {
 // Another tab switched the language (or cleared the storage, and with it the
 // choice): follow it the way `setLocale` does, with a reload. This page keeps
 // the locale it started with, so without it the tab would go on in the old
-// language while the storage names the new one.
+// language while the storage names the new one. A page in the back/forward
+// cache gets the event late, on its return (Chromium); `pageshow` is a
+// safeguard for browsers that drop it.
 export function followLocaleOfOtherTabs(): void {
   const shown = currentLocale();
   window.addEventListener("storage", (event) => {
     if (event.key !== null && event.key !== localStorageKey) return;
     if (resolveLocale() !== shown) location.reload();
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted && resolveLocale() !== shown) location.reload();
   });
 }

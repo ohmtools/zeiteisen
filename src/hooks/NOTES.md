@@ -26,7 +26,9 @@ goes through primitives `storage.ts`.
   (`src/NOTES.md`). Only `useInstallHint`'s one-time flag is left out: it is
   read once, on the page's first render. A page back from the back/forward
   cache missed those events: `useStorageSync` reads its keys again on
-  `pageshow` (`persisted`). Profiles keep this tab's active
+  `pageshow` (`persisted`); Chromium delivers them late, on the return, so for
+  the language and `useOnline` this is only a safeguard for browsers that drop
+  them. Profiles keep this tab's active
   profile while it exists. A tab that takes a change over does not act on it
   again: what the change brought along (the drop of the old catalog) was
   written by the tab it came from, and arrives the same way.
@@ -90,6 +92,7 @@ goes through primitives `storage.ts`.
   moved (week, day, category) in a layout effect, so the animation started
   there covers the new state from its first frame; never on mount.
 - `useOnline` — owns nothing; only explains the catalog, nothing waits on it.
+  Read again on `pageshow` (above).
 - `useShareLink` — `useStripSharedUrl` (App) strips the address bar once the
   import dialog closes: the URL never mirrors state. `shareLinkOf` builds the
   link button's URL in `ExportButtons`, not in App: encoding hashes every
