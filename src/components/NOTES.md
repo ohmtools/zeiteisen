@@ -182,7 +182,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
 - A region that scrolls inside a dialog clips what its children draw
   outside their box: a field's 3px focus ring was cut off on the left. Such
   a region with fields in it keeps 4px of room on every side (`-m-1 p-1`,
-  the subject editor and the degree names).
+  the degree names), the subject editor 16px at the sides (`-mx-4 px-4`): its
+  `Expand` button stands 10px out to the left.
 - Popups (`Popup`, DESIGN.md "Popups"): on phones every menu, popover,
   dialog and question is a drawer from the bottom (the content 16px under
   the swipe handle, buttons 44px, the main one on top); from compact on a
@@ -635,8 +636,10 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   editor stays mounted while closed, and the same timetable and index may
   name another class by now, or none: "Add" again); like the link popup,
   only its fields are keyed per opening. A text with an apostrophe right
-  before `,`, `]` or `}` (`breaksHash`) is refused at its own field. Save
-  stays off while the form
+  before `,`, `]` or `}` (`breaksHash`) is refused at its own field, a date
+  without its full year (`isClassDate`) too. A refused press on Save scrolls
+  to the first broken field and focuses it: the form is longer than the
+  screen, and the messages stand at the fields. Save stays off while the form
   gives the subject back as stored or merely trimmed (a file's trailing
   space is no change that should end catalog updates).
 - Subject editor: an optional "Degree program" select (None + every degree

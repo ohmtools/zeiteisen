@@ -88,7 +88,12 @@ export function draftOf(subject?: Subject): SubjectDraft {
     type: repeat.type,
   };
   if (repeat.type === "I") {
-    const dates = repeat.dates.map((dated) => ({ ...slotDraft(dated), date: dated.date }));
+    // By the clock: the stored order is the hash's, where a slot ending at
+    // 11:15 comes before one ending at 09:30 on the same day.
+    const when = (dated: DatedDraft) => `${dated.date} ${dated.start} ${dated.end}`;
+    const dates = repeat.dates
+      .map((dated) => ({ ...slotDraft(dated), date: dated.date }))
+      .sort((a, b) => when(a).localeCompare(when(b)));
     const { date: _, ...last } = dates[dates.length - 1];
     return { ...common, day: Day.Monday, slot: last, dates };
   }
@@ -105,6 +110,11 @@ function slotOf(draft: SlotDraft): Slot | null {
     startTime,
     endTime,
   };
+}
+
+// Whether a slot's start and end are there and in order.
+export function hasTimes(draft: SlotDraft): boolean {
+  return slotOf(draft) !== null;
 }
 
 export type DraftResult = { subject: Subject; problems: [] } | { problems: DraftProblem[] };
@@ -254,7 +264,10 @@ export function suggestionsFor(
       }
     }
   }
-  for (const code of codes) if (!names.has(code)) names.set(code, 0);
+  // A code the timetables write in another case is that subject already: names
+  // compare exactly, so the file's spelling would make it a second one.
+  const known = new Set([...names.keys()].map((name) => name.toUpperCase()));
+  for (const code of codes) if (!known.has(code.toUpperCase())) names.set(code, 0);
 
   return {
     names: byUse(names),

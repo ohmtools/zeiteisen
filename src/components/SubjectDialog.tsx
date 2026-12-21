@@ -1,4 +1,5 @@
-import { use, useId, useState } from "react";
+import { use, useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { parseISO } from "date-fns";
 import { AlertTriangle, CalendarPlus, CalendarRange, Trash2 } from "lucide-react";
 import { cn } from "cn";
@@ -29,6 +30,7 @@ import { MAX_CATEGORY } from "@/lib/primitives/group";
 import { degreeTableOf } from "@/lib/primitives/overrides";
 import {
   draftOf,
+  hasTimes,
   nextDate,
   slotEnd,
   subjectOfDraft,
@@ -138,9 +140,14 @@ function SubjectEditor({
   const quoteProblem = (text: string) =>
     problems.has("quote") && breaksHash(text.trim()) ? m.subject_error_quote() : null;
   const { degrees } = use(OverridesContext);
-  // Name hints come from the draft's own degree file only.
+  // Name hints come from the draft's own degree file only, its codes as
+  // written there: the table's keys are upper case.
   const table = degreeTableOf(draft.degreeProgram || undefined, degrees);
-  const suggestions = suggestionsFor(library, draft, Object.keys(table ?? {}));
+  const suggestions = suggestionsFor(
+    library,
+    draft,
+    Object.values(table ?? {}).map((info) => info.code),
+  );
   // Every file on the device; the draft's own stays listed even when its file
   // is not, so an edit never drops it silently.
   const programs = [
@@ -155,9 +162,21 @@ function SubjectEditor({
   const change = (patch: Partial<SubjectDraft>) =>
     setDraft((previous) => ({ ...previous, ...patch }));
 
+  const form = useRef<HTMLFormElement>(null);
   const save = () => {
-    setTried(true);
-    if (!subject || duplicate || unchanged) return;
+    if (!subject) {
+      // The messages stand at their fields, mostly scrolled out of sight of
+      // the button: go to the first one. On every refused press, so not in an
+      // effect on `tried`, which stays true.
+      flushSync(() => setTried(true));
+      const broken = form.current?.querySelector<HTMLElement>(
+        "[aria-invalid=true], [data-problem]",
+      );
+      broken?.scrollIntoView({ block: "center" });
+      broken?.focus({ preventScroll: true });
+      return;
+    }
+    if (duplicate || unchanged) return;
     // An edited subject keeps its place and selection, a new one arrives
     // enabled.
     onSave(
@@ -208,7 +227,8 @@ function SubjectEditor({
     >
       <form
         key={openings}
-        className="relative -m-1 -mr-4 flex min-h-0 flex-col gap-4 overflow-y-auto p-1 pr-4"
+        ref={form}
+        className="relative -mx-4 -my-1 flex min-h-0 flex-col gap-4 overflow-y-auto px-4 py-1"
         onSubmit={(event) => {
           event.preventDefault();
           save();
@@ -289,8 +309,10 @@ function SubjectEditor({
           />
         </Field>
 
-        <div className="grid grid-cols-2 gap-4">
-          <Field label={m.subject_repeat()} htmlFor={id + "repeat"}>
+        {/* The rhythms' names are long: a row of their own on phones, all but
+            the day's width from compact on. */}
+        <div className="flex flex-col gap-4 compact:flex-row">
+          <Field label={m.subject_repeat()} htmlFor={id + "repeat"} className="compact:flex-1">
             <Popup<RepeatType>
               kind="select"
               id={id + "repeat"}
@@ -301,7 +323,11 @@ function SubjectEditor({
             />
           </Field>
           {draft.type !== "I" && (
-            <Field label={m.subject_day()} htmlFor={id + "day"}>
+            <Field
+              label={m.subject_day()}
+              htmlFor={id + "day"}
+              className="compact:w-28 compact:shrink-0"
+            >
               <Popup<Day>
                 kind="select"
                 id={id + "day"}
@@ -406,7 +432,11 @@ function Field({
         {label}
       </Label>
       {children}
-      {problem && <p className="text-xs text-destructive">{problem}</p>}
+      {problem && (
+        <p data-problem className="text-xs text-destructive">
+          {problem}
+        </p>
+      )}
     </div>
   );
 }
@@ -428,6 +458,8 @@ function Notice({ destructive, children }: { destructive?: boolean; children: Re
 
 // Start and end with the usual slots in their lists; a start that begins a
 // usual slot fills in its end, unless the user already set one of their own.
+// Judged when the start field is entered: typing passes through times in
+// between (09:45, 08:45, 08:00) that begin no usual slot.
 function TimeInputs({
   slot,
   suggestions,
@@ -440,10 +472,10 @@ function TimeInputs({
   onChange: (slot: SlotDraft) => void;
 }) {
   const id = useId();
+  const ownEnd = useRef(false);
   const setStart = (start: string) => {
     const end = slotEnd(suggestions, start);
-    const ownEnd = slot.end !== "" && slot.end !== slotEnd(suggestions, slot.start);
-    onChange({ ...slot, start, end: end && !ownEnd ? end : slot.end });
+    onChange({ ...slot, start, end: end && !ownEnd.current ? end : slot.end });
   };
   return (
     <div className="grid grid-cols-2 gap-4">
@@ -454,6 +486,9 @@ function TimeInputs({
           list={id + "starts"}
           value={slot.start}
           aria-invalid={invalid || undefined}
+          onFocus={() => {
+            ownEnd.current = slot.end !== "" && slot.end !== slotEnd(suggestions, slot.start);
+          }}
           onChange={(event) => setStart(event.target.value)}
         />
       </Field>
@@ -544,7 +579,11 @@ function SlotEditor({
           invalid={timeProblem}
           onChange={onChange}
         />
-        {timeProblem && <p className="text-xs text-destructive">{m.subject_error_time()}</p>}
+        {timeProblem && (
+          <p data-problem className="text-xs text-destructive">
+            {m.subject_error_time()}
+          </p>
+        )}
         <SlotChips slot={slot} suggestions={suggestions} onChange={onChange} />
       </div>
       <PlaceInputs
@@ -644,7 +683,7 @@ function DatesEditor({
               <TimeInputs
                 slot={dated}
                 suggestions={suggestions}
-                invalid={problems.has("time")}
+                invalid={problems.has("time") && !hasTimes(dated)}
                 onChange={(slot) => setRow(i, slot)}
               />
               <SlotChips
@@ -665,7 +704,7 @@ function DatesEditor({
       {(["dates", "date", "time"] as const)
         .filter((problem) => problems.has(problem))
         .map((problem) => (
-          <p key={problem} className="text-xs text-destructive">
+          <p key={problem} data-problem className="text-xs text-destructive">
             {PROBLEM_TEXT[problem]()}
           </p>
         ))}
@@ -687,7 +726,8 @@ function DatesEditor({
           selected={valid}
           defaultMonth={valid[valid.length - 1]}
           onSelect={(picked) => onChange(withDates(draft, picked ?? []))}
-          className="p-0"
+          // Its own ground is a card's or a popover's, not a dialog's glass.
+          className="bg-transparent p-0"
         />
       </Expand>
     </div>

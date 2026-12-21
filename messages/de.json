@@ -153,7 +153,7 @@
   "subject_error_group": "Schreib die Gruppe als Kategorie.Index, z. B. 2.1, die Kategorie höchstens {max}, oder lass sie leer.",
   "subject_error_kinds": "Wähle mindestens eine Art.",
   "subject_error_name": "Gib den Namen des Fachs ein.",
-  "subject_error_time": "Jedes Ende muss nach seinem Beginn liegen.",
+  "subject_error_time": "Gib Beginn und Ende an, das Ende nach dem Beginn.",
   "subject_group": "Gruppe {group}",
   "subject_group_label": "Gruppe",
   "subject_group_placeholder": "z. B. 2.1, leer für keine Gruppe",

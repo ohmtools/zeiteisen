@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dated, subject, timetable, weekly } from "@/lib/primitives/fixtures.test-util";
+import { subjectSchema } from "@/lib/primitives/subject";
 import { draftOf, nextDate, subjectOfDraft, suggestionsFor, withDates } from "@/lib/edit";
 
 describe("draft round trip", () => {
@@ -88,6 +89,28 @@ describe("dates", () => {
     expect(nextDate(typo, new Date(2026, 0, 1)).date).toBe("2026-01-08");
   });
 
+  it("lists a day's slots by the clock, though they are stored in the hash's order", () => {
+    const at = (hour: number, minute: number, end: [number, number]) => ({
+      professor: "",
+      location: "",
+      date: "2026-10-24",
+      startTime: { hour, minute },
+      endTime: { hour: end[0], minute: end[1] },
+    });
+    const block = subjectSchema.parse(
+      subject("BS", {
+        repeat: { type: "I", dates: [at(8, 0, [9, 30]), at(9, 45, [11, 15]), at(14, 0, [15, 30])] },
+      }),
+    );
+    const draft = draftOf(block);
+    expect(draft.dates.map((one) => one.start)).toEqual(["08:00", "09:45", "14:00"]);
+    expect(nextDate(draft, new Date(2026, 0, 1))).toMatchObject({
+      date: "2026-10-31",
+      start: "14:00",
+    });
+    expect(subjectOfDraft(draft)).toEqual({ subject: block, problems: [] });
+  });
+
   it("keeps a picked date's own time and gives new ones the last date's", () => {
     const own = { ...base, dates: [{ ...base.dates[0], start: "10:00", end: "11:00" }] };
     const dates = withDates(own, [new Date(2026, 9, 19), new Date(2026, 9, 5)]);
@@ -129,5 +152,13 @@ describe("suggestionsFor", () => {
       "15:45-17:15",
       "17:30-19:00",
     ]);
+  });
+
+  it("offers the degree file's codes as written, none known in another case", () => {
+    const known = [timetable("BEI3", [subject("TuS")])];
+    const names = (codes: string[]) =>
+      suggestionsFor(known, { name: "", kinds: ["SU"] }, codes).names;
+    expect(names(["TuS", "WiMa"])).toEqual(["TuS", "WiMa"]);
+    expect(names(["TUS"])).toEqual(["TuS"]);
   });
 });

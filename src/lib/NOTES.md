@@ -96,6 +96,7 @@ re-implements primitive logic.
   `endsAfterStart`, `REPEAT_TYPES`) live in primitives.
   Time chips: the university's six 90-minute blocks (08:00 … 17:30-19:00)
   always, plus slots the device's timetables use often (double blocks).
+  A day's slots are listed by the clock; their stored order is the hash's.
 - `groupToggle.ts` — what a group cell or a category's "all" icon switches,
   and the pick a partial group remembers while off (kept with its subjects,
   so an entry whose subject moved is dropped; `GroupTree` keeps it per

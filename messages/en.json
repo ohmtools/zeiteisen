@@ -153,7 +153,7 @@
   "subject_error_group": "Write the group as category.index, e.g. 2.1, the category at most {max}, or leave it empty.",
   "subject_error_kinds": "Pick at least one kind.",
   "subject_error_name": "Enter the subject's name.",
-  "subject_error_time": "Every end has to come after its start.",
+  "subject_error_time": "Enter a start and an end, the end after the start.",
   "subject_group": "Group {group}",
   "subject_group_label": "Group",
   "subject_group_placeholder": "e.g. 2.1, empty for no group",
