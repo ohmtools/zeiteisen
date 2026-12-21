@@ -244,11 +244,14 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   character at the line's end, after a link's `)` at a link's end (lines,
   links and chips carry `data-end`: they show other text than they stand
   for); a drag selection stays a
-  selection for copying. Leaving the text area returns to the view. Empty
+  selection for copying. Leaving the text area returns to the view, scrolled
+  as far as it was; another window or tab in front is no leaving, the text
+  area and its caret stay. Empty
   notes are the text area alone (its placeholder explains links, tasks and
   N). The view copies the text area's box and type so no line moves;
   headings keep the text's size for it, bold only (the design had them
-  larger). The
+  larger), and a chip with its margin is as tall as the line (24px on
+  phones, 20px from `md` on). The
   text area sits inside the panel's padding like everything else, the same
   space left, right and below (user request; a negative margin to line its
   text up with the hint shifted it left only, `w-full` kept its width). No
@@ -280,7 +283,7 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   Plain text, the stored shape stays a string: no migration. Hand-typed
   addresses may hold one level of brackets (Wikipedia's).
   Leaving it (Esc, a press outside, a swipe down) changes nothing and puts
-  the caret back. The `Popup` stays mounted and only its fields are keyed
+  the caret or the selection back. The `Popup` stays mounted and only its fields are keyed
   per opening: a popup keyed per opening mounts already open, and its
   drawer then only slid out, never in (user report).
 - **Popups from the notes open without the keyboard on phones** (user
@@ -289,6 +292,10 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   Opening the picker or the link popup on phones blurs the text area, and
   neither autofocuses a field there (the drawer's own way on touch); a tap
   on a field brings the keyboard, the drawer lifted above it.
+- The caret's line is brought into view by hand (`revealCaret`), when the
+  keyboard makes the text area shorter and when the text area comes back
+  after a popup, scrolled as before: placing the caret scrolls nothing in
+  Chromium.
 - **Links to a Termin** (user request): `@[2026-10-26 09:45 MA3 Ue 2.1]`,
   date, start time and the class in words (user decision, 2026-10-25; was
   date + hash: a hash cannot say what no longer fits). Plain text in
@@ -332,7 +339,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   (`opensMention`; inside a word, an e-mail address, it stays a character).
   What is searched goes into the picker's own field, never into the note:
   the typed `@` is replaced by the finished link on a pick, kept with the
-  caret after it on leaving. **Several at once** (user request,
+  caret after it on leaving; opened from the bar, leaving puts the caret
+  back where it was. **Several at once** (user request,
   2026-10-26; was one per press, then a tab "Every date"): a press picks
   or unpicks (a box at the row's start; no kind dot beside it, it read as
   a second box), a bar at the bottom says how many and "Insert" writes the
@@ -345,7 +353,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   date), a press picks its next date; a date ("9.11"), "heute"/"morgen", a
   weekday ("mi") or a week ("kw46") in the field narrows to those dates.
   "2.1" is both a day and a group: the classes of group 2.1 read it as
-  their group, the rest as the day ("2.1." or "2.1.2027" is a day only); a
+  their group, the rest as the day ("2.1." or "2.1.2027" is a day only; the
+  line above the rows names the day only when all of them are on it); a
   day that does not exist ("31.2") is a word.
   Step 2, the calendar at a row's end: every date of the class as its label
   names it (all its weekdays and times, `datesByLabel`; a lecture and its

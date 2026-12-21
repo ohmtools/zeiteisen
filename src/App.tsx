@@ -341,13 +341,19 @@ export default function App() {
     const done = setTimeout(() => setBlockFlash(null), 1600);
     return () => clearTimeout(done);
   }, [blockFlash]);
-  const [noteReveal, setNoteReveal] = useState<{ start: number; nonce: number } | null>(null);
-  // Tells one flash or reveal of the same block or line from the next.
+  // Tells one flash of the same block from the next.
   const nonce = useRef(0);
+  const [noteReveal, setNoteReveal] = useState<{ start: number } | null>(null);
   const openNote = (start: number) => {
     openPanel("notes");
-    setNoteReveal({ start, nonce: ++nonce.current });
+    setNoteReveal({ start });
   };
+  // Only for its moment: the panel opened again later stays where it opens.
+  useEffect(() => {
+    if (!noteReveal) return;
+    const done = setTimeout(() => setNoteReveal(null), 1600);
+    return () => clearTimeout(done);
+  }, [noteReveal]);
   // "Mention in the notes": a new task at the end linking to the block, the
   // caret after the link to say what it is about.
   const mentionInNotes = (entry: Entry) => {
@@ -663,7 +669,7 @@ export default function App() {
           title: m.notes_title(),
           actions: (
             <Suspense fallback={null}>
-              <NotesActions notes={notes} onChange={setNotes} />
+              <NotesActions notes={notes} now={() => notesNow.current} onChange={setNotes} />
             </Suspense>
           ),
         }

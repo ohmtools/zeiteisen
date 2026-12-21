@@ -2,6 +2,7 @@ import {
   useEffect,
   useId,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -75,9 +76,10 @@ import { dayDateLabel, shortDate } from "@/lib/subjects";
 const SHOW_COUNT_FROM = MAX_NOTES_LENGTH * 0.9;
 
 // The read view mirrors the text area's box and type (a 1px border, the
-// text area's padding), so switching between them moves no line. Neither has
-// the input's underline (user decision). Headings keep the text's size for
-// the same reason, bold only.
+// text area's padding) and takes over how far it was scrolled (`scrolledTo`),
+// so switching between them moves no line. Neither has the input's underline
+// (user decision). Headings keep the text's size for the same reason, bold
+// only.
 const VIEW =
   "relative min-h-0 flex-1 cursor-text overflow-y-auto rounded-lg border border-transparent px-2.5 py-2 text-base whitespace-pre-wrap wrap-break-word outline-none md:text-sm";
 
@@ -142,26 +144,37 @@ export function NotesSection({
   onShowGroup: (entry: Entry) => void;
   onSelectProfile: (profile: ProfileName) => void;
   // "Go to note" in a block's details: the line starting at `start` scrolls
-  // into view and lights up.
-  reveal: { start: number; nonce: number } | null;
+  // into view and is lit until App takes it back.
+  reveal: { start: number } | null;
 }) {
   const narrow = useStep() === "narrow";
   const [editing, setEditing] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
-  // Where the caret goes once the text area is on screen, and how far it is
-  // scrolled (`null` = to the end).
-  const pending = useRef<{ at: number; scrollTop: number | null } | null>(null);
+  // Where the caret goes once the text area is on screen (`from`: a selection
+  // up to it), and how far it is scrolled (`null` = to the end).
+  const pending = useRef<{ from?: number; at: number; scrollTop: number | null } | null>(null);
   const showTextarea = editing || notes === "";
+  // How far the text area was scrolled when it was left: for the view that
+  // takes its place, and for the text area coming back after a popup.
+  const scrolledTo = useRef(0);
+  useLayoutEffect(() => {
+    if (showTextarea) return;
+    const restore = () => {
+      if (viewRef.current) viewRef.current.scrollTop = scrolledTo.current;
+    };
+    restore();
+    // Again before it is painted: where a typed `@` closed the text area
+    // (phones), Chromium scrolls what took its place to its first line.
+    const frame = requestAnimationFrame(restore);
+    return () => cancelAnimationFrame(frame);
+  }, [showTextarea]);
   const [picking, setPicking] = useState<Target | null>(null);
   const [linking, setLinking] = useState<{ target: LinkTarget; label: string } | null>(null);
   // Fresh fields per opening, filled anew.
   const [linkKey, setLinkKey] = useState(0);
   // The keyboard covers the page on phones: the insert bar goes above it.
   const keyboard = useKeyboardInset(narrow && editing);
-  // The revealed line is lit until its moment is over.
-  const [faded, setFaded] = useState<number | null>(null);
-  const lit = reveal && reveal.nonce !== faded ? reveal.start : null;
   const lines = notesLines(notes);
   const mentions = mentionsIn(lines);
   // One lookup per profiles, dates and minute, each week built once.
@@ -176,11 +189,12 @@ export function NotesSection({
     if (!textarea || !caret) return;
     pending.current = null;
     textarea.focus({ preventScroll: true });
-    textarea.setSelectionRange(caret.at, caret.at);
+    textarea.setSelectionRange(caret.from ?? caret.at, caret.at);
     textarea.scrollTop = caret.scrollTop ?? textarea.scrollHeight;
+    if (caret.scrollTop !== null) revealCaret(textarea);
   });
 
-  // "Go to note": the line into view, lit for a moment.
+  // "Go to note": the line into view.
   useEffect(() => {
     if (!reveal) return;
     const frame = requestAnimationFrame(() =>
@@ -188,20 +202,14 @@ export function NotesSection({
         ?.querySelector(`[data-line="${reveal.start}"]`)
         ?.scrollIntoView({ block: "center", behavior: "smooth" }),
     );
-    const done = setTimeout(() => setFaded(reveal.nonce), 1600);
-    return () => {
-      cancelAnimationFrame(frame);
-      clearTimeout(done);
-    };
+    return () => cancelAnimationFrame(frame);
   }, [reveal]);
 
   // The text area just got shorter above the keyboard: its caret back into
-  // view (setting the selection again scrolls to it).
+  // view.
   useEffect(() => {
     const textarea = textareaRef.current;
-    if (!keyboard || !textarea || document.activeElement !== textarea) return;
-    const { selectionStart, selectionEnd, selectionDirection } = textarea;
-    textarea.setSelectionRange(selectionStart, selectionEnd, selectionDirection ?? undefined);
+    if (keyboard && textarea && document.activeElement === textarea) revealCaret(textarea);
   }, [keyboard]);
 
   const startEditing = (at: number, scrollTop: number | null) => {
@@ -233,7 +241,7 @@ export function NotesSection({
       );
       return;
     }
-    const scrolled = textareaRef.current?.scrollTop ?? viewRef.current?.scrollTop ?? null;
+    const scrolled = textareaRef.current?.scrollTop ?? scrolledTo.current;
     pending.current = { at: caret, scrollTop: caret >= text.length - 1 ? null : scrolled };
     setEditing(true);
     onChange(text);
@@ -285,20 +293,18 @@ export function NotesSection({
     const target = linking?.target ?? null;
     setLinking(null);
     if (target) {
-      pending.current = { at: target.to, scrollTop: viewRef.current?.scrollTop ?? null };
+      pending.current = { from: target.from, at: target.to, scrollTop: scrolledTo.current };
       setEditing(true);
     }
   };
 
-  // Leaving the picker without a pick: back to the typed `@`.
+  // Leaving the picker without a pick: back after the typed `@`, or where the
+  // caret was as the bar's button opened it.
   const cancelPicking = () => {
     const target = picking;
     setPicking(null);
-    if (target && target.at !== null && target.replace > 0) {
-      pending.current = {
-        at: target.at + target.replace,
-        scrollTop: viewRef.current?.scrollTop ?? null,
-      };
+    if (target && target.at !== null) {
+      pending.current = { at: target.at + target.replace, scrollTop: scrolledTo.current };
       setEditing(true);
     }
   };
@@ -445,14 +451,20 @@ export function NotesSection({
               openPicker({ at, replace: 1 });
           }}
           onFocus={() => setEditing(true)}
-          onBlur={() => setEditing(false)}
+          onBlur={(event) => {
+            // The window lost the focus, not the text area: it stays, so
+            // coming back from another tab or program types on.
+            if (document.activeElement === event.currentTarget) return;
+            scrolledTo.current = event.currentTarget.scrollTop;
+            setEditing(false);
+          }}
           onKeyDown={(event) => {
             if (event.key !== "Escape") return;
             event.preventDefault();
             event.currentTarget.blur();
             onLeave();
           }}
-          className="min-h-0 flex-1 field-sizing-fixed"
+          className="min-h-0 flex-1 resize-none field-sizing-fixed"
         />
       ) : (
         <div
@@ -476,7 +488,7 @@ export function NotesSection({
                 "-mx-1 rounded-sm px-1 transition-colors duration-500",
                 task && "flex items-start gap-2",
                 heading && "font-semibold",
-                lit === start && "bg-accent",
+                reveal?.start === start && "bg-accent",
               )}
             >
               {task ? (
@@ -486,7 +498,7 @@ export function NotesSection({
                       view, which turns into the text area. */}
                   <Checkbox
                     tabIndex={-1}
-                    className="my-px md:my-0.5"
+                    className="my-1 md:my-0.5"
                     checked={task.done}
                     aria-label={m.notes_task({
                       text: pieces.map((piece) => piece.text).join(""),
@@ -635,17 +647,16 @@ function LinkForm({
 // as it is.
 export function NotesActions({
   notes,
+  now,
   onChange,
 }: {
   notes: string;
+  // The notes at the moment of an "Undo" clicked later: the toast outlives
+  // the panel these buttons are in.
+  now: () => string;
   onChange: (notes: string) => void;
 }) {
   const uploadInput = useRef<HTMLInputElement>(null);
-  // The notes as they are now, for an "Undo" clicked later.
-  const current = useRef(notes);
-  useEffect(() => {
-    current.current = notes;
-  }, [notes]);
   const count = new Intl.NumberFormat(getLocale());
 
   const downloadNotes = () =>
@@ -684,7 +695,7 @@ export function NotesActions({
         action: {
           label: m.undo(),
           onClick: () => {
-            if (current.current === read.text) onChange(old);
+            if (now() === read.text) onChange(old);
           },
         },
       });
@@ -770,8 +781,10 @@ function Pieces({ pieces, links }: { pieces: NotesPiece[]; links: Links }) {
   );
 }
 
+// Its height and margin together stay within the text's line (24px, 20px
+// from `md` on), so a chip makes no line taller than in the text area.
 const CHIP =
-  "mx-px inline-flex h-5 max-w-full items-center gap-1 overflow-hidden rounded-sm border px-1.5 align-[-0.25em] text-xs leading-none font-normal whitespace-nowrap no-underline";
+  "mx-px mb-0.5 inline-flex h-5 max-w-full items-center gap-1 overflow-hidden rounded-sm border px-1.5 align-bottom text-xs leading-none font-normal whitespace-nowrap no-underline md:mb-px md:h-4.5";
 
 // A link to a Termin: a chip in its kind colour, "MA3 Ue Mo 26.10."; a
 // press shows it in the grid. Struck through once past (and still pressable,
@@ -1049,6 +1062,27 @@ function NoticeChip({
       </div>
     </Popup>
   );
+}
+
+// Scrolls the text area so far that the line its caret is on shows whole;
+// `setSelectionRange` alone does not in Chromium. The browser tells nobody
+// where the caret is, so a hidden copy holding the text up to it (and the
+// rest of its word, which wraps with it) is measured.
+function revealCaret(textarea: HTMLTextAreaElement) {
+  const { value, selectionEnd, offsetWidth, clientHeight, scrollTop } = textarea;
+  const copy = textarea.cloneNode() as HTMLTextAreaElement;
+  copy.removeAttribute("aria-label");
+  copy.style.cssText = `position:fixed;visibility:hidden;width:${offsetWidth}px;height:0;min-height:0;overflow-y:scroll`;
+  const word = /^\S*/.exec(value.slice(selectionEnd))![0];
+  copy.value = value.slice(0, selectionEnd) + word;
+  textarea.after(copy);
+  const { lineHeight, paddingTop } = getComputedStyle(textarea);
+  const padding = Number.parseFloat(paddingTop);
+  const bottom = copy.scrollHeight - padding;
+  copy.remove();
+  const top = bottom - Number.parseFloat(lineHeight);
+  if (bottom > scrollTop + clientHeight) textarea.scrollTop = bottom + padding - clientHeight;
+  else if (top < scrollTop) textarea.scrollTop = top - padding;
 }
 
 // Where the line starting at `start` ends, before its line break.
