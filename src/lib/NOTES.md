@@ -27,7 +27,8 @@ re-implements primitive logic.
   class names). `weekFilterMatches`: the general view's filter, G and U only.
   `nextWeekWithEntries`: where an empty week's next classes are (only asked
   for an empty week, it walks up to a year). `shortestMinutes`: the shortest
-  class of the profile, shown or not, for the hours' floor.
+  weekly class of the profile, shown or not, or listed date shown, for the
+  hours' floor.
 - `allday.ts` — the all-day row's chips: neighbouring columns with the very
   same events share one, a lecture-free event leads its day.
 - `subjects.ts` — words for subjects. `subjectName` spells a code out from
@@ -101,7 +102,7 @@ re-implements primitive logic.
 - `groupToggle.ts` — what a group cell or a category's "all" icon switches,
   and the pick a partial group remembers while off (kept with its subjects,
   so an entry whose subject moved is dropped; App keeps it per profile and
-  timetable).
+  timetable, `keptRenamed` moves it along with a rename).
 - `library.ts` — the picker's rows. ONE ROW PER SOURCE, never merged
   (user decision): each catalog file, every profile's copy, uploads, new empty
   timetables. A profile row copies its timetable WITH its `enabled` flags and

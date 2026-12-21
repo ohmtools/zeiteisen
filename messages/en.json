@@ -130,6 +130,7 @@
   "share_warning_download": "Download {name}.timetable",
   "share_warning_title": "Send these timetables too",
   "slot_dates": "{count} dates",
+  "slot_dates_from": "{count} dates from {start}",
   "subject_add_confirm": "Add",
   "subject_add_date": "Add date",
   "subject_add_title": "Add subject",

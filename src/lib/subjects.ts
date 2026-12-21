@@ -145,13 +145,21 @@ export function slotLabel(slot: { day: Day; startTime: Time; endTime: Time }): s
   return `${dayName(slot.day)} ${timeRangeLabel(slot)}`;
 }
 
-// When a subject meets, in one line: its weekly slot, its one date with the
-// time, or how many dates it has.
+// "3 dates from Wed, 21.10. 08:00": listed dates in one line, the first with
+// its time (`time` words it): a block course listed twice in a group has as
+// many dates each time.
+export function datesLabel(
+  dates: Extract<Repeat, { type: "I" }>["dates"],
+  time: (slot: { startTime: Time; endTime: Time }) => string,
+): string {
+  const [first] = dates;
+  const start = `${dateLabel(first.date)} ${time(first)}`;
+  return dates.length === 1 ? start : m.slot_dates_from({ count: dates.length, start });
+}
+
+// When a subject meets, in one line: its weekly slot, or its listed dates.
 export function repeatLabel(repeat: Repeat): string {
-  if (repeat.type !== "I") return slotLabel(repeat);
-  if (repeat.dates.length > 1) return m.slot_dates({ count: repeat.dates.length });
-  const [only] = repeat.dates;
-  return `${dateLabel(only.date)} ${timeRangeLabel(only)}`;
+  return repeat.type === "I" ? datesLabel(repeat.dates, timeRangeLabel) : slotLabel(repeat);
 }
 
 // "M1 (SU)": one subject in the class picker and in warnings.

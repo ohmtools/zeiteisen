@@ -130,6 +130,7 @@
   "share_warning_download": "{name}.timetable herunterladen",
   "share_warning_title": "Diese Stundenpläne mitschicken",
   "slot_dates": "{count} Termine",
+  "slot_dates_from": "{count} Termine ab {start}",
   "subject_add_confirm": "Hinzufügen",
   "subject_add_date": "Termin hinzufügen",
   "subject_add_title": "Fach hinzufügen",

@@ -492,9 +492,11 @@ Designentscheidungen"; this file keeps what the code has to hold to.
 - Height: the hours share the leftover height down to a floor at which the
   profile's shortest class keeps three lines whole (lines plus
   `BLOCK_PADDING`, × 60 / its minutes; two on `short` screens; never under
-  24px). Every enabled class counts, shown or not (`shortestMinutes`): one
-  that meets in even weeks only, or stands under Other in General, would
-  move the hours otherwise. The fourth line only one view has (the rhythm in
+  24px). Every enabled weekly class counts, shown or not
+  (`shortestMinutes`): one that meets in even weeks only, or stands under
+  Other in General, would move the hours otherwise. A listed date counts in
+  its own week only, the one time they may move: a single exam of 30 minutes
+  would stretch the whole semester. The fourth line only one view has (the rhythm in
   General, "date range unclear" in the week) does not count: a block without
   the height for it (`rows`) puts it on the room's line, first, and where
   the width does not hold both the room goes, whole. Below the floor the body
@@ -620,7 +622,7 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   brings them back (all classes when nothing is remembered or the subjects
   moved). Several groups on at once are fine. Session memory only, per profile
   and timetable, in App (`@/lib/groupToggle`): `GroupTree` is gone whenever its
-  panel is closed; a reload forgets it.
+  panel is closed; it moves along with a rename, a reload forgets it.
 - With two or more used groups a tri-state icon next to the category's name
   switches all of them: every group on → all off, each remembering a partial
   pick; otherwise the groups that are off come back on with their pick.
@@ -633,8 +635,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   Open: per used group "Only this one" and its classes with a checkbox and a
   pen; "Show other groups · n" adds the rest, each switchable alike. One row
   per entry, never merged (user decision): a class listed twice with
-  different slots is two rows, told apart by the time (a single date's too)
-  and the rhythm; a line too long for the panel wraps.
+  different slots is two rows, told apart by the time (of several dates the
+  first's: "3 dates from Wed, 21.10. 08:00") and the rhythm; a line too long
+  for the panel wraps.
 - Any subject change turns a catalog timetable local (no more updates), so
   for one the user is asked first, on "Add subject", the pen or the block's
   "Edit class", before the editor opens (user decision: never after the

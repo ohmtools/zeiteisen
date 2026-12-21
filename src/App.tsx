@@ -34,7 +34,7 @@ import { useProfiles } from "@/hooks/useProfiles";
 import { useReloadOnNewLink, useStripSharedUrl } from "@/hooks/useShareLink";
 import { Catalog, CatalogKind, degreeProgramOf } from "@/lib/primitives/catalog";
 import type { SubjectInformation } from "@/lib/primitives/meta";
-import { uniqueName } from "@/lib/primitives/name";
+import { normalizeName, uniqueName } from "@/lib/primitives/name";
 import { isKnownSharedProfile, type Profile, type ProfileName } from "@/lib/primitives/profile";
 import { Subjects, type Day, type Subject } from "@/lib/primitives/subject";
 import type { TimetableName } from "@/lib/primitives/timetable";
@@ -64,7 +64,7 @@ import {
 } from "@/lib/mentions";
 import { insertInline, insertLine } from "@/lib/notes";
 import { payloadFromLocation } from "@/lib/share";
-import type { Kept } from "@/lib/groupToggle";
+import { type Kept, keptPrefix, keptRenamed } from "@/lib/groupToggle";
 import { sameHighlight, type Highlight, type SubjectRef } from "@/lib/link";
 import { useArea, usePanels } from "@/lib/ohmtools/open-state";
 import { toast } from "@/lib/ohmtools/toast";
@@ -685,7 +685,10 @@ export default function App() {
         catalog={catalog}
         onSelect={profiles.select}
         onOpenAdd={() => setPicking("new-profile")}
-        onRename={profiles.rename}
+        onRename={(from, to) => {
+          profiles.rename(from, to);
+          setKept(keptRenamed(kept, keptPrefix(from), keptPrefix(normalizeName(to))));
+        }}
         onDuplicate={profiles.duplicate}
         onRemove={watchedProfiles.remove}
         onOpenImport={() => setImporting(true)}
@@ -753,7 +756,11 @@ export default function App() {
         kept={kept}
         onKept={setKept}
         onUpdate={setUpdating}
-        onRename={profiles.renameTimetable}
+        onRename={(from, to) => {
+          profiles.renameTimetable(from, to);
+          const prefix = (name: string) => keptPrefix(profiles.activeName, name);
+          setKept(keptRenamed(kept, prefix(from), prefix(normalizeName(to))));
+        }}
         onRemove={watchedProfiles.removeTimetable}
         onEdit={setEditing}
         onAddTimetables={() => setPicking("add")}
@@ -861,7 +868,7 @@ export default function App() {
           ) : (
             <TimetableGrid
               entries={entries}
-              shortest={shortestMinutes(timetables)}
+              shortest={shortestMinutes(timetables, entries)}
               week={week}
               step={step}
               short={short}

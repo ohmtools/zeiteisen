@@ -1,6 +1,7 @@
 import { groupName } from "@/lib/primitives/group";
 import { sameSubject, type Subject, type Subjects } from "@/lib/primitives/subject";
-import type { TimetableSubjectExtra } from "@/lib/primitives/timetable";
+import type { ProfileName } from "@/lib/primitives/profile";
+import type { TimetableName, TimetableSubjectExtra } from "@/lib/primitives/timetable";
 import { stateOf, type CategoryNode, type GroupNode } from "@/lib/primitives/tree";
 
 // The classes a group had picked when it was switched off while partial, so
@@ -8,6 +9,25 @@ import { stateOf, type CategoryNode, type GroupNode } from "@/lib/primitives/tre
 // with the subjects themselves: indexes shift when a subject is added or
 // removed, and an entry whose subject no longer sits at its index is dropped.
 export type Kept = readonly { index: number; subject: Subject }[];
+
+// Where App keeps them: per profile and timetable, then by `groupKey`.
+export const keptPrefix = (profile: ProfileName, timetable?: TimetableName) =>
+  timetable === undefined ? `${profile}\n` : `${profile}\n${timetable}\n`;
+
+// A profile or timetable renamed: what is kept under `from` (a `keptPrefix`)
+// moves to `to`.
+export function keptRenamed(
+  kept: ReadonlyMap<string, Kept>,
+  from: string,
+  to: string,
+): ReadonlyMap<string, Kept> {
+  return new Map(
+    [...kept].map(([key, value]) => [
+      key.startsWith(from) ? to + key.slice(from.length) : key,
+      value,
+    ]),
+  );
+}
 
 // What one switch does: set `indexes` to `enabled`, and what each touched
 // group (by `groupKey`) remembers afterwards (`null` = forget, a later switch

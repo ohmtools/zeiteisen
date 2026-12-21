@@ -57,9 +57,10 @@ import {
   usedGroups,
   type Kept,
   type Toggle,
+  keptPrefix,
 } from "@/lib/groupToggle";
 import type { Highlight, SubjectRef } from "@/lib/link";
-import { dateLabel, dayName, rhythmShort, slotShort } from "@/lib/subjects";
+import { datesLabel, dayName, rhythmShort, slotShort } from "@/lib/subjects";
 import { warningLines } from "@/lib/warnings";
 
 // The category view open in the panel: a timetable's category (`null`: the
@@ -168,9 +169,8 @@ export function GroupTree({
   // What each group (by profile, timetable and `groupKey`) had picked when a
   // switch turned it off, for this session only: switching it on brings it
   // back (user decision).
-  const keptPrefix = (name: TimetableName) => `${profileName}\n${name}\n`;
   const keptOf = (name: TimetableName) => {
-    const prefix = keptPrefix(name);
+    const prefix = keptPrefix(profileName, name);
     return new Map(
       [...kept]
         .filter(([key]) => key.startsWith(prefix))
@@ -181,8 +181,8 @@ export function GroupTree({
     if (toggle.indexes.length > 0) onSetEnabled(name, toggle.indexes, toggle.enabled);
     const next = new Map(kept);
     for (const [key, value] of toggle.kept) {
-      if (value) next.set(keptPrefix(name) + key, value);
-      else next.delete(keptPrefix(name) + key);
+      if (value) next.set(keptPrefix(profileName, name) + key, value);
+      else next.delete(keptPrefix(profileName, name) + key);
     }
     onKept(next);
   };
@@ -775,17 +775,14 @@ function SubjectFold({
 }
 
 // "Fr 09:45 · G1 · WE.012": one class of a subject, as the category view lists
-// it. Two classes may differ only in their rhythm or in the time of their one
-// date, so the line names both; what does not fit wraps, nothing is cut.
+// it. Two classes may differ only in their rhythm or in the time of their
+// dates, so the line names both; what does not fit wraps, nothing is cut.
 function classLine(subject: ReturnType<Subjects<TimetableSubjectExtra>["getSubject"]>): string {
   const { repeat } = subject;
   if (repeat.type === "I") {
-    const [first] = repeat.dates;
-    const when =
-      repeat.dates.length === 1
-        ? `${dateLabel(first.date)} ${slotShort(first)}`
-        : m.slot_dates({ count: repeat.dates.length });
-    return [when, first?.location].filter(Boolean).join(" · ");
+    return [datesLabel(repeat.dates, slotShort), repeat.dates[0].location]
+      .filter(Boolean)
+      .join(" · ");
   }
   return [`${dayName(repeat.day)} ${slotShort(repeat)}`, rhythmShort(repeat), repeat.location]
     .filter(Boolean)
