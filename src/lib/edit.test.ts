@@ -132,6 +132,16 @@ describe("dates", () => {
       ["2026-10-12", "10:00"],
     ]);
   });
+
+  it("keeps a date the calendar cannot show, for the user to correct", () => {
+    const mistyped = { ...base.dates[0], date: "0026-02-13", location: "WE.101" };
+    const emptied = { ...base.dates[0], date: "" };
+    const dates = withDates({ ...base, dates: [mistyped, emptied, base.dates[0]] }, [
+      new Date(2026, 9, 12),
+    ]);
+    expect(dates.map((one) => one.date)).toEqual(["0026-02-13", "2026-10-12"]);
+    expect(dates[0]).toEqual(mistyped);
+  });
 });
 
 describe("suggestionsFor", () => {

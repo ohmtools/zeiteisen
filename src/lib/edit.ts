@@ -177,14 +177,19 @@ export function nextDate(draft: SubjectDraft, today: Date): DatedDraft {
 // The dates picked in a calendar, each keeping its own time and room; a new
 // one takes those of the last date (or the weekly slot). A date listed with
 // several slots (a block course: 08:00 and 09:45 on one day) keeps them all:
-// the calendar only knows the date.
+// the calendar only knows the date. One it cannot show, its year
+// mistyped, was not unpicked there: it stays, in front, for the user to correct.
 export function withDates(draft: SubjectDraft, picked: readonly Date[]): DatedDraft[] {
   const wanted = [...new Set(picked.map((date) => format(date, "yyyy-MM-dd")))].sort();
   const template = draft.dates[draft.dates.length - 1] ?? draft.slot;
-  return wanted.flatMap((date) => {
-    const held = draft.dates.filter((dated) => dated.date === date);
-    return held.length > 0 ? held : [{ ...template, date }];
-  });
+  const unseen = draft.dates.filter(({ date }) => date !== "" && !isClassDate(date));
+  return [
+    ...unseen,
+    ...wanted.flatMap((date) => {
+      const held = draft.dates.filter((dated) => dated.date === date);
+      return held.length > 0 ? held : [{ ...template, date }];
+    }),
+  ];
 }
 
 // What the editor suggests, learnt from every timetable on the device and the

@@ -461,7 +461,8 @@ function Notice({ destructive, children }: { destructive?: boolean; children: Re
 // Start and end with the usual slots in their lists; a start that begins a
 // usual slot fills in its end, unless the user already set one of their own.
 // Judged when the start field is entered: typing passes through times in
-// between (09:45, 08:45, 08:00) that begin no usual slot.
+// between (09:45, 08:45, 08:00) that begin no usual slot. What is wrong with
+// the two stands right under them.
 function TimeInputs({
   slot,
   suggestions,
@@ -488,6 +489,7 @@ function TimeInputs({
           list={id + "starts"}
           value={slot.start}
           aria-invalid={invalid || undefined}
+          aria-describedby={invalid ? id + "problem" : undefined}
           onFocus={() => {
             ownEnd.current = slot.end !== "" && slot.end !== slotEnd(suggestions, slot.start);
           }}
@@ -501,9 +503,15 @@ function TimeInputs({
           list={id + "ends"}
           value={slot.end}
           aria-invalid={invalid || undefined}
+          aria-describedby={invalid ? id + "problem" : undefined}
           onChange={(event) => onChange({ ...slot, end: event.target.value })}
         />
       </Field>
+      {invalid && (
+        <p id={id + "problem"} data-problem className="col-span-2 text-xs text-destructive">
+          {m.subject_error_time()}
+        </p>
+      )}
       <datalist id={id + "starts"}>
         {suggestions.slots.map((one) => (
           <option key={one.start + one.end} value={one.start} />
@@ -581,11 +589,6 @@ function SlotEditor({
           invalid={timeProblem}
           onChange={onChange}
         />
-        {timeProblem && (
-          <p data-problem className="text-xs text-destructive">
-            {m.subject_error_time()}
-          </p>
-        )}
         <SlotChips slot={slot} suggestions={suggestions} onChange={onChange} />
       </div>
       <PlaceInputs
@@ -650,6 +653,9 @@ function DatesEditor({
   const id = useId();
   const setRow = (i: number, patch: Partial<SubjectDraft["dates"][number]>) =>
     onChange(dates.map((one, j) => (j === i ? { ...one, ...patch } : one)));
+  // Said in the row itself: below a long list nobody saw it.
+  const badDate = (dated: SubjectDraft["dates"][number]) =>
+    problems.has("date") && !isClassDate(dated.date);
   const valid = dates
     .filter((dated) => isClassDate(dated.date))
     .map((dated) => parseISO(dated.date));
@@ -666,7 +672,8 @@ function DatesEditor({
                     id={`${id}date-${i}`}
                     type="date"
                     value={dated.date}
-                    aria-invalid={(problems.has("date") && !isClassDate(dated.date)) || undefined}
+                    aria-invalid={badDate(dated) || undefined}
+                    aria-describedby={badDate(dated) ? `${id}date-${i}-problem` : undefined}
                     onChange={(event) => setRow(i, { date: event.target.value })}
                   />
                 </Field>
@@ -682,6 +689,11 @@ function DatesEditor({
                   <Trash2 />
                 </Button>
               </div>
+              {badDate(dated) && (
+                <p id={`${id}date-${i}-problem`} data-problem className="text-xs text-destructive">
+                  {m.subject_error_date()}
+                </p>
+              )}
               <TimeInputs
                 slot={dated}
                 suggestions={suggestions}
@@ -703,13 +715,11 @@ function DatesEditor({
           ))}
         </ul>
       )}
-      {(["dates", "date", "time"] as const)
-        .filter((problem) => problems.has(problem))
-        .map((problem) => (
-          <p key={problem} data-problem className="text-xs text-destructive">
-            {PROBLEM_TEXT[problem]()}
-          </p>
-        ))}
+      {problems.has("dates") && (
+        <p data-problem className="text-xs text-destructive">
+          {m.subject_error_dates()}
+        </p>
+      )}
       <Button
         type="button"
         variant="secondary"
