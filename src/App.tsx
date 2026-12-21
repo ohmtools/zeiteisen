@@ -143,11 +143,14 @@ export default function App() {
   // The user's own locations and degrees, in place of the catalog's.
   const own = useOwnData();
   // Current week during the lecture period, else the general grid, until the
-  // user picks a tab: on a first visit the dates arrive after the first
-  // render. By the day the app was opened, so the view never turns overnight.
+  // user picks a tab. By the day the app was opened, so the view never turns
+  // overnight, and by the first dates there were: on a first visit they arrive
+  // after the first render, later ones (or none) leave the view as it is.
   const [opened] = useState(() => new Date());
+  const [firstDates, setFirstDates] = useState(dates.dates);
+  if (firstDates === null && dates.dates !== null) setFirstDates(dates.dates);
   const [pickedView, setView] = useState<View | null>(null);
-  const view = pickedView ?? defaultView(dates.dates, opened);
+  const view = pickedView ?? defaultView(firstDates, opened);
   // The general view's "All weeks | Even | Odd"; not persisted.
   const [filter, setFilter] = useState<WeekFilter>("all");
   // Only used to explain the catalog: nothing in the app needs the network.

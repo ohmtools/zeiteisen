@@ -192,9 +192,10 @@ re-implements primitive logic.
   week (from today, on Sunday from the Monday ahead) reaches into the lecture
   period of the installed dates, General otherwise (user decision, not
   persisted): the Monday before a Wednesday start opens on its week already.
-  Until the user picks a tab the view follows the installed dates, read for
-  the day the app was opened: on a first visit they come from the catalog
-  after the first render.
+  Until the user picks a tab the view goes by the first dates there were,
+  read for the day the app was opened: on a first visit they come from the
+  catalog after the first render. Dates that change or go away later never
+  switch it: the user may be leafing through the weeks.
   The shown week and the phone's day follow "now"; a week or day the user
   picks holds until the grid would move on by itself (`Picked.until`, so an
   app left open moves on as a fresh start would). Sunday already belongs to
