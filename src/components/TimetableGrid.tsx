@@ -72,7 +72,7 @@ const HOUR_LINES = {
 
 type Props = {
   entries: Entry[];
-  // The profile's shortest class (`shortestMinutes`), shown or not.
+  // The shortest class, for the hours' height (`shortestMinutes`).
   shortest: number;
   week: WeekView | null;
   step: Step;

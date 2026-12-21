@@ -223,16 +223,24 @@ export function byDay(entries: Entry[]): { grid: Record<Day, Placed[]>; list: En
   return { grid, list };
 }
 
-// The shortest class the hour grid can show, in minutes, for the height of its
-// hours: out of every enabled one, not only those in the shown view, week or
-// filter, so the hours never move between them (user decision). Infinity
-// without any.
-export function shortestMinutes(timetables: readonly Timetable[]): number {
+// The shortest class of the hour grid, in minutes, for the height of its hours:
+// out of every enabled weekly one, not only those in the shown view, week or
+// filter, so the hours never move between them (user decision). Listed dates
+// count while they are shown: one exam of 30 minutes would stretch every week
+// of the semester. Infinity without any.
+export function shortestMinutes(timetables: readonly Timetable[], shown: readonly Entry[]): number {
+  const weekly = enabledOf(timetables)
+    .filter(({ subject }) => subject.repeat.type !== "I")
+    .flatMap(({ subject }) => meetingsOf(subject.repeat))
+    .filter((meeting) => columnOf(meeting.day, meeting) !== Day.other);
+  const meetings = [
+    ...weekly,
+    ...shown.filter((entry) => !inList(entry)).map((entry) => entry.meeting),
+  ];
   return Math.min(
-    ...enabledOf(timetables)
-      .flatMap(({ subject }) => meetingsOf(subject.repeat))
-      .filter((meeting) => columnOf(meeting.day, meeting) !== Day.other)
-      .map(({ startTime, endTime }) => Math.max(minutesOf(endTime) - minutesOf(startTime), 15)),
+    ...meetings.map(({ startTime, endTime }) =>
+      Math.max(minutesOf(endTime) - minutesOf(startTime), 15),
+    ),
   );
 }
 

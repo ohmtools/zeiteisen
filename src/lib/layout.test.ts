@@ -65,17 +65,24 @@ test("the shortest class counts in every view and week, but not outside the hour
     startTime: { hour: startHour, minute: 0 },
     endTime: { hour: endHour, minute: endMinute },
   });
-  const shortest = (repeat: Repeat) =>
-    shortestMinutes([timetable("T", [subject("LONG"), subject("SHORT", { repeat })])]);
+  const both = (repeat: Repeat) => [
+    timetable("T", [subject("LONG"), subject("SHORT", { repeat })]),
+  ];
+  const shortest = (repeat: Repeat) => shortestMinutes(both(repeat), generalEntries(both(repeat)));
   expect(shortest(weekly("tuesday", "A", slot(10, 10, 45)))).toBe(45);
   // In no odd week, and under `other` in the general view.
   expect(shortest(weekly("tuesday", "G", slot(10, 10, 45)))).toBe(45);
   const date = { professor: "", location: "", date: "2026-09-23", ...slot(10, 10, 30) };
-  expect(shortest({ type: "I", dates: [date] })).toBe(30);
+  // A listed date counts in its own week, not in all the others.
+  const exam: Repeat = { type: "I", dates: [date] };
+  expect(shortest(exam)).toBe(90);
+  const monday = new Date(2026, 8, 21);
+  const shown = weekEntries(both(exam), monday, eventsForWeek(null, monday));
+  expect(shortestMinutes(both(exam), shown)).toBe(30);
   // Drawn as 15 minutes.
   expect(shortest(weekly("tuesday", "A", slot(10, 10, 5)))).toBe(15);
   // Never in the hour grid.
   expect(shortest(weekly("other", "A", slot(10, 10, 45)))).toBe(90);
   expect(shortest(weekly("tuesday", "A", slot(19, 19, 30)))).toBe(90);
-  expect(shortestMinutes([])).toBe(Infinity);
+  expect(shortestMinutes([], [])).toBe(Infinity);
 });
