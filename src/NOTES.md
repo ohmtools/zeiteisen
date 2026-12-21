@@ -33,15 +33,17 @@
   faltung): `UpdatePrompt` (deferred chunk) registers the service worker and
   shows a toast "A new version is available" with "Reload" that stays until
   used or wiped away; the new worker waits until then, so an open tab keeps
-  the files it started with. Besides the browser's own check on every start,
+  the files it started with. "Reload" is `reloadNewest` (`@/lib/reload`), not
+  the plugin's `updateServiceWorker`: that one reloads only a page a worker
+  controls, which the very first visit is not. Besides the browser's own check on every start,
   it asks again when the page becomes visible or stays open, at most once an
   hour. Should a chunk still go missing (the user cleared the caches, or a
   tab from before this), `main.tsx` reloads on `vite:preloadError` (at most
   once a minute), and `ErrorBoundary` around App shows a reload button
   instead of a blank page if that is not enough, with backup and "Delete
   data…" from the deferred chunk below it (`components/NOTES.md`). Its
-  reload lets a waiting new version take over first: a plain reload would
-  start the failed one again.
+  reload is the same `reloadNewest`, which lets a waiting new version take
+  over first: a plain reload would start the failed one again.
 - The first load is what the grid waits for: check it after touching anything
   App or `main.tsx` import statically — `vite build`, then add up the
   scripts, `modulepreload`s and stylesheet `dist/index.html` names (gzip).

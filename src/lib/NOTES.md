@@ -163,6 +163,9 @@ re-implements primitive logic.
   `resetAndReload` is the one way to do it, for the settings' dialog and
   the error screen alike; like a restore, it lets no catalog refresh land
   before the reload.
+- `reload.ts` — `reloadNewest`: "Reload" of the update toast and the error
+  screen. Lets a waiting new version take over first, also on a page no
+  service worker controls (`src/NOTES.md`).
 - `retired.ts` — keys no version reads any more, dropped on start
   (`main.tsx`): `tt.notesstrip.v1`, the desktop notes strip's height and
   folding, which the notes panel replaced with nothing to carry over (user

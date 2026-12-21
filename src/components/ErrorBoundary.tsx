@@ -3,6 +3,7 @@ import { m } from "@/i18n";
 import { lazyDeferred } from "@/components/lazyDeferred";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { reloadNewest } from "@/lib/reload";
 
 // Backup and "Delete data…" for the error screen, from the deferred chunk: the
 // app loads it right after the first paint, so a tab that fails later (a chunk
@@ -49,24 +50,4 @@ function ErrorScreen() {
       </ErrorBoundary>
     </Empty>
   );
-}
-
-// A new version may be waiting behind the one that failed (the service worker
-// waits for the update toast, `UpdatePrompt`): let it take over first, or a
-// reload starts the failed version again. Reloads anyway should the new worker
-// not take over within a few seconds.
-async function reloadNewest() {
-  try {
-    const sw = navigator.serviceWorker;
-    const waiting = sw?.controller && (await sw.getRegistration())?.waiting;
-    if (waiting) {
-      sw.addEventListener("controllerchange", () => location.reload(), { once: true });
-      setTimeout(() => location.reload(), 3000);
-      waiting.postMessage({ type: "SKIP_WAITING" });
-      return;
-    }
-  } catch {
-    // No service worker to ask: a plain reload.
-  }
-  location.reload();
 }
