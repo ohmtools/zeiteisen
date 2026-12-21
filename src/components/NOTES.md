@@ -45,7 +45,7 @@ Designentscheidungen"; this file keeps what the code has to hold to.
     only, every second hour is labelled, the header is 48px and the details
     are a sheet from the right. A second header row costs them 48px, so the
     first is kept tight (the range from 56rem, the profile's name capped at
-    7rem, narrower filter tabs and divider): the week fits in one from 740px
+    7rem, narrower filter tabs and divider): one holds either view from 770px
     on.
   - **Wide** (from 64rem at any height, the design's: large iPads, iPads
     in landscape also under Safari's tab and favourites bars, desktops and
@@ -104,7 +104,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   week, so on Sunday the way back to the one ending, on a phone to Sunday's
   own list); `Popup kind="popover"`, a drawer on phones.
 - General view: "All weeks | Even weeks | Odd weeks" takes the week nav's
-  place and height; on `short` screens "All | Even | Odd" (one header row
+  place and height, in the header its width too (one cell holds both, the
+  other view's `invisible`), or a second header row in one view alone would
+  move the hours; on `short` screens "All | Even | Odd" (one header row
   holds it only with less in each part, the design's rule). It filters G and U only (user decision): G1, G2, U1 and
   U2 stay and show their code, SH1/SH2 and listed dates stay in Other.
 - Sections are split by divider lines. One
@@ -477,22 +479,25 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   The frame is open on the left, rounded on the right; the hour lines are
   `--grid`, the labels mono `--hour`, centred on their line, 19:00 just
   above it.
-- **The hours never move** (user decision): the all-day row is always there,
-  one line (36px, 32px on phones), also in General, where it explains
-  itself ("Regular classes, whatever the week"); empty it says "No all-day
+- **The hours never move** (user decision): one floor for every view and week
+  (below), as many header rows in both views (above), and the all-day row is
+  always there, one line (36px, 32px on phones), also in General, where it
+  explains itself ("Regular classes, whatever the week"); empty it says "No all-day
   events". Neighbouring days with the very same events share one chip
   (`@/lib/allday`). A chip shows the title only (user decision; dates and
   note are in its list); a day with several shows "+n", a press lists them (a
   popover on iPad and desktop; in the details' drawer or sheet on phones and
   `short` screens, like a block, user request); a lecture-free day wins the
   line. Then 12px to the first hour line.
-- Height: the hours share the leftover height down to a floor that keeps
-  every block's lines whole (lines plus `BLOCK_PADDING`, × 60 / its minutes:
-  three lines, four with a rhythm in General or "date range unclear" in the
-  week, two on `short` screens; never under 24px). Only what the shown view
-  draws counts, so that a rhythm does not cost the week view its height on a
-  small laptop: where the floor holds, the hours may differ between the two
-  views, the one exception to the rule above. Below the floor the body
+- Height: the hours share the leftover height down to a floor at which the
+  profile's shortest class keeps three lines whole (lines plus
+  `BLOCK_PADDING`, × 60 / its minutes; two on `short` screens; never under
+  24px). Every enabled class counts, shown or not (`shortestMinutes`): one
+  that meets in even weeks only, or stands under Other in General, would
+  move the hours otherwise. The fourth line only one view has (the rhythm in
+  General, "date range unclear" in the week) does not count: a block without
+  the height for it (`rows`) puts it on the room's line, first, and where
+  the width does not hold both the room goes, whole. Below the floor the body
   scrolls inside the frame (iPhone SE, Safari with its bars), day names and
   all-day row stay. The Other list never stretches the hours: it stands
   outside the row's flow and scrolls on past 19:00.
@@ -502,10 +507,11 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   kinds and group, then room (mono); in General the rhythm ("even weeks",
   "G1"). Every line centred (user decision). **The room is never cut**
   (user decision): wider than the block it runs out evenly over padding,
-  border and gap (`overflow-x-visible overflow-y-clip`); only the kinds and
-  "date range unclear" truncate, and the rhythm at the block's edge (even
-  and odd weeks stand side by side). In Other the date and the time take a
-  line each where one does not hold both, never cut: they say when.
+  border and gap (`overflow-x-visible overflow-y-clip`), or it is left out
+  whole (above); only the kinds and "date range unclear" truncate, and the
+  rhythm at the block's edge (even and odd weeks stand side by side). In
+  Other the date and the time take a line each where one does not hold both,
+  never cut: they say when.
 - **No lane narrower than 48px** (user decision, `fitDay`): a column too
   narrow for every lane of a cluster keeps its first lanes and gathers the
   rest into the last one as a dashed collected block (codes stacked, "+n"

@@ -34,7 +34,7 @@ import { isHighlighted, type Highlight } from "@/lib/link";
 import type { Step } from "@/lib/ohmtools/steps";
 import { slideIn } from "@/lib/ohmtools/motion";
 import { firstAxis, swipeDirection, swipeStep } from "@/lib/swipe";
-import { dateOf, dayName as dayLabel, rhythmShort, shortDate } from "@/lib/subjects";
+import { dateOf, dayName as dayLabel, shortDate } from "@/lib/subjects";
 
 // On phones the details are a drawer from the bottom, on a phone turned
 // sideways a sheet from the right (deferred chunk, with the dialogs).
@@ -72,6 +72,8 @@ const HOUR_LINES = {
 
 type Props = {
   entries: Entry[];
+  // The profile's shortest class (`shortestMinutes`), shown or not.
+  shortest: number;
   week: WeekView | null;
   step: Step;
   // A short landscape screen (a phone turned sideways): every second hour
@@ -98,6 +100,7 @@ type Props = {
 
 export function TimetableGrid({
   entries,
+  shortest,
   week,
   step,
   short,
@@ -144,16 +147,21 @@ export function TimetableGrid({
   // The subject under the mouse: its other blocks get a faint ring.
   const [hovered, setHovered] = useState<string | null>(null);
   // The hour grid's size: how wide a day column is (lanes narrower than
-  // `MIN_LANE_PX` are gathered) and how tall an hour (a collected block's
-  // lines). The grid itself, not its scroll box: under the hour floor it is
-  // taller than the box and scrolls.
+  // `MIN_LANE_PX` are gathered) and how tall an hour (how many lines a block
+  // has room for). The grid itself, not its scroll box: under the hour floor
+  // it is taller than the box and scrolls.
   const bodyRef = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [size, setSize] = useState({ width: 0, height: 0, rem: 16 });
   useLayoutEffect(() => {
     const body = bodyRef.current;
     if (!body) return;
     const observer = new ResizeObserver(([entry]) =>
-      setSize({ width: entry.contentRect.width, height: entry.contentRect.height }),
+      setSize({
+        width: entry.contentRect.width,
+        height: entry.contentRect.height,
+        // Not 16px where the browser's font size is set larger: so are the lines.
+        rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
+      }),
     );
     observer.observe(body);
     return () => observer.disconnect();
@@ -212,26 +220,16 @@ export function TimetableGrid({
     : (size.width - 56) / 6;
   const hourPx = size.height / HOURS;
   const unclear = (entry: Entry) => week !== null && isUnclearRepeat(entry.subject.repeat);
-  // The hour floor: every block in the grid (any day, so the rows do not change
-  // with the phone's day) keeps its lines whole, never under 24px. Name, kinds
-  // and room, plus what only one of the views adds: the rhythm in General, the
-  // unclear dates of SH1/SH2 in the week.
-  const linesOf = (entry: Entry) => {
-    if (brief) return 2;
-    return unclear(entry) || (general && rhythmShort(entry.subject.repeat) !== null) ? 4 : 3;
-  };
-  // The shortest block's minutes per number of lines.
-  const shortest = new Map<number, number>();
-  for (const { entry } of WEEKDAYS.flatMap((day) => grid[day])) {
-    const { startTime, endTime } = entry.meeting;
-    const minutes = Math.max(minutesOf(endTime) - minutesOf(startTime), 15);
-    const lines = linesOf(entry);
-    shortest.set(lines, Math.min(shortest.get(lines) ?? minutes, minutes));
-  }
-  const floors = [...shortest].map(
-    ([lines, minutes]) => `(${lines} * 1rem + ${BLOCK_PADDING}) * ${60 / minutes}`,
-  );
-  const hourFloor = `max(${["1.5rem", ...floors].join(", ")})`;
+  // The hour floor: the shortest class keeps three lines whole, two on brief
+  // screens, never under 24px. Not the fourth line only one of the views adds:
+  // the hours never move between the two (user decision), the block makes room
+  // for it (`SubjectBlock`). Without classes: 60 / Infinity, so 24px.
+  const hourFloor = `max(1.5rem, (${brief ? 2 : 3} * 1rem + ${BLOCK_PADDING}) * ${60 / shortest})`;
+  // How many lines (1rem) a block of that many minutes has room for, less its
+  // `BLOCK_PADDING`. At the hour floor they fit to the pixel: a hair more, for
+  // rounding.
+  const rowsOf = (minutes: number) =>
+    Math.floor(((minutes / 60) * hourPx - size.rem / 2 - 4) / size.rem + 0.01);
   // A class toggle per block, nothing moves.
   const dimmed = (entry: Entry) => highlight !== null && !isHighlighted(entry, highlight);
   const related = (entry: Entry) => hovered !== null && entry.subject.name === hovered;
@@ -426,6 +424,10 @@ export function TimetableGrid({
                         start: minutesOf(shown.entry.meeting.startTime),
                         end: minutesOf(shown.entry.meeting.endTime),
                       }}
+                      rows={rowsOf(
+                        minutesOf(shown.entry.meeting.endTime) -
+                          minutesOf(shown.entry.meeting.startTime),
+                      )}
                       general={general}
                       brief={brief}
                       unclear={unclear(shown.entry)}
@@ -442,11 +444,7 @@ export function TimetableGrid({
                       key={shown.key}
                       entries={shown.entries}
                       place={shown}
-                      // 16px lines, `BLOCK_PADDING` is 12px. At the hour floor
-                      // they fit to the pixel: a hair more, for rounding.
-                      rows={Math.floor(
-                        (((shown.end - shown.start) / 60) * hourPx - 12) / 16 + 0.01,
-                      )}
+                      rows={rowsOf(shown.end - shown.start)}
                       dimmed={shown.entries.every(dimmed)}
                       expanded={openKey === shown.key}
                       flashing={shown.entries.some((entry) => flash?.keys.has(entry.key))}

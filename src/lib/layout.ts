@@ -223,6 +223,19 @@ export function byDay(entries: Entry[]): { grid: Record<Day, Placed[]>; list: En
   return { grid, list };
 }
 
+// The shortest class the hour grid can show, in minutes, for the height of its
+// hours: out of every enabled one, not only those in the shown view, week or
+// filter, so the hours never move between them (user decision). Infinity
+// without any.
+export function shortestMinutes(timetables: readonly Timetable[]): number {
+  return Math.min(
+    ...enabledOf(timetables)
+      .flatMap(({ subject }) => meetingsOf(subject.repeat))
+      .filter((meeting) => columnOf(meeting.day, meeting) !== Day.other)
+      .map(({ startTime, endTime }) => Math.max(minutesOf(endTime) - minutesOf(startTime), 15)),
+  );
+}
+
 // The kind a block is coloured by: the most specific of its kinds (user
 // decision), laboratory before exercise before tutorial before seminar before
 // elective before lecture. The kinds stay written in the block, so colour is

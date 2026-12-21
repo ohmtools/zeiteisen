@@ -148,6 +148,9 @@ function kindsLine(entry: Entry): string {
 type Props = {
   entry: Entry;
   place: BlockPlace;
+  // How many lines the block has room for, from its height; the `other`
+  // column's blocks are as tall as their lines.
+  rows?: number;
   // The general view: the block names its rhythm ("even weeks", "G1").
   general: boolean;
   // Compact screens: name and kinds only.
@@ -172,6 +175,7 @@ type Props = {
 export function SubjectBlock({
   entry,
   place,
+  rows = Infinity,
   general,
   brief,
   unclear = false,
@@ -201,6 +205,9 @@ export function SubjectBlock({
         ].filter((part) => part !== null)
       : null;
   const rhythm = general ? rhythmShort(subject.repeat) : null;
+  // The line only one of the views adds, in a block with room for three: it
+  // shares the room's.
+  const shared = rows < 4 ? (unclear ? m.badge_sh_unclear() : rhythm) : null;
   // A screen reader has no position to go by: a block in the hour grid says
   // its day (or date) and time, every block its timetable.
   const spoken = [
@@ -262,7 +269,7 @@ export function SubjectBlock({
         />
       )}
       <span className="max-w-full shrink-0 truncate text-block-kind">{kindsLine(entry)}</span>
-      {!brief && unclear && (
+      {!brief && unclear && !shared && (
         <span className="max-w-full shrink-0 truncate text-warning">{m.badge_sh_unclear()}</span>
       )}
       {/* The only place that says when: date and time wrap, never cut. */}
@@ -277,14 +284,32 @@ export function SubjectBlock({
       )}
       {/* Never cut, whatever the width (user decision): centred, it runs out
           evenly on both sides. */}
-      {!brief && meeting.location && (
+      {!brief && meeting.location && !shared && (
         <span className="font-mono whitespace-nowrap text-block-room">{meeting.location}</span>
       )}
       {/* One line, over the padding if need be; no further, or two classes
           side by side in even and odd weeks would run into each other. */}
-      {!brief && rhythm && (
+      {!brief && rhythm && !shared && (
         <span className="max-w-[calc(100%+1rem)] shrink-0 truncate text-muted-foreground">
           {rhythm}
+        </span>
+      )}
+      {/* As wide as the rhythm alone may be. One line high and wrapping: a room
+          without space beside it wraps out of sight whole, never cut (the
+          details name it). */}
+      {!brief && shared && (
+        <span className="flex h-4 max-w-[calc(100%+1rem)] shrink-0 flex-wrap justify-center gap-x-2 overflow-hidden whitespace-nowrap">
+          <span
+            className={cn(
+              "max-w-full truncate",
+              unclear ? "text-warning" : "text-muted-foreground",
+            )}
+          >
+            {shared}
+          </span>
+          {meeting.location && (
+            <span className="font-mono text-block-room">{meeting.location}</span>
+          )}
         </span>
       )}
       <span className="sr-only">{spoken}</span>

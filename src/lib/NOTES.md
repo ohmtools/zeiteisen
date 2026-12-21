@@ -26,7 +26,8 @@ re-implements primitive logic.
   kind a block is coloured by (Pr, Ue, Tu, S, WF, SU; `kinds.ts` holds the
   class names). `weekFilterMatches`: the general view's filter, G and U only.
   `nextWeekWithEntries`: where an empty week's next classes are (only asked
-  for an empty week, it walks up to a year).
+  for an empty week, it walks up to a year). `shortestMinutes`: the shortest
+  class of the profile, shown or not, for the hours' floor.
 - `allday.ts` — the all-day row's chips: neighbouring columns with the very
   same events share one, a lecture-free event leads its day.
 - `subjects.ts` — words for subjects. `subjectName` spells a code out from

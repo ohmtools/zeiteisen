@@ -45,6 +45,7 @@ import {
   type Entry,
   generalEntries,
   nextWeekWithEntries,
+  shortestMinutes,
   weekEntries,
   weekFilterMatches,
   type WeekFilter,
@@ -650,18 +651,29 @@ export default function App() {
     );
   }
 
+  const weekNav = (
+    <WeekNav
+      value={weekStart}
+      onChange={pickWeek}
+      onToday={pickToday}
+      atToday={atToday}
+      step={step}
+      className={step === "narrow" ? "w-full justify-between" : undefined}
+    />
+  );
+  const weekFilter = <WeekFilterSwitch value={filter} onChange={setFilter} />;
+  const inView = view === "week" ? weekNav : weekFilter;
+  // In the header both stand in one cell, the other view's unseen: the wider
+  // one decides in either view whether the header takes a second row, or the
+  // hours would move between the two (user decision: never).
   const weekControl =
-    view === "week" ? (
-      <WeekNav
-        value={weekStart}
-        onChange={pickWeek}
-        onToday={pickToday}
-        atToday={atToday}
-        step={step}
-        className={step === "narrow" ? "w-full justify-between" : undefined}
-      />
+    step === "narrow" ? (
+      inView
     ) : (
-      <WeekFilterSwitch value={filter} onChange={setFilter} />
+      <div className="grid items-center *:col-start-1 *:row-start-1">
+        <div className={cn(view !== "week" && "invisible")}>{weekNav}</div>
+        <div className={cn(view === "week" && "invisible")}>{weekFilter}</div>
+      </div>
     );
 
   const profileMenu = (
@@ -849,6 +861,7 @@ export default function App() {
           ) : (
             <TimetableGrid
               entries={entries}
+              shortest={shortestMinutes(timetables)}
               week={week}
               step={step}
               short={short}
