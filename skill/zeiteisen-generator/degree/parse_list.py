@@ -8,7 +8,7 @@ Usage:
 
 What it does (rules: instructions.md in this folder, step 1):
   1. Reads word positions (pdftotext -bbox) and finds the three columns from
-     the header words "Fachkürzel", "Typ", "Fach" on each page.
+     the header line "Fachkürzel Typ Fach" on each page.
   2. Rebuilds rows: a word in the code column starts a new row; name words
      below it (wrapped names) belong to the same row. Page headers and
      footers are skipped.
@@ -47,6 +47,11 @@ TYPE_WORDS = (
     "SU",
 )
 
+HEADER = ("Fachkürzel", "Typ", "Fach")
+
+# "Beispiel-" / "und Musterkunde": the hyphen is part of the name, a space follows
+JOIN_WORDS = ("und", "u.", "oder", "bzw.", "sowie", "&")
+
 
 def pages(pdf):
     xml = subprocess.run(
@@ -66,6 +71,41 @@ def pages(pdf):
             )
             for w in page.iter("word")
         ]
+
+
+def header(words):
+    """The three header words, taken from the one line that holds them all:
+    "Typ" and "Fach" can stand in a subject name too."""
+    for start in words:
+        if start[0] == HEADER[0]:
+            line = [w for w in words if abs(w[2] - start[2]) < 3 and w[1] >= start[1]]
+            line.sort(key=lambda w: w[1], reverse=True)  # of two "Fach" the left one counts
+            head = {w[0]: w for w in line if w[0] in HEADER}
+            if len(head) == len(HEADER):
+                return head
+    return {w[0]: w for w in words if w[0] in HEADER}
+
+
+def footer(words, y_top, x_type, x_name):
+    """Where the page footer ("Seite N Fakultät: ...") starts. "Seite" in the name
+    column can be a name: there it needs a number after it and no code before it."""
+    left, right = [], []
+    for word, x0, y0, _ in words:
+        if word != "Seite" or y0 <= y_top:
+            continue
+        line = [w for w in words if abs(w[2] - y0) < 3]
+        if x0 < x_name:
+            left.append(y0)
+        elif not any(w[1] < x_type for w in line) and any(
+            w[1] > x0 and re.search(r"\d", w[0]) for w in line
+        ):
+            right.append(y0)
+    return min(left, default=max(right, default=1e9))
+
+
+def bare(code):
+    """A code without a leading lower-case mark (`mMOD1` = `MOD1`), for comparing."""
+    return re.sub(r"^[a-z](?=[A-Z][A-Z\d]|\d{3})", "", code).lower()
 
 
 def norm(s):
@@ -104,10 +144,13 @@ def clean_name(code, name):
                 rest = n[: -len(t)].rstrip()
                 # "Experimentelles Praktikum": an adjective before the type word makes it the name
                 # (-ell, -al, -iv, -är only as -es / -er: "Signale", "Modelle" are nouns)
+                words = rest.split() or [""]
                 if re.search(
-                    r"(isch|lich|ig)(e|er|es|en)$|(ell|al|iv|är)(es|er)$",
-                    rest.split()[-1] if rest else "",
+                    r"(isch|lich|ig|end|iert|andt)(e|er|es|en)$|(ell|al|iv|är)(es|er)$", words[-1]
                 ):
+                    break
+                # "Freies Praktikum": nothing but -es words is no name of its own
+                if t in ("Praktikum", "Seminar") and all(w.endswith("es") for w in words):
                     break
                 n = rest
                 changed = True
@@ -123,7 +166,7 @@ def main():
 
     rows, meta, issues = [], {}, []
     for words in pages(args.pdf):
-        head = {w[0]: w for w in words if w[0] in ("Fachkürzel", "Typ", "Fach")}
+        head = header(words)
         if len(head) < 3:
             if words:
                 print(
@@ -142,10 +185,8 @@ def main():
         m = re.search(r"\b(wi|so|ws|ss)\s*(\d{2})(?:/(\d{2}))?", text, re.I)
         if m:
             meta["semester"] = m.group(0)
-        # page footer ("Seite N Fakultät: ..."); the "wi26/27 Stand ..." line sits above the header
-        footer_y = min(
-            (w[2] for w in words if w[0] == "Seite" and w[2] > y_top), default=1e9
-        )
+        # the "wi26/27 Stand ..." line sits above the header
+        footer_y = footer(words, y_top, x_type, x_name)
         body = sorted(
             (w for w in words if y_top < w[2] < footer_y - 2),
             key=lambda w: (round(w[2]), w[1]),
@@ -166,6 +207,7 @@ def main():
                     and current["ly"] is not None
                     and abs(y0 - current["ly"]) > 3
                     and current["name"][-1].endswith("-")
+                    and text_.lower() not in JOIN_WORDS
                 ):
                     current["name"][-1] += text_
                 else:
@@ -222,8 +264,10 @@ def main():
             if (
                 first != chosen
                 and first != code
-                and first.lower().startswith(code.lower()[:3])
+                and bare(first).startswith(bare(code)[:3])
                 and re.search(r"\d", first)
+                # "3D-Muster" for code "3D": a word, unlike the code "MOD2-NZ"
+                and not re.search(r"-\w*[a-zäöüß]{2}", first)
             ):
                 # decided rule: drop the other code ("mMOD5/2B Beispielfach B" -> "Beispielfach B")
                 old, chosen = chosen, chosen[len(first) :].strip()

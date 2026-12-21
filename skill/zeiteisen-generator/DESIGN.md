@@ -200,6 +200,27 @@ deciding when to ask).
   hung the app's group tree. `CONIN$` and `CONOUT$` are reserved names like
   `CON` (`validate.py`, SKILL.md, no-shell.md).
 
+- Fixes to the degree parsers. `handbook_digest.py`: a literature list, staff
+  or contact field set in only a little no longer swallows the rest of the
+  handbook (the next line at its label's column ends it), and a number alone
+  on its line is a page number only at the page's edge, elsewhere a value.
+  `parse_studyplan.py`: a line that starts where the names do is a wrapped
+  name, also with a number in front (`Beispiel` / `4.0 Muster`) or beside a
+  second line in another column; names in vertically centred cells go to
+  their own row; `Summer …` is no `Summe` line; a group heading ends with its
+  table or semester, and parts below a header repeated on a new page are an
+  issue unless they carry the heading's own code; a semester that runs over
+  such a page still adds up; the semester's number is no identifier, `WPM 1`
+  is not module `1`, and a row with LP but without a digit in its identifier
+  is an issue (never guessed: a label column would merge rows without a
+  word). `parse_list.py`: the columns come from the one header line and
+  `Seite` in a name is no footer; more adjectives keep their type word
+  (`Begleitendes Seminar`, `Freies Praktikum`; an English plural is then kept
+  as printed too); `mMOD1` loses the code `MOD1` in its name, `3D` keeps
+  `3D-Muster`. Both join `Beispiel-` / `und Musterkunde` with a space. All
+  read and print UTF-8 on every system, and step 5 writes the `.degree` file
+  itself. The list type `Tu` counts as `exercise`.
+
 - Fixes from a code review: `validate.py` refuses `NaN`, `Infinity` and
   numbers out of range (the app's `JSON.parse` / zod refuse them), applies
   the group rule to `2.0`-style numbers too, reports a malformed time or URL

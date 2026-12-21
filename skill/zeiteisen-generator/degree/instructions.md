@@ -103,19 +103,21 @@ List rules (already decided, don't ask):
 - One entry per code, spelled exactly as printed (`101xyz` and `101XYZ` get
   one entry together, see "Codes are unique" below, though printed as
   two codes; the parser reports such pairs), in list order. The `Typ` column
-  (`SU`, `Pr`, `Ue`, `S`, `WF`, `SU/Ue`, ...) is not output, but it hints at
-  the course types when the handbook has no entry.
+  (`SU`, `Pr`, `Ue`, `Tu`, `S`, `WF`, `SU/Ue`, ...) is not output, but it
+  hints at the course types when the handbook has no entry.
 - Clean each name: drop a leading repetition of its own code, also with spaces
   or glued on (`101xyz Beispielfach`, `mMOD6/2Beispielfach`), but not when the
   code is just the start of a word (`TEC Technik`, `ABC ABC-Technik`). Drop
   trailing course-type words (`Praktikum`, `Pr`, `Übung`, `Übungen`, `Uebung`,
   `Seminar`, `Vorlesung`), unless an adjective makes them the name
-  (`Experimentelles Praktikum`). Type words in the middle stay
-  (`Beispielfach Praktikum Nachzügler`).
+  (`Experimentelles Praktikum`, `Begleitendes Seminar`, `Freies Praktikum`).
+  Type words in the middle stay (`Beispielfach Praktikum Nachzügler`).
 - Pick the name per code: if all cleaned names agree, use it; otherwise the
   name of the one row whose `Typ` contains `SU`.
 - A name that starts with a different code (`mMOD5/2` named `mMOD5/2B
-  Beispielfach B`): drop that other code (`Beispielfach B`).
+  Beispielfach B`, `mMOD1` named `MOD1 Beispielfach 1`): drop that other code
+  (`Beispielfach B`, `Beispielfach 1`). A word such as `3D-Muster` in the name
+  of `3D` is no code and stays.
 - A name that is empty after cleaning (`MODX Pr MODX Praktikum`): keep the
   name as printed (`MODX Praktikum`).
 - Codes are unique in the output: one entry per code, never two entries with
@@ -144,8 +146,12 @@ file `plan_<major>.json` (`id`, `name`, `lp`, plus `parent` / `parts` /
 decided). It checks every `Summe` line of the semester plan against the rows
 above it; a `COMPLETENESS` issue means a row was missed or misread: read the
 page (`pdftotext -layout -f N -l N <studyplan.pdf> -`) and fix the working
-file by hand. Spot-check a few values against the PDF anyway. Without a
-shell, read the tables by hand (`no-shell.md`, section 3).
+file by hand. Two more issues ask for a look at the page: a row with LP whose
+identifier has no digit (`ABC`) is not in the working file, add it there; parts
+right below a table header repeated on a new page may still belong to the group
+heading on the page before (rule "Parts"), or start a table of their own.
+Spot-check a few values against the PDF anyway. Without a shell, read the
+tables by hand (`no-shell.md`, section 3).
 
 Study plan rules (already decided, don't ask):
 
@@ -160,7 +166,8 @@ Study plan rules (already decided, don't ask):
   the group heading `MOD2`) has its own LP. A whole module whose parts are
   listed separately gets the sum of its parts (`derived`), for a list or
   handbook entry that names the whole module. A part listed under another
-  module's heading (`ABC3/1` under `MOD1`) belongs to that heading.
+  module's heading (`ABC3/1` under `MOD1`) belongs to that heading, but only
+  within the same table and semester.
 - **Elective slots** (`slot`: rows like "Allgemeinwissenschaftliches
   Wahlpflichtmodul", "FWPM der Gruppe 2", "Wahlpflichtmodul (siehe 3.3)")
   reserve credits for a choice. Their LP are **never** given to a catalogue
@@ -300,8 +307,8 @@ types to the three categories:
   Timetables often give one module several codes, e.g. `MOD/A` and `MOD/B`
   (`SU`: two lecture groups) and `MOD` (`Pr`: the lab), or `MOD2-NZ` (`Ue`
   only). Keep only the module's SWS in the categories the code's rows name
-  (`SU`, `S`, `V`, `WF` → lecture, `Ue` → exercise, `Pr` → laboratory; combined
-  types like `SU/Ue` name both). A type not in this mapping doesn't restrict
+  (`SU`, `S`, `V`, `WF` → lecture, `Ue`, `Tu` → exercise, `Pr` →
+  laboratory; combined types like `SU/Ue` name both). A type not in this mapping doesn't restrict
   anything: keep the module's values for that code. If the restriction would
   leave all three at `0`, keep the module's values. Otherwise one module's hours
   would be counted once per code. Start the description of a lab-only code with
@@ -401,7 +408,8 @@ invent entries for them).
 - a handbook with contact hours but no SWS (see `sws`).
 - the study plan parser's ISSUES that aren't `INFO`: a `COMPLETENESS` issue
   you can't resolve from the PDF; catalogue rows of one identifier with
-  different LP; a row whose LP you can't read.
+  different LP; a row whose LP or identifier you can't read; parts below a
+  repeated header whose group the pages don't show.
 - a study plan module you can't match with confidence to an entry (two
   candidates, or an identifier that equals a handbook code of a different
   subject).

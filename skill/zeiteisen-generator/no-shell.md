@@ -76,10 +76,12 @@ when to ask), reading the table from the text layer:
 - Skip page headers and footers: the title (`Abkürzungen`), the column header
   (`Fachkürzel Typ Fach`), the semester/`Stand` line and the `Seite N
   Fakultät: …` line (it can be glued to the next page's title).
-- A row starts with a code followed by a type (`SU`, `Pr`, `Ue`, `S`, `WF`
-  or combinations with `/`), then the name. A line without a code and type
-  continues the previous row's name (wrapped names); join a line ending in
-  `-` without a space.
+- A row starts with a code followed by a type (`SU`, `Pr`, `Ue`, `Tu`, `S`,
+  `V`, `WF`, another short type, or combinations with `/`), then the name. A
+  line without a code and type continues the previous row's name (wrapped
+  names); join a line ending in `-` without a space, unless the next one
+  starts with `und`, `oder` or the like (`Beispiel-` / `und Musterkunde` =
+  `Beispiel- und Musterkunde`).
 - Work through the list in order and in chunks (e.g. one page at a time),
   and keep a running count of rows and codes so nothing is skipped or
   duplicated. Mention the counts in the chat summary.
@@ -95,10 +97,12 @@ when to ask), reading the table from the text layer:
   ("Studienverlaufsplan") and the elective catalogues. Skip the change log
   ("Änderungsdienst"), abbreviations and footnotes.
 - Per row note identifier (`Nr.` / `Modul-ID`), name and the number in the
-  `LP` column. In the semester plan, sum the LP of an identifier that
-  appears in several semesters; in catalogues, a repeated identifier is the
-  same module. Rows without LP under a group heading are the heading's
-  parts; the heading's LP is the sum of its parts. Mark elective-slot rows.
+  `LP` column. A row whose identifier has no digit (`ABC`) counts too; the
+  semester's number is no identifier. In the semester plan, sum the LP of an
+  identifier that appears in several semesters; in catalogues, a repeated
+  identifier is the same module. Rows without LP under a group heading are
+  the heading's parts, within the same table and semester; the heading's LP
+  is the sum of its parts. Mark elective-slot rows.
 - **Count check:** add up the LP of the rows between two `Summe` lines and
   compare with the `Summe` value (e.g. 30 per semester). Every mismatch
   means a missed or misread row; resolve it before going on.
