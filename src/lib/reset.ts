@@ -1,3 +1,5 @@
+import { dropCatalogResponses } from "@/lib/catalog";
+import { setLeaving } from "@/lib/refresh";
 import {
   ACTIVE_KEY,
   CATALOG_KEY,
@@ -79,10 +81,17 @@ export async function deleteAppFiles(): Promise<void> {
 
 // "Delete data": removes the chosen parts, then starts the app again, as a
 // restore does (every hook read its state on the first render). The app files
-// go last, so the reload fetches everything from the server. `false`, and
-// nothing reloaded, when the browser refused.
+// go last, so the reload fetches everything from the server. The catalog's
+// cache goes with the service worker's copy of it, or the next start would
+// have it back offline. `false`, and nothing reloaded, when the browser
+// refused.
 export async function resetAndReload(parts: readonly DataPart[]): Promise<boolean> {
-  if (!deleteData(parts)) return false;
+  setLeaving(true);
+  if (!deleteData(parts)) {
+    setLeaving(false);
+    return false;
+  }
+  if (parts.includes("catalog") || parts.includes("settings")) await dropCatalogResponses();
   if (parts.includes("app")) await deleteAppFiles();
   location.reload();
   return true;

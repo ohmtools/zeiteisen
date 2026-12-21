@@ -52,6 +52,8 @@ export type DataProps = {
   onRemoveDegrees: (names: string[]) => void;
   // How many profiles a restore would replace.
   profileCount: number;
+  // What the app holds right now, for the backup file.
+  current: Backup;
 };
 
 // One row of the settings. The note is the muted trailing text: what is in
@@ -101,6 +103,7 @@ export function useDataControls({
   onAddDegrees,
   onRemoveDegrees,
   profileCount,
+  current,
 }: DataProps): {
   own: DataAction[];
   // Shown while any own file is in use.
@@ -205,7 +208,12 @@ export function useDataControls({
   };
 
   const backup: DataAction[] = [
-    { key: "save", icon: Download, label: m.backup_save(), onSelect: () => downloadBackup() },
+    {
+      key: "save",
+      icon: Download,
+      label: m.backup_save(),
+      onSelect: () => downloadBackup(current),
+    },
     {
       key: "load",
       icon: Upload,
@@ -291,13 +299,13 @@ export function useDataControls({
         cancel={m.cancel()}
       >
         {/* The way back, should the backup turn out to be the wrong one. */}
-        <Button variant="secondary" onClick={() => downloadBackup()}>
+        <Button variant="secondary" onClick={() => downloadBackup(current)}>
           <Download data-icon="inline-start" />
           {m.backup_save_first()}
         </Button>
       </Popup>
 
-      <DeleteDataDialog open={deleting} onOpenChange={setDeleting} />
+      <DeleteDataDialog open={deleting} onOpenChange={setDeleting} current={current} />
     </>
   );
 

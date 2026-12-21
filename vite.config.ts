@@ -161,6 +161,7 @@ export default defineConfig({
             urlPattern: ({ url }) => url.pathname.includes("/catalog/"),
             handler: "NetworkFirst",
             options: {
+              // `dropCatalogResponses` (`src/lib/catalog.ts`) deletes it by name.
               cacheName: "catalog",
               networkTimeoutSeconds: 5,
               expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 180 },

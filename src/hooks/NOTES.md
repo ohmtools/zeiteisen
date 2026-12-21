@@ -39,7 +39,8 @@ goes through primitives `storage.ts`.
   A refused write of what the catalog installs by itself is toasted once
   until a write succeeds (it tries again on every refresh), the user's own
   every time. "Use catalog dates" still downloading when a drop of the
-  catalog's dates comes (ignore, another URL) installs nothing.
+  catalog's dates comes (ignore, another URL) or a restore reloads the page
+  installs nothing; nor does a refresh whose dates arrive after an upload.
 - `useOwnData` — `tt.locations.v1` + `tt.degrees.v1`. Own locations
   are used INSTEAD of the catalog's ("Use catalog locations" drops the file;
   the catalog's copy stays cached, never shown or toasted meanwhile). Own
@@ -77,7 +78,8 @@ goes through primitives `storage.ts`.
   own refresh; this tab's next refresh starts from it. The toasts carry fixed
   ids, so a tab whose own refresh brings the same change says it once.
   Frozen, the copy
-  on the device stays in use, however old. **Timetables are never
+  on the device stays in use, however old, also of a file the catalog dropped
+  or renamed since (`frozenIndex`). **Timetables are never
   auto-updated**: the catalog only offers, on the user's click.
 - `useNotes` — `tt.notes.v1`, written on every change (no debounce: a few
   KB of text). A refused write toasts once until a write succeeds again.

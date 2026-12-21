@@ -4,6 +4,7 @@ import {
   httpFetcher,
   type CatalogCache,
   type CatalogEntry,
+  type CatalogIndex,
   type CatalogSources,
   type FetchJson,
 } from "@/lib/primitives/catalog";
@@ -61,6 +62,34 @@ export function catalogDatesNews(before: CatalogSources, after: CatalogSources):
     !after.datesManual &&
     before.dates.hash !== after.dates.hash
   );
+}
+
+// `freeze`: the catalog's index plus the cached one's locations, dates and
+// degree files it no longer lists and the device has a copy of, which would go
+// with their entry otherwise (`refreshCache`). The kept ones first: only the
+// first locations file counts (`overridesOf`), and a renamed one is no reason
+// to change over. Back on `auto`, the next refresh drops them.
+export function frozenIndex(cache: CatalogCache, index: CatalogIndex): CatalogIndex {
+  const listed = new Set(index.files.map((entry) => entry.path));
+  const kept = (cache.index?.files ?? []).filter(
+    (entry) =>
+      entry.kind !== CatalogKind.Timetables &&
+      cache.files[entry.path] !== undefined &&
+      !listed.has(entry.path),
+  );
+  return kept.length === 0 ? index : { ...index, files: [...kept, ...index.files] };
+}
+
+// The service worker's copies of what it fetched from the catalog (`cacheName`
+// in `vite.config.ts`): they go wherever the app's own cache is emptied on the
+// user's word, or an offline start reads the old index right back from them.
+// Best effort, like `deleteAppFiles`.
+export async function dropCatalogResponses(): Promise<void> {
+  try {
+    await globalThis.caches?.delete("catalog");
+  } catch {
+    // No Cache Storage here.
+  }
 }
 
 // Where `index.html` lives: `/` unless Vite's `base` says otherwise.

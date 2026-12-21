@@ -5,7 +5,7 @@ import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { OwnDegreeFile } from "@/lib/primitives/storage";
+import type { Backup, OwnDegreeFile } from "@/lib/primitives/storage";
 import { downloadBackup } from "@/lib/backup";
 import { resetAndReload, type DataPart } from "@/lib/reset";
 import { DataPartsList } from "@/components/DataParts";
@@ -190,9 +190,12 @@ function DegreeNameNote({ id, checked }: { id: string; checked: DegreeName }) {
 export function DeleteDataDialog({
   open,
   onOpenChange,
+  current,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  // What the app holds right now, for the backup file.
+  current: Backup;
 }) {
   const [chosen, setChosen] = useState<DataPart[]>([]);
   // Every opening starts with nothing chosen.
@@ -235,7 +238,7 @@ export function DeleteDataDialog({
       <Button
         variant="secondary"
         className="compact:justify-self-start"
-        onClick={() => downloadBackup()}
+        onClick={() => downloadBackup(current)}
       >
         <Download data-icon="inline-start" />
         {m.backup_save_first()}

@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useStorageSync } from "@/hooks/useStorageSync";
 import { requestPersistence } from "@/lib/persist";
 import { toast } from "@/lib/ohmtools/toast";
+import { isLeaving } from "@/lib/refresh";
 import { loadUpload } from "@/lib/uploader";
 import { m } from "@/i18n";
 import {
@@ -105,7 +106,7 @@ export function useSemesterDates(sources: Sources) {
       const raw = entry ? await fetchJson(entry.path) : undefined;
       // Only the file the index lists (see `useCatalog`).
       const next = entry && isEntryContent(entry, raw) ? parseDates(raw) : null;
-      if (drops.current !== at) return;
+      if (drops.current !== at || isLeaving()) return;
       if (!entry || !next) {
         toast.error(m.catalog_error_fetch({ file: entry?.path ?? "dates.json" }));
         return;

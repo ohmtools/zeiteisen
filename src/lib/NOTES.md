@@ -10,7 +10,12 @@ re-implements primitive logic.
   not a drop, not a file an own one replaces), for this tab's refresh and
   another tab's alike. `catalogDatesNews`: another tab installed newer
   catalog dates (not a first install, a removal or a switch from or to own
-  dates).
+  dates). `frozenIndex`: the index a frozen device goes by, the catalog's plus
+  the locations and degree files it holds that the catalog no longer lists.
+  `dropCatalogResponses`: the service worker keeps the catalog's answers in a
+  cache of its own; it goes wherever the user drops the catalog (deletion,
+  another URL, ignore, such a restore), or an offline start brings the old
+  index right back.
 - `layout.ts` — grid blocks (`Entry`: timetable name + subject index, since
   `SubjectID` is not unique). Hours fixed 8–19, Mon–Fri columns plus `other`
   as a column of its own, in time order. Listed dates with the same slot
@@ -132,11 +137,15 @@ re-implements primitive logic.
   (`undatedClasses`) with the way in: give them dates in the editor.
 - `uploader.ts` — `loadUpload()`: the lazy `@/lib/upload` import of the
   settings' uploads, `null` plus a toast when the chunk is gone after a deploy.
-- `backup.ts` — the settings' backup: `zeiteisen-<date>.backup`; a restore
+- `backup.ts` — the settings' backup: `zeiteisen-<date>.backup`, made from
+  what the app holds, not from storage: after a refused write only the app has
+  the change, and a backup is how the user keeps it (the error screen has no
+  app state and reads storage). A restore
   writes storage (a refused write puts every key back as it was, so storage and
   the running page agree) and reloads the page, because every hook read its
   state on the first render. A backup reading another catalog URL (or `ignore`)
-  empties the catalog cache too, as the settings' switch does.
+  empties the catalog cache too, as the settings' switch does. From the write
+  to the reload no catalog refresh lands (`setLeaving`, `refresh.ts`).
 - `reset.ts` — the settings' "Delete data…": parts as key lists
   (`STORAGE_PARTS`), removed with `removeItem` rather than written empty, so it
   works on a full or broken storage. Dates go with their sources; the
@@ -151,7 +160,8 @@ re-implements primitive logic.
   fetches every file from the server; the worker precaches again on it.
   Everything ticked = a first visit.
   `resetAndReload` is the one way to do it, for the settings' dialog and
-  the error screen alike.
+  the error screen alike; like a restore, it lets no catalog refresh land
+  before the reload.
 - `retired.ts` — keys no version reads any more, dropped on start
   (`main.tsx`): `tt.notesstrip.v1`, the desktop notes strip's height and
   folding, which the notes panel replaced with nothing to carry over (user
@@ -186,7 +196,10 @@ re-implements primitive logic.
   time, not again within a minute unless forced, a restart (mode or URL
   changed) makes the running one stale (`refreshScheduler`), `cancel` does
   so without starting one (right before a drop); `dropsCatalog` says which
-  change drops the old catalog's cache and dates.
+  change drops the old catalog's cache and dates. `setLeaving`: a restore or
+  "Delete data…" wrote storage and the reload is on its way; the old page runs
+  on until the new one arrives, and a refresh finishing in between would put
+  the old dates, sources and cache back over it.
 - `profileState.ts` — `useProfiles`' state moves: load, another tab's write
   (keep this tab's active profile, follow a rename, else the first, else a
   fresh default), rename, delete, and what "Undo" brings back. A deleted

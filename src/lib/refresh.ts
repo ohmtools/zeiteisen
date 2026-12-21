@@ -11,6 +11,21 @@ import type { CatalogMode } from "@/lib/primitives/catalog";
 // running one without starting another: the setting is about to change, and
 // the restart follows once it has.
 
+// The page is on its way out: a restore or "Delete data…" wrote storage for
+// the next start, but this page runs on until the reload has fetched the new
+// one, seconds on a slow connection. A refresh or download finishing meanwhile
+// would put the old state's dates, sources and catalog cache back over it.
+// Cleared only when the browser refused and the page stays.
+let leaving = false;
+
+export function setLeaving(next: boolean): void {
+  leaving = next;
+}
+
+export function isLeaving(): boolean {
+  return leaving;
+}
+
 export type RefreshStart = (options?: { force?: boolean; restart?: boolean }) => void;
 
 export function refreshScheduler({
@@ -36,14 +51,14 @@ export function refreshScheduler({
   };
 
   const start: RefreshStart = ({ force = false, restart = false } = {}) => {
-    if (stopped) return;
+    if (stopped || leaving) return;
     if (restart) cancel();
     if (skip() || running) return;
     if (!force && !restart && now() - last < freshFor) return;
     running = true;
     last = now();
     const mine = generation;
-    void run(() => stopped || mine !== generation).finally(() => {
+    void run(() => stopped || leaving || mine !== generation).finally(() => {
       if (mine === generation) running = false;
     });
   };

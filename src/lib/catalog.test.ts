@@ -1,7 +1,13 @@
 import { expect, test } from "vitest";
-import { catalogDatesNews, catalogNews } from "@/lib/catalog";
-import { emptyCatalogCache, refreshCache, type CatalogSources } from "@/lib/primitives/catalog";
-import { fakeCatalog } from "@/lib/primitives/fixtures.test-util";
+import { catalogDatesNews, catalogNews, frozenIndex } from "@/lib/catalog";
+import {
+  Catalog,
+  emptyCatalogCache,
+  refreshCache,
+  type CatalogSources,
+} from "@/lib/primitives/catalog";
+import { fakeCatalog, subject } from "@/lib/primitives/fixtures.test-util";
+import { overridesOf } from "@/lib/primitives/overrides";
 
 const degree = { subjects: [] };
 const locations = { locations: [] };
@@ -65,4 +71,31 @@ test("new catalog dates are news only when catalog dates were replaced", () => {
   // The user switched from or to their own dates.
   expect(catalogDatesNews(at("a", true), at("b"))).toBe(false);
   expect(catalogDatesNews(at("a"), at("b", true))).toBe(false);
+});
+
+test("frozen, locations and degrees the catalog dropped or renamed stay in use", async () => {
+  const at = (code: string) => ({ locations: [{ code }] });
+  const old = fakeCatalog({
+    "degrees/B-A.degree": degree,
+    "locations.json": at("WE"),
+    "timetables/gone.json": [subject("M1")],
+  });
+  const { cache: before } = await refreshCache(emptyCatalogCache, old.catalog, false);
+  const { catalog } = fakeCatalog({
+    "places.json": at("KA"),
+    "timetables/new.json": [subject("M2")],
+  });
+  const index = frozenIndex(before, catalog.index!);
+  // Its timetables are only offered, never held: those listed now.
+  expect(new Catalog(index).timetables.map((entry) => entry.path)).toEqual(["timetables/new.json"]);
+  const frozen = new Catalog(index, (path) => catalog.json(path));
+  const { cache: after } = await refreshCache(before, frozen, false);
+  const { locations: buildings, degrees } = overridesOf(frozen, after, none);
+  expect(Object.keys(buildings)).toEqual(["WE"]);
+  expect(Object.keys(degrees)).toEqual(["B-A"]);
+  // The next refresh keeps them too; back on auto it drops them.
+  expect(frozenIndex(after, catalog.index!).files).toEqual(index.files);
+  const { cache: auto } = await refreshCache(after, catalog);
+  expect(Object.keys(auto.files)).toEqual(["places.json"]);
+  expect(frozenIndex(emptyCatalogCache, catalog.index!)).toBe(catalog.index);
 });

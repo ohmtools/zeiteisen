@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { dropsCatalog, refreshScheduler } from "@/lib/refresh";
+import { afterEach, describe, expect, it } from "vitest";
+import { dropsCatalog, refreshScheduler, setLeaving } from "@/lib/refresh";
 
 // A scheduler whose refreshes finish only when the test says so, on a clock
 // the test moves.
@@ -97,6 +97,24 @@ describe("refreshScheduler", () => {
     expect(runs[0].stale()).toBe(true);
     start({ restart: true });
     expect(runs).toHaveLength(1);
+  });
+});
+
+describe("setLeaving", () => {
+  afterEach(() => setLeaving(false));
+
+  it("makes the running refresh stale and starts none while the page is on its way out", () => {
+    const { start, runs } = setup();
+    start();
+    setLeaving(true);
+    expect(runs[0].stale()).toBe(true);
+    start({ restart: true });
+    expect(runs).toHaveLength(1);
+    // Refused: the page stays and goes on as before.
+    setLeaving(false);
+    start({ restart: true });
+    expect(runs).toHaveLength(2);
+    expect(runs[1].stale()).toBe(false);
   });
 });
 

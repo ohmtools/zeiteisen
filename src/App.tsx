@@ -455,6 +455,17 @@ export default function App() {
     onAddDegrees: own.addDegrees,
     onRemoveDegrees: own.removeDegrees,
     profileCount: profiles.profiles.length,
+    current: {
+      profiles: profiles.profiles,
+      active: profiles.activeName,
+      dates: dates.dates,
+      locations: own.locations,
+      degrees: own.degrees,
+      sources: sources.sources,
+      catalogMode: sources.mode,
+      catalogUrl: sources.url,
+      notes,
+    },
   };
 
   let week: WeekView | null = null;
