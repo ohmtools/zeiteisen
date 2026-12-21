@@ -102,10 +102,12 @@ when to ask), reading the table from the text layer:
   identifier that appears in several semesters; in catalogues, a repeated
   identifier is the same module. Rows without LP under a group heading are
   the heading's parts, within the same table and semester; the heading's LP
-  is the sum of its parts. Mark elective-slot rows.
-- **Count check:** add up the LP of the rows between two `Summe` lines and
-  compare with the `Summe` value (e.g. 30 per semester). Every mismatch
-  means a missed or misread row; resolve it before going on.
+  is the sum of its parts. Parts listed without LP below a module that has its
+  own get none. Mark elective-slot rows.
+- **Count check:** add up the LP of the rows between two `Summe` lines (or
+  from a plan's header to its first one) and compare with the `Summe` value
+  (e.g. 30 per semester). Every mismatch means a missed or misread row;
+  resolve it before going on.
 
 ### The module handbook
 

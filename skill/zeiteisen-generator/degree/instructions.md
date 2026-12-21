@@ -167,7 +167,8 @@ Study plan rules (already decided, don't ask):
   listed separately gets the sum of its parts (`derived`), for a list or
   handbook entry that names the whole module. A part listed under another
   module's heading (`ABC3/1` under `MOD1`) belongs to that heading, but only
-  within the same table and semester.
+  within the same table and semester. Parts only listed in their module's name
+  cell (`15a Teil Theorie` in row `15`) have no LP: those stay with the whole.
 - **Elective slots** (`slot`: rows like "Allgemeinwissenschaftliches
   Wahlpflichtmodul", "FWPM der Gruppe 2", "Wahlpflichtmodul (siehe 3.3)")
   reserve credits for a choice. Their LP are **never** given to a catalogue
@@ -336,8 +337,8 @@ module, use the plan's value and mention the difference in the chat summary
   LP**: credits belong to the module, not to a course type, and the plan
   gives no split. Unlike `sws`, don't restrict them by `Typ`.
 - A part code whose plan module is only listed as a whole (a handbook part
-  "Teil A" of `MOD`, but the plan has only `MOD`): omit `lp`; don't split
-  the module's LP.
+  "Teil A" of `MOD`, but the plan has only `MOD`, or lists the part without
+  LP): omit `lp`; don't split the module's LP.
 - No plan module (list-only code, another programme's code, a slot):
   **omit `lp`**. Never write `0` for "unknown"; `0` would mean the subject
   gives no credits.

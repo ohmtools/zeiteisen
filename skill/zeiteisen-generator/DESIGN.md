@@ -171,6 +171,14 @@ deciding when to ask).
 
 ## 10. Change log
 
+- Follow-up to the study plan fixes below. A sentence with the words SWS and LP
+  is skipped with its next lines, but ends no table: it can be a caption
+  between two rows, and the rows below it were lost without a word. Parts
+  listed in a module's name cell (`15a Teil Theorie`) are modules without LP,
+  not part of its name. A `Summe` line may count from the last `Summe` line or
+  from any header since: below rows without a `Summe`, a header repeats within
+  the semester or starts a new plan, and only the sums tell which.
+
 - `validate.py` refuses what the app would drop or refuse: an event that ends
   before it starts, an empty degree or locations file, a building code used
   twice (in any case; two addresses for one code are a question). Of list

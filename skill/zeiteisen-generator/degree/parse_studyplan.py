@@ -12,19 +12,22 @@ What it does (rules: instructions.md in this folder, step 1b):
      header word like "Modulname" / "Modul" / "Fach" / "Lehrveranstaltung".
      A table that runs on to the next page without repeating its header keeps
      its columns there (INFO), until a header, footnote or section ends it.
+     A sentence about SWS and LP between or below the rows is skipped.
   2. Rebuilds rows: a module identifier (e.g. `1`, `15a`, `MOD2`, `MOD2/1`,
      `WPM 1`) left of the name, the name (wrapped lines joined, also in
      vertically centred cells), and the numbers under the SWS and LP headers.
      A row without LP is a group heading (e.g. `MOD2  Beispielgruppe` followed
-     by `MOD2/1`, `MOD2/2`) up to the end of its table or semester. A row with
-     LP whose identifier has no digit (`ABC`) is an issue: it can't be told
-     from a label, so it is not in the working file.
+     by `MOD2/1`, `MOD2/2`) up to the end of its table or semester. Parts that
+     a row lists in its name cell (`15a Teil Theorie` in row `15`) are kept as
+     modules without LP. A row with LP whose identifier has no digit (`ABC`) is
+     an issue: it can't be told from a label, so it is not in the working file.
   3. Tables whose header starts with "Sem" are the semester plan: rows of one
      identifier in several semesters are summed (a module taught over two
      semesters). All other tables are catalogues (electives); an identifier
      repeated there is the same module and must carry the same LP.
   4. Cross-checks every "Summe" line of the semester plan against the rows
-     above it (a COMPLETENESS issue means a row was missed or misread).
+     above it, up to the last "Summe" line or a header in between (a
+     COMPLETENESS issue means a row was missed or misread).
   5. Prints every module with its LP, and ISSUES; writes
      <outdir>/plan_<major>.json: {"source", "modules": [{"id", "name", "lp",
      "sws", "rows", "parent", "parts", "slot"}]}. A working file, not a
@@ -99,12 +102,17 @@ def apart(a, b):
     return b["x0"] - a["x1"] > 0.6 * b["h"]
 
 
+def is_text(words):
+    """Whether words of one line are running text: no column gap between them."""
+    return not any(apart(a, b) for a, b in zip(words, words[1:]))
+
+
 def is_sentence(line):
-    """Whether a line with the words SWS and LP is running text (a reading aid:
-    "Modul 6 hat 4 SWS und 5 LP"), no table header: it has no column gap."""
-    return {"SWS", "LP"} <= {w["t"] for w in line} and not any(
-        apart(a, b) for a, b in zip(line, line[1:])
-    )
+    """Whether a line with the words SWS and LP is a sentence (a reading aid or a
+    caption: "Modul 6 hat 4 SWS und 5 LP"), no header and no "Summe 24 SWS 30 LP"."""
+    texts = [w["t"] for w in line]
+    total = any(SUM_RE.match(a) and b[:1].isdigit() for a, b in zip(texts, texts[1:]))
+    return {"SWS", "LP"} <= set(texts) and is_text(line) and not total
 
 
 def lp_text(v):
@@ -212,10 +220,11 @@ def is_title(line, ident, name, hd):
     and running text that neither starts where the names do nor fills other columns."""
     if not ident["t"].isdigit():
         return False
-    if name and hd["left"] is not None and abs(name[0]["x0"] - hd["left"]) < 3:
-        return False
     text = line[line.index(ident) + 1:]
-    return not any(apart(a, b) for a, b in zip(text, text[1:]))
+    # any later word of a title can happen to stand where the names start
+    if name and name[0] is text[0] and hd["left"] is not None and abs(name[0]["x0"] - hd["left"]) < 3:
+        return False
+    return is_text(text)
 
 
 def join_name(name, text):
@@ -229,7 +238,9 @@ def join_wrapped(part):
     """Add the wrapped name lines of a stretch of a table to its rows. `part`
     holds both from top to bottom. A line belongs to the row above it, unless
     the cells are centred vertically: such a row has as many name lines above
-    its identifier as below, at the same distances and after a wider gap."""
+    its identifier as below, at the same distances and after a wider gap. Name
+    lines that list the row's parts ("15a Teil Theorie" in row 15) go to its
+    `parts`, not into its name."""
     at = [i for i, e in enumerate(part) if "id" in e]
     above, free = {}, 0  # row index: its name lines above it; first line no row has yet
     for n, i in enumerate(at):
@@ -248,15 +259,21 @@ def join_wrapped(part):
         above[i], free = k, i + k + 1
     for n, i in enumerate(at):
         row = part[i]
-        name, y = "", row["y"]
-        for e in part[i - above[i]:i]:
-            name = join_name(name, e["text"])
-        name = join_name(name, row["name"]) if row["name"] else name
+        # [1-9]: "4.0 Muster" in row 4 is its name
+        listed = re.compile(re.escape(row["id"]) + r"([a-z]|[/.][1-9]\d*[a-z]?)(?= )")
+        names, y = [["", ""]], row["y"]
         end = at[n + 1] - above[at[n + 1]] if n + 1 < len(at) else len(part)
-        for e in part[i + 1:end]:
-            if e["y"] - y < 20:
-                name, y = join_name(name, e["text"]), e["y"]
-        row["name"] = name
+        for e in part[i - above[i]:end]:
+            text = e["name"] if e is row else e["text"]
+            m = listed.match(text)
+            if m and (names[0][1] or e is not row):
+                names.append([m.group(), text[m.end() + 1:]])
+            elif text and e["y"] - y < 20:
+                names[-1][1] = join_name(names[-1][1], text)
+            else:
+                continue
+            y = max(y, e["y"])
+        row["name"], row["parts"] = names[0][1], names[1:]
 
 
 def main():
@@ -270,7 +287,9 @@ def main():
         print("pdftotext missing: install poppler-utils and run again")
         sys.exit(3)
 
-    rows, issues, tables, checked, block_start = [], [], 0, [], 0
+    # starts: the rows a "Summe" line can count from; text_x0: where a sentence
+    # that may go on starts
+    rows, issues, tables, checked, starts, text_x0 = [], [], 0, [], [0], None
     # block: the table or semester a row stands in; cut: whether its block starts
     # with the header repeated on a new page. parts: rows and wrapped name lines
     hd, block, cut, parts = None, 0, False, [[]]
@@ -289,10 +308,9 @@ def main():
                 last = rows[-1] if rows else None
                 same_kind = last is not None and last["timeline"] == h["timeline"]
                 cut = same_kind and last["block"] == block and last["page"] == page - 1
-                # the header repeated within a semester: its rows still count for its Summe
-                if not (same_kind and h["timeline"]):
-                    block_start = len(rows)
-                hd, tables, carried, block = h, tables + 1, False, block + 1
+                # Below rows without a Summe: their semester goes on or a new plan starts
+                starts = [*starts, len(rows)] if same_kind and h["timeline"] else [len(rows)]
+                hd, tables, carried, block, text_x0 = h, tables + 1, False, block + 1, None
                 parts.append([])
                 continue
             if hd is None:
@@ -307,28 +325,38 @@ def main():
             if (
                 hd["left"] is not None
                 and abs(line[0]["x0"] - hd["left"]) < 3
-                and no_numbers and not total_line
+                and no_numbers and not total_line and not is_sentence(line)
             ):
                 parts[-1].append(wrapped)
                 continue
             # "2.1 Physik 4 5" is a row whose ID looks like a section number:
             # a section heading carries no SWS or LP
-            if STOP_RE.match(first) or is_sentence(line) or (
+            if STOP_RE.match(first) or (
                 SECTION_RE.match(first) and len(line) > 1 and no_numbers
             ):
                 hd = None
                 parts.append([])
                 continue
+            # A sentence can stand below the table or between two rows: the table
+            # goes on, but the sentence's next lines are no rows of it
+            if is_sentence(line) or (
+                text_x0 is not None and is_text(line) and abs(line[0]["x0"] - text_x0) < 3
+            ):
+                text_x0 = line[0]["x0"]
+                parts.append([])
+                continue
+            text_x0 = None
             if total_line:
                 if lp is not None and hd["timeline"]:
-                    got = sum(r["lp"] or 0 for r in rows[block_start:])
+                    sums = [sum(r["lp"] or 0 for r in rows[s:]) for s in starts]
+                    got = min(sums, key=lambda v: abs(v - lp))
                     if abs(got - lp) > 1e-9:
                         issues.append(
                             f"COMPLETENESS p.{page}: rows above a 'Summe' line add up to "
                             f"{got:g} LP, the plan says {lp:g}; a row was missed or misread"
                         )
                     checked.append(lp)
-                block_start, block, cut = len(rows), block + 1, False
+                starts, block, cut = [len(rows)], block + 1, False
                 parts.append([])
                 continue
             text = " ".join(w["t"] for w in name)
@@ -453,6 +481,15 @@ def main():
             mod["slot"] = True
             issues.append(f"INFO {key} ({mod['name']}): elective slot, LP not transferred to catalogue modules")
 
+    for r in rows:
+        for key, name in r["parts"]:
+            if key not in modules:  # listed without numbers, so without LP
+                at = order.index(r["id"]) + 1
+                while at < len(order) and modules[order[at]].get("parent") == r["id"]:
+                    at += 1
+                order.insert(at, key)
+                modules[key] = {"id": key, "name": name, "lp": None, "sws": None, "rows": [],
+                                "parts": [], "heading": True, "parent": r["id"]}
     for key in order:
         p = modules[key].get("parent")
         if p:
