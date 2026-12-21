@@ -15,9 +15,11 @@ import { enabledSubjects, type Timetable } from "@/lib/primitives/timetable";
 import { DAYS, dayOf, eventsForWeek, isoDay, isoWeek } from "@/lib/primitives/week";
 import { weekEntries, type Entry } from "@/lib/layout";
 import {
+  DATE,
   labelParts,
   labelReadings,
   notesLines,
+  TIME,
   type LabelParts,
   type MentionFields,
   type NotesLine,
@@ -102,12 +104,21 @@ export function lastDay(mention: MentionTarget): string | null {
   );
 }
 
-// A name as a label holds it: one space between words, no brackets.
+// A name as a label holds it: one space between words, nothing that would
+// end the link early or read as its date or time ("Klausur 10h00").
 function labelName(name: string): string {
   return name
-    .replace(/[\]\n]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+    .replace(/@\[|[\]\n]/g, " ")
+    .trim()
+    .split(/\s+/)
+    .map((word) =>
+      TIME.test(word)
+        ? word.replace(":", "h")
+        : DATE.test(word)
+          ? word.replace("-", "/").replace("-", "/")
+          : word,
+    )
+    .join(" ");
 }
 
 // "MA3 SU,Ue 2.1": the class a link names, readable in the text area.

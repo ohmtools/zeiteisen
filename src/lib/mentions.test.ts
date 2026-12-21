@@ -76,6 +76,21 @@ describe("labels", () => {
 
   it("keep brackets and line ends out of a name", () => {
     expect(mentionLabel(subject("A]b"))).toBe("A b SU");
+    expect(mentionLabel(subject("A@[b"))).toBe("A b SU");
+  });
+
+  it("keep a time or date in a name apart from the link's", () => {
+    for (const name of ["Exam 10:00", "9:45", "Exam 2027-02-05", "2026-12-24+ x", "A@[b"]) {
+      const timetables = [timetable("BEI3", [subject(name)])];
+      const series = seriesIn(timetables, DATES, pickerRange(timetables, DATES, TODAY));
+      const resolver = mentionResolver([profile("Main", timetables)], "Main", DATES, TODAY);
+      const all = series[0].dates;
+      for (const picked of [all.slice(0, 1), all.slice(0, 2), all]) {
+        const [mention] = mentionsOfText(pickedTokens(picked, series)[0]);
+        expect(all.filter((entry) => mentionMatches(mention, entry))).toEqual(picked);
+        expect(resolver.status(mention).kind).toBe("ok");
+      }
+    }
   });
 });
 

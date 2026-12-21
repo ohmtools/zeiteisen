@@ -1,4 +1,4 @@
-import { Kind } from "@/lib/primitives/subject";
+import { isIsoDate, Kind } from "@/lib/primitives/subject";
 
 // The notes' read view: plain text cut into lines, each line into text,
 // links (bare or `[text](url)`) and links to a Termin, `- [ ]` / `- [x]` lines into tasks, `# `
@@ -54,8 +54,8 @@ const HEADING = /^#{1,3} /;
 // (`mentionFields`), so in any order. A stray `@[` before one does not take
 // it in: the link starts at the last `@[` before its `]`.
 const MENTION = /@\[((?:(?!@\[)[^\]\n])+)\]/g;
-const DATE = /^(\d{4}-\d{2}-\d{2})([+-])?$/;
-const TIME = /^(\d{1,2}):(\d{2})$/;
+export const DATE = /^(\d{4}-\d{2}-\d{2})([+-])?$/;
+export const TIME = /^(\d{1,2}):(\d{2})$/;
 const GROUP = /^\d+\.\d+$/;
 
 // The kinds by their code in any case ("ue", "UE" are `Ue`).
@@ -125,7 +125,8 @@ function sameParts(a: LabelParts, b: LabelParts): boolean {
 // What a link's brackets hold, word by word in any order: dates (as many as
 // wanted; a sign right after one: from / up to it, one of each), a start
 // time ("9:45" too, one), the rest the label, which has to read as one. A
-// time needs a date. `null`: no link, the text stays as typed.
+// time needs a date, a date has to exist (the 31.11. could not be shown).
+// `null`: no link, the text stays as typed.
 export function mentionFields(content: string): MentionFields | null {
   const days: string[] = [];
   let from: string | null = null;
@@ -135,6 +136,7 @@ export function mentionFields(content: string): MentionFields | null {
   for (const word of content.trim().split(/\s+/)) {
     const day = DATE.exec(word);
     const clock = TIME.exec(word);
+    if (day && !isIsoDate(day[1])) return null;
     if (day && day[2] === "+") {
       if (from !== null) return null;
       from = day[1];
@@ -161,8 +163,9 @@ export function mentionFields(content: string): MentionFields | null {
 const LINK = /\b(?:https?:\/\/|www\.)[^\s<>"]+/gi;
 
 // Markdown's link with its own text: `[text](url)`, the address one level of
-// brackets deep (Wikipedia's "…_(Begriffsklärung)").
-const NAMED_LINK = /\[([^\]\n]+)\]\(((?:https?:\/\/|www\.)(?:[^\s()]|\([^\s()]*\))+)\)/gi;
+// brackets deep (Wikipedia's "…_(Begriffsklärung)"). No `[` in the text: a
+// long run of them would be read to the line's end from each one.
+const NAMED_LINK = /\[([^[\]\n]+)\]\(((?:https?:\/\/|www\.)(?:[^\s()]|\([^\s()]*\))+)\)/gi;
 
 export function notesLines(text: string): NotesLine[] {
   const lines: NotesLine[] = [];
@@ -270,19 +273,26 @@ function linkPieces(text: string, start: number): NotesPiece[] {
   return pieces;
 }
 
+// What may follow a link in a sentence, quotes of any language (iOS types
+// „…“ by itself) and the ellipsis included.
+const MARKS = ".,;:!?'“”„‘’‚«»‹›…";
+
 // A sentence's full stop, a closing bracket around the link or quotes are
 // not part of it. Brackets the link itself opens stay (Wikipedia's
 // "…_(Begriffsklärung)").
 function trimLink(link: string): string {
+  // Closing brackets without an opening one, counted once: the notes are
+  // read on every keystroke, and counting anew per bracket froze on a run.
+  let round = count(link, ")") - count(link, "(");
+  let square = count(link, "]") - count(link, "[");
   let end = link.length;
-  for (;;) {
+  for (; end > 0; end--) {
     const last = link[end - 1];
-    const body = link.slice(0, end);
-    if (".,;:!?'".includes(last)) end--;
-    else if (last === ")" && count(body, "(") < count(body, ")")) end--;
-    else if (last === "]" && count(body, "[") < count(body, "]")) end--;
-    else return body;
+    if (last === ")" && round > 0) round--;
+    else if (last === "]" && square > 0) square--;
+    else if (!MARKS.includes(last)) break;
   }
+  return link.slice(0, end);
 }
 
 function count(text: string, char: string): number {
@@ -338,10 +348,13 @@ export function insertInline(
 
 // The insert bar's "Link": `[label](url)` in place of `from`–`to` (the
 // selection, or the caret where they are equal), a bare address without a
-// label. Brackets in the label would end it early, so they turn round;
-// brackets in the address are escaped. A space before it unless a line, a
-// space or a bracket comes first, a space after it unless a space or a
-// sentence's mark follows. The caret goes after it. `null`: no http(s)
+// label, as its own label where the view would cut its last character off
+// (`trimLink`). Brackets in the label would end it early, so they turn round;
+// brackets in the address are escaped. Space around the selection stays: a
+// triple click selects the line break too, and without it the next line (a
+// task, a heading) would hang behind the link. A space before it unless a
+// line, a space or a bracket comes first, a space after it unless a space or
+// a sentence's mark follows. The caret goes after it. `null`: no http(s)
 // address (`linkHref`).
 export function insertLink(
   text: string,
@@ -352,9 +365,13 @@ export function insertLink(
 ): { text: string; caret: number } | null {
   const href = linkHref(url);
   if (!href) return null;
-  const name = label.replace(/\s+/g, " ").trim().replace(/\[/g, "(").replace(/\]/g, ")");
+  const own = label.replace(/\s+/g, " ").trim() || href;
+  const name = own.replace(/\[/g, "(").replace(/\]/g, ")");
   const address = href.replace(/\(/g, "%28").replace(/\)/g, "%29");
-  const token = name === "" || name === href ? address : `[${name}](${address})`;
+  const token = own === href && trimLink(address) === address ? address : `[${name}](${address})`;
+  // The end first: a selection of space alone leaves the caret at its start.
+  while (to > from && /\s/.test(text[to - 1])) to--;
+  while (from < to && /\s/.test(text[from])) from++;
   const before = text.slice(0, from);
   const after = text.slice(to);
   const inserted =

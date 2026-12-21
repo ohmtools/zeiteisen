@@ -51,8 +51,9 @@ re-implements primitive logic.
   "n more"). Runs `z.config(de() | en())` once: zod/mini ships no locale, so
   messages read "Invalid input" wherever this module was not loaded. Off the
   first load.
-- `notes.ts` — the notes' read view: lines, links (http(s) and `www.` only,
-  trailing punctuation and unbalanced brackets cut off), `- [ ]` tasks, `# `
+- `notes.ts` — the notes' read view (read on every start and keystroke, so
+  in linear time only): lines, links (http(s) and `www.` only, trailing
+  punctuation, quotes and unbalanced brackets cut off), `- [ ]` tasks, `# `
   headings and links to a Termin (`@[date time label]`, or `@[label]` for
   every Termin of a class, or hand-typed of part of a label, several days,
   `@[date+ …]` / `@[date- …]` from / up to a day, the words in any order

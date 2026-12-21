@@ -42,6 +42,15 @@ describe("notesLines", () => {
   it("keeps brackets the link opens itself", () => {
     const [piece] = notesLines("https://de.wikipedia.org/wiki/A_(B)")[0].pieces;
     expect(piece.text).toBe("https://de.wikipedia.org/wiki/A_(B)");
+    expect(rebuilt("(https://a.de/x_(b)).")).toBe("(|https://a.de/x_(b)|).");
+    expect(rebuilt("https://a.de/x[1]]")).toBe("https://a.de/x[1]|]");
+  });
+
+  it("ends a link before a closing quote or an ellipsis", () => {
+    expect(rebuilt("„https://a.de/x“, ‚www.b.de‘.")).toBe("„|https://a.de/x|“, ‚|www.b.de|‘.");
+    expect(rebuilt("»https://a.de« ‹https://a.de› https://a.de/x…")).toBe(
+      "»|https://a.de|« ‹|https://a.de|› |https://a.de/x|…",
+    );
   });
 
   it("shows a link's own text alone, at its offset", () => {
@@ -64,6 +73,11 @@ describe("notesLines", () => {
       "See [the plan](https://a.de/x)",
       "See [the plan](https://a.de/x), www.b.de",
     ]);
+  });
+
+  it("starts a link's text after the last bracket before it", () => {
+    expect(rebuilt("[[x](https://a.de)]")).toBe("[|x|]");
+    expect(rebuilt("[1] see [a [b](https://a.de)")).toBe("[1] see [a |b");
   });
 
   it("leaves a named link to another scheme, or without text, as typed", () => {
@@ -127,6 +141,14 @@ describe("headings and links to a Termin", () => {
     );
     expect(line.pieces.map((piece) => piece.kind)).toEqual(["text"]);
   });
+
+  it("leaves a link with a day that does not exist as text", () => {
+    const [none, one] = notesLines(
+      "@[2026-11-31 08:00 x SU] @[2026-02-30+ x] @[2026-13-01- x]\n@[2026-11-30 08:00 x SU]",
+    );
+    expect(none.pieces.map((piece) => piece.kind)).toEqual(["text"]);
+    expect(one.pieces.map((piece) => piece.kind)).toEqual(["mention"]);
+  });
 });
 
 describe("insertLine", () => {
@@ -170,6 +192,25 @@ describe("insertLink", () => {
       text: "See [plan](https://a.de/).",
       caret: 25,
     });
+  });
+
+  it("leaves the space around the selection, a line break above all", () => {
+    // What a triple click selects.
+    const { text, caret } = insertLink("plan\n- [ ] b", 0, 5, "plan\n", "a.de")!;
+    expect(text).toBe("[plan](https://a.de/)\n- [ ] b");
+    expect(caret).toBe(21);
+    expect(insertLink("foo bar", 0, 4, "foo ", "a.de")!.text).toBe("[foo](https://a.de/) bar");
+    expect(insertLink("a\nb", 1, 2, "\n", "a.de")!.text).toBe("a https://a.de/\nb");
+  });
+
+  it("gives an address its own text where the view would cut its end off", () => {
+    for (const url of ["https://a.de/U.S.", "https://a.de/x;", "https://a.de/x]"]) {
+      const { text } = insertLink("", 0, 0, "", url)!;
+      expect(notesLines(text)[0].pieces[0]).toMatchObject({ kind: "link", href: url });
+    }
+    expect(insertLink("", 0, 0, "", "https://a.de/U.S.")!.text).toBe(
+      "[https://a.de/U.S.](https://a.de/U.S.) ",
+    );
   });
 
   it("keeps brackets from ending it early", () => {

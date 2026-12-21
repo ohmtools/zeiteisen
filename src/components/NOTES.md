@@ -271,8 +271,10 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   phones; user request: a centred dialog looked unlike the Termin picker)
   with "Text" (the selection, if any) and "Address" (`https://` added when
   no scheme is typed; anything but http(s) refused, `linkHref`). "Insert" writes
-  `[text](url)` in place of the selection, or at the caret, spaced like a
-  Termin link (`insertLink`); without text the bare address; without a
+  `[text](url)` in place of the selection (the space around it stays, the
+  line break a triple click takes along too), or at the caret, spaced like
+  a Termin link (`insertLink`); without text the bare address, as its own
+  text where its last character would not count to it ("…/U.S."); without a
   caret on a line of its own at the end. Brackets in the text turn round,
   in the address they are escaped, so the link always ends where it should.
   Plain text, the stored shape stays a string: no migration. Hand-typed
@@ -292,7 +294,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   date + hash: a hash cannot say what no longer fits). Plain text in
   `tt.notes.v1`, the stored shape stays a string: no migration. Written only
   by the picker, never typed: the brackets give the link a clear end in
-  running text (user question: a space cannot end it). Looked up in the
+  running text (user question: a space cannot end it). A time, a date or
+  `@[` in the class's name is spelled so that it reads as part of the name
+  (`labelName`: "Klausur 10h00", "2027/02/05"). Looked up in the
   active profile, then with switched-off classes, then in the other profiles
   (the notes belong to the device, not to a profile). Four looks:
   - in the active grid: a chip in the kind's colour, "MA3 Ue Mo 26.10.", a
@@ -402,7 +406,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   (`mentionFields`, `labelParts`): `YYYY-MM-DD` with an optional `+`/`-`
   the date, `9:45` / `09:45` the start, `2.1` the group, kind codes (any
   case, `SU,Ue` or two words) the kinds, the other words the name in their
-  order (`@[Ue 2026-11-05+ ma3]`). One time, group, `+` and `-` at most.
+  order (`@[Ue 2026-11-05+ ma3]`). One time, group, `+` and `-` at most;
+  a day that does not exist (31.11.) makes no link, the text stays.
   A name that is all kind codes ("S SU") is read from the end as the
   picker writes it. A label also reads in the picker's order from the end
   (`labelReadings`; a link fits a class when either reading does): a name
