@@ -130,6 +130,8 @@ export function TimetablePickerDialog({
     return () => clearTimeout(done);
   }, [open, shown]);
   const rows = shown ? libraryRows({ profiles, catalog, uploaded, empties, target }) : [];
+  // The profile's own rows only block, they are not listed.
+  const listed = rows.some((row) => !row.held);
   const blocked = blockedRows(rows, picked);
   const chosen = new Set([...picked].filter((key) => !blocked.has(key)));
   const held = (target?.timetables ?? []).map((timetable) => timetable.name);
@@ -277,7 +279,7 @@ export function TimetablePickerDialog({
           </div>
         )}
 
-        {rows.length > 0 && (
+        {listed && (
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -291,15 +293,14 @@ export function TimetablePickerDialog({
           </div>
         )}
 
-        {rows.length === 0 ? (
+        {!listed ? (
           <p className="text-sm text-muted-foreground">
             {searching ? m.catalog_loading() : m.picker_none()}
           </p>
         ) : (
           // The list scrolls inside itself: the dialog keeps its height
           // however many versions exist. Grouped: new rows first, then the
-          // catalog by folder, then the other profiles' copies. Rows the
-          // profile holds itself only block, they are not listed.
+          // catalog by folder, then the other profiles' copies.
           <div className="relative -mx-2 flex max-h-[20rem] flex-col gap-3 overflow-y-auto px-2">
             {sectionsOf(rows, query).map((section) => (
               <section key={section.key} className="flex flex-col">
