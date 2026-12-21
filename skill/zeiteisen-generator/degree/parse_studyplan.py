@@ -56,7 +56,8 @@ COL_TOL = 16  # points: max distance of a number from its header column centre
 
 def words_by_page(pdf):
     xml = subprocess.run(
-        ["pdftotext", "-bbox", str(pdf), "-"], capture_output=True, text=True, check=True
+        ["pdftotext", "-enc", "UTF-8", "-bbox", str(pdf), "-"],
+        capture_output=True, encoding="utf-8", check=True,
     ).stdout
     root = ET.fromstring(re.sub(r'xmlns="[^"]+"', "", xml))
     for n, page in enumerate(root.iter("page"), 1):
@@ -157,6 +158,7 @@ def parse_row(line, hd):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("pdf")
     ap.add_argument("--outdir", default=".")

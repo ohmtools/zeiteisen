@@ -366,7 +366,7 @@ Don't infer the exam from the list's `Typ` column or general knowledge.
 ## Step 5: assemble, validate, summarise
 
 ```text
-python3 -c "import json,sys; print(json.dumps({'subjects': [json.loads(l) for l in open(sys.argv[1], encoding='utf-8') if l.strip()]}, ensure_ascii=False, indent=2))" <drafts-dir>/<major>.entries.jsonl > <drafts-dir>/<major>.degree
+python3 -c "import json,sys; json.dump({'subjects': [json.loads(l) for l in open(sys.argv[1], encoding='utf-8') if l.strip()]}, open(sys.argv[2], 'w', encoding='utf-8'), ensure_ascii=False, indent=2)" <drafts-dir>/<major>.entries.jsonl <drafts-dir>/<major>.degree
 python3 <skill-dir>/scripts/validate.py degree <drafts-dir>/<major>.degree --list <drafts-dir>/list_<faculty>.json --plan <drafts-dir>/plan_<major>.json
 ```
 

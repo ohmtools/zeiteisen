@@ -136,6 +136,10 @@ deciding when to ask).
   issues must always be resolved before delivery.
 - Working files (`list_<faculty>.json`, `plan_<major>.json`, digests,
   `.entries.jsonl`) go to a drafts folder, never to the outputs folder.
+- UTF-8 is named everywhere (`pdftotext -enc UTF-8`, `encoding="utf-8"` for
+  its output and every file, `sys.stdout.reconfigure`), and no command
+  redirects a script's output into a deliverable: on Windows Python's default
+  is another encoding, and the skill also runs on users' own computers.
 
 ## 8. Language and style
 

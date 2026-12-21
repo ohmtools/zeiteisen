@@ -57,15 +57,16 @@ def indent(line):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("pdf")
     ap.add_argument("--out")
     args = ap.parse_args()
 
     raw = subprocess.run(
-        ["pdftotext", "-layout", args.pdf, "-"],
+        ["pdftotext", "-enc", "UTF-8", "-layout", args.pdf, "-"],
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         check=True,
     ).stdout
     pages = [p.split("\n") for p in raw.split("\f")]

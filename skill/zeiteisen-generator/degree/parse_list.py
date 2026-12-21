@@ -50,9 +50,9 @@ TYPE_WORDS = (
 
 def pages(pdf):
     xml = subprocess.run(
-        ["pdftotext", "-bbox", str(pdf), "-"],
+        ["pdftotext", "-enc", "UTF-8", "-bbox", str(pdf), "-"],
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         check=True,
     ).stdout
     root = ET.fromstring(re.sub(r'xmlns="[^"]+"', "", xml))
@@ -115,6 +115,7 @@ def clean_name(code, name):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("pdf")
     ap.add_argument("--outdir", default=".")
@@ -237,7 +238,9 @@ def main():
 
     # completeness: recount codes from the plain text layout, independent of the column logic
     layout = subprocess.run(
-        ["pdftotext", "-layout", str(args.pdf), "-"], capture_output=True, text=True
+        ["pdftotext", "-enc", "UTF-8", "-layout", str(args.pdf), "-"],
+        capture_output=True,
+        encoding="utf-8",
     ).stdout
     raw_codes = OrderedDict()
     for line in layout.splitlines():
