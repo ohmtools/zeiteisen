@@ -31,6 +31,10 @@ export function OwnDegreesDialog({
   onRemove: (names: string[]) => void;
 }) {
   const shown = useWhileOpen(open, files);
+  const remove = (names: string[]) => {
+    // The buttons still take presses while the dialog fades out.
+    if (open) onRemove(names);
+  };
   return (
     // Removing is at once: leaving loses nothing, it closes like "Close".
     <Popup
@@ -46,7 +50,7 @@ export function OwnDegreesDialog({
           <Button
             variant="secondary"
             className="compact:mr-auto"
-            onClick={() => onRemove(files.map((file) => file.name))}
+            onClick={() => remove(files.map((file) => file.name))}
           >
             {m.degrees_remove_all()}
           </Button>
@@ -68,7 +72,7 @@ export function OwnDegreesDialog({
               size="icon"
               title={m.degrees_remove_file({ file: file.name })}
               aria-label={m.degrees_remove_file({ file: file.name })}
-              onClick={() => onRemove([file.name])}
+              onClick={() => remove([file.name])}
             >
               <Trash2 />
             </Button>

@@ -69,6 +69,8 @@ export function ExportDialog({ open, onOpenChange, onExport }: Props) {
           <Button
             disabled={!complete || invalid}
             onClick={() => {
+              // The button still takes presses while the dialog fades out.
+              if (!open) return;
               onExport({ start: parseISO(start), end: parseISO(end) });
               onOpenChange(false);
             }}
