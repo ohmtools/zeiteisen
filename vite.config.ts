@@ -66,6 +66,12 @@ function shareCard(): Plugin {
       site = config.env.VITE_SITE_URL ?? "";
       if (!site) config.logger.warn("VITE_SITE_URL is empty: link previews get no image.");
     },
+    // Vite fills in `%VITE_SITE_URL%` only when the variable is set, else the
+    // built page keeps the placeholder as it stands.
+    transformIndexHtml: {
+      order: "pre",
+      handler: (html) => html.replaceAll("%VITE_SITE_URL%", site),
+    },
     generateBundle(_, bundle) {
       const page = bundle["index.html"];
       if (page?.type !== "asset") return this.error("og-share: no index.html in the bundle");
@@ -141,6 +147,8 @@ export default defineConfig({
           // The source of the icons; the app draws its own copy (`AppLogo`).
           "logo.svg",
         ],
+        // A catalog file opened in the browser is the file, not the app.
+        navigateFallbackDenylist: [/\/catalog\//],
         // The catalog is served next to the app but is not part of the build,
         // so it cannot be precached. Network first keeps it fresh online and
         // still answers offline from the last response. The app also keeps its
