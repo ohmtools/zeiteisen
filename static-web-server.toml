@@ -24,11 +24,11 @@ max-blocking-threads = 8
 [advanced]
 
 # Every response: revalidate on every request by Last-Modified (index.html,
-# sw.js, manifest, icons, the mounted catalog) and lock the page down. No
-# backend and no third party: everything is same-origin except a catalog the
-# user points elsewhere (connect-src https:). Styles need 'unsafe-inline' for
-# the <style> elements libraries inject at runtime; scripts stay 'self' only,
-# which is why public/dark.js is a file and not inline.
+# manifest, icons) and lock the page down. No backend and no third party:
+# everything is same-origin except a catalog the user points elsewhere
+# (connect-src https:). Styles need 'unsafe-inline' for the <style> elements
+# libraries inject at runtime; scripts stay 'self' only, which is why
+# public/dark.js is a file and not inline.
 [[advanced.headers]]
 source = "**"
 [advanced.headers.headers]
@@ -43,7 +43,17 @@ X-Content-Type-Options = "nosniff"
 X-Frame-Options = "DENY"
 X-Permitted-Cross-Domain-Policies = "none"
 
-# The hashed build files never change
+# Files an older one may replace (the image rolled back, a catalog file
+# restored from a backup): browsers must keep no copy, because the server
+# answers 304 to every file that is not newer than it
+[[advanced.headers]]
+source = "/{sw.js,sw-launch.js,catalog/**}"
+[advanced.headers.headers]
+Cache-Control = "no-store"
+
+# The hashed build files never change. Headers are set by path, whatever the
+# status: the image build puts the names of the real files here
+# (Containerfile), or browsers would keep a 404 for a year
 [[advanced.headers]]
 source = "/assets/**"
 [advanced.headers.headers]

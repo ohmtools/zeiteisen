@@ -17,12 +17,17 @@ RUN VITE_SITE_URL=__SITE_URL__ npm run build \
     && mv index.html ../site/ && mv s/index.html ../site/s/ \
     && ln -s _site/index.html index.html \
     && ln -s ../_site/s/index.html s/index.html
+# Only files that exist are cached for good (static-web-server.toml). Fails if
+# the rule is not found.
+RUN assets=$(ls dist/assets | paste -sd,) \
+    && sed -i "s|\"/assets/\*\*\"|\"/assets/{$assets}\"|" static-web-server.toml \
+    && grep -q '"/assets/{..*}"' static-web-server.toml
 
 # Stage 2: only the build, static-web-server and a shell for the entrypoint
 # (Alpine variant), no Node, no sources. The catalog is not part of the image:
 # mount it read-only at /public/catalog.
 FROM docker.io/joseluisq/static-web-server:2-alpine
-COPY static-web-server.toml /etc/static-web-server.toml
+COPY --from=build /app/static-web-server.toml /etc/static-web-server.toml
 COPY --from=build /app/dist /public
 COPY --from=build /app/site /opt/zeiteisen/site
 COPY --chmod=755 container-start.sh /usr/local/bin/zeiteisen-start
