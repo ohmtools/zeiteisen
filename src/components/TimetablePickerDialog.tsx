@@ -9,6 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SkillDialog } from "@/components/SkillDialog";
+import { useWhileOpen } from "@/hooks/useWhileOpen";
 import type { Catalog } from "@/lib/primitives/catalog";
 import { uniqueName, normalizeName } from "@/lib/primitives/name";
 import { nameTaken, type Profile } from "@/lib/primitives/profile";
@@ -48,10 +49,10 @@ export function TimetablePickerDialog({
   open,
   mode,
   onOpenChange,
-  profiles,
+  profiles: allProfiles,
   catalog,
   offline,
-  target,
+  target: activeTarget,
   onRetry,
   onConfirm,
 }: Props) {
@@ -68,9 +69,27 @@ export function TimetablePickerDialog({
   const [skillOpen, setSkillOpen] = useState(false);
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
-  // Bumped by every reset: an upload or confirm still awaiting a file or a
+  // Bumped by every way out: an upload or confirm still awaiting a file or a
   // download when the dialog closes finds it changed and does nothing.
   const session = useRef(0);
+  // Every opening starts fresh; what was entered stays while the popup leaves.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (open) {
+      setName(null);
+      setUploaded([]);
+      setEmpties([]);
+      setPicked(new Set());
+      setErrors([]);
+      setBusy(false);
+      setQuery("");
+    }
+  }
+  // Also as they were before the confirm: the new name would count as taken,
+  // the picks as already in the profile.
+  const profiles = useWhileOpen(open, allProfiles);
+  const target = useWhileOpen(open, activeTarget);
 
   // One warning per opening, the same way the import dialog does it.
   const warned = useRef(false);
@@ -115,17 +134,6 @@ export function TimetablePickerDialog({
   const nameInvalid =
     mode === "new-profile" && (!normalizeName(nameValue) || nameClash || nameProblem !== null);
 
-  const reset = () => {
-    setName(null);
-    setUploaded([]);
-    setEmpties([]);
-    setPicked(new Set());
-    setErrors([]);
-    setBusy(false);
-    setQuery("");
-    session.current++;
-  };
-
   const upload = async (files: File[]) => {
     const run = session.current;
     const result = await readTimetableFiles(files);
@@ -158,7 +166,7 @@ export function TimetablePickerDialog({
   };
 
   const confirm = async () => {
-    if (nameInvalid) return;
+    if (!open || busy || nameInvalid) return;
     const run = session.current;
     setBusy(true);
     const sources: TimetableSource[] = [];
@@ -180,10 +188,8 @@ export function TimetablePickerDialog({
     if (onConfirm(normalizeName(nameValue), sources)) close();
   };
 
-  // Every way out forgets the dialog's state, so the next opening starts
-  // fresh.
   const close = () => {
-    reset();
+    session.current++;
     onOpenChange(false);
   };
 
@@ -192,7 +198,7 @@ export function TimetablePickerDialog({
       kind="dialog"
       open={open}
       onOpenChange={(next) => {
-        if (!next) reset();
+        if (!next) session.current++;
         onOpenChange(next);
       }}
       onCancel={close}

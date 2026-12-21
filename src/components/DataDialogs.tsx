@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Download, Trash2 } from "lucide-react";
 import { m } from "@/i18n";
 import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useWhileOpen } from "@/hooks/useWhileOpen";
 import type { Backup, OwnDegreeFile } from "@/lib/primitives/storage";
 import { downloadBackup } from "@/lib/backup";
 import { resetAndReload, type DataPart } from "@/lib/reset";
@@ -29,6 +30,7 @@ export function OwnDegreesDialog({
   files: OwnDegreeFile[];
   onRemove: (names: string[]) => void;
 }) {
+  const shown = useWhileOpen(open, files);
   return (
     // Removing is at once: leaving loses nothing, it closes like "Close".
     <Popup
@@ -53,7 +55,7 @@ export function OwnDegreesDialog({
       }
     >
       <ul className="relative flex max-h-72 flex-col divide-y overflow-y-auto">
-        {files.map((file) => (
+        {shown.map((file) => (
           <li key={file.name} className="flex items-center gap-2 py-2">
             <div className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-sm">{file.name}</span>
@@ -81,8 +83,8 @@ export function OwnDegreesDialog({
 // name, `.degree` never shown), filled in with its file name. Open while there
 // are files; cancelling loads none of them.
 export function DegreeNamesDialog({
-  files,
-  held,
+  files: picked,
+  held: loaded,
   catalog,
   onClose,
   onAdd,
@@ -95,6 +97,11 @@ export function DegreeNamesDialog({
   onClose: () => void;
   onAdd: (files: OwnDegreeFile[]) => void;
 }) {
+  const open = picked.length > 0;
+  const files = useWhileOpen(open, picked);
+  // With the files: they are among the loaded ones once the dialog closes.
+  const held = useWhileOpen(open, loaded);
+  const field = useRef<HTMLInputElement>(null);
   const [names, setNames] = useState(() => files.map((file) => file.name));
   // Every new pick starts from the file names.
   const [shown, setShown] = useState(files);
@@ -113,7 +120,7 @@ export function DegreeNamesDialog({
   );
   const invalid = checked.some((one) => !one.name || one.problem !== null);
   const add = () => {
-    if (invalid) return;
+    if (invalid || !open) return;
     onAdd(files.map((file, i) => ({ ...file, name: checked[i].name })));
     onClose();
   };
@@ -121,11 +128,12 @@ export function DegreeNamesDialog({
   return (
     <Popup
       kind="dialog"
-      open={files.length > 0}
-      onOpenChange={(open) => {
-        if (!open) onClose();
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
       }}
       onCancel={onClose}
+      initialFocus={field}
       title={m.degree_names_title()}
       description={m.degree_names_text()}
       closeLabel={m.panel_close()}
@@ -145,9 +153,9 @@ export function DegreeNamesDialog({
           <div key={i} className="flex flex-col gap-2">
             <Label htmlFor={`degree-name-${i}`}>{m.degree_name_label({ file: file.name })}</Label>
             <Input
+              ref={i === 0 ? field : undefined}
               id={`degree-name-${i}`}
               value={names[i] ?? ""}
-              autoFocus={i === 0}
               placeholder={m.degree_name_placeholder()}
               aria-invalid={checked[i].problem !== null || undefined}
               aria-describedby={`degree-name-${i}-note`}
@@ -276,6 +284,7 @@ export function CatalogUrlDialog({
   // `false` when the browser refused to store it (said by a toast of its own).
   onSave: (url: string | null) => boolean;
 }) {
+  const field = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(url ?? "");
   // Every opening starts from the URL in use.
   const [wasOpen, setWasOpen] = useState(open);
@@ -299,6 +308,7 @@ export function CatalogUrlDialog({
       open={open}
       onOpenChange={onOpenChange}
       onCancel={() => onOpenChange(false)}
+      initialFocus={field}
       title={m.catalog_url_title()}
       description={m.catalog_url_text()}
       closeLabel={m.panel_close()}
@@ -324,10 +334,10 @@ export function CatalogUrlDialog({
       <div className="flex flex-col gap-2">
         <Label htmlFor="catalog-url">{m.catalog_url_label()}</Label>
         <Input
+          ref={field}
           id="catalog-url"
           type="url"
           value={value}
-          autoFocus
           placeholder={new URL(defaultUrl, appRoot()).href}
           aria-invalid={invalid || undefined}
           onChange={(event) => setValue(event.target.value)}

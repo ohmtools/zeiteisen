@@ -182,7 +182,12 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   without a Cancel does nothing then and shows no swipe handle. On phones
   the long or multi-step dialogs (subject editor, import, timetable
   picker) are pages of their own (`page`), over the groups page too, their
-  back arrow runs Cancel. Over a dialog only another dialog or a question:
+  back arrow runs Cancel. A popup leaves with the content it had
+  (`useWhileOpen`), and starts fresh on opening, not on closing. A field
+  focused on opening goes through `initialFocus`: with `autoFocus` the popup
+  takes the field itself for what had the focus before, and closing drops it
+  to the page (opened from the profile menu it goes back to the menu's button
+  either way). Over a dialog only another dialog or a question:
   the export's dates are the device's date fields, the subject editor's
   multi-date month opens in place (`Expand`). The grid's
   details are the one exception to `Popup` (one popover for the whole grid,

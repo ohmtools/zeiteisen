@@ -5,6 +5,7 @@ import { SubjectEditor, type EditRequest } from "@/components/SubjectEditor";
 import { TimetablePickerDialog } from "@/components/TimetablePickerDialog";
 import { UpdateDialog } from "@/components/UpdateDialog";
 import type { useProfiles } from "@/hooks/useProfiles";
+import { useWhileOpen } from "@/hooks/useWhileOpen";
 import type { Catalog } from "@/lib/primitives/catalog";
 import { timetableByName } from "@/lib/primitives/profile";
 import type { Subject } from "@/lib/primitives/subject";
@@ -54,6 +55,7 @@ export function AppDialogs({
   onAddEmpty: () => TimetableName | null;
   onRefreshCatalog: () => void;
 }) {
+  const mode = useWhileOpen(picking !== null, picking) ?? "add";
   return (
     <>
       <SubjectEditor
@@ -81,14 +83,14 @@ export function AppDialogs({
 
       <TimetablePickerDialog
         open={picking !== null}
-        mode={picking ?? "add"}
+        mode={mode}
         onOpenChange={(open) => {
           if (!open) onPickingChange(null);
         }}
         profiles={profiles.profiles}
         catalog={catalog}
         offline={!online}
-        target={picking === "add" ? profiles.active : undefined}
+        target={mode === "add" ? profiles.active : undefined}
         onRetry={onRefreshCatalog}
         onConfirm={(name, sources) => {
           // A profile and its timetables are created in one state change.

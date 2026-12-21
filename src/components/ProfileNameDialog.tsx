@@ -4,6 +4,7 @@ import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useWhileOpen } from "@/hooks/useWhileOpen";
 import { nameProblemText } from "@/lib/names";
 import { normalizeName } from "@/lib/primitives/name";
 
@@ -32,7 +33,9 @@ export function ProfileNameDialog({ open, mode, initial, taken, onOpenChange, on
   }
 
   const wanted = normalizeName(name);
-  const clash = taken(wanted);
+  // The answer changes with the closing: the profile renamed or copied is no
+  // longer excepted, or has just taken the name.
+  const clash = useWhileOpen(open, taken(wanted));
   // It becomes the file name of every download.
   const problem = nameProblemText(wanted);
   const invalid = !wanted || clash || problem !== null;

@@ -92,6 +92,10 @@ goes through primitives `storage.ts`.
 - `useNow` — owns nothing: the time, every minute and at once when the page
   comes back (`visibilitychange`, `pageshow`): a phone app resumed the next
   morning showed yesterday's day for up to a minute.
+- `useWhileOpen` — owns nothing: a popup's value while it is open, then the
+  last one it had. A popup is on screen for its exit animation after the state
+  behind it is gone; without this it showed its empty state on the way out
+  ("Update for ", "in the backup: 0", the new profile's name as taken).
 - `useSlideOnChange` — owns nothing: calls back with the direction a number
   moved (week, day, category) in a layout effect, so the animation started
   there covers the new state from its first frame; never on mount.

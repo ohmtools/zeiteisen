@@ -21,6 +21,7 @@ import {
 } from "@/components/DataDialogs";
 import { SkillDialog } from "@/components/SkillDialog";
 import { Button } from "@/components/ui/button";
+import { useWhileOpen } from "@/hooks/useWhileOpen";
 import { DEGREE_EXTENSION, type CatalogMode } from "@/lib/primitives/catalog";
 import type { Backup, OwnDegreeFile } from "@/lib/primitives/storage";
 import { downloadBackup, readBackupFile, restoreBackup } from "@/lib/backup";
@@ -150,6 +151,7 @@ export function useDataControls({
   const backupInput = useRef<HTMLInputElement>(null);
   // A backup read and checked, waiting for the user's confirmation.
   const [restoring, setRestoring] = useState<Backup | null>(null);
+  const shownBackup = useWhileOpen(restoring !== null, restoring);
   const [deleting, setDeleting] = useState(false);
 
   const pickBackup = async (file: File) => {
@@ -289,7 +291,7 @@ export function useDataControls({
         title={m.backup_restore_title()}
         description={m.backup_restore_text({
           current: profileCount,
-          count: restoring?.profiles.length ?? 0,
+          count: shownBackup?.profiles.length ?? 0,
         })}
         action={m.backup_restore_confirm()}
         destructive

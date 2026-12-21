@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { m } from "@/i18n";
 import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useWhileOpen } from "@/hooks/useWhileOpen";
 import { nameProblemText } from "@/lib/names";
 import { normalizeName, sameName } from "@/lib/primitives/name";
 import type { TimetableName } from "@/lib/primitives/timetable";
@@ -35,10 +36,15 @@ export function TimetableDialog({
     setShown(name);
     if (name !== null) setDraft(name);
   }
+  const field = useRef<HTMLInputElement>(null);
   const wanted = normalizeName(draft);
+  const clash = useWhileOpen(
+    name !== null,
+    name !== null && !sameName(wanted, name) && taken(wanted),
+  );
   const problem = !wanted
     ? m.tree_rename_empty()
-    : name !== null && !sameName(wanted, name) && taken(wanted)
+    : clash
       ? m.tree_rename_taken()
       : nameProblemText(wanted);
   const save = () => {
@@ -56,6 +62,7 @@ export function TimetableDialog({
       }}
       onCancel={onClose}
       title={m.timetable_manage_title()}
+      initialFocus={field}
       closeLabel={m.panel_close()}
       footer={
         <>
@@ -71,9 +78,9 @@ export function TimetableDialog({
       <div className="flex flex-col gap-2">
         <Label htmlFor="timetable-name">{m.profile_name()}</Label>
         <Input
+          ref={field}
           id="timetable-name"
           value={draft}
-          autoFocus
           aria-invalid={problem !== null || undefined}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => {

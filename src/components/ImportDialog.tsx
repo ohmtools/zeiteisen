@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useWhileOpen } from "@/hooks/useWhileOpen";
 import type { Catalog } from "@/lib/primitives/catalog";
 import { uniqueName, normalizeName } from "@/lib/primitives/name";
 import {
@@ -51,7 +52,7 @@ type Found = { source: SubjectsSource; local: boolean } | null;
 export function ImportDialog({
   open,
   onOpenChange,
-  profiles,
+  profiles: allProfiles,
   catalog,
   offline,
   initial,
@@ -69,11 +70,28 @@ export function ImportDialog({
   const [busy, setBusy] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const uploadInput = useRef<HTMLInputElement>(null);
-  // Bumped by every reset: an upload or import still awaiting a file or a
+  // Bumped by every way out: an upload or import still awaiting a file or a
   // download when the dialog closes finds it changed and does nothing.
   const session = useRef(0);
+  // Every opening starts fresh; what was entered stays while the popup leaves.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (open) {
+      setText("");
+      setFailed(false);
+      setPasted(null);
+      setName(null);
+      setExcluded(new Set());
+      setUploaded([]);
+      setBusy(false);
+    }
+  }
+  // Also without the profile just imported: its name would count as taken.
+  const profiles = useWhileOpen(open, allProfiles);
+  const link = useWhileOpen(open, initial ?? null);
 
-  const shared = pasted ?? initial ?? null;
+  const shared = pasted ?? link;
   const nameValue =
     name ??
     uniqueName(
@@ -113,20 +131,13 @@ export function ImportDialog({
     toast.warning(m.import_offline_warning());
   }, [open, shared, offline, missing]);
 
-  const reset = () => {
-    setText("");
-    setFailed(false);
-    setPasted(null);
-    setName(null);
-    setExcluded(new Set());
-    setUploaded([]);
-    setBusy(false);
+  const leave = () => {
     warned.current = null;
     session.current++;
   };
 
   const close = () => {
-    reset();
+    leave();
     onOpenChange(false);
   };
 
@@ -182,7 +193,7 @@ export function ImportDialog({
   };
 
   const confirm = async () => {
-    if (!shared || nameInvalid || !anyIncluded) return;
+    if (!open || busy || !shared || nameInvalid || !anyIncluded) return;
     const run = session.current;
     setBusy(true);
     const picked = shared.filter((_, i) => included(i));
@@ -203,7 +214,7 @@ export function ImportDialog({
       kind="dialog"
       open={open}
       onOpenChange={(next) => {
-        if (!next) reset();
+        if (!next) leave();
         onOpenChange(next);
       }}
       // Leaving cancels the whole import, also from the second step.
