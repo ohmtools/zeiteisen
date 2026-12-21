@@ -43,7 +43,10 @@ goes through primitives `storage.ts`.
   storage — the catalog's first install must not trigger Firefox's prompt.
   A refused write of what the catalog installs by itself is toasted once
   until a write succeeds (it tries again on every refresh), the user's own
-  every time. An uploaded file with events that end before they start is
+  every time. Own dates whose write was refused are the user's as long as
+  they show (`unsavedOwn`): the catalog installs nothing over them and a
+  backup says so (`sources`), while storage records nothing about them.
+  An uploaded file with events that end before they start is
   loaded, with a second toast naming them (`backwardEvents`): nothing shows
   them. "Use catalog dates" still downloading when a drop of the
   catalog's dates comes (ignore, another URL) or a restore reloads the page

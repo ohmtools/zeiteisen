@@ -170,7 +170,7 @@ export default function App() {
   } = useCatalog({
     mode: sources.mode,
     url: sources.url,
-    sources: sources.sources,
+    sources: dates.sources,
     onDates: dates.install,
     // Silent when another catalog is about to install its own dates.
     onDropDates: (next) => dates.removeCatalogDates({ quiet: next.mode !== "ignore" }),
@@ -487,7 +487,7 @@ export default function App() {
       dates: dates.dates,
       locations: own.locations,
       degrees: own.degrees,
-      sources: sources.sources,
+      sources: dates.sources,
       catalogMode: sources.mode,
       catalogUrl: sources.url,
       notes,

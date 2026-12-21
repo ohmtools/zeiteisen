@@ -10,6 +10,7 @@ import {
   isEntryContent,
   parseDates,
   type CatalogEntry,
+  type CatalogSources,
   type FetchJson,
 } from "@/lib/primitives/catalog";
 import type { SemesterDates } from "@/lib/primitives/meta";
@@ -17,7 +18,7 @@ import { DATES_KEY, loadDates, saveDates } from "@/lib/primitives/storage";
 
 type Sources = {
   datesManual: boolean;
-  sources: { dates: unknown };
+  sources: CatalogSources;
   markDates: (entry: CatalogEntry) => void;
   forgetDates: () => void;
   setDatesManual: (manual: boolean) => void;
@@ -28,8 +29,14 @@ type Sources = {
 // `switchToCatalogDates` hands control back.
 export function useSemesterDates(sources: Sources) {
   const [dates, setDates] = useState<SemesterDates | null>(loadDates);
+  // The dates shown are an own file the browser refused to store: the user's
+  // for as long as they show, and in a backup, though nothing stored says so.
+  const [unsavedOwn, setUnsavedOwn] = useState(false);
   // Dates installed or uploaded in another tab.
-  useStorageSync([DATES_KEY], () => setDates(loadDates()));
+  useStorageSync([DATES_KEY], () => {
+    setDates(loadDates());
+    setUnsavedOwn(false);
+  });
 
   // `false` when the browser refused the write: the dates still show until a
   // reload, and the caller records nothing about where they came from.
@@ -41,6 +48,7 @@ export function useSemesterDates(sources: Sources) {
   const refused = useRef(false);
   const apply = (next: SemesterDates | null, persist: boolean): boolean => {
     setDates(next);
+    setUnsavedOwn(false);
     const saved = saveDates(next);
     if (saved) {
       refused.current = false;
@@ -59,7 +67,9 @@ export function useSemesterDates(sources: Sources) {
 
   return {
     dates,
-    manual: sources.datesManual,
+    manual: unsavedOwn || sources.datesManual,
+    // Where the dates shown came from: what is stored, but for refused own ones.
+    sources: unsavedOwn ? { ...sources.sources, datesManual: true } : sources.sources,
 
     // A file the user picked by hand: theirs from now on. There is no panel
     // for it in the settings, so a refused file is a toast with zod's
@@ -71,7 +81,10 @@ export function useSemesterDates(sources: Sources) {
       const { backwardEvents, readDatesFile, toastUploadError } = upload;
       const result = await readDatesFile(file);
       if ("error" in result) return toastUploadError(result.error);
-      if (!apply(result.data, true)) return;
+      if (!apply(result.data, true)) {
+        setUnsavedOwn(true);
+        return;
+      }
       toast.success(m.upload_dates_loaded(), { description: m.upload_own_no_updates() });
       const backward = backwardEvents(result.data);
       if (backward.length > 0) {
@@ -95,6 +108,11 @@ export function useSemesterDates(sources: Sources) {
     removeCatalogDates: (options?: { quiet?: boolean }) => {
       drops.current++;
       if (sources.datesManual || sources.sources.dates === null) return;
+      // Own dates it refused to store stay in view, only the stored ones go.
+      if (unsavedOwn) {
+        if (saveDates(null)) sources.forgetDates();
+        return;
+      }
       if (!apply(null, false)) return;
       sources.forgetDates();
       if (!options?.quiet) toast.success(m.toast_catalog_dates_removed());
