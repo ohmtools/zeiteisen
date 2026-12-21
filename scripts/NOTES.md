@@ -18,11 +18,15 @@
   subjects, loaded from `src/lib/primitives/subject.ts` through jiti, so it is
   exactly what the app match and re-check against; every other file get
   `shortHash` of its parsed JSON. Missing subdirectory, unreadable file, a file
-  with another extension and a timetable that fail the schema are skipped with a
-  `skipped …` line on stderr, not fatal. Degree files are checked against
-  `degreeSchema` (`meta.ts`, through jiti) and warned about, never refused: a
-  file not matching the format, a timetable subject whose `degreeProgram` names
-  no `degrees/<name>.degree` (or a skipped or broken one, said so), and one
+  with another extension, a symlink (never followed: `catalog-remote` copies it
+  as a link, and the server refuses a target outside its root) and a timetable
+  that fail the schema are skipped with a `skipped …` line on stderr, not
+  fatal. `locations.json`, `dates.json` and the degree files are checked
+  against their schemas (`meta.ts`, through jiti) and warned about, never
+  refused: a file not matching the format, an empty list of locations or
+  subjects (what a misspelled key reads as), a timetable subject whose
+  `degreeProgram` names no `degrees/<name>.degree` (or a skipped or broken
+  one, said so), and one
   whose code (or the part before its last slash, with something after it, like
   `splitVariant`) is not in that file. Files are never merged, so a code in
   several files is fine. The index is still written. Every path segment is

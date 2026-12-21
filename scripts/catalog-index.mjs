@@ -28,7 +28,9 @@ const jiti = createJiti(import.meta.url);
 const { shortHash, subjectsFileSchema, subjectsHash } = await jiti.import(
   "../src/lib/primitives/subject.ts",
 );
-const { degreeSchema } = await jiti.import("../src/lib/primitives/meta.ts");
+const { degreeSchema, locationsSchema, semesterDatesSchema } = await jiti.import(
+  "../src/lib/primitives/meta.ts",
+);
 const { DEGREE_EXTENSION, DEGREES_DIR } = await jiti.import("../src/lib/primitives/catalog.ts");
 const { cleanName, nameFromFile, nameProblem, sameName } = await jiti.import(
   "../src/lib/primitives/name.ts",
@@ -59,7 +61,9 @@ const dir = options.positionals[0];
 
 // Every file below `sub` ending in one of `extensions`, subdirectories
 // included, as paths relative to the catalog root. Any other file is reported,
-// so a file the index leaves out never goes unnoticed.
+// so a file the index leaves out never goes unnoticed. Links are not followed:
+// `catalog-remote` copies them as links, and the server refuses a target
+// outside its root.
 async function filesIn(sub, extensions) {
   let entries;
   try {
@@ -72,8 +76,10 @@ async function filesIn(sub, extensions) {
     path.relative(dir, path.join(entry.parentPath, entry.name)).split(path.sep).join("/");
   const files = [];
   for (const entry of entries) {
-    if (!entry.isFile()) continue;
-    if (extensions.some((extension) => entry.name.endsWith(extension))) files.push(relative(entry));
+    if (entry.isDirectory()) continue;
+    const known = extensions.some((extension) => entry.name.endsWith(extension));
+    if (!entry.isFile()) process.stderr.write(`skipped ${relative(entry)}: a link, not a file\n`);
+    else if (known) files.push(relative(entry));
     else process.stderr.write(`skipped ${relative(entry)}: not ${extensions.join(" or ")}\n`);
   }
   return files.sort();
@@ -147,6 +153,27 @@ async function add(relative, kind, hashOf = shortHash) {
   }
 }
 
+// What the app reads from a file that is not a timetable, `null` when it does
+// not match the format or was skipped (`json` is `undefined`). The app then
+// has none of its content: worth a warning, not a refusal. So is an empty
+// `list`: the schema fills one in for a misspelled key.
+function readAs(relative, json, schema, list) {
+  if (json === undefined) return null;
+  const parsed = schema.safeParse(json);
+  if (parsed.success) {
+    if (list && parsed.data[list].length === 0) {
+      process.stderr.write(`warning: ${relative} lists no ${list}\n`);
+    }
+    return parsed.data;
+  }
+  const [issue] = parsed.error.issues;
+  const where = issue.path.length > 0 ? `${issue.path.join(".")}: ` : "";
+  process.stderr.write(
+    `warning: ${relative} does not match the format (${where}${issue.message})\n`,
+  );
+  return null;
+}
+
 // `degreeProgram` (file name in `degrees/` without `.degree`) -> its subject
 // codes (upper case, as the app compares them), `null` for a file that was
 // skipped or does not match the format. Files are never merged: a timetable
@@ -154,20 +181,10 @@ async function add(relative, kind, hashOf = shortHash) {
 // shows as a bare code in the app — worth a warning, not a refusal.
 const programs = new Map();
 
-// `json` is `undefined` when `add` skipped the file.
 function collectCodes(relative, json) {
   const program = relative.slice(DEGREES_DIR.length, -DEGREE_EXTENSION.length);
-  if (json === undefined) {
-    programs.set(program, null);
-    return;
-  }
-  const parsed = degreeSchema.safeParse(json);
-  if (!parsed.success) {
-    process.stderr.write(`warning: ${relative} does not match the degree format\n`);
-    programs.set(program, null);
-    return;
-  }
-  programs.set(program, new Set(parsed.data.subjects.map(({ code }) => code.toUpperCase())));
+  const degree = readAs(relative, json, degreeSchema, "subjects");
+  programs.set(program, degree && new Set(degree.subjects.map(({ code }) => code.toUpperCase())));
 }
 
 // Like `subjectInfoOf`: the whole code, else the part in front of the last
@@ -222,10 +239,10 @@ async function checkDegreesFlat() {
 }
 
 await checkDegreesFlat();
-await add("locations.json", "locations");
+readAs("locations.json", await add("locations.json", "locations"), locationsSchema, "locations");
 // One dates file, like one locations file: the app holds a single
 // `SemesterDates` and installs this one by itself.
-await add("dates.json", "dates");
+readAs("dates.json", await add("dates.json", "dates"), semesterDatesSchema);
 for (const relative of await filesIn("degrees", [DEGREE_EXTENSION])) {
   collectCodes(relative, await add(relative, "degrees"));
 }
