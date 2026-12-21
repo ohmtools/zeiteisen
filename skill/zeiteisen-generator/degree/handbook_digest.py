@@ -17,11 +17,12 @@ This script keeps the text and its label/value layout but:
 It does NOT decide which text belongs to which module: layouts differ too
 much between faculties. Use the index and `grep -n` on the digest to find
 each module, then read that range (see instructions.md, step 2).
-Needs: poppler-utils (pdftotext).
+Needs: poppler-utils (pdftotext); exit code 3 when it is missing.
 """
 
 import argparse
 import re
+import shutil
 import subprocess
 import sys
 from collections import Counter
@@ -64,6 +65,9 @@ def main():
     ap.add_argument("pdf")
     ap.add_argument("--out")
     args = ap.parse_args()
+    if not shutil.which("pdftotext"):
+        print("pdftotext missing: install poppler-utils and run again")
+        return 3
 
     raw = subprocess.run(
         ["pdftotext", "-enc", "UTF-8", "-layout", args.pdf, "-"],

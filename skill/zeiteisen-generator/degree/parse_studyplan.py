@@ -36,13 +36,15 @@ single catalogue module. `parent` / `parts` link parts (`15a`, `MOD2/1`) to
 their whole module; a parent's `lp` is the sum of its parts when the plan
 gives no own value ("derived": true).
 
-Exit code 0 = no issues, 2 = issues need a decision, 1 = not recognised.
+Exit code 0 = no issues, 2 = issues need a decision, 1 = not recognised,
+3 = poppler-utils missing.
 Needs: poppler-utils.
 """
 
 import argparse
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -264,6 +266,9 @@ def main():
     ap.add_argument("--outdir", default=".")
     ap.add_argument("--major", default=None)
     a = ap.parse_args()
+    if not shutil.which("pdftotext"):
+        print("pdftotext missing: install poppler-utils and run again")
+        sys.exit(3)
 
     rows, issues, tables, checked, block_start = [], [], 0, [], 0
     # block: the table or semester a row stands in; cut: whether its block starts
@@ -488,7 +493,10 @@ def main():
         lp = lp_text(m["lp"])
         print(f"  {m['id']:<10} {lp:>4} LP  {m['name'] or '(no name)'}{parts}{' [' + ','.join(flags) + ']' if flags else ''}")
 
-    slug = a.major or re.sub(r"[^A-Za-z0-9-]+", "-", Path(a.pdf).stem).strip("-")
+    if a.major:  # as given, less what no file name may hold on Windows
+        slug = re.sub(r'[<>:"/\\|?*\x00-\x1f\x7f]+', "-", a.major)
+    else:
+        slug = re.sub(r"[^A-Za-z0-9-]+", "-", Path(a.pdf).stem).strip("-")
     outdir = Path(a.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     out = outdir / f"plan_{slug}.json"

@@ -21,13 +21,14 @@ What it does (rules: instructions.md in this folder, step 1):
      deliverable; the .degree file is built from it.
 
 Exit code 0 = no issues, 2 = issues need a decision (usually a question for
-the user), 1 = not recognised.
+the user), 1 = not recognised, 3 = poppler-utils missing.
 Needs: poppler-utils.
 """
 
 import argparse
 import json
 import re
+import shutil
 import subprocess
 import sys
 from collections import OrderedDict
@@ -163,6 +164,9 @@ def main():
     ap.add_argument("pdf")
     ap.add_argument("--outdir", default=".")
     args = ap.parse_args()
+    if not shutil.which("pdftotext"):
+        print("pdftotext missing: install poppler-utils and run again")
+        return 3
 
     rows, meta, issues = [], {}, []
     for words in pages(args.pdf):
@@ -317,7 +321,9 @@ def main():
     fac = meta.get("faculty", "faculty")
     out = Path(args.outdir)
     out.mkdir(parents=True, exist_ok=True)
-    path = out / f"list_{fac}.json"
+    # the faculty comes from the PDF: only what a file name may hold on Windows too
+    slug = re.sub(r'[<>:"/\\|?*\x00-\x1f\x7f]+', "-", fac)
+    path = out / f"list_{slug}.json"
     path.write_text(
         json.dumps(
             {
