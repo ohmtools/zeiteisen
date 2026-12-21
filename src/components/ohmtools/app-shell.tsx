@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -14,7 +15,9 @@ import { cn } from "@/lib/utils";
 import { AppToaster } from "@/components/ohmtools/app-toaster";
 import { ThemeProvider } from "@/components/ohmtools/theme-provider";
 import { bottomBar } from "@/lib/ohmtools/bottom-bar-height";
-import { useMedia, useStep, SHORT_QUERY } from "@/lib/ohmtools/steps";
+import { withoutMotion } from "@/lib/ohmtools/motion";
+import { followHistory, openLevel, type Layer } from "@/lib/ohmtools/page-history";
+import { useStep } from "@/lib/ohmtools/steps";
 
 // The app shell of DESIGN.md, "App shell": one viewport tall, a header, the
 // content, a sidebar on wide screens, a bar at the bottom on phones, pages
@@ -38,19 +41,32 @@ export function useShell(): Shell {
   return shell;
 }
 
-// Marks a page of its own as open while `active`.
-export function usePage(active: boolean) {
-  const { addPage } = useShell();
-  useEffect(() => (active ? addPage() : undefined), [active, addPage]);
+// While `open`, the browser's back does `back` instead of leaving the app
+// (`lib/ohmtools/page-history.ts`): what the back arrow of a page of its own
+// does. `layer`: the page, a sub view on it, or a dialog's page over both,
+// each a level of its own.
+export function useBack(open: boolean, layer: Layer, back: () => void) {
+  const onBack = useEffectEvent((seen: boolean) => (seen ? withoutMotion(back) : back()));
+  useEffect(() => (open ? openLevel(layer, (seen) => onBack(seen)) : undefined), [open, layer]);
 }
 
-// The shell's place for pages of its own, marked as open while `active`;
-// `null` outside an `AppShell` (a popup on an error screen), where the caller
-// falls back to another element.
-export function usePageSlot(active: boolean): HTMLElement | null {
+// Marks a page of its own as open while `active`. `onBack` is what its back
+// arrow does; the browser's back then does the same.
+export function usePage(active: boolean, onBack?: () => void) {
+  const { addPage } = useShell();
+  useEffect(() => (active ? addPage() : undefined), [active, addPage]);
+  useBack(active && onBack !== undefined, "page", () => onBack?.());
+}
+
+// The shell's place for a dialog's page (`ResponsiveDialog page`), over every
+// other page, marked as open while `active`, `onBack` as in `usePage`; `null`
+// outside an `AppShell` (a popup on an error screen), where the caller falls
+// back to another element.
+export function usePageSlot(active: boolean, onBack?: () => void): HTMLElement | null {
   const shell = useContext(ShellContext);
   const addPage = shell?.addPage;
   useEffect(() => (active && addPage ? addPage() : undefined), [active, addPage]);
+  useBack(active && shell !== null && onBack !== undefined, "dialog", () => onBack?.());
   return shell?.slots.page ?? null;
 }
 
@@ -58,6 +74,7 @@ export function AppShell({
   title,
   brand,
   actions,
+  toasterLabel,
   className,
   children,
 }: {
@@ -68,18 +85,19 @@ export function AppShell({
   brand: ReactNode;
   // Right in the header: the panels' icon buttons, the settings last.
   actions?: ReactNode;
+  // The name of the region the toasts appear in, in the app's language (the
+  // shortcut that leads there is added to it); "Notifications" without it.
+  toasterLabel?: string;
   className?: string;
   // The content. The element groups go anywhere inside.
   children: ReactNode;
 }) {
   const step = useStep();
-  const short = useMedia(SHORT_QUERY);
   const [slots, setSlots] = useState<Shell["slots"]>({});
   const [pages, setPages] = useState(0);
   const header = useRef<HTMLDivElement>(null);
   const brandRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
-  const viewsRef = useRef<HTMLDivElement | null>(null);
   // One stable ref per slot: a new function each render would unset and
   // set the slot again, a state change every render.
   const refs = useMemo(() => {
@@ -93,10 +111,7 @@ export function AppShell({
       return () => set(name, undefined);
     };
     return {
-      views: (element: HTMLDivElement | null) => {
-        viewsRef.current = element;
-        return ref("views")(element);
-      },
+      views: ref("views"),
       sidebar: ref("sidebar"),
       page: ref("page"),
       bar: (element: HTMLElement | null) => {
@@ -115,36 +130,43 @@ export function AppShell({
     return () => setPages((n) => n - 1);
   }, []);
   const shell = useMemo(() => ({ slots, addPage }), [slots, addPage]);
+  useEffect(followHistory, []);
 
-  // Compact screens that are not short: when one header row does not hold
-  // the brand, the views and the actions, the views take a second row.
+  // From compact on, `short:` screens too: when one header row does not hold
+  // the brand, the views and the actions, the views take a second row. What
+  // is measured is the same in both: brand and actions stand in the first
+  // row either way, and the views keep their own width (`w-max shrink-0`)
+  // wherever they stand, so the answer cannot flip the question. Moving the
+  // views makes a new element of them (`slots.views`), observed from then on.
   const [wrap, setWrap] = useState(false);
+  const viewsSlot = slots.views;
   useLayoutEffect(() => {
     const row = header.current;
-    if (!row || step === "narrow" || short) {
+    if (!row || step === "narrow") {
       setWrap(false);
       return;
     }
     const measure = () => {
-      const views = viewsRef.current?.scrollWidth ?? 0;
-      // Three 16px gaps and the 1px divider between brand, views and actions.
+      const views = viewsSlot?.offsetWidth ?? 0;
+      // Three 16px gaps and the 1px divider between brand, views and actions,
+      // less the 8px the actions reach into the padding (`-mr-2`).
       const need =
-        (brandRef.current?.offsetWidth ?? 0) + views + (actionsRef.current?.offsetWidth ?? 0) + 49;
+        (brandRef.current?.offsetWidth ?? 0) + views + (actionsRef.current?.offsetWidth ?? 0) + 41;
       const style = getComputedStyle(row);
       const room = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       setWrap(views > 0 && need > room);
     };
     const observer = new ResizeObserver(measure);
-    for (const element of [row, brandRef.current, actionsRef.current, viewsRef.current]) {
+    for (const element of [row, brandRef.current, actionsRef.current, viewsSlot]) {
       if (element) observer.observe(element);
     }
     measure();
     return () => observer.disconnect();
-  }, [step, short]);
+  }, [step, viewsSlot]);
 
   const inert = pages > 0;
   const views = (
-    <div ref={refs.views} className="flex w-max min-w-0 items-center gap-4 empty:hidden" />
+    <div ref={refs.views} className="flex w-max shrink-0 items-center gap-4 empty:hidden" />
   );
 
   return (
@@ -232,7 +254,7 @@ export function AppShell({
             aria-hidden
             className="fixed inset-x-0 top-0 z-40 hidden h-[calc(env(safe-area-inset-top)+12px)] bg-background supports-[-webkit-touch-callout:none]:[@media(display-mode:standalone)]:[@media(height>=600px),(orientation:portrait)]:block"
           />
-          <AppToaster />
+          <AppToaster containerAriaLabel={toasterLabel} />
         </div>
       </ThemeProvider>
     </ShellContext>

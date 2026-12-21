@@ -31,18 +31,22 @@ Designentscheidungen"; this file keeps what the code has to hold to.
     bottom (within thumb reach, user decision) the view tabs, the week nav
     (or the week filter) and the two-line day bar, the picked day red. A
     panel (and the settings) is a page of its own over all that, with a back
-    arrow; the rest is inert under it.
+    arrow; the rest is inert under it. The browser's back does what the
+    arrow does, level by level (the category, then the groups; a section,
+    then the settings; the design's `page-history.ts`, its
+    specs/app-shell.md "Back"): one history entry per open level, with the
+    address and `history.state` left as they are.
   - **Compact** (from 40rem, or under 600px height in landscape: a phone
     turned sideways, iPads upright, small laptops): the whole week, one
-    header row (week nav as "‹ CW 43 [today] ›", range from `md`; on an
-    iPad upright in German the views take a second row), panels as a 380px
+    header row (week nav as "‹ CW 43 [today] ›", range from `md`; what does
+    not fit there goes to a second row: on an iPad upright in German, on a
+    small phone sideways, 667px, with a long profile name), panels as a 380px
     sheet from the right. On `short` screens blocks show code and kinds
     only, every second hour is labelled, the header is 48px and the details
-    are a sheet from the right. The design's shell never gives them a second
-    row, so the one is kept tight (the range from 56rem, the profile's name
-    capped at 7rem, narrower filter tabs and divider): it fits from 740px
-    on. Below (an iPhone SE's 667px) the week nav or filter still runs under
-    the buttons; that takes a change in the shell.
+    are a sheet from the right. A second header row costs them 48px, so the
+    first is kept tight (the range from 56rem, the profile's name capped at
+    7rem, narrower filter tabs and divider): the week fits in one from 740px
+    on.
   - **Wide** (from 64rem at any height, the design's: large iPads, iPads
     in landscape also under Safari's tab and favourites bars, desktops and
     laptops; user decision 2026-12-17, needed 700px of height before; a
@@ -177,8 +181,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   off while a year is half typed (the field reads year 2, then 20, …).
 - Transient feedback is a toast (`toast()` from `@/lib/ohmtools/toast`),
   never a panel; on phones above the bottom bar (`--bottom-bar`), elsewhere
-  bottom right. Copying the link toasts too
-  (user decision), on top of the button's inline "Copied".
+  bottom right. The region they appear in, a landmark for screen readers,
+  is named by `app_toasts` (`AppShell`'s `toasterLabel`). Copying the link
+  toasts too (user decision), on top of the button's inline "Copied".
 - A region that scrolls inside a dialog clips what its children draw
   outside their box: a field's 3px focus ring was cut off on the left. Such
   a region with fields in it keeps 4px of room on every side (`-m-1 p-1`,
@@ -193,12 +198,13 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   without a Cancel does nothing then and shows no swipe handle. On phones
   the long or multi-step dialogs (subject editor, import, timetable
   picker) are pages of their own (`page`), over the groups page too, their
-  back arrow runs Cancel. A popup leaves with the content it had
-  (`useWhileOpen`), and starts fresh on opening, not on closing. A field
-  focused on opening goes through `initialFocus`: with `autoFocus` the popup
-  takes the field itself for what had the focus before, and closing drops it
-  to the page (opened from the profile menu it goes back to the menu's button
-  either way). Over a dialog only another dialog or a question:
+  back arrow and the browser's back run Cancel. A popup leaves with the
+  content it had (`useWhileOpen`), and starts fresh on opening, not on
+  closing. A field focused on opening goes through `initialFocus`: with
+  `autoFocus` the popup takes the field itself for what had the focus before,
+  and closing drops it to the page (opened from the profile menu it goes back
+  to the menu's button either way). Over a dialog only another dialog or a
+  question:
   the export's dates are the device's date fields, the subject editor's
   multi-date month opens in place (`Expand`). The grid's
   details are the one exception to `Popup` (one popover for the whole grid,

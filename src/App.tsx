@@ -780,6 +780,7 @@ export default function App() {
             welcome={welcome}
           />
         }
+        toasterLabel={m.app_toasts()}
       >
         {/* "Week | General" with the week (or the week filter): in the header
             from compact on, in the bar at the bottom on phones, the day bar

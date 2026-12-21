@@ -4,6 +4,7 @@ import { ChevronRight, X, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useBack } from "@/components/ohmtools/app-shell";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
 import { transition } from "@/lib/ohmtools/motion";
 
@@ -105,9 +106,10 @@ export function SettingsDialog({
 
 // Phones and compact screens: a page listing the sections as 56px rows, each
 // with what is set now, and each section a page of its own one level deeper
-// (back goes to the list, the list's back closes the settings). The pages
-// come in by the view transitions `forward` and `back`. With `section` it
-// opens at that section's page; back still leads to the list.
+// (back goes to the list, the list's back closes the settings; the browser's
+// back does the same). The pages come in by the view transitions `forward`
+// and `back`. With `section` it opens at that section's page; back still
+// leads to the list.
 export function SettingsPage({
   onClose,
   sections,
@@ -119,6 +121,7 @@ export function SettingsPage({
   const section = sections.find((one) => one.key === key);
   const go = (next: string | null) =>
     transition(next === null ? "back" : "forward", () => setKey(next));
+  useBack(section !== undefined, "sub", () => go(null));
 
   if (!section) {
     return (

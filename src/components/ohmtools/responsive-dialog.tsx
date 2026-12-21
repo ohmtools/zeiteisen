@@ -28,7 +28,7 @@ import { useStep } from "@/lib/ohmtools/steps";
 //
 // `page`: a dialog longer than one screen or with several steps is a page of
 // its own on phones instead of a drawer (DESIGN.md, "Popups"), coming in from
-// the right; its back arrow and Esc run `onCancel`.
+// the right; its back arrow, the browser's back and Esc run `onCancel`.
 export function ResponsiveDialog({
   open,
   onOpenChange,
@@ -58,7 +58,9 @@ export function ResponsiveDialog({
 }) {
   const narrow = useStep() === "narrow";
   const dismiss = onCancel ?? "block";
-  const slot = usePageSlot(narrow && page && open);
+  // The browser's back is a way to leave without choosing, too: without
+  // `onCancel` it does nothing.
+  const slot = usePageSlot(narrow && page && open, () => onCancel?.());
 
   if (narrow && page && slot) {
     if (!open) return null;

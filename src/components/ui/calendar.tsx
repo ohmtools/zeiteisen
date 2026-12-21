@@ -162,6 +162,9 @@ function CalendarDayButton({
 
   return (
     <Button
+      // Hand-edit: shadcn's Base UI version makes the ref and leaves it off
+      // the button, so the arrow keys never moved the focus.
+      ref={ref}
       variant="ghost"
       size="icon"
       data-day={day.date.toLocaleDateString(locale?.code)}

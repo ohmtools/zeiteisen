@@ -3,7 +3,7 @@ import { useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 
 import { createPortal } from "react-dom";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
 import { PanelSheet } from "@/components/ohmtools/panel-sheet";
-import { usePage, useShell } from "@/components/ohmtools/app-shell";
+import { useBack, usePage, useShell } from "@/components/ohmtools/app-shell";
 import { useStep } from "@/lib/ohmtools/steps";
 
 // The element group "Panel" (DESIGN.md, "Which group"): used beside the
@@ -14,7 +14,8 @@ import { useStep } from "@/lib/ohmtools/steps";
 // time, or where the app allows two and they fit beside the content (from
 // 100rem) up to two, each a sidebar of its own. A sub view of the panel (zeiteisen's
 // category) passes `onBack`: its back arrow shows on every step and returns
-// to the panel's main view. On wide screens the person drags the sidebar's
+// to the panel's main view. On phones the browser's back does what the back
+// arrow does. On wide screens the person drags the sidebar's
 // left edge to the width they like, within the panel's `width` range; the
 // width stays on this device (`storageKey`).
 export function Panel({
@@ -61,7 +62,9 @@ export function Panel({
 }) {
   const step = useStep();
   const { slots } = useShell();
-  usePage(open && step === "narrow");
+  const page = open && step === "narrow";
+  usePage(page, onClose);
+  useBack(page && onBack !== undefined, "sub", () => onBack?.());
   const range = { min: width.min, max: Math.max(width.min, width.max) };
   const initial = clamp(width.initial ?? DEFAULT_WIDTH.initial, range);
   const [stored, setStored] = useState(() => ({ key: storageKey, width: readWidth(storageKey) }));

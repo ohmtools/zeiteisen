@@ -17,6 +17,7 @@ export const DURATION_IN = 560;
 export const DURATION_OUT = 400;
 
 let running = 0;
+let still = false;
 
 const READY_WAIT_MS = 400;
 
@@ -30,6 +31,7 @@ const READY_WAIT_MS = 400;
 // `READY_WAIT_MS`, the browser keeps showing the old shot.
 export function transition(kind: string, update: () => void, ready?: () => boolean): void {
   if (
+    still ||
     typeof document.startViewTransition !== "function" ||
     document.visibilityState !== "visible" ||
     reducedMotion()
@@ -47,10 +49,23 @@ export function transition(kind: string, update: () => void, ready?: () => boole
       await new Promise((done) => setTimeout(done, 16));
     }
   });
-  // A newer transition skips this one: only the last one clears the mark.
+  // A newer transition skips this one, which is no error (two levels closed at
+  // once); only the last one clears the mark.
+  shown.ready.catch(() => {});
   void shown.finished.finally(() => {
     if (running === mine) delete root.dataset.transition;
   });
+}
+
+// Runs `action` and shows what it changes at once, without a transition or a
+// slide: the browser has moved the page itself (a swipe back).
+export function withoutMotion(action: () => void): void {
+  still = true;
+  try {
+    flushSync(action);
+  } finally {
+    still = false;
+  }
 }
 
 // How a group's open state changes (`usePanels`, `useArea`). `also`: what
@@ -83,7 +98,7 @@ export function slideIn(
   direction: -1 | 0 | 1,
   { distance = 24, delay = 0, duration = DURATION_IN } = {},
 ): void {
-  if (reducedMotion()) return;
+  if (still || reducedMotion()) return;
   element.animate(
     [
       { opacity: 0, transform: `translateX(${direction * distance}px)` },
