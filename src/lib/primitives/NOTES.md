@@ -187,7 +187,9 @@ once, so a stall costs one timeout, not one per file. Each name of a path is
 encoded (`#`, `%` in a file name). An index entry the app cannot read (a
 kind of a later version) is left out alone (`parseCatalogIndex`), not the
 whole catalog.
-Origin paths are relative to `timetables/`. `degrees/` is flat (user
+Origin paths are relative to `timetables/` and lead all the way to the file:
+timetables may be sorted into any subdirectories there (`semester/`,
+`custom/`, …; user requirement). `degrees/` is flat (user
 decision): `*.degree` right in it, the index generator refuses a
 subdirectory; an entry in one or without `.degree` is ignored
 (`degreeProgramOf` = `null`). `index.json` is `version: 1`; installed clients

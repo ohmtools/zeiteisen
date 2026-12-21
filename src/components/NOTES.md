@@ -192,6 +192,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   while nothing changed it since) and notes replaced by an upload. Questions
   stay for what cannot be undone: "Delete data…", loading a backup, a
   catalog timetable turning local.
+- Popups stay mounted: one keeps showing its last content while it closes
+  (`shown`), and every opening starts afresh (`wasOpen`).
 - Own file extensions, JSON inside (user decision, so users tell the files
   apart): `.timetable`, `.profile`, `.backup`, `.degree`; the pickers accept
   only their own. Downloads go out as `application/octet-stream` so no browser
@@ -391,7 +393,8 @@ label]`, several as `@[day day … time? label]` (the time when they share
   with a word shaped like a kind or group ("WF Robotik", "Physik 1.1")
   keeps the links the picker wrote for it, released ones included.
   A link followed after an edit is written back in the picker's order.
-- N anywhere outside a field, dialog or menu (App, `isNotesShortcut`) opens
+- N anywhere outside a field, dialog or menu (App, `isNotesShortcut`; not on
+  phones, the design's rule) opens
   the notes panel with the caret at the end (`flushSync` and
   `motion: false`: the text area has to be on screen to take the focus). Escape in the text area goes back to the
   grid.
@@ -609,6 +612,8 @@ label]`, several as `@[day day … time? label]` (the time when they share
   still checked on confirm. Every way out of a dialog resets it. A confirm or
   upload still waiting on a download when the dialog closes is dropped,
   never applied late.
+- Opening the picker or the import asks the catalog again: the page may have
+  read the index hours ago.
 - `ImportDialog` always creates a NEW profile: a profile file imports at once;
   a link asks for the name and shows per timetable where its content is found
   (a local copy, the catalog, or missing — upload it right there).

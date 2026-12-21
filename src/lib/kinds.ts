@@ -1,9 +1,7 @@
 import type { Kind } from "@/lib/primitives/subject";
 import { colourKind } from "@/lib/layout";
 
-// Blocks are coloured by kind only, never by timetable (user decision): the
-// most specific kind of the subject (`colourKind`). Static class names, so
-// Tailwind sees them.
+// Whole class names: Tailwind finds them by scanning the source text.
 export const KIND_CLASS: Record<Kind, string> = {
   SU: "bg-kind-su border-kind-su-border",
   Ue: "bg-kind-ue border-kind-ue-border",

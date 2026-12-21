@@ -38,13 +38,9 @@ import { buildingLinks, subjectInfoOf } from "@/lib/primitives/overrides";
 import { OverridesContext } from "@/components/OverridesContext";
 import { useNow } from "@/hooks/useNow";
 
-// Where a block sits in its day column: its lane of `lanes`, from `start` to
-// `end` minutes of the day. `null` in the `other` column, where blocks sit in
-// the flow and name their day and time instead.
+// Minutes of the day; `null` in the `other` column, which has no hours.
 export type BlockPlace = { lane: number; lanes: number; start: number; end: number } | null;
 
-// The block's box in the column: 2px between neighbours and to the column's
-// edges, 1px off the hour lines, so touching blocks never merge.
 function placeStyle(place: NonNullable<BlockPlace>): React.CSSProperties {
   const total = (LAST_HOUR - FIRST_HOUR) * 60;
   const start = place.start - FIRST_HOUR * 60;
@@ -58,41 +54,25 @@ function placeStyle(place: NonNullable<BlockPlace>): React.CSSProperties {
   };
 }
 
-// Marks a block (`data-subject-block`), so a press on one is no outside press
-// for the popup.
 const BLOCK_SELECTOR = "[data-subject-block]";
 
-// A block comes in with a short fade and zoom (a group switched on, another
-// filter, the first paint); dimming, the related ring and the press ease
-// instead of snapping; hover lifts its colour a little. All CSS: a block's
-// cost multiplies by hundreds.
 const BLOCK_MOTION =
   "animate-in fade-in-0 zoom-in-95 animation-duration-400 duration-200 ease-out transition-[opacity,box-shadow,scale,filter] hover:brightness-[0.97] active:scale-[0.97] dark:hover:brightness-125";
 
-// A tap that moved this far is a swipe (day change), not a click on the block.
 const TAP_MAX_PX = 10;
 
-// The height a block in the hour grid needs for its three lines (name, kinds,
-// room) uncut, as a CSS length: three 16px lines, the `py-1` and the border,
-// plus the 2px it keeps off the hour lines. Keep in step with the classes
-// below.
+// Three 16px lines, `py-1`, the border and the 2px off the hour lines: keep in
+// step with the block's classes.
 export const BLOCK_MIN_HEIGHT = "(3 * 1rem + 0.5rem + 4px)";
 
-// A tap, click, Enter or Space: where the popup should open, the block that
-// focus returns to when it closes, and whether the keys opened it.
 export type Press = (
   point: { x: number; y: number },
   block: HTMLElement,
   keyboard: boolean,
 ) => void;
 
-// The press handling every block shares: a positioned <div> with the button
-// role and keys, not a <button>. One popup serves every block
-// (`SubjectPopup`, in the grid): a popover root per block cost most of the
-// first render of a full grid.
 function usePress(onPress: Press) {
   const down = useRef<{ x: number; y: number } | null>(null);
-  // Opened with Enter / Space, the popup opens beside the block itself.
   const pressBeside = (block: HTMLElement) => {
     const box = block.getBoundingClientRect();
     onPress({ x: box.right, y: box.top }, block, true);
@@ -105,15 +85,12 @@ function usePress(onPress: Press) {
     onPointerDown: (event: React.PointerEvent) => {
       down.current = { x: event.clientX, y: event.clientY };
     },
-    // A press does not move focus: out of a popup opened with the keys
-    // (focus inside) it would close it ("focus-out") before the click could
-    // toggle it, and a press on the open block would reopen it. Closing
-    // hands focus back to the block anyway.
+    // Focus leaving a popup the keys opened would close it ("focus-out") before
+    // the click can toggle it.
     onMouseDown: (event: React.MouseEvent) => event.preventDefault(),
     onClick: (event: React.MouseEvent<HTMLElement>) => {
       const from = down.current;
       down.current = null;
-      // Swiping across a block changes the day; do not open the popup then.
       if (
         from &&
         (Math.abs(event.clientX - from.x) > TAP_MAX_PX ||
@@ -121,24 +98,20 @@ function usePress(onPress: Press) {
       ) {
         return;
       }
-      // The popup opens where the pointer was, not centred on the block. A
-      // click without a pointer (`detail` 0, no coordinates, e.g. from
-      // assistive technology) opens it beside the block.
+      // `detail` 0: a click without a pointer, as assistive technology sends
+      // it.
       if (event.detail === 0) pressBeside(event.currentTarget);
       else onPress({ x: event.clientX, y: event.clientY }, event.currentTarget, false);
     },
     onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
       if (event.target !== event.currentTarget) return;
       if (event.key !== "Enter" && event.key !== " ") return;
-      // Space would scroll the grid.
       event.preventDefault();
       pressBeside(event.currentTarget);
     },
   };
 }
 
-// What a block says besides its name: the kinds and the group ("SU, Ue ·
-// 2.2"). Subjects without a group show the kinds alone.
 function kindsLine(entry: Entry): string {
   const kinds = entry.subject.kind.join(", ");
   return entry.subject.group ? `${kinds} · ${groupName(entry.subject.group)}` : kinds;
@@ -147,23 +120,14 @@ function kindsLine(entry: Entry): string {
 type Props = {
   entry: Entry;
   place: BlockPlace;
-  // The general view: the block names its rhythm ("even weeks", "G1").
   general: boolean;
-  // Compact screens: name and kinds only.
   brief: boolean;
-  // SH1/SH2 in the current-week view: shown, but the date range is unknown.
   unclear?: boolean;
-  // Another group cell is hovered in the tree (desktop): this block steps back.
   dimmed?: boolean;
-  // A block of the same subject is hovered in the grid: a faint ring.
   related?: boolean;
-  // Mouse enters (the subject's name) or leaves (null) the block.
   onHover?: (name: string | null) => void;
-  // This block's details are the ones open: it gets a light border.
   expanded: boolean;
-  // A link in the notes points at it: the notes' mark in its corner.
   noted?: boolean;
-  // A link in the notes was followed to it: it pulses for a moment.
   flashing?: boolean;
   onPress: Press;
 };
@@ -184,8 +148,6 @@ export function SubjectBlock({
 }: Props) {
   const { subject, meeting, dates } = entry;
   const press = usePress(onPress);
-  // What the position does not tell: the dates, and in the `other` column
-  // (no hour rows) the weekday and the time.
   const datesLabel =
     dates.length === 1
       ? dateLabel(dates[0])
@@ -202,8 +164,6 @@ export function SubjectBlock({
           .join(" · ")
       : null;
   const rhythm = general ? rhythmShort(subject.repeat) : null;
-  // A screen reader has no position to go by: a block in the hour grid says
-  // its day (or date) and time, every block its timetable.
   const spoken = [
     place === null ? null : (datesLabel ?? dayName(meeting.day)),
     place === null ? null : timeRangeLabel(meeting),
@@ -218,10 +178,8 @@ export function SubjectBlock({
       {...press}
       aria-expanded={expanded}
       data-flash={flashing ? "" : undefined}
-      // Every line centred (user decision). Clipped only below: a room wider
-      // than the block runs out over padding, border and gap on both sides,
-      // it is never cut (user decision). `clip`, not `hidden`: `hidden` on
-      // one axis turns `visible` on the other into `auto`.
+      // `clip`, not `hidden`, which would turn `overflow-x: visible` into
+      // `auto`.
       className={cn(
         "flex cursor-pointer flex-col items-center overflow-x-visible overflow-y-clip rounded-sm border px-2 py-1 text-center text-xs leading-4 outline-none focus-visible:ring-2 focus-visible:ring-ring",
         BLOCK_MOTION,
@@ -233,7 +191,6 @@ export function SubjectBlock({
         flashing && "z-[3] ring-2 ring-foreground motion-safe:animate-pulse",
       )}
       style={place ? placeStyle(place) : undefined}
-      // Mouse only: a tap would leave the highlight behind.
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") onHover?.(subject.name);
       }}
@@ -241,8 +198,6 @@ export function SubjectBlock({
         if (event.pointerType === "mouse") onHover?.(null);
       }}
     >
-      {/* Never cut or broken inside: a column too narrow for it gathers its
-          blocks instead (`fitDay`). */}
       <span
         className={cn(
           "font-semibold break-normal whitespace-nowrap text-foreground",
@@ -251,7 +206,6 @@ export function SubjectBlock({
       >
         {subject.name}
       </span>
-      {/* The notes' own icon (the header's): a link there points here. */}
       {noted && (
         <StickyNote
           aria-hidden
@@ -263,8 +217,6 @@ export function SubjectBlock({
       {!brief && when && (
         <span className="max-w-full truncate font-mono text-block-room">{when}</span>
       )}
-      {/* Never cut, whatever the width (user decision): centred, it runs out
-          evenly on both sides. */}
       {!brief && meeting.location && (
         <span className="font-mono whitespace-nowrap text-block-room">{meeting.location}</span>
       )}
@@ -274,10 +226,6 @@ export function SubjectBlock({
   );
 }
 
-// Blocks a column too narrow for every lane gathers (`fitDay`): dashed, the
-// codes one under the other, "+n" for those that do not fit. A press lists
-// them (`CollectedList`). A followed link naming one of them pulses it like
-// a block of its own.
 export function CollectedBlock({
   entries,
   place,
@@ -289,7 +237,6 @@ export function CollectedBlock({
 }: {
   entries: Entry[];
   place: NonNullable<BlockPlace>;
-  // How many lines the block has room for, from its height.
   rows: number;
   dimmed: boolean;
   expanded: boolean;
@@ -298,7 +245,6 @@ export function CollectedBlock({
 }) {
   const press = usePress(onPress);
   const kinds = [...new Set(entries.flatMap((entry) => entry.subject.kind))].join(", ");
-  // One line for the kinds; past the room the rest is "+n".
   const room = Math.max(1, rows - 1);
   const shown = entries.length <= room ? entries : entries.slice(0, Math.max(0, room - 1));
   const more = entries.length - shown.length;
@@ -331,55 +277,31 @@ export function CollectedBlock({
   );
 }
 
-// What a press on a block opens: the details of one block, or the list of a
-// collected one.
 export type Popup = { kind: "details"; entry: Entry } | { kind: "list"; entries: Entry[] } | null;
 
-// What the details can do besides showing: everything that changes the
-// profile is left out while it is locked.
 export type DetailActions = {
   locked: boolean;
-  // Switches the block's class off (the tree's checkbox).
   onDisable: (entry: Entry) => void;
-  // Opens the subject editor for it.
   onEdit: (entry: Entry) => void;
-  // Asks which timetable gets a copy of its class.
   onCopy: (entry: Entry) => void;
-  // Shows its group cell in the tree.
   onJump: (entry: Entry) => void;
-  // "Module description": the dialog lives in the deferred chunk.
   onInfo?: (info: SubjectInformation) => void;
-  // The links in the notes pointing at this block (week view only: a link
-  // names a date).
   mentionsOf?: (entry: Entry) => Mention[];
-  // "Go to note": the notes, scrolled to the line starting at `start`.
   onOpenNote?: (start: number) => void;
-  // "Mention in the notes": a new task linking to the block. Not locked by
-  // the profile's lock: the notes are no part of it.
   onMention?: (entry: Entry) => void;
 };
 
 type PopupProps = {
   open: boolean;
-  // Kept while the popup closes; `null` once its block is no longer in the
-  // grid.
   content: Popup;
-  // Where the press was: the popup opens there.
   point: { x: number; y: number };
-  // Focus goes back to it on closing, while it is still in the page.
   block: HTMLElement | null;
-  // Opened with the keys: focus moves into the popup. A tap or click leaves
-  // it where it is, as the popover trigger did.
   keyboard: boolean;
-  // Closing leaves the focus where an action put it (the notes).
   stay?: boolean;
   onClose: () => void;
   children: ReactNode;
 };
 
-// The one popup of the grid on iPad and desktop. A press on a block is no
-// outside press: the block's own click switches to it, or closes the popup
-// on the block it belongs to, as a trigger would.
 export function SubjectPopup({
   open,
   content,
@@ -425,7 +347,6 @@ export function SubjectPopup({
   );
 }
 
-// The collected block's subjects, each opening its details.
 export function CollectedList({
   entries,
   onPick,
@@ -461,8 +382,6 @@ export function CollectedList({
   );
 }
 
-// Whether the meeting is running now: today's date (or, in the general view,
-// today's weekday) and the clock between its start and end.
 function runningNow(entry: Entry, now: Date, general: boolean): boolean {
   const { meeting } = entry;
   const today = general
@@ -474,9 +393,6 @@ function runningNow(entry: Entry, now: Date, general: boolean): boolean {
 
 const LINK = "underline underline-offset-4 hover:text-foreground";
 
-// The details of one block: kinds and group, the full name, when, who, where,
-// the module description, then what can be done with it. Names no timetable
-// (user decision).
 export function SubjectDetails({
   entry,
   general,
@@ -488,17 +404,14 @@ export function SubjectDetails({
   general: boolean;
   unclear: boolean;
   actions: DetailActions;
-  // `stay`: the action moves the focus on (the notes), closing leaves it.
   onClose: (stay?: boolean) => void;
 }) {
   const { subject, meeting, dates } = entry;
   const now = useNow();
   const repeat = repeatName(subject.repeat);
-  // "I2" -> "Computer Science 2"; an unknown code stays as it is stored.
   const overrides = use(OverridesContext);
   const fullName = subjectName(subject.name, subject.degreeProgram, overrides.degrees);
   const info = subjectInfoOf(subject.name, subject.degreeProgram, overrides.degrees);
-  // "WE.105" carries the building code; unknown rooms have no links.
   const links = buildingLinks(meeting.location, overrides.locations);
   const running = runningNow(entry, now, general);
   const status = [repeat, running ? m.details_running() : null].filter(Boolean).join(" · ");
@@ -508,8 +421,6 @@ export function SubjectDetails({
       onClose(stay);
       run();
     };
-  // The general view has no date: only links to every Termin of a class
-  // point at its blocks, and "Mention in the notes" (a date) is not offered.
   const mentions = actions.mentionsOf?.(entry) ?? [];
   const canMention = meeting.date !== null && !general && actions.onMention !== undefined;
 
@@ -517,7 +428,6 @@ export function SubjectDetails({
     <div className="flex flex-col gap-4 text-sm">
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap gap-1.5">
-          {/* A file may list a kind twice: one badge. */}
           {[...new Set(subject.kind)].map((kind) => (
             <span
               key={kind}
@@ -642,7 +552,6 @@ export function SubjectDetails({
           </Row>
         )}
         {subject.note && <Row icon={<StickyNote />}>{subject.note}</Row>}
-        {/* Only where a degree file describes the subject. */}
         {info && actions.onInfo && (
           <Row icon={<Info />}>
             <button

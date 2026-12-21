@@ -22,7 +22,7 @@ import {
 const a = subject("A");
 const b = subject("B");
 
-test("round trip keeps names, origins and the selection, the profile name as given", async () => {
+test("round trip keeps names, origins and the selection, the profile name even when taken", async () => {
   const one = timetable("One", [a, b], { origin: { kind: "catalog", path: "One.json" } });
   one.subjects = one.subjects.with(1, { enabled: false });
   const sender = profile("Me", [one, timetable("Two", [b])]);
@@ -33,7 +33,6 @@ test("round trip keeps names, origins and the selection, the profile name as giv
     [sender],
   );
   expect(unresolved).toEqual([]);
-  // Picked by the user, never made unique here.
   expect(got.name).toBe("Me");
   expect(got.timetables.map((t) => [t.name, t.origin.kind])).toEqual([
     ["One", "catalog"],
@@ -46,8 +45,6 @@ test("round trip keeps names, origins and the selection, the profile name as giv
 
 test("same content under two names: always the first source, renamed when taken", async () => {
   const sender = profile("Me", [timetable("X", [a]), timetable("Y", [a])]);
-
-  // Even though this device holds "Y" too, only the first source is used.
   const got = await resolveSharedProfile(getSharedTimetables(sender), "New", [sender]);
   expect(got.profile.timetables.map((t) => t.name)).toEqual(["X", "X 2"]);
 });
@@ -93,7 +90,6 @@ describe("profile file", () => {
   one.subjects = one.subjects.with(1, { enabled: false });
   const me = { ...profile("Me", [one, timetable("Two", [b])]), locked: true };
 
-  // What a download writes and an upload reads back.
   const file = () => JSON.parse(JSON.stringify(getProfileFile(me))) as unknown;
 
   test("holds full timetables, no name, no locked, no rejected", () => {
@@ -120,9 +116,12 @@ describe("profile file", () => {
     expect(got?.timetables.map((t) => t.name)).toEqual(["One", "Two", "One 2"]);
     expect(parseProfileFile([{ name: "X" }], "P.profile", [])).toBeNull();
     expect(parseProfileFile({ timetables: file() }, "P.profile", [])).toBeNull();
-    // What an empty profile downloads as.
-    expect(parseProfileFile([], "P.profile", [])).toMatchObject({ name: "P", timetables: [] });
     expect(parseProfileFile(file(), ".profile", [])).toBeNull();
+  });
+
+  test("an empty profile reads back too", () => {
+    const empty = getProfileFile(profile("Me", []));
+    expect(parseProfileFile(empty, "P.profile", [])).toMatchObject({ name: "P", timetables: [] });
   });
 });
 
@@ -223,18 +222,21 @@ describe("isKnownSharedProfile", () => {
   });
 });
 
-test("timetablesOutsideCatalog lists the timetables whose content the catalog does not carry", () => {
+test("timetablesOutsideCatalog lists what a receiver cannot get from the catalog", () => {
   const listed = [subject("M1")];
   const { catalog } = fakeCatalog({ "timetables/BEI3.json": listed });
   const mixed = profile("Mixed", [
     timetable("BEI3", listed, { origin: { kind: "catalog", path: "BEI3.json" } }),
-    // Uploaded, but identical to a catalog file: the receiver gets it.
-    timetable("Copy", listed),
+    timetable("Uploaded, same content", listed),
     timetable("Mine", [subject("ET1")]),
-    // Catalog-born, but the catalog moved on to another version.
-    timetable("Old", [subject("PH")], { origin: { kind: "catalog", path: "BEI3.json" } }),
+    timetable("Outdated catalog version", [subject("PH")], {
+      origin: { kind: "catalog", path: "BEI3.json" },
+    }),
   ]);
-  expect(timetablesOutsideCatalog(mixed, catalog).map((one) => one.name)).toEqual(["Mine", "Old"]);
+  expect(timetablesOutsideCatalog(mixed, catalog).map((one) => one.name)).toEqual([
+    "Mine",
+    "Outdated catalog version",
+  ]);
 });
 
 test("editSubjects turns a catalog timetable local and forgets its refusals", () => {
@@ -258,7 +260,7 @@ describe("duplicateProfile", () => {
   bei3.subjects = bei3.subjects.with(1, { enabled: false });
   const source = { ...profile("Plan A", [bei3]), locked: true };
 
-  it("copies timetables, selection, origin and refusals, unlocked", () => {
+  it("copies timetables, selection, origin and refusals, unlocked: a copy is there to be changed", () => {
     const copy = duplicateProfile(source, "Plan A 2");
     expect(copy.name).toBe("Plan A 2");
     expect(copy.locked).toBe(false);

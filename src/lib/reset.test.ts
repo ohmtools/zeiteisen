@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CATALOG_KEY, DATES_KEY, NOTES_KEY, PROFILES_KEY } from "@/lib/primitives/storage";
+import {
+  CATALOG_KEY,
+  DATES_KEY,
+  NOTES_KEY,
+  PROFILES_KEY,
+  SOURCES_KEY,
+} from "@/lib/primitives/storage";
 import { STORAGE_PARTS, dataParts, deleteData, resetAndReload } from "@/lib/reset";
 
 function memoryStore(entries: Record<string, string>) {
@@ -46,8 +52,14 @@ describe("deleteData", () => {
     expect([...store.map.keys()]).toEqual([PROFILES_KEY]);
   });
 
-  it("drops the catalog cache with the settings", () => {
+  it("drops the catalog cache with the settings: it may be another URL's", () => {
     expect(STORAGE_PARTS.settings).toContain(CATALOG_KEY);
+  });
+
+  it("drops the dates together with where they came from", () => {
+    const store = memoryStore({ [DATES_KEY]: "{}", [SOURCES_KEY]: "{}", [NOTES_KEY]: '"x"' });
+    expect(deleteData(["files"], store)).toBe(true);
+    expect([...store.map.keys()]).toEqual([NOTES_KEY]);
   });
 });
 

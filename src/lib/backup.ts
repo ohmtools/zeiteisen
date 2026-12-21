@@ -9,8 +9,6 @@ import {
 } from "@/lib/primitives/storage";
 import { dayStamp, downloadText } from "@/lib/download";
 
-// The backup file of the footer's "Data" menu: everything on this device but
-// the catalog cache, `zeiteisen-<date>.backup`.
 export function downloadBackup(now = new Date()): void {
   downloadText(
     `zeiteisen-${dayStamp(now)}.backup`,
@@ -18,8 +16,6 @@ export function downloadBackup(now = new Date()): void {
   );
 }
 
-// `null` for anything that is no complete backup: not JSON, or any part of it
-// broken.
 export async function readBackupFile(file: File): Promise<Backup | null> {
   try {
     return parseBackupFile(JSON.parse(await file.text()));
@@ -28,18 +24,10 @@ export async function readBackupFile(file: File): Promise<Backup | null> {
   }
 }
 
-// A restore replaces everything, and every hook read its state on the first
-// render: write, then start the app again on the new data. `false` when the
-// browser refused a write: then everything written is put back as it was, so
-// the page (which stays as it is) and storage still agree. A backup reading
-// another catalog, or none, drops the cached one, like switching the URL or
-// to `ignore` in the settings does: its timetables, names and links would
-// otherwise stay until the new catalog answers.
 export function restoreBackup(backup: Backup): boolean {
   const before = loadBackup();
   const otherCatalog = backup.catalogUrl !== before.catalogUrl || backup.catalogMode === "ignore";
   if (!saveBackup(backup)) {
-    // Every key but the refused one was written; the old data fitted before.
     saveBackup(before);
     return false;
   }

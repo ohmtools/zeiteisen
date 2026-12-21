@@ -4,8 +4,6 @@ import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
 import type { SubjectInformation } from "@/lib/primitives/meta";
 
-// Everything the catalog knows about one subject; opened by the popup's
-// "More info". `info` null = closed.
 export function SubjectInfoDialog({
   info,
   onClose,
@@ -13,7 +11,6 @@ export function SubjectInfoDialog({
   info: SubjectInformation | null;
   onClose: () => void;
 }) {
-  // The last subject stays while the dialog closes, so it never empties.
   const [shown, setShown] = useState(info);
   if (info !== null && info !== shown) setShown(info);
 

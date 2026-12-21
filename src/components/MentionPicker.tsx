@@ -30,18 +30,6 @@ import {
 import { dayDateLabel, dayName, kindNames, subjectName, timeRangeLabel } from "@/lib/subjects";
 import { useStep } from "@/lib/ohmtools/steps";
 
-// "Link a class" (the notes' "@" and their insert bar's "Termin"): a popover
-// at the insert bar's button, a drawer on phones (the design's `Popup`). Its
-// own field takes what is typed, never the note: only the finished link goes
-// into the text, so a link has a clear end however many words were searched.
-// Several Termine at once (user request, was one per press and a tab
-// "Every date"): a press picks or unpicks, "Insert" writes the links, one
-// per class (`pickedTokens`). Step 1: a row per class and time, a press
-// picks its next date; a date, weekday or week typed into the field narrows
-// to those dates. Step 2 (the calendar at a row's end): every date of the
-// class, a month per line, past ones struck through, "Pick all" for the
-// whole class (`@[MA3 Ue 2.1]`, whose press shows the next). Enter with
-// nothing picked inserts the first row at once.
 export function MentionPicker({
   trigger,
   open,
@@ -58,9 +46,7 @@ export function MentionPicker({
   timetables: readonly Timetable[];
   dates: SemesterDates | null;
   today: Date;
-  // The links already in the notes: their dates carry the notes' mark.
   mentions: readonly Mention[];
-  // The links' text: to one Termin, several, or every Termin of a class.
   onPick: (token: string) => void;
 }) {
   return (
@@ -103,17 +89,13 @@ function PickerBody({
   const overrides = use(OverridesContext);
   const narrow = useStep() === "narrow";
   const [query, setQuery] = useState("");
-  // The class whose dates step 2 shows, by its label.
   const [shown, setShown] = useState<string | null>(null);
   const [picked, setPicked] = useState<ReadonlyMap<string, Entry>>(new Map());
-  // Built once per opening: every week of the period, a few dozen at most.
   const [series] = useState(() =>
     seriesIn(timetables, dates, pickerRange(timetables, dates, today)),
   );
   const [byLabel] = useState(() => datesByLabel(series));
   const parsed = parseMentionQuery(query, today);
-  // What the words match: code and full name, kinds as codes and words,
-  // group, room and professor.
   const haystack = ({ subject, meeting }: Entry) =>
     [
       subject.name,
@@ -125,7 +107,6 @@ function PickerBody({
       meeting.professor,
     ].join(" ");
   const rows = pickerRows(series, parsed, haystack, today);
-  // Dates a link names carry the notes' mark.
   const noted = (entry: Entry) => mentions.some((mention) => mentionMatches(mention, entry));
   const isPicked = (entry: Entry) => picked.has(pickKey(entry));
   const pick = (entries: readonly Entry[], on: boolean) =>
@@ -183,9 +164,6 @@ function PickerBody({
 
   return (
     <>
-      {/* Not on phones: a drawer opened with the keyboard up filled the
-          screen above its own field (user report); a tap on it brings the
-          keyboard the drawer's way. */}
       <Input
         autoFocus={!narrow}
         enterKeyHint="done"
@@ -221,8 +199,6 @@ function PickerBody({
                 )}
                 onClick={() => toggle(entry)}
               >
-                {/* No kind dot here: beside the box it read as a second one;
-                    the row names the kind. */}
                 <PickMark on={isPicked(entry)} />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <ClassName entry={entry} />
@@ -266,10 +242,6 @@ function PickerBody({
   );
 }
 
-// Every date of one class (all its weekdays and times), a month per line:
-// past ones muted and struck through, the next one ringed, those already in
-// the notes marked, the picked ones filled. "Pick all" picks or unpicks the
-// whole class.
 function DatesStep({
   dates,
   today,
@@ -370,9 +342,6 @@ function DatesStep({
                     onClick={() => onToggle(one)}
                   >
                     {day.format(parseISO(one.meeting.date!))}.
-                    {/* Struck through, not only greyed (user decision): a
-                        line of its own, plain `line-through` vanishes in a
-                        two-digit grey number. */}
                     {past && (
                       <span
                         aria-hidden
@@ -396,7 +365,6 @@ function DatesStep({
   );
 }
 
-// Whether a row is picked: a box, filled with a tick when it is.
 function PickMark({ on }: { on: boolean }) {
   return (
     <span
@@ -411,7 +379,6 @@ function PickMark({ on }: { on: boolean }) {
   );
 }
 
-// "MA3 Ue 2.1": name, kinds, group.
 function ClassName({ entry }: { entry: Entry }) {
   return (
     <span className="truncate">

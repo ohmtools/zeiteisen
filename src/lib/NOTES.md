@@ -80,6 +80,8 @@ re-implements primitive logic.
   `endsAfterStart`, `REPEAT_TYPES`) live in primitives.
   Time chips: the university's six 90-minute blocks (08:00 … 17:30-19:00)
   always, plus slots the device's timetables use often (double blocks).
+  The draft keeps its weekly slot while it lists dates and the other way
+  round, so switching the rhythm back and forth loses nothing.
 - `groupToggle.ts` — what a group cell or a category's "all" icon switches,
   and the pick a partial group remembers while off (kept with its subjects,
   so an entry whose subject moved is dropped; `GroupTree` keeps it per

@@ -10,8 +10,7 @@ import {
   toggleTask,
 } from "@/lib/notes";
 
-function rebuilt(text: string): string {
-  // Every piece sits at its `start`: the view maps clicks back by it.
+function rebuiltWithCheckedStarts(text: string): string {
   return notesLines(text)
     .flatMap((line) => line.pieces)
     .map((piece) => {
@@ -26,7 +25,7 @@ describe("notesLines", () => {
     const lines = notesLines("a\n\nbc");
     expect(lines.map((line) => line.start)).toEqual([0, 2, 3]);
     expect(lines[1].pieces).toEqual([]);
-    expect(rebuilt("a\n\nbc")).toBe("a|bc");
+    expect(rebuiltWithCheckedStarts("a\n\nbc")).toBe("a|bc");
   });
 
   it("finds http(s) and www links and trims the sentence around them", () => {
@@ -36,7 +35,9 @@ describe("notesLines", () => {
       ["https://example.org/a", "https://example.org/a"],
       ["www.th-nuernberg.de", "https://www.th-nuernberg.de/"],
     ]);
-    expect(rebuilt(text)).toBe("See |https://example.org/a|. Or (|www.th-nuernberg.de|), ok?");
+    expect(rebuiltWithCheckedStarts(text)).toBe(
+      "See |https://example.org/a|. Or (|www.th-nuernberg.de|), ok?",
+    );
   });
 
   it("keeps brackets the link opens itself", () => {
@@ -52,7 +53,7 @@ describe("notesLines", () => {
       ["the plan", "https://example.org/a?b=1"],
       ["wiki", "https://de.wikipedia.org/wiki/A_(B)"],
     ]);
-    expect(rebuilt(text)).toBe("See |the plan|. And |wiki");
+    expect(rebuiltWithCheckedStarts(text)).toBe("See |the plan|. And |wiki");
   });
 
   it("knows where a link ends in the text", () => {
@@ -116,9 +117,17 @@ describe("headings and links to a Termin", () => {
       time: "09:45",
       label: "MA3 Ue 1.1",
     });
-    expect(rebuilt(text)).toBe(
+    expect(rebuiltWithCheckedStarts(text)).toBe(
       "Sheet 3 |@[2026-10-26 09:45 MA3 Ue 1.1]|, see |www.th-nuernberg.de",
     );
+  });
+
+  it("starts a link at the last @[ before its bracket, a stray one stays text", () => {
+    const [line] = notesLines("see @[ or @[MA3 Ue 1.1]");
+    expect(line.pieces.map((piece) => [piece.kind, piece.text])).toEqual([
+      ["text", "see @[ or "],
+      ["mention", "@[MA3 Ue 1.1]"],
+    ]);
   });
 
   it("leaves anything else in brackets as text", () => {
@@ -133,6 +142,10 @@ describe("insertLine", () => {
   it("uses the empty line the caret is on", () => {
     expect(insertLine("a\n\nb", 2, "- [ ] ")).toEqual({ text: "a\n- [ ] \nb", caret: 8 });
     expect(insertLine("", 0, "# ")).toEqual({ text: "# ", caret: 2 });
+  });
+
+  it("takes a line break right at the start for the end of the first line", () => {
+    expect(insertLine("\nab", 0, "# ")).toEqual({ text: "# \nab", caret: 2 });
   });
 
   it("adds a line after the caret's line", () => {
@@ -186,6 +199,10 @@ describe("insertLink", () => {
     expect(linkHref(" www.th-nuernberg.de ")).toBe("https://www.th-nuernberg.de/");
     expect(linkHref("http://localhost:5173/x")).toBe("http://localhost:5173/x");
   });
+});
+
+it("linkHref takes a colon before digits for a port, not a scheme", () => {
+  expect(linkHref("example.com:8080/x")).toBe("https://example.com:8080/x");
 });
 
 describe("opensMention", () => {

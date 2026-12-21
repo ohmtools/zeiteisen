@@ -5,12 +5,6 @@ import type { Profile } from "@/lib/primitives/profile";
 import { appRoot } from "@/lib/catalog";
 import { encodeShare, MAX_SHARE_LENGTH, shareUrl } from "@/lib/share";
 
-// The address bar never reflects state: a link opened directly is read once
-// on the first render (`payloadFromLocation` in App), then this strips the URL
-// back to the bare app root (a share link opens on `/s/`) with
-// `history.replaceState` — no history step — once `keepUrl` is false, i.e.
-// when the import dialog it opened closes (import or cancel alike), so a
-// reload while the dialog is open asks again.
 export function useStripSharedUrl(keepUrl: boolean): void {
   useEffect(() => {
     const root = appRoot();
@@ -18,19 +12,14 @@ export function useStripSharedUrl(keepUrl: boolean): void {
   }, [keepUrl]);
 }
 
-// The share link exists only behind the link button (`ExportButtons`, in the
-// deferred chunk): encoding hashes every timetable of the profile, which App's
-// first render has no use for.
 export type ShareLink = { query: string; url: string; tooLong: boolean };
 
 export function shareLinkOf(profile: Profile | undefined): ShareLink | null {
-  // An empty profile has nothing to share (and such a link is refused).
   if (!profile || profile.timetables.length === 0) return null;
   const query = encodeShare(profile);
   return { query, url: shareUrl(query), tooLong: query.length > MAX_SHARE_LENGTH };
 }
 
-// Copy state for the link button: "Copied" for two seconds, then back.
 export function useCopied(): [boolean, (text: string) => void] {
   const [copied, setCopied] = useState(false);
 
@@ -47,8 +36,7 @@ export function useCopied(): [boolean, (text: string) => void] {
         setCopied(false);
         toast.error(m.toast_link_failed());
       };
-      // No clipboard outside a secure context (plain http): say so instead of
-      // doing nothing.
+      // Missing outside a secure context (plain http).
       if (!navigator.clipboard) {
         failed();
         return;

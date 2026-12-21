@@ -1,4 +1,3 @@
-# Logs
 logs
 *.log
 npm-debug.log*
@@ -14,7 +13,6 @@ catalog
 dist-ssr
 *.local
 
-# Editor directories and files
 .vscode/*
 !.vscode/extensions.json
 .idea
@@ -25,19 +23,14 @@ dist-ssr
 *.sln
 *.sw?
 
-# generated
 generated
 dev-dist
 
-# throwaway pages for screenshot checks (see CLAUDE.md)
 public/_*.html
 
-# claude code: worktrees + personal settings
 .claude/worktrees
 .claude/settings.local.json
 
-# the AI skill's zip, built by `npm run skill` (its schemas are committed)
 public/zeiteisen-generator.zip
 
-# local env (not deployed via upload)
 .env

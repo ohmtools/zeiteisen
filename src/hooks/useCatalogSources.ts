@@ -16,18 +16,10 @@ import {
   SOURCES_KEY,
 } from "@/lib/primitives/storage";
 
-// Owns `tt.sources.v1` (where the global dates came from, and whether the user
-// picked them by hand), `tt.catalogmode.v1` (the settings' catalog mode:
-// ignore, auto-update, freeze) and `tt.catalogurl.v1` (the user's catalog
-// URL). Timetables are not in here: every profile records the origin of its
-// own timetables.
 export function useCatalogSources() {
   const [sources, setSources] = useState<CatalogSources>(loadSources);
   const [mode, setModeState] = useState<CatalogMode>(loadCatalogMode);
   const [url, setUrlState] = useState<string | null>(loadCatalogUrl);
-  // Changed in another tab: this one's next write would undo it otherwise.
-  // New catalog dates installed there are said here too, as they were there
-  // (`useSemesterDates` takes the dates themselves over).
   useStorageSync([SOURCES_KEY, CATALOG_MODE_KEY, CATALOG_URL_KEY], () => {
     const next = loadSources();
     if (catalogDatesNews(sources, next)) {
@@ -61,12 +53,8 @@ export function useCatalogSources() {
     },
     markDates: (entry: CatalogEntry) =>
       write((previous) => ({ ...previous, dates: { path: entry.path, hash: entry.hash } })),
-    // The catalog's dates were removed: the next catalog read installs its
-    // dates as a first install again.
     forgetDates: () =>
       write((previous) => (previous.dates === null ? previous : { ...previous, dates: null })),
-    // A dates file the user picked by hand stops the catalog from installing
-    // its own, until they ask for the catalog ones again.
     setDatesManual: (manual: boolean) =>
       write((previous) =>
         previous.datesManual === manual ? previous : { ...previous, datesManual: manual },

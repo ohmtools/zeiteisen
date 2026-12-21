@@ -8,16 +8,12 @@ import { Label } from "@/components/ui/label";
 import type { OwnDegreeFile } from "@/lib/primitives/storage";
 import { downloadBackup } from "@/lib/backup";
 import { resetAndReload, type DataPart } from "@/lib/reset";
+import { catalogUrlOf } from "@/components/catalogUrl";
 import { DataPartsList } from "@/components/DataParts";
 import { appRoot } from "@/lib/catalog";
 import { degreeNames, type DegreeName } from "@/lib/degrees";
 import { toast } from "@/lib/ohmtools/toast";
 
-// The dialogs behind the settings (`useDataControls`), each a `Popup`: a
-// dialog, a drawer on phones.
-
-// The own degree files in upload order, each removable on its own; the dialog closes once none is left. Removing is
-// at once, no confirmation: the user still has the file.
 export function OwnDegreesDialog({
   open,
   onOpenChange,
@@ -30,7 +26,6 @@ export function OwnDegreesDialog({
   onRemove: (names: string[]) => void;
 }) {
   return (
-    // Removing is at once: leaving loses nothing, it closes like "Close".
     <Popup
       kind="dialog"
       open={open}
@@ -77,9 +72,6 @@ export function OwnDegreesDialog({
   );
 }
 
-// Picked degree files, each given its name (the `degreeProgram` subjects
-// name, `.degree` never shown), filled in with its file name. Open while there
-// are files; cancelling loads none of them.
 export function DegreeNamesDialog({
   files,
   held,
@@ -88,24 +80,18 @@ export function DegreeNamesDialog({
   onAdd,
 }: {
   files: OwnDegreeFile[];
-  // The own files already loaded: a name among them is replaced.
   held: OwnDegreeFile[];
-  // The catalog's degree files, by name: one of them is replaced too.
   catalog: readonly string[];
   onClose: () => void;
   onAdd: (files: OwnDegreeFile[]) => void;
 }) {
   const [names, setNames] = useState(() => files.map((file) => file.name));
-  // Every new pick starts from the file names.
   const [shown, setShown] = useState(files);
   if (shown !== files) {
     setShown(files);
     setNames(files.map((file) => file.name));
   }
 
-  // NFC like every typed name (macOS and iOS hand out file names with a
-  // decomposed "ä", which would miss the `degreeProgram` spelled composed),
-  // unique in any case, a catalog file's own spelling when it replaces one.
   const checked = degreeNames(
     files.map((_, i) => names[i] ?? ""),
     held,
@@ -164,7 +150,6 @@ export function DegreeNamesDialog({
   );
 }
 
-// Under a degree name: what is wrong with it, else what it replaces.
 function DegreeNameNote({ id, checked }: { id: string; checked: DegreeName }) {
   if (checked.problem) {
     return (
@@ -183,10 +168,6 @@ function DegreeNameNote({ id, checked }: { id: string; checked: DegreeName }) {
   );
 }
 
-// The reset for when storage breaks the app: the chosen parts are removed,
-// then the page starts again, because every hook read its state on the first
-// render (like a restore). Nothing is chosen at first; "Save backup first" is
-// the way back.
 export function DeleteDataDialog({
   open,
   onOpenChange,
@@ -195,7 +176,6 @@ export function DeleteDataDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const [chosen, setChosen] = useState<DataPart[]>([]);
-  // Every opening starts with nothing chosen.
   const [wasOpen, setWasOpen] = useState(open);
   if (wasOpen !== open) {
     setWasOpen(open);
@@ -203,7 +183,6 @@ export function DeleteDataDialog({
   }
 
   return (
-    // A dialog, not a question: its action waits until a part is chosen.
     <Popup
       kind="dialog"
       open={open}
@@ -212,7 +191,6 @@ export function DeleteDataDialog({
       title={m.data_delete_title()}
       description={m.data_delete_text()}
       closeLabel={m.panel_close()}
-      // Five parts outgrow a short screen: the list scrolls, the buttons stay.
       className="compact:grid-rows-[auto_minmax(0,1fr)]"
       footer={
         <>
@@ -244,19 +222,6 @@ export function DeleteDataDialog({
   );
 }
 
-// An absolute http(s) URL, the only kind storage keeps, written out in full:
-// the browser reads "https:/host/c" as "https://host/c", storage refuses
-// anything without "//" (and the next start would read the built-in one).
-function catalogUrlOf(value: string): string | null {
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
-  } catch {
-    return null;
-  }
-}
-
-// Where the catalog is read from. Empty or "Use default" = the built-in one.
 export function CatalogUrlDialog({
   open,
   onOpenChange,
@@ -271,7 +236,6 @@ export function CatalogUrlDialog({
   onSave: (url: string | null) => void;
 }) {
   const [value, setValue] = useState(url ?? "");
-  // Every opening starts from the URL in use.
   const [wasOpen, setWasOpen] = useState(open);
   if (wasOpen !== open) {
     setWasOpen(open);

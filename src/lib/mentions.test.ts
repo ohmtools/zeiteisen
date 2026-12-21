@@ -46,10 +46,8 @@ const PH2 = subject("PH2", {
 const EXAM = subject("PH2", { kind: ["SU"], repeat: dated("2027-02-10") });
 const TIMETABLES = [timetable("BEI3", [MA3, PH2, EXAM])];
 const PROFILES = [profile("Main", TIMETABLES)];
-// Sunday 25.10.2026
-const TODAY = new Date(2026, 9, 25);
+const TODAY = new Date("2026-10-25T00:00:00");
 
-// MA3's link on Monday 26.10., 08:00.
 const LINK = "- [ ] Sheet 3 @[2026-10-26 08:00 MA3 Ue 2.1]";
 
 function withSubjects(subjects: Subjects<{ enabled: boolean }>): Timetable {
@@ -65,13 +63,17 @@ describe("labels", () => {
       group: "2.1",
     });
     expect(labelParts("PH2 SU")).toEqual({ name: "PH2", kinds: ["SU"], group: null });
-    // Kinds in any case.
-    expect(labelParts("ph2 su,UE")).toEqual({ name: "ph2", kinds: ["SU", "Ue"], group: null });
     expect(labelParts("PH2")).toEqual({ name: "PH2", kinds: null, group: null });
     expect(labelParts("MA3 2.1")).toEqual({ name: "MA3", kinds: null, group: "2.1" });
-    // Without kinds one word only: words in brackets are no label.
-    expect(labelParts("PH2 Lecture")).toBeNull();
     expect(labelParts("2.1")).toEqual({ name: "2.1", kinds: null, group: null });
+  });
+
+  it("read kinds in any case", () => {
+    expect(labelParts("ph2 su,UE")).toEqual({ name: "ph2", kinds: ["SU", "Ue"], group: null });
+  });
+
+  it("have a one-word name without kinds, so words in brackets stay text", () => {
+    expect(labelParts("PH2 Lecture")).toBeNull();
   });
 
   it("keep brackets and line ends out of a name", () => {
@@ -147,7 +149,7 @@ describe("links to every Termin of a class", () => {
     expect(mentionsOfText("see @[the slides] and @[]")).toEqual([]);
   });
 
-  it("stand for the class's next Termin, today's included", () => {
+  it("stand for the class's next Termin, today's included, after the last one for the last", () => {
     const [mention] = mentionsOfText(EVERY);
     const status = mentionResolver(PROFILES, "Main", DATES, TODAY).status(mention);
     expect(status.kind).toBe("ok");
@@ -155,7 +157,6 @@ describe("links to every Termin of a class", () => {
     expect(status.entry.meeting.date).toBe("2026-10-26");
     const later = mentionResolver(PROFILES, "Main", DATES, new Date(2026, 9, 27)).status(mention);
     expect(later).toMatchObject({ kind: "ok", entry: { meeting: { date: "2026-11-02" } } });
-    // After the last one: the last one.
     const after = mentionResolver(PROFILES, "Main", DATES, new Date(2027, 0, 1)).status(mention);
     expect(after).toMatchObject({ kind: "ok", entry: { meeting: { date: "2026-11-02" } } });
   });
@@ -249,27 +250,28 @@ describe("hand-typed links to part of a label", () => {
     expect(mentionResolver(PROFILES, "Main", DATES, TODAY).status(one).kind).toBe("ok");
   });
 
-  it("stand for the next Termin of any of them", () => {
+  it("stand for the next Termin of any of them, Thursday's lab before Monday's exercise", () => {
     const [mention] = mentionsOfText("@[MA3 2.1]");
-    // Thursday's lab comes before next Monday's exercise.
     expect(mentionResolver(ON, "Main", DATES, new Date(2026, 9, 27)).status(mention)).toMatchObject(
       { kind: "ok", entry: { meeting: { date: "2026-10-29" } } },
     );
   });
 
+  const RENAMED = [
+    profile("Main", [
+      timetable(
+        "BEI3",
+        ALL.map((one) => (one === MA3_PR ? { ...one, name: "MA4" } : one)),
+      ),
+    ]),
+  ];
+
   it("keep their shape when following a renamed class", () => {
-    const renamed = [
-      profile("Main", [
-        timetable(
-          "BEI3",
-          ALL.map((one) => (one === MA3_PR ? { ...one, name: "MA4" } : one)),
-        ),
-      ]),
-    ];
-    const before = [profile("Main", [timetable("BEI3", ALL)])];
-    expect(followMentions("@[MA3 Pr]", before, renamed, DATES, "Main").text).toBe("@[MA4 Pr]");
-    // Others still fit: nothing to follow.
-    expect(followMentions("@[MA3]", before, renamed, DATES, "Main")).toMatchObject({
+    expect(followMentions("@[MA3 Pr]", ON, RENAMED, DATES, "Main").text).toBe("@[MA4 Pr]");
+  });
+
+  it("follow nothing while another class still fits", () => {
+    expect(followMentions("@[MA3]", ON, RENAMED, DATES, "Main")).toMatchObject({
       moved: 0,
       lost: 0,
     });
@@ -305,7 +307,9 @@ describe("hand-typed links in any order", () => {
     expect(fields("@[2.1 MA3]")).toMatchObject({
       parts: { name: "MA3", kinds: null, group: "2.1" },
     });
-    // Kinds in two words add up.
+  });
+
+  it("add up kinds given in several words", () => {
     expect(labelParts("SU MA3 Ue")).toEqual({ name: "MA3", kinds: ["SU", "Ue"], group: null });
   });
 
@@ -318,12 +322,11 @@ describe("hand-typed links in any order", () => {
     expect(labelParts("S SU")).toEqual({ name: "S", kinds: ["SU"], group: null });
   });
 
-  it("keep the class of a name with words shaped like kinds or a group", () => {
+  it("keep the class of links the picker wrote for a name with words shaped like kinds or a group", () => {
     const robotics = subject("WF Robotik 1.1", { kind: ["WF"], group: { category: 2, index: 1 } });
     const elective = subject("WF Robotik", { kind: ["WF"] });
     const profiles = [profile("Main", [timetable("BEI3", [robotics, elective])])];
     const resolver = mentionResolver(profiles, "Main", DATES, TODAY);
-    // Links the picker wrote, read from the end as before.
     const [one, every, other] = mentionsOfText(
       `@[2026-10-26 08:00 WF Robotik 1.1 WF 2.1] @[${mentionLabel(robotics)}] @[${mentionLabel(elective)}]`,
     );
@@ -369,15 +372,20 @@ describe("hand-typed links from or up to a date", () => {
       time: "08:00",
       until: "2026-11-02",
     });
-    // One of each sign; a time needs a date.
-    expect(mentionsOfText("@[2026-11-02+ 2026-11-09+ MA3] @[08:00 MA3]")).toEqual([]);
+  });
+
+  it("are no link with two dates of one sign or a time without a date", () => {
+    expect(mentionsOfText("@[2026-11-02+ 2026-11-09+ MA3]")).toEqual([]);
+    expect(mentionsOfText("@[08:00 MA3]")).toEqual([]);
   });
 
   it("take every Termin on the days named, at the time if given", () => {
     expect(dates("@[2026-10-12 2026-11-02 MA3]")).toEqual(["2026-10-12", "2026-11-02"]);
-    // A day without the class names nothing more.
-    expect(dates("@[2026-10-13 2026-10-26 MA3]")).toEqual(["2026-10-26"]);
     expect(dates("@[2026-10-12 2026-11-02 09:00 MA3]")).toEqual([]);
+  });
+
+  it("name nothing on a day without the class", () => {
+    expect(dates("@[2026-10-13 2026-10-26 MA3]")).toEqual(["2026-10-26"]);
   });
 
   it("take what lies between a from and an up to, or both ends when crossed", () => {
@@ -389,7 +397,9 @@ describe("hand-typed links from or up to a date", () => {
       "2026-11-02",
     ]);
     expect(dates("@[2026-11-02+ 2026-10-05- MA3]")).toEqual(["2026-10-05", "2026-11-02"]);
-    // Days named alone add to the span.
+  });
+
+  it("add the days named alone to the span", () => {
     expect(dates("@[2026-10-05 2026-10-26+ MA3]")).toEqual([
       "2026-10-05",
       "2026-10-26",
@@ -407,21 +417,20 @@ describe("hand-typed links from or up to a date", () => {
   });
 
   it("take the date's Termin and every one after / before it", () => {
-    // MA3 meets Mondays 08:00: 5.10., 12.10., 26.10., 2.11. (19.10. off).
+    expect(dates("@[MA3]")).toEqual(["2026-10-05", "2026-10-12", "2026-10-26", "2026-11-02"]);
     expect(dates("@[2026-10-26+ MA3]")).toEqual(["2026-10-26", "2026-11-02"]);
     expect(dates("@[2026-10-26- MA3]")).toEqual(["2026-10-05", "2026-10-12", "2026-10-26"]);
     expect(dates("@[2026-10-26+ 08:01 MA3]")).toEqual(["2026-11-02"]);
     expect(dates("@[2026-10-26- 07:59 MA3]")).toEqual(["2026-10-05", "2026-10-12"]);
   });
 
-  it("stand for the next Termin in their span", () => {
+  it("stand for the next Termin in their span, for the last one of a span gone by", () => {
     const resolve = (text: string, today: Date) =>
       mentionResolver(PROFILES, "Main", DATES, today).status(mentionsOfText(text)[0]);
     expect(resolve("@[2026-11-02+ MA3]", TODAY)).toMatchObject({
       kind: "ok",
       entry: { meeting: { date: "2026-11-02" } },
     });
-    // Up to a date gone by: its last one.
     expect(resolve("@[2026-10-12- MA3]", TODAY)).toMatchObject({
       kind: "ok",
       entry: { meeting: { date: "2026-10-12" } },
@@ -462,6 +471,16 @@ describe("followMentions", () => {
     expect(followMentions(LINK, PROFILES, after, DATES, "Main")).toEqual({
       text: "- [ ] Sheet 3 @[2026-10-26 09:45 MA3 Ue 2.1]",
       moved: 1,
+      lost: 0,
+    });
+  });
+
+  it("puts each of several links in its own place, whatever their new length", () => {
+    const after = [edited({ name: "Mathematics 3" })];
+    const text = "@[MA3] then @[2026-10-26 08:00 MA3 Ue 2.1] and @[MA3 Ue]";
+    expect(followMentions(text, PROFILES, after, DATES, "Main")).toEqual({
+      text: "@[Mathematics 3 Ue 2.1] then @[2026-10-26 08:00 Mathematics 3 Ue 2.1] and @[Mathematics 3 Ue]",
+      moved: 3,
       lost: 0,
     });
   });
@@ -534,8 +553,7 @@ describe("the picker", () => {
   const haystack = (entry: { subject: { name: string; kind: string[] } }) =>
     `${entry.subject.name} ${entry.subject.kind.join(" ")}`;
 
-  it("has a row per class and time, its dates in order, the exam too", () => {
-    // By weekday, then time: the exam (Wed 08:00) before the exercise (Wed 14:00).
+  it("has a row per class and time, by weekday then time, the exam too", () => {
     expect(series.map((one) => `${one.entry.subject.name} ${one.dates.length}`)).toEqual([
       "MA3 4",
       "PH2 1",
@@ -548,13 +566,12 @@ describe("the picker", () => {
     expect(rows.map((row) => [row.entry.meeting.date, row.exact])).toEqual([["2026-10-26", false]]);
   });
 
-  it("narrows to a typed date, weekday or week", () => {
+  it("narrows to a typed date, weekday (the exam's too) or week", () => {
     const onDate = pickerRows(series, parseMentionQuery("ph2 4.11", TODAY), haystack, TODAY);
     expect(onDate.map((row) => [row.entry.meeting.date, row.exact])).toEqual([
       ["2026-11-04", true],
     ]);
     const wed = pickerRows(series, parseMentionQuery("mi", TODAY), haystack, TODAY);
-    // The exam on Wed 10.2. too.
     expect(wed.map((row) => row.entry.meeting.day)).toEqual(["wednesday", "wednesday"]);
     const week = pickerRows(series, parseMentionQuery("kw45", TODAY), haystack, TODAY);
     expect(week.map((row) => row.entry.meeting.date)).toEqual(["2026-11-02", "2026-11-04"]);
@@ -571,13 +588,17 @@ describe("the picker", () => {
   it("writes a link per class for the Termine picked", () => {
     const byLabel = datesByLabel(series);
     const ma3 = byLabel.get("MA3 Ue 2.1")!;
-    const ph2 = byLabel.get("PH2 SU")!;
     expect(pickedTokens([ma3[2]], series)).toEqual(["@[2026-10-26 08:00 MA3 Ue 2.1]"]);
     expect(pickedTokens([ma3[2], ma3[1]], series)).toEqual([
       "@[2026-10-12 2026-10-26 08:00 MA3 Ue 2.1]",
     ]);
     expect(pickedTokens(ma3, series)).toEqual(["@[MA3 Ue 2.1]"]);
-    // The exercise on Wednesday 14:00 and the exam at 08:00: no one time.
+  });
+
+  it("leaves the time out of a link when the Termine picked start at different ones", () => {
+    const byLabel = datesByLabel(series);
+    const ma3 = byLabel.get("MA3 Ue 2.1")!;
+    const ph2 = byLabel.get("PH2 SU")!;
     const exam = ph2.find((entry) => entry.meeting.date === "2027-02-10")!;
     expect(pickedTokens([exam, ph2[0], ma3[0]], series)).toEqual([
       "@[2026-10-05 08:00 MA3 Ue 2.1]",
@@ -611,18 +632,24 @@ describe("the picker", () => {
     expect(parseMentionQuery("31.2", TODAY)).toMatchObject({ words: ["31.2"], date: null });
     expect(parseMentionQuery("13.13", TODAY)).toMatchObject({ words: ["13.13"], date: null });
     expect(parseMentionQuery("29.2.2027", TODAY)).toMatchObject({ date: null });
-    // No 29.2. from last year to next year.
+  });
+
+  it("reads 29.2 as a word when none of last, this and next year has it", () => {
     expect(parseMentionQuery("29.2", TODAY)).toMatchObject({ words: ["29.2"], date: null });
   });
 
+  const grouped = (entry: Entry) =>
+    `${haystack(entry)} ${entry.subject.group ? groupName(entry.subject.group) : ""}`;
+
   it("reads a date typed like a group as the group of a class of it", () => {
-    const grouped = (entry: Entry) =>
-      `${haystack(entry)} ${entry.subject.group ? groupName(entry.subject.group) : ""}`;
     const query = parseMentionQuery("ma3 2.1", TODAY);
     expect(query.group).toBe("2.1");
     const rows = pickerRows(series, query, grouped, TODAY);
     expect(rows.map((row) => [row.entry.meeting.date, row.exact])).toEqual([["2026-10-26", false]]);
-    // With a dot or a year it is a day only.
+  });
+
+  it("reads a date with its last dot or a year as a day only", () => {
+    expect(parseMentionQuery("2.1.2027", TODAY).group).toBeNull();
     expect(parseMentionQuery("2.1.", TODAY).group).toBeNull();
     expect(pickerRows(series, parseMentionQuery("ma3 2.1.", TODAY), grouped, TODAY)).toEqual([]);
   });

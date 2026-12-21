@@ -14,20 +14,13 @@ import { profileFileText } from "@/lib/share";
 import { subjectLabel } from "@/lib/subjects";
 import { limit } from "@/lib/upload";
 
-// `ics` and the date picker are only needed once the user exports, and the
-// dialog only when no dates file fixes the range. Both stay out of the first
-// load; the service worker precaches the chunk like every other, so an
-// offline export still works.
 const ExportDialog = lazy(() =>
   import("@/components/ExportDialog").then((module) => ({ default: module.ExportDialog })),
 );
 
 type Props = {
-  // The lecture period the ICS export runs over; without it the export dialog
-  // asks for a range.
   dates: SemesterDates | null;
   profile: Profile | undefined;
-  // Decides which timetables a link cannot bring along.
   catalog: Catalog;
 };
 
@@ -36,10 +29,6 @@ function downloadProfile(profile: Profile) {
   toast.success(m.toast_json_saved());
 }
 
-// One .ics for the whole profile, expanded to single VEVENTs. The enabled
-// subjects decide what goes in. `lecture`: the range is the lecture period,
-// stretched to the listed dates outside it (`lectureExportRange`); a range the
-// user picked is taken as it is. Classes no date can be given are named.
 async function downloadIcs(
   profile: Profile,
   dates: SemesterDates | null,
@@ -67,28 +56,14 @@ async function downloadIcs(
   }
 }
 
-// Everything that takes the profile off this device: calendar, share link and
-// profile file. They export the profile, so they live in its menu
-// (`ProfileMenu`), never in the header (user decision): up there they would
-// imply global state like the dates, which never leave the device.
 export function ExportButtons({ dates, profile, catalog }: Props) {
   const [copied, copy] = useCopied();
-  // Built here, after the first paint, not in App: it hashes every timetable
-  // of the profile. The global dates never go in it.
   const share = shareLinkOf(profile);
-  // Past the guard a link is no longer worth copying, so the button turns off
-  // and the profile file download takes over.
   const linkBlocked = !share || share.tooLong;
   const [warning, setWarning] = useState(false);
-  // Only opened when no dates file is loaded: with one, the lecture period is
-  // the range and the download starts right away.
   const [exporting, setExporting] = useState(false);
-  // Stays true once the dialog has been loaded, so closing it keeps the
-  // chunk mounted and the close animation runs.
   const [exportLoaded, setExportLoaded] = useState(false);
 
-  // The generator arrives over the network on the first export of a fresh
-  // install; a failed chunk load is reported like a failed export.
   const runExport = (range: DateRange, lecture = false) => {
     if (!profile) return;
     return downloadIcs(profile, dates, range, lecture).catch(() =>
@@ -96,8 +71,6 @@ export function ExportButtons({ dates, profile, catalog }: Props) {
     );
   };
 
-  // With dates the lecture period is the range and the download starts right
-  // away; without, the dialog asks.
   const startExport = async () => {
     const range = lectureRange(dates);
     if (range) await runExport(range, true);
@@ -127,9 +100,6 @@ export function ExportButtons({ dates, profile, catalog }: Props) {
           title={share?.tooLong ? m.groups_export_link_long() : m.groups_export_link_hint()}
           onClick={() => {
             if (!share || !profile) return;
-            // Timetables the receiver cannot get from the catalog: copying
-            // asks first and offers their files. Decided on the click, not
-            // on every render: it hashes every timetable of the profile.
             if (timetablesOutsideCatalog(profile, catalog).length > 0) setWarning(true);
             else copy(share.url);
           }}
@@ -138,7 +108,6 @@ export function ExportButtons({ dates, profile, catalog }: Props) {
           {copied ? m.groups_export_copied() : m.groups_export_link()}
         </Button>
         <Button
-          // The fallback when the link is too long, so it stands out then.
           variant={share?.tooLong ? "default" : "secondary"}
           className="min-w-0 px-2"
           disabled={!profile}

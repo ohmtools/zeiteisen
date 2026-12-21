@@ -36,36 +36,26 @@ import { slideIn } from "@/lib/ohmtools/motion";
 import { firstAxis, swipeDirection, swipeStep } from "@/lib/swipe";
 import { dateOf, dayName as dayLabel, shortDate } from "@/lib/subjects";
 
-// On phones the details are a drawer from the bottom, on a phone turned
-// sideways a sheet from the right (deferred chunk, with the dialogs).
 const DetailsSheet = lazyDeferred((d) => d.DetailsSheet);
 
-// Current-week extras; null in the general view.
 export type WeekView = WeekEvents & {
-  // Column that gets the now-line: set when the shown week contains today
-  // (weekdays only, `other` has no single date).
   today: Day | null;
-  // Monday of the shown week: every weekday shows its date.
   start: Date;
 };
 
-// The touches of `list` that went down on the grid itself: React passes on
-// those in its portals (the details' drawer, sheet or popover) too, and a
-// finger resting elsewhere on the screen is none of the grid's.
+// React passes on the touches in its portals (the details' drawer) too.
 function onGrid(list: TouchList, root: HTMLElement | null): Touch[] {
   return Array.from(list).filter((touch) => root?.contains(touch.target as Node) ?? false);
 }
 
-// Where the grid stands, as one number that grows forward: the week (or the
-// general view, after every week: it is the second tab), plus the phone's day.
-// A change slides the days in from that side.
+const AFTER_EVERY_WEEK = Number.MAX_SAFE_INTEGER / 2;
+
 function pageOf(week: WeekView | null, narrow: boolean, day: Day): number {
-  const base = week ? week.start.getTime() : Number.MAX_SAFE_INTEGER / 2;
+  const base = week ? week.start.getTime() : AFTER_EVERY_WEEK;
   return narrow ? base + DAYS.indexOf(day) : base;
 }
 
 const HOURS = LAST_HOUR - FIRST_HOUR;
-// The lines between the hours, drawn by each day column itself.
 const HOUR_LINES = {
   backgroundImage: `repeating-linear-gradient(to bottom, var(--grid) 0 1px, transparent 1px calc(100% / ${HOURS}))`,
 };
@@ -74,25 +64,14 @@ type Props = {
   entries: Entry[];
   week: WeekView | null;
   step: Step;
-  // A short landscape screen (a phone turned sideways): every second hour
-  // label, blocks name and kinds only, the details as a sheet.
   short: boolean;
-  // Shown over the empty grid: no timetables yet, or a week without classes.
   overlay?: ReactNode;
-  // The group cell hovered in the tree, or the category open there: every
-  // other block is dimmed.
   highlight?: Highlight | null;
   actions: DetailActions;
-  // The one day shown on phones; a swipe moves it.
   selectedDay: Day;
   onSelectDay: (day: Day) => void;
-  // A swipe where the whole week shows, or on a phone past either end of the
-  // week, in the week view: one week back (-1) or on (1); on a phone with the
-  // day it lands on.
   onSwipeWeek?: (direction: -1 | 1, day?: Day) => void;
-  // Blocks a link in the notes points at (by key): the notes' mark.
   noted?: ReadonlySet<string>;
-  // The block a followed link points at: it pulses and scrolls into view.
   flash?: { keys: ReadonlySet<string>; nonce: number } | null;
 };
 
@@ -113,24 +92,18 @@ export function TimetableGrid({
   const general = week === null;
   const narrow = step === "narrow";
   const brief = short;
-  // The swipe under way: its finger (or a pen), where it went down, and
-  // whether its first move went sideways.
   const swipeStart = useRef<{
     id: number | "pen";
     x: number;
     y: number;
     sideways: boolean;
   } | null>(null);
-  // Another week or day: its day heads, columns and all-day row slide in from
-  // that side, one column after the other (`data-slide` = the column).
   const rootRef = useRef<HTMLDivElement>(null);
   useSlideOnChange(pageOf(week, narrow, selectedDay), (direction) => {
     for (const element of rootRef.current?.querySelectorAll<HTMLElement>("[data-slide]") ?? []) {
       slideIn(element, direction, { delay: Number(element.dataset.slide) * 24 });
     }
   });
-  // A followed link: its (first) block into view once it is on screen,
-  // once per press.
   const flashNonce = flash?.nonce;
   useEffect(() => {
     if (flashNonce === undefined) return;
@@ -141,12 +114,8 @@ export function TimetableGrid({
     );
     return () => cancelAnimationFrame(frame);
   }, [flashNonce]);
-  // The subject under the mouse: its other blocks get a faint ring.
   const [hovered, setHovered] = useState<string | null>(null);
-  // The hour grid's size: how wide a day column is (lanes narrower than
-  // `MIN_LANE_PX` are gathered) and how tall an hour (a collected block's
-  // lines). The grid itself, not its scroll box: under the hour floor it is
-  // taller than the box and scrolls.
+  // The grid itself, not its scroll box: under the hour floor it is taller.
   const bodyRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   useLayoutEffect(() => {
@@ -159,18 +128,13 @@ export function TimetableGrid({
     return () => observer.disconnect();
   }, []);
 
-  // The one popup, by the block's key: it shows the entry under that key as
-  // the grid has it now, so an edit shows at once and a block that left the
-  // grid (another tab, another week) takes it along. `open` turns false
-  // first, so the details stay for the closing animation.
+  // `open` turns false first: the content stays for the closing animation.
   const [popup, setPopup] = useState<{
     keys: string[];
     open: boolean;
     point: { x: number; y: number };
     block: HTMLElement;
     keyboard: boolean;
-    // Closed by an action that moves on elsewhere (the notes): the focus
-    // stays where that action put it instead of going back to the block.
     stay?: boolean;
   } | null>(null);
   const popupEntries = popup
@@ -187,8 +151,6 @@ export function TimetableGrid({
   const closePopup = (stay = false) =>
     setPopup((shown) => shown && { ...shown, open: false, stay });
   const openKey = popup?.open ? popup.keys.join("+") : null;
-  // A press on the open block closes the popup, as a trigger's would; on any
-  // other block it moves there.
   const press =
     (keys: string[]): Press =>
     (point, block, keyboard) =>
@@ -211,8 +173,6 @@ export function TimetableGrid({
     ? size.width - (selectedDay === Day.other ? 0 : 48)
     : (size.width - 56) / 6;
   const hourPx = size.height / HOURS;
-  // The hour floor: the shortest block in the grid (any day, so the rows do
-  // not change with the phone's day) keeps its lines whole, never under 24px.
   const shortest = Math.min(
     ...WEEKDAYS.flatMap((day) =>
       grid[day].map(({ entry }) =>
@@ -224,11 +184,8 @@ export function TimetableGrid({
   const hourFloor = Number.isFinite(shortest)
     ? `max(1.5rem, calc(${floor} * ${60 / shortest}))`
     : "1.5rem";
-  // A class toggle per block, nothing moves.
   const dimmed = (entry: Entry) => highlight !== null && !isHighlighted(entry, highlight);
   const related = (entry: Entry) => hovered !== null && entry.subject.name === hovered;
-  // Phones and short screens: an all-day chip opens its list in the details'
-  // drawer or sheet, not a popover. `open` turns false first, as above.
   const sheet = narrow || short;
   const [allDay, setAllDay] = useState<{ segment: AllDaySegment; open: boolean } | null>(null);
   const closeAllDay = () => setAllDay((shown) => shown && { ...shown, open: false });
@@ -256,11 +213,8 @@ export function TimetableGrid({
       />
     );
 
-  // The swipe's own finger among `list`, if it is there.
   const tracked = (list: TouchList) =>
     Array.from(list).find((touch) => touch.identifier === swipeStart.current?.id);
-  // The first move out of the slop decides: sideways may become a swipe,
-  // up or down was a scroll.
   const move = (x: number, y: number) => {
     const start = swipeStart.current;
     if (!start || start.sideways) return;
@@ -268,7 +222,6 @@ export function TimetableGrid({
     if (axis === "y") swipeStart.current = null;
     if (axis === "x") swipeStart.current = { ...start, sideways: true };
   };
-  // The finger or pen is up: a swipe changes the day or week.
   const swipe = (x: number, y: number) => {
     move(x, y);
     const start = swipeStart.current;
@@ -276,8 +229,8 @@ export function TimetableGrid({
     if (!start?.sideways) return;
     const direction = swipeDirection(x - start.x, y - start.y);
     if (direction === 0) return;
-    // A press on a block is no outside press (`SubjectPopup`), so a swipe
-    // that starts on one closes the popup here.
+    // A press on a block is no outside press: a swipe that starts on one closes
+    // the popup here.
     if (!narrow) {
       if (!onSwipeWeek) return;
       closePopup();
@@ -293,12 +246,9 @@ export function TimetableGrid({
     else onSwipeWeek?.(next.week, next.day);
   };
 
-  // touch-pan-y: the browser keeps vertical scrolling, we get horizontal
-  // moves. Touch events, not pointer events: iOS cancels the pointer as soon
-  // as it takes a move for a vertical scroll, even of a grid with nothing to
-  // scroll, but still ends the touch. A second finger (a pinch) is no swipe.
-  // A pen makes no touch events on Windows: its pointer events stand in,
-  // unless a touch comes with them.
+  // Touch events: iOS cancels the pointer once it takes a move for a scroll,
+  // but still ends the touch. `touch-pan-y` leaves vertical moves to the
+  // browser.
   return (
     <div
       ref={rootRef}
@@ -327,7 +277,7 @@ export function TimetableGrid({
         swipeStart.current = null;
       }}
       onPointerDown={(event) => {
-        // A finger is already down: the pen makes touches, they decide.
+        // A finger is already down: this pen sends touch events too.
         if (event.pointerType !== "pen" || typeof swipeStart.current?.id === "number") return;
         if (!rootRef.current?.contains(event.target as Node)) return;
         swipeStart.current = { id: "pen", x: event.clientX, y: event.clientY, sideways: false };
@@ -342,9 +292,6 @@ export function TimetableGrid({
         if (swipeStart.current?.id === "pen") swipeStart.current = null;
       }}
     >
-      {/* Day names (from compact on; phones name the day in the bar below),
-          then the all-day row, one line, reserved in the general view too,
-          so the hours never move between the views (user decision). */}
       <div
         className="grid shrink-0 overflow-hidden [scrollbar-gutter:stable]"
         style={{ gridTemplateColumns: template }}
@@ -369,9 +316,7 @@ export function TimetableGrid({
         />
       </div>
 
-      {/* overflow-x-hidden: `overflow-y-auto` alone makes x auto too, and the
-          days sliding in made it scroll sideways for a moment, which took
-          the swipe. */}
+      {/* `overflow-y-auto` alone scrolls x too while the days slide in, which ate the swipe. */}
       <div className="relative flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto pt-3 pb-2 [scrollbar-gutter:stable]">
         <div
           ref={bodyRef}
@@ -397,10 +342,7 @@ export function TimetableGrid({
 
           {columns.map((day, i) => (
             <div key={day} className="relative border-l border-t-0" style={HOUR_LINES}>
-              {/* What slides on another week or day; the lines stay. */}
               <div data-slide={i} className="absolute inset-0">
-                {/* A lecture-free day: greyed over with its reason, lectures
-                    gone (listed dates still meet). */}
                 {week?.noLectures.has(day) && (
                   <div className="absolute inset-0 z-[1] flex justify-center bg-surface pt-6 text-xs text-muted-foreground">
                     {m.grid_no_lectures()}
@@ -446,10 +388,6 @@ export function TimetableGrid({
             </div>
           ))}
 
-          {/* `other`: what the hour grid cannot hold (weekends, `other`
-              classes, dates and SH1/SH2 in the general view, anything
-              outside the grid hours), in time order, not aligned to the
-              hours. */}
           {showOther && (
             <div
               className={cn(
@@ -527,7 +465,6 @@ export function TimetableGrid({
   );
 }
 
-// "Mo 19": today's name bright and its date on red.
 function DayHead({ day, week, slide }: { day: Day; week: WeekView | null; slide: number }) {
   const today = week?.today === day;
   return (
@@ -549,7 +486,6 @@ function DayHead({ day, week, slide }: { day: Day; week: WeekView | null; slide:
   );
 }
 
-// "16.–27.11.": an event's days, short.
 function eventRange(event: GlobalEvent): string {
   const format = new Intl.DateTimeFormat(getLocale(), { day: "numeric", month: "numeric" });
   const start = new Date(`${event.startDate}T00:00:00`);
@@ -563,9 +499,6 @@ function eventNote(event: GlobalEvent): string {
     .join(" · ");
 }
 
-// The all-day row: one line, a chip per run of days with the same events,
-// "+n" where there are more (user decision). Empty, it says so; in the general
-// view it explains itself.
 function AllDayRow({
   week,
   narrow,
@@ -575,7 +508,6 @@ function AllDayRow({
   week: WeekView | null;
   narrow: boolean;
   columns: readonly Day[];
-  // Set: a chip opens its list here (drawer or sheet) instead of a popover.
   onOpen?: (segment: AllDaySegment) => void;
 }) {
   const segments = week ? allDaySegments(week.events, columns) : [];
@@ -666,7 +598,6 @@ function AllDayChip({
 }: {
   segment: AllDaySegment;
   prefix?: string;
-  // Narrow: the chip itself slides with the day (`data-slide`).
   slide?: number;
   onOpen?: (segment: AllDaySegment) => void;
 }) {
@@ -678,7 +609,6 @@ function AllDayChip({
   const label = (
     <>
       {prefix && <span className="text-muted-foreground">{prefix}</span>}
-      {/* The title alone (user decision): dates and note are in the list. */}
       <b className="truncate font-semibold">{localized(first.title)}</b>
       {rest.length > 0 && (
         <span
@@ -714,7 +644,6 @@ function AllDayChip({
   );
 }
 
-// A chip's events under its days, in the popover or the drawer.
 function AllDayList({ segment }: { segment: AllDaySegment }) {
   return (
     <div className="flex flex-col gap-3">

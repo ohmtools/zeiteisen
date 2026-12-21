@@ -3,9 +3,6 @@ import { m } from "@/i18n";
 import { loadIosHintShown, saveIosHintShown } from "@/lib/primitives/storage";
 import { toast } from "@/lib/ohmtools/toast";
 
-// Safari on iOS deletes a website's storage after 7 days without a visit,
-// unless the app was added to the home screen. Said once per device, in a
-// browser tab only.
 export function useInstallHint() {
   useEffect(() => {
     if (!isIosBrowserTab() || loadIosHintShown()) return;

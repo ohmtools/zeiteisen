@@ -1,7 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="54 61 404 404" width="512" height="512">
-  <!-- `logo.svg` cropped to the glyph, without its shadow. A black halo
-       behind the ink keeps it readable on light tab strips and taskbars;
-       also rendered to the manifest's `any` icons. -->
+  <!-- The black halo keeps the white ink readable on light tab strips. -->
   <defs>
     <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="96" x2="0" y2="416"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DBDBDB"/></linearGradient>
     <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F04444"/><stop offset="1" stop-color="#C81E1E"/></linearGradient>
@@ -9,7 +7,6 @@
     <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C8DF6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient>
   </defs>
   <g transform="translate(0 6)">
-    <!-- Halo -->
     <circle cx="256" cy="286" r="170" fill="#000000"/>
     <path d="M256 150V92" stroke="#000000" stroke-width="52"/>
     <path d="M256 150V92" stroke="url(#ink)" stroke-width="24"/>

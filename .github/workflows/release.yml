@@ -1,22 +1,5 @@
 name: Release
 
-# Started by hand: Actions -> Release -> "Run workflow" on main. Releases are
-# immutable once published, so this workflow prepares the release as a draft and
-# leaves publishing to a person:
-# 1. sets the version: "current" takes the one in package.json (the pre-commit
-#    hook raises it with every commit), or the next patch version if that one is
-#    released already; "patch", "minor" and "major" raise it
-# 2. lint, tests, build; only then the version commit (if any) and the tag are
-#    pushed, and the build goes as a ZIP on a draft release
-# 3. the container image (build + static-web-server) on the GitHub Container
-#    Registry as ghcr.io/<owner>/<repo>
-# 4. links the finished draft in the run's summary: write the description there
-#    and press "Publish release"
-# A version with a hyphen (1.3.0-rc.1, set in package.json) is a pre-release: no
-# "latest" image.
-# The repository variable VITE_SITE_URL (e.g. https://zeiteisen.example.org)
-# gives the ZIP's link previews their image. The image takes it at runtime
-# instead (SITE_URL, see container-start.sh).
 on:
   workflow_dispatch:
     inputs:
@@ -53,13 +36,12 @@ jobs:
             exit 1
           fi
           current() { echo "v$(node -p 'require("./package.json").version')"; }
-          # The commit a tag on GitHub points to, empty without that tag
-          tagged() { git ls-remote origin "refs/tags/$1" "refs/tags/$1^{}" | tail -n 1 | cut -f 1; }
+          tagged_commit() { git ls-remote origin "refs/tags/$1" "refs/tags/$1^{}" | tail -n 1 | cut -f 1; }
           raise() { npm version "$1" --no-git-tag-version > /dev/null; }
 
           [ "$BUMP" = current ] || raise "$BUMP"
           tag="$(current)"
-          at="$(tagged "$tag")"
+          at="$(tagged_commit "$tag")"
           if [ "$BUMP" = current ] && [ "$at" = "$(git rev-parse HEAD)" ]; then
             # Tagged, but the run broke off before the release: carry on with it
             if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
@@ -69,7 +51,7 @@ jobs:
           elif [ "$BUMP" = current ] && [ -n "$at" ]; then
             raise patch
             tag="$(current)"
-            at="$(tagged "$tag")"
+            at="$(tagged_commit "$tag")"
           fi
           if [ -n "$at" ] && [ "$at" != "$(git rev-parse HEAD)" ]; then
             echo "::error::$tag exists already"
@@ -83,8 +65,7 @@ jobs:
       - run: npm run build
         env:
           VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
-      # Pushed with GITHUB_TOKEN, so it starts no other workflow; main and tag go
-      # together or not at all (main has moved on: start the release again).
+      # GITHUB_TOKEN pushes start no other workflow
       - name: Push the version and the tag
         id: push
         env:
@@ -115,7 +96,6 @@ jobs:
             --draft --verify-tag --title "$TAG" --generate-notes $pre
 
   image:
-    # Publish only after lint and tests above passed
     needs: assets
     runs-on: ubuntu-latest
     permissions:
@@ -135,7 +115,6 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository }}
-          # v1.2.3 -> tags v1.2.3, 1.2.3, 1.2; "latest" only for regular releases (no pre-release)
           tags: |
             type=raw,value=${{ needs.assets.outputs.tag }}
             type=semver,pattern={{version}},value=${{ needs.assets.outputs.tag }}
@@ -152,14 +131,12 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          # No provenance attestation: otherwise ghcr lists index, image and attestation as
-          # three versions
+          # Otherwise ghcr lists index, image and attestation as three versions
           provenance: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
   draft:
-    # Last: the link only appears once ZIP and image both exist
     needs: [assets, image]
     runs-on: ubuntu-latest
     permissions:

@@ -86,9 +86,14 @@
     centred, the ground and the red bar full width, the repository under the
     tagline), rendered to `scripts/og/social-preview.png`, not served: it is
     uploaded by hand in the repository settings (Social preview).
-  - `banner-dark` / `banner-light` are the header of `README.md`, 1280×400
-    drawn at twice the size, in English like the README, one per colour
-    scheme (`<picture>`), each a card with rounded corners.
+  - `banner-dark` / `banner-light` are the header of `README.md` (German),
+    `banner-dark.en` / `banner-light.en` that of `README.en.md`, 1280×400
+    drawn at twice the size, one per colour scheme (`<picture>`), each a card
+    with rounded corners.
+- `.github/workflows/release.yml` (what it does: `README.md`, "Deployment"):
+  a version with a hyphen (`1.3.0-rc.1`, set by hand in `package.json`) is a
+  pre-release without a `latest` image. If the push of version and tag fails
+  because `main` has moved on, start the release again.
 - `scripts/bump-version.mjs`, run by `.githooks/pre-commit` (`npm install`
   points `core.hooksPath` there through `prepare` → `npm run hooks`): bumps
   the patch version in `package.json` and `package-lock.json` on every commit

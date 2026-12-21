@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { profile, subject, timetable } from "@/lib/primitives/fixtures.test-util";
 import { getSharedTimetables, parseProfileFile } from "@/lib/primitives/profile";
 import {
@@ -7,10 +7,8 @@ import {
   decodeShareInput,
   encodeShare,
   profileFileText,
+  shareUrl,
 } from "@/lib/share";
-
-// The link carries per timetable its hash and `enabled` bits, no names and
-// never the timetables themselves or the global dates.
 
 const first = timetable("BEI1", [subject("M1"), subject("PH")]);
 first.subjects = first.subjects.with(1, { enabled: false });
@@ -24,11 +22,13 @@ describe("encodeShare / decodeShare", () => {
     expect(query).not.toContain("BEI1");
   });
 
-  it("is a readable query: version, then one `t=<hash>.<bits>` per timetable", () => {
+  it("is a readable query: version, then `t=<hash>.<bits>`, or the hash alone with all enabled", () => {
     const [one, two] = getSharedTimetables(simon);
-    // BEI3 has every subject enabled: its hash alone.
     expect(two.subjects).toBeUndefined();
     expect(encodeShare(simon)).toBe(`v=1&t=${one.hash}.${one.subjects}&t=${two.hash}`);
+  });
+
+  it("takes a link without timetables for none, it would import an empty profile", () => {
     expect(encodeShare(profile("Empty", []))).toBe("v=1");
     expect(decodeShare("v=1")).toBeNull();
   });
@@ -71,19 +71,28 @@ it("profileFileText reads back through parseProfileFile", () => {
   expect(getSharedTimetables(read)).toEqual(getSharedTimetables(simon));
 });
 
-it("keeps a real-size profile far below the length guard", () => {
-  // About the size of a real semester timetable: 100 subjects.
-  const semester = Array.from({ length: 100 }, (_, i) => subject(`S${i}`));
+describe("shareUrl", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("opens on /s/, the page with the preview card of a shared timetable", () => {
+    vi.stubGlobal("window", { location: { origin: "https://example.org" } });
+    expect(shareUrl("v=1&t=abc")).toBe("https://example.org/s/#v=1&t=abc");
+  });
+});
+
+it("grows with the number of timetables, not their size: four semesters stay far below the limit", () => {
+  const subjectsInASemester = 100;
+  const semester = Array.from({ length: subjectsInASemester }, (_, i) => subject(`S${i}`));
   const big = profile(
     "Simon",
     ["BEI1", "BEI2", "BEI3", "BEI4"].map((name) => {
       const one = timetable(name, semester);
-      // Some subjects off, so the link carries the bits too.
       one.subjects = one.subjects.with(0, { enabled: false });
       return one;
     }),
   );
-  // Four full semesters: the link grows with the number of timetables, not
-  // with their size.
+  expect(encodeShare(big)).toContain(".");
   expect(encodeShare(big).length).toBeLessThan(MAX_SHARE_LENGTH / 2);
 });

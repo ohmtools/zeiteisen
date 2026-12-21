@@ -10,12 +10,6 @@ import { compareNames } from "@/lib/primitives/name";
 import { Subjects, type Subject } from "@/lib/primitives/subject";
 import type { Timetable, TimetableName, TimetableSubjectExtra } from "@/lib/primitives/timetable";
 
-// "Copy class" from a block's details: which timetable of the active profile
-// gets the copy. A press on a row copies at once; a catalog timetable asks
-// first, as editing it does (`SubjectEditor`), because any change turns it
-// local. Every timetable can be picked, the class's own and others holding it
-// already too: the copy is there to be edited next (user decision), which the
-// toast offers.
 export function SubjectCopyDialog({
   subject,
   timetables,
@@ -26,20 +20,15 @@ export function SubjectCopyDialog({
   onEdit,
   onAddEmpty,
 }: {
-  // The class to copy; `null` = closed.
   subject: Subject | null;
   timetables: readonly Timetable[];
   profileName: string;
   locked: boolean;
   onClose: () => void;
   onSave: (name: TimetableName, subjects: Subjects<TimetableSubjectExtra>) => void;
-  // Opens the editor on the copy.
   onEdit: (request: EditRequest) => void;
-  // Creates an empty timetable; its name, or `null` when the profile refused.
   onAddEmpty: () => TimetableName | null;
 }) {
-  // The last class and the last timetable asked about stay while their popups
-  // close, so they leave with their content.
   const [shown, setShown] = useState(subject);
   if (subject !== null && subject !== shown) setShown(subject);
   const [asked, setAsked] = useState<TimetableName>("");
@@ -60,7 +49,6 @@ export function SubjectCopyDialog({
     });
     close();
   };
-  // Read again on the answer: another tab may have changed it meanwhile.
   const target = timetables.find((one) => one.name === asked);
 
   return (
@@ -119,7 +107,6 @@ export function SubjectCopyDialog({
         </Button>
       </div>
 
-      {/* Over the list: Cancel goes back to it. */}
       <Popup
         kind="question"
         open={open && asking && target !== undefined}

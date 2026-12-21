@@ -3,14 +3,8 @@ import type { SemesterDates } from "./meta";
 import type { Subject, Time } from "./subject";
 import { eventsForWeek, meetingsInWeek, type Meeting } from "./week";
 
-// The dates a subject is actually taught on, for the calendar export. Built on
-// the same week rules as the current-week view (`meetingsInWeek`), so what the
-// grid shows for a week and what the export holds for it never drift apart.
-
 export type DateRange = { start: Date; end: Date };
 
-// The lecture period, `null` without dates or with an inverted period (the
-// caller then asks the user for a range).
 export function lectureRange(dates: SemesterDates | null): DateRange | null {
   if (!dates) return null;
   const start = parseISO(dates.lectureStart);
@@ -18,15 +12,8 @@ export function lectureRange(dates: SemesterDates | null): DateRange | null {
   return isAfter(start, end) ? null : { start, end };
 }
 
-// `index` is the subject's position in the list handed in; `meeting` holds the
-// time, room and professor of this date.
 export type Occurrence = { subject: Subject; index: number; meeting: Meeting; date: Date };
 
-// Every date inside `range` (both ends included) each subject is taught on.
-// A weekly `Day.other` has no weekday and therefore no date: it never occurs;
-// listed dates on a weekend do. Each week counts in its own semester
-// (`cycleCode`), so a range across a semester begin switches the four-week
-// rhythms there, like the week view does.
 export function occurrencesOf(
   subjects: readonly Subject[],
   range: DateRange,
@@ -55,11 +42,8 @@ export function occurrencesOf(
   return occurrences;
 }
 
-// Timetable times are wall-clock times at the university.
 export const TIME_ZONE = "Europe/Berlin";
 
-// How far `timeZone` is ahead of UTC at `date`, in milliseconds. Read from
-// `Intl` rather than hardcoded, so a DST switch inside the semester is right.
 function zoneOffset(date: Date, timeZone: string): number {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone,
@@ -83,9 +67,6 @@ function zoneOffset(date: Date, timeZone: string): number {
   return asUtc - date.getTime();
 }
 
-// The instant a wall-clock `time` on `date`'s calendar day is in `timeZone`.
-// The offset depends on the instant looked for, so it is applied twice: the
-// first pass lands within an hour, the second uses the offset in force then.
 export function wallClockInstant(date: Date, time: Time, timeZone = TIME_ZONE): Date {
   const wall = Date.UTC(
     date.getFullYear(),

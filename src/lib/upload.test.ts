@@ -26,15 +26,21 @@ it("reports broken JSON, a wrong shape, a bad group and an empty name per file",
   expect(errors[2].details?.[0]).toMatch(/^\[0\] \("M1"\)\.group/);
 });
 
+it("repairs a file name Windows refuses, as a file saved on Linux may have", async () => {
+  const { sources } = await readTimetableFiles([file("a:b.timetable", [subject("M1")])]);
+  expect(sources.map((s) => s.name)).toEqual(["a-b"]);
+});
+
+const dates = { year: 2025, lectureStart: "2025-10-01", lectureEnd: "2026-01-31" };
+
 it("reads a dates file", async () => {
-  const dates = { year: 2025, lectureStart: "2025-10-01", lectureEnd: "2026-01-31" };
   expect(await readDatesFile(file("dates.json", dates))).toEqual({
     data: { ...dates, events: [] },
   });
   expect("error" in (await readDatesFile(file("dates.json", { year: 1 })))).toBe(true);
 });
 
-it("reads locations and degrees, refusing a file that lists none", async () => {
+it("reads locations and degrees", async () => {
   const locations = { locations: [{ code: "WE", name: "Wassertorstraße" }] };
   expect(await readLocationsFile(file("l.json", locations))).toEqual({ data: locations });
   const degrees = {
@@ -52,9 +58,13 @@ it("reads locations and degrees, refusing a file that lists none", async () => {
   expect(await readDegreeFile(file("a.degree", degrees))).toEqual({
     data: degrees,
   });
-  // A dates file picked by mistake parses as an empty list otherwise.
-  const dates = { year: 2025, lectureStart: "2025-10-01", lectureEnd: "2026-01-31" };
+});
+
+it("refuses locations and degrees listing nothing: a dates file picked by mistake would pass", async () => {
   expect("error" in (await readLocationsFile(file("dates.json", dates)))).toBe(true);
   expect("error" in (await readDegreeFile(file("dates.json", dates)))).toBe(true);
+});
+
+it("refuses a location without its fields", async () => {
   expect("error" in (await readLocationsFile(file("l.json", { locations: [{}] })))).toBe(true);
 });

@@ -23,7 +23,6 @@ function relativeWeekLabel(weekStart: Date, now: Date): string {
   return offset > 0 ? m.week_in({ count: offset }) : m.week_ago({ count: -offset });
 }
 
-// "19.–25.10.": the shown week's days, short.
 function weekRangeLabel(weekStart: Date): string {
   return new Intl.DateTimeFormat(getLocale(), { day: "numeric", month: "numeric" }).formatRange(
     weekStart,
@@ -32,31 +31,22 @@ function weekRangeLabel(weekStart: Date): string {
 }
 
 type WeekNavProps = {
-  // Monday of the shown week.
   value: Date;
   onChange: (weekStart: Date) => void;
-  // Back to this week and (phones) today's day, as on opening the app.
   onToday: () => void;
-  // Week and day already are today's: nothing to jump to.
   atToday: boolean;
   step: Step;
   className?: string;
 };
 
-// ‹ label · week [today] ›. The label ("This week", "In 4 weeks") opens a
-// month calendar; today sits between it and ›, disabled while week and day
-// are today's already. Compact (one header row): the week number alone, the
-// range from `md`. The ISO week, never the university's own week number.
 export function WeekNav({ value, onChange, onToday, atToday, step, className }: WeekNavProps) {
   const [pickerOpen, setPickerOpen] = useState(false);
-  // "This week" moves on by itself on a page left open past Sunday.
   const now = useNow();
   const compact = step === "compact";
   const pick = (weekStart: Date) => {
     onChange(weekStart);
     setPickerOpen(false);
   };
-  // Another week: the label slides in from its side, like the grid.
   const labelRef = useRef<HTMLSpanElement>(null);
   useSlideOnChange(value.getTime(), (direction) => {
     if (labelRef.current) slideIn(labelRef.current, direction, { distance: 12 });
@@ -77,8 +67,6 @@ export function WeekNav({ value, onChange, onToday, atToday, step, className }: 
       </span>
     </span>
   );
-  // The label opens the picker: a popover, a drawer on phones (the design's
-  // popup group).
   const trigger = (
     <Button
       variant="ghost"
@@ -100,9 +88,6 @@ export function WeekNav({ value, onChange, onToday, atToday, step, className }: 
       >
         <ChevronLeft />
       </Button>
-      {/* The popup's own component, not `Popup`: the week nav is in the
-          first load, and `Popup` would bring every kind (menu, select,
-          dialogs) into it, 25 KB gzip. */}
       <ResponsivePopover
         trigger={trigger}
         open={pickerOpen}
@@ -135,9 +120,6 @@ export function WeekNav({ value, onChange, onToday, atToday, step, className }: 
   );
 }
 
-// A month with its week numbers, the shown week marked, today red; under a
-// divider the way back to this week (user request), disabled while it is
-// shown: the calendar's, so on Sunday the one ending.
 function WeekPicker({
   value,
   now,
@@ -150,8 +132,6 @@ function WeekPicker({
   const thisWeek = calendarWeek(now);
   return (
     <div className="flex flex-col">
-      {/* The shown week is a band, today red (the one accent); no
-          selection of days, a click anywhere picks its week. */}
       <LazyCalendar
         showWeekNumber
         defaultMonth={value}

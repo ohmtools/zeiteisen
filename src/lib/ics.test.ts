@@ -5,10 +5,6 @@ import { type Day, type Subject, type WeeklyRepeatType } from "@/lib/primitives/
 import { lectureRange } from "@/lib/primitives/occurrence";
 import { icsFile, lectureExportRange, undatedClasses } from "@/lib/ics";
 
-// The export writes one VEVENT per occurrence (dates from the primitives'
-// `occurrencesOf`) as UTC instants of Europe/Berlin wall-clock times — a wrong
-// offset moves every lecture of a semester by an hour.
-
 const SLOT = {
   professor: "Prof. Weber",
   location: "WE.105",
@@ -31,7 +27,6 @@ const dates = (events: GlobalEvent[] = []): SemesterDates => ({
 const day = (iso: string) => new Date(`${iso}T00:00:00`);
 const range = { start: day("2025-10-01"), end: day("2025-10-15") };
 
-// The one file of an export, or a failing test.
 function exported(...args: Parameters<typeof icsFile>) {
   const { file, error } = icsFile(...args);
   if (!file || error) throw new Error(error ?? "no file");
@@ -70,9 +65,10 @@ describe("icsFile", () => {
   it("writes Europe/Berlin wall-clock times as UTC instants, across the DST switch", () => {
     const wide = { start: day("2025-10-01"), end: day("2025-11-05") };
     const file = exported([timetable("T", [subject()])], null, wide, "Simon");
-    // Summer time: 08:30 local is 06:30Z. Winter time (from 26.10.): 07:30Z.
-    expect(file.text).toContain("DTSTART:20251001T063000Z");
-    expect(file.text).toContain("DTSTART:20251105T073000Z");
+    const summer = "DTSTART:20251001T063000Z";
+    const winter = "DTSTART:20251105T073000Z";
+    expect(file.text).toContain(summer);
+    expect(file.text).toContain(winter);
   });
 
   it("puts group, professor and repeat in the description", () => {
@@ -95,13 +91,12 @@ describe("icsFile", () => {
     expect(file.count).toBe(3);
   });
 
-  it("exports listed dates with their own slot, even on a noLectures day", () => {
+  it("exports listed dates with their own slot, even on a Saturday without lectures", () => {
     const holiday = { title: { de: "Frei", en: "Off" }, startDate: "2025-10-04", noLectures: true };
     const repeat = dated("2025-10-04");
     if (repeat.type !== "I") throw new Error("dated");
     repeat.dates[0].location = "KA.101";
     const file = exported([timetable("T", [subject({ repeat })])], dates([holiday]), range, "S");
-    // 04.10.2025 is a Saturday; 08:00 summer time is 06:00Z.
     expect(file.count).toBe(1);
     expect(file.text).toContain("DTSTART:20251004T060000Z");
     expect(file.text).toContain("LOCATION:KA.101");
@@ -169,9 +164,8 @@ describe("lectureExportRange", () => {
     const block = subject({ name: "BLOCK", repeat: dated("2025-11-14") });
     const timetables = [timetable("T", [subject(), block])];
     const file = exported(timetables, dates(), lectureExportRange(timetables, lecture), "S");
-    // Wednesdays in October 2025: 1, 8, 15, 22, 29; then the one block date.
-    expect(file.count).toBe(6);
-    // `dated` meets at 08:00, 07:00 UTC in November.
+    const wednesdaysInOctober = 5;
+    expect(file.count).toBe(wednesdaysInOctober + 1);
     expect(file.text).toContain("DTSTART:20251114T070000Z");
     expect(file.text).not.toContain("DTSTART:20251105");
     expect(file.text).not.toContain("DTSTART:20251112");
@@ -179,14 +173,13 @@ describe("lectureExportRange", () => {
 });
 
 describe("undatedClasses", () => {
-  it("names enabled weekly classes without a weekday, never listed dates", () => {
+  it("names enabled weekly classes without a weekday, which the file cannot hold, never listed dates", () => {
     const sat = subject({ name: "SAT", repeat: on("other") });
     const weekend = subject({ name: "WE", repeat: dated("2025-10-04") });
     const off = timetable("U", [subject({ name: "OFF", repeat: on("other") })]);
     off.subjects = off.subjects.withAllExtra({ enabled: false });
     const timetables = [timetable("T", [sat, weekend, subject()]), off];
     expect(undatedClasses(timetables).map((one) => one.name)).toEqual(["SAT"]);
-    // Not in the file: no date to give them.
     expect(exported(timetables, dates(), range, "S").text).not.toContain("SUMMARY:SAT");
   });
 });

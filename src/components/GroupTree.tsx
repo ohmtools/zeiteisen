@@ -61,33 +61,25 @@ import type { Highlight, SubjectRef } from "@/lib/link";
 import { dateLabel, dayName, slotShort } from "@/lib/subjects";
 import { warningLines } from "@/lib/warnings";
 
-// The category view open in the panel: a timetable's category (`null`: the
-// subjects without a group).
+// `category` null: the subjects without a group.
 export type CategoryRef = { timetableName: TimetableName; category: GroupCategory | null };
 
 type Props = {
   timetables: Timetable[];
   locked: boolean;
-  // What the headings show about the catalog: offline nothing can be checked.
   catalog: Catalog;
   online: boolean;
   catalogIgnored: boolean;
   category: CategoryRef | null;
   onCategory: (category: CategoryRef | null) => void;
   onSetEnabled: (name: TimetableName, indexes: number[], enabled: boolean) => void;
-  // Opens the update dialog for a timetable the catalog has a new version of.
   onUpdate: (name: TimetableName) => void;
   onRename: (from: TimetableName, to: string) => void;
   onRemove: (name: TimetableName) => void;
-  // Opens the subject editor (App asks first for a catalog timetable).
   onEdit: (request: EditRequest) => void;
-  // Opens the timetable picker for the active profile.
   onAddTimetables: () => void;
   onToggleLock: () => void;
-  // The group cell under the mouse or focus, whose blocks the grid keeps lit.
   onHighlight?: (highlight: Highlight | null) => void;
-  // A grid block's cell to show: the overview, the cell scrolled into view
-  // and flashing. `nonce` tells two jumps to the same cell apart.
   flash?: (SubjectRef & { nonce: number }) | null;
 };
 
@@ -98,11 +90,6 @@ function saveTimetable(timetable: Timetable) {
   toast.success(m.toast_timetable_saved());
 }
 
-// What a timetable's status line says about the catalog (user decision: one
-// line under its name, always): its own timetable gets no updates; one from
-// the catalog is current, outdated (an update waits, the red dot), the
-// catalog unreachable (offline or broken: nothing changes) or ignored. A
-// refused update counts as current — the user settled it.
 type CatalogStatus = "own" | "current" | "update" | "unreachable" | "ignored";
 
 function catalogStatus(
@@ -133,10 +120,6 @@ const STATUS_ICON = {
   ignored: Link,
 };
 
-// The group selection of the active profile: one section per timetable, or
-// one category of one timetable (`CategoryView`). The body of a panel
-// (`Panel`: sidebar, sheet or page); App gives it its header, the category's
-// title and back arrow too (`groupsHeader`). Lives in the deferred chunk.
 export function GroupTree({
   timetables,
   locked,
@@ -156,9 +139,6 @@ export function GroupTree({
   flash = null,
 }: Props) {
   const tree = buildTree(timetables);
-  // What each group (by timetable and `groupKey`) had picked when a switch
-  // turned it off, for this session only: switching it on brings it back
-  // (user decision).
   const [kept, setKept] = useState<ReadonlyMap<string, Kept>>(new Map());
   const keptOf = (name: TimetableName) =>
     new Map(
@@ -177,7 +157,6 @@ export function GroupTree({
   };
   const highlight = (name: TimetableName) => (indexes: readonly number[] | null) =>
     onHighlight?.(indexes ? { timetableName: name, indexes } : null);
-  // The timetable whose name and removal the dialog is about.
   const [managing, setManaging] = useState<TimetableName | null>(null);
 
   const openNode = category && tree.find((node) => node.timetable.name === category.timetableName);
@@ -188,7 +167,6 @@ export function GroupTree({
       node.timetable.name,
       toggleGroup(node.timetable.subjects, group, keptOf(node.timetable.name).get(groupKey(group))),
     );
-  // Into a category and back: the new view slides in from that side.
   const viewRef = useRef<HTMLDivElement>(null);
   useSlideOnChange(openNode && openCategory ? 1 : 0, (direction) => {
     if (viewRef.current) slideIn(viewRef.current, direction, { distance: 32 });
@@ -279,19 +257,13 @@ type SectionProps = {
   onApply: (toggle: Toggle) => void;
   onToggle: (group: GroupNode) => void;
   onUpdate: () => void;
-  // Name and removal (`TimetableDialog`).
   onManage: () => void;
-  // "Add subject": the subject editor, asked first for a catalog timetable.
   onAdd: () => void;
   onOpenCategory: (category: GroupCategory | null) => void;
   flash: Flash | null;
   onHighlight: (indexes: readonly number[] | null) => void;
 };
 
-// One timetable: its name with update, rename and download, its catalog
-// status, "classes without a group" first, then a ruler per category
-// (ascending), the warnings (one line per kind, user decision) and "add
-// subject".
 function TimetableSection({
   node,
   locked,
@@ -309,14 +281,11 @@ function TimetableSection({
   const { timetable } = node;
   const name = timetable.name;
   const warnings = warningsFor(timetable);
-  // "No group picked yet" sits right under its category; every other kind is
-  // one line at the end.
   const lines = warningLines(warnings.filter((w) => w.code !== Warn.EmptyCategory));
   const empty = new Set(
     warnings.flatMap((w) => (w.code === Warn.EmptyCategory ? [w.category] : [])),
   );
   const StatusIcon = STATUS_ICON[status];
-  // Labels the category rulers for screen readers.
   const id = useId();
 
   return (
@@ -357,7 +326,6 @@ function TimetableSection({
               <Pencil />
             </Button>
           )}
-          {/* Works while locked: it changes nothing. */}
           <Button
             variant="ghost"
             size="icon"
@@ -443,7 +411,6 @@ function TimetableSection({
   );
 }
 
-// "2.1 and 2.2 partly picked": the groups whose cell is dashed.
 function PartialHint({
   category,
   subjects,
@@ -468,9 +435,6 @@ function WarningLine({ children }: { children: React.ReactNode }) {
   );
 }
 
-// Switches all groups of a category at once, drawn as a tri-state checkbox:
-// checked while every group has a pick. Only where there are two or more used
-// groups to switch; a single one is its own cell.
 function CategoryToggle({
   category,
   state,
@@ -503,7 +467,6 @@ function CategoryToggle({
   );
 }
 
-// One subject of a category (same name and kinds) and its classes, by group.
 type SubjectRow = {
   key: string;
   name: string;
@@ -533,11 +496,6 @@ function subjectRows(
   );
 }
 
-// One category, closer up: the same ruler, a search, and every subject as a
-// fold: its used groups as badges (amber when it breaks a rule), open its
-// classes per group with a checkbox and a pen each, "only this one" per
-// group, the other groups on request. On wide screens the grid dims the
-// other categories meanwhile (App).
 function CategoryView({
   node,
   category,
@@ -630,8 +588,6 @@ function SubjectFold({
   const enabled = (index: number) => subjects.getExtra(index).enabled;
   const used = row.groups.filter((one) => one.indexes.some(enabled));
   const rest = row.groups.filter((one) => !one.indexes.some(enabled));
-  // One group per subject, at least one class (the domain's rules): broken,
-  // its badges turn amber and the fold says why.
   const problem = !grouped
     ? null
     : used.length > 1
@@ -639,8 +595,6 @@ function SubjectFold({
       : used.length === 0
         ? m.tree_subject_none()
         : null;
-  // "Only this one": the subject's classes in the other groups go off; this
-  // group keeps its pick, or picks all when it had none.
   const only = (group: { indexes: number[] }) => {
     const off = row.groups.filter((one) => one !== group).flatMap((one) => one.indexes);
     if (off.length > 0) onSetEnabled(off, false);
@@ -649,8 +603,6 @@ function SubjectFold({
   const shown = others ? [...used, ...rest] : used.length > 0 ? used : rest;
   return (
     <Collapsible>
-      {/* Many used groups wrap into more lines of badges, at most half the
-          row wide, instead of running out of the panel. */}
       <CollapsibleTrigger className="group flex min-h-9 w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
         <ChevronRight className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-data-panel-open:rotate-90" />
         <span className="leading-6 font-semibold">{row.name}</span>
@@ -673,7 +625,6 @@ function SubjectFold({
           </span>
         )}
       </CollapsibleTrigger>
-      {/* Opens and closes by its height (Base UI measures it). */}
       <CollapsibleContent className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-560 ease-out data-ending-style:h-0 data-ending-style:duration-400 data-starting-style:h-0">
         <div className="mb-2 ml-4 flex flex-col gap-1 border-l pl-4">
           {problem && <WarningLine>{problem}</WarningLine>}
@@ -757,7 +708,6 @@ function SubjectFold({
   );
 }
 
-// "Fr 09:45 · WE.012": one class of a subject, as the category view lists it.
 function classLine(subject: ReturnType<Subjects<TimetableSubjectExtra>["getSubject"]>): string {
   const { repeat } = subject;
   if (repeat.type === "I") {

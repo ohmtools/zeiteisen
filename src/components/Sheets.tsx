@@ -3,13 +3,6 @@ import { m } from "@/i18n";
 import { PhoneDrawer } from "@/components/ohmtools/phone-drawer";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 
-// The grid's details, kept out of the first load (deferred chunk). Panels,
-// popups and their drawers are the design's (`@/components/ohmtools`).
-
-// A block's details (or an all-day chip's events): a drawer from the bottom
-// on phones (the design's `PhoneDrawer`), a sheet from the right on a phone
-// turned sideways (no drawers from compact on). Not `Popup`: the grid opens
-// one popover for all blocks at the pointer (`TimetableGrid`).
 export function DetailsSheet({
   open,
   side,
@@ -19,7 +12,6 @@ export function DetailsSheet({
 }: {
   open: boolean;
   side: "bottom" | "right";
-  // For screen readers; the content shows its own heading.
   title?: string;
   onClose: () => void;
   children: ReactNode;

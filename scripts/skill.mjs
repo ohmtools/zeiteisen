@@ -1,14 +1,3 @@
-// Packs the AI skill in skill/zeiteisen-generator/ into the zip the app offers
-// for download (settings, timetable picker).
-//
-// Usage: npm run skill [-- <out.zip>]   default public/zeiteisen-generator.zip
-//
-// First writes <kind>/schema.json for the four upload formats, generated from
-// the primitives exactly like `npm run schema:<kind>`, so the skill never
-// describes a format the app no longer accepts. Then zips the folder with
-// `zeiteisen-generator/` as the one top-level entry, the shape Claude's skill
-// upload expects. Every entry gets the same fixed date, so an unchanged skill
-// gives a byte-identical zip.
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
@@ -46,8 +35,6 @@ for (const kind of kinds) {
   await writeFile(path.join(source, kind, "schema.json"), schemaText(kind));
 }
 
-// Every file below the skill folder, as zip paths; dotfiles and Python caches
-// never go in.
 async function collect(dir, prefix) {
   const files = {};
   const entries = await readdir(dir, { withFileTypes: true });

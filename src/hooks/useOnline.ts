@@ -1,8 +1,5 @@
 import { useEffect, useState } from "react";
 
-// Whether the browser thinks it has a network. Only used to explain an empty
-// or unusable catalog: the app itself never needs the network, so this never
-// blocks anything.
 export function useOnline(): boolean {
   const [online, setOnline] = useState(() => navigator.onLine);
 

@@ -6,20 +6,10 @@ import { SubjectDialog, type SubjectTarget } from "@/components/SubjectDialog";
 import { sameSubject, type Subject, type Subjects } from "@/lib/primitives/subject";
 import type { Timetable, TimetableName, TimetableSubjectExtra } from "@/lib/primitives/timetable";
 
-// The subject editor asked for, from the tree (pen, "add subject") or a
-// block's details: a subject by timetable name and index, `null` adds one.
-// `subject`: what has to sit at that index, for a request made earlier (the
-// toast after a copy); something else there by now opens nothing.
+// `index` null adds one. `subject`: what must still sit at that index, else
+// nothing opens.
 export type EditRequest = { name: TimetableName; index: number | null; subject?: Subject };
 
-// Any subject change turns a catalog timetable local (no more updates), so
-// for one the user is asked first, before the editor opens (user decision:
-// never after the changes are made). Adding suggests a new empty timetable
-// instead, "add to it anyway" is the other way. A local timetable is never
-// asked about. The editor is read against the current timetables: it closes
-// when its timetable goes away, or when another tab changed what sits at that
-// index (a removal shifts the indexes, and saving would overwrite another
-// subject).
 export function SubjectEditor({
   request,
   timetables,
@@ -33,25 +23,21 @@ export function SubjectEditor({
 }: {
   request: EditRequest | null;
   timetables: readonly Timetable[];
-  // Every timetable on the device: the editor learns its suggestions from them.
   library: readonly Timetable[];
   profileName: string;
   locked: boolean;
   onClose: () => void;
   onSave: (name: TimetableName, subjects: Subjects<TimetableSubjectExtra>) => void;
   onDelete: (name: TimetableName, index: number) => void;
-  // Creates an empty timetable; its name, or `null` when the profile refused.
   onAddEmpty: () => TimetableName | null;
 }) {
-  // The request as it was taken: the subject at its index then, and whether
-  // the question has been answered.
+  // Another tab may shift the indexes: the editor closes when another subject
+  // sits at this one.
   const [taken, setTaken] = useState<{
     request: EditRequest;
     subject: Subject | null;
     asking: boolean;
   } | null>(null);
-  // A new request from App starts over; the empty timetable suggested for an
-  // addition replaces the request here, App's stays as it was.
   const [seen, setSeen] = useState(request);
   if (request !== seen) {
     setSeen(request);
@@ -101,9 +87,6 @@ export function SubjectEditor({
         }}
       />
 
-      {/* Editing: a question, its action opens the editor. Opened as it was
-          when asked: a subject another tab moved meanwhile closes the editor
-          instead of opening another one. */}
       <Popup
         kind="question"
         open={asking && !adding}
@@ -117,8 +100,6 @@ export function SubjectEditor({
         cancel={m.cancel()}
       />
 
-      {/* Adding: two ways on and Cancel, stacked (the suggestion first, the
-          timetable itself second), so a dialog rather than a question. */}
       <Popup
         kind="dialog"
         open={asking && adding}

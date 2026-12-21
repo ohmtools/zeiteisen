@@ -19,31 +19,18 @@ import { classLabel, dayName, repeatTypeName, timeRangeLabel } from "@/lib/subje
 import { limit } from "@/lib/upload";
 
 type Props = {
-  // The timetable the catalog has a new version of; `null` keeps the dialog
-  // closed.
   timetable: Timetable | null;
   catalog: Catalog;
-  // A locked profile shows the diff but takes no decision.
   locked: boolean;
   onOpenChange: (open: boolean) => void;
-  // The timetable under that name becomes `next`: the update accepted, or the
-  // same timetable with the refused hash remembered.
   onReplace: (name: TimetableName, next: Timetable) => void;
 };
 
-// An update is never applied without showing what it changes. Updates come
-// from the catalog alone; the new version is downloaded when the dialog opens:
-// only then is the diff known at all.
 export function UpdateDialog({ timetable, catalog, locked, onOpenChange, onReplace }: Props) {
   const entry = timetable ? catalogUpdate(timetable, catalog) : null;
-  // The offered file identifies the download, not the `Catalog` object: every
-  // background refresh builds a new one, which must not download the same
-  // version again and reset the diff shown.
+  // The offered file, not the `Catalog` object: every refresh builds a new one,
+  // which must not restart the download.
   const offered = entry ? entry.path + "\n" + entry.hash : null;
-  // A downloaded version, tagged with the timetable and offer it was fetched
-  // for: it only shows for those, so another timetable or a newer offer starts
-  // from "loading" again. Offline (or the offer withdrawn) after the diff
-  // arrived, it stays on screen: only refusing needs the catalog.
   const [result, setResult] = useState<{
     timetable: Timetable;
     offered: string | null;
@@ -53,8 +40,7 @@ export function UpdateDialog({ timetable, catalog, locked, onOpenChange, onRepla
     result && result.timetable === timetable && (result.offered === offered || offered === null)
       ? result.next
       : null;
-  // What the download effect reads without restarting on it: the timetable
-  // and the offered file alone identify a download.
+  // Read by the download effect without restarting it.
   const latest = useRef({ catalog, onOpenChange, next, entry });
   useEffect(() => {
     latest.current = { catalog, onOpenChange, next, entry };
@@ -66,8 +52,6 @@ export function UpdateDialog({ timetable, catalog, locked, onOpenChange, onRepla
     const file = latest.current.entry?.path ?? timetable.name;
     void update(timetable, latest.current.catalog).then((updated) => {
       if (cancelled) return;
-      // No update after all, or the download failed or was not the listed
-      // version: nothing left to show.
       if (!updated) {
         toast.error(m.catalog_error_fetch({ file }));
         latest.current.onOpenChange(false);
@@ -80,14 +64,11 @@ export function UpdateDialog({ timetable, catalog, locked, onOpenChange, onRepla
     };
   }, [timetable, offered]);
 
-  // Never empty: `update` only hands out the version the index lists, whose
-  // hash differs from the timetable's.
   const diff =
     timetable && next
       ? diffSubjects(timetable.subjects.toSubjects(), next.subjects.toSubjects())
       : null;
 
-  // Leaving it is "Later": nothing changes, the update stays offered.
   const later = () => onOpenChange(false);
 
   return (
@@ -101,8 +82,7 @@ export function UpdateDialog({ timetable, catalog, locked, onOpenChange, onRepla
       title={m.update_title({ name: timetable?.name ?? "" })}
       description={entry ? m.update_from_catalog({ file: entry.path }) : ""}
       closeLabel={m.panel_close()}
-      // Wider than a dialog's 28rem: its three buttons, which never shrink,
-      // did not fit in a row in German and pushed past the border.
+      // The three German buttons do not fit a dialog's 28rem.
       className="compact:max-w-[min(32rem,calc(100%-2rem))]"
       footer={
         <>
@@ -155,7 +135,6 @@ export function UpdateDialog({ timetable, catalog, locked, onOpenChange, onRepla
   );
 }
 
-// "New" and "Dropped", each class with its slot.
 function DiffList({
   title,
   sign,
@@ -182,7 +161,6 @@ function DiffList({
   );
 }
 
-// "ELK1 · Pr · 10.7": a changed class, the part that stayed the same.
 function classHead(subject: Subject): string {
   const group = subject.group ? ` · ${groupName(subject.group)}` : "";
   return `${subject.name} · ${subject.kind.join(", ")}${group}`;
@@ -190,7 +168,6 @@ function classHead(subject: Subject): string {
 
 const or = (text: string | undefined) => (text ? text : "–");
 
-// What changed, old → new, one line per field ("Room WE.107 → WE.109").
 function changeLines({ before, after, fields }: SubjectChange): string[] {
   const a = before.repeat;
   const b = after.repeat;
@@ -210,7 +187,6 @@ function changeLines({ before, after, fields }: SubjectChange): string[] {
           to: or(after.degreeProgram),
         });
     }
-    // The rest only differ between two weekly rhythms.
     if (a.type === "I" || b.type === "I") return "";
     switch (field) {
       case "day":
@@ -225,10 +201,8 @@ function changeLines({ before, after, fields }: SubjectChange): string[] {
   });
 }
 
-// At most this many changes are listed, the rest counted, like `limit`.
 const MAX_CHANGES = 10;
 
-// "Changed": the class, then old → new for what differs.
 function ChangeList({ changes }: { changes: SubjectChange[] }) {
   if (changes.length === 0) return null;
   const more = changes.length - MAX_CHANGES;

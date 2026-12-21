@@ -16,9 +16,6 @@ type PickerProps = {
   onChange: (date: Date) => void;
 };
 
-// The device's own date field, like the subject editor's dates: a calendar
-// popover would stand over the dialog, and over a popup only a dialog or a
-// question may (DESIGN.md, "Popups"). A cleared field keeps the last date.
 function DatePicker({ id, label, value, onChange }: PickerProps) {
   return (
     <Field>
@@ -42,9 +39,6 @@ type Props = {
   onExport: (range: DateRange) => void;
 };
 
-// The fallback without a global dates file: nothing says when the
-// lecture period starts and ends, so the user picks the range before the same
-// expansion runs with `Repeat`-only filtering.
 export function ExportDialog({ open, onOpenChange, onExport }: Props) {
   const [start, setStart] = useState(() => startOfDay(new Date()));
   const [end, setEnd] = useState(() => startOfDay(addMonths(new Date(), 4)));

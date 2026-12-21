@@ -40,3 +40,15 @@ test("bit codec round trips and rejects a wrong length", () => {
   expect(() => base64UrlToBoolArray(encoded.slice(0, -2), 20)).toThrow();
   expect(() => base64UrlToBoolArray(encoded, 8)).toThrow();
 });
+
+test("groupSchema: category n has the groups 1..n only", () => {
+  const accepts = (index: number) => groupSchema.safeParse({ category: 3, index }).success;
+  expect([0, 1, 3, 4].map(accepts)).toEqual([false, true, true, false]);
+});
+
+test("bits are encoded as unpadded base64url: they travel in a link", () => {
+  expect(boolArrayToBase64Url([true, false, true])).toBe("oA");
+  expect(boolArrayToBase64Url(Array(24).fill(true))).toBe("____");
+  const bits = "1111101111101111".split("").map((bit) => bit === "1");
+  expect(boolArrayToBase64Url(bits)).toBe("--8");
+});

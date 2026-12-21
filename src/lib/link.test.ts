@@ -4,10 +4,9 @@ import { isHighlighted, sameHighlight } from "@/lib/link";
 describe("isHighlighted", () => {
   const highlight = { timetableName: "BEI3", indexes: [1, 4] };
 
-  it("matches the cell's subjects of its own timetable only", () => {
+  it("matches the cell's subjects of its own timetable, not the same index in another", () => {
     expect(isHighlighted({ timetableName: "BEI3", index: 4 }, highlight)).toBe(true);
     expect(isHighlighted({ timetableName: "BEI3", index: 2 }, highlight)).toBe(false);
-    // The same index in another timetable is another subject.
     expect(isHighlighted({ timetableName: "BEI4", index: 4 }, highlight)).toBe(false);
   });
 });

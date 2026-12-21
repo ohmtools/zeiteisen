@@ -1,9 +1,6 @@
 import { m } from "@/i18n";
 import { cleanName, FORBIDDEN_CHARS, nameProblem, uniqueNames } from "@/lib/primitives/name";
 
-// The words for why a typed profile or timetable name cannot be a file name
-// (`nameProblem`), `null` when it can. An empty name gets no words here: the
-// dialogs just disable their button, the tree rename says so itself.
 export function nameProblemText(name: string): string | null {
   switch (nameProblem(name)) {
     case null:
@@ -20,14 +17,10 @@ export function nameProblemText(name: string): string | null {
   }
 }
 
-// A timetable name that did not come from the keyboard (a file name, the
-// catalog, another profile's copy, a stored name), made file-safe.
 export function cleanTimetableName(name: string): string {
   return cleanName(name, m.timetable_default_name());
 }
 
-// A profile's timetables with file-safe names, still unique in it: "a:b" next
-// to "a-b" becomes "a-b 2".
 export function withCleanNames<T extends { name: string }>(timetables: readonly T[]): T[] {
   const names = uniqueNames(
     [],

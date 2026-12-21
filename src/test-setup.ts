@@ -1,6 +1,4 @@
-// The message functions run in the tests (labels end up in ICS descriptions
-// and in warnings), and paraglide's `localStorage` strategy expects the
-// browser API. A minimal in-memory stand-in keeps the base locale.
+// Paraglide reads the locale from `localStorage`, which Node does not have.
 if (!("localStorage" in globalThis)) {
   const store = new Map<string, string>();
   Object.defineProperty(globalThis, "localStorage", {

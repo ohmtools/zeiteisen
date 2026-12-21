@@ -33,8 +33,7 @@ describe("defaultView", () => {
     expect(defaultView(dates, at("2026-02-01"))).toBe("general");
   });
 
-  it("opens on the week whose days ahead reach into the period", () => {
-    // The period starts on a Wednesday.
+  it("opens on the week whose days ahead reach into the period starting on a Wednesday", () => {
     expect(defaultView(dates, at("2025-09-29"))).toBe("week");
     expect(defaultView(dates, at("2025-09-28"))).toBe("week");
     const toWednesday = { ...dates, lectureEnd: "2025-12-10" };
@@ -60,7 +59,6 @@ describe("defaultView", () => {
 describe("shownWeek / shownDay", () => {
   const midnight = (iso: string) => new Date(`${iso}T00:00:00`).getTime();
   const time = (iso: string) => new Date(`${iso}:00`);
-  // The phone's day in the week shown then.
   const day = (picked: Picked<Day> | null, now: Date, week = openingWeek(now)) =>
     shownDay(picked, now, week);
 

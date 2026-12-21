@@ -11,8 +11,6 @@ import {
 } from "./subject";
 import type { Timetable } from "./timetable";
 
-// Shared fixtures for the primitives tests.
-
 const SLOT: Slot = {
   professor: "",
   location: "",
@@ -20,7 +18,6 @@ const SLOT: Slot = {
   endTime: { hour: 9, minute: 30 },
 };
 
-// A weekly rhythm, by default every Monday 08:00-09:30.
 export function weekly(
   day: Day = "monday",
   type: WeeklyRepeatType = "A",
@@ -29,7 +26,6 @@ export function weekly(
   return { type, day, ...SLOT, ...slot };
 }
 
-// Listed dates, each 08:00-09:30.
 export function dated(...dates: string[]): Repeat {
   return { type: "I", dates: dates.map((date) => ({ ...SLOT, date })) };
 }
@@ -62,8 +58,6 @@ export function profile(name: string, timetables: Timetable[]): Profile {
   return { name, locked: false, timetables };
 }
 
-// An in-memory catalog: `files` maps path -> payload. Timetable entries get
-// their `Subjects.hash()`, the way the index generator has to write them.
 export function fakeCatalog(files: Record<string, unknown>, hashes: Record<string, string> = {}) {
   const fetched: string[] = [];
   const fetchJson: FetchJson = async (path) => {

@@ -5,38 +5,12 @@ import type { Catalog } from "./catalog";
 import type { Profile } from "./profile";
 import type { TimetableName, TimetableSource } from "./timetable";
 
-// The rhythm codes of the university's timetables. Two week counts are in
-// play (`week.ts`): G/U count ISO-8601 calendar weeks, the four-week rhythms
-// G1/G2/U1/U2 count the university's own weeks from 01.10. (winter) / 15.03.
-// (summer), week 1 odd.
-export type RepeatType =
-  // Only on the listed dates (the university's "N" for one date and "I" for
-  // several irregular ones)
-  | "I"
-  // Every week
-  | "A"
-  // Every even ISO week ("gerade")
-  | "G"
-  // Every odd ISO week ("ungerade")
-  | "U"
-  // The first half of the semester
-  | "SH1"
-  // The second half of the semester
-  | "SH2"
-  // Every four weeks from the first even university week (week 2)
-  | "G1"
-  // Every four weeks from the second even university week (week 4)
-  | "G2"
-  // Every four weeks from the first odd university week (week 1)
-  | "U1"
-  // Every four weeks from the second odd university week (week 3)
-  | "U2";
+// The university's own codes: A every week, G even and U odd ISO weeks, SH1/SH2 a half of the
+// semester, G1/G2/U1/U2 every four weeks (`cycleCode`), I listed dates only.
+export type RepeatType = "I" | "A" | "G" | "U" | "SH1" | "SH2" | "G1" | "G2" | "U1" | "U2";
 
-// Every rhythm bound to a weekday instead of dates.
 export type WeeklyRepeatType = Exclude<RepeatType, "I">;
 
-// Every weekly rhythm, most common first, halves last: the order the subject
-// editor offers them in.
 export const WEEKLY_REPEAT_TYPES = [
   "A",
   "G",
@@ -49,10 +23,8 @@ export const WEEKLY_REPEAT_TYPES = [
   "SH2",
 ] as const satisfies readonly WeeklyRepeatType[];
 
-// Every rhythm, listed dates last.
 export const REPEAT_TYPES: readonly RepeatType[] = [...WEEKLY_REPEAT_TYPES, "I"];
 
-// Who teaches when and where: one meeting of a subject.
 export type Slot = {
   professor: string;
   location: string;
@@ -60,12 +32,8 @@ export type Slot = {
   endTime: Time;
 };
 
-// A slot on one date, ISO YYYY-MM-DD.
 export type DatedSlot = Slot & { date: string };
 
-// When a subject meets. A weekly rhythm names its weekday; dates carry their
-// own slot each, since irregular dates may differ in time and room. The
-// weekday of a date is derived from it (`dayOf`), never stored.
 export type Repeat =
   | { type: "I"; dates: DatedSlot[] }
   | ({ type: WeeklyRepeatType; day: Day } & Slot);
@@ -81,7 +49,6 @@ export const Kind = {
 
 export type Kind = (typeof Kind)[keyof typeof Kind];
 
-// All kinds of a subject, in file order, as one string.
 export function kindLabel(kinds: Kind[]): string {
   return kinds.join(",");
 }
@@ -92,7 +59,6 @@ export const Day = {
   Wednesday: "wednesday",
   Thursday: "thursday",
   Friday: "friday",
-  // Saturday, and whatever else the university files outside Mon-Fri
   other: "other",
 } as const;
 
@@ -103,17 +69,14 @@ export type Time = {
   minute: number;
 };
 
-// Minutes since midnight: compares and measures times.
 export function minutesOf(t: Time): number {
   return t.hour * 60 + t.minute;
 }
 
-// 8:05 -> "08:05".
 export function formatTime(time: Time): string {
   return String(time.hour).padStart(2, "0") + ":" + String(time.minute).padStart(2, "0");
 }
 
-// "08:15" or "8:15" -> 8:15; anything else -> null.
 export function parseTime(value: string): Time | null {
   const match = /^(\d{1,2}):(\d{2})$/.exec(value.trim());
   if (!match) return null;
@@ -123,19 +86,14 @@ export function parseTime(value: string): Time | null {
   return { hour, minute };
 }
 
-// Every slot, weekly or dated, ends after it starts: a zero or negative length
-// has no block in the grid and no valid calendar event.
 export function endsAfterStart(slot: { startTime: Time; endTime: Time }): boolean {
   return minutesOf(slot.endTime) > minutesOf(slot.startTime);
 }
 
-// A real calendar date in ISO form, YYYY-MM-DD: what `DatedSlot.date` holds.
 export function isIsoDate(value: string): boolean {
   return isoDateSchema.safeParse(value).success;
 }
 
-// Name of the subject's degree file without `.degree` (the catalog's flat
-// `degrees/` or an own file), not a path.
 export type DegreeProgram = string;
 
 export type Subject = {
@@ -148,11 +106,8 @@ export type Subject = {
   onDemand: boolean;
 };
 
-// `name:kinds`: one subject with all its groups and slots.
 export type SubjectKey = string;
 
-// `name:kinds:group` in the official notation, `name:kinds` without a group.
-// Names a class, NOT one entry: a class may be listed in several slots.
 export type SubjectID = string;
 
 export function getSubjectKey(s: Subject): SubjectKey {
@@ -164,14 +119,10 @@ export function getSubjectID(s: Subject): SubjectID {
   return s.group ? key + ":" + groupName(s.group) : key;
 }
 
-// Exactly the same subject, every field compared. Optional keys must be left
-// out rather than set to `undefined`, or two equal subjects differ.
 export function sameSubject(a: Subject, b: Subject): boolean {
   return serialize(a) === serialize(b);
 }
 
-// Whether the subjects already hold exactly this subject anywhere but at
-// `except` (the one being edited): the subject editor refuses a duplicate.
 export function isDuplicate<T extends object>(
   subjects: Subjects<T>,
   subject: Subject,
@@ -182,35 +133,20 @@ export function isDuplicate<T extends object>(
 
 export type SubjectsHash = string;
 
-// Every hash in the app is this long: a device holds at most a few hundred
-// subjects and a few dozen timetables / profiles.
 export const HASH_LENGTH = 8;
 
-// ohash cut to `HASH_LENGTH` characters.
 export function shortHash(value: unknown): string {
   return hash(value).slice(0, HASH_LENGTH);
 }
 
-// I want the path property to let me organize the timetables in the online
-// catalog into further subdirectories: catalog/timetables/semester/*,
-// catalog/timetables/custom/*, .... The path field is relative to the
-// catalog/timetables/ directory and points all the way to the target file.
 export type SubjectsOrigin = { kind: "catalog"; path: string } | { kind: "local" };
 
-// A place the device can get a subject list from, with the name and origin a
-// timetable made from it takes. `load` is free for a profile's copy and
-// downloads for a catalog file; `null` when that fails or the content turned
-// out to be different.
 export type SubjectsSource = {
   name: TimetableName;
   origin: SubjectsOrigin;
   load: () => Promise<Subject[] | null>;
 };
 
-// Every place the device can get the subjects with this hash from: copies the
-// profiles hold first (no download), then catalog files listing the hash. The
-// same content may sit in several places under different names; the caller
-// picks.
 export function findSubjects(
   hash: SubjectsHash,
   profiles: readonly Profile[],
@@ -223,8 +159,6 @@ export function findSubjects(
   return [...held, ...(catalog?.sources(hash) ?? [])];
 }
 
-// A timetable the device already holds as a source: its name, its origin and
-// its subjects, loaded for free.
 export function sourceOf(timetable: TimetableSource): SubjectsSource {
   return {
     name: timetable.name,
@@ -233,7 +167,6 @@ export function sourceOf(timetable: TimetableSource): SubjectsSource {
   };
 }
 
-// `Subjects.hash()` of a plain list, e.g. a freshly downloaded file.
 export function subjectsHash(subjects: readonly Subject[]): SubjectsHash {
   return Subjects.fromSubjects(subjects, () => ({})).hash();
 }
@@ -243,8 +176,6 @@ export type SerializedSubjects<T> = {
   extra: T[];
 };
 
-// Internal arrays are immutable. The array object properties can be changed
-// though.
 export class Subjects<T extends object> {
   readonly #subjects: Subject[];
   readonly #extra: T[];
@@ -257,8 +188,6 @@ export class Subjects<T extends object> {
     this.#subjects = [...subjects];
     this.#extra = [...extra];
   }
-
-  // --- factories ---
 
   static empty<T extends object>(): Subjects<T> {
     return new Subjects<T>([], []);
@@ -277,8 +206,6 @@ export class Subjects<T extends object> {
   static fromJSON<T extends object>(json: SerializedSubjects<T>): Subjects<T> {
     return new Subjects(json.subjects, json.extra);
   }
-
-  // --- reads ---
 
   get length(): number {
     return this.#subjects.length;
@@ -324,7 +251,6 @@ export class Subjects<T extends object> {
     }
   }
 
-  // reader, like Array.map
   map<U>(fn: (subject: Subject, extra: T, index: number) => U): U[] {
     return this.#subjects.map((s, i) => fn(s, this.#extra[i], i));
   }
@@ -348,7 +274,6 @@ export class Subjects<T extends object> {
     return this.#subjects.every((s, i) => pred(s, this.#extra[i], i));
   }
 
-  // writers, immutable
   withMappedSubjects(fn: (s: Subject, index: number) => Subject): Subjects<T> {
     return new Subjects(this.#subjects.map(fn), this.#extra);
   }
@@ -356,8 +281,6 @@ export class Subjects<T extends object> {
   withMappedExtra<U extends object>(fn: (e: T, index: number) => U): Subjects<U> {
     return new Subjects(this.#subjects, this.#extra.map(fn));
   }
-
-  // --- selection (immutable, React-friendly) ---
 
   with(index: number, value: T): Subjects<T> {
     this.#assertIndex(index);
@@ -372,8 +295,6 @@ export class Subjects<T extends object> {
       this.#subjects.map(() => value),
     );
   }
-
-  // --- edit / add / remove (both arrays updated together) ---
 
   withSubject(index: number, subject: Subject): Subjects<T> {
     this.#assertIndex(index);
@@ -444,7 +365,6 @@ export class Subjects<T extends object> {
     );
   }
 
-  // canonical order for hashing / sharing: sorts by stripped subject only
   toCanonical(): Subjects<T> {
     const order = this.#subjects
       .map((s, i): [number, string] => [i, serialize(s)])
@@ -471,10 +391,6 @@ export class Subjects<T extends object> {
   }
 }
 
-// Zod mirrors of the types above. Everything read from outside (catalog,
-// localStorage, uploaded files) walks through these before it becomes a
-// primitive; nothing here throws, callers use `safeParse`.
-
 const enumValues = <T extends Record<string, string>>(o: T) =>
   Object.values(o) as [T[keyof T], ...T[keyof T][]];
 
@@ -483,15 +399,8 @@ const timeSchema = z.object({
   minute: z.int().check(z.minimum(0), z.maximum(59)),
 });
 
-// ohash writes a text as `'…'` without escaping, so an apostrophe right
-// before `,`, `]` or `}` could pass for the text's end and the rest for
-// other fields: `X',note:'n` without a note hashed like `X` with note `n`.
-// Such texts are refused (user decision, no migration: none was ever seen;
-// "O'Neill", "don't" stay fine). A regex rather than a refine, so the AI
-// skill's JSON schema carries it as a `pattern`.
 const HASH_SAFE = /^(?:[^']|'(?![,\]}]))*$/;
 
-// Whether a subject's text would make its hash ambiguous (`HASH_SAFE`).
 export function breaksHash(text: string): boolean {
   return !HASH_SAFE.test(text);
 }
@@ -505,7 +414,6 @@ const slotShape = {
   endTime: timeSchema,
 };
 
-// `endsAfterStart`, reported on `endTime`.
 const endsAfterStartCheck = z.refine<{ startTime: Time; endTime: Time }>(endsAfterStart, {
   message: "endTime must be after startTime",
   path: ["endTime"],
@@ -513,9 +421,6 @@ const endsAfterStartCheck = z.refine<{ startTime: Time; endTime: Time }>(endsAft
 
 const isoDateSchema = z.iso.date();
 
-// ohash keeps array order, so the same dates listed in another order would
-// hash as different content: dates are stored sorted (by date first, since
-// `serialize` sorts keys and `date` comes first) and without duplicates.
 function canonicalDates(dates: DatedSlot[]): DatedSlot[] {
   const unique = new Map(dates.map((slot) => [serialize(slot), slot]));
   return [...unique.entries()]
@@ -543,14 +448,12 @@ export const subjectSchema: z.ZodMiniType<Subject> = z.object({
   repeat: repeatSchema,
   name: z.string().check(z.minLength(1), hashSafe),
   kind: z.array(z.enum(enumValues(Kind))).check(z.minLength(1)),
-  // Only a lookup key into the loaded degree tables, never fetched.
   degreeProgram: z.optional(z.string().check(z.minLength(1), hashSafe)),
   group: z.optional(groupSchema),
   onDemand: z._default(z.boolean(), false),
   note: z.optional(z.string().check(hashSafe)),
 });
 
-// A timetable file is a plain `Subject[]`.
 export const subjectsFileSchema: z.ZodMiniType<Subject[]> = z.array(subjectSchema);
 
 export const originSchema: z.ZodMiniType<SubjectsOrigin> = z.union([

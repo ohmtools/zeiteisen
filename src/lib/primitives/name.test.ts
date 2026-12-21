@@ -1,7 +1,8 @@
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import {
   cleanName,
   compareNames,
+  FORBIDDEN_CHARS,
   MAX_NAME_BYTES,
   nameFromFile,
   nameProblem,
@@ -10,6 +11,10 @@ import {
   uniqueName,
   uniqueNames,
 } from "./name";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 test("uniqueNames: each later name sees the earlier ones taken", () => {
   expect(uniqueNames(["A"], ["A", "B", "A", "B"])).toEqual(["A 2", "B", "A 3", "B 2"]);
@@ -23,15 +28,14 @@ test("uniqueName: case and Unicode form do not tell names apart", () => {
   expect(uniqueNames([], ["A", "a"])).toEqual(["A", "a 2"]);
 });
 
-test("uniqueName: a numbered long name still fits the byte limit", () => {
-  // 244 bytes, valid; "ä" is two bytes and must not be cut in half.
-  const long = "a".repeat(MAX_NAME_BYTES - 3) + "ä";
+test("uniqueName: a numbered long name still fits the byte limit, no letter cut in half", () => {
+  const twoByteLetter = "ä";
+  const long = "a".repeat(MAX_NAME_BYTES - 3) + twoByteLetter;
   expect(nameProblem(long)).toBeNull();
   const next = uniqueName([long], long);
   expect(nameProblem(next)).toBeNull();
   expect(next).toBe("a".repeat(MAX_NAME_BYTES - 3) + " 2");
   expect(uniqueName([long, next], long)).toBe("a".repeat(MAX_NAME_BYTES - 3) + " 3");
-  // Short names keep all of themselves.
   expect(uniqueName(["Plan"], "Plan")).toBe("Plan 2");
 });
 
@@ -48,7 +52,16 @@ test("nameProblem: accepts ordinary names, spaces, umlauts, dots inside and emoj
   }
 });
 
+test("the longest name still fits a 255 byte file name with the longest extension", () => {
+  expect(MAX_NAME_BYTES + ".timetable".length).toBe(255);
+});
+
+test("nameProblem refuses every character the message lists", () => {
+  for (const char of FORBIDDEN_CHARS.split(" ")) expect(nameProblem(`a${char}b`)).toBe("chars");
+});
+
 test("nameProblem: names the first thing wrong", () => {
+  expect(nameProblem("a/b.")).toBe("chars");
   expect(nameProblem("")).toBe("empty");
   expect(nameProblem("WS 24/25")).toBe("chars");
   expect(nameProblem("a:b")).toBe("chars");
@@ -81,22 +94,27 @@ test("cleanName: a valid name stays, anything else changes as little as possible
   }
 });
 
+function firstCodePointBytes(text: string): number {
+  return new TextEncoder().encode(String.fromCodePoint(text.codePointAt(0)!)).length;
+}
+
 test("a long name is cut between characters as a reader sees them", () => {
   const family = "\u{1F468}\u200D\u{1F469}\u200D\u{1F467}";
   const flag = "\u{1F1E9}\u{1F1EA}";
-  // Room for the first code point of the last character, not for all of it.
-  // "x" with an accent: no code point NFC could make of it.
-  for (const [end, room] of [
-    [family, 4],
-    [flag, 4],
-    ["x\u0301", 1],
-  ] as const) {
-    const kept = "a".repeat(MAX_NAME_BYTES - room);
-    expect(cleanName(kept + end, "x")).toBe(kept);
+  const accentedWithoutNfcForm = "x\u0301";
+  for (const character of [family, flag, accentedWithoutNfcForm]) {
+    const kept = "a".repeat(MAX_NAME_BYTES - firstCodePointBytes(character));
+    expect(cleanName(kept + character, "x")).toBe(kept);
   }
-  // " 2" takes two bytes of the room.
-  const kept = "a".repeat(MAX_NAME_BYTES - 6);
+  const kept = "a".repeat(MAX_NAME_BYTES - firstCodePointBytes(family) - " 2".length);
   expect(uniqueName([kept + family], kept + family)).toBe(kept + " 2");
+});
+
+test("without Intl.Segmenter (Firefox before 125) a long name is cut between code points", () => {
+  vi.stubGlobal("Intl", { ...Intl, Segmenter: undefined });
+  const kept = "a".repeat(MAX_NAME_BYTES - 3);
+  expect(cleanName(kept + "\u{1F468}", "x")).toBe(kept);
+  expect(cleanName("ä".repeat(200), "x")).toBe("ä".repeat(Math.floor(MAX_NAME_BYTES / 2)));
 });
 
 test("compareNames: numbers as numbers, case ignored", () => {

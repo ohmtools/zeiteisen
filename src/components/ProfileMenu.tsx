@@ -13,26 +13,16 @@ import { duplicateName, nameTaken, profileByName, type Profile } from "@/lib/pri
 type Props = {
   profiles: Profile[];
   activeName: string;
-  // The lecture period the calendar export runs over.
   dates: SemesterDates | null;
   catalog: Catalog;
   onSelect: (name: string) => void;
-  // Opens the timetable picker, which lives in `App`: a new profile starts by
-  // choosing its timetables.
   onOpenAdd: () => void;
   onRename: (from: string, to: string) => void;
-  // A copy of the profile `source` under a new name; it becomes the active one.
   onDuplicate: (source: string, name: string) => void;
   onRemove: (name: string) => void;
   onOpenImport: () => void;
 };
 
-// Everything about profiles, behind the header's profile button: a popover,
-// a drawer on phones (`Popup`). The profiles with the active one ticked and a lock on
-// locked ones, each with rename, duplicate and delete; then a new profile,
-// the import, and the active profile's exports (.ics, link, .profile), which
-// work while it is locked. Lock itself is the button next to it. Lives in
-// the deferred chunk; App shows a disabled look-alike trigger until then.
 export function ProfileMenu({
   profiles,
   activeName,
@@ -46,12 +36,10 @@ export function ProfileMenu({
   onOpenImport,
 }: Props) {
   const [open, setOpen] = useState(false);
-  // The profile a dialog is about, by name.
   const [renaming, setRenaming] = useState<string | null>(null);
   const [duplicating, setDuplicating] = useState<string | null>(null);
   const active = profileByName(profiles, activeName);
   const source = duplicating === null ? undefined : profileByName(profiles, duplicating);
-  // A dialog takes over from the menu.
   const then = (run: () => void) => () => {
     setOpen(false);
     run();
@@ -86,8 +74,6 @@ export function ProfileMenu({
             >
               <Pencil />
             </RowAction>
-            {/* Copies this row's profile; only the copy becomes active, so a
-                cancel changes nothing. Works while locked: it only reads. */}
             <RowAction
               label={m.profile_duplicate_named({ name: profile.name })}
               onClick={then(() => setDuplicating(profile.name))}
@@ -171,7 +157,6 @@ export function ProfileMenu({
   );
 }
 
-// A row's icon buttons stand without gaps (user decision).
 function RowAction({
   label,
   disabled,

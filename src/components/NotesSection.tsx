@@ -73,45 +73,20 @@ import type { Timetable } from "@/lib/primitives/timetable";
 import type { Entry } from "@/lib/layout";
 import { dayDateLabel, shortDate } from "@/lib/subjects";
 
-// From 90% of the limit on, the count shows.
 const SHOW_COUNT_FROM = MAX_NOTES_LENGTH * 0.9;
 
-// The read view mirrors the text area's box and type (a 1px border, the
-// text area's padding), so switching between them moves no line. Neither has
-// the input's underline (user decision). Headings keep the text's size for
-// the same reason, bold only.
+// The text area's box and type: switching between the two moves no line.
 const VIEW =
   "relative min-h-0 flex-1 cursor-text overflow-y-auto rounded-lg border border-transparent px-2.5 py-2 text-base whitespace-pre-wrap wrap-break-word outline-none md:text-sm";
 
 export type NotesHandle = {
-  // Puts the caret at `at`, the end without (the N shortcut).
   edit: (at?: number) => void;
 };
 
-// Where the Termin picker's link goes: at `at`, replacing `replace`
-// characters there (the typed `@`, or nothing from the insert bar); `null`
-// without a caret: on a line of its own at the end.
 type Target = { at: number | null; replace: number };
 
-// Where the link from the insert bar's "Link" goes: in place of the
-// selection `from`–`to` (the caret where equal), whose text becomes the
-// link's; `null` without a caret: on a line of its own at the end.
 type LinkTarget = { from: number; to: number } | null;
 
-// The user's notes, plain text. Read as a view where links open (a
-// `[text](url)` one by its text), `- [ ]` lines are checkboxes, `# ` lines
-// headings and links to a Termin chips in the Termin's kind colour (struck
-// through once past, red once the Termin is gone); a click on the text (or Tab to it, or N) turns it into the text
-// area with the caret there, leaving it turns it back. Every keystroke is
-// saved (`useNotes`): there is no edit or save button. Empty notes are the
-// text area alone. The insert bar adds a task, a heading, a link with its
-// own text (`LinkPopover`) or a link to a Termin (`MentionPicker`, also
-// opened by an `@` typed at a word's start): right above the text from
-// compact on, at the bottom on phones within thumb reach, there right above
-// the keyboard. The
-// body of a panel (`Panel`: sidebar, sheet or page; user decision, was a
-// strip under the grid), its header buttons are `NotesActions`. Lives in the
-// deferred chunk.
 export function NotesSection({
   ref,
   notes,
@@ -130,43 +105,31 @@ export function NotesSection({
   ref?: React.Ref<NotesHandle>;
   notes: string;
   onChange: (notes: string) => void;
-  // Escape in the text area: back to the grid.
   onLeave: () => void;
-  // What links to a Termin are looked up in: the active profile's grid.
   timetables: readonly Timetable[];
-  // Every profile: a link whose Termin is only in another one says so.
   profiles: readonly Profile[];
   activeName: ProfileName;
   dates: SemesterDates | null;
   today: Date;
-  // A press on a link to a Termin: the grid shows it.
   onJump: (mention: MentionTarget) => void;
   onShowGroup: (entry: Entry) => void;
   onSelectProfile: (profile: ProfileName) => void;
-  // "Go to note" in a block's details: the line starting at `start` scrolls
-  // into view and lights up.
   reveal: { start: number; nonce: number } | null;
 }) {
   const narrow = useStep() === "narrow";
   const [editing, setEditing] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
-  // Where the caret goes once the text area is on screen, and how far it is
-  // scrolled (`null` = to the end).
   const pending = useRef<{ at: number; scrollTop: number | null } | null>(null);
   const showTextarea = editing || notes === "";
   const [picking, setPicking] = useState<Target | null>(null);
   const [linking, setLinking] = useState<{ target: LinkTarget; label: string } | null>(null);
-  // Fresh fields per opening, filled anew.
   const [linkKey, setLinkKey] = useState(0);
-  // The keyboard covers the page on phones: the insert bar goes above it.
   const keyboard = useKeyboardInset(narrow && editing);
-  // The revealed line is lit until its moment is over.
   const [faded, setFaded] = useState<number | null>(null);
   const lit = reveal && reveal.nonce !== faded ? reveal.start : null;
   const lines = notesLines(notes);
   const mentions = mentionsIn(lines);
-  // One lookup per profiles, dates and minute, each week built once.
   const resolver = useMemo(
     () => mentionResolver(profiles, activeName, dates, today),
     [profiles, activeName, dates, today],
@@ -182,7 +145,6 @@ export function NotesSection({
     textarea.scrollTop = caret.scrollTop ?? textarea.scrollHeight;
   });
 
-  // "Go to note": the line into view, lit for a moment.
   useEffect(() => {
     if (!reveal) return;
     const frame = requestAnimationFrame(() =>
@@ -197,8 +159,7 @@ export function NotesSection({
     };
   }, [reveal]);
 
-  // The text area just got shorter above the keyboard: its caret back into
-  // view (setting the selection again scrolls to it).
+  // Setting the selection again scrolls the caret back into view.
   useEffect(() => {
     const textarea = textareaRef.current;
     if (!keyboard || !textarea || document.activeElement !== textarea) return;
@@ -221,13 +182,10 @@ export function NotesSection({
 
   useImperativeHandle(ref, () => ({ edit: (at) => startEditing(at ?? notes.length, null) }));
 
-  // The caret where the text area has one.
   const caret = () => {
     const textarea = textareaRef.current;
     return textarea && document.activeElement === textarea ? textarea.selectionStart : null;
   };
-  // A change from the insert bar or the picker: the text area with the caret
-  // after what came in, once the new text is rendered.
   const apply = ({ text, caret }: { text: string; caret: number }) => {
     if (text.length > MAX_NOTES_LENGTH) {
       toast.error(
@@ -240,11 +198,9 @@ export function NotesSection({
     setEditing(true);
     onChange(text);
   };
-  // `token`: a link to one Termin or to every Termin of a class.
   const pick = (token: string) => {
     const target = picking ?? { at: null, replace: 0 };
     setPicking(null);
-    // Without a caret: a line of its own at the end.
     if (target.at === null) {
       const line = insertLine(notes, notes.length, "");
       apply(insertInline(line.text, line.caret, token));
@@ -253,9 +209,6 @@ export function NotesSection({
     const replace = target.replace > 0 && notes[target.at] === "@" ? target.replace : 0;
     apply(insertInline(notes, target.at, token, replace));
   };
-  // On phones a popup opens without the keyboard: one left up from the text
-  // area stood over the drawer, which then filled the screen above its
-  // search field (user report). Tapping a field brings it back.
   const dropKeyboard = () => {
     if (narrow) textareaRef.current?.blur();
   };
@@ -273,7 +226,6 @@ export function NotesSection({
   };
   const insertNamedLink = (label: string, url: string) => {
     const target = linking?.target ?? null;
-    // Without a caret: a line of its own at the end.
     const line = target ? null : insertLine(notes, notes.length, "");
     const result = line
       ? insertLink(line.text, line.caret, line.caret, label, url)
@@ -282,7 +234,6 @@ export function NotesSection({
     setLinking(null);
     apply(result);
   };
-  // Leaving the link popup: the caret (or selection) where it was.
   const cancelLink = () => {
     const target = linking?.target ?? null;
     setLinking(null);
@@ -292,7 +243,6 @@ export function NotesSection({
     }
   };
 
-  // Leaving the picker without a pick: back to the typed `@`.
   const cancelPicking = () => {
     const target = picking;
     setPicking(null);
@@ -306,9 +256,8 @@ export function NotesSection({
   };
 
   const onViewClick = (event: React.MouseEvent<HTMLDivElement>) => {
-    // A popup of a red link is portalled out, its clicks still bubble here.
+    // Clicks in a chip's popup bubble here through its portal.
     if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return;
-    // Links and checkboxes do their own thing; a selection is for copying.
     if (event.target instanceof Element && event.target.closest("a, button, [role=checkbox]"))
       return;
     if (window.getSelection()?.isCollapsed === false) return;
@@ -316,15 +265,12 @@ export function NotesSection({
     startEditing(at, event.currentTarget.scrollTop);
   };
 
-  // Reached by Tab: straight into the text area. A mouse focuses the view
-  // too, on the press, but its click places the caret (`:focus-visible` is
-  // keyboard only).
+  // By Tab only: a mouse press focuses the view too, but its click places the
+  // caret.
   const onViewFocus = (event: React.FocusEvent<HTMLDivElement>) => {
     if (event.target === event.currentTarget && event.currentTarget.matches(":focus-visible"))
       startEditing(notes.length, null);
   };
-
-  // --- pieces ---
 
   const count = new Intl.NumberFormat(getLocale());
   const limit = notes.length >= SHOW_COUNT_FROM && (
@@ -348,10 +294,7 @@ export function NotesSection({
       onChange(notes.slice(0, start) + text + notes.slice(start + length)),
   };
 
-  // Kept from taking the focus: the text area keeps its caret.
   const keepFocus = (event: React.MouseEvent) => event.preventDefault();
-  // Four labelled buttons side by side overran the sidebar in German: four
-  // equal columns, the label under the icon, on every step.
   const barButton = "h-11 min-w-0 flex-1 flex-col gap-0.5 px-1 text-xs";
   const bar = (
     <div
@@ -361,7 +304,6 @@ export function NotesSection({
         "flex shrink-0 gap-1",
         narrow ? "order-last -mx-4 border-t px-3 pt-2" : "-mx-2",
       )}
-      // Right above the keyboard, which hides the page's own space below.
       style={
         keyboard > 0
           ? {
@@ -424,9 +366,6 @@ export function NotesSection({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 compact:pb-2">
-      {/* Right under the heading, the insert bar right above the text
-          (user request; on phones it stays at the bottom, above the
-          keyboard). */}
       <p className="text-xs text-muted-foreground">{m.notes_text()}</p>
       {limit}
       {bar}
@@ -442,7 +381,6 @@ export function NotesSection({
             const value = event.target.value;
             const at = event.target.selectionStart - 1;
             onChange(value);
-            // An `@` typed at a word's start: the picker, which replaces it.
             if (value.length === notes.length + 1 && opensMention(value, at))
               openPicker({ at, replace: 1 });
           }}
@@ -484,8 +422,6 @@ export function NotesSection({
               {task ? (
                 <>
                   {indent && <span data-start={start}>{indent}</span>}
-                  {/* Out of the Tab order, like the links: Tab lands on the
-                      view, which turns into the text area. */}
                   <Checkbox
                     tabIndex={-1}
                     className="my-px md:my-0.5"
@@ -514,13 +450,6 @@ export function NotesSection({
   );
 }
 
-// "Link" in the insert bar: a link with its own text, `[text](url)`. The
-// text starts as the selection; without one the address stands alone. Like
-// the Termin picker (user request): a popover at the insert bar's button, a
-// drawer on phones (the design's `Popup`). Only "Insert" puts it in, leaving
-// it changes nothing. The drawer stays mounted between openings, so it
-// slides in (a dialog keyed per opening mounted open and only slid out);
-// `formKey` gives each opening fresh fields.
 function LinkPopover({
   trigger,
   open,
@@ -563,7 +492,6 @@ function LinkForm({
   const id = useId();
   const [text, setText] = useState(label);
   const [url, setUrl] = useState("");
-  // The error once something was typed and left, or on a try to insert.
   const [checked, setChecked] = useState(false);
   const urlRef = useRef<HTMLInputElement>(null);
   const valid = linkHref(url) !== null;
@@ -572,9 +500,6 @@ function LinkForm({
     else setChecked(true);
   };
 
-  // Enter goes from the text on to the address, there it inserts. With its
-  // text given, the focus starts on the address. Phones keep the keyboard
-  // down until a field is tapped (the drawer's own way on touch).
   return (
     <>
       <Field>
@@ -631,10 +556,6 @@ function LinkForm({
   );
 }
 
-// The notes panel's header buttons: upload (a `.txt` that replaces the
-// notes; when notes are lost, the toast offers "Undo" instead of a question
-// first) and download. Kept from taking the focus: they leave the text area
-// as it is.
 export function NotesActions({
   notes,
   onChange,
@@ -643,7 +564,6 @@ export function NotesActions({
   onChange: (notes: string) => void;
 }) {
   const uploadInput = useRef<HTMLInputElement>(null);
-  // The notes as they are now, for an "Undo" clicked later.
   const current = useRef(notes);
   useEffect(() => {
     current.current = notes;
@@ -678,7 +598,6 @@ export function NotesActions({
     } else if (notes === "" || notes === read.text) {
       onChange(read.text);
     } else {
-      // Undo brings the old notes back while nothing was typed since.
       const old = notes;
       onChange(read.text);
       toast.success(m.toast_notes_replaced({ file: file.name }), {
@@ -731,22 +650,16 @@ export function NotesActions({
   );
 }
 
-// What a link to a Termin needs: where to look it up, today (past ones are
-// struck through), and what a press does.
 type Links = {
   resolver: ReturnType<typeof mentionResolver>;
-  // A switched-off Termin: its group cell; one in another profile: that one.
   onShowGroup: (entry: Entry) => void;
   onSelectProfile: (profile: ProfileName) => void;
   today: Date;
   onJump: (mention: MentionTarget) => void;
-  // A red link linked again or kept as text: `length` characters at `start`
-  // become `text`.
   onReplace: (start: number, length: number, text: string) => void;
 };
 
-// Each piece in its own element carrying its offset in the text, one text
-// node inside: `caretAt` maps a click back by it.
+// One text node per element: `caretAt` adds the offset in it to `data-start`.
 function Pieces({ pieces, links }: { pieces: NotesPiece[]; links: Links }) {
   return pieces.map((piece) =>
     piece.kind === "link" ? (
@@ -775,14 +688,6 @@ function Pieces({ pieces, links }: { pieces: NotesPiece[]; links: Links }) {
 const CHIP =
   "mx-px inline-flex h-5 max-w-full items-center gap-1 overflow-hidden rounded-sm border px-1.5 align-[-0.25em] text-xs leading-none font-normal whitespace-nowrap no-underline";
 
-// A link to a Termin: a chip in its kind colour, "MA3 Ue Mo 26.10."; a
-// press shows it in the grid. Struck through once past (and still pressable,
-// for notes on an earlier class). Its Termin switched off, or only in another
-// profile: a muted dashed chip, its press says so and offers the way there
-// (the groups, the profile); nothing is wrong with the link. Found nowhere:
-// red and dashed, its press says what no longer fits (another time) and
-// offers to link it again or keep its label as text, never guessed back by
-// itself.
 function MentionChip({
   mention,
   links,
@@ -791,8 +696,6 @@ function MentionChip({
   links: Links;
 }) {
   const status = links.resolver.status(mention);
-  // Past once the last day it can name is (a link to every Termin, or from a
-  // date on, never is: it shows the next).
   const last = lastDay(mention);
   const past = last !== null && isPast(last, links.today);
   const replace = (text: string) => links.onReplace(mention.start, mention.text.length, text);
@@ -803,8 +706,6 @@ function MentionChip({
   };
   if (status.kind === "ok") {
     const { entry } = status;
-    // A link to every Termin shows its label as written (it may name only a
-    // part: `@[MA3]`), coloured by the kind it names, neutral without one.
     const parts = isOne(mention) ? null : partsFor(mention.label, entry.subject);
     const kinds = parts ? (parts.kinds ?? []) : entry.subject.kind;
     return (
@@ -881,7 +782,6 @@ function MentionChip({
       />
     );
   }
-  // The same class that day at another time says what changed.
   const moved = status.candidates.find((entry) => namesClass(mention.label, entry.subject));
   return (
     <NoticeChip
@@ -901,8 +801,6 @@ function MentionChip({
           : m.mention_broken_text({ date: dayDateLabel(mention.days[0]) })
       }
       actions={[
-        // The same class twice that day (in two timetables, or listed twice)
-        // is one link: one button.
         ...[...new Map(status.candidates.map((entry) => [mentionToken(entry), entry]))].map(
           ([token, entry]) => ({
             label: m.mention_relink(),
@@ -917,9 +815,6 @@ function MentionChip({
   );
 }
 
-// A chip's date; a link to every Termin of a class has none, its mark
-// says "every Termin"; one to several says which: the days (two, then
-// "…"), from / up to when or between, the time.
 function ChipDate({ mention }: { mention: Extract<NotesPiece, { kind: "mention" }> }) {
   if (isOne(mention)) return <span className="font-mono">{dayDateLabel(mention.days[0])}</span>;
   const mark = <Repeat aria-label={m.mention_every()} className="size-3 shrink-0" />;
@@ -939,13 +834,10 @@ function ChipDate({ mention }: { mention: Extract<NotesPiece, { kind: "mention" 
         : until !== null
           ? [m.mention_until({ date: dayDateLabel(until) })]
           : [];
-  // Several days without their weekdays, the chip stays short.
   const day = (date: string) => (days.length > 1 ? shortDate(parseISO(date)) : dayDateLabel(date));
   const text = [...days.slice(0, 2).map(day), ...(days.length > 2 ? ["…"] : []), ...span].join(
     ", ",
   );
-  // Too long for the line all the same: cut with an ellipsis, never over
-  // the panel's edge.
   return (
     <>
       {mark}
@@ -956,11 +848,10 @@ function ChipDate({ mention }: { mention: Extract<NotesPiece, { kind: "mention" 
   );
 }
 
-// Past dates: struck through, the chip's parts too (they are flex items).
+// The chip's parts are flex items, which a `line-through` on the chip does not
+// reach.
 const STRUCK = "line-through decoration-[1.5px] *:line-through *:decoration-[1.5px]";
 
-// A dashed chip whose press explains itself: muted (the Termin is there, just
-// not shown) or red (it is gone), with what can be done about it.
 function NoticeChip({
   mention,
   tone,
@@ -1047,14 +938,11 @@ function NoticeChip({
   );
 }
 
-// Where the line starting at `start` ends, before its line break.
 function lineEnd(notes: string, start: number): number {
   const end = notes.indexOf("\n", start);
   return end === -1 ? notes.length : end;
 }
 
-// The offset in the notes of the character under a click on the view, `null`
-// below the last line (the caret then goes to the end).
 function caretAt(x: number, y: number): number | null {
   let node: Node | null = null;
   let offset = 0;
@@ -1069,8 +957,6 @@ function caretAt(x: number, y: number): number | null {
     offset = range?.startOffset ?? 0;
   }
   if (!node) return null;
-  // Right of a line's last character: its end, also when the line ends in a
-  // chip or a link, which show other text than they stand for.
   const row = (node instanceof Element ? node : node.parentElement)?.closest<HTMLElement>(
     "[data-line]",
   );
@@ -1085,9 +971,6 @@ function caretAt(x: number, y: number): number | null {
   if (node.nodeType === Node.TEXT_NODE) {
     const piece = node.parentElement?.closest<HTMLElement>("[data-start]");
     if (!piece) return null;
-    // A link or a chip shows other text than it stands for: a click beside
-    // a chip (right of a line ending in one) goes before or after it, one
-    // at a link's end after its `)`, not into the brackets.
     if (piece.dataset.end !== undefined) {
       if (piece.tagName === "BUTTON") {
         const { left, width } = piece.getBoundingClientRect();
@@ -1097,7 +980,6 @@ function caretAt(x: number, y: number): number | null {
     }
     return Number(piece.dataset.start) + offset;
   }
-  // An empty line, or the space beside a checkbox: the line's start.
   const line = node instanceof HTMLElement ? node.closest<HTMLElement>("[data-start]") : null;
   return line ? Number(line.dataset.start) : null;
 }

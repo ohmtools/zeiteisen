@@ -9,22 +9,15 @@ import { normalizeName } from "@/lib/primitives/name";
 
 type Props = {
   open: boolean;
-  // Rename the active profile, or name its duplicate.
   mode: "rename" | "duplicate";
   initial: string;
-  // Whether another profile already goes by that name; names are unique.
   taken: (name: string) => boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (name: string) => void;
 };
 
-// Renaming or duplicating a profile: one field, one name. Creating a profile
-// goes through `TimetablePickerDialog` instead, because a new profile picks its
-// timetables in the same step.
 export function ProfileNameDialog({ open, mode, initial, taken, onOpenChange, onSubmit }: Props) {
   const [name, setName] = useState(initial);
-  // Every opening starts from the suggested name: another profile's, or the
-  // next free one for a duplicate.
   const [wasOpen, setWasOpen] = useState(open);
   if (wasOpen !== open) {
     setWasOpen(open);
@@ -33,7 +26,6 @@ export function ProfileNameDialog({ open, mode, initial, taken, onOpenChange, on
 
   const wanted = normalizeName(name);
   const clash = taken(wanted);
-  // It becomes the file name of every download.
   const problem = nameProblemText(wanted);
   const invalid = !wanted || clash || problem !== null;
 

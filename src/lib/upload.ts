@@ -6,16 +6,12 @@ import { toast } from "@/lib/ohmtools/toast";
 import { degreeSchema, locationsSchema, semesterDatesSchema } from "@/lib/primitives/meta";
 import { parseTimetableFile, type TimetableSource } from "@/lib/primitives/timetable";
 
-// Localized zod issue messages; `setLocale` reloads the page, so once is enough.
 z.config(getLocale() === "de" ? de() : en());
 
-// `details` lists what exactly is wrong (zod issues with their JSON path).
 export type UploadError = { file: string; message: string; details?: string[] };
 
 const MAX_DETAILS = 5;
 
-// Caps a list of lines at five plus "n more"; the update dialog's diff uses
-// it too, a rewritten file would otherwise print a hundred lines.
 export function limit(details: string[]): string[] {
   if (details.length <= MAX_DETAILS) return details;
   return [
@@ -24,8 +20,6 @@ export function limit(details: string[]): string[] {
   ];
 }
 
-// Path like `[3] ("Analysis").startTime.hour`: array items that carry
-// a `name`/`title` get it appended so the entry is easy to find in the file.
 function formatPath(path: readonly PropertyKey[], json: unknown): string {
   let out = "";
   let node = json;
@@ -57,15 +51,10 @@ function issueDetails(error: z.core.$ZodError, json: unknown): string[] {
 }
 
 export type UploadResult = {
-  // Every timetable the files hold, in file order, named after its file,
-  // origin `local`, every subject enabled. A name that is taken where it lands
-  // is the caller's business (`uniqueName`).
   sources: TimetableSource[];
   errors: UploadError[];
 };
 
-// Each file through `parseTimetableFile` (a plain `Subject[]`, the group rule
-// part of the schema); this only reads the files and words what went wrong.
 export async function readTimetableFiles(files: File[]): Promise<UploadResult> {
   const result: UploadResult = { sources: [], errors: [] };
 
@@ -80,7 +69,6 @@ export async function readTimetableFiles(files: File[]): Promise<UploadResult> {
 
     const parsed = parseTimetableFile(json, file.name);
     if (!("error" in parsed)) {
-      // A file saved on Linux may carry a ":" Windows refuses.
       result.sources.push({ ...parsed.source, name: cleanTimetableName(parsed.source.name) });
     } else if (parsed.error === "content") {
       result.errors.push({
@@ -96,9 +84,6 @@ export async function readTimetableFiles(files: File[]): Promise<UploadResult> {
   return result;
 }
 
-// One JSON file against `schema`; `empty` refuses a file that parses but
-// holds nothing — every list defaults to empty, so without it any other JSON
-// object (a dates file picked as locations, say) would read as valid.
 async function readJsonFile<T>(
   file: File,
   schema: z.ZodMiniType<T>,
@@ -139,8 +124,6 @@ export function readDegreeFile(file: File) {
   });
 }
 
-// A refused file of the settings: a toast with zod's details, they have no
-// panel to show them in.
 export function toastUploadError(error: UploadError) {
   toast.error(`${error.file}: ${error.message}`, { description: error.details?.join(" · ") });
 }

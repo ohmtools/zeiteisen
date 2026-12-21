@@ -30,9 +30,7 @@ test("a class whose slot changed is one change, not removed and added", () => {
   });
 });
 
-test("only unique pairs by SubjectID become changes", () => {
-  // BEI3 lists ELK1:SU:2.1 twice: which old entry became which new one is
-  // not known, so both stay removed and added.
+test("only unique pairs by SubjectID become changes: a file may list a class twice", () => {
   const one = subject("ELK1", { ...g(2, 1), repeat: weekly("monday") });
   const two = subject("ELK1", { ...g(2, 1), repeat: weekly("tuesday") });
   const moved = subject("ELK1", { ...g(2, 1), repeat: weekly("friday") });

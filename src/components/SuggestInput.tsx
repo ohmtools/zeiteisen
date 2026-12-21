@@ -4,7 +4,6 @@ import { Input } from "@/components/ui/input";
 
 export type Suggestion = {
   value: string;
-  // Shown next to the value and matched too: a subject's full name.
   hint?: string;
 };
 
@@ -14,9 +13,6 @@ type Props = Omit<ComponentProps<typeof Input>, "value" | "onChange"> & {
   suggestions: readonly Suggestion[];
 };
 
-// The shadcn `Input` with a free-text suggestion list (Base UI Autocomplete):
-// anything may be typed, the list only offers what is likely right. The popup
-// carries the shadcn combobox classes.
 export function SuggestInput({ value, onValueChange, suggestions, ...props }: Props) {
   return (
     <Autocomplete.Root

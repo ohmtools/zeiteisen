@@ -17,12 +17,6 @@ import {
 import type { Timetable } from "@/lib/primitives/timetable";
 import { meetingsOf } from "@/lib/primitives/week";
 
-// The subject editor's form: everything as the inputs hold it (times "HH:MM",
-// the group "2.1"), turned into a `Subject` by `subjectOfDraft` and checked
-// against the primitives' schema. The weekly slot is kept while the draft lists
-// dates (and the other way round), so switching the rhythm back and forth
-// loses nothing; new dates start from it.
-
 export type SlotDraft = {
   professor: string;
   location: string;
@@ -35,7 +29,6 @@ export type DatedDraft = SlotDraft & { date: string };
 export type SubjectDraft = {
   name: string;
   kinds: Kind[];
-  // The subject's degree file (its name), `""` = none.
   degreeProgram: string;
   group: string;
   onDemand: boolean;
@@ -46,7 +39,6 @@ export type SubjectDraft = {
   dates: DatedDraft[];
 };
 
-// What stops a draft from becoming a subject, one code per broken field.
 export type DraftProblem = "name" | "kinds" | "group" | "time" | "dates" | "date" | "quote";
 
 function slotDraft(slot: Slot): SlotDraft {
@@ -60,7 +52,6 @@ function slotDraft(slot: Slot): SlotDraft {
 
 const EMPTY_SLOT: SlotDraft = { professor: "", location: "", start: "", end: "" };
 
-// The form for an existing subject, or an empty one for a new subject.
 export function draftOf(subject?: Subject): SubjectDraft {
   if (!subject) {
     return {
@@ -79,7 +70,6 @@ export function draftOf(subject?: Subject): SubjectDraft {
   const { repeat } = subject;
   const common = {
     name: subject.name,
-    // A file may list a kind twice; the toggles hold each once.
     kinds: [...new Set(subject.kind)],
     degreeProgram: subject.degreeProgram ?? "",
     group: subject.group ? groupName(subject.group) : "",
@@ -109,8 +99,6 @@ function slotOf(draft: SlotDraft): Slot | null {
 
 export type DraftResult = { subject: Subject; problems: [] } | { problems: DraftProblem[] };
 
-// The subject the form describes, in the very shape the schema stores (dates
-// sorted and deduplicated), or every field that keeps it from being one.
 export function subjectOfDraft(draft: SubjectDraft): DraftResult {
   const problems: DraftProblem[] = [];
   const name = draft.name.trim();
@@ -134,29 +122,22 @@ export function subjectOfDraft(draft: SubjectDraft): DraftResult {
     if (!slot) problems.push("time");
     else repeat = { type: draft.type, day: draft.day, ...slot };
   }
-  // A text the hash could not tell apart (`breaksHash`); its field says which.
   const slots = draft.type === "I" ? draft.dates : [draft.slot];
   const texts = [draft.name, draft.degreeProgram, draft.note];
   texts.push(...slots.flatMap((slot) => [slot.professor, slot.location]));
   if (texts.some((text) => breaksHash(text.trim()))) problems.push("quote");
   if (problems.length > 0 || !repeat) return { problems };
 
-  // Optional keys are left out rather than set to `undefined`: content
-  // identity is `serialize`d, and a present `undefined` would tell two equal
-  // subjects apart.
   const subject: Subject = { repeat, name, kind: draft.kinds, onDemand: draft.onDemand };
   if (draft.degreeProgram) subject.degreeProgram = draft.degreeProgram;
   if (group) subject.group = group;
   if (draft.note.trim()) subject.note = draft.note.trim();
   const parsed = subjectSchema.safeParse(subject);
-  // The checks above cover the schema; this only guards against drifting
-  // apart from it.
+  // Unreachable while the checks above cover the schema.
   if (!parsed.success) return { problems: ["date"] };
   return { subject: parsed.data, problems: [] };
 }
 
-// The next date of an irregular series: a week after the last one, with its
-// time and room. Starts from the weekly slot when there is no date yet.
 export function nextDate(draft: SubjectDraft, today: Date): DatedDraft {
   const last = draft.dates[draft.dates.length - 1];
   if (!last) return { ...draft.slot, date: format(today, "yyyy-MM-dd") };
@@ -164,10 +145,6 @@ export function nextDate(draft: SubjectDraft, today: Date): DatedDraft {
   return { ...last, date: format(addDays(base, 7), "yyyy-MM-dd") };
 }
 
-// The dates picked in a calendar, each keeping its own time and room; a new
-// one takes those of the last date (or the weekly slot). A date listed with
-// several slots (a block course: 08:00 and 09:45 on one day) keeps them all:
-// the calendar only knows the date.
 export function withDates(draft: SubjectDraft, picked: readonly Date[]): DatedDraft[] {
   const wanted = [...new Set(picked.map((date) => format(date, "yyyy-MM-dd")))].sort();
   const template = draft.dates[draft.dates.length - 1] ?? draft.slot;
@@ -177,15 +154,11 @@ export function withDates(draft: SubjectDraft, picked: readonly Date[]): DatedDr
   });
 }
 
-// What the editor suggests, learnt from every timetable on the device and the
-// degree file the draft names. Most used first; professors and rooms that the same
-// subject already uses come before all others.
 export type Suggestions = {
   names: string[];
   groups: string[];
   professors: string[];
   locations: string[];
-  // The time slots the university uses, by start time.
   slots: { start: string; end: string }[];
 };
 
@@ -203,8 +176,6 @@ function count(counts: Map<string, number>, value: string) {
   counts.set(value, (counts.get(value) ?? 0) + 1);
 }
 
-// The university's 90-minute blocks, always offered: a block no timetable on
-// the device uses yet (17:30-19:00) still has to be one click away.
 const UNIVERSITY_SLOTS = [
   "08:00-09:30",
   "09:45-11:15",
@@ -213,15 +184,13 @@ const UNIVERSITY_SLOTS = [
   "15:45-17:15",
   "17:30-19:00",
 ];
-// Further slots used at least this often (double blocks) join them.
 const SLOT_MIN_USES = 3;
 const SLOT_LIMIT = 8;
 
 export function suggestionsFor(
   timetables: readonly Timetable[],
   current: { name: string; kinds: readonly Kind[] },
-  // Every subject code the draft's degree file spells out.
-  codes: readonly string[] = [],
+  degreeCodes: readonly string[] = [],
 ): Suggestions {
   const names = new Map<string, number>();
   const groups = new Map<string, number>();
@@ -254,7 +223,7 @@ export function suggestionsFor(
       }
     }
   }
-  for (const code of codes) if (!names.has(code)) names.set(code, 0);
+  for (const code of degreeCodes) if (!names.has(code)) names.set(code, 0);
 
   return {
     names: byUse(names),
@@ -279,8 +248,6 @@ export function suggestionsFor(
   };
 }
 
-// The end of the usual slot starting at `start`, if there is one: picking a
-// start time fills in the matching end.
 export function slotEnd(suggestions: Suggestions, start: string): string | null {
   return suggestions.slots.find((slot) => slot.start === start)?.end ?? null;
 }
