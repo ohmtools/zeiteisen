@@ -16,7 +16,9 @@ goes through primitives `storage.ts`.
   profile with them: that put the idle tab's active profile over the one
   the user had just chosen elsewhere (or a restored backup's), so the next
   start opened the wrong one. A profile picked or changed here afterwards
-  is written as ever.
+  is written as ever, "Undo" back to the very list taken over included.
+  Every deletion's "Undo" (profile, timetable, class) that later changes rule
+  out says so in a toast: the button is gone after the press either way.
 - Every hook that owns a key re-reads it when ANOTHER tab writes it
   (`useStorageSync`, the `storage` event): otherwise a second open tab's next
   write throws away what the first saved (a restored backup too). All

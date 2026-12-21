@@ -566,6 +566,7 @@
   "update_change_on_demand": "„Nur auf Anfrage“ geändert",
   "update_change_degree": "Studiengang {from} → {to}",
   "undo": "Rückgängig",
+  "toast_undo_refused": "Lässt sich nicht mehr rückgängig machen: Inzwischen wurde etwas geändert.",
   "toast_profile_removed": "Profil „{name}“ gelöscht.",
   "toast_subject_removed": "Termin aus „{timetable}“ gelöscht.",
   "toast_subject_copied": "Termin in „{timetable}“ kopiert.",

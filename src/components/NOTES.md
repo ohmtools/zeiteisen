@@ -189,7 +189,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
 - **Undo before questions** (the design's): what can be brought back is
   removed at once and the toast offers "Undo" for 8 s — a profile, a
   timetable, a class (the timetable as it was, catalog origin included,
-  while nothing changed it since) and notes replaced by an upload. Questions
+  while nothing changed it since) and notes replaced by an upload. The "Undo"
+  of a deletion or of moved note links that later changes rule out says so in
+  a toast instead of doing nothing. Questions
   stay for what cannot be undone: "Delete data…", loading a backup, a
   catalog timetable turning local.
 - Own file extensions, JSON inside (user decision, so users tell the files

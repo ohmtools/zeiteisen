@@ -189,7 +189,9 @@ re-implements primitive logic.
   change drops the old catalog's cache and dates.
 - `profileState.ts` — `useProfiles`' state moves: load, another tab's write
   (keep this tab's active profile, follow a rename, else the first, else a
-  fresh default), rename, delete.
+  fresh default), rename, delete, and what "Undo" brings back. A deleted
+  class's compares the timetable by content: another tab's write makes every
+  object new, also of timetables it left alone.
 - `degrees.ts` / `ownDegrees.ts` — own degree file names follow the name
   rule: unique in any case; a name matching a catalog file in another case
   takes its spelling (subjects look it up exactly), so it really replaces it.

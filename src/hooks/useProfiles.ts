@@ -74,6 +74,9 @@ export function useProfiles() {
       }
       return;
     }
+    // From here on storage holds this tab's list: back on the one taken over
+    // ("Undo" brings the very same array back) is a change to write again.
+    takenOver.current = null;
     if (saveProfiles(state.profiles)) {
       refused.current = false;
       if (state.profiles !== loaded.current) requestPersistence();
@@ -96,16 +99,29 @@ export function useProfiles() {
 
   const active = profileByName(state.profiles, state.active);
 
-  // Writes the profile `name` (the active one by default); locked profiles
-  // refuse it, so callers do not have to check.
-  const update = (change: (profile: Profile) => Profile, name?: ProfileName) =>
-    setState((previous) => {
-      const profile = profileByName(previous.profiles, name ?? previous.active);
-      if (!profile || profile.locked) return previous;
-      const next = change(profile);
-      if (next === profile) return previous;
-      return { ...previous, profiles: replace(previous.profiles, profile, next) };
-    });
+  // Writes the active profile; a locked one refuses it, so callers do not
+  // have to check.
+  const update = (change: (profile: Profile) => Profile) =>
+    setState((previous) => withChange(previous, previous.active, change));
+
+  // What a toast's "Undo" finds when it is pressed, renders after the one
+  // that fired it.
+  const latest = useRef(state);
+  useEffect(() => {
+    latest.current = state;
+  }, [state]);
+
+  // What can be brought back is not asked about first (DESIGN.md, "Popups"):
+  // it happens, and the toast offers "Undo" for a while longer than usual.
+  // An "Undo" that later changes rule out says so: the toast is gone after
+  // the press, and nothing coming back would look broken.
+  const undoToast = (message: string, undo: (state: ProfilesState) => ProfilesState) => {
+    const onClick = () => {
+      if (undo(latest.current) === latest.current) toast.error(m.toast_undo_refused());
+      else setState(undo);
+    };
+    toast.success(message, { duration: 8000, action: { label: m.undo(), onClick } });
+  };
 
   // A taken name is refused, never suffixed: the dialogs check first, this is
   // the guard behind them. The profile becomes the active one. Returns whether
@@ -165,8 +181,8 @@ export function useProfiles() {
       if (!active || !removed || active.locked) return;
       const index = active.timetables.indexOf(removed);
       update((profile) => removeTimetable(profile, name));
-      undoToast(m.toast_timetable_removed({ name }), () =>
-        update((profile) => withTimetableBack(profile, removed, index), active.name),
+      undoToast(m.toast_timetable_removed({ name }), (current) =>
+        withChange(current, active.name, (profile) => withTimetableBack(profile, removed, index)),
       );
     },
     // A class deleted from a timetable, with "Undo": the timetable as it was
@@ -176,8 +192,10 @@ export function useProfiles() {
       if (!active || !before || active.locked) return;
       const after = before.subjects.withRemoved(index);
       update((profile) => editSubjects(profile, name, after));
-      undoToast(m.toast_subject_removed({ timetable: name }), () =>
-        update((profile) => withTimetableRestored(profile, before, after), active.name),
+      undoToast(m.toast_subject_removed({ timetable: name }), (current) =>
+        withChange(current, active.name, (profile) =>
+          withTimetableRestored(profile, before, after),
+        ),
       );
     },
     renameTimetable: (from: TimetableName, to: string) =>
@@ -202,8 +220,8 @@ export function useProfiles() {
       const after = removedState(before, name);
       if (after === before) return;
       setState(after);
-      undoToast(m.toast_profile_removed({ name }), () =>
-        setState((current) => restoredState(current, before, after, name)),
+      undoToast(m.toast_profile_removed({ name }), (current) =>
+        restoredState(current, before, after, name),
       );
     },
     // Lock applies to the profile, not to the live selection: a locked profile
@@ -225,12 +243,20 @@ function cleanSources(sources: readonly TimetableSource[]): TimetableSource[] {
   return sources.map((source) => ({ ...source, name: cleanTimetableName(source.name) }));
 }
 
-function replace(profiles: Profile[], old: Profile, next: Profile): Profile[] {
-  return profiles.map((one) => (one === old ? next : one));
+// The profile `name` changed; the very same state when it is gone or locked, or
+// `change` leaves it as it is.
+function withChange(
+  state: ProfilesState,
+  name: ProfileName,
+  change: (profile: Profile) => Profile,
+): ProfilesState {
+  const profile = profileByName(state.profiles, name);
+  if (!profile || profile.locked) return state;
+  const next = change(profile);
+  if (next === profile) return state;
+  return { ...state, profiles: replace(state.profiles, profile, next) };
 }
 
-// What can be brought back is not asked about first (DESIGN.md, "Popups"):
-// it happens, and the toast offers "Undo" for a while longer than usual.
-function undoToast(message: string, undo: () => void) {
-  toast.success(message, { duration: 8000, action: { label: m.undo(), onClick: undo } });
+function replace(profiles: Profile[], old: Profile, next: Profile): Profile[] {
+  return profiles.map((one) => (one === old ? next : one));
 }

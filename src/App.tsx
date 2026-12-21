@@ -389,6 +389,7 @@ export default function App() {
           // Back to the links as they were, while nothing was typed since.
           onClick: () => {
             if (notesNow.current === text) setNotes(old);
+            else toast.error(m.toast_undo_refused());
           },
         },
       });

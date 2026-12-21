@@ -566,6 +566,7 @@
   "update_change_on_demand": "“On request only” changed",
   "update_change_degree": "Degree program {from} → {to}",
   "undo": "Undo",
+  "toast_undo_refused": "Cannot be undone any more: something was changed since.",
   "toast_profile_removed": "Profile “{name}” deleted.",
   "toast_subject_removed": "Class removed from “{timetable}”.",
   "toast_subject_copied": "Class copied to “{timetable}”.",
