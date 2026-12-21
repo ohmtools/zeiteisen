@@ -19,8 +19,9 @@ re-implements primitive logic.
 - `layout.ts` — grid blocks (`Entry`: timetable name + subject index, since
   `SubjectID` is not unique). Hours fixed 8–19, Mon–Fri columns plus `other`
   as a column of its own, in time order. Listed dates with the same slot
-  merge into one block in the general view. `fitDay` puts a laid out day into
-  a column of a given width: no lane under `MIN_LANE_PX` (48px), the rest of a
+  merge into one block in the general view. `columnOf`: the column a block is
+  shown in, `other` outside the hours whatever its day. `fitDay` puts a laid
+  out day into a column of a given width: no lane under `MIN_LANE_PX` (48px), the rest of a
   cluster gathered into its last lane as a collected block. `colourKind`: the
   kind a block is coloured by (Pr, Ue, Tu, S, WF, SU; `kinds.ts` holds the
   class names). `weekFilterMatches`: the general view's filter, G and U only.
@@ -182,6 +183,9 @@ re-implements primitive logic.
   week (from today, on Sunday from the Monday ahead) reaches into the lecture
   period of the installed dates, General otherwise (user decision, not
   persisted): the Monday before a Wednesday start opens on its week already.
+  Until the user picks a tab the view follows the installed dates, read for
+  the day the app was opened: on a first visit they come from the catalog
+  after the first render.
   The shown week and the phone's day follow "now"; a week or day the user
   picks holds until the grid would move on by itself (`Picked.until`, so an
   app left open moves on as a fresh start would). Sunday already belongs to

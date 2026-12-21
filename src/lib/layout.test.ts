@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { dated, subject, timetable, weekly } from "@/lib/primitives/fixtures.test-util";
 import { eventsForWeek } from "@/lib/primitives/week";
-import { byDay, generalEntries, weekEntries } from "@/lib/layout";
+import { byDay, columnOf, generalEntries, nextWeekWithEntries, weekEntries } from "@/lib/layout";
 
 const late = { startTime: { hour: 19, minute: 0 }, endTime: { hour: 21, minute: 0 } };
 
@@ -29,4 +29,25 @@ test("in a week, weekend dates come Saturday before Sunday", () => {
   const { grid, list } = byDay(entries);
   expect(grid.wednesday.map((p) => p.entry.subject.name)).toEqual(["WED"]);
   expect(list.map((e) => e.subject.name)).toEqual(["SAT", "SUN"]);
+});
+
+test("a meeting outside the grid hours is shown under `other`, whatever its day", () => {
+  const t = timetable("T", [subject("LATE", { repeat: weekly("wednesday", "A", late) })]);
+  const [entry] = generalEntries([t]);
+  expect(entry.day).toBe("wednesday");
+  expect(columnOf(entry.day, entry.meeting)).toBe("other");
+  expect(columnOf(entry.day, { ...late, startTime: { hour: 17, minute: 0 } })).toBe("other");
+  const slot = { startTime: { hour: 8, minute: 0 }, endTime: { hour: 19, minute: 0 } };
+  expect(columnOf("wednesday", slot)).toBe("wednesday");
+  expect(columnOf("other", slot)).toBe("other");
+});
+
+test("an empty week names the next class and the column it is in", () => {
+  const monday = new Date("2026-09-21T00:00:00");
+  const next = (repeat: Parameters<typeof subject>[1]) =>
+    nextWeekWithEntries([timetable("T", [subject("A", repeat)])], null, monday)!.first;
+  const thursday = next({ repeat: dated("2026-10-08") });
+  expect(columnOf(thursday.day, thursday)).toBe("thursday");
+  const evening = next({ repeat: weekly("tuesday", "A", late) });
+  expect(columnOf(evening.day, evening)).toBe("other");
 });

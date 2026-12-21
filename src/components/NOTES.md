@@ -173,7 +173,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   weekday are named in a warning toast (`src/lib/NOTES.md`, `ics.ts`). Link
   warns first when a timetable is outside the catalog (the receiver needs its
   file); past `MAX_SHARE_LENGTH` it is disabled and the profile file becomes
-  the obvious fallback. ICS without dates asks for the range.
+  the obvious fallback. ICS without dates asks for the range; Export stays
+  off while a year is half typed (the field reads year 2, then 20, …).
 - Transient feedback is a toast (`toast()` from `@/lib/ohmtools/toast`),
   never a panel; on phones above the bottom bar (`--bottom-bar`), elsewhere
   bottom right. Copying the link toasts too

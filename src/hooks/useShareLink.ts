@@ -18,6 +18,19 @@ export function useStripSharedUrl(keepUrl: boolean): void {
   }, [keepUrl]);
 }
 
+// Another link opened in a tab that runs the app only changes the hash, which
+// loads nothing: reload, so it is read like the first one. The app's own
+// `replaceState` fires no `hashchange`.
+export function useReloadOnNewLink(): void {
+  useEffect(() => {
+    const onHashChange = () => {
+      if (window.location.hash.length > 1) window.location.reload();
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+}
+
 // The share link exists only behind the link button (`ExportButtons`, in the
 // deferred chunk): encoding hashes every timetable of the profile, which App's
 // first render has no use for.

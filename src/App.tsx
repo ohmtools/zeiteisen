@@ -30,7 +30,7 @@ import { useOnline } from "@/hooks/useOnline";
 import { useOwnData } from "@/hooks/useOwnData";
 import { useSemesterDates } from "@/hooks/useSemesterDates";
 import { useProfiles } from "@/hooks/useProfiles";
-import { useStripSharedUrl } from "@/hooks/useShareLink";
+import { useReloadOnNewLink, useStripSharedUrl } from "@/hooks/useShareLink";
 import { Catalog, CatalogKind, degreeProgramOf } from "@/lib/primitives/catalog";
 import type { SubjectInformation } from "@/lib/primitives/meta";
 import { uniqueName } from "@/lib/primitives/name";
@@ -40,6 +40,7 @@ import type { TimetableName } from "@/lib/primitives/timetable";
 import { categoriesOf } from "@/lib/primitives/tree";
 import { dayOf, eventsForWeek } from "@/lib/primitives/week";
 import {
+  columnOf,
   type Entry,
   generalEntries,
   nextWeekWithEntries,
@@ -130,14 +131,22 @@ export default function App() {
     setPickedWeek(null);
     setPickedDay(null);
   };
-  const atToday = weekTime === shownWeek(null, now) && day === shownDay(null, now, weekTime);
+  // Only phones show a single day; elsewhere a picked one (a followed link's)
+  // changes nothing on screen.
+  const atToday =
+    weekTime === shownWeek(null, now) &&
+    (step !== "narrow" || day === shownDay(null, now, weekTime));
   // Where the global dates came from, plus the settings' switch.
   const sources = useCatalogSources();
   const dates = useSemesterDates(sources);
   // The user's own locations and degrees, in place of the catalog's.
   const own = useOwnData();
-  // Current week during the lecture period, else the general grid.
-  const [view, setView] = useState<View>(() => defaultView(dates.dates, new Date()));
+  // Current week during the lecture period, else the general grid, until the
+  // user picks a tab: on a first visit the dates arrive after the first
+  // render. By the day the app was opened, so the view never turns overnight.
+  const [opened] = useState(() => new Date());
+  const [pickedView, setView] = useState<View | null>(null);
+  const view = pickedView ?? defaultView(dates.dates, opened);
   // The general view's "All weeks | Even | Odd"; not persisted.
   const [filter, setFilter] = useState<WeekFilter>("all");
   // Only used to explain the catalog: nothing in the app needs the network.
@@ -209,10 +218,12 @@ export default function App() {
   const [copying, setCopying] = useState<Subject | null>(null);
   // An opened link stays in the address bar until the import dialog closes.
   useStripSharedUrl(importing);
+  useReloadOnNewLink();
   const timetables = profiles.timetables;
   const hasTimetables = timetables.length > 0;
-  // A first visit: one profile, still empty.
-  const welcome = !hasTimetables && profiles.profiles.length <= 1;
+  // A first visit: one profile, still empty. Not a locked one: the welcome
+  // hides the lock, and its ways in need it open.
+  const welcome = !hasTimetables && !profiles.locked && profiles.profiles.length <= 1;
 
   // Groups or notes: open beside the grid on wide screens (the notes at
   // first, user decision 2026-12-13; were the groups), else closed until
@@ -507,7 +518,10 @@ export default function App() {
   };
   // The blocks on screen: the shown week's (or the general view's), on
   // phones the shown day's.
-  const onScreen = step === "narrow" ? entries.filter((entry) => entry.day === day) : entries;
+  const onScreen =
+    step === "narrow"
+      ? entries.filter((entry) => columnOf(entry.day, entry.meeting) === day)
+      : entries;
   // A press on a link (user request): every block on screen it names pulses;
   // when its next Termin (one for a link to several: a class, days, a span)
   // is not on screen, the week view goes there first. In the general view a
@@ -529,7 +543,7 @@ export default function App() {
       const date = next.meeting.date!;
       setView("week");
       // The day with the week: `pickDay` would bind it to the week picked so far.
-      pickWeek(startOfISOWeek(parseISO(date)), dayOfDate(date));
+      pickWeek(startOfISOWeek(parseISO(date)), columnOf(dayOfDate(date), next.meeting));
     }
     setBlockFlash({ mention, nonce: ++nonce.current });
     // The panel covers the grid on phones and compact screens.
@@ -592,7 +606,11 @@ export default function App() {
         }
         action={
           next && (
-            <Button variant="secondary" className="w-full" onClick={() => pickWeek(next.start)}>
+            <Button
+              variant="secondary"
+              className="w-full"
+              onClick={() => pickWeek(next.start, columnOf(next.first.day, next.first))}
+            >
               {m.week_empty_jump({ date: shortDate(startOfISOWeek(next.start)) })}
             </Button>
           )

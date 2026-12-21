@@ -107,7 +107,9 @@ goes through primitives `storage.ts`.
 - `useOnline` — owns nothing; only explains the catalog, nothing waits on it.
   Read again on `pageshow` (above).
 - `useShareLink` — `useStripSharedUrl` (App) strips the address bar once the
-  import dialog closes: the URL never mirrors state. `shareLinkOf` builds the
+  import dialog closes: the URL never mirrors state. `useReloadOnNewLink`
+  (App): another link opened in the same tab changes the hash alone, which
+  loads nothing, so the page reloads to read it. `shareLinkOf` builds the
   link button's URL in `ExportButtons`, not in App: encoding hashes every
   timetable of the profile, which the first render has no use for.
 - `useInstallHint` — iOS browser tab (not standalone): one toast, once per

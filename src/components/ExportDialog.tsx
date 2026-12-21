@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { addMonths, isBefore, parseISO, startOfDay } from "date-fns";
+import { addMonths, parseISO } from "date-fns";
 import { m } from "@/i18n";
 import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
@@ -12,13 +12,14 @@ import { isoDay } from "@/lib/primitives/week";
 type PickerProps = {
   id: string;
   label: string;
-  value: Date;
-  onChange: (date: Date) => void;
+  value: string;
+  onChange: (date: string) => void;
 };
 
 // The device's own date field, like the subject editor's dates: a calendar
 // popover would stand over the dialog, and over a popup only a dialog or a
-// question may (DESIGN.md, "Popups"). A cleared field keeps the last date.
+// question may (DESIGN.md, "Popups"). It holds what the field says, a date or
+// not: written back in another form, the browser empties a half-typed one.
 function DatePicker({ id, label, value, onChange }: PickerProps) {
   return (
     <Field>
@@ -27,13 +28,17 @@ function DatePicker({ id, label, value, onChange }: PickerProps) {
         id={id}
         type="date"
         className="font-mono"
-        value={isoDay(value)}
-        onChange={(event) => {
-          if (isIsoDate(event.target.value)) onChange(startOfDay(parseISO(event.target.value)));
-        }}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
       />
     </Field>
   );
+}
+
+// While a year is typed the field reads "0002-…", "0020-…": real dates, but an
+// export from there would expand two thousand years and freeze the page.
+function isPlausible(date: string): boolean {
+  return isIsoDate(date) && date >= "2000" && date < "2100";
 }
 
 type Props = {
@@ -46,9 +51,10 @@ type Props = {
 // lecture period starts and ends, so the user picks the range before the same
 // expansion runs with `Repeat`-only filtering.
 export function ExportDialog({ open, onOpenChange, onExport }: Props) {
-  const [start, setStart] = useState(() => startOfDay(new Date()));
-  const [end, setEnd] = useState(() => startOfDay(addMonths(new Date(), 4)));
-  const invalid = isBefore(end, start);
+  const [start, setStart] = useState(() => isoDay(new Date()));
+  const [end, setEnd] = useState(() => isoDay(addMonths(new Date(), 4)));
+  const complete = isPlausible(start) && isPlausible(end);
+  const invalid = complete && end < start;
 
   return (
     <Popup
@@ -65,9 +71,9 @@ export function ExportDialog({ open, onOpenChange, onExport }: Props) {
             {m.cancel()}
           </Button>
           <Button
-            disabled={invalid}
+            disabled={!complete || invalid}
             onClick={() => {
-              onExport({ start, end });
+              onExport({ start: parseISO(start), end: parseISO(end) });
               onOpenChange(false);
             }}
           >

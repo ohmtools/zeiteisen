@@ -199,8 +199,15 @@ export function layoutDay(entries: Entry[]): Placed[] {
 // Mon-Fri: the columns of the hour grid.
 export const WEEKDAYS: readonly Day[] = DAYS.filter((day) => day !== Day.other);
 
+// The column a slot on `day` is shown in: outside the grid hours `other`.
+// What picks a day for the phone's grid asks here, or it shows a day the block
+// is not on.
+export function columnOf(day: Day, slot: { startTime: Time; endTime: Time }): Day {
+  return isOutsideHours(slot) ? Day.other : day;
+}
+
 function inList(entry: Entry): boolean {
-  return entry.day === Day.other || isOutsideHours(entry.meeting);
+  return columnOf(entry.day, entry.meeting) === Day.other;
 }
 
 // The hour grid per weekday, laid out in lanes, and the `other` list: every
