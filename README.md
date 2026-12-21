@@ -59,8 +59,10 @@ releases the version in `package.json`, or the next patch version if that one is
 out already; `patch`, `minor` and `major` raise it first, and the workflow
 commits the new version to `main`. It tests, tags `v<version>`, builds
 `zeiteisen-<tag>.zip` and the image `ghcr.io/ohmtools/zeiteisen` (`<tag>`,
-`1.2`, `latest`), then publishes the release (releases are immutable, so never
-create one by hand on the Releases page). The ZIP takes the
+`1.2`, `latest`), then links a draft release in the run's summary: write the
+description there and press "Publish release". Never start with "Draft a new
+release" on the Releases page: releases are immutable, the ZIP could not be
+added. The image is out before the release is published. The ZIP takes the
 origin for its link preview images from the repository variable
 `VITE_SITE_URL` (e.g. `https://zeiteisen.example.org`).
 
