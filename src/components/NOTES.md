@@ -556,7 +556,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   while locked; editing and copying ask first for a catalog timetable) and
   "Show in groups".
   Both notes actions close the popup without handing the focus back to the
-  block (`stay`): it would take the keys meant for the text area.
+  block (`stay`): it would take the keys meant for the text area. The dialogs
+  opened from here (edit, copy, module description) hold it by the time the
+  details are gone, and give it back to the block on closing (`useBlockFocus`).
   The open block gets a light border. A popover on iPad and desktop, opened
   where the pointer clicked (Enter / Space, or a click with `detail` 0: beside
   the block); a drawer on phones, a sheet on `short` screens (`DetailsSheet`,
@@ -568,8 +570,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   another moves it there (a press on a block is no outside press). Pointer
   opens leave focus where it is, key opens move it in; closing returns it to
   the block, or to the grid once the block is gone (its class switched off):
-  on the page the next Tab would start at the top. A press never focuses a
-  block (`preventDefault` on mousedown).
+  on the page the next Tab would start at the top. What took the focus
+  meanwhile keeps it (`focusIsFree`): a dialog, the notes' text pressed
+  outside. A press never focuses a block (`preventDefault` on mousedown).
   The popup shows the entry under its key as the grid has it now: an edit
   shows at once, a block that left the grid takes the popup with it.
 - **Tree ↔ grid** (user decision): on wide screens, hovering (mouse, read off

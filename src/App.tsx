@@ -21,6 +21,7 @@ import type { EditRequest } from "@/components/SubjectEditor";
 import type { CategoryRef } from "@/components/GroupTree";
 import { Button } from "@/components/ui/button";
 import type { DetailActions } from "@/components/SubjectBlock";
+import { useBlockFocus } from "@/hooks/useBlockFocus";
 import { useCatalog } from "@/hooks/useCatalog";
 import { useCatalogSources } from "@/hooks/useCatalogSources";
 import { useInstallHint } from "@/hooks/useInstallHint";
@@ -220,6 +221,12 @@ export default function App() {
   const [editing, setEditing] = useState<EditRequest | null>(null);
   // The class to copy into another timetable (from a block's details).
   const [copying, setCopying] = useState<Subject | null>(null);
+  // The dialogs of a block's details give the focus back to the block.
+  const gridRef = useRef<HTMLDivElement>(null);
+  const blockFocus = useBlockFocus(
+    gridRef,
+    editing !== null || copying !== null || subjectInfo !== null,
+  );
   // An opened link stays in the address bar until the import dialog closes.
   useStripSharedUrl(importing);
   useReloadOnNewLink();
@@ -290,7 +297,6 @@ export default function App() {
     notesRef.current = handle;
     editNow(editPending, handle);
   };
-  const gridRef = useRef<HTMLDivElement>(null);
   const onNotesShortcut = useEffectEvent((event: KeyboardEvent) => {
     // No keyboard shortcuts on phones (design: specs/app-shell.md, "Elements by step").
     if (!isNotesShortcut(event) || currentStep() === "narrow") return;
@@ -427,7 +433,10 @@ export default function App() {
     ...profiles,
     editSubjects: watched(profiles.editSubjects, true),
     replaceTimetable: watched(profiles.replaceTimetable, true),
-    removeSubject: watched(profiles.removeSubject, false),
+    removeSubject: watched((name: TimetableName, index: number) => {
+      blockFocus.drop();
+      profiles.removeSubject(name, index);
+    }, false),
     removeTimetable: watched(profiles.removeTimetable, false),
     remove: watched(profiles.remove, false),
   };
@@ -521,10 +530,19 @@ export default function App() {
   const actions: DetailActions = {
     locked: profiles.locked,
     onDisable: (entry) => profiles.setEnabled(entry.timetableName, [entry.index], false),
-    onEdit: (entry) => setEditing({ name: entry.timetableName, index: entry.index }),
-    onCopy: (entry) => setCopying(entry.subject),
+    onEdit: (entry) => {
+      blockFocus.leave();
+      setEditing({ name: entry.timetableName, index: entry.index });
+    },
+    onCopy: (entry) => {
+      blockFocus.leave();
+      setCopying(entry.subject);
+    },
     onJump: (entry) => jumpToGroup({ timetableName: entry.timetableName, index: entry.index }),
-    onInfo: setSubjectInfo,
+    onInfo: (info) => {
+      blockFocus.leave();
+      setSubjectInfo(info);
+    },
     mentionsOf: (entry) => mentions.filter((mention) => matches(mention, entry)),
     onOpenNote: openNote,
     onMention: mentionInNotes,
@@ -815,6 +833,8 @@ export default function App() {
         <div
           ref={gridRef}
           tabIndex={-1}
+          onClickCapture={blockFocus.onPress}
+          onKeyDownCapture={blockFocus.onPress}
           className="flex min-h-0 min-w-0 flex-1 flex-col p-4 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] outline-none compact:p-6 compact:pr-[max(1.5rem,env(safe-area-inset-right))] compact:pl-[max(1.5rem,env(safe-area-inset-left))] short:py-3"
         >
           {welcome ? (

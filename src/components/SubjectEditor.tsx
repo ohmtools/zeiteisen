@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { m } from "@/i18n";
 import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
@@ -83,6 +83,11 @@ export function SubjectEditor({
   // typed, once the lock or the change is undone. A request arriving in this
   // very render is judged in the next.
   if (request === seen && taken !== null && (locked || !stillThere)) setTaken(null);
+  // App's request goes with it: by that it knows when the focus goes back.
+  const dropped = request !== null && request === seen && taken === null;
+  useEffect(() => {
+    if (dropped) onClose();
+  }, [dropped, onClose]);
   const target: SubjectTarget | null =
     taken && !taken.asking && stillThere && !locked ? { timetable: timetable!, index } : null;
   // The timetable last asked about stays while the question closes.

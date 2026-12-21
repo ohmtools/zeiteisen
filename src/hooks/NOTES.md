@@ -107,6 +107,12 @@ goes through primitives `storage.ts`.
   last one it had. A popup is on screen for its exit animation after the state
   behind it is gone; without this it showed its empty state on the way out
   ("Update for ", "in the backup: 0", the new profile's name as taken).
+- `useBlockFocus` — owns nothing: gives the focus back to the grid block whose
+  details opened a dialog (editor, "Copy class", module description) once it
+  closes, to the block standing for it after a save (another day, a collected
+  block), else to the grid. The popups cannot: what had the focus before them
+  was in the details, gone by then, a tap never focuses a block, and a page
+  on phones gives nothing back.
 - `useSlideOnChange` — owns nothing: calls back with the direction a number
   moved (week, day, category) in a layout effect, so the animation started
   there covers the new state from its first frame; never on mount.

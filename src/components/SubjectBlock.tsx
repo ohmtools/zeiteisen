@@ -22,6 +22,7 @@ import { m } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 import { FIRST_HOUR, LAST_HOUR, type Entry } from "@/lib/layout";
+import { focusIsFree } from "@/lib/focus";
 import { KIND_CLASS, kindClass } from "@/lib/kinds";
 import { plainText, type Mention } from "@/lib/mentions";
 import {
@@ -383,7 +384,8 @@ type PopupProps = {
   content: Popup;
   // Where the press was: the popup opens there.
   point: { x: number; y: number };
-  // Focus goes back to it on closing, while it is still in the page.
+  // Focus goes back to it on closing, while it is still in the page and
+  // nothing else took it.
   block: HTMLElement | null;
   // Opened with the keys: focus moves into the popup. A tap or click leaves
   // it where it is, as the popover trigger did.
@@ -440,13 +442,8 @@ export function SubjectPopup({
         className="w-80 gap-0 p-4"
         initialFocus={keyboard}
         finalFocus={() => {
-          if (stay) return false;
-          if (block?.isConnected) return block;
-          // Only a focus the popup still holds or nothing does: another week
-          // takes the block along too, its button keeps the focus.
-          const active = document.activeElement;
-          const free = active === document.body || popupRef.current?.contains(active);
-          return free ? fallback.current : false;
+          if (stay || !focusIsFree(popupRef.current)) return false;
+          return block?.isConnected ? block : fallback.current;
         }}
       >
         {children}

@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { m } from "@/i18n";
 import { PhoneDrawer } from "@/components/ohmtools/phone-drawer";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { focusIsFree } from "@/lib/focus";
 
 // The grid's details, kept out of the first load (deferred chunk). Panels,
 // popups and their drawers are the design's (`@/components/ohmtools`).
@@ -22,11 +23,13 @@ export function DetailsSheet({
   side: "bottom" | "right";
   // For screen readers; the content shows its own heading.
   title?: string;
-  // Where the focus goes when the sheet closes (`true`: where it was).
+  // Where the focus goes when the sheet closes (`true`: where it was), unless
+  // what it opened has it by then.
   finalFocus?: () => HTMLElement | boolean | null;
   onClose: () => void;
   children: ReactNode;
 }) {
+  const popup = useRef<HTMLDivElement>(null);
   const change = (next: boolean) => {
     if (!next) onClose();
   };
@@ -34,9 +37,10 @@ export function DetailsSheet({
     return (
       <Sheet open={open} onOpenChange={change}>
         <SheetContent
+          ref={popup}
           side="right"
           showCloseButton={false}
-          finalFocus={finalFocus}
+          finalFocus={() => focusIsFree(popup.current) && (finalFocus?.() ?? true)}
           className="w-[380px] max-w-[calc(100%-2rem)] overflow-y-auto p-4 pr-[max(1rem,env(safe-area-inset-right))] data-[side=right]:sm:max-w-[380px]"
         >
           <SheetTitle className="sr-only">{title}</SheetTitle>

@@ -186,6 +186,8 @@ re-implements primitive logic.
   folding, which the notes panel replaced with nothing to carry over (user
   decision). "Delete data…" still lists it with the settings, for a tab of an
   older version that wrote it again.
+- `focus.ts` — `focusIsFree`: a closing popup moves the focus only while it
+  holds it or nothing does (`src/components/NOTES.md`, the details).
 - `persist.ts` — `navigator.storage.persist()` once per page load, after the
   first real write (not the load-time rewrite: Firefox prompts).
 - `view.ts` — the app opens on Current week while what is left of the shown
