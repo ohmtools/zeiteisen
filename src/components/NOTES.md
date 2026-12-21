@@ -637,9 +637,10 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   never asked about. `SubjectEditor` (in `AppDialogs`) holds the request,
   the question and the editor, read against the current timetables: what it
   is about renamed, removed or changed in another tab, it closes, as
-  `TimetableDialog` does. That tab locking the profile closes both and the
-  copy dialog. For good, never only hidden: they came back by themselves with
-  the unlock.
+  `TimetableDialog`, `UpdateDialog` and a profile's rename and duplicate do.
+  That tab locking the profile closes them too, and the copy dialog, but for
+  the update (it only shows then) and the duplicate. For good, never only
+  hidden: they came back by themselves with the unlock.
 - **Copy class** (user request, `SubjectCopyDialog`, from a block's
   details): a dialog lists the active profile's timetables, a press on one
   copies the whole class there (every date of it, switched on), and the

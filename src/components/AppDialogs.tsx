@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { m } from "@/i18n";
 import { ImportDialog } from "@/components/ImportDialog";
 import { SubjectCopyDialog } from "@/components/SubjectCopyDialog";
@@ -62,6 +63,13 @@ export function AppDialogs({
   onRefreshCatalog: () => void;
 }) {
   const mode = useWhileOpen(picking !== null, picking) ?? "add";
+  const toUpdate = updating === null ? null : (timetableByName(profiles.active, updating) ?? null);
+  // Removed or renamed in another tab: closed for good, or it would come back
+  // by itself with the timetable.
+  const updateGone = updating !== null && toUpdate === null;
+  useEffect(() => {
+    if (updateGone) onUpdatingChange(null);
+  }, [updateGone, onUpdatingChange]);
   return (
     <>
       <SubjectEditor
@@ -114,7 +122,7 @@ export function AppDialogs({
       />
 
       <UpdateDialog
-        timetable={updating === null ? null : (timetableByName(profiles.active, updating) ?? null)}
+        timetable={toUpdate}
         catalog={catalog}
         locked={profiles.locked}
         onOpenChange={(open) => {
