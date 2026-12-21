@@ -1,14 +1,8 @@
 import { useRef, useState, type ReactNode } from "react";
-import {
-  addDays,
-  addWeeks,
-  differenceInCalendarWeeks,
-  isSameMonth,
-  startOfISOWeek,
-} from "date-fns";
+import { addDays, addWeeks, differenceInCalendarWeeks, startOfISOWeek } from "date-fns";
 import { CalendarCheck, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "cn";
-import { getLocale, m } from "@/i18n";
+import { m } from "@/i18n";
 import { ResponsivePopover } from "@/components/ohmtools/responsive-popover";
 import { Button } from "@/components/ui/button";
 import { LazyCalendar } from "@/components/LazyCalendar";
@@ -30,15 +24,11 @@ function relativeWeekLabel(weekStart: Date, now: Date): string {
   return offset > 0 ? m.week_in({ count: offset }) : m.week_ago({ count: -offset });
 }
 
-// "19.–25.10.", "28.12.–3.1.": the shown week's days, short. Across two years
-// `formatRange` would add both years by itself.
+// "19.10.–25.10.", "28.12.–3.1.": the shown week's days, written alike for
+// every week. `formatRange` pads days inside one month ("04.–10.01.") and adds
+// the years across two.
 function weekRangeLabel(weekStart: Date): string {
-  const end = addDays(weekStart, 6);
-  if (!isSameMonth(weekStart, end)) return `${shortDate(weekStart)}–${shortDate(end)}`;
-  return new Intl.DateTimeFormat(getLocale(), { day: "numeric", month: "numeric" }).formatRange(
-    weekStart,
-    end,
-  );
+  return `${shortDate(weekStart)}–${shortDate(addDays(weekStart, 6))}`;
 }
 
 type WeekNavProps = {
@@ -104,7 +94,7 @@ export function WeekNav({ value, onChange, onToday, atToday, step, className }: 
   const trigger = (
     <Button
       variant="ghost"
-      className={cn("h-9 min-w-0 gap-2 px-2", step === "narrow" && "flex-1 px-1")}
+      className={cn("h-9 min-w-0 gap-2 px-2", step === "narrow" && "flex-1 px-0")}
       title={m.week_pick()}
       aria-haspopup="dialog"
     >

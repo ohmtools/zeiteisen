@@ -93,7 +93,7 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   groups page), never on notes or settings. Filled while locked; the groups
   panel then says so with an "Unlock" button (user decision, was no line).
 - `WeekNav` stays one row: ‹ · relative label ("This week", "In 4 weeks";
-  opens the week picker) with "CW 43 · 19.–25.10." · today (icon only,
+  opens the week picker) with "CW 43 · 19.10.–25.10." · today (icon only,
   user decision: back to this week and the phone's default day, disabled
   while both are shown, the day on phones only; on Sunday the week ahead,
   `src/lib/NOTES.md`) · ›. On phones the range shows only where it fits
