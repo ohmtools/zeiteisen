@@ -32,7 +32,10 @@ re-implements primitive logic.
 - `subjects.ts` — words for subjects. `subjectName` spells a code out from
   the lookup tables in `primitives/overrides.ts` (only the file its
   `degreeProgram` names; unknown codes stay themselves, `/` variants spell out
-  their base and keep the variant).
+  their base and keep the variant). `isClassDate`: whether a listed date can
+  be meant (years 2000 to 2099). A year typed with two digits is year 26, a
+  date to the schema, which stays as it is: the editor refuses it, and a
+  stored one stretches no walk week by week.
 - `warnings.ts` — wording of the primitives' warning data only. ONE line per
   kind of warning (user decision; "more than one group" was once a line per
   subject, then per category): a timetable arrives with every group selected,
@@ -81,7 +84,8 @@ re-implements primitive logic.
   `followMentions` moves
   links along with an
   edit (`successorIndex`: the one subject that changed) and counts those a
-  change lost. The picker's rows (`seriesIn`, `pickerRows`), its classes'
+  change lost. The picker's days (`pickerRange`), its rows (`seriesIn`,
+  `pickerRows`), its classes'
   dates (`datesByLabel`), the links for what is picked (`pickedTokens`)
   and its query
   (`parseMentionQuery`: words, one date / "heute" / "morgen" / weekday /
@@ -139,7 +143,8 @@ re-implements primitive logic.
   purpose so a changed room or lecturer updates the event too. Same lecture
   twice → counter prefix. Renaming the profile or a timetable, or moving a
   start time, gives new UIDs. An export over the lecture period is stretched
-  to every enabled listed date outside it (`lectureExportRange`): the week
+  to every enabled listed date outside it that can be meant
+  (`lectureExportRange`, `isClassDate`): the week
   view shows a block seminar in the lecture-free weeks, so the file holds it
   too; weekly classes stay inside the period. A weekly class on `other` (the
   university's "Block / n.V. / Samstag" column, no known weekday) has no date

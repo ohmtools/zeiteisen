@@ -5,7 +5,6 @@ import {
   Day,
   endsAfterStart,
   formatTime,
-  isIsoDate,
   kindLabel,
   parseTime,
   subjectSchema,
@@ -16,6 +15,7 @@ import {
 } from "@/lib/primitives/subject";
 import type { Timetable } from "@/lib/primitives/timetable";
 import { meetingsOf } from "@/lib/primitives/week";
+import { isClassDate } from "@/lib/subjects";
 
 // The subject editor's form: everything as the inputs hold it (times "HH:MM",
 // the group "2.1"), turned into a `Subject` by `subjectOfDraft` and checked
@@ -122,7 +122,7 @@ export function subjectOfDraft(draft: SubjectDraft): DraftResult {
   let repeat: Subject["repeat"] | null = null;
   if (draft.type === "I") {
     if (draft.dates.length === 0) problems.push("dates");
-    if (draft.dates.some((dated) => !isIsoDate(dated.date))) problems.push("date");
+    if (draft.dates.some((dated) => !isClassDate(dated.date))) problems.push("date");
     const slots = draft.dates.map(slotOf);
     if (slots.some((slot) => slot === null)) problems.push("time");
     repeat = {
@@ -160,7 +160,7 @@ export function subjectOfDraft(draft: SubjectDraft): DraftResult {
 export function nextDate(draft: SubjectDraft, today: Date): DatedDraft {
   const last = draft.dates[draft.dates.length - 1];
   if (!last) return { ...draft.slot, date: format(today, "yyyy-MM-dd") };
-  const base = isIsoDate(last.date) ? parseISO(last.date) : today;
+  const base = isClassDate(last.date) ? parseISO(last.date) : today;
   return { ...last, date: format(addDays(base, 7), "yyyy-MM-dd") };
 }
 

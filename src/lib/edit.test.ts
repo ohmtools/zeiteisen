@@ -43,6 +43,16 @@ describe("draft round trip", () => {
     expect(subjectOfDraft({ ...draftOf(), name: "M1", type: "I" }).problems).toEqual(["dates"]);
   });
 
+  it("refuses a date typed without its full year", () => {
+    const slot = { professor: "", location: "", start: "08:00", end: "09:30" };
+    const on = (date: string) =>
+      subjectOfDraft({ ...draftOf(), name: "M1", type: "I", dates: [{ ...slot, date }] }).problems;
+    expect(on("2026-02-13")).toEqual([]);
+    for (const date of ["", "0026-02-13", "9999-01-01", "12026-02-13"]) {
+      expect(on(date)).toEqual(["date"]);
+    }
+  });
+
   it("refuses a text the hash could not tell apart, wherever it is typed", () => {
     const slot = { professor: "", location: "", start: "08:00", end: "09:30" };
     const draft = { ...draftOf(), name: "M1", slot };
@@ -71,6 +81,11 @@ describe("dates", () => {
   it("repeats the last date a week later", () => {
     expect(nextDate(base, new Date(2026, 0, 1)).date).toBe("2026-10-12");
     expect(nextDate({ ...base, dates: [] }, new Date(2026, 0, 1)).date).toBe("2026-01-01");
+  });
+
+  it("starts over from today after a date without its full year", () => {
+    const typo = { ...base, dates: [{ ...base.dates[0], date: "0026-02-13" }] };
+    expect(nextDate(typo, new Date(2026, 0, 1)).date).toBe("2026-01-08");
   });
 
   it("keeps a picked date's own time and gives new ones the last date's", () => {

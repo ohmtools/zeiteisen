@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { Overrides } from "@/lib/primitives/overrides";
-import { subjectName } from "@/lib/subjects";
+import { isClassDate, subjectName } from "@/lib/subjects";
 
 const info = (code: string, en: string) => ({
   code,
@@ -35,4 +35,13 @@ it("keeps the slash fallback within the one file", () => {
 
 it("keeps a trailing slash as it is", () => {
   expect(subjectName("TEG/", "BEI", tables)).toBe("TEG/");
+});
+
+it("tells a date a class can have from one with a mistyped year", () => {
+  for (const date of ["2000-01-01", "2026-02-13", "2099-12-31"]) {
+    expect(isClassDate(date)).toBe(true);
+  }
+  for (const date of ["", "0026-02-13", "1999-12-31", "2100-01-01", "12026-02-13", "2026-02-30"]) {
+    expect(isClassDate(date)).toBe(false);
+  }
 });

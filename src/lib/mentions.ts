@@ -14,6 +14,7 @@ import {
 import { enabledSubjects, type Timetable } from "@/lib/primitives/timetable";
 import { DAYS, dayOf, eventsForWeek, isoDay, isoWeek } from "@/lib/primitives/week";
 import { weekEntries, type Entry } from "@/lib/layout";
+import { isClassDate } from "@/lib/subjects";
 import {
   DATE,
   labelParts,
@@ -593,8 +594,8 @@ export type Series = {
 };
 
 // The days the picker offers: the lecture period, widened to every listed
-// date of the profile (exams); without dates eight weeks back and half a
-// year on.
+// date of the profile (exams) that can be meant (`isClassDate`); without dates
+// eight weeks back and half a year on.
 export function pickerRange(
   timetables: readonly Timetable[],
   dates: SemesterDates | null,
@@ -607,6 +608,7 @@ export function pickerRange(
     for (const { subject } of enabledSubjects(timetable)) {
       if (subject.repeat.type !== "I") continue;
       for (const { date } of subject.repeat.dates) {
+        if (!isClassDate(date)) continue;
         const day = parseISO(date);
         if (day < start) start = day;
         if (day > end) end = day;

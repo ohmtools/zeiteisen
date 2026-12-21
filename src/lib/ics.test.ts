@@ -165,6 +165,14 @@ describe("lectureExportRange", () => {
     expect(lectureExportRange([timetable("T", [subject()])], lecture)).toEqual(lecture);
   });
 
+  it("does not go back to a year typed with two digits", () => {
+    const typo = subject({ name: "BLOCK", repeat: dated("0026-02-13", "2025-11-14") });
+    expect(lectureExportRange([timetable("T", [typo])], lecture)).toEqual({
+      start: lecture.start,
+      end: day("2025-11-14"),
+    });
+  });
+
   it("exports a block seminar after the period, and no weekly class with it", () => {
     const block = subject({ name: "BLOCK", repeat: dated("2025-11-14") });
     const timetables = [timetable("T", [subject(), block])];

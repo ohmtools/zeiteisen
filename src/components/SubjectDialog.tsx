@@ -16,7 +16,6 @@ import { SuggestInput, type Suggestion } from "@/components/SuggestInput";
 import {
   breaksHash,
   isDuplicate,
-  isIsoDate,
   Kind,
   REPEAT_TYPES,
   sameSubject,
@@ -40,7 +39,7 @@ import {
   type SubjectDraft,
   type Suggestions,
 } from "@/lib/edit";
-import { dayName, kindName, repeatTypeName, subjectName } from "@/lib/subjects";
+import { dayName, isClassDate, kindName, repeatTypeName, subjectName } from "@/lib/subjects";
 
 // What the editor works on: a subject of the timetable by index, or a new one.
 export type SubjectTarget = { timetable: Timetable; index: number | null };
@@ -610,7 +609,9 @@ function DatesEditor({
   const id = useId();
   const setRow = (i: number, patch: Partial<SubjectDraft["dates"][number]>) =>
     onChange(dates.map((one, j) => (j === i ? { ...one, ...patch } : one)));
-  const valid = dates.filter((dated) => isIsoDate(dated.date)).map((dated) => parseISO(dated.date));
+  const valid = dates
+    .filter((dated) => isClassDate(dated.date))
+    .map((dated) => parseISO(dated.date));
   return (
     <div className="flex flex-col gap-2">
       <Label className="text-muted-foreground">{m.subject_dates()}</Label>
@@ -624,7 +625,7 @@ function DatesEditor({
                     id={`${id}date-${i}`}
                     type="date"
                     value={dated.date}
-                    aria-invalid={(problems.has("date") && !dated.date) || undefined}
+                    aria-invalid={(problems.has("date") && !isClassDate(dated.date)) || undefined}
                     onChange={(event) => setRow(i, { date: event.target.value })}
                   />
                 </Field>

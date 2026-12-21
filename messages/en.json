@@ -146,7 +146,7 @@
   "subject_dialog_text": "Changes apply to “{timetable}” in this profile only.",
   "subject_edit_title": "Edit class",
   "subject_end": "End",
-  "subject_error_date": "Every date needs a day.",
+  "subject_error_date": "Every date needs a day with its full year, e.g. 2026.",
   "subject_error_dates": "Add at least one date.",
   "subject_error_duplicate": "This timetable already holds exactly this subject.",
   "subject_error_quote": "An apostrophe ' may not stand right before , ] or }.",

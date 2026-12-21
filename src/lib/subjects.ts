@@ -3,6 +3,7 @@ import {
   Day,
   formatTime,
   getSubjectID,
+  isIsoDate,
   Kind,
   kindLabel,
   type DegreeProgram,
@@ -86,6 +87,14 @@ export function dayName(day: Day): string {
 
 export function timeRangeLabel(slot: { startTime: Time; endTime: Time }): string {
   return `${formatTime(slot.startTime)}–${formatTime(slot.endTime)}`;
+}
+
+// Whether a listed date can be meant: a year typed with two digits arrives as
+// "0026-02-13", a date like any other for the schema. The editor refuses it;
+// a stored one never stretches a walk week by week (`pickerRange`,
+// `lectureExportRange`), which froze the page for seconds.
+export function isClassDate(date: string): boolean {
+  return isIsoDate(date) && date >= "2000" && date < "2100";
 }
 
 // "Mon, 5.10." / "Mo., 5.10.": one listed date (ISO YYYY-MM-DD).

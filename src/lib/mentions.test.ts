@@ -655,6 +655,14 @@ describe("the picker", () => {
     ]);
   });
 
+  it("reaches to every date but a year typed with two digits", () => {
+    const typo = timetable("AWPF", [subject("DS", { repeat: dated("0026-02-13", "2026-12-24") })]);
+    expect(pickerRange([typo], DATES, TODAY)).toEqual({
+      start: new Date(2026, 9, 5),
+      end: new Date(2026, 11, 24),
+    });
+  });
+
   it("links a row to the next date", () => {
     const rows = pickerRows(series, parseMentionQuery("ma3", TODAY), haystack, TODAY);
     expect(rows.map((row) => [row.entry.meeting.date, row.exact])).toEqual([["2026-10-26", false]]);

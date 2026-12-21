@@ -13,7 +13,7 @@ import { Day, getSubjectID, kindLabel, shortHash, type Subject } from "@/lib/pri
 import { enabledSubjects, type Timetable } from "@/lib/primitives/timetable";
 import type { Meeting } from "@/lib/primitives/week";
 import { safeFilename } from "@/lib/download";
-import { repeatName } from "@/lib/subjects";
+import { isClassDate, repeatName } from "@/lib/subjects";
 
 // Calendar export, one file per profile: every occurrence becomes its own VEVENT. No
 // `RRULE + EXDATE` — the repeat rules (`G1`, `U2`, …) have no RRULE
@@ -86,10 +86,11 @@ export function eventOf(
 }
 
 // What an export over the lecture period covers: the period, stretched to
-// every listed date of an enabled subject. A block seminar in the lecture-free
-// weeks shows in its week (listed dates win over the period, `meetingsInWeek`),
-// so it belongs in the file too. Weekly rhythms stay inside the period: the
-// weeks the stretch adds lie outside it, where they never meet.
+// every listed date of an enabled subject that can be meant (`isClassDate`). A
+// block seminar in the lecture-free weeks shows in its week (listed dates win
+// over the period, `meetingsInWeek`), so it belongs in the file too. Weekly
+// rhythms stay inside the period: the weeks the stretch adds lie outside it,
+// where they never meet.
 export function lectureExportRange(
   timetables: readonly Timetable[],
   lecture: DateRange,
@@ -99,6 +100,7 @@ export function lectureExportRange(
     for (const { subject } of enabledSubjects(timetable)) {
       if (subject.repeat.type !== "I") continue;
       for (const { date } of subject.repeat.dates) {
+        if (!isClassDate(date)) continue;
         const day = parseISO(date);
         if (isBefore(day, start)) start = day;
         if (isAfter(day, end)) end = day;
