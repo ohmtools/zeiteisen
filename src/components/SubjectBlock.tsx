@@ -298,12 +298,15 @@ export function SubjectBlock({
   );
 }
 
+const timeOf = (minutes: number) => ({ hour: Math.floor(minutes / 60), minute: minutes % 60 });
+
 export function CollectedBlock({
   entries,
   place,
   rows,
   dimmed,
   expanded,
+  noted = false,
   flashing = false,
   onPress,
 }: {
@@ -312,6 +315,7 @@ export function CollectedBlock({
   rows: number;
   dimmed: boolean;
   expanded: boolean;
+  noted?: boolean;
   flashing?: boolean;
   onPress: Press;
 }) {
@@ -320,11 +324,16 @@ export function CollectedBlock({
   const room = Math.max(1, rows - 1);
   const shown = entries.length <= room ? entries : entries.slice(0, Math.max(0, room - 1));
   const more = entries.length - shown.length;
+  const time = timeRangeLabel({ startTime: timeOf(place.start), endTime: timeOf(place.end) });
+  const spoken = m.grid_collected({
+    when: `${dayName(entries[0].meeting.day)}, ${time}`,
+    subjects: entries.map((entry) => entry.subject.name).join(", "),
+  });
   return (
     <div
       {...press}
       aria-expanded={expanded}
-      aria-label={m.grid_collected({ subjects: entries.map((e) => e.subject.name).join(", ") })}
+      aria-label={noted ? `${spoken}, ${m.block_noted()}` : spoken}
       data-flash={flashing ? "" : undefined}
       className={cn(
         "pointer-events-auto absolute z-[2] flex cursor-pointer flex-col items-center overflow-hidden rounded-sm border border-dashed border-muted-foreground/50 bg-surface px-2 py-1 text-center text-xs leading-4 outline-none focus-visible:ring-2 focus-visible:ring-ring",

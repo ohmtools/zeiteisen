@@ -455,7 +455,7 @@
   "rhythm_even_short": "gerade",
   "rhythm_odd": "ungerade KW",
   "rhythm_odd_short": "unger.",
-  "grid_collected": "Mehrere Termine: {subjects}",
+  "grid_collected": "Mehrere Termine, {when}: {subjects}",
   "grid_collected_title": "Termine zur selben Zeit",
   "details_running": "läuft gerade",
   "details_module": "Modulbeschreibung",

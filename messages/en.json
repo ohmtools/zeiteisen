@@ -455,7 +455,7 @@
   "rhythm_even_short": "even",
   "rhythm_odd": "odd weeks",
   "rhythm_odd_short": "odd",
-  "grid_collected": "Several classes: {subjects}",
+  "grid_collected": "Several classes, {when}: {subjects}",
   "grid_collected_title": "Classes at the same time",
   "details_running": "on now",
   "details_module": "Module description",

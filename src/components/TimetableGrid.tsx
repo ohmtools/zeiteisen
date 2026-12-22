@@ -389,6 +389,7 @@ export function TimetableGrid({
                       rows={rowsOf(shown.end - shown.start)}
                       dimmed={shown.entries.every(dimmed)}
                       expanded={openKey === shown.key}
+                      noted={shown.entries.some((entry) => noted?.has(entry.key))}
                       flashing={shown.entries.some((entry) => flash?.keys.has(entry.key))}
                       onPress={press(shown.entries)}
                     />
@@ -494,7 +495,10 @@ function DayHead({ day, week, slide }: { day: Day; week: WeekView | null; slide:
       <span data-slide={slide} className="flex items-center gap-2">
         {dayLabel(day)}
         {week && (
-          <span className={cn("font-mono", today && "rounded-sm bg-red px-1 text-red-foreground")}>
+          <span
+            aria-current={today ? "date" : undefined}
+            className={cn("font-mono", today && "rounded-sm bg-red px-1 text-red-foreground")}
+          >
             {shortDate(dateOf(week.start, day), false)}
           </span>
         )}
@@ -623,12 +627,17 @@ function AllDayChip({
 }) {
   const [first, ...rest] = segment.events;
   const className = cn(
-    "flex h-7 min-w-0 flex-1 items-center gap-2 overflow-hidden rounded-sm px-2 text-left text-xs whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring",
+    "relative flex h-7 min-w-0 flex-1 items-center gap-2 overflow-hidden rounded-sm px-2 text-left text-xs whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring",
     first.noLectures ? "bg-input" : "bg-secondary",
   );
   const label = (
     <>
-      {prefix && <span className="text-muted-foreground">{prefix}</span>}
+      <span className="sr-only">{allDayTitle(segment)}</span>
+      {prefix && (
+        <span aria-hidden className="text-muted-foreground">
+          {prefix}
+        </span>
+      )}
       <b className="truncate font-semibold">{localized(first.title)}</b>
       {rest.length > 0 && (
         <span

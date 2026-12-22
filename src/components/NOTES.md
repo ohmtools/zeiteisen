@@ -609,7 +609,9 @@ label]`, several as `@[day day … time? label]` (the time when they share
 - Hovering a block with the mouse gives every block of the same subject name
   (across timetables) a faint ring (user decision: subtle, nothing dimmed).
 - Screen readers: a block in the hour grid carries its day (or date) and time
-  as `sr-only` text, every block its timetable (nothing visible names it).
+  as `sr-only` text, every block its timetable (nothing visible names it); a
+  collected block names its day, its time span and its classes, an all-day chip
+  its days. Today's date in the day heads is `aria-current="date"`.
   Hour labels are `aria-hidden`, the now-line too.
 - The phones' day bar takes the keys of a tab bar: the arrows, Home and End
   pick the day, Tab stops at it once.
