@@ -699,6 +699,8 @@ function Pieces({ pieces, links }: { pieces: NotesPiece[]; links: Links }) {
 const CHIP =
   "mx-px mb-0.5 inline-flex h-5 max-w-full items-center gap-1 overflow-hidden rounded-sm border px-1.5 align-bottom text-xs leading-none font-normal whitespace-nowrap no-underline md:mb-px md:h-4.5";
 
+const CHIP_NAME = "min-w-0 truncate leading-4 font-semibold";
+
 function MentionChip({
   mention,
   links,
@@ -734,9 +736,9 @@ function MentionChip({
           past && STRUCK,
         )}
       >
-        <b className="font-semibold">{parts?.name ?? entry.subject.name}</b>
-        {kinds.length > 0 && <span>{kinds.join(", ")}</span>}
-        {parts?.group && <span>{parts.group}</span>}
+        <b className={CHIP_NAME}>{parts?.name ?? entry.subject.name}</b>
+        {kinds.length > 0 && <span className="shrink-0">{kinds.join(", ")}</span>}
+        {parts?.group && <span className="shrink-0">{parts.group}</span>}
         <ChipDate mention={mention} />
       </button>
     );
@@ -833,7 +835,8 @@ function MentionChip({
 }
 
 function ChipDate({ mention }: { mention: Extract<NotesPiece, { kind: "mention" }> }) {
-  if (isOne(mention)) return <span className="font-mono">{dayDateLabel(mention.days[0])}</span>;
+  if (isOne(mention))
+    return <span className="shrink-0 font-mono">{dayDateLabel(mention.days[0])}</span>;
   const mark = <Repeat aria-label={m.mention_every()} className="size-3 shrink-0" />;
   if (isEvery(mention)) return mark;
   const { from, until } = mention;
@@ -912,8 +915,12 @@ function NoticeChip({
             past && STRUCK,
           )}
         >
-          {red ? <Unlink className="size-3" /> : <CircleSlash className="size-3" />}
-          <b className="font-semibold">{mention.label}</b>
+          {red ? (
+            <Unlink className="size-3 shrink-0" />
+          ) : (
+            <CircleSlash className="size-3 shrink-0" />
+          )}
+          <b className={CHIP_NAME}>{mention.label}</b>
           <ChipDate mention={mention} />
         </button>
       }

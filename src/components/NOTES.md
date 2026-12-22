@@ -275,7 +275,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   N). The view copies the text area's box and type so no line moves;
   headings keep the text's size for it, bold only (the design had them
   larger), and a chip with its margin is as tall as the line (24px on
-  phones, 20px from `md` on). The
+  phones, 20px from `md` on); a chip too long for the line shortens its
+  name, never a single date. The
   text area sits inside the panel's padding like everything else, the same
   space left, right and below (user request; a negative margin to line its
   text up with the hint shifted it left only, `w-full` kept its width). No
