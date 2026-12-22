@@ -184,6 +184,13 @@ hand. More issues ask for a look at the page:
   and write it there; ask the user if they don't tell, e.g. when two plans give
   different LP.
 
+- a module whose cell under `LP` is no plain number (`24*`, `12+3`, `siehe 3.3`)
+  has no LP in the working file: look up what the mark or the sum means on the
+  page, write the LP there, and ask the user if the page doesn't tell;
+
+- a row without LP, SWS and parts was read as a group heading, but can be a
+  module whose LP the parser didn't find: then write them there;
+
 - a table whose header holds `LP` more than once (columns `SWS`, `LP` per
   semester side by side, or per variant of the plan): a module with a number in
   one of them has it in the working file, one with several has no LP. Read the

@@ -23,7 +23,9 @@ What it does (rules: instructions.md in this folder, step 1b):
      printed in the name column (INFO; an issue where its parts have another
      code or it can be the rest of the name above, as which it is then read).
      Parts that a row lists in its name cell (`15a Teil Theorie` in row `15`)
-     are kept as modules without LP. A row with LP whose identifier has no digit (`ABC`) is
+     are kept as modules without LP. A cell under LP that is no plain number
+     (`24*`, `12+3`) leaves its module without LP (an issue), as does a row
+     without numbers and parts, which can be a module. A row with LP whose identifier has no digit (`ABC`) is
      an issue: it can't be told from a label, so it is not in the working file.
   3. Tables whose header starts with "Sem" are the semester plan: rows of one
      identifier in several semesters are summed (a module taught over two
@@ -74,6 +76,7 @@ SUM_RE = re.compile(r"summen?(?![a-zäöüß])", re.IGNORECASE)  # not "Summer"
 TOTAL_RE = re.compile(r"((ins)?gesamt|\w*summen?)(?![a-zäöüß])|Σ", re.IGNORECASE)
 # "Beispiel-" / "und Musterkunde": the hyphen is part of the name, a space follows
 JOIN_WORDS = ("und", "u.", "oder", "bzw.", "sowie", "&")
+DASHES = ("-", "--", "–")
 COL_TOL = 16  # points: max distance of a number from its header column centre
 
 
@@ -150,12 +153,15 @@ def header_of(line):
     if name is None:
         return None
     right = [w["x0"] for w in line if w["x0"] > name["x1"] + 2]
+    lp = next(w for w in line if w["t"] == "LP")
     # a number starting left of `sem_x1` is the semester, never an identifier
     sem_x1 = line[0]["x1"] if texts[0].lower() in ("sem", "sem.", "semester") else 0
     id_column = any(sem_x1 <= w["x0"] < name["x0"] for w in line)
     return {
         "sws": centre(next(w for w in line if w["t"] == "SWS")),
-        "lp": centre(next(w for w in line if w["t"] == "LP")),
+        "lp": centre(lp),
+        # where the column after it starts at the latest
+        "lp_end": min((w["x0"] for w in line if w["x0"] > lp["x1"]), default=10_000) - 2,
         # a pair of columns per semester ("SWS LP SWS LP"): the LP columns after the first
         "more_lp": [centre(w) for w in line if w["t"] == "LP"][1:],
         "name_x0": name["x0"],
@@ -201,7 +207,7 @@ def parse_row(line, hd):
         and not (parse_number(w["t"]) is not None and in_number_column(w))
     ]
     nums = [w for w in rest if w not in name and parse_number(w["t"]) is not None]
-    dash = [w for w in rest if w not in name and w["t"] in ("-", "--", "–")]
+    dash = [w for w in rest if w not in name and w["t"] in DASHES]
 
     def pick(col):
         best = min(nums + dash, key=lambda w: abs(centre(w) - col), default=None)
@@ -228,6 +234,28 @@ def all_lp(line, lp, hd):
         if near and abs(centre(near[0]) - col) <= COL_TOL:
             found.append(near[1])
     return found
+
+
+def unreadable_lp(line, hd):
+    """The text of a cell under an LP header that is neither one number nor a dash ("24*", "12+3")."""
+    cells = []
+    for w in line:
+        if w["x0"] >= hd["name_x1"] - 2 and cells and not apart(cells[-1][-1], w):
+            cells[-1].append(w)
+        elif w["x0"] >= hd["name_x1"] - 2:
+            cells.append([w])
+    for col in (hd["lp"], *hd["more_lp"]):
+        for cell in cells:
+            text = " ".join(w["t"] for w in cell)
+            mid = (cell[0]["x0"] + cell[-1]["x1"]) / 2
+            near = min(abs(centre(cell[0]) - col), abs(mid - col))
+            if (
+                near <= COL_TOL and near < abs(mid - hd["sws"]) and cell[0]["x0"] < hd["lp_end"] - (hd["lp"] - col)
+                and (parse_number(cell[0]["t"]) is None or re.search(r"\d [-–+/] ?\d", text))
+                and text not in DASHES
+            ):
+                return text
+    return None
 
 
 def is_total(line, hd):
@@ -500,7 +528,10 @@ def main():
             several = all_lp(line, lp, hd) if hd["more_lp"] else []
             if several:
                 lp = several[0] if len(several) == 1 else None
-            no_numbers = sws is None and lp is None and not several
+            unread = unreadable_lp(line, hd)
+            if unread:
+                lp = None  # no part of it is the module's LP
+            no_numbers = sws is None and lp is None and not several and not unread
             wrapped = {"y": line[0]["y"], "h": line[0]["h"], "x0": line[0]["x0"], "page": page, "carried": carried,
                        "text": " ".join(w["t"] for w in line if w["x0"] < hd["name_x1"] - 2)}
             # A line that starts where the names do is a wrapped name, also with a
@@ -560,8 +591,14 @@ def main():
                 # wrapped name: text in the name column only, or from its start on
                 elif sws is None and name and (
                     len(name) == len(line) or abs(line[0]["x0"] - hd["name_x0"]) < 3
+                    or unread and abs(line[0]["x0"] - (hd["left"] or 0)) < 3
                 ):
                     parts[-1].append(wrapped)
+                    if unread:
+                        issues.append(
+                            f"p.{page}: {wrapped['text']!r} was read as the rest of the name above, but has "
+                            f"{unread!r} under LP and can be a module without an identifier; read the page"
+                        )
                 continue
             title = no_numbers and is_title(line, ident, name, hd)
             caption = caption_kind(line, ident, no_numbers, hd)
@@ -574,7 +611,7 @@ def main():
                 "id": ident["t"], "name": text, "sws": sws, "lp": lp, "page": page,
                 "timeline": hd["timeline"], "y": line[0]["y"], "block": block, "cut": cut, "x0": line[0]["x0"],
                 "title": title, "caption": caption, "line": " ".join(w["t"] for w in line),
-                "several": several if len(several) > 1 else None, "sem": sem, "table": tables, "sums": sums_seen,
+                "unread": unread, "several": several if len(several) > 1 else None, "sem": sem, "table": tables, "sums": sums_seen,
             })
             parts[-1].append(rows[-1])
             if carried:
@@ -603,7 +640,7 @@ def main():
                 )
                 continue
             below = next(e for e in part[i:] if "id" in e)
-            part[i] = {**below, "id": key, "name": name, "sws": None, "lp": None, "y": line["y"],
+            part[i] = {**below, "id": key, "name": name, "sws": None, "lp": None, "unread": None, "y": line["y"],
                        "caption": None}
             rows.insert(next(k for k, r in enumerate(rows) if r is below), part[i])
             if kind == "own":
@@ -612,7 +649,8 @@ def main():
                 issues.append(f"{seen}the group heading of {below['id']}, but can be a caption; read the page")
         join_wrapped(part)
 
-    counted = {r["id"] for r in rows if r["lp"] is not None or r["sws"] is not None}
+    counted = {r["id"] for r in rows if r["lp"] is not None or r["sws"] is not None or r["unread"]}
+    asked = set()  # rows without LP that have an issue of their own
     seen, below, after = [], "", None  # below: the identifier of the next row that is no caption
     for r in reversed(rows):
         if after and after["block"] != r["block"] and not after["cut"]:
@@ -621,6 +659,7 @@ def main():
         if not kind or kind == "number" and r["name"] or is_part(below, r["id"]):
             below = r["id"]  # a caption with its own part below is a heading
         elif kind != "number" and (re.search("[/.]", below) or kind == "open" and r["id"] not in counted):
+            asked.add(r["id"])
             seen.append(
                 f"p.{r['page']}: {r['line']!r} was read as module {r['id']} without LP, but can be a "
                 f"caption; read the page and take it out if it is one"
@@ -640,7 +679,7 @@ def main():
         if r["block"] != block:
             # below a repeated header nothing tells whether the group goes on
             block, group, heading = r["block"], heading if r["cut"] else None, None
-        if r["lp"] is None and r["sws"] is None and not r["several"]:
+        if r["lp"] is None and r["sws"] is None and not r["several"] and not r["unread"]:
             heading, group = key, None
             if key not in modules:
                 modules[key] = {"id": key, "name": r["name"], "lp": None, "sws": None,
@@ -682,7 +721,7 @@ def main():
                                                          "heading": True})["parts"]:
                 modules[parent]["parts"].append(key)
         mod.setdefault("parent", parent)
-        mod["rows"].append({k: r[k] for k in ("page", "lp", "sws", "timeline", "name", "sem", "plan", "run", "several")})
+        mod["rows"].append({k: r[k] for k in ("page", "lp", "sws", "timeline", "name", "sem", "plan", "run", "several", "unread")})
 
     unsummed, repeated = [], []
     for key in order:
@@ -730,7 +769,8 @@ def main():
             if len(names) > 1:
                 issues.append(f"INFO {key}: names differ between catalogues {sorted(names)}; first kept")
         if mod["lp"] is None and not (tl and not totals):
-            issues.append(f"{key} ({mod['name']}): no LP found; read the page (p.{mod['rows'][0]['page']})")
+            cell = next((f": the LP cell says {x['unread']!r}" for x in mod["rows"] if x["unread"]), "")
+            issues.append(f"{key} ({mod['name']}): no LP found{cell}; read the page (p.{mod['rows'][0]['page']})")
         if SLOT_RE.search(mod["name"]):
             mod["slot"] = True
             issues.append(f"INFO {key} ({mod['name']}): elective slot, LP not transferred to catalogue modules")
@@ -769,6 +809,16 @@ def main():
                 modules[k].get("slot") for k in mod["parts"]
             ):
                 mod["lp"], mod["derived"] = sum(part_lp), True
+
+    empty = [
+        f"{key} ({mod['name']})" for key, mod in modules.items()
+        if mod.get("heading") and not mod["rows"] and not mod["parts"] and not mod.get("parent") and key not in asked
+    ]
+    if empty:
+        issues.append(
+            f"neither LP nor SWS nor parts, so read as group headings: {'; '.join(empty)}. They can be modules "
+            "whose LP was not found; read the pages"
+        )
 
     out_mods = []
     for key in order:

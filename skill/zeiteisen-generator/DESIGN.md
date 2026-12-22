@@ -175,6 +175,11 @@ deciding when to ask).
   first was read, so modules of later semesters had too few LP or none. Whether
   the columns add up (semesters) or not (variants) stays open: no LP then.
 
+- `parse_studyplan.py`: a cell under `LP` that is no plain number (`24*`, `12+3`)
+  is an issue, also in a row without SWS, which was taken for a group heading
+  without a word; so is a heading without any parts. No number is picked out of
+  such a cell.
+
 - `parse.py` no longer takes every text it doesn't know for an instructor without
   a word: text above the title, a title ending with `:` and digits among the
   instructors are issues. It doesn't join wrapped titles itself.

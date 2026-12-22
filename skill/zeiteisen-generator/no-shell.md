@@ -107,7 +107,9 @@ when to ask), reading the table from the text layer:
   also with a number in front (`2 Module sind zu wählen`).
 - Per row note identifier (`Nr.` / `Modul-ID`), name and the number in the
   `LP` column. A row whose identifier has no digit (`ABC`) counts too; the
-  semester's number is no identifier. In the semester plan, sum the LP of an
+  semester's number is no identifier. An `LP` cell that is no plain number (`24*`,
+  `12+3`) is looked up on the page (footnote, sum) and asked about if that
+  doesn't tell. In the semester plan, sum the LP of an
   identifier that appears in several semesters, but only within one plan: where
   the semesters start anew it is a second plan (another start, a variant), and
   its LP are not added. A plan can have an `LP` column per semester side by
