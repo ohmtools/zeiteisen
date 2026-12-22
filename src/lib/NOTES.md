@@ -278,6 +278,12 @@ re-implements primitive logic.
   `src/NOTES.md`). Missing browser support or `prefers-reduced-motion`: the
   change just happens. The compact sheet is never wrapped (it has its own
   animation), nor N for the notes (the focus must land at once).
+- `ime.ts` — keys an input method takes (Enter to confirm, Esc to drop what
+  it proposes) never reach the app, for every field at once and the design's
+  pages too: handlers of fields need no check of their own. Told by
+  `keyCode` 229, not `isComposing`: Safari ends the composition before that
+  keydown, Android's keyboards may count every word as composing and their
+  Enter is meant for the app.
 - `launch.ts` / `debug.ts` — the "Debug info" (settings → About).
   `launch.ts` sits in the entry chunk (`startLaunchLog` first in `main.tsx`,
   keep it tiny): performance marks for the first render and the deferred

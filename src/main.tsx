@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { keepInputMethodKeys } from "@/lib/ime";
 import { startLaunchLog } from "@/lib/launch";
 import { dropRetiredKeys } from "@/lib/retired";
 import "./index.css";
@@ -19,6 +20,7 @@ document.documentElement.lang = getLocale();
 followLocaleOfOtherTabs();
 
 keepFieldsAboveKeyboard();
+keepInputMethodKeys();
 
 const RELOADED_KEY = "tt.reloaded";
 window.addEventListener("vite:preloadError", (event) => {
