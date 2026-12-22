@@ -40,6 +40,7 @@ import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 import { dayStamp, downloadText } from "@/lib/download";
 import { kindClass } from "@/lib/kinds";
 import {
+  EMPTY_PICKER,
   isEvery,
   isPast,
   lastDay,
@@ -51,6 +52,7 @@ import {
   partsFor,
   plainText,
   type MentionTarget,
+  type PickerState,
 } from "@/lib/mentions";
 import { groupName } from "@/lib/primitives/group";
 import type { Profile, ProfileName } from "@/lib/primitives/profile";
@@ -67,7 +69,7 @@ import {
   toggleTask,
   type NotesPiece,
 } from "@/lib/notes";
-import { useStep } from "@/lib/ohmtools/steps";
+import { currentStep, useStep } from "@/lib/ohmtools/steps";
 import { toast } from "@/lib/ohmtools/toast";
 import type { SemesterDates } from "@/lib/primitives/meta";
 import { formatTime } from "@/lib/primitives/subject";
@@ -90,8 +92,21 @@ type Target = { at: number | null; replace: number };
 
 type LinkTarget = { from: number; to: number } | null;
 
+type LinkFields = { text: string; url: string; checked: boolean };
+
+type Caret = { from?: number; at: number; scrollTop: number | null };
+
+export type NotesDraft = {
+  picking: Target | null;
+  picker: PickerState;
+  linking: { target: LinkTarget; label: string } | null;
+  link: LinkFields;
+  caret: Caret | null;
+};
+
 export function NotesSection({
   ref,
+  draftRef,
   notes,
   onChange,
   onLeave,
@@ -106,6 +121,7 @@ export function NotesSection({
   reveal,
 }: {
   ref?: React.Ref<NotesHandle>;
+  draftRef: React.RefObject<NotesDraft | null>;
   notes: string;
   onChange: (notes: string) => void;
   onLeave: () => void;
@@ -123,7 +139,7 @@ export function NotesSection({
   const [editing, setEditing] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
-  const pending = useRef<{ from?: number; at: number; scrollTop: number | null } | null>(null);
+  const pending = useRef<Caret | null>(null);
   const scrolledTo = useRef(0);
   const [picking, setPicking] = useState<Target | null>(null);
   const [linking, setLinking] = useState<{ target: LinkTarget; label: string } | null>(null);
@@ -139,7 +155,40 @@ export function NotesSection({
     const frame = requestAnimationFrame(restore);
     return () => cancelAnimationFrame(frame);
   }, [showTextarea]);
+  const [picker, setPicker] = useState(EMPTY_PICKER);
+  const [link, setLink] = useState<LinkFields>({ text: "", url: "", checked: false });
   const [linkKey, setLinkKey] = useState(0);
+  const latest = useRef<Omit<NotesDraft, "caret"> & { editing: boolean }>(null);
+  useLayoutEffect(() => {
+    latest.current = { editing, picking, picker, linking, link };
+  });
+  // Another step is another container: this one goes, the next takes over,
+  // two frames late, as a sheet moves the focus one frame after it opens.
+  useLayoutEffect(() => {
+    const step = currentStep();
+    const takeOver = () => {
+      const draft = draftRef.current;
+      draftRef.current = null;
+      if (!draft) return;
+      setPicking(draft.picking);
+      setPicker(draft.picker);
+      setLinking(draft.linking);
+      setLink(draft.link);
+      if (draft.caret) {
+        pending.current = draft.caret;
+        setEditing(true);
+      }
+    };
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(takeOver);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      if (currentStep() === step || !latest.current || draftRef.current) return;
+      const { editing, ...rest } = latest.current;
+      draftRef.current = { ...rest, caret: editing ? caretOf(textareaRef) : null };
+    };
+  }, [draftRef]);
   const keyboard = useKeyboardInset(narrow && editing);
   const lines = notesLines(notes);
   const mentions = mentionsIn(lines);
@@ -223,6 +272,7 @@ export function NotesSection({
   };
   const openPicker = (target: Target) => {
     setPicking(target);
+    setPicker(EMPTY_PICKER);
     dropKeyboard();
   };
   const openLink = () => {
@@ -230,7 +280,9 @@ export function NotesSection({
     const focused = textarea !== null && document.activeElement === textarea;
     const target = focused ? { from: textarea.selectionStart, to: textarea.selectionEnd } : null;
     const range = target && linkRange(notes, target.from, target.to);
-    setLinking({ target, label: range ? notes.slice(range.from, range.to) : "" });
+    const label = range ? notes.slice(range.from, range.to) : "";
+    setLinking({ target, label });
+    setLink({ text: label, url: "", checked: false });
     setLinkKey((key) => key + 1);
     dropKeyboard();
   };
@@ -348,6 +400,8 @@ export function NotesSection({
         onOpenChange={(open) => (open ? openLink() : cancelLink())}
         formKey={linkKey}
         label={linking?.label ?? ""}
+        fields={link}
+        onFields={setLink}
         onInsert={insertNamedLink}
       />
       <MentionPicker
@@ -366,6 +420,8 @@ export function NotesSection({
         dates={dates}
         today={today}
         mentions={mentions}
+        state={picker}
+        onState={setPicker}
         onPick={pick}
       />
     </div>
@@ -460,12 +516,24 @@ export function NotesSection({
   );
 }
 
+function caretOf({ current }: React.RefObject<HTMLTextAreaElement | null>): Caret | null {
+  return (
+    current && {
+      from: current.selectionStart,
+      at: current.selectionEnd,
+      scrollTop: current.scrollTop,
+    }
+  );
+}
+
 function LinkPopover({
   trigger,
   open,
   onOpenChange,
   formKey,
   label,
+  fields,
+  onFields,
   onInsert,
 }: {
   trigger: ReactElement<Record<string, unknown>>;
@@ -473,6 +541,8 @@ function LinkPopover({
   onOpenChange: (open: boolean) => void;
   formKey: number;
   label: string;
+  fields: LinkFields;
+  onFields: (fields: LinkFields) => void;
   onInsert: (label: string, url: string) => void;
 }) {
   return (
@@ -486,28 +556,36 @@ function LinkPopover({
       align="start"
       className="gap-3 compact:w-80"
     >
-      <LinkForm key={formKey} label={label} onInsert={onInsert} />
+      <LinkForm
+        key={formKey}
+        label={label}
+        fields={fields}
+        onFields={onFields}
+        onInsert={onInsert}
+      />
     </Popup>
   );
 }
 
 function LinkForm({
   label,
+  fields,
+  onFields,
   onInsert,
 }: {
   label: string;
+  fields: LinkFields;
+  onFields: (fields: LinkFields) => void;
   onInsert: (label: string, url: string) => void;
 }) {
   const narrow = useStep() === "narrow";
   const id = useId();
-  const [text, setText] = useState(label);
-  const [url, setUrl] = useState("");
-  const [checked, setChecked] = useState(false);
+  const { text, url, checked } = fields;
   const urlRef = useRef<HTMLInputElement>(null);
   const valid = linkHref(url) !== null;
   const insert = () => {
     if (valid) onInsert(text, url);
-    else setChecked(true);
+    else onFields({ ...fields, checked: true });
   };
 
   return (
@@ -516,11 +594,11 @@ function LinkForm({
         <FieldLabel htmlFor={`${id}-text`}>{m.notes_link_text()}</FieldLabel>
         <Input
           id={`${id}-text`}
-          autoFocus={!narrow && label === ""}
+          autoFocus={!narrow && label === "" && url === ""}
           value={text}
           enterKeyHint="next"
           className={cn(narrow && "h-11")}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => onFields({ ...fields, text: event.target.value })}
           onKeyDown={(event) => {
             if (event.key !== "Enter") return;
             event.preventDefault();
@@ -534,7 +612,7 @@ function LinkForm({
         <Input
           ref={urlRef}
           id={`${id}-url`}
-          autoFocus={!narrow && label !== ""}
+          autoFocus={!narrow && (label !== "" || url !== "")}
           type="url"
           inputMode="url"
           autoCapitalize="none"
@@ -545,8 +623,8 @@ function LinkForm({
           aria-invalid={checked && !valid}
           className={cn("font-mono", narrow && "h-11")}
           value={url}
-          onChange={(event) => setUrl(event.target.value)}
-          onBlur={() => setChecked(url.trim() !== "")}
+          onChange={(event) => onFields({ ...fields, url: event.target.value })}
+          onBlur={() => onFields({ ...fields, checked: url.trim() !== "" })}
           onKeyDown={(event) => {
             if (event.key !== "Enter") return;
             event.preventDefault();

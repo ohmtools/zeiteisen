@@ -662,6 +662,14 @@ export function pickerRows(
   });
 }
 
+export type PickerState = {
+  query: string;
+  shown: string | null;
+  picked: ReadonlyMap<string, Entry>;
+};
+
+export const EMPTY_PICKER: PickerState = { query: "", shown: null, picked: new Map() };
+
 export function pickKey(entry: Entry): string {
   return `${entry.key}@${entry.meeting.date}`;
 }
