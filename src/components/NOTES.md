@@ -116,7 +116,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   place and height, in the header its width too (one cell holds both, the
   other view's `invisible`), or a second header row in one view alone would
   move the hours; on `short` screens "All | Even | Odd" (one header row
-  holds it only with less in each part, the design's rule). It filters G and U only (user decision): G1, G2, U1 and
+  holds it only with less in each part, the design's rule), below 360px too
+  (German is wider than the bar there). It filters G and U only (user decision): G1, G2, U1 and
   U2 stay and show their code, SH1/SH2 and listed dates stay in Other.
 - Sections are split by divider lines. One
   spacing unit (24px, 16px on phones) around every divider — change the
