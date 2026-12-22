@@ -46,6 +46,8 @@ goes through primitives `storage.ts`.
   every time. Own dates whose write was refused are the user's as long as
   they show (`unsavedOwn`): the catalog installs nothing over them and a
   backup says so (`sources`), while storage records nothing about them.
+  Catalog dates whose write was refused go with the catalog all the same:
+  a drop shows what storage holds again, the user's own dates among it.
   An uploaded file with events that end before they start is
   loaded, with a second toast naming them (`backwardEvents`): nothing shows
   them. "Use catalog dates" still downloading when a drop of the
