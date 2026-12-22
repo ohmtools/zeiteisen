@@ -16,13 +16,14 @@ max-blocking-threads = 8
 
 [advanced]
 
-# connect-src https: is for a catalog the user points elsewhere, style-src
-# 'unsafe-inline' for the <style> elements libraries inject at runtime
+# connect-src https: and http: on this computer (as in catalogUrl.ts) are for a
+# catalog the user points elsewhere, style-src 'unsafe-inline' for the <style>
+# elements libraries inject at runtime
 [[advanced.headers]]
 source = "**"
 [advanced.headers.headers]
 Cache-Control = "no-cache"
-Content-Security-Policy = "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+Content-Security-Policy = "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
 Cross-Origin-Opener-Policy = "same-origin"
 Cross-Origin-Embedder-Policy = "require-corp"
 Cross-Origin-Resource-Policy = "same-origin"

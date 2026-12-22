@@ -143,7 +143,10 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   a note that light and dark follow the browser), own files (below them,
   after a divider, "Create with AI…" with a note), catalog (mode tabs
   "Ignore | Auto-update | Freeze", applied on pick — nothing passes through
-  ignore — with its explanation; under "Source" "Catalog URL…"), backup
+  ignore — with its explanation; under "Source" "Catalog URL…": https, or http on
+  localhost and 127.0.0.1 only, which is what the image's CSP lets through (user
+  decision, 2026-12-22; no `[::1]`, a CSP cannot name it); an http address
+  stored earlier stays and shows the field's error), backup
   ("Save backup", "Load backup…" with what a backup holds; after a divider
   "Delete data…" in red), about (name, version, GitHub mark, note, "Debug
   info"). Its dialogs open over the settings dialog. Rows are ghost buttons flush with the text; `useDataControls`

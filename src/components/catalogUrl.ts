@@ -1,7 +1,13 @@
+// No [::1]: a CSP cannot name an IPv6 address, the browser would block it.
+export const THIS_COMPUTER = ["localhost", "127.0.0.1"];
+
 export function catalogUrlOf(value: string): string | null {
   try {
     const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+    const loads =
+      url.protocol === "https:" ||
+      (url.protocol === "http:" && THIS_COMPUTER.includes(url.hostname));
+    return loads ? url.href : null;
   } catch {
     return null;
   }
