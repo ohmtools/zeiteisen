@@ -363,7 +363,7 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   or unpicks (a box at the row's start; no kind dot beside it, it read as
   a second box), a bar at the bottom says how many and "Insert" writes the
   links, one per class (`pickedTokens`): one Termin as `@[date time
-  label]`, several as `@[day day … time? label]` (the time when they share
+label]`, several as `@[day day … time? label]` (the time when they share
   one), all dates of the class in the picker (more than one) as
   `@[label]`. Enter with nothing picked inserts the first, highlighted row
   at once. Step 1: a row per class and weekday time of the active
@@ -506,7 +506,7 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   Other in General, would move the hours otherwise. A listed date counts in
   its own week only, the one time they may move: a single exam of 30 minutes
   would stretch the whole semester. The fourth line only one view has (the rhythm in
-  General, "date range unclear" in the week) does not count: a block without
+  General, "dates unclear" in the week) does not count: a block without
   the height for it (`rows`) puts it on the room's line, first, and where
   the width does not hold both the room goes, whole. Below the floor the body
   scrolls inside the frame (iPhone SE, Safari with its bars), day names and
@@ -519,10 +519,10 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   "G1"). Every line centred (user decision). **The room is never cut**
   (user decision): wider than the block it runs out evenly over padding,
   border and gap (`overflow-x-visible overflow-y-clip`), or it is left out
-  whole (above); only the kinds and "date range unclear" truncate, and the
-  rhythm at the block's edge (even and odd weeks stand side by side). In
-  Other the date and the time take a line each where one does not hold both,
-  never cut: they say when.
+  whole (above); only the kinds truncate. The rhythm and "dates unclear" are
+  never cut either: where the block is too narrow they are said in one word
+  ("unclear", "odd"; `Abbreviated`). In Other the date and the time take a
+  line each where one does not hold both, never cut: they say when.
 - **No lane narrower than 48px** (user decision, `fitDay`): a column too
   narrow for every lane of a cluster keeps its first lanes and gathers the
   rest into the last one as a dashed collected block (codes stacked, "+n"
@@ -658,8 +658,10 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   is about renamed, removed or changed in another tab, it closes, as
   `TimetableDialog`, `UpdateDialog` and a profile's rename and duplicate do.
   That tab locking the profile closes them too, and the copy dialog, but for
-  the update (it only shows then) and the duplicate. For good, never only
-  hidden: they came back by themselves with the unlock.
+  the update (it only shows then) and the duplicate. "Add timetables" closes
+  when its profile is renamed, removed or locked there: it would add to the
+  next one. For good, never only hidden: they came back by themselves with
+  the unlock.
 - **Copy class** (user request, `SubjectCopyDialog`, from a block's
   details): a dialog lists the active profile's timetables, a press on one
   copies the whole class there (every date of it, switched on), and the

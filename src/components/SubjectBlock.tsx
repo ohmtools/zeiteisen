@@ -31,6 +31,7 @@ import {
   kindName,
   repeatName,
   rhythmShort,
+  rhythmShortest,
   slotLabel,
   subjectName,
   timeRangeLabel,
@@ -118,6 +119,36 @@ function kindsLine(entry: Entry): string {
   return entry.subject.group ? `${kinds} · ${groupName(entry.subject.group)}` : kinds;
 }
 
+// The block's padding is part of the line.
+const EXTRA_LINE =
+  "@container flex h-4 w-[calc(100%+1rem)] shrink-0 flex-wrap justify-center gap-x-2 overflow-hidden whitespace-nowrap";
+
+// From the width of the longest full text on, in either language.
+const UNCLEAR_FITS = { full: "@[5.5rem]:not-sr-only", short: "@[5.5rem]:hidden" };
+const RHYTHM_FITS = { full: "@[4.75rem]:not-sr-only", short: "@[4.75rem]:hidden" };
+
+function Abbreviated({
+  full,
+  short,
+  from,
+  className,
+}: {
+  full: string;
+  short: string;
+  from: { full: string; short: string };
+  className: string;
+}) {
+  if (full === short) return <span className={className}>{full}</span>;
+  return (
+    <span className={className}>
+      <span className={cn("sr-only", from.full)}>{full}</span>
+      <span aria-hidden className={from.short}>
+        {short}
+      </span>
+    </span>
+  );
+}
+
 type Props = {
   entry: Entry;
   place: BlockPlace;
@@ -165,7 +196,27 @@ export function SubjectBlock({
         ].filter((part) => part !== null)
       : null;
   const rhythm = general ? rhythmShort(subject.repeat) : null;
-  const shared = rows < 4 ? (unclear ? m.badge_sh_unclear() : rhythm) : null;
+  const extra = unclear ? (
+    <Abbreviated
+      full={m.badge_sh_unclear()}
+      short={m.badge_sh_unclear_short()}
+      from={UNCLEAR_FITS}
+      className="text-warning"
+    />
+  ) : (
+    rhythm && (
+      <Abbreviated
+        full={rhythm}
+        short={rhythmShortest(subject.repeat) ?? rhythm}
+        from={RHYTHM_FITS}
+        className="text-muted-foreground"
+      />
+    )
+  );
+  const room = meeting.location && (
+    <span className="font-mono whitespace-nowrap text-block-room">{meeting.location}</span>
+  );
+  const shared = rows < 4 && extra;
   const spoken = [
     place === null ? null : (datesLabel ?? dayName(meeting.day)),
     place === null ? null : timeRangeLabel(meeting),
@@ -217,9 +268,7 @@ export function SubjectBlock({
         />
       )}
       <span className="max-w-full shrink-0 truncate text-block-kind">{kindsLine(entry)}</span>
-      {!brief && unclear && !shared && (
-        <span className="max-w-full shrink-0 truncate text-warning">{m.badge_sh_unclear()}</span>
-      )}
+      {!brief && unclear && !shared && <span className={EXTRA_LINE}>{extra}</span>}
       {!brief && when && (
         <span className="flex shrink-0 flex-wrap justify-center gap-x-2 font-mono text-block-room">
           {when.map((part) => (
@@ -229,28 +278,13 @@ export function SubjectBlock({
           ))}
         </span>
       )}
-      {!brief && meeting.location && !shared && (
-        <span className="font-mono whitespace-nowrap text-block-room">{meeting.location}</span>
-      )}
-      {!brief && rhythm && !shared && (
-        <span className="max-w-[calc(100%+1rem)] shrink-0 truncate text-muted-foreground">
-          {rhythm}
-        </span>
-      )}
+      {!brief && !shared && room}
+      {!brief && !unclear && !shared && extra && <span className={EXTRA_LINE}>{extra}</span>}
       {/* One line high and wrapping: a room without space wraps out of sight. */}
       {!brief && shared && (
-        <span className="flex h-4 max-w-[calc(100%+1rem)] shrink-0 flex-wrap justify-center gap-x-2 overflow-hidden whitespace-nowrap">
-          <span
-            className={cn(
-              "max-w-full truncate",
-              unclear ? "text-warning" : "text-muted-foreground",
-            )}
-          >
-            {shared}
-          </span>
-          {meeting.location && (
-            <span className="font-mono text-block-room">{meeting.location}</span>
-          )}
+        <span className={EXTRA_LINE}>
+          {extra}
+          {room}
         </span>
       )}
       <span className="sr-only">{spoken}</span>

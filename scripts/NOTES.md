@@ -109,11 +109,11 @@
   `pre-merge-commit` hook comes too late, the merge's tree is written by
   then); the release workflow raises a version that is out already. A version
   changed by hand is kept, and the lockfile is synced to it. The staged and
-  working copies are rewritten separately (index blob via `update-index --cacheinfo`), so
-  unstaged edits stay unstaged. `--amend` (read from the parent `git commit`
-  process: `/proc`, else `ps`) compares against `HEAD~1`, or every amend
-  would bump again. `git commit <paths>` commits from a temporary
-  `next-index-*.lock`; `index.lock`, the real index afterwards, gets the
-  bump too, or the index ends up a version behind HEAD. The first commit,
-  `SKIP_VERSION_BUMP=1` and `--no-verify` skip it; a version that is not
-  `major.minor.patch` is warned about and left alone.
+  working copies are rewritten separately (the index blob via
+  `update-index --cacheinfo`), so unstaged edits stay unstaged. `--amend`
+  (read from the parent `git commit` process: `/proc`, else `ps`) compares
+  against `HEAD~1`, or every amend would bump again. `git commit <paths>`
+  commits from a temporary `next-index-*.lock`; `index.lock`, the real index
+  afterwards, gets the bump too, or the index ends up a version behind HEAD.
+  The first commit, `SKIP_VERSION_BUMP=1` and `--no-verify` skip it; a
+  version that is not `major.minor.patch` is warned about and left alone.

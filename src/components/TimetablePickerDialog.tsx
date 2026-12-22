@@ -80,6 +80,10 @@ export function TimetablePickerDialog({
       setQuery("");
     }
   }
+  // Closed from outside ends what is still loading, as Cancel does.
+  useEffect(() => {
+    if (!open) session.current++;
+  }, [open]);
   const profiles = useWhileOpen(open, allProfiles);
   const target = useWhileOpen(open, activeTarget);
 

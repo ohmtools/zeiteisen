@@ -188,6 +188,12 @@ export function repeatName(repeat: Repeat): string | null {
   return repeatTypeName(repeat.type);
 }
 
+export function rhythmShortest(repeat: Repeat): string | null {
+  if (repeat.type === "G") return m.rhythm_even_short();
+  if (repeat.type === "U") return m.rhythm_odd_short();
+  return rhythmShort(repeat);
+}
+
 export function rhythmShort(repeat: Repeat): string | null {
   switch (repeat.type) {
     case "A":

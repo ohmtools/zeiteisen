@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { AppToaster } from "@/components/ohmtools/app-toaster";
 import { ThemeProvider } from "@/components/ohmtools/theme-provider";
 import { bottomBar } from "@/lib/ohmtools/bottom-bar-height";
+import { focusTrail, followFocus, returnFocus } from "@/lib/ohmtools/focus-trail";
 import { followHistory } from "@/lib/ohmtools/page-history";
 import { useStep } from "@/lib/ohmtools/steps";
 import { useBack } from "@/lib/ohmtools/use-back";
@@ -97,12 +98,24 @@ export function AppShell({
       },
     };
   }, []);
+  const focusBefore = useRef<readonly HTMLElement[]>([]);
   const addPage = useCallback(() => {
+    const before = focusTrail();
+    focusBefore.current = [];
     setPages((n) => n + 1);
-    return () => setPages((n) => n - 1);
+    return () => {
+      focusBefore.current = before;
+      setPages((n) => n - 1);
+    };
   }, []);
+  // After the render without the page: until then the rest is inert.
+  useLayoutEffect(() => {
+    returnFocus(focusBefore.current);
+    focusBefore.current = [];
+  }, [pages]);
   const shell = useMemo(() => ({ slots, addPage }), [slots, addPage]);
   useEffect(followHistory, []);
+  useEffect(followFocus, []);
 
   const [wrap, setWrap] = useState(false);
   const viewsSlot = slots.views;

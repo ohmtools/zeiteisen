@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { m } from "@/i18n";
 import { ImportDialog } from "@/components/ImportDialog";
 import { SubjectCopyDialog } from "@/components/SubjectCopyDialog";
@@ -8,7 +8,7 @@ import { UpdateDialog } from "@/components/UpdateDialog";
 import type { useProfiles } from "@/hooks/useProfiles";
 import { useWhileOpen } from "@/hooks/useWhileOpen";
 import type { Catalog } from "@/lib/primitives/catalog";
-import { timetableByName } from "@/lib/primitives/profile";
+import { timetableByName, type ProfileName } from "@/lib/primitives/profile";
 import type { Subject } from "@/lib/primitives/subject";
 import type { SharedTimetable, TimetableName } from "@/lib/primitives/timetable";
 import { toast } from "@/lib/ohmtools/toast";
@@ -55,6 +55,15 @@ export function AppDialogs({
   onRefreshCatalog: () => void;
 }) {
   const mode = useWhileOpen(picking !== null, picking) ?? "add";
+  const [addingTo, setAddingTo] = useState<ProfileName | null>(null);
+  if ((picking === "add") !== (addingTo !== null)) {
+    setAddingTo(picking === "add" ? profiles.activeName : null);
+  }
+  // Another tab renamed, removed or locked the profile the timetables are for.
+  const targetGone = addingTo !== null && (addingTo !== profiles.activeName || profiles.locked);
+  useEffect(() => {
+    if (targetGone) onPickingChange(null);
+  }, [targetGone, onPickingChange]);
   const toUpdate = updating === null ? null : (timetableByName(profiles.active, updating) ?? null);
   const updateGone = updating !== null && toUpdate === null;
   useEffect(() => {
@@ -86,7 +95,7 @@ export function AppDialogs({
       />
 
       <TimetablePickerDialog
-        open={picking !== null}
+        open={picking !== null && !targetGone}
         mode={mode}
         onOpenChange={(open) => {
           if (!open) onPickingChange(null);
