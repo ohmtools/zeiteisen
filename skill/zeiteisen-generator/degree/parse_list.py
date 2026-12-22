@@ -10,7 +10,8 @@ What it does (rules: instructions.md in this folder, step 1):
   1. Reads word positions (pdftotext -bbox) and finds the three columns from
      the header line "Fachkürzel Typ Fach" on each page.
   2. Rebuilds rows: a word in the code column starts a new row; name words
-     below it (wrapped names) belong to the same row. Page headers and
+     below it (wrapped names) belong to the same row, in vertically centred
+     cells those above it too; a line that can be either is an issue. Page headers and
      footers are skipped; a footer without the word "Seite" is told by its
      text, which stands at one height on several pages, and by its distance
      from the table; what can be either is an issue.
@@ -39,6 +40,8 @@ from collections import OrderedDict
 from pathlib import Path
 from statistics import median
 from xml.etree import ElementTree as ET
+
+from parse_studyplan import lines_above
 
 # The endings of an adjective before a course-type word, each with the words it needs before it:
 # "Begleitendes Seminar" stands alone, "begleitender Übung" only after "mit" and the like.
@@ -249,6 +252,44 @@ def cut_footers(tables):
                 yield t["page"], " ".join(w[0] for w in line), stays, sure
 
 
+def reading_order(t, issues):
+    """The words of a table in the order of its rows: a code, its type, its name. In vertically
+    centred cells a name starts above its code. A line nearer to the code below it than to the
+    text above, but not surely part of that code's name, stays above and is an issue."""
+    lines, (x_type, x_name) = t["lines"], t["columns"]
+    part = [{"y": line[0][2], "text": " ".join(w[0] for w in line)} for line in lines]
+    for e, line in zip(part, lines):
+        if line[0][1] < x_type:
+            e |= {"id": line[0][0], "name": any(w[1] >= x_name for w in line)}
+    above = lines_above(part)
+    if any(above.values()):
+        codes = [part[i]["id"] for i, k in above.items() if k]
+        issues.append(f"INFO p.{t['page']}: names in vertically centred cells: {codes}")
+
+    # by how much each line above a row is nearer to it than to the text above
+    nearer = {
+        i: 2 * part[i - 1]["y"] - part[i - 2]["y"] - part[i]["y"]
+        for i, k in above.items()
+        if not k and i > 1 and "id" not in part[i - 1]
+    }
+    centred = any(above.values()) or any(v > 1 for v in nearer.values())
+    order, end = [], 0
+    for i, k in above.items():
+        order += sum(lines[end : i - k], [])
+        order += [w for w in lines[i] if w[1] < x_name]
+        order += sum(lines[i - k : i], [])
+        order += [w for w in lines[i] if w[1] >= x_name]
+        end = i + 1
+        # where cells are centred, equal distances tell nothing
+        below = i + 1 < len(part) and "id" not in part[i + 1]
+        if nearer.get(i, -2) > (-1 if centred and below else 1):
+            issues.append(
+                f"p.{t['page']}: {part[i - 1]['text']!r} was read as the end of the name above "
+                f"{part[i]['id']!r}, but can be the start of that code's name; look at the page"
+            )
+    return order + sum(lines[end:], [])
+
+
 def bare(code):
     """A code without a leading lower-case mark (`mMOD1` = `MOD1`), for comparing."""
     return re.sub(r"^[a-z](?=[A-Z][A-Z\d]|\d{3})", "", code).lower()
@@ -395,9 +436,8 @@ def main():
 
     for t in tables:
         x_type, x_name = t["columns"]
-        body = sorted((w for l in t["lines"] for w in l), key=lambda w: (round(w[2]), w[1]))
         current = None
-        for text_, x0, y0, *_ in body:
+        for text_, x0, y0, *_ in reading_order(t, issues):
             if x0 < x_type:
                 current = {"code": text_, "type": "", "name": [], "y": y0, "ly": None}
                 rows.append(current)

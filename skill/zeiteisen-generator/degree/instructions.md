@@ -90,16 +90,18 @@ user").
 python3 <skill-dir>/degree/parse_list.py <list.pdf> --outdir <drafts-dir>
 ```
 
-It rebuilds the table rows (including wrapped names), groups them by code,
+It rebuilds the table rows (including wrapped names, also in vertically
+centred cells, where a name starts above its code), groups them by code,
 applies the rules below, prints each code with its chosen name, recounts the
 codes from the plain PDF text (a `COMPLETENESS` issue means codes were missed:
 add them by hand from the PDF), and lists ISSUES (exit code 2 = something needs
 a decision; `INFO` lines are already decided). It writes the working file
-`list_<faculty>.json` (`code`, `de`, `types` per entry). Two issues you decide
+`list_<faculty>.json` (`code`, `de`, `types` per entry). Three issues you decide
 yourself, correcting the working file by hand: a name whose type word may or
-may not belong to it (`name 'X' or 'Y'?`; the type word rule below), and a
-line below a table that can be a row, the end of a name or the page footer
-(look at the page; the issue says how it was read). Spot-check the file against
+may not belong to it (`name 'X' or 'Y'?`; the type word rule below), a
+line below a table that can be a row, the end of a name or the page footer,
+and a name line between two codes that can belong to either (look at the page;
+the issue says how it was read; ask the user where the page doesn't tell). Spot-check the file against
 the PDF. Without a shell, read the table by hand (`no-shell.md`, section 3).
 
 List rules (already decided, don't ask):

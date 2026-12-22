@@ -80,7 +80,8 @@ when to ask), reading the table from the text layer:
 - A row starts with a code followed by a type (`SU`, `Pr`, `Ue`, `Tu`, `S`,
   `V`, `WF`, another short type, or combinations with `/`), then the name. A
   line without a code and type continues the previous row's name (wrapped
-  names); join a line ending in `-` without a space, unless the next one
+  names), unless the cells are centred vertically: then a name starts above its
+  code (look at the row lines in the image; ask if they don't tell). Join a line ending in `-` without a space, unless the next one
   starts with `und`, `oder` or the like (`Beispiel-` / `und Musterkunde` =
   `Beispiel- und Musterkunde`).
 - Work through the list in order and in chunks (e.g. one page at a time),

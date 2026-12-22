@@ -171,6 +171,11 @@ deciding when to ask).
 
 ## 10. Change log
 
+- `parse_list.py` reads names in vertically centred cells (with
+  `lines_above` of `parse_studyplan.py`). A name line that is nearer to the
+  code below it, but not surely that code's, is an issue; before, the row
+  above got it without a word.
+
 - The degree parsers' open cases. Only what is certain is taken out of a table
   or a name (`INFO`); what the PDF leaves open stays as it was read before and
   is an issue, never a silent guess. `parse_list.py`: whether the word before a
