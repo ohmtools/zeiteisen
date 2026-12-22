@@ -34,6 +34,7 @@ import type { CatalogAnswer } from "@/lib/catalogStatus";
 import {
   dropsCatalog,
   refreshScheduler,
+  watchStoredSetting,
   type CatalogSetting,
   type RefreshStart,
 } from "@/lib/refresh";
@@ -98,7 +99,9 @@ export function useCatalog({ mode, url, sources, onDates, onDropDates, own }: Op
   );
 
   useEffect(() => {
-    const refresh = async (stale: () => boolean) => {
+    const refresh = async (cancelled: () => boolean) => {
+      const droppedElsewhere = watchStoredSetting();
+      const stale = () => cancelled() || droppedElsewhere();
       const { fetchJson: read, url: from } = latest.current;
       const fresh = await Catalog.load(read);
       if (stale()) return;

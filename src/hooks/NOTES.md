@@ -53,6 +53,8 @@ goes through primitives `storage.ts`.
   them. "Use catalog dates" still downloading when a drop of the
   catalog's dates comes (ignore, another URL) or a restore reloads the page
   installs nothing; nor does a refresh whose dates arrive after an upload.
+  Another tab's drop counts too: `watchStoredSetting` compares the stored
+  mode and URL, since the `storage` event may come after the download.
 - `useOwnData` — `tt.locations.v1` + `tt.degrees.v1`. Own locations
   are used INSTEAD of the catalog's ("Use catalog locations" drops the file;
   the catalog's copy stays cached, never shown or toasted meanwhile). Own

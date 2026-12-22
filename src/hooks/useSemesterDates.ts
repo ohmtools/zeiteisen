@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useStorageSync } from "@/hooks/useStorageSync";
 import { requestPersistence } from "@/lib/persist";
 import { toast } from "@/lib/ohmtools/toast";
-import { isLeaving } from "@/lib/refresh";
+import { isLeaving, watchStoredSetting } from "@/lib/refresh";
 import { loadUpload } from "@/lib/uploader";
 import { m } from "@/i18n";
 import {
@@ -102,10 +102,11 @@ export function useSemesterDates(sources: Sources) {
     // Not named `use…`: the React Compiler would take it for a hook.
     switchToCatalogDates: async (fetchJson: FetchJson) => {
       const dropsAtStart = catalogDrops.current;
+      const droppedElsewhere = watchStoredSetting();
       const entry = (await Catalog.load(fetchJson)).dates;
       const raw = entry ? await fetchJson(entry.path) : undefined;
       const next = entry && isEntryContent(entry, raw) ? parseDates(raw) : null;
-      if (catalogDrops.current !== dropsAtStart || isLeaving()) return;
+      if (catalogDrops.current !== dropsAtStart || droppedElsewhere() || isLeaving()) return;
       if (!entry || !next) {
         toast.error(m.catalog_error_fetch({ file: entry?.path ?? "dates.json" }));
         return;

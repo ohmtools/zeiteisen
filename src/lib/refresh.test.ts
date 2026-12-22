@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { dropsCatalog, refreshScheduler, setLeaving } from "@/lib/refresh";
+import { saveCatalogMode, saveCatalogUrl, type KeyValueStore } from "@/lib/primitives/storage";
+import { dropsCatalog, refreshScheduler, setLeaving, watchStoredSetting } from "@/lib/refresh";
 
 function schedulerFinishedByHand({ ignored = false } = {}) {
   const runs: { stale: () => boolean; finish: () => void }[] = [];
@@ -132,5 +133,34 @@ describe("dropsCatalog", () => {
     expect(dropsCatalog(at("auto"), at("freeze"))).toBe(false);
     expect(dropsCatalog(at("ignore"), at("auto"))).toBe(false);
     expect(dropsCatalog(at("ignore"), at("ignore"))).toBe(false);
+  });
+});
+
+describe("watchStoredSetting", () => {
+  const memory = (): KeyValueStore => {
+    const data = new Map<string, string>();
+    return {
+      getItem: (key) => data.get(key) ?? null,
+      setItem: (key, value) => void data.set(key, value),
+    };
+  };
+
+  it("sees another tab ignore the catalog or point it elsewhere before any storage event", () => {
+    const store = memory();
+    const ignored = watchStoredSetting(store);
+    expect(ignored()).toBe(false);
+    saveCatalogMode("ignore", store);
+    expect(ignored()).toBe(true);
+
+    const moved = watchStoredSetting(store);
+    saveCatalogUrl("https://example.org/c/", store);
+    expect(moved()).toBe(true);
+  });
+
+  it("lets a download finish when another tab only freezes the catalog", () => {
+    const store = memory();
+    const dropped = watchStoredSetting(store);
+    saveCatalogMode("freeze", store);
+    expect(dropped()).toBe(false);
   });
 });
