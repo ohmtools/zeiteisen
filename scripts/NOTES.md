@@ -96,8 +96,10 @@
     with rounded corners.
 - `.github/workflows/release.yml` (what it does: `README.md`, "Deployment"):
   a version with a hyphen (`1.3.0-rc.1`, set by hand in `package.json`) is a
-  pre-release without a `latest` image. If the push of version and tag fails
-  because `main` has moved on, start the release again.
+  pre-release without a `latest` image. `current` raises one that is out
+  already to the next pre-release (`-rc.2`), never to the finished version:
+  that takes an explicit `patch` (user decision, 2026-12-22). If the push of
+  version and tag fails because `main` has moved on, start the release again.
 - `scripts/bump-version.mjs`, run by `.githooks/pre-commit` (`npm install`
   points `core.hooksPath` there through `prepare` → `npm run hooks`): bumps
   the patch version in `package.json` and `package-lock.json` on every commit

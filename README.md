@@ -57,8 +57,10 @@ Nach jeder Änderung `npm run catalog` neu ausführen. Ein anderer Origin geht a
 ## Deployment
 
 Ein Release startet man auf GitHub: Actions → Release → „Run workflow“. `current` veröffentlicht die
-Version aus `package.json` oder, wenn es sie schon als Release gibt, die nächste Patch-Version;
-`patch`, `minor` und `major` erhöhen sie vorher, der Workflow committet die neue Version auf `main`.
+Version aus `package.json` oder, wenn es sie schon als Release gibt, die nächste Patch-Version
+(nach einer Vorabversion die nächste Vorabversion: auf `1.3.0-rc.1` folgt `1.3.0-rc.2`, weiter ohne
+`latest`-Image; die fertige `1.3.0` macht `patch`); `patch`, `minor` und `major` erhöhen sie vorher,
+der Workflow committet die neue Version auf `main`.
 Er testet, setzt den Tag `v<version>`, baut `zeiteisen-<tag>.zip` und das Image
 `ghcr.io/ohmtools/zeiteisen` (`<tag>`, `1.2`, `latest`) und verlinkt dann in der Zusammenfassung des
 Laufs einen Release-Entwurf: dort die Beschreibung schreiben und „Publish release“ drücken. Das Feld
