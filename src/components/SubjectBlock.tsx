@@ -501,7 +501,7 @@ export function SubjectDetails({
   const canMention = meeting.date !== null && !general && actions.onMention !== undefined;
 
   return (
-    <div className="flex flex-col gap-4 text-sm">
+    <div className="flex flex-col gap-4 text-sm wrap-break-word">
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap gap-1.5">
           {[...new Set(subject.kind)].map((kind) => (
