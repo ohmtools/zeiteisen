@@ -106,7 +106,9 @@ re-implements primitive logic.
   and the pick a partial group remembers while off (kept with its subjects,
   so an entry whose subject moved is dropped; App keeps it per profile and
   timetable; `keptFollowed` compares the profiles before and after every change,
-  so it moves along with a rename in any tab: one name gone, one new).
+  so it moves along with a rename in any tab: one name gone, one new. It is
+  dropped once a class of the group is switched on by anything but the ruler,
+  and with its profile or timetable; only their "Undo" brings it back).
 - `library.ts` — the picker's rows. ONE ROW PER SOURCE, never merged
   (user decision): each catalog file, every profile's copy, uploads, new empty
   timetables. A profile row copies its timetable WITH its `enabled` flags and

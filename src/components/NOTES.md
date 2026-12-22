@@ -644,7 +644,8 @@ label]`, several as `@[day day … time? label]` (the time when they share
   brings them back (all classes when nothing is remembered or the subjects
   moved). Several groups on at once are fine. Session memory only, per profile
   and timetable, in App (`@/lib/groupToggle`): `GroupTree` is gone whenever its
-  panel is closed; it moves along with a rename, a reload forgets it.
+  panel is closed; it moves along with a rename, a reload forgets it, and so
+  does switching one of the group's classes on by itself.
 - With two or more used groups a tri-state icon next to the category's name
   switches all of them: every group on → all off, each remembering a partial
   pick; otherwise the groups that are off come back on with their pick.
