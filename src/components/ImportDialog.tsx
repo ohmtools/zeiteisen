@@ -392,7 +392,7 @@ function SharedRow({ id, found, searching, checked, onToggle }: RowProps) {
       />
       <Label htmlFor={id} className="min-w-0 flex-1">
         <Icon className="size-3.5 shrink-0 text-muted-foreground" />
-        <span className="min-w-0">{text}</span>
+        <span className="min-w-0 wrap-anywhere">{text}</span>
       </Label>
     </li>
   );
