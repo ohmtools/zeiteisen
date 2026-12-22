@@ -110,7 +110,8 @@ when to ask), reading the table from the text layer:
   semester's number is no identifier. In the semester plan, sum the LP of an
   identifier that appears in several semesters, but only within one plan: where
   the semesters start anew it is a second plan (another start, a variant), and
-  its LP are not added. In the same semester twice: ask. In catalogues, a repeated
+  its LP are not added. A plan can have an `LP` column per semester side by
+  side: then a module's LP are the sum of its row. In the same semester twice: ask. In catalogues, a repeated
   identifier is the same module. Rows without LP under a group heading are
   the heading's parts, within the same table and semester; the heading can
   stand in the name column (`MOD2 Beispielgruppe` below row `1`), and its LP

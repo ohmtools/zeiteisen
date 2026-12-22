@@ -184,6 +184,12 @@ hand. More issues ask for a look at the page:
   and write it there; ask the user if they don't tell, e.g. when two plans give
   different LP.
 
+- a table whose header holds `LP` more than once (columns `SWS`, `LP` per
+  semester side by side, or per variant of the plan): a module with a number in
+  one of them has it in the working file, one with several has no LP. Read the
+  page, add them up if the columns are semesters of one plan, and check the
+  `Summe` line by hand (the parser doesn't here).
+
 Spot-check a few values against the PDF anyway. Without a shell, read the
 tables by hand (`no-shell.md`, section 3).
 

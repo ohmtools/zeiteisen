@@ -27,7 +27,8 @@ What it does (rules: instructions.md in this folder, step 1b):
      an issue: it can't be told from a label, so it is not in the working file.
   3. Tables whose header starts with "Sem" are the semester plan: rows of one
      identifier in several semesters are summed (a module taught over two
-     semesters). A second plan in the PDF (its semesters start anew below a
+     semesters). Where a header holds LP more than once (columns per semester),
+     that is an issue, and a module with several numbers gets no LP. A second plan in the PDF (its semesters start anew below a
      header) is not added to the first; rows that can't be told to be of
      different semesters of one plan leave the module without LP (an issue).
      All other tables are catalogues (electives); an identifier
@@ -155,6 +156,8 @@ def header_of(line):
     return {
         "sws": centre(next(w for w in line if w["t"] == "SWS")),
         "lp": centre(next(w for w in line if w["t"] == "LP")),
+        # a pair of columns per semester ("SWS LP SWS LP"): the LP columns after the first
+        "more_lp": [centre(w) for w in line if w["t"] == "LP"][1:],
         "name_x0": name["x0"],
         "name_x1": min(right) if right else 10_000,
         "timeline": texts[0].lower().startswith("sem"),
@@ -213,6 +216,18 @@ def parse_row(line, hd):
         else:
             sws = None
     return ident, name, sws[0] if sws else None, lp[0] if lp else None
+
+
+def all_lp(line, lp, hd):
+    """The numbers of a row under every LP column of its table; `lp`: the one under the first."""
+    nums = [(w, parse_number(w["t"])) for w in line if w["x0"] >= hd["name_x1"] - 2]
+    nums = [(w, v) for w, v in nums if v is not None]
+    found = [] if lp is None else [lp]
+    for col in hd["more_lp"]:
+        near = min(nums, key=lambda n: abs(centre(n[0]) - col), default=None)
+        if near and abs(centre(near[0]) - col) <= COL_TOL:
+            found.append(near[1])
+    return found
 
 
 def is_total(line, hd):
@@ -461,6 +476,12 @@ def main():
                 hd, tables, carried, block, text_x0 = h, tables + 1, False, block + 1, None
                 ended = None
                 parts.append([])
+                if h["more_lp"]:
+                    issues.append(
+                        f"p.{page}: the table's header holds LP {len(h['more_lp']) + 1} times: a pair of columns "
+                        f"per semester, or variants of the plan? A module has its LP here only where one of the "
+                        f"columns has a number, and no 'Summe' line is checked; read the page"
+                    )
                 continue
             if hd is None:
                 if ended and not is_text(line) and all(v not in (None, []) for v in parse_row(line, ended[0])):
@@ -476,7 +497,10 @@ def main():
             if sem is not None:
                 labels.setdefault(block, []).append(sem)
             ident, name, sws, lp = parse_row(line, hd)
-            no_numbers = sws is None and lp is None
+            several = all_lp(line, lp, hd) if hd["more_lp"] else []
+            if several:
+                lp = several[0] if len(several) == 1 else None
+            no_numbers = sws is None and lp is None and not several
             wrapped = {"y": line[0]["y"], "h": line[0]["h"], "x0": line[0]["x0"], "page": page, "carried": carried,
                        "text": " ".join(w["t"] for w in line if w["x0"] < hd["name_x1"] - 2)}
             # A line that starts where the names do is a wrapped name, also with a
@@ -513,7 +537,7 @@ def main():
                 continue
             text_x0 = None
             if total_line:
-                if lp is not None and hd["timeline"]:
+                if lp is not None and hd["timeline"] and not hd["more_lp"]:
                     sums = [sum(r["lp"] or 0 for r in rows[s:]) for s in starts]
                     got = min(sums, key=lambda v: abs(v - lp))
                     if abs(got - lp) > 1e-9:
@@ -550,7 +574,7 @@ def main():
                 "id": ident["t"], "name": text, "sws": sws, "lp": lp, "page": page,
                 "timeline": hd["timeline"], "y": line[0]["y"], "block": block, "cut": cut, "x0": line[0]["x0"],
                 "title": title, "caption": caption, "line": " ".join(w["t"] for w in line),
-                "sem": sem, "table": tables, "sums": sums_seen,
+                "several": several if len(several) > 1 else None, "sem": sem, "table": tables, "sums": sums_seen,
             })
             parts[-1].append(rows[-1])
             if carried:
@@ -616,7 +640,7 @@ def main():
         if r["block"] != block:
             # below a repeated header nothing tells whether the group goes on
             block, group, heading = r["block"], heading if r["cut"] else None, None
-        if r["lp"] is None and r["sws"] is None:
+        if r["lp"] is None and r["sws"] is None and not r["several"]:
             heading, group = key, None
             if key not in modules:
                 modules[key] = {"id": key, "name": r["name"], "lp": None, "sws": None,
@@ -658,12 +682,20 @@ def main():
                                                          "heading": True})["parts"]:
                 modules[parent]["parts"].append(key)
         mod.setdefault("parent", parent)
-        mod["rows"].append({k: r[k] for k in ("page", "lp", "sws", "timeline", "name", "sem", "plan", "run")})
+        mod["rows"].append({k: r[k] for k in ("page", "lp", "sws", "timeline", "name", "sem", "plan", "run", "several")})
 
     unsummed, repeated = [], []
     for key in order:
         mod = modules[key]
         if mod.get("heading") and not mod["rows"]:
+            continue
+        pairs = [x for x in mod["rows"] if x["several"]]
+        if pairs:
+            shown = "; ".join(" and ".join(map(lp_text, x["several"])) for x in pairs)
+            issues.append(
+                f"{key} ({mod['name']}): LP in several columns ({shown}), left without LP; add them up only if "
+                "the columns are semesters of one plan"
+            )
             continue
         tl = [x for x in mod["rows"] if x["timeline"]]
         cat = [x for x in mod["rows"] if not x["timeline"]]

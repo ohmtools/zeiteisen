@@ -171,6 +171,10 @@ deciding when to ask).
 
 ## 10. Change log
 
+- `parse_studyplan.py`: a header with several `LP` columns is an issue. Only the
+  first was read, so modules of later semesters had too few LP or none. Whether
+  the columns add up (semesters) or not (variants) stays open: no LP then.
+
 - `parse.py` no longer takes every text it doesn't know for an instructor without
   a word: text above the title, a title ending with `:` and digits among the
   instructors are issues. It doesn't join wrapped titles itself.
