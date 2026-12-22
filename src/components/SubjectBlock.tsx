@@ -58,11 +58,6 @@ function placeStyle(place: NonNullable<BlockPlace>): CSSProperties {
 
 const BLOCK_SELECTOR = "[data-subject-block]";
 
-export function blockNameAt(target: EventTarget): string | null {
-  const block = target instanceof Element ? target.closest<HTMLElement>(BLOCK_SELECTOR) : null;
-  return block?.dataset.subjectBlock || null;
-}
-
 const BLOCK_MOTION =
   "animate-in fade-in-0 zoom-in-95 animation-duration-400 duration-200 ease-out transition-[opacity,box-shadow,scale,filter] hover:brightness-[0.97] active:scale-[0.97] dark:hover:brightness-125";
 
@@ -316,8 +311,10 @@ export function SubjectBlock({
                 {room}
               </span>
             </>
+          ) : room ? (
+            <span className={ONE_LINE_FITS}>{room}</span>
           ) : (
-            <span className={ONE_LINE_FITS}>{room || extraLine}</span>
+            <span className={cn(EXTRA_LINE, ONE_LINE_FITS)}>{extra}</span>
           )}
         </span>
       )}

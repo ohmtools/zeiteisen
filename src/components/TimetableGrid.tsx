@@ -12,7 +12,6 @@ import { cn } from "cn";
 import { getLocale, localized, m } from "@/i18n";
 import {
   BLOCK_PADDING,
-  blockNameAt,
   CollectedBlock,
   CollectedList,
   SubjectBlock,
@@ -55,6 +54,12 @@ export type WeekView = WeekEvents & {
 // React passes on the touches in its portals (the details' drawer) too.
 function onGrid(list: TouchList, root: HTMLElement | null): Touch[] {
   return Array.from(list).filter((touch) => root?.contains(touch.target as Node) ?? false);
+}
+
+function blockNameAt(target: EventTarget): string | null {
+  const block =
+    target instanceof Element ? target.closest<HTMLElement>("[data-subject-block]") : null;
+  return block?.dataset.subjectBlock || null;
 }
 
 const AFTER_EVERY_WEEK = Number.MAX_SAFE_INTEGER / 2;
