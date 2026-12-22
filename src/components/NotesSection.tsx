@@ -457,7 +457,8 @@ export function NotesSection({
             const value = event.target.value;
             const at = event.target.selectionStart - 1;
             onChange(value);
-            if (value.length === notes.length + 1 && opensMention(value, at))
+            const typed = !(event.nativeEvent as InputEvent).inputType?.startsWith("history");
+            if (typed && value.length === notes.length + 1 && opensMention(value, at))
               openPicker({ at, replace: 1 });
           }}
           onFocus={() => setEditing(true)}
