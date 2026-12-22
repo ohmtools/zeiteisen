@@ -3,7 +3,7 @@ import { flushSync } from "react-dom";
 import { addWeeks, parseISO, startOfISOWeek } from "date-fns";
 import { CalendarDays, Plus } from "lucide-react";
 import { cn } from "cn";
-import { m } from "@/i18n";
+import { getLocale, m } from "@/i18n";
 import { HeaderActions, HeaderBrand, LockButton, type Panel } from "@/components/AppHeader";
 import { lazyDeferred } from "@/components/lazyDeferred";
 import { DayToggle } from "@/components/DayToggle";
@@ -36,6 +36,7 @@ import { Catalog, CatalogKind, degreeProgramOf } from "@/lib/primitives/catalog"
 import type { SubjectInformation } from "@/lib/primitives/meta";
 import { uniqueName } from "@/lib/primitives/name";
 import { isKnownSharedProfile, type Profile, type ProfileName } from "@/lib/primitives/profile";
+import { MAX_NOTES_LENGTH } from "@/lib/primitives/storage";
 import { Subjects, type Day, type Subject } from "@/lib/primitives/subject";
 import type { TimetableName } from "@/lib/primitives/timetable";
 import { categoriesOf } from "@/lib/primitives/tree";
@@ -298,8 +299,14 @@ export default function App() {
   const mentionInNotes = (entry: Entry) => {
     const line = insertLine(notes, notes.length, "- [ ] ");
     const next = insertInline(line.text, line.caret, mentionToken(entry));
-    setNotes(next.text);
-    caretPending.current = next.caret;
+    const fits = next.text.length <= MAX_NOTES_LENGTH;
+    if (fits) setNotes(next.text);
+    else {
+      toast.error(
+        m.notes_full({ max: new Intl.NumberFormat(getLocale()).format(MAX_NOTES_LENGTH) }),
+      );
+    }
+    caretPending.current = fits ? next.caret : "end";
     flushSync(() => {
       openPanel("notes", { motion: false });
       settings.hide({ motion: false });
