@@ -280,6 +280,14 @@ describe("insertLink", () => {
     expect(linkRange("- [ ] a b", 8, 9)).toEqual({ from: 8, to: 9 });
   });
 
+  it("keeps the mark, too, when the selection starts at the end of the line before", () => {
+    const task = "a\n- [ ] b\nc";
+    expect(linkRange(task, 1, 9)).toEqual({ from: 8, to: 9 });
+    expect(insertLink(task, 1, 9, "b", "a.de")!.text).toBe("a\n- [ ] [b](https://a.de/)\nc");
+    expect(insertLink("a \n\n# b", 1, 7, "b", "a.de")!.text).toBe("a \n\n# [b](https://a.de/) ");
+    expect(linkRange(task, 1, 2)).toEqual({ from: 1, to: 2 });
+  });
+
   it("refuses anything but an http(s) address", () => {
     expect(insertLink("", 0, 0, "x", "javascript:alert(1)")).toBeNull();
     expect(linkHref("ftp://a.de")).toBeNull();

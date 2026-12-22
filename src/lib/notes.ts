@@ -270,6 +270,7 @@ export function insertInline(
 }
 
 export function linkRange(text: string, from: number, to: number): { from: number; to: number } {
+  from += Math.max(0, text.slice(from, to).search(/\S/));
   const start = from === 0 ? 0 : text.lastIndexOf("\n", from - 1) + 1;
   const line = text.slice(start).split("\n", 1)[0];
   const mark = TASK.exec(line) ?? HEADING.exec(line);
