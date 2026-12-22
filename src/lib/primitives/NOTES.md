@@ -116,8 +116,9 @@ parameter so tests run without a browser.
 - Profiles parse one at a time: a broken one is dropped alone, a repeated name
   keeps the first.
 - Backup (`loadBackup` / `getBackupFile` / `parseBackupFile` / `saveBackup`) =
-  every key except the catalog cache (the catalog hands it out again) and the
-  iOS hint (about this device only): profiles in their stored shape incl.
+  every key except the catalog cache (the catalog hands it out again), the
+  panel widths (`tt.width.*.v1`) and the iOS hint (both about this device
+  only): profiles in their stored shape incl.
   `locked` and `rejected`, active profile, dates, own locations and
   degree files, sources, catalog mode and URL, notes. Fields an older file
   lacks (own files, mode, URL, notes) restore as their defaults. The
