@@ -363,12 +363,13 @@ def parse_box(line_texts, issues, where, prefixes=PREFIXES, kinds=KINDS, room=RO
     rooms = room.findall(full)
     if len(rooms) != 1:
         issues.append(f"{where}: expected exactly one room, found {rooms}: {full!r}")
-    if PRINTED_DATE.search(room.sub(" ", full)):
+    dated = PRINTED_DATE.search(room.sub(" ", full))
+    if dated:
         issues.append(
             f"{where}: cell prints dates, so not every week but type I with one entry "
             f"per date (instructions rule 9): {full!r}"
         )
-    rtype, title, profs = "A", None, []
+    rtype, title, profs, above = "A", None, [], 0
     for i, ln in enumerate(line_texts):
         t = re.sub(r"\[[^\]]*\]", " ", ln)
         t = t.replace("#bei Bedarf", " ").replace("bei Bedarf", " ")
@@ -377,7 +378,14 @@ def parse_box(line_texts, issues, where, prefixes=PREFIXES, kinds=KINDS, room=RO
         if title is None and i == 0 and toks and toks[0] in prefixes:
             rtype = toks.pop(0)
         if title is None and toks and ":" in toks[0]:
-            title = toks.pop(0)
+            title, above = toks.pop(0), len(profs)
+            if profs:
+                issues.append(
+                    f"{where}: text {', '.join(profs)!r} above the title {title!r}: the start of its "
+                    f"name wrapped onto the next line, or an unknown marker? {full!r}"
+                )
+            if title.endswith(":"):
+                issues.append(f"{where}: title {title!r} ends with ':', the rest may stand on the next line: {full!r}")
         if toks:
             profs.append(" ".join(toks))
     if (
@@ -388,6 +396,13 @@ def parse_box(line_texts, issues, where, prefixes=PREFIXES, kinds=KINDS, room=RO
     ):
         issues.append(
             f"{where}: unknown leading marker {profs[0].split()[0]!r} (not in repeat-type enum?)"
+        )
+    # a placeholder may hold digits ("NN_12"); a cell that prints dates is reported above
+    digits = [p for p in profs[above:] if re.search(r"\d", re.sub(r"\bNN\w*", "", p))]
+    if digits and not dated:
+        issues.append(
+            f"{where}: {digits!r} was read as instructor, but holds digits (a wrapped group, a time or "
+            f"weeks?): {full!r}"
         )
     if title is None:  # bracket-only cell
         own = [b for b in brackets if not PROGRAMME_SUFFIX.match(b)]

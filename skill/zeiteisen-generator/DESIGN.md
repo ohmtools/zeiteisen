@@ -171,6 +171,10 @@ deciding when to ask).
 
 ## 10. Change log
 
+- `parse.py` no longer takes every text it doesn't know for an instructor without
+  a word: text above the title, a title ending with `:` and digits among the
+  instructors are issues. It doesn't join wrapped titles itself.
+
 - `parse.py` assigns words, not whole `pdftotext` lines, to the boxes they start
   in: a name as wide as its box was one line with the neighbour's, which then
   had none. Pieces that can have run over the edge are an issue.
