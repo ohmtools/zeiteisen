@@ -88,8 +88,8 @@ goes through primitives `storage.ts`.
   always stay. A first download is no news (no toast), nor is a file an own
   one replaces (own locations; an own degree file of its name): `catalogNews`.
   Locations and degree files always read the newest copy on the device, even
-  under an older hash: a failed or broken download keeps names and building
-  links. A cache another tab wrote is taken over at once and toasted like an
+  under an older hash: a failed or broken download (`readableFiles`: also
+  a file against its schema) keeps names and building links. A cache another tab wrote is taken over at once and toasted like an
   own refresh; this tab's next refresh starts from it. The toasts carry fixed
   ids, so a tab whose own refresh brings the same change says it once.
   `searching`: the catalog in use has not answered yet since the page

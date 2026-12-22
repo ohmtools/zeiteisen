@@ -1,5 +1,11 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { catalogDatesNews, catalogFetcher, catalogNews, frozenIndex } from "@/lib/catalog";
+import {
+  catalogDatesNews,
+  catalogFetcher,
+  catalogNews,
+  frozenIndex,
+  readableFiles,
+} from "@/lib/catalog";
 import {
   Catalog,
   emptyCatalogCache,
@@ -71,6 +77,25 @@ test("a failed download keeps the old copy: no news", async () => {
   const { cache: after } = await refreshCache(before, catalog);
   expect(after.files["degrees/B-A.degree"].hash).toBe("old");
   expect(catalogNews(before, after, none).degrees).toBe(false);
+});
+
+test("a file that does not match its schema is a failed download: the old copy stays, no news", async () => {
+  const { catalog, fetched } = fakeCatalog({
+    "locations.json": { locations: [{ code: "WE", mapsUrl: "maps.example/a" }] },
+    "degrees/B-A.degree": { subjects: [{ code: "M1" }] },
+    "timetables/A.json": "not checked here",
+  });
+  const files = {
+    "locations.json": { hash: "old", data: { locations: [{ code: "WE" }] } },
+    "degrees/B-A.degree": { hash: "old", data: degree },
+  };
+  const read = readableFiles(catalog.index!, (path) => catalog.json(path));
+  const before = { ...emptyCatalogCache, files };
+  const { cache: after } = await refreshCache(before, new Catalog(catalog.index, read));
+  expect(after.files).toEqual(files);
+  expect(catalogNews(before, after, none)).toEqual({ locations: false, degrees: false });
+  expect(fetched.sort()).toEqual(["degrees/B-A.degree", "locations.json"]);
+  expect(await read("timetables/A.json")).toBe("not checked here");
 });
 
 test("a dropped cache is no news", async () => {

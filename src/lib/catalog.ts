@@ -8,7 +8,7 @@ import {
   type CatalogSources,
   type FetchJson,
 } from "@/lib/primitives/catalog";
-import type { Locations } from "@/lib/primitives/meta";
+import { degreeSchema, locationsSchema, type Locations } from "@/lib/primitives/meta";
 import type { OwnDegreeFile } from "@/lib/primitives/storage";
 
 export const DEFAULT_CATALOG_URL =
@@ -16,6 +16,20 @@ export const DEFAULT_CATALOG_URL =
 
 export function catalogFetcher(url: string | null): FetchJson {
   return httpFetcher(url ?? new URL(DEFAULT_CATALOG_URL, appRoot()).href);
+}
+
+export function readableFiles(index: CatalogIndex, fetchJson: FetchJson): FetchJson {
+  const kinds = new Map(index.files.map((entry) => [entry.path, entry.kind]));
+  return async (path) => {
+    const data = await fetchJson(path);
+    return isReadable(kinds.get(path), data) ? data : undefined;
+  };
+}
+
+function isReadable(kind: CatalogKind | undefined, data: unknown): boolean {
+  if (kind === CatalogKind.Locations) return locationsSchema.safeParse(data).success;
+  if (kind === CatalogKind.Degrees) return degreeSchema.safeParse(data).success;
+  return true;
 }
 
 export function catalogNews(

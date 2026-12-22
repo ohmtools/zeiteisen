@@ -12,6 +12,8 @@ re-implements primitive logic.
   catalog dates (not a first install, a removal or a switch from or to own
   dates, nor a restored backup's: the cached index must list them). `frozenIndex`: the index a frozen device goes by, the catalog's plus
   the locations and degree files it holds that the catalog no longer lists.
+  `readableFiles`: a locations or degree file that does not match its schema
+  counts as a failed download, so the copy on the device stays.
   `dropCatalogResponses`: the service worker keeps the catalog's answers in a
   cache of its own; it goes wherever the user drops the catalog (deletion,
   another URL, ignore, such a restore), or an offline start brings the old

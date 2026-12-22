@@ -23,7 +23,13 @@ import {
   saveCatalogCache,
   type OwnDegreeFile,
 } from "@/lib/primitives/storage";
-import { catalogFetcher, catalogNews, dropCatalogResponses, frozenIndex } from "@/lib/catalog";
+import {
+  catalogFetcher,
+  catalogNews,
+  dropCatalogResponses,
+  frozenIndex,
+  readableFiles,
+} from "@/lib/catalog";
 import type { CatalogAnswer } from "@/lib/catalogStatus";
 import {
   dropsCatalog,
@@ -102,7 +108,7 @@ export function useCatalog({ mode, url, sources, onDates, onDropDates, own }: Op
       const index = current === "freeze" ? frozenIndex(before, fresh.index) : fresh.index;
       setCache((previous) => ({ ...previous, index }));
 
-      const listed = new Catalog(index, read);
+      const listed = new Catalog(index, readableFiles(index, read));
       const { cache: next } = await refreshCache(before, listed, current === "auto");
       if (stale()) return;
       setCache(next);
