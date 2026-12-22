@@ -10,12 +10,6 @@ import { compareNames } from "@/lib/primitives/name";
 import { Subjects, type Subject } from "@/lib/primitives/subject";
 import type { Timetable, TimetableName, TimetableSubjectExtra } from "@/lib/primitives/timetable";
 
-// "Copy class" from a block's details: which timetable of the active profile
-// gets the copy. A press on a row copies at once; a catalog timetable asks
-// first, as editing it does (`SubjectEditor`), because any change turns it
-// local. Every timetable can be picked, the class's own and others holding it
-// already too: the copy is there to be edited next (user decision), which the
-// toast offers.
 export function SubjectCopyDialog({
   subject,
   timetables,
@@ -26,47 +20,44 @@ export function SubjectCopyDialog({
   onEdit,
   onAddEmpty,
 }: {
-  // The class to copy; `null` = closed.
   subject: Subject | null;
   timetables: readonly Timetable[];
   profileName: string;
   locked: boolean;
   onClose: () => void;
   onSave: (name: TimetableName, subjects: Subjects<TimetableSubjectExtra>) => void;
-  // Opens the editor on the copy.
   onEdit: (request: EditRequest) => void;
-  // Creates an empty timetable; its name, or `null` when the profile refused.
   onAddEmpty: () => TimetableName | null;
 }) {
-  // The last class and the last timetable asked about stay while their popups
-  // close, so they leave with their content.
   const [shown, setShown] = useState(subject);
   if (subject !== null && subject !== shown) setShown(subject);
   const [asked, setAsked] = useState<TimetableName>("");
   const [asking, setAsking] = useState(false);
   const open = subject !== null && !locked;
-  // The next opening starts with the list, not with the question.
   if (!open && asking) setAsking(false);
-  // Locked in another tab: closed for good, or it would come back by itself
-  // with the unlock.
   useEffect(() => {
     if (locked && subject !== null) onClose();
   }, [locked, subject, onClose]);
   if (!shown) return null;
 
   const copyInto = (name: TimetableName, subjects: Subjects<TimetableSubjectExtra>) => {
-    // The rows still take presses while the dialog fades out: a double click's
-    // second one copies nothing.
     if (!open) return;
     onSave(name, subjects.withAdded(shown, { enabled: true }));
     const request = { name, index: subjects.length, subject: shown };
     toast.success(m.toast_subject_copied({ timetable: name }), {
       duration: 8000,
-      action: { label: m.subject_catalog_edit_confirm(), onClick: () => onEdit(request) },
+      action: {
+        label: m.subject_catalog_edit_confirm(),
+        onClick: (event) => {
+          // Losing the focus, sonner's toast gives it back to what had it
+          // before: that must come before the editor takes it.
+          event.currentTarget.blur();
+          onEdit(request);
+        },
+      },
     });
     onClose();
   };
-  // Read again on the answer: another tab may have changed it meanwhile.
   const target = timetables.find((one) => one.name === asked);
 
   return (
@@ -126,7 +117,6 @@ export function SubjectCopyDialog({
         </Button>
       </div>
 
-      {/* Over the list: Cancel goes back to it. */}
       <Popup
         kind="question"
         open={open && asking && target !== undefined}

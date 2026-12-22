@@ -21,6 +21,10 @@ describe("draft round trip", () => {
     }
   });
 
+  it("holds a kind a file lists twice only once", () => {
+    expect(draftOf(subject("M1", { kind: ["SU", "Ue", "SU"] })).kinds).toEqual(["SU", "Ue"]);
+  });
+
   it("leaves out an empty group and note instead of storing undefined", () => {
     const draft = {
       ...draftOf(),
@@ -154,6 +158,10 @@ describe("suggestionsFor", () => {
     const found = suggestionsFor([timetable("BEI3", many)], { name: "M1", kinds: ["SU"] });
     expect(found.names).toEqual(["PH", "M1"]);
     expect(found.locations).toEqual(["KA.1", "WE.1"]);
+  });
+
+  it("always offers the university's blocks, used on the device or not", () => {
+    const found = suggestionsFor([], { name: "M1", kinds: ["SU"] });
     expect(found.slots.map((one) => one.start + "-" + one.end)).toEqual([
       "08:00-09:30",
       "09:45-11:15",

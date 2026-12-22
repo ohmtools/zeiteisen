@@ -26,11 +26,6 @@ function isCatalogMode(value: unknown): value is CatalogMode {
   return CATALOG_MODES.some((mode) => mode === value);
 }
 
-// The settings, for this whole device, in sections (user decision: room for
-// more settings later), an area (`Area`): on wide screens a dialog with the
-// sections on the left, on phones and compact screens a page listing them,
-// each a page of its own. Never a panel: groups and notes are the panels.
-// Lives in the deferred chunk.
 type Section = "general" | "files" | "catalog" | "backup" | "about";
 
 const SECTIONS: readonly { key: Section; icon: LucideIcon; label: () => string }[] = [
@@ -46,7 +41,6 @@ type Controls = ReturnType<typeof useDataControls>;
 export function Settings({ state, ...props }: DataProps & { state: AreaState }) {
   const controls = useDataControls(props);
   const own = controls.ownCount;
-  // What is set now, at the right of a section's row on the page.
   const value: Record<Section, ReactNode> = {
     general: languageName(getLocale()),
     files: own === 0 ? null : own === 1 ? m.data_own_file() : m.data_own_files({ count: own }),
@@ -61,8 +55,6 @@ export function Settings({ state, ...props }: DataProps & { state: AreaState }) 
     value: value[key],
     content: (
       <>
-        {/* The section's dialogs and file inputs, inside the settings so
-            their dialogs stand over them (first, out of the divider lines). */}
         <div className="hidden">{controls.elements}</div>
         <SectionBody section={key} controls={controls} props={props} />
       </>
@@ -80,7 +72,6 @@ export function Settings({ state, ...props }: DataProps & { state: AreaState }) 
   );
 }
 
-// One section's content, the same in dialog and page.
 function SectionBody({
   section,
   controls,
@@ -95,8 +86,6 @@ function SectionBody({
     case "general":
       return (
         <Group title={m.language_label()}>
-          {/* Languages are named in themselves, the way a lost reader finds
-              theirs. */}
           <LanguageTabs
             locales={locales}
             value={getLocale()}
@@ -170,9 +159,6 @@ function SectionBody({
   }
 }
 
-// One group: an optional title over its controls, divider lines between
-// groups, 24px around each. The first one, closer to the top, is the second
-// child: the hidden dialogs stand before it.
 function Group({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3 py-6 nth-2:pt-2 compact:nth-2:pt-4">
@@ -186,8 +172,6 @@ function Hint({ children }: { children: ReactNode }) {
   return <p className="text-xs text-muted-foreground">{children}</p>;
 }
 
-// The settings' rows: ghost buttons flush with the text edge, the note
-// trailing.
 function Actions({ actions }: { actions: DataAction[] }) {
   return (
     <div className="-mx-2.5 flex flex-col">

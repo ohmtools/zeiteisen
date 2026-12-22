@@ -81,6 +81,23 @@ semesters.
   them). Build the UI from its element groups (`AppShell`, `Views`, `Panel`,
   `Area`, `Popup`, `toast()`), not from single elements.
 
+## Language and comments
+
+Rules for every OhmTools repo: [ohmtools/design](https://github.com/ohmtools/design),
+`CONVENTIONS.md`. In short:
+
+- Documents for users (the README and the like) are German first, with an
+  English second version: `README.md` and `README.en.md`, same content,
+  always changed in the same commit.
+- Code is English, all of it: identifiers, comments, test names, script
+  output, configuration, workflows. Interface texts and names already in use
+  outside the repo (storage keys, link parameters, file formats) are not
+  affected.
+- Comments are minimal: the code explains itself (names, types, small
+  functions). That something is built in a particular way is held by a test
+  whose name says why. A comment stays only where neither works (a browser
+  workaround, the source of a formula, a directive), in one or two lines.
+
 ## Where the details live
 
 Every directory with its own logic has a `NOTES.md` holding why, user

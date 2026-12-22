@@ -7,7 +7,6 @@ import { Warn, warningsFor } from "./warnings";
 
 const g = (category: number, index: number) => ({ group: { category, index } });
 
-// Enables exactly the subjects at `on`.
 function only(t: Timetable, on: number[]): Timetable {
   return { ...t, subjects: t.subjects.withMappedExtra((_, i) => ({ enabled: on.includes(i) })) };
 }
@@ -36,6 +35,11 @@ test("tree: no-group first, categories ascending, all n groups listed", () => {
   ]);
 });
 
+test("tree: a group index outside its category is left out", () => {
+  const [category] = categoriesOf(timetable("T", [subject("A", g(2, 3))]).subjects);
+  expect(category.groups.map((group) => group.indexes)).toEqual([[], []]);
+});
+
 test("classes join the slots of one class, stateOf reads enabled", () => {
   const t = only(timetable("T", subjects), [3]);
   expect(classesOf(t.subjects, [3, 4])).toEqual([{ id: "B:Pr:3.3", indexes: [3, 4] }]);
@@ -44,8 +48,7 @@ test("classes join the slots of one class, stateOf reads enabled", () => {
   expect(stateOf(t.subjects, [])).toBe("none");
 });
 
-test("a consistent choice warns about nothing", () => {
-  // 2.2 = [1/2, 1] and 3.3 = [2/3, 1] overlap.
+test("a consistent choice (2.2 and 3.3 overlap) warns about nothing", () => {
   expect(warningsFor(only(timetable("T", subjects), [0, 2, 3]))).toEqual([]);
 });
 
@@ -57,7 +60,6 @@ test("each rule warns", () => {
     subject: subjects[1],
     groups: ["2.1", "2.2"],
   });
-  // 2.1 = [0, 1/2] and 3.3 = [2/3, 1] do not overlap.
   expect(codes([0, 1, 3])).toContainEqual({ code: Warn.NonOverlap, group: "3.3" });
   const none = codes([]);
   expect(none.filter((w) => w.code === Warn.EmptyCategory).map((w) => w.category)).toEqual([
@@ -74,9 +76,7 @@ test("each rule warns", () => {
   expect(warningsFor(sh)).toEqual([{ code: Warn.ShRange }]);
 });
 
-test("different subjects of one category may pick different groups", () => {
+test("a category with subjects in different groups has no single slice and sits out the overlap check", () => {
   const free = [subject("A", g(2, 1)), subject("C", g(2, 2)), subject("B", g(3, 1))];
-  // A in 2.1 and C in 2.2: one group per subject, no warning. Category 2 has
-  // no single slice, so only 3.1 takes part in the overlap check.
   expect(warningsFor(only(timetable("T", free), [0, 1, 2]))).toEqual([]);
 });

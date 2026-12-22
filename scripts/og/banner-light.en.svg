@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="2560" height="800">
+  <defs>
+    <style>
+      @font-face { font-family: Geist; src: url("../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+      text { font-family: Geist, sans-serif; letter-spacing: -0.01em; }
+    </style>
+  </defs>
+  <clipPath id="card"><rect x="1" y="1" width="1278" height="398" rx="24"/></clipPath>
+  <g clip-path="url(#card)"><rect width="1280" height="400" fill="#FFFFFF"/><rect width="1280" height="8" fill="#DC2626"/></g>
+  <rect x="1" y="1" width="1278" height="398" rx="24" fill="none" stroke="#E5E5E5" stroke-width="2"/>
+  <g transform="translate(0 0)">
+  <image x="56" y="56" width="96" height="96" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjU2IDYwIDQwMCA0MDAiPgogIDwhLS0gYHNjcmlwdHMvYXBwLWljb25zLm1qc2AgZmluZHMgdGhlIHNoYWRvdyBieSBpdHMgaWQ7IHRoZSBnbHlwaCBzdGF5cwogICAgICAgaW5zaWRlIHRoZSBtYXNrYWJsZSBzYWZlIHpvbmUgKGNpcmNsZSByIDIwNC44KS4gLS0+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImluayIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSIwIiB5MT0iOTYiIHgyPSIwIiB5Mj0iNDE2Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzMzMzMzMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwQTBBMEEiLz48L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyZWQiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGMDQ0NDQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNDODFFMUUiLz48L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJvcmFuZ2UiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGQjkyM0MiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNFQTU4MEMiLz48L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJibHVlIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNEM4REY2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMUQ0RUQ4Ii8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCA2KSI+CiAgICA8ZyBpZD0ic2hhZG93IiBvcGFjaXR5PSIwLjE0IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwIDgpIj4KICAgICAgPGNpcmNsZSBjeD0iMjU2IiBjeT0iMjg2IiByPSIxNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIzMiIvPgogICAgICA8cmVjdCB4PSIxNzgiIHk9IjIxMiIgd2lkdGg9IjY2IiBoZWlnaHQ9IjY4IiByeD0iMTQiLz4KICAgICAgPHJlY3QgeD0iMTc4IiB5PSIyOTIiIHdpZHRoPSI2NiIgaGVpZ2h0PSI2OCIgcng9IjE0Ii8+CiAgICAgIDxyZWN0IHg9IjI1OCIgeT0iMjEyIiB3aWR0aD0iNzYiIGhlaWdodD0iMTQ4IiByeD0iMTQiLz4KICAgIDwvZz4KICAgIDxwYXRoIGQ9Ik0yNTYgMTUwVjkyIiBzdHJva2U9InVybCgjaW5rKSIgc3Ryb2tlLXdpZHRoPSIyNCIvPgogICAgPGNpcmNsZSBjeD0iMjU2IiBjeT0iMjg2IiByPSIxNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNpbmspIiBzdHJva2Utd2lkdGg9IjMyIi8+CiAgICA8Y2lyY2xlIGN4PSIyNTYiIGN5PSI4OCIgcj0iMzAiIGZpbGw9InVybCgjcmVkKSIvPgogICAgPHJlY3QgeD0iMTc4IiB5PSIyMTIiIHdpZHRoPSI2NiIgaGVpZ2h0PSI2OCIgcng9IjE0IiBmaWxsPSJ1cmwoI2luaykiLz4KICAgIDxyZWN0IHg9IjE3OCIgeT0iMjkyIiB3aWR0aD0iNjYiIGhlaWdodD0iNjgiIHJ4PSIxNCIgZmlsbD0idXJsKCNibHVlKSIvPgogICAgPHJlY3QgeD0iMjU4IiB5PSIyMTIiIHdpZHRoPSI3NiIgaGVpZ2h0PSIxNDgiIHJ4PSIxNCIgZmlsbD0idXJsKCNvcmFuZ2UpIi8+CiAgPC9nPgo8L3N2Zz4K"/>
+  <text x="168" y="124" font-size="52" font-weight="600" fill="#0A0A0A">Zeiteisen</text>
+  <text x="64" y="222" font-size="34" font-weight="600" fill="#0A0A0A">Try out group combinations</text>
+  <text x="64" y="266" font-size="34" font-weight="600" fill="#0A0A0A">for your timetable</text>
+  <text x="64" y="328" font-size="22" font-weight="500" fill="#737373">Runs in the browser, offline, nothing is sent</text>
+  <text x="749.2" y="74" text-anchor="middle" font-size="22" font-weight="500" fill="#737373">Mon</text>
+  <text x="855.6" y="74" text-anchor="middle" font-size="22" font-weight="500" fill="#737373">Tue</text>
+  <text x="962" y="74" text-anchor="middle" font-size="22" font-weight="500" fill="#737373">Wed</text>
+  <text x="1068.4" y="74" text-anchor="middle" font-size="22" font-weight="500" fill="#737373">Thu</text>
+  <text x="1174.8" y="74" text-anchor="middle" font-size="22" font-weight="500" fill="#737373">Fri</text>
+  <line x1="700" x2="1224" y1="92" y2="92" stroke="#E5E5E5" stroke-width="2"/>
+  <line x1="700" x2="1224" y1="134" y2="134" stroke="#E5E5E5" stroke-width="2"/>
+  <line x1="700" x2="1224" y1="176" y2="176" stroke="#E5E5E5" stroke-width="2"/>
+  <line x1="700" x2="1224" y1="218" y2="218" stroke="#E5E5E5" stroke-width="2"/>
+  <line x1="700" x2="1224" y1="260" y2="260" stroke="#E5E5E5" stroke-width="2"/>
+  <line x1="700" x2="1224" y1="302" y2="302" stroke="#E5E5E5" stroke-width="2"/>
+  <line x1="700" x2="1224" y1="344" y2="344" stroke="#E5E5E5" stroke-width="2"/>
+  <rect x="701" y="97" width="96.4" height="74" rx="11" fill="#FFEDD5" stroke="#EA580C" stroke-width="2"/>
+  <text x="708.776119402985" y="116.05970149253731" font-size="18" font-weight="600" fill="#0A0A0A">I2</text>
+  <text x="708.776119402985" y="132.3582089552239" font-size="15" font-weight="500" fill="#737373">Pr</text>
+  <rect x="701" y="223" width="96.4" height="74" rx="11" fill="#F5F5F5" stroke="#D4D4D4" stroke-width="2"/>
+  <text x="708.776119402985" y="242.05970149253733" font-size="18" font-weight="600" fill="#0A0A0A">M1</text>
+  <text x="708.776119402985" y="258.35820895522386" font-size="15" font-weight="500" fill="#737373">SU</text>
+  <rect x="807.4" y="139" width="96.4" height="74" rx="11" fill="#F5F5F5" stroke="#D4D4D4" stroke-width="2"/>
+  <text x="815.176119402985" y="158.05970149253733" font-size="18" font-weight="600" fill="#0A0A0A">EM</text>
+  <text x="815.176119402985" y="174.3582089552239" font-size="15" font-weight="500" fill="#737373">SU</text>
+  <rect x="807.4" y="265" width="96.4" height="74" rx="11" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+  <text x="815.176119402985" y="284.05970149253733" font-size="18" font-weight="600" fill="#0A0A0A">M1</text>
+  <text x="815.176119402985" y="300.35820895522386" font-size="15" font-weight="500" fill="#737373">Ue</text>
+  <rect x="913.8" y="97" width="96.4" height="74" rx="11" fill="#F5F5F5" stroke="#D4D4D4" stroke-width="2"/>
+  <text x="921.576119402985" y="116.05970149253731" font-size="18" font-weight="600" fill="#0A0A0A">ELK1</text>
+  <text x="921.576119402985" y="132.3582089552239" font-size="15" font-weight="500" fill="#737373">SU</text>
+  <rect x="913.8" y="181" width="96.4" height="74" rx="11" fill="#F0FDFA" stroke="#14B8A6" stroke-width="2"/>
+  <text x="921.576119402985" y="200.05970149253733" font-size="18" font-weight="600" fill="#0A0A0A">EM</text>
+  <text x="921.576119402985" y="216.3582089552239" font-size="15" font-weight="500" fill="#737373">Tu</text>
+  <rect x="1020.2" y="181" width="96.4" height="116" rx="11" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="2"/>
+  <text x="1027.9761194029852" y="200.05970149253733" font-size="18" font-weight="600" fill="#0A0A0A">SDS</text>
+  <text x="1027.9761194029852" y="216.3582089552239" font-size="15" font-weight="500" fill="#737373">S</text>
+  <rect x="1126.6" y="97" width="96.4" height="74" rx="11" fill="#FFEDD5" stroke="#EA580C" stroke-width="2"/>
+  <text x="1134.376119402985" y="116.05970149253731" font-size="18" font-weight="600" fill="#0A0A0A">ELK1</text>
+  <text x="1134.376119402985" y="132.3582089552239" font-size="15" font-weight="500" fill="#737373">Pr</text>
+  <rect x="1126.6" y="223" width="96.4" height="74" rx="11" fill="#F5F5F5" stroke="#D4D4D4" stroke-width="2"/>
+  <text x="1134.376119402985" y="242.05970149253733" font-size="18" font-weight="600" fill="#0A0A0A">I2</text>
+  <text x="1134.376119402985" y="258.35820895522386" font-size="15" font-weight="500" fill="#737373">SU</text>
+  </g>
+</svg>

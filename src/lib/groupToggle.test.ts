@@ -11,13 +11,14 @@ import {
   type Toggle,
 } from "@/lib/groupToggle";
 
-// Category 2: 2.1 holds A, B, C (indexes 0-2), 2.2 holds D (index 3).
+const g21 = { category: 2, index: 1 };
+const g22 = { category: 2, index: 2 };
 const base = Subjects.fromSubjects(
   [
-    subject("A", { group: { category: 2, index: 1 } }),
-    subject("B", { group: { category: 2, index: 1 } }),
-    subject("C", { group: { category: 2, index: 1 } }),
-    subject("D", { group: { category: 2, index: 2 } }),
+    subject("A", { group: g21 }),
+    subject("B", { group: g21 }),
+    subject("C", { group: g21 }),
+    subject("D", { group: g22 }),
   ],
   () => ({ enabled: true }),
 );
@@ -66,9 +67,10 @@ it("toggles a whole category like a tri-state checkbox, keeping partial picks", 
   const kept = new Map([["2.1", off.kept.get("2.1")!]]);
   const afterOn = apply(afterOff, toggleCategory(afterOff, category, kept));
   expect(enabled(afterOn)).toEqual([0, 2, 3]);
+});
 
-  // Some on: switches the others on, leaves the partial one as it is.
-  const some = withEnabled(partial, [3], false);
+it("switches the groups that are off on with some on, leaving a partial one as it is", () => {
+  const some = withEnabled(base, [1, 3], false);
   expect(enabled(apply(some, toggleCategory(some, category, new Map())))).toEqual([0, 2, 3]);
 });
 

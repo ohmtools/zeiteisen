@@ -18,17 +18,10 @@ import { followHistory } from "@/lib/ohmtools/page-history";
 import { useStep } from "@/lib/ohmtools/steps";
 import { useBack } from "@/lib/ohmtools/use-back";
 
-// The app shell of DESIGN.md, "App shell": one viewport tall, a header, the
-// content, a sidebar on wide screens, a bar at the bottom on phones, pages
-// of their own over everything. The element groups place themselves into it
-// (`Views`, `ViewControls`, `Panel`, `Area`): an app says what it shows, the
-// shell and the groups pick where, per step.
-
 type Slot = "views" | "bar" | "sidebar" | "page";
 
 type Shell = {
   slots: Partial<Record<Slot, HTMLElement>>;
-  // A page of its own is open: the rest of the shell is inert under it.
   addPage: () => () => void;
 };
 
@@ -40,19 +33,14 @@ export function useShell(): Shell {
   return shell;
 }
 
-// Marks a page of its own as open while `active`. `onBack` is what its back
-// arrow does; the browser's back then does the same (`useBack`).
 export function usePage(active: boolean, onBack?: () => void) {
   const { addPage } = useShell();
   useEffect(() => (active ? addPage() : undefined), [active, addPage]);
   useBack(active && onBack !== undefined, "page", onBack);
 }
 
-// The shell's place for a dialog's page (`ResponsiveDialog page`), over every
-// other page, marked as open while `active`. The browser's back runs `onBack`,
-// the dialog's Cancel; without one the dialog stays. `null` outside an
-// `AppShell` (a popup on an error screen), where the caller falls back to
-// another element.
+// `null` outside an `AppShell` (a popup on an error screen): the caller falls
+// back to another element.
 export function usePageSlot(active: boolean, onBack?: () => void): HTMLElement | null {
   const shell = useContext(ShellContext);
   const addPage = shell?.addPage;
@@ -69,18 +57,11 @@ export function AppShell({
   className,
   children,
 }: {
-  // The app's name: the page's one <h1>, for screen readers.
   title: string;
-  // Left in the header: the app tile with the name, or what the view
-  // belongs to (a profile).
   brand: ReactNode;
-  // Right in the header: the panels' icon buttons, the settings last.
   actions?: ReactNode;
-  // The name of the region the toasts appear in, in the app's language (the
-  // shortcut that leads there is added to it); "Notifications" without it.
   toasterLabel?: string;
   className?: string;
-  // The content. The element groups go anywhere inside.
   children: ReactNode;
 }) {
   const step = useStep();
@@ -89,8 +70,8 @@ export function AppShell({
   const header = useRef<HTMLDivElement>(null);
   const brandRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
-  // One stable ref per slot: a new function each render would unset and
-  // set the slot again, a state change every render.
+  // Stable refs: a new function each render would unset and set the slot
+  // again, a state change every render.
   const refs = useMemo(() => {
     const set = (name: Slot, element: HTMLElement | undefined) =>
       setSlots((current) =>
@@ -123,12 +104,6 @@ export function AppShell({
   const shell = useMemo(() => ({ slots, addPage }), [slots, addPage]);
   useEffect(followHistory, []);
 
-  // From compact on, `short:` screens too: when one header row does not hold
-  // the brand, the views and the actions, the views take a second row. What
-  // is measured is the same in both: brand and actions stand in the first
-  // row either way, and the views keep their own width (`w-max shrink-0`)
-  // wherever they stand, so the answer cannot flip the question. Moving the
-  // views makes a new element of them (`slots.views`), observed from then on.
   const [wrap, setWrap] = useState(false);
   const viewsSlot = slots.views;
   useLayoutEffect(() => {
@@ -139,8 +114,8 @@ export function AppShell({
     }
     const measure = () => {
       const views = viewsSlot?.offsetWidth ?? 0;
-      // Three 16px gaps and the 1px divider between brand, views and actions,
-      // less the 8px the actions reach into the padding (`-mr-2`).
+      // 41: three 16px gaps and the 1px divider, less the 8px the actions reach
+      // into the padding.
       const need =
         (brandRef.current?.offsetWidth ?? 0) + views + (actionsRef.current?.offsetWidth ?? 0) + 41;
       const style = getComputedStyle(row);
@@ -173,15 +148,11 @@ export function AppShell({
               ref={header}
               className="flex h-14 items-center gap-4 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] short:h-12 compact:pr-[max(1.5rem,env(safe-area-inset-right))] compact:pl-[max(1.5rem,env(safe-area-inset-left))]"
             >
-              {/* Phones: the brand gives way to the actions (a long profile
-                  name truncates); from compact on it keeps its width and the
-                  views move to a second row instead. */}
               <div ref={brandRef} className="flex min-w-0 items-center gap-2 compact:shrink-0">
                 {brand}
               </div>
               {step !== "narrow" && !wrap && (
                 <>
-                  {/* Only where views follow (none on a first visit). */}
                   <div
                     aria-hidden
                     className="h-6 w-px shrink-0 bg-border has-[+div:empty]:hidden"
@@ -189,8 +160,7 @@ export function AppShell({
                   {views}
                 </>
               )}
-              {/* `ml-auto`, not a spacer: an empty item would cost a second
-                  gap, room a phone's brand needs. */}
+              {/* `ml-auto`, not a spacer: an empty item would cost a second gap. */}
               <div ref={actionsRef} className="-mr-2 ml-auto flex shrink-0 items-center gap-2">
                 {actions}
               </div>
@@ -208,10 +178,6 @@ export function AppShell({
             >
               {children}
             </main>
-            {/* The panels of the wide step, each a column of its own with
-                its width and the line on its left (`Panel`), two side by
-                side where `usePanels()` keeps two open. At most half the
-                window: the content keeps the rest, the columns give way. */}
             <aside
               ref={refs.sidebar}
               data-vt="panel"
@@ -227,20 +193,8 @@ export function AppShell({
             ref={refs.page}
             className="absolute inset-0 z-10 flex flex-col bg-background pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] empty:hidden supports-[-webkit-touch-callout:none]:[@media(display-mode:standalone)]:[@media(height>=600px),(orientation:portrait)]:pt-[calc(env(safe-area-inset-top)+2px)]"
           />
-          {/* iOS 26 blurs and darkens the top edge of an installed web app
-              (the "scroll edge effect", about 40pt deep: over the status bar
-              and the header's top half) unless a fixed box more than 10px
-              tall paints one colour at the top edge; then it fills the status
-              bar with that colour. An open dialog's scrim is one, the header
-              is not, so this band stands in for it: the ground, 12px under
-              the status bar. The status bar of an installed app is no part of
-              the page (no `black-translucent`: the inset is 0), so the band
-              is the header's own top padding, 2px more of it here so the
-              buttons (and a page's, which the band covers too) start below
-              the band. It takes the hit tests WebKit finds the box by, so it
-              is no `pointer-events-none`; it covers padding only. Under every
-              popup (`z-50`). Installed iOS apps only, not on `short:` screens
-              (a phone turned sideways shows no status bar). */}
+          {/* Keeps iOS 26 from blurring the top edge (specs/app-shell.md, "App shell").
+              No `pointer-events-none`: WebKit finds this box by hit testing. */}
           <div
             aria-hidden
             className="fixed inset-x-0 top-0 z-40 hidden h-[calc(env(safe-area-inset-top)+12px)] bg-background supports-[-webkit-touch-callout:none]:[@media(display-mode:standalone)]:[@media(height>=600px),(orientation:portrait)]:block"

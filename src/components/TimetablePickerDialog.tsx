@@ -29,33 +29,20 @@ import { nameProblemText } from "@/lib/names";
 
 type Props = {
   open: boolean;
-  // `new-profile` names the profile first; `add` copies into the active one.
   mode: "new-profile" | "add";
   onOpenChange: (open: boolean) => void;
   profiles: Profile[];
-  // Lists nothing while offline.
   catalog: Catalog;
-  // Offline the catalog lists nothing, which the dialog says once per opening.
   offline: boolean;
-  // The catalog is still being read: an empty list is not the answer yet.
   searching: boolean;
-  // Offline, or the user's own catalog does not answer: the dialog says so.
   unreachable: boolean;
-  // The profile the picks go to; undefined while a new one is being named.
   target?: Profile;
-  // Asks the catalog again ("Try again" while it cannot be reached).
   onRetry?: () => void;
-  // The profile name (new-profile mode) and the timetables, under their final
-  // names. `false` when they were refused (the name was taken or the profile
-  // locked meanwhile, in another tab): the dialog stays open and says why.
+  // `false`: refused (name taken or profile locked in another tab), the dialog
+  // stays open.
   onConfirm: (name: string, sources: TimetableSource[]) => boolean;
 };
 
-// One dialog for both roads into a profile: creating one, and extending one.
-// One row per source — each catalog entry, each copy in any profile, each
-// upload here. Picking a row copies its content into the profile; nothing is
-// shared afterwards. Rows identical to a picked or held one are blocked, and
-// picked rows that would share a name in the profile become "Name 2".
 export function TimetablePickerDialog({
   open,
   mode,
@@ -71,11 +58,7 @@ export function TimetablePickerDialog({
 }: Props) {
   const [name, setName] = useState<string | null>(null);
   const [uploaded, setUploaded] = useState<TimetableSource[]>([]);
-  // Empty timetables asked for here; one is created only if it is still
-  // checked on confirm.
   const [empties, setEmpties] = useState<TimetableSource[]>([]);
-  // Checked rows, by row key. Held rows are never in here: they are not
-  // listed.
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [errors, setErrors] = useState<UploadError[]>([]);
   const [busy, setBusy] = useState(false);
@@ -83,10 +66,7 @@ export function TimetablePickerDialog({
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const nameField = useRef<HTMLInputElement>(null);
-  // Bumped by every way out: an upload or confirm still awaiting a file or a
-  // download when the dialog closes finds it changed and does nothing.
   const session = useRef(0);
-  // Every opening starts fresh; what was entered stays while the popup leaves.
   const [wasOpen, setWasOpen] = useState(open);
   if (wasOpen !== open) {
     setWasOpen(open);
@@ -100,12 +80,9 @@ export function TimetablePickerDialog({
       setQuery("");
     }
   }
-  // Also as they were before the confirm: the new name would count as taken,
-  // the picks as already in the profile.
   const profiles = useWhileOpen(open, allProfiles);
   const target = useWhileOpen(open, activeTarget);
 
-  // One warning per opening, the same way the import dialog does it.
   const warned = useRef(false);
   useEffect(() => {
     if (!open) {
@@ -117,26 +94,21 @@ export function TimetablePickerDialog({
     toast.warning(m.picker_offline_warning());
   }, [open, offline]);
 
-  // Shown: open, or still running its closing animation. The rows hash every
-  // timetable of every profile, so a closed dialog (mounted from the first
-  // render on) builds none; an opening one builds them fresh from the props.
+  // The rows hash every timetable of every profile, so a closed dialog builds
+  // none.
   const [shown, setShown] = useState(open);
   if (open && !shown) setShown(true);
-  // Closed: the rows go once the popup has left (reopened before that, they
-  // stay).
   useEffect(() => {
     if (open || !shown) return;
     const done = setTimeout(() => setShown(false), DURATION_OUT);
     return () => clearTimeout(done);
   }, [open, shown]);
   const rows = shown ? libraryRows({ profiles, catalog, uploaded, empties, target }) : [];
-  // The profile's own rows only block, they are not listed.
   const listed = rows.some((row) => !row.held);
   const blocked = blockedRows(rows, picked);
   const chosen = new Set([...picked].filter((key) => !blocked.has(key)));
   const held = (target?.timetables ?? []).map((timetable) => timetable.name);
   const names = finalNames(rows, chosen, held);
-  // What the profile holds already: identical rows say so.
   const heldHashes = new Set(rows.filter((row) => row.held).map((row) => row.hash));
 
   const nameValue =
@@ -158,8 +130,6 @@ export function TimetablePickerDialog({
     if (result.sources.length === 0) return;
     const all = [...uploaded, ...result.sources];
     setUploaded(all);
-    // An uploaded file is the user's answer, so it arrives checked — unless
-    // its content is already picked or held.
     const fresh = libraryRows({ profiles, catalog, uploaded: all, empties, target });
     const next = new Set(chosen);
     for (let i = uploaded.length; i < all.length; i++) {
@@ -169,8 +139,6 @@ export function TimetablePickerDialog({
     setPicked(next);
   };
 
-  // Always local and checked right away; `finalNames` gives it a free name
-  // ("New timetable 2") like any other pick.
   const addEmpty = () => {
     const empty: TimetableSource = {
       name: m.timetable_default_name(),
@@ -189,19 +157,12 @@ export function TimetablePickerDialog({
     for (const row of rows) {
       const finalName = names.get(row.key);
       if (finalName === undefined) continue;
-      // A catalog row is downloaded now; a failed download (or content that
-      // no longer matches the index) is reported and does not join the picks.
-      // A profile's copy comes with its selection.
       const loaded = await loadRow(row);
-      // Closed while a download was running: the user cancelled, nothing is
-      // added and nothing more is reported.
       if (run !== session.current) return;
       if (loaded) sources.push({ ...loaded, name: finalName });
       else toast.error(m.catalog_error_fetch({ file: fileOf(row) }));
     }
     setBusy(false);
-    // Nothing picked arrived: no empty profile instead, the picks stay for
-    // another try. A new profile with nothing picked may start empty.
     if (sources.length === 0 && (mode === "add" || names.size > 0)) return;
     if (onConfirm(normalizeName(nameValue), sources)) close();
   };
@@ -225,7 +186,6 @@ export function TimetablePickerDialog({
       description={mode === "add" ? m.picker_add_text() : m.picker_new_text()}
       closeLabel={m.panel_close()}
       backLabel={m.panel_back()}
-      // Phones: a page of its own, the list is longer than a screen.
       page
       className="compact:max-w-[min(36rem,calc(100%-2rem))]"
       footer={
@@ -234,8 +194,6 @@ export function TimetablePickerDialog({
             {m.cancel()}
           </Button>
           <Button
-            // A new profile may start empty; adding nothing to an existing one
-            // would be a no-op.
             disabled={busy || nameInvalid || (mode === "add" && chosen.size === 0)}
             onClick={() => void confirm()}
           >
@@ -298,9 +256,6 @@ export function TimetablePickerDialog({
             {searching ? m.catalog_loading() : m.picker_none()}
           </p>
         ) : (
-          // The list scrolls inside itself: the dialog keeps its height
-          // however many versions exist. Grouped: new rows first, then the
-          // catalog by folder, then the other profiles' copies.
           <div className="relative -mx-2 flex max-h-[20rem] flex-col gap-3 overflow-y-auto px-2">
             {sectionsOf(rows, query).map((section) => (
               <section key={section.key} className="flex flex-col">
@@ -394,10 +349,6 @@ export function TimetablePickerDialog({
 
 type Section = { key: string; title: string | null; rows: LibraryRow[] };
 
-// The list's sections: rows made in this dialog (uploads, empties) first and
-// untitled, then the catalog by folder ("Catalog · B-EI"), its top level
-// first, then the copies in other profiles. The profile's own copies are left
-// out: they only block.
 function sectionsOf(rows: readonly LibraryRow[], query: string): Section[] {
   const wanted = query.trim().toLocaleLowerCase(getLocale());
   const sections = new Map<string, Section>();
@@ -425,8 +376,7 @@ function sectionsOf(rows: readonly LibraryRow[], query: string): Section[] {
   );
 }
 
-// Status under the name, never beside it: the dialog is too narrow for name,
-// source and the final name on one line at 360px in German.
+// The status goes under the name: beside it, German does not fit at 360px.
 function PickerRow({
   row,
   checked,
@@ -437,16 +387,12 @@ function PickerRow({
 }: {
   row: LibraryRow;
   checked: boolean;
-  // Identical to a picked or held row: greyed out, unchecked, disabled.
   blocked: boolean;
-  // Identical to a timetable the profile holds already.
   inProfile: boolean;
-  // The name the row lands under, when it is picked.
   addedAs: string | undefined;
   onToggle: (checked: boolean) => void;
 }) {
-  // Not the row's key: the label is found by this id, and names in the key may
-  // hold spaces, which end an id there.
+  // Not the row's key: a space in a name would end the id.
   const id = useId();
   return (
     <li className={cn("flex items-center gap-3 py-1.5", blocked && "opacity-50")}>
@@ -486,12 +432,10 @@ function sourceLabel(row: LibraryRow): string {
   return m.picker_source_profile({ name: row.profileName ?? "" });
 }
 
-// When a catalog file last changed, in the UI language.
 function dateLabel(iso: string): string {
   return new Intl.DateTimeFormat(getLocale(), { dateStyle: "medium" }).format(new Date(iso));
 }
 
-// The catalog file a failed row came from, for the error toast.
 function fileOf(row: LibraryRow): string {
   const { origin } = row.source;
   return origin.kind === "catalog" ? origin.path : row.name;

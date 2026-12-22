@@ -15,20 +15,9 @@ import {
   loadProfiles,
 } from "@/lib/primitives/storage";
 
-// The settings' "Debug info": a plain-text report to
-// copy into a bug report. Counts and sizes only: no profile, timetable or
-// subject names, no notes. Built on demand, in the deferred chunk.
-//
-// Launch timings are ms since the navigation started. What happens before
-// that (the system starting the browser, iOS waking a suspended app) no page
-// can see: a launch that felt slow while these numbers stay small was slow
-// outside the app. The service worker's own times (negative: before the
-// navigation start) tell whether it was the worker starting up.
-
 const ms = (value: number | undefined): string =>
   value === undefined || value <= 0 ? "-" : `${Math.round(value)} ms`;
 
-// Characters of localStorage, bytes elsewhere: close enough for sizes.
 function size(amount: number): string {
   if (amount < 1024) return `${amount} B`;
   if (amount < 1024 * 1024) return `${(amount / 1024).toFixed(1)} KB`;
@@ -40,7 +29,6 @@ function time(at: number): string {
   return new Date(at).toISOString();
 }
 
-// "3h 12m", "45s": how long ago, or how long something lasted.
 function span(ms: number): string {
   const s = Math.round(ms / 1000);
   if (s < 60) return `${s}s`;
@@ -51,16 +39,12 @@ function span(ms: number): string {
   return `${Math.floor(h / 24)}d ${h % 24}h`;
 }
 
-// Wall clock against the navigation start: negative is before it.
 function offset(at: number): string {
   const diff = Math.round(at - performance.timeOrigin);
   if (Math.abs(diff) < 60_000) return `${diff} ms`;
   return `${span(Math.abs(diff))} ${diff < 0 ? "before" : "after"}`;
 }
 
-// The service worker's view of this launch: a worker started (or a request
-// seen) long before the navigation start shows time the page's own clock
-// leaves out.
 function workerLaunch(): string[] {
   if (!navigator.serviceWorker?.controller) return [];
   const worker = launch.worker;
@@ -77,7 +61,6 @@ function markAt(name: string): number | undefined {
   return performance.getEntriesByName(name)[0]?.startTime;
 }
 
-// Never throws: a part that fails says so and the rest still shows.
 async function section(title: string, lines: () => Promise<string[]> | string[]) {
   let body: string[];
   try {
@@ -121,7 +104,6 @@ function pageLoad(): string[] {
   ];
   if (entry) {
     lines.push(
-      // 0 bytes over the network: the service worker or the cache answered.
       `page from: ${entry.transferSize > 0 ? "network" : "cache / service worker"}`,
       `service worker started: ${ms(entry.workerStart)}`,
       `page received: ${ms(entry.responseEnd)}`,

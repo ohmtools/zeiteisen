@@ -1,34 +1,23 @@
-# static-web-server inside the container (https://static-web-server.net).
-# The image brings every header the app needs; the reverse proxy adds TLS and
-# what belongs to it (HSTS, Alt-Svc) and compresses (Caddy: encode).
-
 [general]
-# All addresses, IPv6 and IPv4: in an IPv6-only container network
-# "0.0.0.0" (IPv4 only) would leave the server unreachable
+# IPv6 and IPv4: "0.0.0.0" is unreachable in an IPv6-only container network
 host = "::"
 port = 8080
 root = "/public"
 log-level = "warn"
-# Compression is the reverse proxy's job
+# The reverse proxy compresses
 compression = false
 directory-listing = false
-# index.html and s/index.html are symlinks into _site/, written at container
-# start (container-start.sh). Paths resolving outside root stay forbidden.
+# index.html and s/index.html are symlinks into _site/ (container-start.sh)
 disable-symlinks = false
-# Own cache rules instead of the built-in ones (those would cache sw.js long)
+# The built-in rules would cache sw.js for long
 cache-control-headers = false
-# One worker thread per CPU plus at most this many for file reads: stays
-# within TasksMax=32 of the Quadlet on hosts with up to ~20 CPUs
+# With one worker per CPU within the Quadlet's TasksMax=32 on up to ~20 CPUs
 max-blocking-threads = 8
 
 [advanced]
 
-# Every response: revalidate on every request by Last-Modified (index.html,
-# manifest, icons) and lock the page down. No backend and no third party:
-# everything is same-origin except a catalog the user points elsewhere
-# (connect-src https:). Styles need 'unsafe-inline' for the <style> elements
-# libraries inject at runtime; scripts stay 'self' only, which is why
-# public/dark.js is a file and not inline.
+# connect-src https: is for a catalog the user points elsewhere, style-src
+# 'unsafe-inline' for the <style> elements libraries inject at runtime
 [[advanced.headers]]
 source = "**"
 [advanced.headers.headers]
@@ -44,16 +33,15 @@ X-Frame-Options = "DENY"
 X-Permitted-Cross-Domain-Policies = "none"
 
 # Files an older one may replace (the image rolled back, a catalog file
-# restored from a backup): browsers must keep no copy, because the server
-# answers 304 to every file that is not newer than it
+# restored from a backup): the server answers 304 to every file that is not
+# newer than the browser's copy.
 [[advanced.headers]]
 source = "/{sw.js,sw-launch.js,catalog/**}"
 [advanced.headers.headers]
 Cache-Control = "no-store"
 
-# The hashed build files never change. Headers are set by path, whatever the
-# status: the image build puts the names of the real files here
-# (Containerfile), or browsers would keep a 404 for a year
+# The image build puts the names of the real files here (Containerfile), or
+# browsers would keep a 404 for a year.
 [[advanced.headers]]
 source = "/assets/**"
 [advanced.headers.headers]

@@ -24,59 +24,61 @@ function relativeWeekLabel(weekStart: Date, now: Date): string {
   return offset > 0 ? m.week_in({ count: offset }) : m.week_ago({ count: -offset });
 }
 
-// "19.10.–25.10.", "28.12.–3.1.": the shown week's days, written alike for
-// every week. `formatRange` pads days inside one month ("04.–10.01.") and adds
-// the years across two.
 function weekRangeLabel(weekStart: Date): string {
   return `${shortDate(weekStart)}–${shortDate(addDays(weekStart, 6))}`;
 }
 
+// A two-digit week from and to two-digit days and months.
+const WIDEST_WEEK = new Date(2026, 11, 21);
+
+function WidestRelativeLabel() {
+  const labels = [
+    m.week_this(),
+    m.week_following(),
+    m.week_last(),
+    m.week_in({ count: 20 }),
+    m.week_ago({ count: 20 }),
+  ];
+  return (
+    <span className="grid *:col-start-1 *:row-start-1">
+      {labels.map((label) => (
+        <span key={label}>{label}</span>
+      ))}
+    </span>
+  );
+}
+
 type WeekNavProps = {
-  // Monday of the shown week.
   value: Date;
   onChange: (weekStart: Date) => void;
-  // Back to this week and (phones) today's day, as on opening the app.
   onToday: () => void;
-  // Week and day already are today's: nothing to jump to.
   atToday: boolean;
   step: Step;
   className?: string;
 };
 
-// ‹ label · week [today] ›. The label ("This week", "In 4 weeks") opens a
-// month calendar; today sits between it and ›, disabled while week and day
-// are today's already. Compact (one header row): the week number alone, the
-// range from `md`, on `short` screens from 56rem. The ISO week, never the
-// university's own week number.
 export function WeekNav({ value, onChange, onToday, atToday, step, className }: WeekNavProps) {
   const [pickerOpen, setPickerOpen] = useState(false);
-  // "This week" moves on by itself on a page left open past Sunday.
   const now = useNow();
   const compact = step === "compact";
   const pick = (weekStart: Date) => {
     onChange(weekStart);
     setPickerOpen(false);
   };
-  // Another week: the label slides in from its side, like the grid.
   const labelRef = useRef<HTMLSpanElement>(null);
   useSlideOnChange(value.getTime(), (direction) => {
     if (labelRef.current) slideIn(labelRef.current, direction, { distance: 12 });
   });
-  // One line high and wrapping: a range without room wraps out of sight whole,
-  // and what is left stays centred. Half a range would read as another one.
-  const label = (
-    <span
-      ref={labelRef}
-      className="flex h-5 min-w-0 flex-wrap items-center justify-center gap-x-2 overflow-hidden whitespace-nowrap"
-    >
-      {!compact && <span className="text-sm font-medium">{relativeWeekLabel(value, now)}</span>}
+  const labelOf = (week: Date, relative: ReactNode) => (
+    <>
+      {!compact && <span className="text-sm font-medium">{relative}</span>}
       <span
         className={cn(
           "font-mono text-xs",
           compact ? "font-medium text-foreground" : "text-muted-foreground",
         )}
       >
-        {m.week_number({ number: isoWeek(value) })}
+        {m.week_number({ number: isoWeek(week) })}
       </span>
       <span
         className={cn(
@@ -85,12 +87,25 @@ export function WeekNav({ value, onChange, onToday, atToday, step, className }: 
         )}
       >
         {!compact && "· "}
-        {weekRangeLabel(value)}
+        {weekRangeLabel(week)}
+      </span>
+    </>
+  );
+  const row = "flex h-5 min-w-0 items-center justify-center gap-x-2 whitespace-nowrap";
+  const label = (
+    <span className="grid min-w-0 *:col-start-1 *:row-start-1">
+      {step !== "narrow" && (
+        <span aria-hidden className={cn(row, "invisible")}>
+          {labelOf(WIDEST_WEEK, <WidestRelativeLabel />)}
+        </span>
+      )}
+      {/* One line high and wrapping: a range without space wraps out of sight
+          whole, cut in half it would read as another one. */}
+      <span ref={labelRef} className={cn(row, "flex-wrap overflow-hidden")}>
+        {labelOf(value, relativeWeekLabel(value, now))}
       </span>
     </span>
   );
-  // The label opens the picker: a popover, a drawer on phones (the design's
-  // popup group).
   const trigger = (
     <Button
       variant="ghost"
@@ -112,9 +127,6 @@ export function WeekNav({ value, onChange, onToday, atToday, step, className }: 
       >
         <ChevronLeft />
       </Button>
-      {/* The popup's own component, not `Popup`: the week nav is in the
-          first load, and `Popup` would bring every kind (menu, select,
-          dialogs) into it, 25 KB gzip. */}
       <ResponsivePopover
         trigger={trigger}
         open={pickerOpen}
@@ -147,9 +159,6 @@ export function WeekNav({ value, onChange, onToday, atToday, step, className }: 
   );
 }
 
-// A month with its week numbers, the shown week marked, today red; under a
-// divider the way back to this week (user request), disabled while it is
-// shown: the calendar's, so on Sunday the one ending.
 function WeekPicker({
   value,
   now,
@@ -162,8 +171,6 @@ function WeekPicker({
   const thisWeek = calendarWeek(now);
   return (
     <div className="flex flex-col">
-      {/* The shown week is a band, today red (the one accent); no
-          selection of days, a click anywhere picks its week. */}
       <LazyCalendar
         showWeekNumber
         defaultMonth={value}

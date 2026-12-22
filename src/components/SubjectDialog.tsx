@@ -43,29 +43,19 @@ import {
 } from "@/lib/edit";
 import { dayName, isClassDate, kindName, repeatTypeName, subjectName } from "@/lib/subjects";
 
-// What the editor works on: a subject of the timetable by index, or a new one.
 export type SubjectTarget = { timetable: Timetable; index: number | null };
 
 type Props = {
   target: SubjectTarget | null;
-  // Every timetable on the device: the suggestions are learnt from them.
   library: readonly Timetable[];
   onOpenChange: (open: boolean) => void;
-  // The timetable's subjects after the edit or addition.
   onSave: (subjects: Subjects<TimetableSubjectExtra>) => void;
-  // Deletes the edited class: no question, the toast offers "Undo".
   onDelete: (index: number) => void;
 };
 
 const KINDS = Object.values(Kind);
 
-// One dialog to add, edit and delete a subject (`Popup`: a dialog, a drawer
-// on phones). It never saves a subject the timetable already holds in exactly
-// that form. That any change ends a catalog timetable's catalog updates was
-// asked about before it opened, in `SubjectEditor`.
 export function SubjectDialog({ target, library, onOpenChange, onSave, onDelete }: Props) {
-  // The last target stays while the dialog closes, so it leaves with its
-  // content.
   const [shown, setShown] = useState(target);
   if (target !== null && target !== shown) setShown(target);
   if (!shown) return null;
@@ -103,13 +93,8 @@ function SubjectEditor({
   const { timetable, index } = target;
   const original = index === null ? null : timetable.subjects.getSubject(index);
   const [draft, setDraft] = useState<SubjectDraft>(() => draftOf(original ?? undefined));
-  // Field problems show once the user tried to save, not while they type.
   const [tried, setTried] = useState(false);
   const id = useId();
-  // Every opening starts from the stored subject: the editor stays mounted
-  // while closed, and the same timetable and index may name another class by
-  // now (one before it deleted) or none ("Add" again). Only the fields are
-  // keyed per opening, the `Popup` stays (`components/NOTES.md`).
   const [wasOpen, setWasOpen] = useState(open);
   const [openings, setOpenings] = useState(0);
   if (wasOpen !== open) {
@@ -123,37 +108,28 @@ function SubjectEditor({
 
   const result = subjectOfDraft(draft);
   const subject = "subject" in result ? result.subject : null;
-  // The form trims what it reads: a subject stored with a space at an end
-  // (catalog, files) is unchanged as long as the form gives it back trimmed.
   const reread = subjectOfDraft(draftOf(original ?? undefined));
   const trimmed = original !== null && "subject" in reread ? reread.subject : null;
   const unchanged =
     subject !== null &&
     original !== null &&
     (sameSubject(subject, original) || (trimmed !== null && sameSubject(subject, trimmed)));
-  // Not while unchanged: a class and its fresh copy (`SubjectCopyDialog`) are
-  // the same until one is edited.
+  // A class and its fresh copy are the same until one is edited.
   const duplicate =
     subject !== null && !unchanged && isDuplicate(timetable.subjects, subject, index ?? undefined);
   const problems = new Set(tried ? result.problems : []);
-  // The field whose text the hash could not tell apart says so.
   const quoteProblem = (text: string) =>
     problems.has("quote") && breaksHash(text.trim()) ? m.subject_error_quote() : null;
   const { degrees } = use(OverridesContext);
-  // Name hints come from the draft's own degree file only, its codes as
-  // written there: the table's keys are upper case.
   const table = degreeTableOf(draft.degreeProgram || undefined, degrees);
   const suggestions = suggestionsFor(
     library,
     draft,
     Object.values(table ?? {}).map((info) => info.code),
   );
-  // Every file on the device; the draft's own stays listed even when its file
-  // is not, so an edit never drops it silently.
   const programs = [
     ...new Set([...Object.keys(degrees), draft.degreeProgram].filter(Boolean)),
   ].sort((a, b) => a.localeCompare(b));
-  // "" is none.
   const programItems = [
     { value: "", label: m.subject_degree_program_none() },
     ...programs.map((program) => ({ value: program, label: program })),
@@ -166,9 +142,6 @@ function SubjectEditor({
   const form = useRef<HTMLFormElement>(null);
   const save = () => {
     if (!subject) {
-      // The messages stand at their fields, mostly scrolled out of sight of
-      // the button: go to the first one. On every refused press, so not in an
-      // effect on `tried`, which stays true.
       flushSync(() => setTried(true));
       const broken = form.current?.querySelector<HTMLElement>(
         "[aria-invalid=true], [data-problem]",
@@ -178,8 +151,6 @@ function SubjectEditor({
       return;
     }
     if (duplicate || unchanged) return;
-    // An edited subject keeps its place and selection, a new one arrives
-    // enabled.
     onSave(
       index === null
         ? timetable.subjects.withAdded(subject, { enabled: true })
@@ -199,9 +170,7 @@ function SubjectEditor({
       description={m.subject_dialog_text({ timetable: timetable.name })}
       closeLabel={m.panel_close()}
       backLabel={m.panel_back()}
-      // Phones: a page of its own, the form is longer than a screen.
       page
-      // Taller than the screen: header and footer stay, the form scrolls.
       className="compact:grid-rows-[auto_minmax(0,1fr)_auto]"
       footer={
         <>
@@ -276,9 +245,7 @@ function SubjectEditor({
             multiple
             className="flex-wrap"
             value={draft.kinds}
-            // The kinds keep their file order ("Ue,SU" stays): it is part of
-            // the subject's key, which ties its classes together. A new kind
-            // goes last.
+            // The kinds keep the file's order: it is part of the subject's key.
             onValueChange={(values) =>
               change({
                 kinds: [
@@ -311,8 +278,6 @@ function SubjectEditor({
           />
         </Field>
 
-        {/* The rhythms' names are long: a row of their own on phones, all but
-            the day's width from compact on. */}
         <div className="flex flex-col gap-4 compact:flex-row">
           <Field label={m.subject_repeat()} htmlFor={id + "repeat"} className="compact:flex-1">
             <Popup<RepeatType>
@@ -384,7 +349,7 @@ function SubjectEditor({
           </span>
         </label>
 
-        {/* Enter in any field saves; the footer holds the visible button. */}
+        {/* Enter in any field saves. */}
         <button type="submit" hidden />
       </form>
 
@@ -424,7 +389,6 @@ function Field({
   label: string;
   className?: string;
   htmlFor?: string;
-  // What is wrong with the field, worded; nothing while it is fine.
   problem?: string | null;
   children: React.ReactNode;
 }) {
@@ -458,11 +422,6 @@ function Notice({ destructive, children }: { destructive?: boolean; children: Re
   );
 }
 
-// Start and end with the usual slots in their lists; a start that begins a
-// usual slot fills in its end, unless the user already set one of their own.
-// Judged when the start field is entered: typing passes through times in
-// between (09:45, 08:45, 08:00) that begin no usual slot. What is wrong with
-// the two stands right under them.
 function TimeInputs({
   slot,
   suggestions,
@@ -565,8 +524,6 @@ function PlaceInputs({
   );
 }
 
-// A weekly slot: the usual times as one-click chips, then start, end and
-// where.
 function SlotEditor({
   slot,
   suggestions,
@@ -633,9 +590,6 @@ function SlotChips({
   );
 }
 
-// Listed dates, each with its own time and room, and the usual slots as chips
-// like the weekly slot has. "A week later" repeats the last one; the calendar
-// picks many at once, each new one taking the time and room of the last.
 function DatesEditor({
   draft,
   suggestions,
@@ -653,7 +607,6 @@ function DatesEditor({
   const id = useId();
   const setRow = (i: number, patch: Partial<SubjectDraft["dates"][number]>) =>
     onChange(dates.map((one, j) => (j === i ? { ...one, ...patch } : one)));
-  // Said in the row itself: below a long list nobody saw it.
   const badDate = (dated: SubjectDraft["dates"][number]) =>
     problems.has("date") && !isClassDate(dated.date);
   const valid = dates
@@ -730,15 +683,12 @@ function DatesEditor({
         <CalendarPlus data-icon="inline-start" />
         {dates.length === 0 ? m.subject_add_date() : m.subject_next_date()}
       </Button>
-      {/* Many dates at once: a month opening in place (`Expand`), not a
-          popover, which would stand over the dialog (DESIGN.md, "Popups"). */}
       <Expand title={m.subject_pick_dates()} icon={<CalendarRange data-icon="inline-start" />}>
         <LazyCalendar
           mode="multiple"
           selected={valid}
           defaultMonth={valid[valid.length - 1]}
           onSelect={(picked) => onChange(withDates(draft, picked ?? []))}
-          // Its own ground is a card's or a popover's, not a dialog's glass.
           className="bg-transparent p-0"
         />
       </Expand>

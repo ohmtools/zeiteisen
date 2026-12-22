@@ -16,7 +16,6 @@ export function boolArrayToBase64Url(bits: boolean[]): string {
 
   const base64 = btoa(binary);
 
-  // base64 -> base64url
   return base64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
@@ -25,7 +24,6 @@ export function base64UrlToBoolArray(base64url: string, bitLength: number): bool
     throw new Error("bitLength must be a non-negative integer");
   }
 
-  // base64url -> base64
   let base64 = base64url.replace(/-/g, "+").replace(/_/g, "/");
   const pad = base64.length % 4;
   if (pad) {

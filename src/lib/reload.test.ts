@@ -2,8 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { reloadNewest } from "@/lib/reload";
 
 const reload = vi.fn();
-const withWorker = (waiting: unknown) =>
-  // No `controller`: a page no worker controls, the very first visit.
+const uncontrolledPage = (waiting: unknown) =>
   vi.stubGlobal("navigator", { serviceWorker: { getRegistration: async () => ({ waiting }) } });
 
 beforeEach(() => {
@@ -27,7 +26,7 @@ function worker() {
 
 it("lets a waiting version take over, then reloads", async () => {
   const { target, become } = worker();
-  withWorker(target);
+  uncontrolledPage(target);
   await reloadNewest();
   expect(target.postMessage).toHaveBeenCalledWith({ type: "SKIP_WAITING" });
   become("activating");
@@ -37,7 +36,7 @@ it("lets a waiting version take over, then reloads", async () => {
 });
 
 it("reloads anyway when the waiting version does not take over", async () => {
-  withWorker(worker().target);
+  uncontrolledPage(worker().target);
   await reloadNewest();
   expect(reload).not.toHaveBeenCalled();
   vi.advanceTimersByTime(3000);
@@ -45,7 +44,7 @@ it("reloads anyway when the waiting version does not take over", async () => {
 });
 
 it("reloads at once with nothing waiting, or without service workers", async () => {
-  withWorker(null);
+  uncontrolledPage(null);
   await reloadNewest();
   vi.stubGlobal("navigator", {});
   await reloadNewest();

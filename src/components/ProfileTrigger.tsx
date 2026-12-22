@@ -4,10 +4,6 @@ import { cn } from "cn";
 import { m } from "@/i18n";
 import { Button } from "@/components/ui/button";
 
-// The app's logo (`public/logo.svg`, inline so it is there without a fetch),
-// first in the header: the glyph without a backdrop, cropped to it. Its ink
-// is the text colour, lit from above on both grounds (the lighter end is on
-// top); the shadow is fainter on the light one.
 export function AppLogo({ className }: { className?: string }) {
   const id = useId();
   return (
@@ -59,10 +55,6 @@ export function AppLogo({ className }: { className?: string }) {
   );
 }
 
-// What the profile menu's trigger shows: the active profile's name and the
-// up-down chevrons (the logo stands before it, `HeaderBrand`). Also the
-// disabled look-alike App shows while the menu (deferred chunk) loads, so
-// nothing shifts.
 export function ProfileTriggerContent({ name }: { name: string }) {
   return (
     <>
@@ -74,10 +66,7 @@ export function ProfileTriggerContent({ name }: { name: string }) {
   );
 }
 
-// A long name truncates instead of pushing the header's buttons over each
-// other or off the screen: on phones `shrink` does it (buttons do not shrink by
-// default), from compact on the shell keeps the brand's width, so the trigger
-// is capped. 7rem on `short` screens: one row holds everything from 740px on.
+// Buttons do not shrink by default: a long name would run under the header's.
 export const PROFILE_TRIGGER =
   "-ml-2 h-9 min-w-0 shrink gap-2 px-2 text-sm compact:max-w-56 wide:max-w-80 short:max-w-28";
 

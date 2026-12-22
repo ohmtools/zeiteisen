@@ -1,61 +1,113 @@
 name: Release
 
-# Runs when a version tag is pushed (`npm run release` tags the version in
-# package.json). Releases are immutable once published, so this workflow
-# creates the release itself and publishes it last:
-# 1. lint, tests, build; the build as a ZIP on a draft release
-# 2. the container image (build + static-web-server) on the GitHub Container
-#    Registry as ghcr.io/<owner>/<repo>
-# 3. publishes the release
-# A tag with a hyphen (v1.3.0-rc.1) is a pre-release: no "latest" image.
-# The repository variable VITE_SITE_URL (e.g. https://zeiteisen.example.org)
-# gives the ZIP's link previews their image. The image takes it at runtime
-# instead (SITE_URL, see container-start.sh).
+# Published releases are immutable: this prepares a draft and publishes it last, or leaves that
+# to a person.
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: current = the version in package.json
+        type: choice
+        default: current
+        options: [current, patch, minor, major]
+      notes:
+        description: Description in Markdown, published at once; empty = a draft to write it in
+        type: string
+
+concurrency: release
 
 jobs:
   assets:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      sha: ${{ steps.push.outputs.sha }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
-      - name: Tag matches the version in package.json
+      - name: Set the version
+        id: version
         env:
-          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+          BUMP: ${{ inputs.version }}
         run: |
-          version="v$(node -p 'require("./package.json").version')"
-          if [ "$version" != "$TAG" ]; then
-            echo "::error::Tag $TAG, but package.json has $version"
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Releases are made from main only"
             exit 1
           fi
+          current() { echo "v$(node -p 'require("./package.json").version')"; }
+          tagged_commit() { git ls-remote origin "refs/tags/$1" "refs/tags/$1^{}" | tail -n 1 | cut -f 1; }
+          raise() { npm version "$1" --no-git-tag-version > /dev/null; }
+
+          [ "$BUMP" = current ] || raise "$BUMP"
+          tag="$(current)"
+          at="$(tagged_commit "$tag")"
+          if [ "$BUMP" = current ] && [ "$at" = "$(git rev-parse HEAD)" ]; then
+            # Tagged, but the run broke off before the release: carry on with it
+            if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+              echo "::error::$tag has a release or a draft already and main has nothing new"
+              exit 1
+            fi
+          elif [ "$BUMP" = current ] && [ -n "$at" ]; then
+            raise patch
+            tag="$(current)"
+            at="$(tagged_commit "$tag")"
+          fi
+          if [ -n "$at" ] && [ "$at" != "$(git rev-parse HEAD)" ]; then
+            echo "::error::$tag exists already"
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "$tag" >> "$GITHUB_STEP_SUMMARY"
       - run: npm ci
       - run: npm run lint
       - run: npm test
       - run: npm run build
         env:
           VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
+      # GITHUB_TOKEN pushes start no other workflow
+      - name: Push the version and the tag
+        id: push
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          refs=("refs/tags/$TAG")
+          if ! git diff --quiet -- package.json package-lock.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package.json package-lock.json
+            git commit --no-verify -m "Version ${TAG#v}"
+            refs+=("HEAD:refs/heads/main")
+          fi
+          git tag -f "$TAG"
+          git push --atomic origin "${refs[@]}"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Draft the release with the build as a ZIP
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ steps.version.outputs.tag }}
+          NOTES: ${{ inputs.notes }}
         run: |
           name="${GITHUB_REPOSITORY#*/}-${TAG//\//-}.zip"
           (cd dist && zip -qr9 "../$name" .)
           sha256sum "$name" > "$name.sha256"
           pre=""
           [[ "$TAG" == *-* ]] && pre="--prerelease"
+          # Through a file: the Markdown arrives as it was written
+          notes=(--generate-notes)
+          if [ -n "$NOTES" ]; then
+            printf '%s\n' "$NOTES" > "$RUNNER_TEMP/notes.md"
+            notes=(--notes-file "$RUNNER_TEMP/notes.md")
+          fi
           gh release create "$TAG" "$name" "$name.sha256" --repo "$GITHUB_REPOSITORY" \
-            --draft --verify-tag --title "$TAG" --generate-notes $pre
+            --draft --verify-tag --title "$TAG" "${notes[@]}" $pre
 
   image:
-    # Publish only after lint and tests above passed
     needs: assets
     runs-on: ubuntu-latest
     permissions:
@@ -63,6 +115,8 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.assets.outputs.tag }}
       - uses: docker/setup-buildx-action@v4
       - uses: docker/login-action@v4
         with:
@@ -73,13 +127,15 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository }}
-          # v1.2.3 -> tags v1.2.3, 1.2.3, 1.2; "latest" only for regular releases (no pre-release)
           tags: |
-            type=ref,event=tag
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=${{ needs.assets.outputs.tag }}
+            type=semver,pattern={{version}},value=${{ needs.assets.outputs.tag }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ needs.assets.outputs.tag }}
           flavor: |
-            latest=${{ !contains(github.ref_name, '-') }}
+            latest=${{ !contains(needs.assets.outputs.tag, '-') }}
+          # github.sha is the commit before the version commit
+          labels: |
+            org.opencontainers.image.revision=${{ needs.assets.outputs.sha }}
       - uses: docker/build-push-action@v7
         with:
           context: .
@@ -87,20 +143,30 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          # No provenance attestation: otherwise ghcr lists index, image and attestation as
-          # three versions
+          # Otherwise ghcr lists index, image and attestation as three versions
           provenance: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
   publish:
-    # Last: the release only appears once ZIP and image both exist
-    needs: image
+    needs: [assets, image]
     runs-on: ubuntu-latest
     permissions:
+      # Drafts are visible to writers only
       contents: write
     steps:
-      - env:
+      - name: Publish the release or link its draft, now that ZIP and image exist
+        env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+          TAG: ${{ needs.assets.outputs.tag }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          url() { gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url --jq .url; }
+          if [ -n "$NOTES" ]; then
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+            link="$(url)"
+            echo "### [$TAG is published]($link)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            link="$(url)"
+            echo "### [Write the description of $TAG and publish it](${link/\/tag\///edit/})" >> "$GITHUB_STEP_SUMMARY"
+          fi

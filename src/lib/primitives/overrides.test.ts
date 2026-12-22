@@ -17,7 +17,6 @@ const info = (code: string, en: string) => ({
   test: { de: "t", en: "t" },
 });
 
-// The same code means something else in each file: nothing is merged.
 const tables: Overrides["degrees"] = {
   BEI: { M1: info("M1", "Maths 1"), TEG: info("TEG", "Electrical Engineering") },
   XYZ: { M1: info("M1", "Materials 1"), "CSEC1/1": info("CSEC1/1", "Security") },
@@ -26,7 +25,6 @@ const tables: Overrides["degrees"] = {
 describe("subjectInfoOf", () => {
   it("looks a subject up in the file its degreeProgram names only", () => {
     expect(subjectInfoOf("m1", "XYZ", tables)?.name.en).toBe("Materials 1");
-    // Not in that file, even though another file knows it.
     expect(subjectInfoOf("CSEC1/1", "BEI", tables)).toBeUndefined();
     expect(subjectInfoOf("CSEC1/1", "XYZ", tables)?.code).toBe("CSEC1/1");
   });
@@ -65,10 +63,8 @@ describe("overridesOf", () => {
     "locations.json": {},
     "degrees/BEI.degree": {},
     "degrees/XYZ.degree": {},
-    // Not flat: never a degree program.
     "degrees/ee/ABC.degree": {},
   });
-  // Stale copies (other hash than the index) still count.
   const cache: CatalogCache = {
     index: catalog.index,
     files: {
@@ -79,7 +75,7 @@ describe("overridesOf", () => {
     },
   };
 
-  it("keys each catalog file by its degreeProgram, drops broken ones", () => {
+  it("keys the catalog files by degreeProgram, stale copies included, broken or nested ones not", () => {
     const overrides = overridesOf(catalog, cache, { locations: null, degrees: [] });
     expect(overrides.locations.WE?.name).toBe("Catalog");
     expect(Object.keys(overrides.degrees)).toEqual(["BEI"]);

@@ -27,24 +27,10 @@ import {
   type NotesPiece,
 } from "@/lib/notes";
 
-// Links from the notes to a Termin: `@[2026-10-26 09:45 MA3 Ue 2.1]`, the
-// date, the start time and the class (name, kinds, group) in words; or to
-// every Termin of a class, `@[MA3 Ue 2.1]` (user request), which shows its
-// next one. Readable
-// in the text area, and when its Termin is gone the app can say what no
-// longer fits (another time, switched off, in another profile). Plain text in
-// `tt.notes.v1`, so the notes stay a string. Was a hash of the same fields
-// (user decision, 2026-10-25: a hash tells nothing once it no longer fits).
-
-// What a link points at (`MentionFields`): one Termin, a date and a time
-// alone (the picker's); every Termin of the class, no date at all (the
-// picker's "Every date"); else, typed by hand only, the Termine fitting the
-// label on the days named, from / up to a day, or both.
 export type MentionTarget = MentionFields;
 
 export { labelParts };
 
-// A link to one Termin.
 type OneTarget = MentionTarget & { days: [string]; time: string; from: null; until: null };
 
 export function isOne<T extends MentionTarget>(mention: T): mention is T & OneTarget {
@@ -56,12 +42,10 @@ export function isOne<T extends MentionTarget>(mention: T): mention is T & OneTa
   );
 }
 
-// A link to every Termin of what its label names, whatever the date.
 export function isEvery(mention: MentionTarget): boolean {
   return mention.days.length === 0 && mention.from === null && mention.until === null;
 }
 
-// The text of a link like `mention` (one Termin aside), naming `label`.
 export function withLabel(mention: MentionTarget, label: string): string {
   const dates = [
     ...mention.days,
@@ -72,11 +56,6 @@ export function withLabel(mention: MentionTarget, label: string): string {
   return `@[${[...dates, label].filter(Boolean).join(" ")}]`;
 }
 
-// Whether a block lies in a link's dates: any for every Termin; else one
-// of the days named (at its time, if given), or in the span: from a day on,
-// up to one, or between the two; from after up to (`@[2026-12-01+
-// 2026-11-01- …]`) is the two ends, outside the gap. On a bound day the
-// time bounds the start. The general view's blocks have no date.
 function inSpan(mention: MentionTarget, meeting: Entry["meeting"]): boolean {
   if (isEvery(mention)) return true;
   if (meeting.date === null) return false;
@@ -92,14 +71,10 @@ function inSpan(mention: MentionTarget, meeting: Entry["meeting"]): boolean {
   return after || before;
 }
 
-// A link to days named alone, not from / up to one: those days are all it can
-// stand for, wherever they lie.
 function isDays(mention: MentionTarget): boolean {
   return mention.days.length > 0 && mention.from === null && mention.until === null;
 }
 
-// The last day a link can name, `null` when it runs on without end: past
-// once that day is.
 export function lastDay(mention: MentionTarget): string | null {
   const { days, from, until } = mention;
   if (isEvery(mention) || (from !== null && (until === null || from > until))) return null;
@@ -111,8 +86,6 @@ export function lastDay(mention: MentionTarget): string | null {
   );
 }
 
-// A name as a label holds it: one space between words, nothing that would
-// end the link early or read as its date or time ("Klausur 10h00").
 function labelName(name: string): string {
   return name
     .replace(/@\[|[\]\n]/g, " ")
@@ -128,7 +101,6 @@ function labelName(name: string): string {
     .join(" ");
 }
 
-// "MA3 SU,Ue 2.1": the class a link names, readable in the text area.
 export function mentionLabel(subject: Subject): string {
   return [
     labelName(subject.name),
@@ -139,19 +111,14 @@ export function mentionLabel(subject: Subject): string {
     .join(" ");
 }
 
-// The text a link to this Termin on its date is written as.
 export function mentionToken(entry: Entry): string {
   return `@[${entry.meeting.date} ${formatTime(entry.meeting.startTime)} ${mentionLabel(entry.subject)}]`;
 }
 
-// The text a link to every Termin of this class is written as.
 export function classToken(subject: Subject): string {
   return `@[${mentionLabel(subject)}]`;
 }
 
-// Whether the link points at this block: date, start, name, kinds, group; a
-// link to every Termin at each block its label fits (the general view's
-// too), a bound one at those in its span.
 export function mentionMatches(
   mention: MentionTarget,
   entry: Pick<Entry, "subject" | "meeting">,
@@ -166,29 +133,22 @@ export function mentionMatches(
   );
 }
 
-// Names compare in any case ("ma3" is "MA3"), like the kinds.
 function sameName(subject: Subject, parts: LabelParts): boolean {
   return labelName(subject.name).toLowerCase() === parts.name.toLowerCase();
 }
 
-// Whether a label (in any order and case) names exactly this class.
 export function namesClass(label: string, subject: Subject): boolean {
   return labelReadings(label).some((parts) => sameClass(parts, subject));
 }
 
-// The reading of a label (`labelReadings`) that fits this class, if one does.
 function fitting(label: string, subject: Subject): LabelParts | undefined {
   return labelReadings(label).find((parts) => fits(parts, subject));
 }
 
-// The parts a label names, read the way that fits `subject` where one does:
-// what a chip shows.
 export function partsFor(label: string, subject: Subject): LabelParts | null {
   return fitting(label, subject) ?? labelReadings(label)[0] ?? null;
 }
 
-// A link to one Termin: the very class (its kinds in any order), no group
-// being one too.
 function sameClass(parts: LabelParts, subject: Subject) {
   return (
     sameName(subject, parts) &&
@@ -199,12 +159,6 @@ function sameClass(parts: LabelParts, subject: Subject) {
   );
 }
 
-// A link to every Termin: the parts its label names, the others any, in any
-// case. Kinds named are among the class's (user decision: `@[MA3 Ue]` takes
-// "MA3 SU,Ue" too), a missing group is left open: `@[MA3]` every MA3,
-// `@[MA3 Ue]` everything of MA3 with Ue, `@[MA3 2.1]` its group 2.1 of every
-// kind (user request: typed by hand only, nowhere offered or explained in
-// the app). The picker's whole labels follow the same rule.
 function fits(parts: LabelParts, subject: Subject) {
   return (
     sameName(subject, parts) &&
@@ -214,8 +168,6 @@ function fits(parts: LabelParts, subject: Subject) {
   );
 }
 
-// A label naming the same parts as `parts` for `subject`: where a link to
-// every Termin goes when its class changes.
 function labelLike(parts: LabelParts, subject: Subject): string {
   const shaped = [
     labelName(subject.name),
@@ -228,13 +180,10 @@ function labelLike(parts: LabelParts, subject: Subject): string {
 }
 
 export type Mention = Extract<NotesPiece, { kind: "mention" }> & {
-  // The line holding it, and the heading above that line ("" before any, and
-  // for a link in a heading: its own line says it already).
   line: NotesLine;
   heading: string;
 };
 
-// Every link to a Termin in the notes, with its line and heading.
 export function mentionsIn(lines: readonly NotesLine[]): Mention[] {
   const found: Mention[] = [];
   let heading = "";
@@ -248,8 +197,6 @@ export function mentionsIn(lines: readonly NotesLine[]): Mention[] {
   return found;
 }
 
-// A line as words: a link to a Termin by its label, the one starting at
-// `skip` left out (the block's own details need not name the block).
 export function plainText(pieces: readonly NotesPiece[], skip?: number): string {
   return pieces
     .map((piece) =>
@@ -265,14 +212,10 @@ export function mentionsOfText(text: string): Mention[] {
   return mentionsIn(notesLines(text));
 }
 
-// Every subject of a timetable switched on: where a link to a switched-off
-// class is still found.
 function allOn(timetable: Timetable): Timetable {
   return { ...timetable, subjects: timetable.subjects.withMappedExtra(() => ({ enabled: true })) };
 }
 
-// The blocks of a profile on a date, the switched-off ones too or not, each
-// week built once.
 function dayLookup(dates: SemesterDates | null) {
   const weeks = new Map<string, Entry[]>();
   return (profile: Profile, all: boolean, date: string): Entry[] => {
@@ -290,9 +233,6 @@ function dayLookup(dates: SemesterDates | null) {
   };
 }
 
-// Every dated block of a profile, the switched-off ones too or not, in the
-// days the picker offers (`pickerRange`), in order: where a link to every
-// Termin of a class finds its next one. Built once per profile.
 function classLookup(dates: SemesterDates | null, today: Date) {
   const built = new Map<string, Entry[]>();
   return (profile: Profile, all: boolean): Entry[] => {
@@ -309,7 +249,6 @@ function classLookup(dates: SemesterDates | null, today: Date) {
   };
 }
 
-// Dated blocks in time order.
 function byDate(a: Entry, b: Entry): number {
   return (
     a.meeting.date!.localeCompare(b.meeting.date!) ||
@@ -317,27 +256,17 @@ function byDate(a: Entry, b: Entry): number {
   );
 }
 
-// The next block of those (today's included), else the last one.
 export function nextOf(entries: readonly Entry[], today: Date): Entry | undefined {
   const from = isoDay(today);
   return entries.find(({ meeting }) => meeting.date! >= from) ?? entries.at(-1);
 }
 
-// What became of a link's Termin: in the active profile's grid (`ok`),
-// switched off there (`off`), only in another profile (`elsewhere`), or
-// nowhere (`broken`, with the active profile's blocks of the same name that
-// day: the same class first, at another time). A link to every Termin of a
-// class stands for its next one; broken, its candidates are the active
-// grid's classes of that name, each by its next Termin the link can take.
-// `classLeft`: a profile still has the class, only no Termin of it fits.
 export type MentionStatus =
   | { kind: "ok"; entry: Entry }
   | { kind: "off"; entry: Entry }
   | { kind: "elsewhere"; entry: Entry; profile: ProfileName }
   | { kind: "broken"; candidates: Relink[]; classLeft: boolean };
 
-// A block a red link can point at instead: the link's text then, and the
-// start time in it, if any.
 export type Relink = { entry: Entry; text: string; time: string | null };
 
 export function mentionResolver(
@@ -349,8 +278,6 @@ export function mentionResolver(
   const day = dayLookup(dates);
   const classes = classLookup(dates, today);
   const active = profiles.find((profile) => profile.name === activeName);
-  // Where a link to several can find its next Termin: on the days it names,
-  // else in the days the picker offers.
   const among = (mention: MentionTarget, profile: Profile, all: boolean): Entry[] =>
     isDays(mention)
       ? mention.days.flatMap((date) => day(profile, all, date)).sort(byDate)
@@ -408,10 +335,6 @@ export function mentionResolver(
   };
 }
 
-// A link to several, linked again to the class of `entries`: its dates stay,
-// and its time where the class meets then, else the class's own (none when
-// it has several, as the picker writes it). `null` when the class does not
-// meet on those dates: that link would be as red.
 function relinked(mention: MentionTarget, entries: readonly Entry[], today: Date): Relink | null {
   const within = (target: MentionTarget) =>
     entries.filter((entry) => inSpan(target, entry.meeting));
@@ -428,18 +351,6 @@ function relinked(mention: MentionTarget, entries: readonly Entry[], today: Date
     : null;
 }
 
-// Links whose class changed with a profile change (an edit, a catalog
-// update, a deletion): `before` and `after` are the profiles around it.
-// A link to every Termin of a class (bound or not) looks for the class
-// alone (any time, any date) and follows it as a class, its dates and time
-// kept; one to days alone is lost once no Termin fits on those days, also
-// when it followed.
-// A link to the class in the profile edited (`relinkIn`) follows it where
-// that is clear (the one subject that changed in its timetable, on the same
-// date, at the same start or its only one that day), even when another
-// profile still holds the class as it was. A link found somewhere before and
-// nowhere after is counted `lost`. Switching off or another active profile
-// changes nothing here: a link is looked for with every subject switched on.
 export function followMentions(
   text: string,
   before: readonly Profile[],
@@ -464,7 +375,6 @@ export function followMentions(
   ) => profiles.some((profile) => find(profile, day, mention));
   const editedBefore = before.find((profile) => profile.name === relinkIn);
   const editedAfter = after.find((profile) => profile.name === relinkIn);
-  // Whether a link to several still stands for something.
   const stands = (
     profiles: readonly Profile[],
     day: ReturnType<typeof dayLookup>,
@@ -484,7 +394,6 @@ export function followMentions(
     next = next.slice(0, mention.start) + token + next.slice(mention.start + mention.text.length);
     moved++;
   };
-  // From the end, so the offsets before each link still hold.
   for (const mention of mentionsOfText(text).reverse()) {
     if (!isOne(mention)) {
       let label = mention.label;
@@ -513,8 +422,6 @@ export function followMentions(
   return { text: next, moved, lost };
 }
 
-// Where a class a label names is in a profile, switched off or not, and the
-// label's reading that names it.
 function classIn(
   profile: Profile | undefined,
   label: string,
@@ -530,7 +437,6 @@ function classIn(
   return null;
 }
 
-// The subject a class became in its profile after the change.
 function followedClass(
   was: { timetable: Timetable; index: number },
   after: Profile,
@@ -542,7 +448,6 @@ function followedClass(
   return index === null ? null : subjects[index];
 }
 
-// The block a link's class became in its profile after the change.
 function followed(
   before: Profile,
   was: Entry,
@@ -565,9 +470,6 @@ function followed(
   );
 }
 
-// Where the subject at `index` went: every subject equal on both sides pairs
-// up; if what is left is this one and exactly one new subject, that is it.
-// Anything less clear (several changed at once) follows nothing.
 export function successorIndex(
   before: readonly Subject[],
   after: readonly Subject[],
@@ -584,18 +486,12 @@ export function successorIndex(
   return unmatched.length === 1 && unmatched[0] === index && fresh.length === 1 ? fresh[0] : null;
 }
 
-// One class at one weekday and time with every date it meets on: a row of
-// the Termin picker.
 export type Series = {
   key: string;
-  // The first of its blocks: name, kinds, group, weekday, time.
   entry: Entry;
   dates: Entry[];
 };
 
-// The days the picker offers: the lecture period, widened to every listed
-// date of the profile (exams) that can be meant (`isClassDate`); without dates
-// eight weeks back and half a year on.
 export function pickerRange(
   timetables: readonly Timetable[],
   dates: SemesterDates | null,
@@ -618,8 +514,6 @@ export function pickerRange(
   return { start, end };
 }
 
-// Every class of the profile's grid in `range`, by weekday and time, each
-// with its dates in order.
 export function seriesIn(
   timetables: readonly Timetable[],
   dates: SemesterDates | null,
@@ -648,11 +542,6 @@ export function seriesIn(
   );
 }
 
-// What the picker's field narrows by: words (name, kind, group, room, …)
-// and at most one day: a date ("9.11", "9.11.2026"), "heute" / "today",
-// "morgen" / "tomorrow", a weekday ("mi", "wed") or a calendar week
-// ("kw46", "cw46"). `group`: the date was typed like a group ("2.1", no
-// dot after it, no year), so a class of that group reads it as its group.
 export type MentionQuery = {
   words: string[];
   date: string | null;
@@ -689,7 +578,6 @@ export function parseMentionQuery(query: string, today: Date): MentionQuery {
   for (const token of query.toLowerCase().split(/\s+/).filter(Boolean)) {
     const date = /^(\d{1,2})\.(\d{1,2})(\.?)(\d{4})?$/.exec(token);
     const week = /^(?:kw|cw)(\d{1,2})$/.exec(token);
-    // "31.2" is no day: a word, not the 3rd of March.
     const found = date && dateOf(today, Number(date[1]), Number(date[2]) - 1, date[4]);
     if (date && found) {
       parsed.date = isoDay(found);
@@ -711,21 +599,15 @@ export function parseMentionQuery(query: string, today: Date): MentionQuery {
   return parsed;
 }
 
-// A typed date: with its year, else the nearest; `null` when there is no
-// such day.
 function dateOf(today: Date, day: number, month: number, year: string | undefined): Date | null {
   return year ? realDate(Number(year), month, day) : nearestDate(today, month, day);
 }
 
-// That day, `null` when it does not exist (`new Date` would roll 31.2. over
-// into March).
 function realDate(year: number, month: number, day: number): Date | null {
   const date = new Date(year, month, day);
   return date.getMonth() === month && date.getDate() === day ? date : null;
 }
 
-// "9.11" without a year: the 9.11. closest to today (last year's in
-// January, next year's in December), of the three years those that have it.
 function nearestDate(today: Date, month: number, day: number): Date | null {
   const year = today.getFullYear();
   return [year - 1, year, year + 1]
@@ -743,16 +625,10 @@ function nearestDate(today: Date, month: number, day: number): Date | null {
 
 export type PickerRow = {
   series: Series;
-  // The block a press links to: its next date, or the date the query named.
   entry: Entry;
-  // The query named a day or a week: the row stands for that one date.
   exact: boolean;
 };
 
-// The picker's rows for `query`: a row per class whose words match, linking
-// to its next date (today included); with a day or week in the query, a row
-// per date of it instead. `haystack` gives what a class's words are matched
-// against (names, kinds in the UI's language, group, room).
 export function pickerRows(
   series: readonly Series[],
   query: MentionQuery,
@@ -763,7 +639,6 @@ export function pickerRows(
   return series.flatMap((one): PickerRow[] => {
     const text = haystack(one.entry).toLowerCase();
     if (!query.words.every((word) => text.includes(word))) return [];
-    // "2.1" is a day and a group: the classes of group 2.1 take it as theirs.
     const date =
       query.group !== null && text.split(/\s+/).includes(query.group) ? null : query.date;
     if (date !== null || query.week !== null) {
@@ -787,13 +662,10 @@ export function pickerRows(
   });
 }
 
-// A picked Termin: its block on its date (a block's key repeats weekly).
 export function pickKey(entry: Entry): string {
   return `${entry.key}@${entry.meeting.date}`;
 }
 
-// The dates of every class in the picker by its label, in order: what "All"
-// picks, and what tells a pick of all of them.
 export function datesByLabel(series: readonly Series[]): Map<string, Entry[]> {
   const found = new Map<string, Entry[]>();
   for (const one of series) {
@@ -804,11 +676,6 @@ export function datesByLabel(series: readonly Series[]): Map<string, Entry[]> {
   return found;
 }
 
-// The links for the Termine picked, one per class (by label, in the
-// picker's order): one Termin as ever (`@[date time label]`); every date
-// of the class in the picker, more than one, as the class
-// (`@[label]`); else its days (`@[day day … label]`), with the time when
-// they share one.
 export function pickedTokens(picked: readonly Entry[], series: readonly Series[]): string[] {
   const keys = new Set(picked.map(pickKey));
   const tokens: string[] = [];
@@ -827,12 +694,10 @@ export function pickedTokens(picked: readonly Entry[], series: readonly Series[]
   return tokens;
 }
 
-// Whether a date lies before today: past Termine are struck through.
 export function isPast(date: string, today: Date): boolean {
   return date < isoDay(today);
 }
 
-// The weekday of an ISO date, for the grid's day.
 export function dayOfDate(date: string): Day {
   return dayOf(parseISO(date));
 }

@@ -1,21 +1,3 @@
-// Link preview cards and GitHub banners, from one template, as the OhmTools
-// design draws them (specs/icons.md, "Link preview" and "Banner"): the
-// ground, an 8px red bar along the top, the logo (`public/logo.svg`), the
-// name in Geist semibold, the tagline, and a mini Mo–Fr grid with blocks
-// coloured by kind. Writes each card's SVG next to this script and renders
-// it with `web-shot` (headless chromium):
-// - `og`, `og-share`: `public/og.png` / `public/og-share.png`, 1200×630,
-//   OLED black, German (a URL has one card). PNG because WhatsApp refuses
-//   SVG; keep each under 300 KB (WhatsApp's limit).
-// - `social-preview`: the og card on GitHub's 1280×640, with the repository
-//   under the tagline. Not served: uploaded by hand in the repository
-//   settings (Social preview).
-// - `banner-dark`, `banner-light`: the header of `README.md`, 1280×400 drawn
-//   at twice the size, in English like the README, one per colour scheme
-//   (`<picture>`): a card with rounded corners and the theme's border.
-// Run by hand after a design change, commit the PNGs:
-// `node scripts/og/card.mjs`. Marketing, not app UI, but in the app's
-// colours.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -27,8 +9,7 @@ const font = path.relative(
   path.join(root, "node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2"),
 );
 
-// The theme's colours (`src/styles/ohmtools.css`); blocks coloured by kind,
-// [fill, border].
+// From `src/styles/ohmtools.css`; kinds are [fill, border].
 const themes = {
   dark: {
     ground: "#000000",
@@ -60,21 +41,22 @@ const themes = {
   },
 };
 
-// The logo, cropped as in the header (`AppLogo`): on light grounds its ink
-// turns dark and its shadow lighter, as the design's glyphs do.
 const logo = fs.readFileSync(path.join(root, "public", "logo.svg"), "utf8");
 function glyph(t, x, y, size) {
   let svg = logo.replace(/viewBox="[^"]*" width="512" height="512"/, 'viewBox="56 60 400 400"');
   if (t === themes.light) {
     svg = svg
-      .replace('stop-color="#FFFFFF"/><stop offset="1" stop-color="#DBDBDB"', 'stop-color="#333333"/><stop offset="1" stop-color="#0A0A0A"')
+      .replace(
+        'stop-color="#FFFFFF"/><stop offset="1" stop-color="#DBDBDB"',
+        'stop-color="#333333"/><stop offset="1" stop-color="#0A0A0A"',
+      )
       .replace('opacity="0.32"', `opacity="${t.shadow}"`);
   }
   const href = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
   return `<image x="${x}" y="${y}" width="${size}" height="${size}" href="${href}"/>`;
 }
 
-// Mini week: [day 0–4, start row, rows, subject, kind].
+// [day 0–4, start row, rows, subject, kind]
 const blocks = [
   [0, 0, 2, "I2", "Pr"],
   [0, 3, 2, "M1", "SU"],
@@ -125,8 +107,6 @@ function grid(t, box, days) {
   return out.join("\n  ");
 }
 
-// Where things go: the link preview's 1200×630 (centred on a larger card),
-// the README banner's 1280×400.
 const layouts = {
   card: { glyph: [64, 72, 112], name: [192, 152, 60], art: { x: 628, y: 92, w: 500, h: 446 } },
   banner: { glyph: [56, 56, 96], name: [168, 124, 52], art: { x: 700, y: 56, w: 524, h: 288 } },
@@ -145,7 +125,6 @@ function card({ size: [width, height], theme, layout, lines, days }) {
         `<text x="${l.glyph[0] + 8}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${t[colour]}">${value}</text>`,
     )
     .join("\n  ");
-  // A banner is a card of its own: rounded, with the theme's border.
   const ground = banner
     ? `<clipPath id="card"><rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="24"/></clipPath>
   <g clip-path="url(#card)"><rect width="${width}" height="${height}" fill="${t.ground}"/><rect width="${width}" height="8" fill="#DC2626"/></g>
@@ -170,28 +149,57 @@ function card({ size: [width, height], theme, layout, lines, days }) {
 `;
 }
 
-const de = ["Mo", "Di", "Mi", "Do", "Fr"];
+const weekdays = {
+  de: ["Mo", "Di", "Mi", "Do", "Fr"],
+  en: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+};
 const ogLines = [
   [350, 46, 600, "text", "Gruppen kombinieren,"],
   [408, 46, 600, "text", "Stundenplan"],
   [466, 46, 600, "text", "ausprobieren"],
 ];
-const bannerLines = [
-  [222, 34, 600, "text", "Try out group combinations"],
-  [266, 34, 600, "text", "for your timetable"],
-  [328, 22, 500, "muted", "Runs in the browser, offline, nothing is sent"],
-];
-const banner = (theme) => card({ size: [1280, 400], theme, layout: "banner", lines: bannerLines, days: ["Mon", "Tue", "Wed", "Thu", "Fri"] });
+const bannerLines = {
+  de: [
+    [222, 34, 600, "text", "Gruppen kombinieren,"],
+    [266, 34, 600, "text", "Stundenplan ausprobieren"],
+    [328, 22, 500, "muted", "Läuft im Browser, offline, nichts wird gesendet"],
+  ],
+  en: [
+    [222, 34, 600, "text", "Try out group combinations"],
+    [266, 34, 600, "text", "for your timetable"],
+    [328, 22, 500, "muted", "Runs in the browser, offline, nothing is sent"],
+  ],
+};
+
+// Drawn at twice its size: sharp on high-density screens.
+function banner(theme, language, name) {
+  const svg = card({
+    size: [1280, 400],
+    theme,
+    layout: "banner",
+    lines: bannerLines[language],
+    days: weekdays[language],
+  });
+  return [
+    svg.replace(/width="1280" height="400"/, 'width="2560" height="800"'),
+    "2560x800",
+    path.join(here, `${name}.png`),
+  ];
+}
 
 // [svg, size, PNG path]
 const cards = {
-  og: [card({ size: [1200, 630], theme: "dark", layout: "card", lines: ogLines, days: de }), "1200x630", path.join(root, "public", "og.png")],
+  og: [
+    card({ size: [1200, 630], theme: "dark", layout: "card", lines: ogLines, days: weekdays.de }),
+    "1200x630",
+    path.join(root, "public", "og.png"),
+  ],
   "og-share": [
     card({
       size: [1200, 630],
       theme: "dark",
       layout: "card",
-      days: de,
+      days: weekdays.de,
       lines: [
         [340, 52, 600, "text", "Stundenplan"],
         [404, 52, 600, "text", "geteilt"],
@@ -207,15 +215,16 @@ const cards = {
       size: [1280, 640],
       theme: "dark",
       layout: "card",
-      days: de,
+      days: weekdays.de,
       lines: [...ogLines, [540, 26, 500, "muted", "github.com/ohmtools/zeiteisen"]],
     }),
     "1280x640",
     path.join(here, "social-preview.png"),
   ],
-  // Drawn at twice the size: sharp on high-density screens.
-  "banner-dark": [banner("dark").replace(/width="1280" height="400"/, 'width="2560" height="800"'), "2560x800", path.join(here, "banner-dark.png")],
-  "banner-light": [banner("light").replace(/width="1280" height="400"/, 'width="2560" height="800"'), "2560x800", path.join(here, "banner-light.png")],
+  "banner-dark": banner("dark", "de", "banner-dark"),
+  "banner-light": banner("light", "de", "banner-light"),
+  "banner-dark.en": banner("dark", "en", "banner-dark.en"),
+  "banner-light.en": banner("light", "en", "banner-light.en"),
 };
 
 for (const [name, [svg, size, png]] of Object.entries(cards)) {

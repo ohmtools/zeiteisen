@@ -1,6 +1,1 @@
-/* The app's stylesheet. The design comes from ./styles/ohmtools.css
-   (github.com/ohmtools/design: `npx --yes github:ohmtools/design add
-   ohmtools`), copied unchanged: the theme, the `compact:` / `wide:` /
-   `short:` steps, `popup-glass`, the view transitions and the reduced-motion
-   rule. Zeiteisen's own CSS goes below. */
 @import "./styles/ohmtools.css";

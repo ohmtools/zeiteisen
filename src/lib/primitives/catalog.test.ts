@@ -11,6 +11,7 @@ import {
   parseCatalogIndex,
   parseDates,
   parseDegree,
+  parseLocations,
   refreshCache,
   timetableNameOf,
 } from "./catalog";
@@ -47,8 +48,13 @@ describe("Catalog", () => {
     expect(sources.map((s) => s.name)).toEqual(["BEI3", "Stale"]);
     expect(fetched).toEqual([]);
     expect(await sources[0].load()).toEqual(bei3);
-    // The index claims the hash, the file has other content.
     expect(await sources[1].load()).toBeNull();
+  });
+
+  test("a timetable outside timetables/ has no origin path and is left out", () => {
+    const entry = (path: string) => ({ path, kind: CatalogKind.Timetables, hash: "h" });
+    const files = [entry("BEI3.json"), entry("timetables/"), entry("timetables/BEI3.json")];
+    expect(new Catalog({ version: 1, files }).timetables).toEqual([files[2]]);
   });
 
   test("subjects refuses a file that is not the version the index lists", async () => {
@@ -64,10 +70,9 @@ describe("Catalog", () => {
       "timetables/Broken.json": [{ name: "no kind" }],
       "timetables/Old.json": { name: "Old", semester: {}, subjects: bei3 },
     });
-    const [broken, old] = catalog.timetables;
+    const [broken, notAPlainArray] = catalog.timetables;
     expect(await catalog.subjects(broken)).toBeNull();
-    // The old `{ name, semester, subjects }` shape is no timetable file.
-    expect(await catalog.subjects(old)).toBeNull();
+    expect(await catalog.subjects(notAPlainArray)).toBeNull();
   });
 });
 
@@ -91,9 +96,26 @@ describe("refreshCache", () => {
       files: { ...first.cache.files, "locations.json": { hash: "old", data: {} } },
     };
     expect([...(await refreshCache(stale, catalog)).updated]).toEqual(["locations"]);
-    // Auto-update off: the stale copy stays.
+  });
+
+  test("with auto-update off a stale copy stays, only a missing one is downloaded", async () => {
+    const { catalog, fetched } = fakeCatalog({
+      "locations.json": { locations: [] },
+      "degrees/bei.degree": { subjects: [] },
+    });
+    const stale = { index: null, files: { "locations.json": { hash: "old", data: {} } } };
     const kept = await refreshCache(stale, catalog, false);
     expect(kept.cache.files["locations.json"].hash).toBe("old");
+    expect(fetched).toEqual(["degrees/bei.degree"]);
+  });
+
+  test("a failed download keeps the copy the device has", async () => {
+    const { catalog } = fakeCatalog({ "locations.json": { locations: [] } });
+    const offline = new Catalog(catalog.index, async () => undefined);
+    const files = { "locations.json": { hash: "old", data: {} } };
+    const { cache, updated } = await refreshCache({ index: null, files }, offline);
+    expect(cache.files).toEqual(files);
+    expect(updated.size).toBe(0);
   });
 
   test("keeps a copy that is not what the index lists, but asks again next time", async () => {
@@ -110,7 +132,6 @@ describe("refreshCache", () => {
     expect(isEntryContent(catalog.entries(CatalogKind.Locations)[0], locations)).toBe(false);
     await refreshCache(first.cache, catalog);
     expect(fetched).toEqual(["locations.json", "locations.json"]);
-    // The file the index lists: current from then on.
     const fixed = fakeCatalog(
       { "locations.json": locations },
       { "locations.json": shortHash(locations) },
@@ -210,18 +231,26 @@ test("parseDates refuses a lecture period that ends before it starts", () => {
   expect(parseDates({ ...dates, lectureEnd: "2026-10-04" })).toBeNull();
 });
 
+test("a location's links are web links only: they are rendered as href, from any catalog", () => {
+  const links = (url: string) =>
+    parseLocations({ locations: [{ code: "WE", mapsUrl: url, siteUrl: url }] }).WE?.mapsUrl;
+  expect(links("https://example.org/we")).toBe("https://example.org/we");
+  for (const url of ["javascript:alert(1)", "data:text/html,x", "file:///etc", "geo:49,11"]) {
+    expect(links(url)).toBeUndefined();
+  }
+});
+
 describe("httpFetcher", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
   test("a request that takes too long reads as missing", async () => {
-    // Answers only when aborted, like a stalled connection.
-    vi.stubGlobal("fetch", (_url: URL, init: RequestInit) => {
-      return new Promise((_, reject) => {
+    const stalledUntilAborted = (_url: URL, init: RequestInit) =>
+      new Promise((_, reject) => {
         init.signal?.addEventListener("abort", () => reject(init.signal?.reason));
       });
-    });
+    vi.stubGlobal("fetch", stalledUntilAborted);
     expect(await httpFetcher("https://example.org/catalog", 10)("index.json")).toBeUndefined();
   });
 
@@ -233,6 +262,27 @@ describe("httpFetcher", () => {
     });
     expect(await httpFetcher("https://example.org/catalog")("index.json")).toEqual({ version: 1 });
     expect(asked).toEqual(["https://example.org/catalog/index.json"]);
+  });
+
+  test("finds catalog/ next to the page by default", async () => {
+    const asked: string[] = [];
+    vi.stubGlobal("location", { href: "https://example.org/app/index.html" });
+    vi.stubGlobal("fetch", async (url: URL) => {
+      asked.push(url.href);
+      return new Response("[]");
+    });
+    await httpFetcher()("index.json");
+    expect(asked).toEqual(["https://example.org/app/catalog/index.json"]);
+  });
+
+  test("revalidates instead of taking a stale copy from the browser's HTTP cache", async () => {
+    const caches: (RequestCache | undefined)[] = [];
+    vi.stubGlobal("fetch", async (_url: URL, init: RequestInit) => {
+      caches.push(init.cache);
+      return new Response("[]");
+    });
+    await httpFetcher("https://example.org/catalog/")("index.json");
+    expect(caches).toEqual(["no-cache"]);
   });
 
   test("asks for a path with # or % in a name as it is", async () => {

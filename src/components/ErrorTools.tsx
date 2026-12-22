@@ -7,12 +7,6 @@ import { DataPartsList } from "@/components/DataParts";
 import { downloadBackup } from "@/lib/backup";
 import { resetAndReload, type DataPart } from "@/lib/reset";
 
-// The error screen's way out when reloading does not help. The settings are
-// out of reach there, so its backup and "Delete data…" come along: a backup of
-// everything on the device, then deleting what keeps the app from starting
-// (stored data, or the offline app files a broken deploy left behind). No
-// toasts: the toaster is part of the app that failed, a refusal is said
-// inline. Deferred chunk (`ErrorBoundary`).
 export function ErrorTools() {
   const [deleting, setDeleting] = useState(false);
   const [chosen, setChosen] = useState<DataPart[]>([]);

@@ -27,14 +27,11 @@ import type { Backup, OwnDegreeFile } from "@/lib/primitives/storage";
 import { downloadBackup, readBackupFile, restoreBackup } from "@/lib/backup";
 import { toast } from "@/lib/ohmtools/toast";
 
-// What App hands the settings panel.
 export type DataProps = {
   catalogMode: CatalogMode;
   onCatalogMode: (mode: CatalogMode) => void;
-  // The user's catalog URL, `null` = `defaultCatalogUrl`.
   catalogUrl: string | null;
   defaultCatalogUrl: string;
-  // `false` when the browser refused to store it.
   onCatalogUrl: (url: string | null) => boolean;
   datesManual: boolean;
   onUploadDates: (file: File) => void;
@@ -42,24 +39,15 @@ export type DataProps = {
   ownLocations: boolean;
   onUploadLocations: (file: File) => void;
   onCatalogLocations: () => void;
-  // The own degree files, in upload order.
   ownDegrees: OwnDegreeFile[];
-  // The names of the catalog's degree files: an own file of such a name
-  // replaces it.
   catalogDegrees: readonly string[];
-  // Reads and checks picked files, each under its file name without
-  // `.degree`; `onAddDegrees` stores them under the names the user gave.
   onReadDegrees: (files: File[]) => Promise<OwnDegreeFile[]>;
   onAddDegrees: (files: OwnDegreeFile[]) => void;
   onRemoveDegrees: (names: string[]) => void;
-  // How many profiles a restore would replace.
   profileCount: number;
-  // What the app holds right now, for the backup file.
   current: Backup;
 };
 
-// One row of the settings. The note is the muted trailing text: what is in
-// use right now.
 export type DataAction = {
   key: string;
   icon: LucideIcon;
@@ -72,7 +60,6 @@ export type DataAction = {
 
 export const CATALOG_MODES: readonly CatalogMode[] = ["ignore", "auto", "freeze"];
 
-// The mode as a choice of its own.
 export const MODE_OPTION: Record<CatalogMode, () => string> = {
   ignore: m.catalog_mode_ignore_option,
   auto: m.catalog_mode_auto_option,
@@ -85,9 +72,6 @@ export const MODE_TEXT: Record<CatalogMode, () => string> = {
   freeze: m.catalog_mode_freeze_text,
 };
 
-// Everything the settings do besides showing the catalog mode: own files,
-// catalog URL and backup as actions, and the hidden file inputs and dialogs
-// behind them (`elements`, rendered once beside the rows).
 export function useDataControls({
   catalogMode,
   catalogUrl,
@@ -108,20 +92,14 @@ export function useDataControls({
   current,
 }: DataProps): {
   own: DataAction[];
-  // Shown while any own file is in use.
   ownHint: string | null;
-  // The AI skill, below the own files.
   skill: DataAction;
   catalogUrl: DataAction;
   backup: DataAction[];
-  // "Delete data…", apart from the backup.
   erase: DataAction;
-  // Own files in use: dates, locations, degree programs.
   ownCount: number;
   elements: ReactNode;
 } {
-  // One file input for every own file; `picking` says which kind it is for
-  // (degree files take several at once).
   const ownInput = useRef<HTMLInputElement>(null);
   const picking = useRef<(files: File[]) => void>(() => {});
   const pickOwn = (onFiles: (files: File[]) => void, degrees = false) => {
@@ -135,7 +113,6 @@ export function useDataControls({
   const pickOne = (onFile: (file: File) => void) => pickOwn(([file]) => onFile(file));
   const [editingUrl, setEditingUrl] = useState(false);
   const [removingDegrees, setRemovingDegrees] = useState(false);
-  // Files read and checked, waiting for their names.
   const [placing, setPlacing] = useState<OwnDegreeFile[]>([]);
   const pickDegrees = async (files: File[]) => {
     const read = await onReadDegrees(files);
@@ -143,13 +120,11 @@ export function useDataControls({
   };
   const [skillOpen, setSkillOpen] = useState(false);
   const ownCount = ownDegrees.length;
-  // The last file removed closes the dialog for good, not until the next
-  // upload.
+  // Closed for good, not until the next upload.
   if (removingDegrees && ownCount === 0) setRemovingDegrees(false);
   const ignored = catalogMode === "ignore";
   const anyOwn = datesManual || ownLocations || ownCount > 0;
   const backupInput = useRef<HTMLInputElement>(null);
-  // A backup read and checked, waiting for the user's confirmation.
   const [restoring, setRestoring] = useState<Backup | null>(null);
   const shownBackup = useWhileOpen(restoring !== null, restoring);
   const [deleting, setDeleting] = useState(false);
@@ -161,9 +136,6 @@ export function useDataControls({
   };
 
   const own: DataAction[] = [
-    // The catalog installs these by itself; each action is the way out of
-    // that with an own file, and back in. Nothing to go back to while the
-    // catalog is ignored.
     {
       key: "dates",
       icon: CalendarDays,
@@ -176,8 +148,6 @@ export function useDataControls({
       ...ownState(ownLocations, ignored, m.locations_manual(), m.locations_catalog_again()),
       onSelect: ownLocations ? onCatalogLocations : () => pickOne(onUploadLocations),
     },
-    // An own degree file replaces only the catalog file of the name the user
-    // gives it, so there is always room for one more file.
     {
       key: "degrees",
       icon: GraduationCap,
@@ -201,8 +171,6 @@ export function useDataControls({
         ]
       : []),
   ];
-  // Always there, even with the catalog ignored: the way to own files when
-  // there is none yet.
   const skill: DataAction = {
     key: "skill",
     icon: Sparkles,
@@ -296,12 +264,12 @@ export function useDataControls({
         action={m.backup_restore_confirm()}
         destructive
         onAction={() => {
-          if (restoring && !restoreBackup(restoring)) toast.error(m.backup_restore_refused());
+          if (!restoring || restoreBackup(restoring)) return;
+          toast.error(m.backup_restore_refused());
           setRestoring(null);
         }}
         cancel={m.cancel()}
       >
-        {/* The way back, should the backup turn out to be the wrong one. */}
         <Button variant="secondary" onClick={() => downloadBackup(current)}>
           <Download data-icon="inline-start" />
           {m.backup_save_first()}
@@ -330,10 +298,6 @@ export function useDataControls({
   };
 }
 
-// One kind of catalog data: loads an own file while the catalog's is in use,
-// hands the kind back to the catalog while an own file is (not while the
-// catalog is ignored: there is nothing to go back to). The trailing note marks
-// an own file in use.
 function ownState(
   own: boolean,
   ignored: boolean,

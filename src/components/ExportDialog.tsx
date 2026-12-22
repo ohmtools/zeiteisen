@@ -16,10 +16,6 @@ type PickerProps = {
   onChange: (date: string) => void;
 };
 
-// The device's own date field, like the subject editor's dates: a calendar
-// popover would stand over the dialog, and over a popup only a dialog or a
-// question may (DESIGN.md, "Popups"). It holds what the field says, a date or
-// not: written back in another form, the browser empties a half-typed one.
 function DatePicker({ id, label, value, onChange }: PickerProps) {
   return (
     <Field>
@@ -28,6 +24,7 @@ function DatePicker({ id, label, value, onChange }: PickerProps) {
         id={id}
         type="date"
         className="font-mono"
+        // As typed: written back in another form, a half-typed date is emptied.
         value={value}
         onChange={(event) => onChange(event.target.value)}
       />
@@ -41,14 +38,9 @@ type Props = {
   onExport: (range: DateRange) => void;
 };
 
-// The fallback without a global dates file: nothing says when the
-// lecture period starts and ends, so the user picks the range before the same
-// expansion runs with `Repeat`-only filtering.
 export function ExportDialog({ open, onOpenChange, onExport }: Props) {
   const [start, setStart] = useState(() => isoDay(new Date()));
   const [end, setEnd] = useState(() => isoDay(addMonths(new Date(), 4)));
-  // While a year is typed the field reads "0002-…", "0020-…": an export from
-  // there would expand two thousand years and freeze the page.
   const complete = isClassDate(start) && isClassDate(end);
   const invalid = complete && end < start;
 
@@ -69,7 +61,6 @@ export function ExportDialog({ open, onOpenChange, onExport }: Props) {
           <Button
             disabled={!complete || invalid}
             onClick={() => {
-              // The button still takes presses while the dialog fades out.
               if (!open) return;
               onExport({ start: parseISO(start), end: parseISO(end) });
               onOpenChange(false);

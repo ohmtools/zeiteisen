@@ -13,10 +13,6 @@ import type { Subject } from "@/lib/primitives/subject";
 import type { SharedTimetable, TimetableName } from "@/lib/primitives/timetable";
 import { toast } from "@/lib/ohmtools/toast";
 
-// App's dialogs, lazy with the panels (`components/deferred`). Which one is
-// open stays in App: a share link opened directly sets `importing` on the
-// first render, and the dialog shows once this chunk has arrived. The subject
-// editor sits here because both the tree and a block's details open it.
 export function AppDialogs({
   profiles,
   catalog,
@@ -39,12 +35,9 @@ export function AppDialogs({
   onRefreshCatalog,
 }: {
   profiles: ReturnType<typeof useProfiles>;
-  // Already `Catalog.empty` while offline.
   catalog: Catalog;
   online: boolean;
-  // Still being read for the first time: what it does not list may come.
   catalogSearching: boolean;
-  // Offline, or the user's own catalog does not answer.
   catalogUnreachable: boolean;
   picking: "new-profile" | "add" | null;
   onPickingChange: (picking: "new-profile" | "add" | null) => void;
@@ -56,7 +49,6 @@ export function AppDialogs({
   onLinkPayloadChange: (payload: SharedTimetable[] | null) => void;
   editing: EditRequest | null;
   onEditingChange: (editing: EditRequest | null) => void;
-  // The class to copy into another timetable, or `null`.
   copying: Subject | null;
   onCopyingChange: (copying: Subject | null) => void;
   onAddEmpty: () => TimetableName | null;
@@ -64,8 +56,6 @@ export function AppDialogs({
 }) {
   const mode = useWhileOpen(picking !== null, picking) ?? "add";
   const toUpdate = updating === null ? null : (timetableByName(profiles.active, updating) ?? null);
-  // Removed or renamed in another tab: closed for good, or it would come back
-  // by itself with the timetable.
   const updateGone = updating !== null && toUpdate === null;
   useEffect(() => {
     if (updateGone) onUpdatingChange(null);
@@ -109,7 +99,6 @@ export function AppDialogs({
         target={mode === "add" ? profiles.active : undefined}
         onRetry={onRefreshCatalog}
         onConfirm={(name, sources) => {
-          // A profile and its timetables are created in one state change.
           const added =
             picking === "new-profile"
               ? profiles.addProfile(name, sources)
@@ -131,8 +120,6 @@ export function AppDialogs({
         onReplace={profiles.replaceTimetable}
       />
 
-      {/* Outside the panels: a fresh device opening a share link has nothing
-          in the tree yet, while this still has to show. */}
       <ImportDialog
         open={importing}
         onOpenChange={(open) => {

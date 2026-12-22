@@ -99,6 +99,8 @@ re-implements primitive logic.
   Time chips: the university's six 90-minute blocks (08:00 … 17:30-19:00)
   always, plus slots the device's timetables use often (double blocks).
   A day's slots are listed by the clock; their stored order is the hash's.
+  The draft keeps its weekly slot while it lists dates and the other way
+  round, so switching the rhythm back and forth loses nothing.
 - `groupToggle.ts` — what a group cell or a category's "all" icon switches,
   and the pick a partial group remembers while off (kept with its subjects,
   so an entry whose subject moved is dropped; App keeps it per profile and
@@ -188,7 +190,7 @@ re-implements primitive logic.
   folding, which the notes panel replaced with nothing to carry over (user
   decision). "Delete data…" still lists it with the settings, for a tab of an
   older version that wrote it again.
-- `focus.ts` — `focusIsFree`: a closing popup moves the focus only while it
+- `focus.ts` — `closingPopupMayMoveFocus`: a closing popup moves the focus only while it
   holds it or nothing does (`src/components/NOTES.md`, the details).
 - `persist.ts` — `navigator.storage.persist()` once per page load, after the
   first real write (not the load-time rewrite: Firefox prompts).

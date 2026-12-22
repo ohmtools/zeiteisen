@@ -49,8 +49,9 @@ describe("syncedState (another tab wrote the profiles)", () => {
 
   it("falls back to the first profile when the active one was deleted there", () => {
     expect(syncedState(state("B", a, b), [a]).active).toBe("A");
-    // One gone and one new at an unchanged count reads as a rename; with the
-    // count changed it cannot be one.
+  });
+
+  it("takes one gone and one new for a rename only at an unchanged count", () => {
     expect(syncedState(state("B", a, b), [a, profile("C", [])]).active).toBe("C");
     expect(syncedState(state("B", a, b, profile("X", [])), [a, profile("C", [])]).active).toBe("A");
   });

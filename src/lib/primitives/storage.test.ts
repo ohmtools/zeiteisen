@@ -1,7 +1,14 @@
 import { describe, expect, test } from "vitest";
 import { profile, subject, timetable } from "./fixtures.test-util";
 import {
+  ACTIVE_KEY,
+  CATALOG_KEY,
+  CATALOG_MODE_KEY,
+  CATALOG_URL_KEY,
+  DATES_KEY,
+  DEGREES_KEY,
   getBackupFile,
+  IOS_HINT_KEY,
   loadActive,
   loadCatalogMode,
   loadCatalogUrl,
@@ -13,6 +20,9 @@ import {
   loadOwnLocations,
   loadProfiles,
   loadSources,
+  LOCATIONS_KEY,
+  MAX_NOTES_LENGTH,
+  NOTES_KEY,
   parseBackupFile,
   PROFILES_KEY,
   saveBackup,
@@ -25,6 +35,7 @@ import {
   saveOwnDegrees,
   saveOwnLocations,
   saveProfiles,
+  SOURCES_KEY,
   type KeyValueStore,
 } from "./storage";
 import { emptyCatalogCache } from "./catalog";
@@ -37,6 +48,80 @@ function memory(): KeyValueStore & { data: Map<string, string> } {
     setItem: (key, value) => void data.set(key, value),
   };
 }
+
+test("released: renaming a key loses what browsers hold", () => {
+  expect({
+    PROFILES_KEY,
+    ACTIVE_KEY,
+    DATES_KEY,
+    LOCATIONS_KEY,
+    DEGREES_KEY,
+    CATALOG_KEY,
+    SOURCES_KEY,
+    CATALOG_MODE_KEY,
+    CATALOG_URL_KEY,
+    NOTES_KEY,
+    IOS_HINT_KEY,
+  }).toEqual({
+    PROFILES_KEY: "tt.profiles.v1",
+    ACTIVE_KEY: "tt.active.v1",
+    DATES_KEY: "tt.dates.v1",
+    LOCATIONS_KEY: "tt.locations.v1",
+    DEGREES_KEY: "tt.degrees.v1",
+    CATALOG_KEY: "tt.catalog.v1",
+    SOURCES_KEY: "tt.sources.v1",
+    CATALOG_MODE_KEY: "tt.catalogmode.v1",
+    CATALOG_URL_KEY: "tt.catalogurl.v1",
+    NOTES_KEY: "tt.notes.v1",
+    IOS_HINT_KEY: "tt.ioshint.v1",
+  });
+});
+
+test("released: the stored shape of a profile still loads and is still written", () => {
+  const store = memory();
+  const slot = {
+    professor: "P",
+    location: "WE.105",
+    startTime: { hour: 8, minute: 0 },
+    endTime: { hour: 9, minute: 30 },
+  };
+  const subjects = [
+    {
+      repeat: { type: "G1", day: "monday", ...slot },
+      name: "ELK1",
+      kind: ["Pr"],
+      degreeProgram: "B-EI",
+      group: { category: 10, index: 7 },
+      onDemand: false,
+      note: "n",
+    },
+    {
+      repeat: { type: "I", dates: [{ date: "2026-10-05", ...slot }] },
+      name: "M1",
+      kind: ["SU", "Ue"],
+      onDemand: true,
+    },
+  ];
+  const stored = [
+    {
+      name: "P",
+      locked: true,
+      timetables: [
+        {
+          name: "BEI3",
+          origin: { kind: "catalog", path: "semester/BEI3.json" },
+          rejected: ["abcd1234"],
+          subjects: { subjects, extra: [{ enabled: true }, { enabled: false }] },
+        },
+      ],
+    },
+  ];
+  store.data.set("tt.profiles.v1", JSON.stringify(stored));
+  const loaded = loadProfiles(store);
+  expect(loaded[0].timetables[0].subjects).toHaveLength(2);
+  saveProfiles(loaded, store);
+  expect(JSON.parse(store.data.get("tt.profiles.v1")!)).toEqual(stored);
+});
 
 test("profiles round trip, Subjects included", () => {
   const store = memory();
@@ -131,6 +216,13 @@ test("notes round trip, anything but a string reads as none", () => {
   expect(loadNotes(store)).toBe("Room 3.14\n\nBring the lab coat");
   store.data.set("tt.notes.v1", "42");
   expect(loadNotes(store)).toBe("");
+});
+
+test("notes longer than the app lets the user type still load", () => {
+  const store = memory();
+  const long = "x".repeat(MAX_NOTES_LENGTH + 1);
+  saveNotes(long, store);
+  expect(loadNotes(store) === long).toBe(true);
 });
 
 test("saving null dates removes them", () => {
@@ -257,7 +349,7 @@ describe("backup", () => {
     expect(loadSources(target)).toEqual(loadSources(filled()));
   });
 
-  test("leaves the catalog cache out and untouched", () => {
+  test("leaves the catalog cache and the iOS hint out, the cache untouched", () => {
     const file = getBackupFile(loadBackup(filled()));
     expect(Object.keys(file).sort()).toEqual(
       [
@@ -303,19 +395,17 @@ describe("backup", () => {
     expect(loadNotes(target)).toBe("");
   });
 
-  test("refuses a broken file whole", () => {
+  test("refuses a broken file whole, unlike the loaders: a restore replaces everything", () => {
     const good = JSON.parse(JSON.stringify(getBackupFile(loadBackup(filled()))));
     expect(parseBackupFile(null)).toBeNull();
     expect(parseBackupFile([])).toBeNull();
     expect(parseBackupFile({ ...good, v: 2 })).toBeNull();
-    // One broken profile, not dropped alone as `loadProfiles` would.
-    expect(parseBackupFile({ ...good, profiles: [...good.profiles, { name: "" }] })).toBeNull();
-    // Repeated profile or timetable names.
+    const oneBroken = [...good.profiles, { name: "" }];
+    expect(parseBackupFile({ ...good, profiles: oneBroken })).toBeNull();
     expect(parseBackupFile({ ...good, profiles: [good.profiles[0], good.profiles[0]] })).toBeNull();
     const [p] = good.profiles;
     const twice = { ...p, timetables: [p.timetables[0], p.timetables[0]] };
     expect(parseBackupFile({ ...good, profiles: [twice] })).toBeNull();
-    // The same names in another case.
     const lower = { ...p, name: p.name.toLowerCase() };
     expect(parseBackupFile({ ...good, profiles: [p, lower] })).toBeNull();
     const cased = { ...p.timetables[0], name: p.timetables[0].name.toLowerCase() };

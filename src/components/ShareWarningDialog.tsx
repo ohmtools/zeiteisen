@@ -9,16 +9,12 @@ import { downloadTimetable } from "@/lib/download";
 
 type Props = {
   open: boolean;
-  // Lists the profile's timetables the catalog does not.
   profile: Profile;
   catalog: Catalog;
   onOpenChange: (open: boolean) => void;
   onCopy: () => void;
 };
 
-// The link carries hashes only, so a timetable the catalog cannot hand out
-// reaches the receiver only if they already hold it. Asked before copying,
-// with each file to send along; copying anyway stays possible.
 export function ShareWarningDialog({ open, profile, catalog, onOpenChange, onCopy }: Props) {
   return (
     <Popup
@@ -39,9 +35,7 @@ export function ShareWarningDialog({ open, profile, catalog, onOpenChange, onCop
   );
 }
 
-// Its own component inside the popup, which renders only while the dialog
-// shows: the list hashes every timetable of the profile, and follows a
-// catalog refresh or an edit while open.
+// Hashes every timetable, so it renders only while the dialog shows.
 function OutsideList({ profile, catalog }: { profile: Profile; catalog: Catalog }) {
   return (
     <ul className="relative flex max-h-[18rem] flex-col gap-2 overflow-y-auto pr-2 text-sm">

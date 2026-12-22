@@ -81,17 +81,13 @@ import {
   type Picked,
 } from "@/lib/view";
 
-// The sidebars' widths on wide screens (`Panel width`): where they start and
-// the range the user may drag them in. The groups' tree needs room for its
-// rulers, the notes are text.
+type PendingCaret = "end" | number | null;
+
 const PANEL_WIDTHS = {
   groups: { min: 300, max: 560, initial: 340 },
   notes: { min: 300, max: 640, initial: 340 },
 } as const;
 
-// Everything but the shell and the grid comes from one deferred chunk (see
-// `components/deferred`): rendering any of these on the first render starts
-// the download, and the grid paints without waiting for it.
 const ProfileMenu = lazyDeferred((d) => d.ProfileMenu);
 const GroupTree = lazyDeferred((d) => d.GroupTree);
 const AppDialogs = lazyDeferred((d) => d.AppDialogs);
@@ -102,25 +98,18 @@ const NotesActions = lazyDeferred((d) => d.NotesActions);
 const UpdatePrompt = lazyDeferred((d) => d.UpdatePrompt);
 
 export default function App() {
-  // "Now" ticks every minute, so a page left open moves on with the clock.
   const now = useNow();
-  // Narrow (phones), compact (whole week, panels as a sheet) or wide (a
-  // sidebar beside the grid), live.
   const step = useStep();
   const short = useMedia(SHORT_QUERY);
-  // The week the week view shows and the one day of the phone grid: what the
-  // user picked while the pick holds, else the current one.
   const [pickedWeek, setPickedWeek] = useState<Picked<number> | null>(null);
   const weekTime = shownWeek(pickedWeek, now);
-  // One Date per shown week: the compiler would build a new one on every tick
-  // of `now`, and with it the week's events and blocks.
+  // One Date per shown week: a new one on every tick of `now` would build the
+  // week's blocks again.
   const weekStart = useMemo(() => new Date(weekTime), [weekTime]);
   const [pickedDay, setPickedDay] = useState<Picked<Day> | null>(null);
   const day = shownDay(pickedDay, now, weekTime);
-  // The clock read on the click (an event handler may), so the handlers do not
-  // change, and re-render the grid, on every tick. A week pick takes the
-  // phone's day pick along (or `nextDay`, where a swipe lands): in another
-  // week it holds as long as the week pick.
+  // The clock is read on the click, so the handlers do not change, and
+  // re-render the grid, on every tick.
   const pickWeek = (next: Date, nextDay?: Day) => {
     const at = new Date();
     const week = weekPick(next.getTime(), at);
@@ -129,38 +118,23 @@ export default function App() {
     if (value !== null) setPickedDay(dayPick(value, week, at));
   };
   const pickDay = (next: Day) => setPickedDay(dayPick(next, pickedWeek, new Date()));
-  // "Today" drops both picks: week and day follow the clock again.
   const pickToday = () => {
     setPickedWeek(null);
     setPickedDay(null);
   };
-  // Only phones show a single day; elsewhere a picked one (a followed link's)
-  // changes nothing on screen.
   const atToday =
     weekTime === shownWeek(null, now) &&
     (step !== "narrow" || day === shownDay(null, now, weekTime));
-  // Where the global dates came from, plus the settings' switch.
   const sources = useCatalogSources();
   const dates = useSemesterDates(sources);
-  // The user's own locations and degrees, in place of the catalog's.
   const own = useOwnData();
-  // Current week during the lecture period, else the general grid, until the
-  // user picks a tab. By the day the app was opened, so the view never turns
-  // overnight, and by the first dates there were: on a first visit they arrive
-  // after the first render, later ones (or none) leave the view as it is.
   const [opened] = useState(() => new Date());
   const [firstDates, setFirstDates] = useState(dates.dates);
   if (firstDates === null && dates.dates !== null) setFirstDates(dates.dates);
   const [pickedView, setView] = useState<View | null>(null);
   const view = pickedView ?? defaultView(firstDates, opened);
-  // The general view's "All weeks | Even | Odd"; not persisted.
   const [filter, setFilter] = useState<WeekFilter>("all");
-  // Only used to explain the catalog: nothing in the app needs the network.
   const online = useOnline();
-  // The optional static catalog: locations, degrees, dates and ready-made
-  // timetables fetched from `VITE_CATALOG_URL` or the user's URL. Missing or
-  // offline changes nothing — the dates stay as they are and the picker
-  // simply lists less. Ignored, it is not read at all.
   const {
     catalog,
     searching: catalogSearching,
@@ -174,38 +148,26 @@ export default function App() {
     url: sources.url,
     sources: dates.sources,
     onDates: dates.install,
-    // Silent when another catalog is about to install its own dates.
+    // Another catalog is about to install its own dates: no toast about the old
+    // ones.
     onDropDates: (next) => dates.removeCatalogDates({ quiet: next.mode !== "ignore" }),
     own: { locations: own.locations, degrees: own.degrees },
   });
-  // Profiles own their timetables: there is no device-wide file store.
   const profiles = useProfiles();
   useInstallHint();
-  // Plain text, this device only: never in a link or a profile file.
   const { notes, setNotes } = useNotes();
-  // A link opened directly is an import like any other: read it on the first
-  // render (`useStripSharedUrl` strips the URL once the dialog closes), and let
-  // the dialog ask for a name and which timetables to take instead of
-  // creating a profile behind the user's back. Reopening a link this device already holds (the same
-  // timetables with the same selection) opens no dialog.
   const [linkPayload, setLinkPayload] = useState(() => {
     const link = payloadFromLocation();
     return link && !isKnownSharedProfile(link, profiles.profiles) ? link : null;
   });
   const [importing, setImportingState] = useState(() => linkPayload !== null);
-  // A link that does not read (cut short by a chat app, from a newer
-  // version) is said, not dropped in silence.
   const [badLink] = useState(
     () => window.location.hash.length > 1 && payloadFromLocation() === null,
   );
   useEffect(() => {
     if (badLink) toast.error(m.import_error(), { id: "bad-link" });
   }, [badLink]);
-  // Which timetables the picker may offer, and which of its two modes it is in.
   const [picking, setPickingState] = useState<"new-profile" | "add" | null>(null);
-  // Both dialogs offer catalog timetables: ask the catalog again on opening,
-  // so they never list an index the page read hours ago. A link opened
-  // directly needs no extra call, the page load refreshes anyway.
   const setImporting = (open: boolean) => {
     if (open && !importing) refreshCatalog();
     setImportingState(open);
@@ -215,41 +177,24 @@ export default function App() {
     setPickingState(mode);
   };
   const [subjectInfo, setSubjectInfo] = useState<SubjectInformation | null>(null);
-  // The timetable the update dialog is asking about, by name.
   const [updating, setUpdating] = useState<TimetableName | null>(null);
-  // The subject the editor is asked for (from the tree or a block's
-  // details): it asks first for a catalog timetable (`SubjectEditor`).
   const [editing, setEditing] = useState<EditRequest | null>(null);
-  // The class to copy into another timetable (from a block's details).
   const [copying, setCopying] = useState<Subject | null>(null);
-  // The dialogs of a block's details give the focus back to the block.
   const gridRef = useRef<HTMLDivElement>(null);
   const blockFocus = useBlockFocus(
     gridRef,
     editing !== null || copying !== null || subjectInfo !== null,
   );
-  // An opened link stays in the address bar until the import dialog closes.
   useStripSharedUrl(importing);
   useReloadOnNewLink();
   const timetables = profiles.timetables;
   const hasTimetables = timetables.length > 0;
-  // A first visit: one profile, still empty. Not a locked one: the welcome
-  // hides the lock, and its ways in need it open.
   const welcome = !hasTimetables && !profiles.locked && profiles.profiles.length <= 1;
 
-  // Groups or notes: open beside the grid on wide screens (the notes at
-  // first, user decision 2026-12-13; were the groups), else closed until
-  // asked for. Not persisted. A first visit waits until the welcome brought a
-  // timetable in.
-  // One at a time (`usePanels()`), in one container (`PanelGroup` below):
-  // switching panels on a compact screen swaps the sheet's content instead
-  // of sliding one sheet out and another in.
   const panels = usePanels<Panel>({
     initial: currentStep() === "wide" && !welcome ? ["notes"] : [],
   });
   const panel = panels.open[0] ?? null;
-  // The panel the container shows: the open one, or while a sheet slides
-  // out the one that was open.
   const [shownPanel, setShownPanel] = useState<Panel>(panel ?? "notes");
   if (panel && panel !== shownPanel) setShownPanel(panel);
   const [wasWelcome, setWasWelcome] = useState(welcome);
@@ -257,53 +202,35 @@ export default function App() {
     setWasWelcome(welcome);
     if (!welcome && panel === null && step === "wide") panels.show("notes", { motion: false });
   }
-  // The groups panel's category view, if one is open (`GroupTree`).
   const [category, setCategory] = useState<CategoryRef | null>(null);
-  // The picks partial groups remember while off, for this session, whichever
-  // panel or profile is shown meanwhile (`GroupTree`).
   const [kept, setKept] = useState<ReadonlyMap<string, Kept>>(new Map());
-  // The group cell lighting its blocks in the grid (tree ↔ grid, below).
   const [highlight, setHighlight] = useState<Highlight | null>(null);
-  // The notes came by N: the compact sheet leaves the focus to them.
   const [notesByKey, setNotesByKey] = useState(false);
-  // Opens a panel or closes the open one, with the design's motion
-  // (`usePanels()`): the sidebar slides in or out beside the grid, a phone's
-  // page comes in from the right and goes back the way it came; the compact
-  // sheet brings its own animation.
-  const openPanel = (next: Panel | null) => {
+  const openPanel = (next: Panel | null, { motion = true } = {}) => {
     const also = () => {
       setNotesByKey(false);
       if (next !== "groups") {
         setCategory(null);
-        // The tree goes without a blur or pointer leave: its highlight with it.
+        // A tree that goes fires no blur or pointer leave.
         setHighlight(null);
       }
     };
-    if (next) panels.show(next, { also });
+    if (next) panels.show(next, { also, motion });
     else panels.hideAll({ also });
   };
 
-  // The settings, an area (`Settings`, `useArea()`): a dialog on wide
-  // screens, beside whatever panel is open; elsewhere a page coming in from
-  // the right.
   const settings = useArea();
 
-  // N, anywhere but in a field, a dialog or a menu: to the notes, caret at
-  // the end. Escape in them goes back to the grid. Before the deferred chunk
-  // has arrived the notes are not there yet: the caret waits for them.
   const notesRef = useRef<NotesHandle | null>(null);
-  // Edit as soon as the notes are there: at the end (`true`) or at a caret.
-  const editPending = useRef<boolean | number>(false);
+  const caretPending = useRef<PendingCaret>(null);
   const notesHandle = (handle: NotesHandle | null) => {
     notesRef.current = handle;
-    editNow(editPending, handle);
+    placeCaret(caretPending, handle);
   };
   const onNotesShortcut = useEffectEvent((event: KeyboardEvent) => {
-    // No keyboard shortcuts on phones (design: specs/app-shell.md, "Elements by step").
     if (!isNotesShortcut(event) || currentStep() === "narrow") return;
     event.preventDefault();
-    editPending.current = true;
-    // The notes have to be on screen before the text area takes the focus.
+    caretPending.current = "end";
     flushSync(() => {
       panels.show("notes", {
         motion: false,
@@ -314,18 +241,13 @@ export default function App() {
       });
       settings.hide({ motion: false });
     });
-    // Already on screen, no new handle came: edit now.
-    editNow(editPending, notesRef.current);
+    placeCaret(caretPending, notesRef.current);
   });
   useEffect(() => {
     window.addEventListener("keydown", onNotesShortcut);
     return () => window.removeEventListener("keydown", onNotesShortcut);
   }, []);
 
-  // Tree ↔ grid, shared by panel and grid. Wide screens: the group cell under
-  // the mouse or focus keeps its blocks lit and dims the rest, so does an open
-  // category view (phones never show both at once). Every screen: a block's
-  // details jump to its group cell, which flashes for a moment.
   const [flash, setFlash] = useState<(SubjectRef & { nonce: number }) | null>(null);
   const highlightGroup = (next: Highlight | null) => {
     const wanted = next && currentStep() === "wide" ? next : null;
@@ -341,11 +263,6 @@ export default function App() {
     const done = setTimeout(() => setFlash(null), 1600);
     return () => clearTimeout(done);
   }, [flash]);
-  // Notes ↔ grid. Links in the notes name a Termin by date, time and class
-  // (`@/lib/mentions`): the blocks they point at carry the notes' mark, a
-  // press on one shows its week, where every block it names pulses (user
-  // request: a link to several, all of them), its details lead back to the
-  // line.
   const mentions = useMemo(() => mentionsOfText(notes), [notes]);
   const [blockFlash, setBlockFlash] = useState<{ mention: MentionTarget; nonce: number } | null>(
     null,
@@ -355,38 +272,29 @@ export default function App() {
     const done = setTimeout(() => setBlockFlash(null), 1600);
     return () => clearTimeout(done);
   }, [blockFlash]);
-  // Tells one flash of the same block from the next.
   const nonce = useRef(0);
   const [noteReveal, setNoteReveal] = useState<{ start: number } | null>(null);
   const openNote = (start: number) => {
     openPanel("notes");
     setNoteReveal({ start });
   };
-  // Only for its moment: the panel opened again later stays where it opens.
   useEffect(() => {
     if (!noteReveal) return;
     const done = setTimeout(() => setNoteReveal(null), 1600);
     return () => clearTimeout(done);
   }, [noteReveal]);
-  // "Mention in the notes": a new task at the end linking to the block, the
-  // caret after the link to say what it is about.
   const mentionInNotes = (entry: Entry) => {
     const line = insertLine(notes, notes.length, "- [ ] ");
     const next = insertInline(line.text, line.caret, mentionToken(entry));
     setNotes(next.text);
-    editPending.current = next.caret;
+    caretPending.current = next.caret;
     flushSync(() => {
-      openPanel("notes");
+      openPanel("notes", { motion: false });
       settings.hide({ motion: false });
     });
-    editNow(editPending, notesRef.current);
+    placeCaret(caretPending, notesRef.current);
   };
 
-  // A link's class edited, updated from the catalog or deleted: links follow
-  // an edit where that is clear ("2 links updated", with Undo for the notes),
-  // and a toast counts those now pointing nowhere. Only when links are hit:
-  // nothing is said otherwise. Switching off and switching profiles keep
-  // every link (the notes show those muted), renaming touches none.
   const following = useRef<{ before: Profile[]; relinkIn: ProfileName | null } | null>(null);
   const notesNow = useRef(notes);
   useEffect(() => {
@@ -419,7 +327,6 @@ export default function App() {
         duration: 8000,
         action: {
           label: m.undo(),
-          // Back to the links as they were, while nothing was typed since.
           onClick: () => {
             if (notesNow.current === text) setNotes(old);
             else toast.error(m.toast_undo_refused());
@@ -429,20 +336,18 @@ export default function App() {
     }
     if (lost > 0) toast.warning(m.toast_mentions_lost({ count: lost }));
   }, [profiles.profiles, dates.dates, setNotes]);
-  // The profile changes that may hit a link, watched.
   const watchedProfiles = {
     ...profiles,
     editSubjects: watched(profiles.editSubjects, true),
     replaceTimetable: watched(profiles.replaceTimetable, true),
     removeSubject: watched((name: TimetableName, index: number) => {
-      blockFocus.drop();
+      blockFocus.classDeleted();
       profiles.removeSubject(name, index);
     }, false),
     removeTimetable: watched(profiles.removeTimetable, false),
     remove: watched(profiles.remove, false),
   };
 
-  // Offline the catalog can hand over nothing, so it offers nothing.
   const offerCatalog = online ? catalog : Catalog.empty;
   const categoryHighlight = categoryLit(
     category,
@@ -450,8 +355,6 @@ export default function App() {
     step === "wide" && panel === "groups",
   );
 
-  // A new empty timetable, its name made unique in the profile: the welcome
-  // screen's third way, and what "add subject" suggests for a catalog one.
   const addEmptyTimetable = (): TimetableName | null => {
     const name = uniqueName(
       timetables.map((one) => one.name),
@@ -463,7 +366,6 @@ export default function App() {
     return added ? name : null;
   };
 
-  // The settings, as dialog or page.
   const dataProps: DataProps = {
     catalogMode: sources.mode,
     onCatalogMode: (mode) => {
@@ -505,8 +407,6 @@ export default function App() {
   };
 
   let week: WeekView | null = null;
-  // Visible = the enabled subjects of this profile's timetables; the general
-  // view's filter only drops G or U.
   let entries = generalEntries(timetables).filter((entry) =>
     weekFilterMatches(entry.subject.repeat, filter),
   );
@@ -522,9 +422,6 @@ export default function App() {
     entries = weekEntries(timetables, weekStart, events);
   }
 
-  // The general view's blocks have no date (a block of listed dates stands
-  // for every one of them): only links to every Termin of a class point at
-  // them there, dated links and spans in the week view only.
   const matches = (mention: MentionTarget, entry: Entry) =>
     (week !== null || isEvery(mention)) && mentionMatches(mention, entry);
 
@@ -532,34 +429,27 @@ export default function App() {
     locked: profiles.locked,
     onDisable: (entry) => profiles.setEnabled(entry.timetableName, [entry.index], false),
     onEdit: (entry) => {
-      blockFocus.leave();
+      blockFocus.dialogOpensFromDetails();
       setEditing({ name: entry.timetableName, index: entry.index });
     },
     onCopy: (entry) => {
-      blockFocus.leave();
+      blockFocus.dialogOpensFromDetails();
       setCopying(entry.subject);
     },
     onJump: (entry) => jumpToGroup({ timetableName: entry.timetableName, index: entry.index }),
     onInfo: (info) => {
-      blockFocus.leave();
+      blockFocus.dialogOpensFromDetails();
       setSubjectInfo(info);
     },
     mentionsOf: (entry) => mentions.filter((mention) => matches(mention, entry)),
     onOpenNote: openNote,
     onMention: mentionInNotes,
   };
-  // The blocks on screen: the shown week's (or the general view's), on
-  // phones the shown day's.
   const onScreen =
     step === "narrow"
       ? entries.filter((entry) => columnOf(entry.day, entry.meeting) === day)
       : entries;
-  // A press on a link (user request): every block on screen it names pulses;
-  // when its next Termin (one for a link to several: a class, days, a span)
-  // is not on screen, the week view goes there first. In the general view a
-  // block of the class stands for its Termine.
   const jumpToMention = (mention: MentionTarget) => {
-    // The notes' clock: the Termin its chip stands for.
     const status = mentionResolver(profiles.profiles, profiles.activeName, dates.dates, now).status(
       mention,
     );
@@ -574,14 +464,12 @@ export default function App() {
     if (!shown) {
       const date = next.meeting.date!;
       setView("week");
-      // The day with the week: `pickDay` would bind it to the week picked so far.
+      // The day goes along: `pickDay` would bind it to the week picked so far.
       pickWeek(startOfISOWeek(parseISO(date)), columnOf(dayOfDate(date), next.meeting));
     }
     setBlockFlash({ mention, nonce: ++nonce.current });
-    // The panel covers the grid on phones and compact screens.
     if (currentStep() !== "wide") openPanel(null);
   };
-  // A followed link: the blocks on screen it names.
   const flashed = blockFlash
     ? {
         keys: new Set(
@@ -590,9 +478,6 @@ export default function App() {
         nonce: blockFlash.nonce,
       }
     : null;
-  // The blocks a link points at; only blocks on days links name are checked,
-  // every block when a link names every Termin of a class (the general
-  // view's too: such a link names no date) or a span of them.
   const spans = (mention: Mention) => mention.from !== null || mention.until !== null;
   const mentionedDates = new Set(mentions.filter((one) => !spans(one)).flatMap((one) => one.days));
   const anyClass = mentions.some((mention) => isEvery(mention) || spans(mention));
@@ -606,8 +491,6 @@ export default function App() {
       .map((entry) => entry.key),
   );
 
-  // Over an empty grid: no timetables yet, or a week without classes and
-  // where the next ones are.
   let overlay = null;
   if (!hasTimetables) {
     overlay = (
@@ -629,7 +512,7 @@ export default function App() {
       <EmptyState
         title={m.week_empty_title()}
         text={
-          // A weekly class outside Mon-Fri has no single date: then the week.
+          // A weekly class outside Mon-Fri has no single date.
           next
             ? next.first.date
               ? m.week_empty_next({ date: dateLabel(next.first.date) })
@@ -663,9 +546,6 @@ export default function App() {
   );
   const weekFilter = <WeekFilterSwitch value={filter} onChange={setFilter} />;
   const inView = view === "week" ? weekNav : weekFilter;
-  // In the header both stand in one cell, the other view's unseen: the wider
-  // one decides in either view whether the header takes a second row, or the
-  // hours would move between the two (user decision: never).
   const weekControl =
     step === "narrow" ? (
       inView
@@ -696,9 +576,6 @@ export default function App() {
     </Suspense>
   );
 
-  // The panel's header (title, buttons, a category's back arrow) and body,
-  // whichever container holds it. The lock stands in the panel's header on
-  // phones, where the app's header is out of sight.
   const lock = step === "narrow" && (
     <LockButton locked={profiles.locked} onToggle={profiles.toggleLock} />
   );
@@ -789,14 +666,7 @@ export default function App() {
     );
 
   return (
-    // Names and building links for every block and the subject editor.
     <OverridesContext value={overrides}>
-      {/* The design's shell (`AppShell`): one viewport tall, the page never
-          scrolls; the header, the bar at the bottom on phones, the wide
-          sidebar, pages over everything and the toaster. The groups below
-          place themselves into it. Toasts are transient feedback only
-          (upload, import, copy, download): anything the user has to act on
-          stays on the page itself. */}
       <AppShell
         title={m.app_title()}
         brand={
@@ -822,9 +692,6 @@ export default function App() {
         }
         toasterLabel={m.app_toasts()}
       >
-        {/* "Week | General" with the week (or the week filter): in the header
-            from compact on, in the bar at the bottom on phones, the day bar
-            under them. */}
         {!welcome && (
           <>
             <Views
@@ -852,8 +719,8 @@ export default function App() {
         <div
           ref={gridRef}
           tabIndex={-1}
-          onClickCapture={blockFocus.onPress}
-          onKeyDownCapture={blockFocus.onPress}
+          onClickCapture={blockFocus.onPressCapture}
+          onKeyDownCapture={blockFocus.onPressCapture}
           className="flex min-h-0 min-w-0 flex-1 flex-col p-4 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] outline-none compact:p-6 compact:pr-[max(1.5rem,env(safe-area-inset-right))] compact:pl-[max(1.5rem,env(safe-area-inset-left))] short:py-3"
         >
           {welcome ? (
@@ -879,9 +746,6 @@ export default function App() {
               onSelectDay={pickDay}
               noted={noted}
               flash={flashed}
-              // Swipes change the week where a finger may be the pointer:
-              // phones and compact screens, never wide ones (design:
-              // specs/app-shell.md, "Elements by step"); the buttons stay.
               onSwipeWeek={
                 view === "week" && step !== "wide"
                   ? (direction, nextDay) => pickWeek(addWeeks(weekStart, direction), nextDay)
@@ -891,15 +755,11 @@ export default function App() {
           )}
         </div>
 
-        {/* Groups or notes: a sidebar on wide screens (closable, user
-            decision), a sheet from the right on compact ones, a page of its
-            own on phones. */}
         <PanelGroup
           open={panel !== null}
           onClose={() => openPanel(null)}
           {...header}
           initialFocus={!(panel === "notes" && notesByKey)}
-          // Each panel keeps the width the user dragged it to, on this device.
           width={PANEL_WIDTHS[shownPanel]}
           storageKey={`tt.width.${shownPanel}.v1`}
           closeLabel={m.panel_close()}
@@ -940,8 +800,6 @@ export default function App() {
   );
 }
 
-// The category view open in the groups panel, if it still exists (a
-// timetable removed or changed takes it away: the overview shows).
 function categoryOf(
   category: CategoryRef | null,
   timetables: ReturnType<typeof useProfiles>["timetables"],
@@ -953,8 +811,6 @@ function categoryOf(
   return found ? category : null;
 }
 
-// The open category view lights its own blocks on wide screens, where grid
-// and panel show side by side; every other block steps back.
 function categoryLit(
   category: CategoryRef | null,
   timetables: ReturnType<typeof useProfiles>["timetables"],
@@ -972,7 +828,6 @@ function categoryLit(
   };
 }
 
-// The centred card over an empty grid.
 function EmptyState({
   title,
   text,
@@ -996,10 +851,8 @@ function EmptyState({
   );
 }
 
-// Rises into place on mount, held back until its delay (`fill-mode-both`).
 const RISE = "animate-in fade-in-0 slide-in-from-bottom-2 duration-500 ease-out fill-mode-both";
 
-// A first visit (one empty profile): three ways in.
 function Welcome({
   onCatalog,
   onImport,
@@ -1012,7 +865,6 @@ function Welcome({
   return (
     <div className="flex flex-1 items-center justify-center">
       <div className="flex w-full max-w-sm flex-col items-center gap-6 text-center">
-        {/* One after the other: tile, words, the three ways in. */}
         <span className="flex size-10 animate-in items-center justify-center rounded-md bg-red text-red-foreground duration-500 ease-out fade-in-0 zoom-in-50 spin-in-12">
           <CalendarDays className="size-5" />
         </span>
@@ -1036,17 +888,13 @@ function Welcome({
   );
 }
 
-// The edit waiting for the notes, once they are on screen: at the end
-// (`true`) or at a caret.
-function editNow(pending: { current: boolean | number }, handle: NotesHandle | null) {
+function placeCaret(pending: { current: PendingCaret }, handle: NotesHandle | null) {
   const at = pending.current;
-  if (at === false || !handle) return;
-  pending.current = false;
-  handle.edit(at === true ? undefined : at);
+  if (at === null || !handle) return;
+  pending.current = null;
+  handle.edit(at === "end" ? undefined : at);
 }
 
-// A bare N (or Shift+N) typed outside anything that takes text or keys of
-// its own.
 function isNotesShortcut(event: KeyboardEvent): boolean {
   if (event.key !== "n" && event.key !== "N") return false;
   if (event.ctrlKey || event.metaKey || event.altKey) return false;

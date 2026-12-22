@@ -16,20 +16,6 @@ import { PhoneDrawer, dismissible, usePopupBack } from "@/components/ohmtools/ph
 import { slideIn } from "@/lib/ohmtools/motion";
 import { useStep } from "@/lib/ohmtools/steps";
 
-// A task with an end (DESIGN.md, "Which popup"): a name to give, a file to
-// import, a form whose inputs count only with the main button. A drawer from
-// the bottom on phones, a centred dialog of at most 28rem from compact on,
-// scrolling inside itself.
-//
-// `onCancel` is the dialog's Cancel: a swipe down, a press outside, Esc, the
-// close button and, over a page of its own, the browser's back run it, without
-// asking. Without `onCancel` they do nothing and the dialog waits for its
-// buttons. `footer` holds the buttons,
-// the main one last (on the right in a dialog, on top in a drawer).
-//
-// `page`: a dialog longer than one screen or with several steps is a page of
-// its own on phones instead of a drawer (DESIGN.md, "Popups"), coming in from
-// the right; its back arrow, the browser's back and Esc run `onCancel`.
 export function ResponsiveDialog({
   open,
   onOpenChange,
@@ -114,10 +100,6 @@ export function ResponsiveDialog({
   );
 }
 
-// A phone's dialog as a page of its own, over everything (the shell's page
-// slot, above a panel's page too): the title with a back arrow, the content
-// scrolling, the buttons at the bottom like a drawer's (full width, 44px,
-// the main one on top).
 function DialogPage({
   title,
   description,

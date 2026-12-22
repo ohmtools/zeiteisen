@@ -10,8 +10,6 @@ import { nameProblemText } from "@/lib/names";
 import { normalizeName, sameName } from "@/lib/primitives/name";
 import type { TimetableName } from "@/lib/primitives/timetable";
 
-// A timetable's pen: its name, and "Remove timetable" (at once: the toast
-// offers "Undo", which brings back the profile's copy and its pick).
 export function TimetableDialog({
   name,
   taken,
@@ -20,9 +18,7 @@ export function TimetableDialog({
   onRename,
   onRemove,
 }: {
-  // The timetable it is about; `null` = closed.
   name: TimetableName | null;
-  // Whether another timetable of the profile already goes by that name.
   taken: (name: string) => boolean;
   locked: boolean;
   onClose: () => void;
@@ -30,7 +26,6 @@ export function TimetableDialog({
   onRemove: () => void;
 }) {
   const [draft, setDraft] = useState(name ?? "");
-  // Every opening starts from the timetable's name.
   const [shown, setShown] = useState(name);
   if (shown !== name) {
     setShown(name);

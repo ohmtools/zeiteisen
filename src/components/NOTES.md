@@ -99,9 +99,12 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   user decision: back to this week and the phone's default day, disabled
   while both are shown, the day on phones only; on Sunday the week ahead,
   `src/lib/NOTES.md`) · ›. On phones the range shows only where it fits
-  whole.
+  whole. In the header the label is as wide as its widest text
+  (`WIDEST_WEEK`), whatever the week: paging would otherwise give the header a
+  second row in some weeks and move the hours and the arrows.
   The label stays the calendar's: on Sunday the opening week reads "Next
-  week". The picker is a month with (ISO) week numbers, the shown week a band,
+  week". The picker is a month with ISO week numbers (`ISOWeek`: react-day-picker
+  numbers an English calendar's the US way), the shown week a band,
   today red, and "This week" under a divider (user request; the calendar
   week, so on Sunday the way back to the one ending, on a phone to Sunday's
   own list); `Popup kind="popover"`, a drawer on phones.
@@ -223,6 +226,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   typed in since the upload) says so in a toast instead of doing nothing.
   Questions stay for what cannot be undone: "Delete data…", loading a backup,
   a catalog timetable turning local.
+- Popups stay mounted: one keeps showing its last content while it closes
+  (`shown`), and every opening starts afresh (`wasOpen`).
 - Own file extensions, JSON inside (user decision, so users tell the files
   apart): `.timetable`, `.profile`, `.backup`, `.degree`; the pickers accept
   only their own. Downloads go out as `application/octet-stream` so no browser
@@ -444,7 +449,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   with a word shaped like a kind or group ("WF Robotik", "Physik 1.1")
   keeps the links the picker wrote for it, released ones included.
   A link followed after an edit is written back in the picker's order.
-- N anywhere outside a field, dialog or menu (App, `isNotesShortcut`) opens
+- N anywhere outside a field, dialog or menu (App, `isNotesShortcut`; not on
+  phones, the design's rule) opens
   the notes panel with the caret at the end (`flushSync` and
   `motion: false`: the text area has to be on screen to take the focus). Escape in the text area goes back to the
   grid.
@@ -483,7 +489,7 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   `--grid`, the labels mono `--hour`, centred on their line, 19:00 just
   above it.
 - **The hours never move** (user decision): one floor for every view and week
-  (below), as many header rows in both views (above), and the all-day row is
+  (below), as many header rows in both views and every week (above), and the all-day row is
   always there, one line (36px, 32px on phones), also in General, where it
   explains itself ("Regular classes, whatever the week"); empty it says "No all-day
   events". Neighbouring days with the very same events share one chip
@@ -564,7 +570,7 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   a degree file, opens `SubjectInfoDialog`), note, "on request"; then
   "Mention in the notes" (week view, nothing linking yet: a new task at the
   end with the link, caret after it; not locked, the notes are no part of
-  the profile), "Switch class off", "Edit class", "Copy class" (all three hidden
+  the profile; opened without motion, like the N key), "Switch class off", "Edit class", "Copy class" (all three hidden
   while locked; editing and copying ask first for a catalog timetable) and
   "Show in groups".
   Both notes actions close the popup without handing the focus back to the
@@ -583,7 +589,7 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   opens leave focus where it is, key opens move it in; closing returns it to
   the block, or to the grid once the block is gone (its class switched off):
   on the page the next Tab would start at the top. What took the focus
-  meanwhile keeps it (`focusIsFree`): a dialog, the notes' text pressed
+  meanwhile keeps it (`closingPopupMayMoveFocus`): a dialog, the notes' text pressed
   outside. A press never focuses a block (`preventDefault` on mousedown).
   The popup shows the entry under its key as the grid has it now: an edit
   shows at once, a block that left the grid takes the popup with it.
@@ -700,6 +706,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   never applied late. When no pick could be downloaded the dialog stays open
   with its picks: no empty profile instead (nothing picked at all may start
   one). Enter in the name confirms, as in every other name field.
+  never applied late.
+- Opening the picker or the import asks the catalog again: the page may have
+  read the index hours ago.
 - `ImportDialog` always creates a NEW profile: a profile file imports at once;
   a link asks for the name and shows per timetable where its content is found
   (a local copy, the catalog, or missing — upload it right there; "Loading

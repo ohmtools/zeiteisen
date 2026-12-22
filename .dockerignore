@@ -1,4 +1,3 @@
-# Read by podman and docker when building the image
 .git
 .claude
 node_modules

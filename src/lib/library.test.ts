@@ -9,16 +9,12 @@ import {
   type LibraryRow,
 } from "@/lib/library";
 
-// One row per source, never merged. Identical content is found by hash:
-// picking one row blocks its twins, and picked rows that would share a name
-// in the profile become "Name 2".
-
 const bei3 = [subject("M1"), subject("PH")];
 const other = [subject("ET1")];
 
 const keysOf = (rows: LibraryRow[]) => rows.map((row) => row.key);
 
-describe("libraryRows", () => {
+describe("libraryRows, one row per source", () => {
   it("keeps a catalog entry and the copy installed from it as two rows", () => {
     const { catalog } = fakeCatalog({ "timetables/BEI3.json": bei3 });
     const anna = profile("Anna", [
@@ -194,4 +190,13 @@ it("finalNames: held names first, then Name 2 in list order", () => {
     "u:0": "BEI3 4",
   });
   expect(finalNames(rows, new Set(["u:0"]), []).get("u:0")).toBe("BEI3");
+});
+
+it("finalNames repairs a name that is no valid file name", () => {
+  const rows = libraryRows({
+    profiles: [],
+    catalog: fakeCatalog({}).catalog,
+    uploaded: [timetable("a:b", bei3)],
+  });
+  expect(finalNames(rows, new Set(["u:0"]), ["a-b"]).get("u:0")).toBe("a-b 2");
 });

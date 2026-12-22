@@ -21,10 +21,6 @@ const PART_TEXT: Record<DataPart, () => string> = {
   app: m.data_delete_app_text,
 };
 
-// What "Delete data" can remove (`@/lib/reset`), ticked one by one, in the
-// settings' dialog and on the error screen alike; `id` keeps their checkbox
-// ids apart. Ticking keeps the parts in list order. On a short screen the list
-// gives way, down to three parts and the start of the next: more follow.
 export function DataPartsList({
   id,
   chosen,

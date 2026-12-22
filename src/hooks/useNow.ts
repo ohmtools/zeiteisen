@@ -1,10 +1,6 @@
 import { useEffect, useState } from "react";
 
-// The current time, refreshed every `every` ms. A `new Date()` in render
-// would be cached by the React Compiler (it has no inputs), so anything that
-// shows "now" or "today" reads it from here; a page left open overnight
-// moves on by itself, and one coming back from the background (a phone app
-// resumed the next morning) at once, not on the next tick.
+// A `new Date()` in render has no inputs, so the React Compiler would cache it.
 export function useNow(every = 60_000): Date {
   const [now, setNow] = useState(() => new Date());
 

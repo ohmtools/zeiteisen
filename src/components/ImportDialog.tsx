@@ -28,30 +28,16 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   profiles: Profile[];
-  // Lists nothing while offline, so a catalog row is never promised when it
-  // cannot be fetched.
   catalog: Catalog;
   offline: boolean;
-  // The catalog is still being read: a timetable not found yet may be in it.
   searching: boolean;
-  // A link opened directly skips the paste step: the timetables are already
-  // there, the dialog only asks for a name and which ones to take.
   initial?: SharedTimetable[] | null;
-  // A new profile, from a link (`unresolved` timetables could not be rebuilt)
-  // or from a profile file. `false` when it was refused (its name was taken
-  // meanwhile, in another tab): the dialog stays open, the name field says so.
+  // `false`: refused (name taken in another tab), the dialog stays open.
   onImport: (profile: Profile, unresolved: number) => boolean;
 };
 
-// Where a shared timetable's content is found: a copy on this device (a
-// profile's, or a file uploaded here), the catalog, or nowhere yet.
 type Found = { source: SubjectsSource; local: boolean } | null;
 
-// Import takes a pasted link or a `.profile` file and always creates a NEW
-// profile with its own timetables; the existing ones are never touched. A
-// profile file carries everything and is imported at once. A link only carries
-// content hashes and selections, so the second step shows where each one is
-// found and lets the user upload what is missing.
 export function ImportDialog({
   open,
   onOpenChange,
@@ -65,21 +51,14 @@ export function ImportDialog({
   const [text, setText] = useState("");
   const [failed, setFailed] = useState(false);
   const [pasted, setPasted] = useState<SharedTimetable[] | null>(null);
-  // The link carries no name: `null` = untouched, the suggested default.
   const [name, setName] = useState<string | null>(null);
-  // Rows the user unchecked, by position in the link. Everything else is taken
-  // when its content can be found, so a file uploaded here checks its row.
   const [excluded, setExcluded] = useState<Set<number>>(new Set());
   const [uploaded, setUploaded] = useState<TimetableSource[]>([]);
   const [busy, setBusy] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const uploadInput = useRef<HTMLInputElement>(null);
-  // The first field of the step shown: the link, then the profile's name.
   const field = useRef<HTMLInputElement>(null);
-  // Bumped by every way out: an upload or import still awaiting a file or a
-  // download when the dialog closes finds it changed and does nothing.
   const session = useRef(0);
-  // Every opening starts fresh; what was entered stays while the popup leaves.
   const [wasOpen, setWasOpen] = useState(open);
   if (wasOpen !== open) {
     setWasOpen(open);
@@ -93,7 +72,6 @@ export function ImportDialog({
       setBusy(false);
     }
   }
-  // Also without the profile just imported: its name would count as taken.
   const profiles = useWhileOpen(open, allProfiles);
   const link = useWhileOpen(open, initial ?? null);
 
@@ -108,7 +86,6 @@ export function ImportDialog({
   const nameProblem = nameProblemText(normalizeName(nameValue));
   const nameInvalid = !normalizeName(nameValue) || nameClash || nameProblem !== null;
 
-  // Files uploaded here count like a profile of their own, searched last.
   const pool: Profile = {
     name: "",
     locked: false,
@@ -127,8 +104,6 @@ export function ImportDialog({
   const anyIncluded = found.some((_, i) => included(i));
   const missing = found.some((row) => row === null);
 
-  // Offline AND without the content: the catalog cannot be asked, so the
-  // import is not wrong, only incomplete.
   const warned = useRef<SharedTimetable[] | null>(null);
   useEffect(() => {
     if (!open || !shared || !offline || !missing) return;
@@ -149,8 +124,6 @@ export function ImportDialog({
 
   const detected = text.trim() ? decodeShareInput(text) : null;
 
-  // On to the link's review, or back (`null`): the popup is open already, so
-  // the new step's field takes the focus by hand.
   const goTo = (link: SharedTimetable[] | null) => {
     flushSync(() => setPasted(link));
     field.current?.focus();
@@ -160,16 +133,10 @@ export function ImportDialog({
     const next = decodeShareInput(text);
     setFailed(next === null);
     if (!next) return;
-    // Unchecked rows are positions in the link: they mean nothing for
-    // another one pasted after going back.
     setExcluded(new Set());
     goTo(next);
   };
 
-  // A profile file is imported as it is, named after the file ("Name 2" when
-  // taken): it needs no review, it carries every timetable. The name is
-  // trimmed the way every profile name is, and made unique after that, so
-  // "Plan A .profile" cannot land on a taken "Plan A".
   const acceptFile = async (file: File) => {
     const run = session.current;
     let json: unknown;
@@ -180,7 +147,8 @@ export function ImportDialog({
     }
     if (run !== session.current) return;
     const profile = parseProfileFile(json, file.name, profiles);
-    // A file saved on Linux may carry a ":" Windows refuses.
+    // Trimmed before it is made unique: "Plan A .profile" must not land on a
+    // taken "Plan A".
     const wanted = profile && cleanName(profile.name.trim(), "");
     if (!profile || !wanted) {
       setFailed(true);
@@ -190,8 +158,6 @@ export function ImportDialog({
       profiles.map((one) => one.name),
       wanted,
     );
-    // Refused only when another tab took the name meanwhile: picking the
-    // file again finds the next free one.
     if (onImport({ ...profile, name }, 0)) close();
     else toast.error(m.profile_name_taken());
   };
@@ -215,9 +181,7 @@ export function ImportDialog({
       holders,
       catalog,
     );
-    // Closed while the catalog was still downloading: the user cancelled.
     if (run !== session.current) return;
-    // Nothing arrived: no empty profile, and the link stays for another try.
     if (profile.timetables.length === 0) {
       setBusy(false);
       toast.error(m.import_unresolved({ count: unresolved.length }));
@@ -235,24 +199,19 @@ export function ImportDialog({
         if (!next) leave();
         onOpenChange(next);
       }}
-      // Leaving cancels the whole import, also from the second step.
       onCancel={close}
       initialFocus={field}
       title={m.import_title()}
       description={shared ? m.import_review_text() : m.import_text()}
       closeLabel={m.panel_close()}
       backLabel={m.panel_back()}
-      // Phones: a page of its own, the import has two steps.
       page
       footer={
         <>
           <Button
             variant="ghost"
             onClick={() => {
-              // With a pasted link the first step is still reachable; a
-              // link-opened dialog has nothing to go back to.
               if (pasted) {
-                // Going back also calls off an import still downloading.
                 session.current++;
                 setBusy(false);
                 goTo(null);
@@ -310,7 +269,6 @@ export function ImportDialog({
             <FileUp data-icon="inline-start" />
             {m.import_file()}
           </Button>
-          {/* What the typed link holds, before "Next". */}
           {!failed && detected !== null && (
             <p className="text-xs text-muted-foreground">
               {m.import_detected({ count: detected.length })}
@@ -372,8 +330,6 @@ export function ImportDialog({
                 if (selected.length > 0) void upload(selected);
               }}
             />
-            {/* A missing timetable is what an upload is for, so then it is
-                  a labelled button; otherwise the quiet icon fallback. */}
             {missing ? (
               <>
                 {!searching && (
@@ -416,9 +372,6 @@ type RowProps = {
   onToggle: (checked: boolean) => void;
 };
 
-// A missing timetable is not an error: the upload below the list resolves it,
-// and the moment a matching file lands the row turns checked and importable.
-// Nor is it missing before the catalog has answered.
 function SharedRow({ id, found, searching, checked, onToggle }: RowProps) {
   const { Icon, text } =
     found === null

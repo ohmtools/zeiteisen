@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import * as z from "zod/mini";
 import { dated, subject } from "./fixtures.test-util";
 import {
   breaksHash,
@@ -13,9 +14,7 @@ import {
   subjectsHash,
 } from "./subject";
 
-// Every hash a link, `rejected` or the catalog index holds depends on ohash's
-// `serialize`. A changed value here means an ohash upgrade broke them all.
-test("subjectsHash is 8 characters, order-independent and stable", () => {
+test("subjectsHash is order-independent and stable: links, refusals and catalogs hold it", () => {
   const a = subject("A");
   const b = subject("B", { group: { category: 2, index: 1 } });
   expect(subjectsHash([a, b])).toHaveLength(HASH_LENGTH);
@@ -23,18 +22,33 @@ test("subjectsHash is 8 characters, order-independent and stable", () => {
   expect(subjectsHash([a, b])).toMatchInlineSnapshot(`"mzxJ4p-m"`);
 });
 
-// ohash keeps array order, so the schema stores listed dates sorted and
-// without duplicates: the same dates in another order are the same content.
-test("subjectSchema stores listed dates in one canonical order", () => {
+test("subjectSchema stores listed dates in one order: the hash would tell orders apart", () => {
   const parse = (...dates: string[]) =>
     subjectSchema.parse(subject("D", { repeat: dated(...dates) }));
   const sorted = parse("2026-10-05", "2026-10-12");
+  expect(sorted.repeat).toEqual(dated("2026-10-05", "2026-10-12"));
   expect(parse("2026-10-12", "2026-10-05", "2026-10-12")).toEqual(sorted);
   expect(subjectsHash([parse("2026-10-12", "2026-10-05")])).toBe(subjectsHash([sorted]));
   expect(subjectSchema.safeParse(subject("D", { repeat: dated("2026-13-01") })).success).toBe(
     false,
   );
   expect(subjectSchema.safeParse(subject("D", { repeat: dated() })).success).toBe(false);
+});
+
+test("an optional key set to undefined makes another subject: it has to be left out", () => {
+  const without = subject("A");
+  expect(sameSubject(without, { ...without, note: undefined })).toBe(false);
+  expect(subjectsHash([without])).not.toBe(subjectsHash([{ ...without, note: undefined }]));
+  expect(Object.keys(subjectSchema.parse(without)).sort()).toEqual(Object.keys(without).sort());
+});
+
+test("Subjects shares no list with the outside", () => {
+  const given = [subject("A")];
+  const subjects = Subjects.fromSubjects(given, () => ({}));
+  given.push(subject("B"));
+  subjects.toSubjects().push(subject("C"));
+  subjects.toExtra().push({});
+  expect(subjects.toJSON()).toEqual({ subjects: [subject("A")], extra: [{}] });
 });
 
 test("isDuplicate finds the same subject elsewhere, never the one being edited", () => {
@@ -62,19 +76,18 @@ test("a slot must end after it starts, weekly and dated alike", () => {
 });
 
 test("an apostrophe right before , ] or } is refused: the hash could not tell it apart", () => {
-  // Without the rule these two hashed alike.
-  const forged = { ...subject("X',note:'n") };
-  const real = { ...subject("X"), note: "n" };
+  const forged = subject("X',note:'n");
+  const real = subject("X", { note: "n" });
+  expect(subjectsHash([forged])).toBe(subjectsHash([real]));
   expect(subjectSchema.safeParse(forged).success).toBe(false);
   expect(subjectSchema.safeParse(real).success).toBe(true);
   for (const text of ["a',b", "a']", "a'}", "'}"]) expect(breaksHash(text)).toBe(true);
   for (const text of ["O'Neill", "don't", "it's'", "'", "Raum 'A'", "a\n'b", ""]) {
     expect(breaksHash(text)).toBe(false);
   }
-  // Every free text of a subject: name, note, degree program, room, lecturer.
   const base = subject("M1");
   const weeklyRepeat = base.repeat as Extract<typeof base.repeat, { day: unknown }>;
-  for (const bad of [
+  const badInEachFreeText = [
     { ...base, note: "a',b" },
     { ...base, degreeProgram: "B-EI',x" },
     { ...base, repeat: { ...weeklyRepeat, location: "WE']" } },
@@ -94,12 +107,18 @@ test("an apostrophe right before , ] or } is refused: the hash could not tell it
         ],
       },
     },
-  ]) {
-    expect(subjectSchema.safeParse(bad).success).toBe(false);
-  }
+  ];
+  for (const bad of badInEachFreeText) expect(subjectSchema.safeParse(bad).success).toBe(false);
   expect(subjectSchema.safeParse({ ...base, note: "Prof. O'Neill, don't forget" }).success).toBe(
     true,
   );
+});
+
+test("the JSON schema carries the apostrophe rule: the AI skill checks files with it", () => {
+  const schema = z.toJSONSchema(subjectSchema, { io: "input" });
+  const pattern = new RegExp((schema.properties!.name as { pattern: string }).pattern);
+  expect(pattern.test("O'Neill")).toBe(true);
+  expect(pattern.test("X',note:'n")).toBe(false);
 });
 
 test("times read and write as HH:MM", () => {

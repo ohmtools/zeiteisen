@@ -1,9 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { dropsCatalog, refreshScheduler, setLeaving } from "@/lib/refresh";
 
-// A scheduler whose refreshes finish only when the test says so, on a clock
-// the test moves.
-function setup({ ignored = false } = {}) {
+function schedulerFinishedByHand({ ignored = false } = {}) {
   const runs: { stale: () => boolean; finish: () => void }[] = [];
   const clock = { now: 0, ignored };
   const scheduler = refreshScheduler({
@@ -18,55 +16,59 @@ function setup({ ignored = false } = {}) {
   return { ...scheduler, runs, clock };
 }
 
-// Lets a finished refresh's `finally` run.
-const settle = () => new Promise((resolve) => setTimeout(resolve));
+const finallyRan = () => new Promise((resolve) => setTimeout(resolve));
 
 describe("refreshScheduler", () => {
   it("runs one refresh at a time, forced or not", async () => {
-    const { start, runs } = setup();
+    const { start, runs } = schedulerFinishedByHand();
     start();
     start();
     start({ force: true });
     expect(runs).toHaveLength(1);
     runs[0].finish();
-    await settle();
+    await finallyRan();
     start({ force: true });
     expect(runs).toHaveLength(2);
   });
 
   it("skips a refresh within freshFor of the last one, unless forced", async () => {
-    const { start, runs, clock } = setup();
+    const { start, runs, clock } = schedulerFinishedByHand();
     start();
     runs[0].finish();
-    await settle();
+    await finallyRan();
     clock.now = 59_999;
     start();
     expect(runs).toHaveLength(1);
     start({ force: true });
     expect(runs).toHaveLength(2);
     runs[1].finish();
-    await settle();
+    await finallyRan();
     clock.now = 59_999 + 60_000;
     start();
     expect(runs).toHaveLength(3);
   });
 
-  it("a restart drops the running refresh and starts at once", async () => {
-    const { start, runs } = setup();
+  it("a restart drops the running refresh and starts at once", () => {
+    const { start, runs } = schedulerFinishedByHand();
     start();
     start({ restart: true });
     expect(runs).toHaveLength(2);
     expect(runs[0].stale()).toBe(true);
     expect(runs[1].stale()).toBe(false);
-    // The dropped one finishing late does not free the slot of the new one.
+  });
+
+  it("a dropped refresh finishing late does not free the slot of the new one", async () => {
+    const { start, runs } = schedulerFinishedByHand();
+    start();
+    start({ restart: true });
     runs[0].finish();
-    await settle();
+    await finallyRan();
     start({ force: true });
     expect(runs).toHaveLength(2);
   });
 
   it("reads nothing while ignored, but a restart still drops the running refresh", () => {
-    const { start, runs, clock } = setup();
+    const { start, runs, clock } = schedulerFinishedByHand();
     start();
     clock.ignored = true;
     start({ restart: true });
@@ -76,22 +78,21 @@ describe("refreshScheduler", () => {
     expect(runs).toHaveLength(1);
   });
 
-  it("cancel drops the running refresh and starts none", async () => {
-    const { start, cancel, runs } = setup();
+  it("cancel drops the running refresh and starts none, the restart after it runs at once", async () => {
+    const { start, cancel, runs } = schedulerFinishedByHand();
     start();
     cancel();
     expect(runs).toHaveLength(1);
     expect(runs[0].stale()).toBe(true);
-    // The slot is free again: the restart after the change runs at once.
     start({ restart: true });
     expect(runs).toHaveLength(2);
     runs[0].finish();
-    await settle();
+    await finallyRan();
     expect(runs[1].stale()).toBe(false);
   });
 
   it("stop makes the running refresh stale and starts nothing more", () => {
-    const { start, stop, runs } = setup();
+    const { start, stop, runs } = schedulerFinishedByHand();
     start();
     stop();
     expect(runs[0].stale()).toBe(true);
@@ -104,13 +105,12 @@ describe("setLeaving", () => {
   afterEach(() => setLeaving(false));
 
   it("makes the running refresh stale and starts none while the page is on its way out", () => {
-    const { start, runs } = setup();
+    const { start, runs } = schedulerFinishedByHand();
     start();
     setLeaving(true);
     expect(runs[0].stale()).toBe(true);
     start({ restart: true });
     expect(runs).toHaveLength(1);
-    // Refused: the page stays and goes on as before.
     setLeaving(false);
     start({ restart: true });
     expect(runs).toHaveLength(2);
