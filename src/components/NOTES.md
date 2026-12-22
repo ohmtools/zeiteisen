@@ -165,7 +165,7 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   line says how they combine with the catalog. Load backup validates first
   (broken → error toast), then confirms ("Profiles now: N, in the backup: M")
   with "Save current backup first"; restoring replaces everything but the
-  catalog cache. "Delete data…": the reset for when storage breaks the app;
+  catalog cache and what belongs to the device (panel widths, language). "Delete data…": the reset for when storage breaks the app;
   its dialog ticks parts (none at first, `@/lib/reset`, list in
   `DataParts`, never lower than 12rem: on a landscape phone it had shrunk to
   nothing, now the dialog scrolls), offers "Save current backup first", removes and reloads.

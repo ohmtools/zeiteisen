@@ -176,10 +176,10 @@ re-implements primitive logic.
   (`STORAGE_PARTS`), removed with `removeItem` rather than written empty, so it
   works on a full or broken storage. Dates go with their sources; the
   settings take the catalog cache along (like a restore on another URL). All
-  four storage parts at once `clear()` the whole origin, leftovers of older
-  shapes too, and paraglide's language choice with them (`PARAGLIDE_LOCALE`
-  lives in localStorage, there is no cookie): the language falls back to the
-  browser's although no part names it. Kept on purpose: this is the way out
+  five storage parts at once `clear()` the whole origin, leftovers of older
+  shapes too, and with them the panels' widths and paraglide's language choice
+  (`PARAGLIDE_LOCALE` lives in localStorage, there is no cookie): the language
+  falls back to the browser's although no part names it. Kept on purpose: this is the way out
   of a broken storage, and sparing keys there is a risk (user decision). The
   caller reloads, like a restore. "Offline app files" (`deleteAppFiles`)
   unregisters the service worker and empties Cache Storage, so that reload
