@@ -84,7 +84,9 @@ the boxes you see.
    a glance), 1 = the layout was not recognised, 3 = a Python package or
    poppler-utils is missing (install what it names and run it again). An issue
    about text in no detected box or about a later page means the draft may lack
-   classes: add them by hand (steps 1-4). It was built on the reference
+   classes: add them by hand (steps 1-4). Time rows merged into one box (their
+   labels share a line) are missing from its grid, so every class beside them
+   needs its times measured by hand (rule 3). It was built on the reference
    layout. On a different layout it may fail (exit 1) or, worse, succeed with
    wrong assumptions, so always compare the review table with the image. If the
    layout differs, use its output only where it is clearly right and do the rest
@@ -186,6 +188,9 @@ intent (see "Layouts differ" above).
      down a `13:00-14:00` row -> `13:45`. Use the time-label boxes as the
      reference for each row's top and bottom, measured in the same image. An
      edge in a gap between rows (a break) snaps to the nearer row boundary.
+     Where the rows stand right below each other and the break isn't drawn, a
+     box's top edge there is the start of the lower row and a bottom edge the
+     end of the upper one (`9:45` and `9:30`, never the other way round).
    - Sanity check: in the reference layout durations are typically 90 or
      195 minutes. If a duration is unusual, measure again, but keep the
      measured times if they hold up.

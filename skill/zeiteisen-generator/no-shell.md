@@ -49,7 +49,9 @@ adjustments, since you can't render, crop or measure pixels:
    top to bottom and left to right. For every box note: title line, prefix,
    bracket hints, instructors, room, `#bei Bedarf`, and which row lines its
    top and bottom edges sit on or between.
-3. Times: most edges sit on row boundaries. For an edge inside a row,
+3. Times: most edges sit on row boundaries. Where two rows touch although there
+   is a break between them, a box's top edge is the start of the lower row and
+   its bottom edge the end of the upper one. For an edge inside a row,
    estimate the fraction (1/4, 1/2, 3/4, ...) and apply the rule-3 formula,
    rounded to 15 minutes. If you can't tell whether an edge is on a boundary
    or part-way through a row, ask (name the box, say what you see).

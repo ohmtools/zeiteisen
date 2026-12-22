@@ -96,6 +96,7 @@ ROOM = re.compile(r"\b[A-Z]{2,3}\.\d{2,4}[a-z]?\b")
 TIME_LABEL = re.compile(
     r"^(\d{1,2})[:.](\d{2})\s*(?:-|–|bis)\s*(\d{1,2})[:.](\d{2})(?:\s*Uhr)?$"
 )
+TIME_RANGE = re.compile(r"\d{1,2}[:.]\d{2}\s*(?:-|–|bis)\s*\d{1,2}[:.]\d{2}")
 # "10.10.", "10.10.2026", "10. Oktober", "2026-10-10", or the word before a list of dates
 PRINTED_DATE = re.compile(
     r"\bTermine?\b|\b\d{4}-\d{2}-\d{2}\b"
@@ -205,13 +206,15 @@ def to_min(h, m):
     return int(h) * 60 + int(m)
 
 
-def edge_to_time(y, rows, tol=8):
-    """rows: list of (top_y, bottom_y, start_min, end_min)."""
-    for top, bot, s, e in rows:
-        if top - tol <= y <= bot + tol:
-            yy = min(max(y, top), bot)
-            v = s + (yy - top) / (bot - top) * (e - s)
-            break
+def edge_to_time(y, rows, starts, tol=8):
+    """rows: list of (top_y, bottom_y, start_min, end_min) from top to bottom. An edge between two
+    rows closer together than the tolerance is the top of the lower one where a class `starts`,
+    else the bottom of the upper one."""
+    near = [r for r in rows if r[0] - tol <= y <= r[1] + tol]
+    if near:
+        top, bot, s, e = near[-1 if starts else 0]
+        yy = min(max(y, top), bot)
+        v = s + (yy - top) / (bot - top) * (e - s)
     else:  # in a break between rows: snap to the nearer boundary
         cands = [(abs(y - top), s) for top, _, s, _ in rows] + [
             (abs(y - bot), e) for _, bot, _, e in rows
@@ -432,11 +435,18 @@ def main():
                 )
             elif day_of(txt):
                 days.append((b[0], b[2], day_of(txt)))
+            elif len(TIME_RANGE.findall(txt)) > 1 and not TIME_RANGE.sub("", txt).replace("Uhr", "").strip():
+                issues.append(
+                    f"time rows merged into one box: {txt!r}; the times of the classes beside "
+                    f"them are wrong, measure those rows by hand (instructions rule 3)"
+                )
             else:
                 subjects.append((b, txt))
         rows.sort()
         dnames = [d for _, _, d in days]
         if len(rows) < 2 or len(days) < 5 or len(set(dnames)) != len(dnames):
+            for i in issues:
+                print(" -", i)
             print(
                 f"Grid not recognised (day columns={dnames}, time rows={len(rows)}); "
                 f"the layout differs from the reference. Work by hand; ask the user where unsure."
@@ -505,7 +515,7 @@ def main():
                 issues.append(
                     f"{col[0]} {where}: red pixels={has_red} but prefix={rtype}; check the image"
                 )
-            start, end = edge_to_time(y0, rows), edge_to_time(y1 - border, rows)
+            start, end = edge_to_time(y0, rows, True), edge_to_time(y1 - border, rows, False)
             dur = to_min(end["hour"], end["minute"]) - to_min(
                 start["hour"], start["minute"]
             )

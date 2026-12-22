@@ -171,6 +171,10 @@ deciding when to ask).
 
 ## 10. Change log
 
+- `parse.py`: between two rows drawn closer together than its tolerance, a class
+  starts with the lower row (`9:45`, not `9:30`) and ends with the upper one.
+  Time labels that share a line merge into one box: an issue of its own.
+
 - `parse_studyplan.py` adds up only rows of different semesters of one plan. A
   second plan in the PDF doubled every LP, and `validate.py --plan` could not
   see it. Where the semesters don't tell, the module gets no LP and is an issue.
