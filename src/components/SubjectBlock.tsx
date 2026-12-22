@@ -413,7 +413,7 @@ export function SubjectPopup({
         align="start"
         side="right"
         sideOffset={8}
-        className="w-80 gap-0 p-4"
+        className="relative max-h-(--available-height) w-80 gap-0 overflow-y-auto p-4"
         initialFocus={keyboard}
         finalFocus={() => {
           if (stay || !closingPopupMayMoveFocus(popupRef.current)) return false;
