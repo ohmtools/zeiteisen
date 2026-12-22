@@ -103,7 +103,9 @@ when to ask), reading the table from the text layer:
 - Per row note identifier (`Nr.` / `Modul-ID`), name and the number in the
   `LP` column. A row whose identifier has no digit (`ABC`) counts too; the
   semester's number is no identifier. In the semester plan, sum the LP of an
-  identifier that appears in several semesters; in catalogues, a repeated
+  identifier that appears in several semesters, but only within one plan: where
+  the semesters start anew it is a second plan (another start, a variant), and
+  its LP are not added. In the same semester twice: ask. In catalogues, a repeated
   identifier is the same module. Rows without LP under a group heading are
   the heading's parts, within the same table and semester; the heading can
   stand in the name column (`MOD2 Beispielgruppe` below row `1`), and its LP

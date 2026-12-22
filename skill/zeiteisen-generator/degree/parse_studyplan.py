@@ -27,7 +27,10 @@ What it does (rules: instructions.md in this folder, step 1b):
      an issue: it can't be told from a label, so it is not in the working file.
   3. Tables whose header starts with "Sem" are the semester plan: rows of one
      identifier in several semesters are summed (a module taught over two
-     semesters). All other tables are catalogues (electives); an identifier
+     semesters). A second plan in the PDF (its semesters start anew below a
+     header) is not added to the first; rows that can't be told to be of
+     different semesters of one plan leave the module without LP (an issue).
+     All other tables are catalogues (electives); an identifier
      repeated there is the same module and must carry the same LP.
   4. Cross-checks every "Summe" line of the semester plan against the rows
      above it, up to the last "Summe" line or a header in between (a
@@ -357,6 +360,43 @@ def name_headings(part, wrap, row_gap):
     return found[::-1]
 
 
+def mark_plans(rows, labels):
+    """Give every row of the semester plan its semester (`sem`; None when not readable), the plan
+    it stands in and the run of rising semesters within it. `labels`: the semester numbers printed
+    in each block. A plan starts anew where a semester comes again below a header of its own:
+    after a higher one, or after its own "Summe" line."""
+    plan = run = 0
+    last = None
+    for r in rows:
+        printed = labels.get(r["block"], [])
+        if r["sem"] is None and len(set(printed)) == 1:
+            r["sem"] = printed[0]  # one cell for the whole semester
+        if r["timeline"] and r["sem"] is not None:
+            if last and r["sem"] <= last["sem"]:
+                falls, own_header = r["sem"] < last["sem"], r["table"] != last["table"]
+                if own_header and (falls or r["sums"] != last["sums"]):
+                    plan += 1
+                elif falls:
+                    run += 1
+            last = r
+        r["plan"], r["run"] = plan, run
+
+
+def plan_totals(rows):
+    """The LP of one module in every semester plan that lists it, or None where it is open whether
+    its rows add up: only those of different semesters of one plan do."""
+    if len(rows) == 1:
+        return [rows[0]["lp"] or 0]
+    plans = {}
+    for r in rows:
+        plans.setdefault(r["plan"], []).append(r)
+    for same in plans.values():
+        if len({r["sem"] for r in same} - {None}) < len(same) or len({r["run"] for r in same}) > 1:
+            return None
+    totals = [sum(r["lp"] or 0 for r in same) for same in plans.values()]
+    return totals if len(set(totals)) == 1 and all(r["sem"] is not None for r in rows) else None
+
+
 def join_wrapped(part):
     """Add the wrapped name lines of a stretch of a table to its rows. Name lines that list the
     row's parts ("15a Teil Theorie" in row 15) go to its `parts`, not into its name."""
@@ -399,6 +439,8 @@ def main():
     # with the header repeated on a new page. parts: rows and wrapped name lines
     # ended: the columns of a table and the line that ended it
     hd, block, cut, parts, ended = None, 0, False, [[]], None
+    # labels: the semester numbers printed in each block; sums: the "Summe" lines so far
+    labels, sums_seen = {}, 0
     for page, ws in words_by_page(a.pdf):
         # A table still open at the end of the last page runs on here: it
         # keeps its columns until a header, footnote or section ends it.
@@ -429,6 +471,10 @@ def main():
                     ended = None
                 continue
             total_line = is_total(line, hd)
+            sem = re.fullmatch(r"(\d{1,2})\.?", first) if line[0]["x0"] < hd["sem_x1"] else None
+            sem = int(sem[1]) if sem else None
+            if sem is not None:
+                labels.setdefault(block, []).append(sem)
             ident, name, sws, lp = parse_row(line, hd)
             no_numbers = sws is None and lp is None
             wrapped = {"y": line[0]["y"], "h": line[0]["h"], "x0": line[0]["x0"], "page": page, "carried": carried,
@@ -476,7 +522,7 @@ def main():
                             f"{got:g} LP, the plan says {lp:g}; a row was missed or misread"
                         )
                     checked.append(lp)
-                starts, block, cut = [len(rows)], block + 1, False
+                starts, block, cut, sums_seen = [len(rows)], block + 1, False, sums_seen + 1
                 parts.append([])
                 continue
             text = " ".join(w["t"] for w in name)
@@ -504,6 +550,7 @@ def main():
                 "id": ident["t"], "name": text, "sws": sws, "lp": lp, "page": page,
                 "timeline": hd["timeline"], "y": line[0]["y"], "block": block, "cut": cut, "x0": line[0]["x0"],
                 "title": title, "caption": caption, "line": " ".join(w["t"] for w in line),
+                "sem": sem, "table": tables, "sums": sums_seen,
             })
             parts[-1].append(rows[-1])
             if carried:
@@ -559,6 +606,7 @@ def main():
             seen.append(f"INFO p.{r['page']}: {r['line']!r} read as text between the rows, not as module {r['id']}")
     issues += seen[::-1]
     rows = [r for r in rows if not r.get("skip")]
+    mark_plans(rows, labels)
 
     # group headings (no LP, no SWS) become parents of the following sub-ids
     # until their table or semester ends
@@ -610,9 +658,9 @@ def main():
                                                          "heading": True})["parts"]:
                 modules[parent]["parts"].append(key)
         mod.setdefault("parent", parent)
-        mod["rows"].append({"page": r["page"], "lp": r["lp"], "sws": r["sws"],
-                            "timeline": r["timeline"], "name": r["name"]})
+        mod["rows"].append({k: r[k] for k in ("page", "lp", "sws", "timeline", "name", "sem", "plan", "run")})
 
+    unsummed, repeated = [], []
     for key in order:
         mod = modules[key]
         if mod.get("heading") and not mod["rows"]:
@@ -623,15 +671,23 @@ def main():
             lps = [x["lp"] for x in tl]
             if None in lps:
                 issues.append(f"{key} ({mod['name']}): a semester-plan row has no readable LP; read the page")
-            mod["lp"] = sum(v for v in lps if v is not None) if any(v is not None for v in lps) else None
-            mod["sws"] = sum(x["sws"] for x in tl if x["sws"] is not None) or None
-            if len(tl) > 1:
+            totals = plan_totals(tl)
+            own = [x for x in tl if x["plan"] == tl[0]["plan"]] if totals else []
+            mod["lp"] = totals[0] if totals and any(v is not None for v in lps) else None
+            mod["sws"] = sum(x["sws"] for x in own if x["sws"] is not None) or None
+            if not totals:
+                unsummed.append(f"{key} ({mod['name']}): {' and '.join(map(lp_text, lps))} LP")
+            elif len(totals) > 1:
+                repeated.append(key)
+            elif len(tl) > 1:
                 issues.append(f"INFO {key} ({mod['name']}): {len(tl)} semester rows summed to {lp_text(mod['lp'])} LP")
         if cat:
             vals = {x["lp"] for x in cat}
             if len(vals) > 1:
                 shown = ", ".join(lp_text(v) for v in sorted(vals, key=lambda v: (v is None, v or 0)))
                 issues.append(f"{key} ({mod['name']}): catalogue rows disagree on LP ({shown})")
+            elif tl and not totals:
+                pass
             elif mod["lp"] is None:
                 mod["lp"] = cat[0]["lp"]
                 mod["sws"] = cat[0]["sws"]
@@ -641,11 +697,19 @@ def main():
             names = {x["name"] for x in cat}
             if len(names) > 1:
                 issues.append(f"INFO {key}: names differ between catalogues {sorted(names)}; first kept")
-        if mod["lp"] is None:
+        if mod["lp"] is None and not (tl and not totals):
             issues.append(f"{key} ({mod['name']}): no LP found; read the page (p.{mod['rows'][0]['page']})")
         if SLOT_RE.search(mod["name"]):
             mod["slot"] = True
             issues.append(f"INFO {key} ({mod['name']}): elective slot, LP not transferred to catalogue modules")
+
+    if unsummed:
+        issues.append(
+            "more than one row in the semester plan, but not surely in different semesters of one plan, so "
+            f"left without LP: {'; '.join(unsummed)}. Read the pages: add up only the semesters of one plan"
+        )
+    if repeated:
+        issues.append(f"INFO listed in several semester plans with the same LP, counted once: {', '.join(repeated)}")
 
     for r in rows:
         for key, name in r["parts"]:

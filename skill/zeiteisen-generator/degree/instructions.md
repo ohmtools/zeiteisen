@@ -178,6 +178,12 @@ hand. More issues ask for a look at the page:
   take it out of the name, and give a heading its own entry and its parts. Or
   it was read as the heading of parts with another code, but can be a caption.
 
+- a module with several rows in the semester plan that are not surely in
+  different semesters of one plan (the same semester twice, no semester
+  readable, plans that disagree) has no LP in the working file: read the pages
+  and write it there; ask the user if they don't tell, e.g. when two plans give
+  different LP.
+
 Spot-check a few values against the PDF anyway. Without a shell, read the
 tables by hand (`no-shell.md`, section 3).
 
@@ -187,7 +193,10 @@ Study plan rules (already decided, don't ask):
   `Sem.`), one identifier in several semesters is one module taught over
   several semesters: its LP are **summed** (`6` with 5 LP in semester 1 and
   2 LP in semester 2 = 7 LP; study plans often state this in a reading aid
-  such as "Lesehilfe"). In the catalogues, an identifier printed again
+  such as "Lesehilfe"). Only the semesters of **one** plan add up: a study plan
+  can hold several (start in winter / summer, a dual or part-time variant,
+  specialisation plans with a `Sem.` column), and a module listed in each has
+  its LP once. In the catalogues, an identifier printed again
   (the same elective in two specialisation plans) is the same module; don't
   add it up.
 - **Parts.** A part with its own row (`15a`, `15b`; `MOD2/1`, `MOD2/2` under

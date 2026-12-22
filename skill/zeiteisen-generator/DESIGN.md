@@ -98,7 +98,7 @@ input layouts change between semesters.
     Typ is exactly `SU`"): which name is right can't be told from the list.
   - LP come only from the study plan (Studienplan), the binding document;
     a different handbook value is reported, not used. In the semester plan
-    one identifier over several semesters is summed; in catalogues a
+    one identifier over several semesters is summed, never over several plans; in catalogues a
     repeated identifier is the same module. Parts keep their own LP; a
     whole module listed only as parts gets their sum. Elective-slot rows
     never pass their LP to catalogue modules or numbered electives. Course-
@@ -170,6 +170,10 @@ deciding when to ask).
    installed version is replaced, not duplicated.
 
 ## 10. Change log
+
+- `parse_studyplan.py` adds up only rows of different semesters of one plan. A
+  second plan in the PDF doubled every LP, and `validate.py --plan` could not
+  see it. Where the semesters don't tell, the module gets no LP and is an issue.
 
 - `parse_list.py` reads all text of one line in the code column as one code
   (`MOD 2`), in the recount too; where it can be two it asks. A code without
