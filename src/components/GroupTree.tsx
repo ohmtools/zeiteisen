@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import {
   AlertTriangle,
   ChevronDown,
@@ -49,6 +49,7 @@ import {
 } from "@/lib/primitives/tree";
 import { Warn, warningsFor } from "@/lib/primitives/warnings";
 import { downloadTimetable } from "@/lib/download";
+import { catchLostFocus } from "@/lib/focus";
 import {
   categoryState,
   groupKey,
@@ -78,6 +79,7 @@ type Props = {
   onSetEnabled: (name: TimetableName, indexes: number[], enabled: boolean) => void;
   kept: ReadonlyMap<string, Kept>;
   onKept: (kept: ReadonlyMap<string, Kept>) => void;
+  updating: TimetableName | null;
   onUpdate: (name: TimetableName) => void;
   onRename: (from: TimetableName, to: string) => void;
   onRemove: (name: TimetableName) => void;
@@ -94,6 +96,9 @@ function saveTimetable(timetable: Timetable) {
   downloadTimetable(timetable);
   toast.success(m.toast_timetable_saved());
 }
+
+// What a button is found by once its section or view was built anew.
+const categoryKey = (name: TimetableName, category: GroupCategory | null) => `${name}\n${category}`;
 
 type CatalogStatus = "own" | "current" | "update" | "unreachable" | "ignored";
 
@@ -137,6 +142,7 @@ export function GroupTree({
   onSetEnabled,
   kept,
   onKept,
+  updating,
   onUpdate,
   onRename,
   onRemove,
@@ -184,9 +190,48 @@ export function GroupTree({
     if (viewRef.current) slideIn(viewRef.current, direction, { distance: 32 });
   });
 
+  const button = (key: string) =>
+    [...(viewRef.current?.querySelectorAll<HTMLElement>("[data-focus-key]") ?? [])].find(
+      (one) => one.dataset.focusKey === key,
+    ) ?? null;
+  const refocus = (key: string | null) =>
+    catchLostFocus(
+      () => viewRef.current,
+      () => (key === null ? null : button(key)),
+    );
+  const openKey =
+    openNode && openCategory ? categoryKey(openNode.timetable.name, openCategory.category) : null;
+  const lastOpenKey = useRef(openKey);
+  const onOpenKey = useEffectEvent((from: string | null) => {
+    if (openKey !== null) refocus(null);
+    // "Show in groups" closes the category too, with the focus on its block.
+    else if (from !== null && flash === null) (button(from) ?? viewRef.current)?.focus();
+  });
+  useEffect(() => {
+    if (openKey === lastOpenKey.current) return;
+    onOpenKey(lastOpenKey.current);
+    lastOpenKey.current = openKey;
+  }, [openKey]);
+  const lastUpdating = useRef(updating);
+  const onUpdateClosed = useEffectEvent(refocus);
+  useEffect(() => {
+    if (updating === null && lastUpdating.current !== null) onUpdateClosed(lastUpdating.current);
+    lastUpdating.current = updating;
+  }, [updating]);
+
   if (openNode && openCategory) {
     return (
-      <div ref={viewRef} className="flex flex-col">
+      <div
+        ref={viewRef}
+        role="group"
+        aria-label={
+          openCategory.category === null
+            ? m.tree_no_group_title()
+            : m.tree_category({ category: openCategory.category })
+        }
+        tabIndex={-1}
+        className="flex flex-col outline-none"
+      >
         <CategoryView
           node={openNode}
           category={openCategory}
@@ -203,7 +248,13 @@ export function GroupTree({
   }
 
   return (
-    <div ref={viewRef} className="flex flex-col">
+    <div
+      ref={viewRef}
+      role="group"
+      aria-label={m.panel_groups()}
+      tabIndex={-1}
+      className="flex flex-col outline-none"
+    >
       <div className="flex flex-col divide-y">
         {locked && (
           <div className="flex flex-col gap-3 pt-2 pb-6">
@@ -211,7 +262,14 @@ export function GroupTree({
               <Lock className="mt-0.5 size-4 shrink-0" />
               {m.tree_locked_text()}
             </p>
-            <Button variant="secondary" className="self-start" onClick={onToggleLock}>
+            <Button
+              variant="secondary"
+              className="self-start"
+              onClick={() => {
+                onToggleLock();
+                refocus(null);
+              }}
+            >
               {m.groups_unlock()}
             </Button>
           </div>
@@ -254,8 +312,16 @@ export function GroupTree({
         }
         locked={locked}
         onClose={() => setManaging(null)}
-        onRename={(to) => managing && onRename(managing, to)}
-        onRemove={() => managing && onRemove(managing)}
+        onRename={(to) => {
+          if (!managing) return;
+          onRename(managing, to);
+          refocus(to);
+        }}
+        onRemove={() => {
+          if (!managing) return;
+          onRemove(managing);
+          refocus(null);
+        }}
       />
     </div>
   );
@@ -331,6 +397,7 @@ function TimetableSection({
             <Button
               variant="ghost"
               size="icon"
+              data-focus-key={name}
               title={m.tree_manage({ name })}
               aria-label={m.tree_manage({ name })}
               onClick={onManage}
@@ -369,6 +436,7 @@ function TimetableSection({
               <Button
                 variant="ghost"
                 size="icon-sm"
+                data-focus-key={categoryKey(name, category.category)}
                 aria-label={
                   category.category === null
                     ? m.tree_pick_ungrouped()

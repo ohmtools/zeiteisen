@@ -635,6 +635,7 @@ export default function App() {
         onSetEnabled={profiles.setEnabled}
         kept={kept}
         onKept={setKept}
+        updating={updating}
         onUpdate={setUpdating}
         onRename={(from, to) => {
           profiles.renameTimetable(from, to);

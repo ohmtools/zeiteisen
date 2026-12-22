@@ -692,6 +692,10 @@ label]`, several as `@[day day … time? label]` (the time when they share
   line; a cell with some of its classes picked is `aria-pressed="mixed"`. The
   icon buttons name their timetable ("Download BEI3"). The jump's flash and
   scroll respect `prefers-reduced-motion`.
+- The groups panel never loses the focus: a category takes it as it opens and
+  hands it to its chevron on the way back (on phones too, from the back
+  arrow); a rename and an update end on the timetable's pen, a removal and
+  "Unlock" on the panel's content.
 - Lock applies to the profile: cells, checkboxes, rename, removal, subject
   edits and update decisions are disabled or hidden; exports and downloads
   keep working.
