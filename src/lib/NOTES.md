@@ -195,7 +195,8 @@ re-implements primitive logic.
   before the reload.
 - `reload.ts` — `reloadNewest`: "Reload" of the update toast and the error
   screen. Lets a waiting new version take over first, also on a page no
-  service worker controls (`src/NOTES.md`).
+  service worker controls (`src/NOTES.md`). `reloadLosesNothing` and
+  `inputAtStake` ask the DOM what a reload nobody asked for would throw away.
 - `retired.ts` — keys no version reads any more, dropped on start
   (`main.tsx`): `tt.notesstrip.v1`, the desktop notes strip's height and
   folding, which the notes panel replaced with nothing to carry over (user

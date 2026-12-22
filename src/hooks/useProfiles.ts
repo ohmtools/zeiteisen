@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useStorageSync } from "@/hooks/useStorageSync";
 import { cleanTimetableName, withCleanNames } from "@/lib/names";
 import { requestPersistence } from "@/lib/persist";
+import { setUnsaved } from "@/lib/reload";
 import {
   initialState,
   removedState,
@@ -67,7 +68,9 @@ export function useProfiles() {
       return;
     }
     takenOver.current = null;
-    if (saveProfiles(state.profiles)) {
+    const saved = saveProfiles(state.profiles);
+    setUnsaved("profiles", !saved);
+    if (saved) {
       refused.current = false;
       if (state.profiles !== loaded.current) requestPersistence();
     } else if (!refused.current) {

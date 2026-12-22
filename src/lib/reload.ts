@@ -17,3 +17,28 @@ export async function reloadNewest(): Promise<void> {
   }
   location.reload();
 }
+
+const FIELD = "input:not([type=file], [type=checkbox], [aria-hidden=true]), textarea";
+
+const unsaved = new Set<string>();
+
+export function setUnsaved(what: "profiles" | "notes", refused: boolean): void {
+  if (refused) unsaved.add(what);
+  else unsaved.delete(what);
+}
+
+export function inputAtStake(): boolean {
+  return (
+    unsaved.size > 0 ||
+    Boolean(document.activeElement?.matches(FIELD)) ||
+    document.querySelector(`[role=dialog] :is(${FIELD})`) !== null
+  );
+}
+
+// The shell makes its header inert under every page (the settings on a phone).
+export function reloadLosesNothing(): boolean {
+  return (
+    !inputAtStake() &&
+    document.querySelector("[role=dialog], [role=alertdialog], header[inert]") === null
+  );
+}

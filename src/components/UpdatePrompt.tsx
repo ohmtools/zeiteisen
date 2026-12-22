@@ -2,15 +2,36 @@ import { useEffect, useState } from "react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { m } from "@/i18n";
 import { toast } from "@/lib/ohmtools/toast";
-import { reloadNewest } from "@/lib/reload";
+import { reloadLosesNothing, reloadNewest } from "@/lib/reload";
 
 const CHECK_EVERY_MS = 60 * 60_000;
 
+// Once another tab lets the new version in, the files of this one are gone; a
+// form open here must still find its calendar and its upload check.
+function loadLaterParts() {
+  if (!navigator.serviceWorker.controller) return;
+  void Promise.allSettled([
+    import("@/components/LocaleCalendar"),
+    import("@/components/ExportDialog"),
+    import("@/lib/ics"),
+    import("@/lib/upload"),
+  ]);
+}
+
 export function UpdatePrompt() {
   const [registration, setRegistration] = useState<ServiceWorkerRegistration>();
+  const [replaced, setReplaced] = useState(false);
   const {
     needRefresh: [needRefresh, setNeedRefresh],
-  } = useRegisterSW({ onRegisteredSW: (_url, registration) => setRegistration(registration) });
+  } = useRegisterSW({
+    onRegisteredSW: (_url, registration) => setRegistration(registration),
+    onNeedRefresh: loadLaterParts,
+    // Another tab let the new version in.
+    onNeedReload: () => {
+      if (reloadLosesNothing()) location.reload();
+      else setReplaced(true);
+    },
+  });
 
   useEffect(() => {
     if (!registration) return;
@@ -30,15 +51,18 @@ export function UpdatePrompt() {
   }, [registration]);
 
   useEffect(() => {
-    if (!needRefresh) return;
+    if (!needRefresh && !replaced) return;
     toast(m.app_update_ready(), {
       id: "app-update",
       duration: Infinity,
       // `updateServiceWorker` does nothing on a page no worker controls.
       action: { label: m.app_update_reload(), onClick: () => void reloadNewest() },
-      onDismiss: () => setNeedRefresh(false),
+      onDismiss: () => {
+        setNeedRefresh(false);
+        setReplaced(false);
+      },
     });
-  }, [needRefresh, setNeedRefresh]);
+  }, [needRefresh, setNeedRefresh, replaced]);
 
   return null;
 }

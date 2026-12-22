@@ -33,13 +33,23 @@
   faltung): `UpdatePrompt` (deferred chunk) registers the service worker and
   shows a toast "A new version is available" with "Reload" that stays until
   used or wiped away; the new worker waits until then, so an open tab keeps
-  the files it started with. "Reload" is `reloadNewest` (`@/lib/reload`), not
+  the files it started with, until ANY tab uses "Reload": the new worker then
+  takes over all of them and drops the old files. The other tabs reload by
+  themselves only if nothing is lost (`reloadLosesNothing`: no dialog, area
+  or page of the shell open, no field focused, nothing the browser refused to
+  store); otherwise the toast stays, or comes back, and they reload when the
+  user asks (user decision, 2026-12-22). So that a form open there can still
+  be finished, `UpdatePrompt` loads the remaining chunks when it shows the
+  toast, while the old worker still has them; a new lazy chunk a form needs
+  belongs in that list. "Reload" is `reloadNewest` (`@/lib/reload`), not
   the plugin's `updateServiceWorker`: that one reloads only a page a worker
   controls, which the very first visit is not. Besides the browser's own check on every start,
   it asks again when the page becomes visible or stays open, at most once an
   hour. Should a chunk still go missing (the user cleared the caches, or a
   tab from before this), `main.tsx` reloads on `vite:preloadError` (at most
-  once a minute), and `ErrorBoundary` around App shows a reload button
+  once a minute, and not while a dialog with a text field is open or a field
+  is focused: the calendar then says so in its place, an upload in a toast),
+  and `ErrorBoundary` around App shows a reload button
   instead of a blank page if that is not enough, with backup and "Delete
   data…" from the deferred chunk below it (`components/NOTES.md`). Its
   reload is the same `reloadNewest`, which lets a waiting new version take

@@ -9,6 +9,7 @@ import { LaunchMarks } from "@/components/LaunchMarks";
 import { ThemeProvider } from "@/components/ohmtools/theme-provider";
 import { followLocaleOfOtherTabs, getLocale } from "@/i18n";
 import { keepFieldsAboveKeyboard } from "@/lib/ohmtools/keyboard";
+import { inputAtStake } from "@/lib/reload";
 
 startLaunchLog();
 
@@ -21,6 +22,7 @@ keepFieldsAboveKeyboard();
 
 const RELOADED_KEY = "tt.reloaded";
 window.addEventListener("vite:preloadError", (event) => {
+  if (inputAtStake()) return;
   try {
     const last = Number(sessionStorage.getItem(RELOADED_KEY) ?? 0);
     if (Date.now() - last < 60_000) return;
