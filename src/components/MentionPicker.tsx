@@ -1,4 +1,4 @@
-import { use, useState, type ReactElement } from "react";
+import { use, useState, type Dispatch, type ReactElement, type SetStateAction } from "react";
 import { CalendarDays, Check, ChevronLeft, StickyNote } from "lucide-react";
 import { parseISO } from "date-fns";
 import { cn } from "cn";
@@ -25,7 +25,9 @@ import {
   pickerRows,
   pickKey,
   seriesIn,
+  severalADay,
   type Mention,
+  type PickerState,
 } from "@/lib/mentions";
 import { dayDateLabel, dayName, kindNames, subjectName, timeRangeLabel } from "@/lib/subjects";
 import { useStep } from "@/lib/ohmtools/steps";
@@ -38,6 +40,8 @@ export function MentionPicker({
   dates,
   today,
   mentions,
+  state,
+  onState,
   onPick,
 }: {
   trigger: ReactElement<Record<string, unknown>>;
@@ -47,6 +51,8 @@ export function MentionPicker({
   dates: SemesterDates | null;
   today: Date;
   mentions: readonly Mention[];
+  state: PickerState;
+  onState: Dispatch<SetStateAction<PickerState>>;
   onPick: (token: string) => void;
 }) {
   return (
@@ -66,6 +72,8 @@ export function MentionPicker({
           dates={dates}
           today={today}
           mentions={mentions}
+          state={state}
+          onState={onState}
           onPick={onPick}
         />
       )}
@@ -78,19 +86,22 @@ function PickerBody({
   dates,
   today,
   mentions,
+  state,
+  onState,
   onPick,
 }: {
   timetables: readonly Timetable[];
   dates: SemesterDates | null;
   today: Date;
   mentions: readonly Mention[];
+  state: PickerState;
+  onState: Dispatch<SetStateAction<PickerState>>;
   onPick: (token: string) => void;
 }) {
   const overrides = use(OverridesContext);
   const narrow = useStep() === "narrow";
-  const [query, setQuery] = useState("");
-  const [shown, setShown] = useState<string | null>(null);
-  const [picked, setPicked] = useState<ReadonlyMap<string, Entry>>(new Map());
+  const { query, shown, picked } = state;
+  const setShown = (next: string | null) => onState((was) => ({ ...was, shown: next }));
   const [series] = useState(() =>
     seriesIn(timetables, dates, pickerRange(timetables, dates, today)),
   );
@@ -110,13 +121,13 @@ function PickerBody({
   const noted = (entry: Entry) => mentions.some((mention) => mentionMatches(mention, entry));
   const isPicked = (entry: Entry) => picked.has(pickKey(entry));
   const pick = (entries: readonly Entry[], on: boolean) =>
-    setPicked((was) => {
-      const next = new Map(was);
+    onState((was) => {
+      const next = new Map(was.picked);
       for (const entry of entries) {
         if (on) next.set(pickKey(entry), entry);
         else next.delete(pickKey(entry));
       }
-      return next;
+      return { ...was, picked: next };
     });
   const toggle = (entry: Entry) => pick([entry], !isPicked(entry));
   const insert = () => onPick(pickedTokens([...picked.values()], series).join(" "));
@@ -171,7 +182,10 @@ function PickerBody({
         aria-label={m.mention_search_label()}
         placeholder={m.mention_search()}
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={(event) => {
+          const { value } = event.target;
+          onState((was) => ({ ...was, query: value }));
+        }}
         onKeyDown={(event) => {
           if (event.key !== "Enter") return;
           event.preventDefault();
@@ -268,6 +282,7 @@ function DatesStep({
   const dot = getLocale() === "de" ? "." : "";
   const next = dates.find(({ meeting }) => !isPast(meeting.date!, today));
   const allPicked = dates.every(isPicked);
+  const timed = severalADay(dates);
   const times = [
     ...new Set(
       dates.map(({ meeting }) => `${dayName(meeting.day)} ${formatTime(meeting.startTime)}`),
@@ -326,7 +341,8 @@ function DatesStep({
                     aria-pressed={on}
                     className={cn(
                       "relative px-0 font-mono font-normal",
-                      narrow ? "h-11" : "h-8",
+                      timed && "flex-col gap-0 leading-tight",
+                      narrow || timed ? "h-11" : "h-8",
                       past && "text-muted-foreground",
                       isNext && "ring-[1.5px] ring-foreground ring-inset",
                       !past && !isNext && "bg-accent",
@@ -344,10 +360,14 @@ function DatesStep({
                     onClick={() => onToggle(one)}
                   >
                     {day.format(parseISO(one.meeting.date!)) + dot}
+                    {timed && <span className="text-xs">{formatTime(one.meeting.startTime)}</span>}
                     {past && (
                       <span
                         aria-hidden
-                        className="pointer-events-none absolute inset-x-[22%] top-1/2 h-[1.5px] -translate-y-1/2 bg-current"
+                        className={cn(
+                          "pointer-events-none absolute inset-x-[22%] h-[1.5px] -translate-y-1/2 bg-current",
+                          timed ? "top-[32%]" : "top-1/2",
+                        )}
                       />
                     )}
                     {inNotes && (

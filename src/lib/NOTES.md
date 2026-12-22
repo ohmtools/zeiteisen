@@ -10,15 +10,19 @@ re-implements primitive logic.
   not a drop, not a file an own one replaces), for this tab's refresh and
   another tab's alike. `catalogDatesNews`: another tab installed newer
   catalog dates (not a first install, a removal or a switch from or to own
-  dates). `frozenIndex`: the index a frozen device goes by, the catalog's plus
+  dates, nor a restored backup's: the cached index must list them). `frozenIndex`: the index a frozen device goes by, the catalog's plus
   the locations and degree files it holds that the catalog no longer lists.
+  `readableFiles`: a locations or degree file that does not match its schema
+  counts as a failed download, so the copy on the device stays.
   `dropCatalogResponses`: the service worker keeps the catalog's answers in a
   cache of its own; it goes wherever the user drops the catalog (deletion,
   another URL, ignore, such a restore), or an offline start brings the old
   index right back.
+- `catalogStatus.ts` — the status line of a timetable in the groups.
 - `layout.ts` — grid blocks (`Entry`: timetable name + subject index, since
   `SubjectID` is not unique). Hours fixed 8–19, Mon–Fri columns plus `other`
-  as a column of its own, in time order. Listed dates with the same slot
+  as a column of its own: weekly classes by weekday, then listed dates by
+  date (user decision, 2026-12-22; by weekday the next exam was not the first). Listed dates with the same slot
   merge into one block in the general view. `columnOf`: the column a block is
   shown in, `other` outside the hours whatever its day. `fitDay` puts a laid
   out day into a column of a given width: no lane under `MIN_LANE_PX` (48px), the rest of a
@@ -54,7 +58,8 @@ re-implements primitive logic.
   backups that read today). `toastUploadError` = the settings' error
   toast (zod details capped at 5 +
   "n more"). Runs `z.config(de() | en())` once: zod/mini ships no locale, so
-  messages read "Invalid input" wherever this module was not loaded. Off the
+  messages read "Invalid input" wherever this module was not loaded; the
+  primitives' own rules are worded here, by their message (`RULES`). Off the
   first load.
 - `notes.ts` — the notes' read view (read on every start and keystroke, so
   in linear time only): lines, links (http(s) and `www.` only, trailing
@@ -104,7 +109,10 @@ re-implements primitive logic.
 - `groupToggle.ts` — what a group cell or a category's "all" icon switches,
   and the pick a partial group remembers while off (kept with its subjects,
   so an entry whose subject moved is dropped; App keeps it per profile and
-  timetable, `keptRenamed` moves it along with a rename).
+  timetable; `keptFollowed` compares the profiles before and after every change,
+  so it moves along with a rename in any tab: one name gone, one new. It is
+  dropped once a class of the group is switched on by anything but the ruler,
+  and with its profile or timetable; only their "Undo" brings it back).
 - `library.ts` — the picker's rows. ONE ROW PER SOURCE, never merged
   (user decision): each catalog file, every profile's copy, uploads, new empty
   timetables. A profile row copies its timetable WITH its `enabled` flags and
@@ -125,9 +133,10 @@ re-implements primitive logic.
   on `/s/` the built-in `catalog/` would miss.
   `MAX_SHARE_LENGTH` 1500; four real-size timetables stay far below.
   `decodeShareInput` takes a link out of a message too: from its `#v=` (a
-  hashtag may stand before it) to the next space, a sentence's punctuation
-  after it cut off (base64url never holds it). An opened link is read the same
-  way: the full stop may have been taken into it.
+  hashtag may stand before it) to the next space, whatever base64url
+  never holds cut off its end (punctuation, quotes, `*`, also
+  percent-encoded). An opened link is read the same way: the full stop may
+  have been taken into it.
 - `download.ts` — Blob URL downloads. The URL is revoked after 10s: revoking
   in the same task as `click()` cancels the download in Chromium when several
   files are saved in one go.
@@ -161,8 +170,11 @@ re-implements primitive logic.
   what the app holds, not from storage: after a refused write only the app has
   the change, and a backup is how the user keeps it (the error screen has no
   app state and reads storage). A restore
-  writes storage (a refused write puts every key back as it was, so storage and
-  the running page agree) and reloads the page, because every hook read its
+  writes storage (a refused write puts every key back as it was, as its raw
+  text and a missing one missing: written anew they need more room than there
+  was, so storage and the running page agree; nothing that comes back is
+  removed first, what shrinks is written before what grows: another tab that
+  reads a key as gone saves its defaults over the profiles) and reloads the page, because every hook read its
   state on the first render. A backup reading another catalog URL (or `ignore`)
   empties the catalog cache too, as the settings' switch does. From the write
   to the reload no catalog refresh lands (`setLeaving`, `refresh.ts`).
@@ -170,10 +182,10 @@ re-implements primitive logic.
   (`STORAGE_PARTS`), removed with `removeItem` rather than written empty, so it
   works on a full or broken storage. Dates go with their sources; the
   settings take the catalog cache along (like a restore on another URL). All
-  four storage parts at once `clear()` the whole origin, leftovers of older
-  shapes too, and paraglide's language choice with them (`PARAGLIDE_LOCALE`
-  lives in localStorage, there is no cookie): the language falls back to the
-  browser's although no part names it. Kept on purpose: this is the way out
+  five storage parts at once `clear()` the whole origin, leftovers of older
+  shapes too, and with them the panels' widths and paraglide's language choice
+  (`PARAGLIDE_LOCALE` lives in localStorage, there is no cookie): the language
+  falls back to the browser's although no part names it. Kept on purpose: this is the way out
   of a broken storage, and sparing keys there is a risk (user decision). The
   caller reloads, like a restore. "Offline app files" (`deleteAppFiles`)
   unregisters the service worker and empties Cache Storage, so that reload
@@ -184,7 +196,8 @@ re-implements primitive logic.
   before the reload.
 - `reload.ts` — `reloadNewest`: "Reload" of the update toast and the error
   screen. Lets a waiting new version take over first, also on a page no
-  service worker controls (`src/NOTES.md`).
+  service worker controls (`src/NOTES.md`). `reloadLosesNothing` and
+  `inputAtStake` ask the DOM what a reload nobody asked for would throw away.
 - `retired.ts` — keys no version reads any more, dropped on start
   (`main.tsx`): `tt.notesstrip.v1`, the desktop notes strip's height and
   folding, which the notes panel replaced with nothing to carry over (user
@@ -192,6 +205,9 @@ re-implements primitive logic.
   older version that wrote it again.
 - `focus.ts` — `closingPopupMayMoveFocus`: a closing popup moves the focus only while it
   holds it or nothing does (`src/components/NOTES.md`, the details).
+  `catchLostFocus`: what had the focus is gone with the action itself (a
+  timetable's pen after a rename, "Unlock"), so no popup can give it back; it
+  waits for a popup's exit animation and leaves a focus that found its way.
 - `persist.ts` — `navigator.storage.persist()` once per page load, after the
   first real write (not the load-time rewrite: Firefox prompts).
 - `view.ts` — the app opens on Current week while what is left of the shown
@@ -214,8 +230,9 @@ re-implements primitive logic.
   next one at 19:00 (user decision), a day pick holds until the next 19:00,
   Saturday evening's until midnight (the day turns to the Monday ahead then);
   in a week the user picked, as long as that pick, so the day does not move
-  there with the clock. A week pick takes the day pick along. The week is
-  epoch ms, so what depends on it is not recomputed on every tick of
+  there with the clock. A week pick takes the day pick along; it is held as
+  its Monday's date, so a device changing its time zone stays in that week.
+  The shown week is epoch ms, so what depends on it is not recomputed on every tick of
   `useNow`.
 - `swipe.ts` — the grid's swipe as plain code: what counts (50px sideways,
   1.5 times the move up or down, its first move out of a press's 10px slop
@@ -261,6 +278,12 @@ re-implements primitive logic.
   `src/NOTES.md`). Missing browser support or `prefers-reduced-motion`: the
   change just happens. The compact sheet is never wrapped (it has its own
   animation), nor N for the notes (the focus must land at once).
+- `ime.ts` — keys an input method takes (Enter to confirm, Esc to drop what
+  it proposes) never reach the app, for every field at once and the design's
+  pages too: handlers of fields need no check of their own. Told by
+  `keyCode` 229, not `isComposing`: Safari ends the composition before that
+  keydown, Android's keyboards may count every word as composing and their
+  Enter is meant for the app.
 - `launch.ts` / `debug.ts` — the "Debug info" (settings → About).
   `launch.ts` sits in the entry chunk (`startLaunchLog` first in `main.tsx`,
   keep it tiny): performance marks for the first render and the deferred

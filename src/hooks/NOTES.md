@@ -46,11 +46,15 @@ goes through primitives `storage.ts`.
   every time. Own dates whose write was refused are the user's as long as
   they show (`unsavedOwn`): the catalog installs nothing over them and a
   backup says so (`sources`), while storage records nothing about them.
+  Catalog dates whose write was refused go with the catalog all the same:
+  a drop shows what storage holds again, the user's own dates among it.
   An uploaded file with events that end before they start is
   loaded, with a second toast naming them (`backwardEvents`): nothing shows
   them. "Use catalog dates" still downloading when a drop of the
   catalog's dates comes (ignore, another URL) or a restore reloads the page
   installs nothing; nor does a refresh whose dates arrive after an upload.
+  Another tab's drop counts too: `watchStoredSetting` compares the stored
+  mode and URL, since the `storage` event may come after the download.
 - `useOwnData` — `tt.locations.v1` + `tt.degrees.v1`. Own locations
   are used INSTEAD of the catalog's ("Use catalog locations" drops the file;
   the catalog's copy stays cached, never shown or toasted meanwhile). Own
@@ -60,8 +64,9 @@ goes through primitives `storage.ts`.
   `readDegrees` checks picked files without storing them, `addDegrees`
   stores them under the names the user gave (settings dialog, file name
   without `.degree` filled in); a held name, in any case, is replaced and moves last,
-  removing goes by name. Upload toasts say the catalog never touches
-  own files.
+  removing goes by name. Both start from the files the app holds, not from
+  storage: one whose write was refused stays until the reload. Upload toasts
+  say the catalog never touches own files.
 - `useCatalogSources` — `tt.sources.v1` (where the dates came from,
   `datesManual`), `tt.catalogmode.v1` (the settings' cycling "Catalog":
   ignore → auto-update → freeze) and `tt.catalogurl.v1`. New catalog dates
@@ -85,8 +90,8 @@ goes through primitives `storage.ts`.
   always stay. A first download is no news (no toast), nor is a file an own
   one replaces (own locations; an own degree file of its name): `catalogNews`.
   Locations and degree files always read the newest copy on the device, even
-  under an older hash: a failed or broken download keeps names and building
-  links. A cache another tab wrote is taken over at once and toasted like an
+  under an older hash: a failed or broken download (`readableFiles`: also
+  a file against its schema) keeps names and building links. A cache another tab wrote is taken over at once and toasted like an
   own refresh; this tab's next refresh starts from it. The toasts carry fixed
   ids, so a tab whose own refresh brings the same change says it once.
   `searching`: the catalog in use has not answered yet since the page

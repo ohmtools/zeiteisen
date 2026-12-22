@@ -8,6 +8,8 @@ import {
   NOTES_KEY,
   saveBackup,
   saveCatalogCache,
+  saveNotes,
+  saveProfiles,
   type Backup,
 } from "@/lib/primitives/storage";
 import { isLeaving, setLeaving } from "@/lib/refresh";
@@ -37,15 +39,16 @@ afterEach(() => {
   setLeaving(false);
 });
 
+function charactersStored(except?: string): number {
+  return Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)!)
+    .filter((key) => key !== except)
+    .reduce((sum, key) => sum + localStorage.getItem(key)!.length, 0);
+}
+
 function limitStorage(characters: number) {
   const write = localStorage.setItem.bind(localStorage);
-  const sizes = new Map<string, number>();
   vi.spyOn(localStorage, "setItem").mockImplementation((key, value) => {
-    const others = [...sizes].filter(([other]) => other !== key).map(([, size]) => size);
-    if (others.reduce((sum, size) => sum + size, value.length) > characters) {
-      throw new Error("quota");
-    }
-    sizes.set(key, value.length);
+    if (charactersStored(key) + value.length > characters) throw new Error("quota");
     write(key, value);
   });
 }
@@ -93,6 +96,45 @@ test("a full storage puts everything back, even what the new data left no room f
   };
   expect(restoreBackup(backup)).toBe(false);
   expect(loadBackup()).toEqual(before);
+});
+
+test("a full storage gets back exactly the keys it had, no room needed for missing ones", () => {
+  localStorage.clear();
+  const old = profile("Old", [timetable("BEI3", [subject("M1", { note: "x".repeat(2_000) })])]);
+  saveProfiles([old]);
+  saveNotes("short");
+  const before = loadBackup();
+  limitStorage(charactersStored());
+  const backup = { ...before, profiles: [profile("New", [])], notes: "n".repeat(9_000) };
+  expect(restoreBackup(backup)).toBe(false);
+  expect(loadBackup()).toEqual(before);
+  expect(localStorage.length).toBe(2);
+});
+
+test("a refused restore never lets a key vanish on the way: another tab would save its defaults over it", () => {
+  const texts = () =>
+    Object.fromEntries(
+      Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)!).map((key) => [
+        key,
+        localStorage.getItem(key),
+      ]),
+    );
+  const before = texts();
+  const backup = { ...onDevice, profiles: [profile("New", [])], active: "New", notes: "new" };
+  const write = localStorage.setItem.bind(localStorage);
+  const remove = vi.spyOn(localStorage, "removeItem");
+  const writesOfOneRestore = 9;
+  for (let refused = 1; refused <= writesOfOneRestore; refused++) {
+    let count = 0;
+    vi.spyOn(localStorage, "setItem").mockImplementation((key, value) => {
+      count++;
+      if (count === refused) throw new Error("quota");
+      write(key, value);
+    });
+    expect(restoreBackup(backup)).toBe(false);
+    expect(texts()).toEqual(before);
+  }
+  expect(remove).not.toHaveBeenCalled();
 });
 
 test("a backup reading another catalog, or none, drops the cached one", () => {

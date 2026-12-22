@@ -10,7 +10,7 @@ export function NowLine({ firstHour, lastHour }: { firstHour: number; lastHour: 
   return (
     <div
       aria-hidden
-      className="absolute inset-x-0 z-10 h-0.5 -translate-y-1/2 bg-destructive transition-[top] duration-1000 ease-linear"
+      className="pointer-events-none absolute inset-x-0 z-10 h-0.5 -translate-y-1/2 bg-destructive transition-[top] duration-1000 ease-linear"
       style={{ top: `${(minutes / total) * 100}%` }}
     >
       <div className="absolute top-1/2 -left-1 size-2 -translate-y-1/2">

@@ -3,7 +3,7 @@ import { flushSync } from "react-dom";
 import { addWeeks, parseISO, startOfISOWeek } from "date-fns";
 import { CalendarDays, Plus } from "lucide-react";
 import { cn } from "cn";
-import { m } from "@/i18n";
+import { getLocale, m } from "@/i18n";
 import { HeaderActions, HeaderBrand, LockButton, type Panel } from "@/components/AppHeader";
 import { lazyDeferred } from "@/components/lazyDeferred";
 import { DayToggle } from "@/components/DayToggle";
@@ -16,7 +16,7 @@ import { Panel as PanelGroup } from "@/components/ohmtools/panel";
 import { ViewControls, Views } from "@/components/ohmtools/views";
 import { OverridesContext } from "@/components/OverridesContext";
 import type { DataProps } from "@/components/DataControls";
-import type { NotesHandle } from "@/components/NotesSection";
+import type { NotesDraft, NotesHandle } from "@/components/NotesSection";
 import type { EditRequest } from "@/components/SubjectEditor";
 import type { CategoryRef } from "@/components/GroupTree";
 import { Button } from "@/components/ui/button";
@@ -30,12 +30,13 @@ import { useNow } from "@/hooks/useNow";
 import { useOnline } from "@/hooks/useOnline";
 import { useOwnData } from "@/hooks/useOwnData";
 import { useSemesterDates } from "@/hooks/useSemesterDates";
-import { useProfiles } from "@/hooks/useProfiles";
+import { useProfiles, type DeletionToast } from "@/hooks/useProfiles";
 import { useReloadOnNewLink, useStripSharedUrl } from "@/hooks/useShareLink";
 import { Catalog, CatalogKind, degreeProgramOf } from "@/lib/primitives/catalog";
 import type { SubjectInformation } from "@/lib/primitives/meta";
-import { normalizeName, uniqueName } from "@/lib/primitives/name";
+import { uniqueName } from "@/lib/primitives/name";
 import { isKnownSharedProfile, type Profile, type ProfileName } from "@/lib/primitives/profile";
+import { MAX_NOTES_LENGTH } from "@/lib/primitives/storage";
 import { Subjects, type Day, type Subject } from "@/lib/primitives/subject";
 import type { TimetableName } from "@/lib/primitives/timetable";
 import { categoriesOf } from "@/lib/primitives/tree";
@@ -50,7 +51,7 @@ import {
   weekFilterMatches,
   type WeekFilter,
 } from "@/lib/layout";
-import { DEFAULT_CATALOG_URL } from "@/lib/catalog";
+import { DEFAULT_CATALOG_URL, isOwnCatalog } from "@/lib/catalog";
 import {
   dayOfDate,
   followMentions,
@@ -64,7 +65,7 @@ import {
 } from "@/lib/mentions";
 import { insertInline, insertLine } from "@/lib/notes";
 import { payloadFromLocation } from "@/lib/share";
-import { type Kept, keptPrefix, keptRenamed } from "@/lib/groupToggle";
+import { type Kept, keptFollowed } from "@/lib/groupToggle";
 import { sameHighlight, type Highlight, type SubjectRef } from "@/lib/link";
 import { useArea, usePanels } from "@/lib/ohmtools/open-state";
 import { toast } from "@/lib/ohmtools/toast";
@@ -78,6 +79,7 @@ import {
   shownDay,
   shownWeek,
   weekPick,
+  type IsoDay,
   type Picked,
 } from "@/lib/view";
 
@@ -101,7 +103,7 @@ export default function App() {
   const now = useNow();
   const step = useStep();
   const short = useMedia(SHORT_QUERY);
-  const [pickedWeek, setPickedWeek] = useState<Picked<number> | null>(null);
+  const [pickedWeek, setPickedWeek] = useState<Picked<IsoDay> | null>(null);
   const weekTime = shownWeek(pickedWeek, now);
   // One Date per shown week: a new one on every tick of `now` would build the
   // week's blocks again.
@@ -138,6 +140,7 @@ export default function App() {
   const {
     catalog,
     searching: catalogSearching,
+    answer: catalogAnswer,
     unreachable: catalogUnreachable,
     refresh: refreshCatalog,
     fetchJson: fetchCatalogJson,
@@ -189,23 +192,32 @@ export default function App() {
   useReloadOnNewLink();
   const timetables = profiles.timetables;
   const hasTimetables = timetables.length > 0;
-  const welcome = !hasTimetables && !profiles.locked && profiles.profiles.length <= 1;
+  const unused = !hasTimetables && !profiles.locked && profiles.profiles.length <= 1;
+  const [hadNotes, setHadNotes] = useState(notes !== "");
+  const welcome = unused && !hadNotes;
 
   const panels = usePanels<Panel>({
     initial: currentStep() === "wide" && !welcome ? ["notes"] : [],
   });
   const panel = panels.open[0] ?? null;
+  if (!hadNotes && notes !== "" && !(unused && panel === "notes")) setHadNotes(true);
   const [shownPanel, setShownPanel] = useState<Panel>(panel ?? "notes");
   if (panel && panel !== shownPanel) setShownPanel(panel);
   const [wasWelcome, setWasWelcome] = useState(welcome);
   if (wasWelcome !== welcome) {
     setWasWelcome(welcome);
-    if (!welcome && panel === null && step === "wide") panels.show("notes", { motion: false });
+    if (!unused && panel === null && step === "wide") panels.show("notes", { motion: false });
   }
   const [category, setCategory] = useState<CategoryRef | null>(null);
   const [kept, setKept] = useState<ReadonlyMap<string, Kept>>(new Map());
+  const [keptFor, setKeptFor] = useState(profiles.profiles);
+  if (keptFor !== profiles.profiles) {
+    setKeptFor(profiles.profiles);
+    setKept(keptFollowed(kept, keptFor, profiles.profiles));
+  }
   const [highlight, setHighlight] = useState<Highlight | null>(null);
   const [notesByKey, setNotesByKey] = useState(false);
+  const notesDraft = useRef<NotesDraft | null>(null);
   const openPanel = (next: Panel | null, { motion = true } = {}) => {
     const also = () => {
       setNotesByKey(false);
@@ -215,6 +227,7 @@ export default function App() {
         setHighlight(null);
       }
     };
+    notesDraft.current = null;
     if (next) panels.show(next, { also, motion });
     else panels.hideAll({ also });
   };
@@ -286,8 +299,14 @@ export default function App() {
   const mentionInNotes = (entry: Entry) => {
     const line = insertLine(notes, notes.length, "- [ ] ");
     const next = insertInline(line.text, line.caret, mentionToken(entry));
-    setNotes(next.text);
-    caretPending.current = next.caret;
+    const fits = next.text.length <= MAX_NOTES_LENGTH;
+    if (fits) setNotes(next.text);
+    else {
+      toast.error(
+        m.notes_full({ max: new Intl.NumberFormat(getLocale()).format(MAX_NOTES_LENGTH) }),
+      );
+    }
+    caretPending.current = fits ? next.caret : "end";
     flushSync(() => {
       openPanel("notes", { motion: false });
       settings.hide({ motion: false });
@@ -295,19 +314,28 @@ export default function App() {
     placeCaret(caretPending, notesRef.current);
   };
 
-  const following = useRef<{ before: Profile[]; relinkIn: ProfileName | null } | null>(null);
+  const following = useRef<{
+    before: Profile[];
+    relinkIn: ProfileName | null;
+    deletion?: DeletionToast;
+  } | null>(null);
   const notesNow = useRef(notes);
   useEffect(() => {
     notesNow.current = notes;
   }, [notes]);
   const watched =
-    <A extends unknown[], R>(change: (...args: A) => R, relink: boolean) =>
+    <A extends unknown[], R extends DeletionToast | void>(
+      change: (...args: A) => R,
+      relink: boolean,
+    ) =>
     (...args: A): R => {
       following.current = {
         before: profiles.profiles,
         relinkIn: relink ? profiles.activeName : null,
       };
-      return change(...args);
+      const deletion = change(...args);
+      following.current.deletion = deletion ?? undefined;
+      return deletion;
     };
   useEffect(() => {
     const pending = following.current;
@@ -321,9 +349,12 @@ export default function App() {
       dates.dates,
       pending.relinkIn,
     );
+    // A second toast would cover the "Undo" of the first.
+    const lostText = lost > 0 ? m.toast_mentions_lost({ count: lost }) : undefined;
     if (moved > 0) {
       setNotes(text);
       toast.success(m.toast_mentions_moved({ count: moved }), {
+        description: lostText,
         duration: 8000,
         action: {
           label: m.undo(),
@@ -333,8 +364,8 @@ export default function App() {
           },
         },
       });
-    }
-    if (lost > 0) toast.warning(m.toast_mentions_lost({ count: lost }));
+    } else if (lostText && pending.deletion) pending.deletion.describe(lostText);
+    else if (lostText) toast.warning(lostText);
   }, [profiles.profiles, dates.dates, setNotes]);
   const watchedProfiles = {
     ...profiles,
@@ -342,7 +373,7 @@ export default function App() {
     replaceTimetable: watched(profiles.replaceTimetable, true),
     removeSubject: watched((name: TimetableName, index: number) => {
       blockFocus.classDeleted();
-      profiles.removeSubject(name, index);
+      return profiles.removeSubject(name, index);
     }, false),
     removeTimetable: watched(profiles.removeTimetable, false),
     remove: watched(profiles.remove, false),
@@ -499,7 +530,7 @@ export default function App() {
         text={m.empty_text()}
         action={
           profiles.locked ? null : (
-            <Button className="w-full" onClick={() => setPicking("add")}>
+            <Button className="w-full short:w-auto" onClick={() => setPicking("add")}>
               {m.empty_add()}
             </Button>
           )
@@ -523,7 +554,7 @@ export default function App() {
           next && (
             <Button
               variant="secondary"
-              className="w-full"
+              className="w-full short:w-auto"
               onClick={() => pickWeek(next.start, columnOf(next.first.day, next.first))}
             >
               {m.week_empty_jump({ date: shortDate(startOfISOWeek(next.start)) })}
@@ -563,12 +594,10 @@ export default function App() {
         activeName={profiles.activeName}
         dates={dates.dates}
         catalog={catalog}
+        ownCatalog={isOwnCatalog(sources.url)}
         onSelect={profiles.select}
         onOpenAdd={() => setPicking("new-profile")}
-        onRename={(from, to) => {
-          profiles.rename(from, to);
-          setKept(keptRenamed(kept, keptPrefix(from), keptPrefix(normalizeName(to))));
-        }}
+        onRename={profiles.rename}
         onDuplicate={profiles.duplicate}
         onRemove={watchedProfiles.remove}
         onOpenImport={() => setImporting(true)}
@@ -627,17 +656,15 @@ export default function App() {
         catalog={catalog}
         online={online}
         catalogIgnored={sources.mode === "ignore"}
+        catalogAnswer={catalogAnswer}
         category={category}
         onCategory={setCategory}
         onSetEnabled={profiles.setEnabled}
         kept={kept}
         onKept={setKept}
+        updating={updating}
         onUpdate={setUpdating}
-        onRename={(from, to) => {
-          profiles.renameTimetable(from, to);
-          const prefix = (name: string) => keptPrefix(profiles.activeName, name);
-          setKept(keptRenamed(kept, prefix(from), prefix(normalizeName(to))));
-        }}
+        onRename={profiles.renameTimetable}
         onRemove={watchedProfiles.removeTimetable}
         onEdit={setEditing}
         onAddTimetables={() => setPicking("add")}
@@ -648,6 +675,7 @@ export default function App() {
     ) : (
       <NotesSection
         ref={notesHandle}
+        draftRef={notesDraft}
         notes={notes}
         onChange={setNotes}
         onLeave={() => gridRef.current?.focus()}
@@ -757,7 +785,11 @@ export default function App() {
 
         <PanelGroup
           open={panel !== null}
-          onClose={() => openPanel(null)}
+          onClose={() => {
+            openPanel(null);
+            // Opened by N: no button to give the focus back to.
+            if (panel === "notes" && notesByKey) gridRef.current?.focus({ preventScroll: true });
+          }}
           {...header}
           initialFocus={!(panel === "notes" && notesByKey)}
           width={PANEL_WIDTHS[shownPanel]}
@@ -838,8 +870,8 @@ function EmptyState({
   action: React.ReactNode;
 }) {
   return (
-    <div className="flex max-w-xs animate-in flex-col items-center gap-4 rounded-[10px] bg-background/80 p-4 text-center backdrop-blur-sm duration-560 ease-out fade-in-0 zoom-in-95">
-      <span className="flex size-9 items-center justify-center rounded-md bg-secondary">
+    <div className="flex max-w-xs animate-in flex-col items-center gap-4 rounded-[10px] bg-background/80 p-4 text-center backdrop-blur-sm duration-560 ease-out fade-in-0 zoom-in-95 short:max-w-2xl short:flex-row short:p-2 short:text-left">
+      <span className="flex size-9 items-center justify-center rounded-md bg-secondary short:hidden">
         <CalendarDays className="size-4" />
       </span>
       <div className="flex flex-col gap-1">

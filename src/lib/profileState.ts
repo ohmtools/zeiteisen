@@ -31,12 +31,21 @@ export function syncedState(previous: ProfilesState, profiles: Profile[]): Profi
   return profileByName(profiles, next.active) ? next : withDefault(next);
 }
 
+export function renamedIn<T extends { name: string }>(
+  before: readonly T[],
+  after: readonly T[],
+): { from: T; to: T } | null {
+  const missing = (from: readonly T[], held: readonly T[]) =>
+    from.filter((one) => !held.some((other) => other.name === one.name));
+  const gone = missing(before, after);
+  const added = missing(after, before);
+  return gone.length === 1 && added.length === 1 ? { from: gone[0], to: added[0] } : null;
+}
+
 function followActive(previous: ProfilesState, profiles: readonly Profile[]): ProfileName {
   if (profileByName(profiles, previous.active)) return previous.active;
-  const before = new Set(previous.profiles.map((profile) => profile.name));
-  const added = profiles.filter((profile) => !before.has(profile.name));
-  if (added.length === 1 && profiles.length === previous.profiles.length) return added[0].name;
-  return profiles[0]?.name ?? "";
+  const renamed = renamedIn(previous.profiles, profiles);
+  return renamed?.to.name ?? profiles[0]?.name ?? "";
 }
 
 export function renamedState(state: ProfilesState, from: ProfileName, to: string): ProfilesState {

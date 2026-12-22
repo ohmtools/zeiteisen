@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { reloadNewest } from "@/lib/reload";
+import { inputAtStake, reloadLosesNothing, reloadNewest, setUnsaved } from "@/lib/reload";
 
 const reload = vi.fn();
 const uncontrolledPage = (waiting: unknown) =>
@@ -49,4 +49,39 @@ it("reloads at once with nothing waiting, or without service workers", async () 
   vi.stubGlobal("navigator", {});
   await reloadNewest();
   expect(reload).toHaveBeenCalledTimes(2);
+});
+
+const page = ({ focused = false, open = [] as string[] } = {}) =>
+  vi.stubGlobal("document", {
+    activeElement: { matches: () => focused },
+    querySelector: (selector: string) =>
+      open.some((one) => selector.includes(one)) ? { selector } : null,
+  });
+
+it("a version another tab let in reloads this one only if nothing is lost", () => {
+  page();
+  expect(reloadLosesNothing()).toBe(true);
+  page({ focused: true });
+  expect(reloadLosesNothing()).toBe(false);
+  for (const open of ["[role=dialog] ", "[role=alertdialog]", "header[inert]"]) {
+    page({ open: [open] });
+    expect(reloadLosesNothing()).toBe(false);
+  }
+});
+
+it("a missing part of the app reloads the page unless something typed would go", () => {
+  page({ open: ["[role=alertdialog]", "header[inert]"] });
+  expect(inputAtStake()).toBe(false);
+  page({ open: ["[role=dialog] "] });
+  expect(inputAtStake()).toBe(true);
+});
+
+it("a change the browser refused to store keeps the page from reloading by itself", () => {
+  page();
+  setUnsaved("notes", true);
+  setUnsaved("profiles", true);
+  setUnsaved("notes", false);
+  expect(reloadLosesNothing()).toBe(false);
+  setUnsaved("profiles", false);
+  expect(reloadLosesNothing()).toBe(true);
 });

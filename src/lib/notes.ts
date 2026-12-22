@@ -269,6 +269,15 @@ export function insertInline(
   return { text: before + inserted + after, caret: before.length + inserted.length };
 }
 
+export function linkRange(text: string, from: number, to: number): { from: number; to: number } {
+  from += Math.max(0, text.slice(from, to).search(/\S/));
+  const start = from === 0 ? 0 : text.lastIndexOf("\n", from - 1) + 1;
+  const line = text.slice(start).split("\n", 1)[0];
+  const mark = TASK.exec(line) ?? HEADING.exec(line);
+  const first = Math.max(from, start + (mark?.[0].length ?? 0));
+  return { from: first, to: Math.max(first, to) };
+}
+
 export function insertLink(
   text: string,
   from: number,
@@ -282,6 +291,7 @@ export function insertLink(
   const name = own.replace(/\[/g, "(").replace(/\]/g, ")");
   const address = href.replace(/\(/g, "%28").replace(/\)/g, "%29");
   const token = own === href && trimLink(address) === address ? address : `[${name}](${address})`;
+  ({ from, to } = linkRange(text, from, to));
   while (to > from && /\s/.test(text[to - 1])) to--;
   while (from < to && /\s/.test(text[from])) from++;
   const before = text.slice(0, from);
@@ -291,6 +301,39 @@ export function insertLink(
     token +
     (/^[\s.,;:!?)\]]/.test(after) ? "" : " ");
   return { text: before + inserted + after, caret: before.length + inserted.length };
+}
+
+export function changedRange(
+  before: string,
+  after: string,
+): { from: number; to: number; inserted: string } {
+  let from = 0;
+  while (from < before.length && before[from] === after[from]) from++;
+  let kept = 0;
+  const most = Math.min(before.length, after.length) - from;
+  while (kept < most && before.at(-1 - kept) === after.at(-1 - kept)) kept++;
+  return { from, to: before.length - kept, inserted: after.slice(from, after.length - kept) };
+}
+
+export function movedRange(
+  before: string,
+  after: string,
+  range: { from: number; to: number },
+): { from: number; to: number } | null {
+  if (before === after) return range;
+  let { from, to, inserted } = changedRange(before, after);
+  const lineStart = before.slice(0, from).lastIndexOf("\n") + 1;
+  const lineHead = before.slice(lineStart, from);
+  const onlyOne = from === to ? inserted : inserted === "" ? before.slice(from, to) : "";
+  const wholeLines = onlyOne.endsWith(`\n${lineHead}`);
+  if (wholeLines) {
+    from -= lineHead.length;
+    to -= lineHead.length;
+  }
+  if (range.to <= from && !(wholeLines && range.from === to)) return range;
+  if (range.from < to) return null;
+  const by = after.length - before.length;
+  return { from: range.from + by, to: range.to + by };
 }
 
 export function linkHref(url: string): string | null {

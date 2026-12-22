@@ -1,5 +1,5 @@
-import { expect, it } from "vitest";
-import { subject } from "@/lib/primitives/fixtures.test-util";
+import { expect, it, vi } from "vitest";
+import { subject, weekly } from "@/lib/primitives/fixtures.test-util";
 import {
   backwardEvents,
   readDegreeFile,
@@ -97,4 +97,30 @@ it("refuses locations and degrees listing nothing: a dates file picked by mistak
 
 it("refuses a location without its fields", async () => {
   expect("error" in (await readLocationsFile(file("l.json", { locations: [{}] })))).toBe(true);
+});
+
+it("words the primitives' own rules in the app's language, German here", async () => {
+  vi.resetModules();
+  const upload = await import("@/lib/upload");
+  (await import("@paraglide/runtime.js")).overwriteGetLocale(() => "de");
+
+  const wrong = await upload.readDatesFile(
+    file("d.json", { ...dates, lectureEnd: "2025-09-01", events: [] }),
+  );
+  expect("error" in wrong && wrong.error.details).toEqual([
+    "lectureEnd: darf nicht vor lectureStart liegen",
+  ]);
+
+  const { errors } = await upload.readTimetableFiles([
+    file("t.json", [
+      subject("M1", { group: { category: 2, index: 3 } }),
+      subject("M2", { repeat: weekly("monday", "A", { endTime: { hour: 7, minute: 0 } }) }),
+      subject("M3", { note: "a',b" }),
+    ]),
+  ]);
+  expect(errors[0].details).toEqual([
+    '[0] ("M1").group: index darf nicht größer als category sein',
+    '[1] ("M2").repeat.endTime: muss nach startTime liegen',
+    '[2] ("M3").note: darf kein \' direkt vor , ] oder } enthalten',
+  ]);
 });

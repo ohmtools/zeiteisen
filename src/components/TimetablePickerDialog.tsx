@@ -21,6 +21,7 @@ import {
   folderOf,
   libraryRows,
   loadRow,
+  matchesSearch,
   type LibraryRow,
 } from "@/lib/library";
 import { readTimetableFiles, type UploadError } from "@/lib/upload";
@@ -355,7 +356,6 @@ export function TimetablePickerDialog({
 type Section = { key: string; title: string | null; rows: LibraryRow[] };
 
 function sectionsOf(rows: readonly LibraryRow[], query: string): Section[] {
-  const wanted = query.trim().toLocaleLowerCase(getLocale());
   const sections = new Map<string, Section>();
   const add = (key: string, title: string | null, row: LibraryRow) => {
     const section = sections.get(key) ?? { key, title, rows: [] };
@@ -363,8 +363,7 @@ function sectionsOf(rows: readonly LibraryRow[], query: string): Section[] {
     sections.set(key, section);
   };
   for (const row of rows) {
-    if (row.held) continue;
-    if (wanted && !row.name.toLocaleLowerCase(getLocale()).includes(wanted)) continue;
+    if (row.held || !matchesSearch(row, query, getLocale())) continue;
     if (row.kind === "catalog") {
       const folder = folderOf(row);
       add(

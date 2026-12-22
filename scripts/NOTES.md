@@ -96,19 +96,27 @@
     with rounded corners.
 - `.github/workflows/release.yml` (what it does: `README.md`, "Deployment"):
   a version with a hyphen (`1.3.0-rc.1`, set by hand in `package.json`) is a
-  pre-release without a `latest` image. If the push of version and tag fails
-  because `main` has moved on, start the release again.
+  pre-release without a `latest` image. `current` raises one that is out
+  already to the next pre-release (`-rc.2`), never to the finished version:
+  that takes an explicit `patch` (user decision, 2026-12-22). If the push of
+  version and tag fails because `main` has moved on, start the release again.
 - `scripts/bump-version.mjs`, run by `.githooks/pre-commit` (`npm install`
   points `core.hooksPath` there through `prepare` → `npm run hooks`): bumps
   the patch version in `package.json` and `package-lock.json` on every commit
-  whose staged `package.json` version equals HEAD's, so the version `Brand`
-  shows tells deploys apart (user decision). A commit with nothing staged is
-  left alone unless it says `--allow-empty`: git refuses it after the hook,
+  whose staged `package.json` version is not above HEAD's, so the version
+  `Brand` shows tells deploys apart (user decision). It counts on from the
+  highest `major.minor.patch` in the history, not from HEAD's: a clean
+  `git revert` runs no pre-commit hook and brings the old version back, and
+  the commit after it must not give a number out twice. A commit with nothing
+  staged is left alone unless it says `--allow-empty`: git refuses it after the hook,
   and the bump would stay behind in the index. A merge without conflicts and
   any merge made on GitHub run no pre-commit hook and keep the version (a
   `pre-merge-commit` hook comes too late, the merge's tree is written by
   then); the release workflow raises a version that is out already. A version
-  changed by hand is kept, and the lockfile is synced to it. The staged and
+  raised by hand is kept, and the lockfile is synced to it. One lowered by hand
+  looks like a revert (`git revert -n`, `--continue`) and is raised as well:
+  versions only go up. Pre-release versions are never compared, a change from
+  or to one is kept. The staged and
   working copies are rewritten separately (the index blob via
   `update-index --cacheinfo`), so unstaged edits stay unstaged. `--amend`
   (read from the parent `git commit` process: `/proc`, else `ps`) compares

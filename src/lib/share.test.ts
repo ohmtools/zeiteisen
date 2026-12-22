@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { profile, subject, timetable } from "@/lib/primitives/fixtures.test-util";
+import { afterEach, describe, expect, it, test, vi } from "vitest";
+import { fakeCatalog, profile, subject, timetable } from "@/lib/primitives/fixtures.test-util";
 import { getSharedTimetables, parseProfileFile } from "@/lib/primitives/profile";
 import {
   MAX_SHARE_LENGTH,
@@ -9,6 +9,7 @@ import {
   payloadFromLocation,
   profileFileText,
   shareUrl,
+  timetablesToSend,
 } from "@/lib/share";
 
 const first = timetable("BEI1", [subject("M1"), subject("PH")]);
@@ -61,6 +62,23 @@ describe("decodeShareInput", () => {
     expect(decodeShareInput(`Gruppe #3, #BEI3: ${link}`)).toEqual(expected);
   });
 
+  it.each(["“", "”", "«", "’", "…", "*", "~", "\u200b", "“.", "🙂"])(
+    "leaves out %j standing right behind the link",
+    (after) => {
+      expect(decodeShareInput(`„https://example.org/s/#${query}${after} schau`)).toEqual(expected);
+    },
+  );
+
+  it("keeps every character a hash or a selection can end with", () => {
+    for (const end of ["-", "_", "%2D", "%5F", "a", "Z", "0"]) {
+      const last = decodeURIComponent(end);
+      expect(decodeShareInput(`#v=1&t=abc${end}`)).toEqual([{ hash: `abc${last}` }]);
+      expect(decodeShareInput(`#v=1&t=abc.__${end}`)).toEqual([
+        { hash: "abc", subjects: `__${last}` },
+      ]);
+    }
+  });
+
   it("is null for empty or broken input", () => {
     expect(decodeShareInput("   ")).toBeNull();
     expect(decodeShareInput("https://example.org/#v=1&t=")).toBeNull();
@@ -79,6 +97,12 @@ describe("payloadFromLocation", () => {
   it("reads an opened link, a sentence's full stop at its end too", () => {
     expect(open(`#${encodeShare(simon)}`)).toEqual(getSharedTimetables(simon));
     expect(open(`#${encodeShare(simon)}.`)).toEqual(getSharedTimetables(simon));
+  });
+
+  it("reads an opened link whose end the browser percent-encoded", () => {
+    expect(open(`#${encodeShare(simon)}${encodeURIComponent("“…")}`)).toEqual(
+      getSharedTimetables(simon),
+    );
   });
 
   it("is null without a fragment and for a broken one", () => {
@@ -117,4 +141,14 @@ it("grows with the number of timetables, not their size: four semesters stay far
   );
   expect(encodeShare(big)).toContain(".");
   expect(encodeShare(big).length).toBeLessThan(MAX_SHARE_LENGTH / 2);
+});
+
+test("with a catalog of one's own the receiver needs its timetables too", () => {
+  const listed = [subject("M1")];
+  const { catalog } = fakeCatalog({ "timetables/BEI3.json": listed });
+  const mixed = profile("Mixed", [timetable("BEI3", listed), timetable("Mine", [subject("ET1")])]);
+  const names = (ownCatalog: boolean) =>
+    timetablesToSend(mixed, catalog, ownCatalog).map((one) => one.name);
+  expect(names(false)).toEqual(["Mine"]);
+  expect(names(true)).toEqual(["BEI3", "Mine"]);
 });

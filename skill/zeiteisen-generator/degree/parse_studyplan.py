@@ -23,11 +23,17 @@ What it does (rules: instructions.md in this folder, step 1b):
      printed in the name column (INFO; an issue where its parts have another
      code or it can be the rest of the name above, as which it is then read).
      Parts that a row lists in its name cell (`15a Teil Theorie` in row `15`)
-     are kept as modules without LP. A row with LP whose identifier has no digit (`ABC`) is
+     are kept as modules without LP. A cell under LP that is no plain number
+     (`24*`, `12+3`) leaves its module without LP (an issue), as does a row
+     without numbers and parts, which can be a module. A row with LP whose identifier has no digit (`ABC`) is
      an issue: it can't be told from a label, so it is not in the working file.
   3. Tables whose header starts with "Sem" are the semester plan: rows of one
      identifier in several semesters are summed (a module taught over two
-     semesters). All other tables are catalogues (electives); an identifier
+     semesters). Where a header holds LP more than once (columns per semester),
+     that is an issue, and a module with several numbers gets no LP. A second plan in the PDF (its semesters start anew below a
+     header) is not added to the first; rows that can't be told to be of
+     different semesters of one plan leave the module without LP (an issue).
+     All other tables are catalogues (electives); an identifier
      repeated there is the same module and must carry the same LP.
   4. Cross-checks every "Summe" line of the semester plan against the rows
      above it, up to the last "Summe" line or a header in between (a
@@ -70,6 +76,7 @@ SUM_RE = re.compile(r"summen?(?![a-zäöüß])", re.IGNORECASE)  # not "Summer"
 TOTAL_RE = re.compile(r"((ins)?gesamt|\w*summen?)(?![a-zäöüß])|Σ", re.IGNORECASE)
 # "Beispiel-" / "und Musterkunde": the hyphen is part of the name, a space follows
 JOIN_WORDS = ("und", "u.", "oder", "bzw.", "sowie", "&")
+DASHES = ("-", "--", "–")
 COL_TOL = 16  # points: max distance of a number from its header column centre
 
 
@@ -146,12 +153,17 @@ def header_of(line):
     if name is None:
         return None
     right = [w["x0"] for w in line if w["x0"] > name["x1"] + 2]
+    lp = next(w for w in line if w["t"] == "LP")
     # a number starting left of `sem_x1` is the semester, never an identifier
     sem_x1 = line[0]["x1"] if texts[0].lower() in ("sem", "sem.", "semester") else 0
     id_column = any(sem_x1 <= w["x0"] < name["x0"] for w in line)
     return {
         "sws": centre(next(w for w in line if w["t"] == "SWS")),
-        "lp": centre(next(w for w in line if w["t"] == "LP")),
+        "lp": centre(lp),
+        # where the column after it starts at the latest
+        "lp_end": min((w["x0"] for w in line if w["x0"] > lp["x1"]), default=10_000) - 2,
+        # a pair of columns per semester ("SWS LP SWS LP"): the LP columns after the first
+        "more_lp": [centre(w) for w in line if w["t"] == "LP"][1:],
         "name_x0": name["x0"],
         "name_x1": min(right) if right else 10_000,
         "timeline": texts[0].lower().startswith("sem"),
@@ -195,7 +207,7 @@ def parse_row(line, hd):
         and not (parse_number(w["t"]) is not None and in_number_column(w))
     ]
     nums = [w for w in rest if w not in name and parse_number(w["t"]) is not None]
-    dash = [w for w in rest if w not in name and w["t"] in ("-", "--", "–")]
+    dash = [w for w in rest if w not in name and w["t"] in DASHES]
 
     def pick(col):
         best = min(nums + dash, key=lambda w: abs(centre(w) - col), default=None)
@@ -210,6 +222,40 @@ def parse_row(line, hd):
         else:
             sws = None
     return ident, name, sws[0] if sws else None, lp[0] if lp else None
+
+
+def all_lp(line, lp, hd):
+    """The numbers of a row under every LP column of its table; `lp`: the one under the first."""
+    nums = [(w, parse_number(w["t"])) for w in line if w["x0"] >= hd["name_x1"] - 2]
+    nums = [(w, v) for w, v in nums if v is not None]
+    found = [] if lp is None else [lp]
+    for col in hd["more_lp"]:
+        near = min(nums, key=lambda n: abs(centre(n[0]) - col), default=None)
+        if near and abs(centre(near[0]) - col) <= COL_TOL:
+            found.append(near[1])
+    return found
+
+
+def unreadable_lp(line, hd):
+    """The text of a cell under an LP header that is neither one number nor a dash ("24*", "12+3")."""
+    cells = []
+    for w in line:
+        if w["x0"] >= hd["name_x1"] - 2 and cells and not apart(cells[-1][-1], w):
+            cells[-1].append(w)
+        elif w["x0"] >= hd["name_x1"] - 2:
+            cells.append([w])
+    for col in (hd["lp"], *hd["more_lp"]):
+        for cell in cells:
+            text = " ".join(w["t"] for w in cell)
+            mid = (cell[0]["x0"] + cell[-1]["x1"]) / 2
+            near = min(abs(centre(cell[0]) - col), abs(mid - col))
+            if (
+                near <= COL_TOL and near < abs(mid - hd["sws"]) and cell[0]["x0"] < hd["lp_end"] - (hd["lp"] - col)
+                and (parse_number(cell[0]["t"]) is None or re.search(r"\d [-–+/] ?\d", text))
+                and text not in DASHES
+            ):
+                return text
+    return None
 
 
 def is_total(line, hd):
@@ -357,6 +403,43 @@ def name_headings(part, wrap, row_gap):
     return found[::-1]
 
 
+def mark_plans(rows, labels):
+    """Give every row of the semester plan its semester (`sem`; None when not readable), the plan
+    it stands in and the run of rising semesters within it. `labels`: the semester numbers printed
+    in each block. A plan starts anew where a semester comes again below a header of its own:
+    after a higher one, or after its own "Summe" line."""
+    plan = run = 0
+    last = None
+    for r in rows:
+        printed = labels.get(r["block"], [])
+        if r["sem"] is None and len(set(printed)) == 1:
+            r["sem"] = printed[0]  # one cell for the whole semester
+        if r["timeline"] and r["sem"] is not None:
+            if last and r["sem"] <= last["sem"]:
+                falls, own_header = r["sem"] < last["sem"], r["table"] != last["table"]
+                if own_header and (falls or r["sums"] != last["sums"]):
+                    plan += 1
+                elif falls:
+                    run += 1
+            last = r
+        r["plan"], r["run"] = plan, run
+
+
+def plan_totals(rows):
+    """The LP of one module in every semester plan that lists it, or None where it is open whether
+    its rows add up: only those of different semesters of one plan do."""
+    if len(rows) == 1:
+        return [rows[0]["lp"] or 0]
+    plans = {}
+    for r in rows:
+        plans.setdefault(r["plan"], []).append(r)
+    for same in plans.values():
+        if len({r["sem"] for r in same} - {None}) < len(same) or len({r["run"] for r in same}) > 1:
+            return None
+    totals = [sum(r["lp"] or 0 for r in same) for same in plans.values()]
+    return totals if len(set(totals)) == 1 and all(r["sem"] is not None for r in rows) else None
+
+
 def join_wrapped(part):
     """Add the wrapped name lines of a stretch of a table to its rows. Name lines that list the
     row's parts ("15a Teil Theorie" in row 15) go to its `parts`, not into its name."""
@@ -399,6 +482,8 @@ def main():
     # with the header repeated on a new page. parts: rows and wrapped name lines
     # ended: the columns of a table and the line that ended it
     hd, block, cut, parts, ended = None, 0, False, [[]], None
+    # labels: the semester numbers printed in each block; sums: the "Summe" lines so far
+    labels, sums_seen = {}, 0
     for page, ws in words_by_page(a.pdf):
         # A table still open at the end of the last page runs on here: it
         # keeps its columns until a header, footnote or section ends it.
@@ -419,6 +504,12 @@ def main():
                 hd, tables, carried, block, text_x0 = h, tables + 1, False, block + 1, None
                 ended = None
                 parts.append([])
+                if h["more_lp"]:
+                    issues.append(
+                        f"p.{page}: the table's header holds LP {len(h['more_lp']) + 1} times: a pair of columns "
+                        f"per semester, or variants of the plan? A module has its LP here only where one of the "
+                        f"columns has a number, and no 'Summe' line is checked; read the page"
+                    )
                 continue
             if hd is None:
                 if ended and not is_text(line) and all(v not in (None, []) for v in parse_row(line, ended[0])):
@@ -429,8 +520,18 @@ def main():
                     ended = None
                 continue
             total_line = is_total(line, hd)
+            sem = re.fullmatch(r"(\d{1,2})\.?", first) if line[0]["x0"] < hd["sem_x1"] else None
+            sem = int(sem[1]) if sem else None
+            if sem is not None:
+                labels.setdefault(block, []).append(sem)
             ident, name, sws, lp = parse_row(line, hd)
-            no_numbers = sws is None and lp is None
+            several = all_lp(line, lp, hd) if hd["more_lp"] else []
+            if several:
+                lp = several[0] if len(several) == 1 else None
+            unread = unreadable_lp(line, hd)
+            if unread:
+                lp = None  # no part of it is the module's LP
+            no_numbers = sws is None and lp is None and not several and not unread
             wrapped = {"y": line[0]["y"], "h": line[0]["h"], "x0": line[0]["x0"], "page": page, "carried": carried,
                        "text": " ".join(w["t"] for w in line if w["x0"] < hd["name_x1"] - 2)}
             # A line that starts where the names do is a wrapped name, also with a
@@ -467,7 +568,7 @@ def main():
                 continue
             text_x0 = None
             if total_line:
-                if lp is not None and hd["timeline"]:
+                if lp is not None and hd["timeline"] and not hd["more_lp"]:
                     sums = [sum(r["lp"] or 0 for r in rows[s:]) for s in starts]
                     got = min(sums, key=lambda v: abs(v - lp))
                     if abs(got - lp) > 1e-9:
@@ -476,7 +577,7 @@ def main():
                             f"{got:g} LP, the plan says {lp:g}; a row was missed or misread"
                         )
                     checked.append(lp)
-                starts, block, cut = [len(rows)], block + 1, False
+                starts, block, cut, sums_seen = [len(rows)], block + 1, False, sums_seen + 1
                 parts.append([])
                 continue
             text = " ".join(w["t"] for w in name)
@@ -490,8 +591,14 @@ def main():
                 # wrapped name: text in the name column only, or from its start on
                 elif sws is None and name and (
                     len(name) == len(line) or abs(line[0]["x0"] - hd["name_x0"]) < 3
+                    or unread and abs(line[0]["x0"] - (hd["left"] or 0)) < 3
                 ):
                     parts[-1].append(wrapped)
+                    if unread:
+                        issues.append(
+                            f"p.{page}: {wrapped['text']!r} was read as the rest of the name above, but has "
+                            f"{unread!r} under LP and can be a module without an identifier; read the page"
+                        )
                 continue
             title = no_numbers and is_title(line, ident, name, hd)
             caption = caption_kind(line, ident, no_numbers, hd)
@@ -504,6 +611,7 @@ def main():
                 "id": ident["t"], "name": text, "sws": sws, "lp": lp, "page": page,
                 "timeline": hd["timeline"], "y": line[0]["y"], "block": block, "cut": cut, "x0": line[0]["x0"],
                 "title": title, "caption": caption, "line": " ".join(w["t"] for w in line),
+                "unread": unread, "several": several if len(several) > 1 else None, "sem": sem, "table": tables, "sums": sums_seen,
             })
             parts[-1].append(rows[-1])
             if carried:
@@ -532,7 +640,7 @@ def main():
                 )
                 continue
             below = next(e for e in part[i:] if "id" in e)
-            part[i] = {**below, "id": key, "name": name, "sws": None, "lp": None, "y": line["y"],
+            part[i] = {**below, "id": key, "name": name, "sws": None, "lp": None, "unread": None, "y": line["y"],
                        "caption": None}
             rows.insert(next(k for k, r in enumerate(rows) if r is below), part[i])
             if kind == "own":
@@ -541,7 +649,8 @@ def main():
                 issues.append(f"{seen}the group heading of {below['id']}, but can be a caption; read the page")
         join_wrapped(part)
 
-    counted = {r["id"] for r in rows if r["lp"] is not None or r["sws"] is not None}
+    counted = {r["id"] for r in rows if r["lp"] is not None or r["sws"] is not None or r["unread"]}
+    asked = set()  # rows without LP that have an issue of their own
     seen, below, after = [], "", None  # below: the identifier of the next row that is no caption
     for r in reversed(rows):
         if after and after["block"] != r["block"] and not after["cut"]:
@@ -550,6 +659,7 @@ def main():
         if not kind or kind == "number" and r["name"] or is_part(below, r["id"]):
             below = r["id"]  # a caption with its own part below is a heading
         elif kind != "number" and (re.search("[/.]", below) or kind == "open" and r["id"] not in counted):
+            asked.add(r["id"])
             seen.append(
                 f"p.{r['page']}: {r['line']!r} was read as module {r['id']} without LP, but can be a "
                 f"caption; read the page and take it out if it is one"
@@ -559,6 +669,7 @@ def main():
             seen.append(f"INFO p.{r['page']}: {r['line']!r} read as text between the rows, not as module {r['id']}")
     issues += seen[::-1]
     rows = [r for r in rows if not r.get("skip")]
+    mark_plans(rows, labels)
 
     # group headings (no LP, no SWS) become parents of the following sub-ids
     # until their table or semester ends
@@ -568,7 +679,7 @@ def main():
         if r["block"] != block:
             # below a repeated header nothing tells whether the group goes on
             block, group, heading = r["block"], heading if r["cut"] else None, None
-        if r["lp"] is None and r["sws"] is None:
+        if r["lp"] is None and r["sws"] is None and not r["several"] and not r["unread"]:
             heading, group = key, None
             if key not in modules:
                 modules[key] = {"id": key, "name": r["name"], "lp": None, "sws": None,
@@ -610,12 +721,20 @@ def main():
                                                          "heading": True})["parts"]:
                 modules[parent]["parts"].append(key)
         mod.setdefault("parent", parent)
-        mod["rows"].append({"page": r["page"], "lp": r["lp"], "sws": r["sws"],
-                            "timeline": r["timeline"], "name": r["name"]})
+        mod["rows"].append({k: r[k] for k in ("page", "lp", "sws", "timeline", "name", "sem", "plan", "run", "several", "unread")})
 
+    unsummed, repeated = [], []
     for key in order:
         mod = modules[key]
         if mod.get("heading") and not mod["rows"]:
+            continue
+        pairs = [x for x in mod["rows"] if x["several"]]
+        if pairs:
+            shown = "; ".join(" and ".join(map(lp_text, x["several"])) for x in pairs)
+            issues.append(
+                f"{key} ({mod['name']}): LP in several columns ({shown}), left without LP; add them up only if "
+                "the columns are semesters of one plan"
+            )
             continue
         tl = [x for x in mod["rows"] if x["timeline"]]
         cat = [x for x in mod["rows"] if not x["timeline"]]
@@ -623,15 +742,23 @@ def main():
             lps = [x["lp"] for x in tl]
             if None in lps:
                 issues.append(f"{key} ({mod['name']}): a semester-plan row has no readable LP; read the page")
-            mod["lp"] = sum(v for v in lps if v is not None) if any(v is not None for v in lps) else None
-            mod["sws"] = sum(x["sws"] for x in tl if x["sws"] is not None) or None
-            if len(tl) > 1:
+            totals = plan_totals(tl)
+            own = [x for x in tl if x["plan"] == tl[0]["plan"]] if totals else []
+            mod["lp"] = totals[0] if totals and any(v is not None for v in lps) else None
+            mod["sws"] = sum(x["sws"] for x in own if x["sws"] is not None) or None
+            if not totals:
+                unsummed.append(f"{key} ({mod['name']}): {' and '.join(map(lp_text, lps))} LP")
+            elif len(totals) > 1:
+                repeated.append(key)
+            elif len(tl) > 1:
                 issues.append(f"INFO {key} ({mod['name']}): {len(tl)} semester rows summed to {lp_text(mod['lp'])} LP")
         if cat:
             vals = {x["lp"] for x in cat}
             if len(vals) > 1:
                 shown = ", ".join(lp_text(v) for v in sorted(vals, key=lambda v: (v is None, v or 0)))
                 issues.append(f"{key} ({mod['name']}): catalogue rows disagree on LP ({shown})")
+            elif tl and not totals:
+                pass
             elif mod["lp"] is None:
                 mod["lp"] = cat[0]["lp"]
                 mod["sws"] = cat[0]["sws"]
@@ -641,11 +768,20 @@ def main():
             names = {x["name"] for x in cat}
             if len(names) > 1:
                 issues.append(f"INFO {key}: names differ between catalogues {sorted(names)}; first kept")
-        if mod["lp"] is None:
-            issues.append(f"{key} ({mod['name']}): no LP found; read the page (p.{mod['rows'][0]['page']})")
+        if mod["lp"] is None and not (tl and not totals):
+            cell = next((f": the LP cell says {x['unread']!r}" for x in mod["rows"] if x["unread"]), "")
+            issues.append(f"{key} ({mod['name']}): no LP found{cell}; read the page (p.{mod['rows'][0]['page']})")
         if SLOT_RE.search(mod["name"]):
             mod["slot"] = True
             issues.append(f"INFO {key} ({mod['name']}): elective slot, LP not transferred to catalogue modules")
+
+    if unsummed:
+        issues.append(
+            "more than one row in the semester plan, but not surely in different semesters of one plan, so "
+            f"left without LP: {'; '.join(unsummed)}. Read the pages: add up only the semesters of one plan"
+        )
+    if repeated:
+        issues.append(f"INFO listed in several semester plans with the same LP, counted once: {', '.join(repeated)}")
 
     for r in rows:
         for key, name in r["parts"]:
@@ -673,6 +809,16 @@ def main():
                 modules[k].get("slot") for k in mod["parts"]
             ):
                 mod["lp"], mod["derived"] = sum(part_lp), True
+
+    empty = [
+        f"{key} ({mod['name']})" for key, mod in modules.items()
+        if mod.get("heading") and not mod["rows"] and not mod["parts"] and not mod.get("parent") and key not in asked
+    ]
+    if empty:
+        issues.append(
+            f"neither LP nor SWS nor parts, so read as group headings: {'; '.join(empty)}. They can be modules "
+            "whose LP was not found; read the pages"
+        )
 
     out_mods = []
     for key in order:

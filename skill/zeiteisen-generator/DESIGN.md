@@ -98,7 +98,7 @@ input layouts change between semesters.
     Typ is exactly `SU`"): which name is right can't be told from the list.
   - LP come only from the study plan (Studienplan), the binding document;
     a different handbook value is reported, not used. In the semester plan
-    one identifier over several semesters is summed; in catalogues a
+    one identifier over several semesters is summed, never over several plans; in catalogues a
     repeated identifier is the same module. Parts keep their own LP; a
     whole module listed only as parts gets their sum. Elective-slot rows
     never pass their LP to catalogue modules or numbered electives. Course-
@@ -170,6 +170,52 @@ deciding when to ask).
    installed version is replaced, not duplicated.
 
 ## 10. Change log
+
+- `parse_studyplan.py`: a header with several `LP` columns is an issue. Only the
+  first was read, so modules of later semesters had too few LP or none. Whether
+  the columns add up (semesters) or not (variants) stays open: no LP then.
+
+- `handbook_digest.py` keeps what is not surely literature, staff or contact: a
+  field name inside another field's value (`Literaturrecherche`), a line that
+  stands apart and starts in another column (a centred module title), and the
+  last such block when the next field starts a new module (its label comes
+  again). A line too many costs a few tokens, a lost title the module.
+
+- `parse_list.py`: with a type word or the code goes the separator beside it
+  (`Beispielfach - Praktikum`), and the type word stays where the name would end
+  in the middle (`inkl. Praktikum`, `1. Praktikum`). A hyphen on its word
+  (`Beispiel- Praktikum`) is part of a compound: as printed. So is a name that
+  lists several codes (`ABC / DEF Technik`).
+
+- `parse_studyplan.py`: a cell under `LP` that is no plain number (`24*`, `12+3`)
+  is an issue, also in a row without SWS, which was taken for a group heading
+  without a word; so is a heading without any parts. No number is picked out of
+  such a cell.
+
+- `parse.py` no longer takes every text it doesn't know for an instructor without
+  a word: text above the title, a title ending with `:` and digits among the
+  instructors are issues. It doesn't join wrapped titles itself.
+
+- `parse.py` assigns words, not whole `pdftotext` lines, to the boxes they start
+  in: a name as wide as its box was one line with the neighbour's, which then
+  had none. Pieces that can have run over the edge are an issue.
+
+- `parse.py`: between two rows drawn closer together than its tolerance, a class
+  starts with the lower row (`9:45`, not `9:30`) and ends with the upper one.
+  Time labels that share a line merge into one box: an issue of its own.
+
+- `parse_studyplan.py` adds up only rows of different semesters of one plan. A
+  second plan in the PDF doubled every LP, and `validate.py --plan` could not
+  see it. Where the semesters don't tell, the module gets no LP and is an issue.
+
+- `parse_list.py` reads all text of one line in the code column as one code
+  (`MOD 2`), in the recount too; where it can be two it asks. A code without
+  any name beside it is an issue, no `INFO`.
+
+- `parse_list.py` reads names in vertically centred cells (with
+  `lines_above` of `parse_studyplan.py`). A name line that is nearer to the
+  code below it, but not surely that code's, is an issue; before, the row
+  above got it without a word.
 
 - The degree parsers' open cases. Only what is certain is taken out of a table
   or a name (`INFO`); what the PDF leaves open stays as it was read before and

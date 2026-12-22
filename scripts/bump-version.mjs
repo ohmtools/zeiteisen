@@ -7,6 +7,7 @@ const FILES = ["package.json", "package-lock.json"];
 function git(args, { input, env } = {}) {
   return execFileSync("git", args, {
     encoding: "utf8",
+    maxBuffer: Infinity,
     input,
     env: { ...process.env, ...env },
     stdio: ["pipe", "pipe", "ignore"],
@@ -35,6 +36,22 @@ function withVersion(text, version) {
   json.version = version;
   if (json.packages?.[""]) json.packages[""].version = version;
   return JSON.stringify(json, null, 2) + "\n";
+}
+
+function parse(version) {
+  const parts = /^(\d+)\.(\d+)\.(\d+)$/.exec(version ?? "");
+  return parts && parts.slice(1).map(Number);
+}
+
+function compare(a, b) {
+  return a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+}
+
+function highestUpTo(old, base) {
+  const log = ["log", "-m", "-p", "-U0", "--format=", "--no-color", "--no-ext-diff"];
+  const diffs = git([...log, base, "--", "package.json"]);
+  const added = [...diffs.matchAll(/^\+  "version": "(.*)"/gm)].map((match) => parse(match[1]));
+  return [old, ...added.filter(Boolean)].sort(compare).at(-1);
 }
 
 // The hook `exec`s node, so the parent process is `git commit` itself.
@@ -81,14 +98,17 @@ if (mayRefuse && tryGit(["diff", "--cached", "--quiet", "HEAD"]) !== null) proce
 
 const old = versionOf(before);
 const staged = versionOf(git(["show", ":package.json"]));
+const oldParts = parse(old);
+const stagedParts = parse(staged);
+const lowered = oldParts && stagedParts && compare(stagedParts, oldParts) < 0;
 let target = staged;
-if (staged === old) {
-  const parts = /^(\d+)\.(\d+)\.(\d+)$/.exec(old ?? "");
-  if (!parts) {
+if (staged === old || lowered) {
+  if (!oldParts) {
     console.warn(`bump-version: "${old}" is not major.minor.patch, left alone.`);
     process.exit(0);
   }
-  target = `${parts[1]}.${parts[2]}.${Number(parts[3]) + 1}`;
+  const [major, minor, patch] = highestUpTo(oldParts, base);
+  target = `${major}.${minor}.${patch + 1}`;
 }
 
 for (const file of FILES) {

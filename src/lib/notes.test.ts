@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  changedRange,
   insertInline,
   insertLine,
   insertLink,
   linkHref,
+  linkRange,
+  movedRange,
   notesFromFile,
   notesLines,
   opensMention,
@@ -190,6 +193,37 @@ describe("insertInline", () => {
   });
 });
 
+describe("movedRange", () => {
+  const moved = (before: string, after: string, from: number, to = from) => {
+    const range = movedRange(before, after, { from, to });
+    return range && `${after.slice(0, range.from)}<${after.slice(range.from, range.to)}>`;
+  };
+
+  it("follows its text when something else changes before or behind it", () => {
+    expect(moved("first words\nlast", "X\nfirst words\nlast", 6, 11)).toBe("X\nfirst <words>");
+    expect(moved("first words\nlast", "words\nlast", 6, 11)).toBe("<words>");
+    expect(moved("first words\nlast", "first words\nlast\nX", 6, 11)).toBe("first <words>");
+    expect(moved("first words", "first words\nX", 11)).toBe("first words<>");
+    expect(moved("a", "a", 1)).toBe("a<>");
+  });
+
+  it("stays with its task when another one comes or goes above it", () => {
+    const [one, two] = ["- [ ] b", "- [ ] x\n- [ ] b"];
+    expect(moved(one, two, 0, 7)).toBe("- [ ] x\n<- [ ] b>");
+    expect(moved(one, two, 6)).toBe("- [ ] x\n- [ ] <>");
+    expect(moved(one, two, 0)).toBe("- [ ] x\n<>");
+    expect(moved(two, one, 8, 15)).toBe("<- [ ] b>");
+    expect(moved(two, one, 14)).toBe("- [ ] <>");
+  });
+
+  it("is lost when its own text changed, never put over another", () => {
+    expect(moved("first words", "first other", 6, 11)).toBeNull();
+    expect(moved("first words", "", 6, 11)).toBeNull();
+    expect(moved("first words", "first big words here", 0, 11)).toBeNull();
+    expect(moved("a @ b", "a b", 2, 3)).toBeNull();
+  });
+});
+
 describe("insertLink", () => {
   it("puts a named link at the caret, spaced from the words around it", () => {
     expect(insertLink("See", 3, 3, "the plan", "example.org")).toEqual({
@@ -233,6 +267,27 @@ describe("insertLink", () => {
     expect(notesLines(text)[0].pieces[0]).toMatchObject({ kind: "link", text: "a (b)" });
   });
 
+  it("keeps the mark of a task or heading whose whole line is selected", () => {
+    const task = "- [ ] read\nend";
+    expect(linkRange(task, 0, 11)).toEqual({ from: 6, to: 11 });
+    expect(insertLink(task, 0, 11, "read", "a.de")!.text).toBe("- [ ] [read](https://a.de/)\nend");
+    expect(insertLink("a\n  * [x] b", 2, 11, "b", "a.de")!.text).toBe(
+      "a\n  * [x] [b](https://a.de/) ",
+    );
+    expect(insertLink("## Exam", 0, 7, "Exam", "a.de")!.text).toBe("## [Exam](https://a.de/) ");
+    expect(insertLink("- [ ] ", 0, 6, "b", "a.de")!.text).toBe("- [ ] [b](https://a.de/) ");
+    expect(linkRange("\n- [ ] a", 0, 0)).toEqual({ from: 0, to: 0 });
+    expect(linkRange("- [ ] a b", 8, 9)).toEqual({ from: 8, to: 9 });
+  });
+
+  it("keeps the mark, too, when the selection starts at the end of the line before", () => {
+    const task = "a\n- [ ] b\nc";
+    expect(linkRange(task, 1, 9)).toEqual({ from: 8, to: 9 });
+    expect(insertLink(task, 1, 9, "b", "a.de")!.text).toBe("a\n- [ ] [b](https://a.de/)\nc");
+    expect(insertLink("a \n\n# b", 1, 7, "b", "a.de")!.text).toBe("a \n\n# [b](https://a.de/) ");
+    expect(linkRange(task, 1, 2)).toEqual({ from: 1, to: 2 });
+  });
+
   it("refuses anything but an http(s) address", () => {
     expect(insertLink("", 0, 0, "x", "javascript:alert(1)")).toBeNull();
     expect(linkHref("ftp://a.de")).toBeNull();
@@ -245,6 +300,37 @@ describe("insertLink", () => {
 
 it("linkHref takes a colon before digits for a port, not a scheme", () => {
   expect(linkHref("example.com:8080/x")).toBe("https://example.com:8080/x");
+});
+
+describe("changedRange", () => {
+  const rebuilt = (before: string, after: string) => {
+    const { from, to, inserted } = changedRange(before, after);
+    expect(before.slice(0, from) + inserted + before.slice(to)).toBe(after);
+    return { from, to, inserted };
+  };
+
+  it("names only what an insert puts into the text", () => {
+    expect(rebuilt("a\nb", insertLine("a\nb", 0, "- [ ] ").text)).toEqual({
+      from: 2,
+      to: 2,
+      inserted: "- [ ] \n",
+    });
+    expect(rebuilt("see foo.", insertLink("see foo.", 4, 7, "foo", "a.de")!.text)).toEqual({
+      from: 4,
+      to: 7,
+      inserted: "[foo](https://a.de/)",
+    });
+    expect(rebuilt("@", insertInline("@", 0, "@[MA3 SU]", 1).text)).toEqual({
+      from: 1,
+      to: 1,
+      inserted: "[MA3 SU] ",
+    });
+  });
+
+  it("does not count a repeated character twice", () => {
+    expect(rebuilt("aa", "aaa")).toEqual({ from: 2, to: 2, inserted: "a" });
+    expect(rebuilt("aaa", "aa")).toEqual({ from: 2, to: 3, inserted: "" });
+  });
 });
 
 describe("opensMention", () => {

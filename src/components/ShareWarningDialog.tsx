@@ -4,25 +4,34 @@ import { m } from "@/i18n";
 import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
 import type { Catalog } from "@/lib/primitives/catalog";
-import { timetablesOutsideCatalog, type Profile } from "@/lib/primitives/profile";
+import type { Profile } from "@/lib/primitives/profile";
 import { downloadTimetable } from "@/lib/download";
+import { timetablesToSend } from "@/lib/share";
 
 type Props = {
   open: boolean;
   profile: Profile;
   catalog: Catalog;
+  ownCatalog: boolean;
   onOpenChange: (open: boolean) => void;
   onCopy: () => void;
 };
 
-export function ShareWarningDialog({ open, profile, catalog, onOpenChange, onCopy }: Props) {
+export function ShareWarningDialog({
+  open,
+  profile,
+  catalog,
+  ownCatalog,
+  onOpenChange,
+  onCopy,
+}: Props) {
   return (
     <Popup
       kind="question"
       open={open}
       onOpenChange={onOpenChange}
       title={m.share_warning_title()}
-      description={m.share_warning_description()}
+      description={ownCatalog ? m.share_warning_own_catalog() : m.share_warning_description()}
       action={m.share_warning_copy()}
       onAction={() => {
         onCopy();
@@ -30,16 +39,20 @@ export function ShareWarningDialog({ open, profile, catalog, onOpenChange, onCop
       }}
       cancel={m.cancel()}
     >
-      <OutsideList profile={profile} catalog={catalog} />
+      <SendList profile={profile} catalog={catalog} ownCatalog={ownCatalog} />
     </Popup>
   );
 }
 
 // Hashes every timetable, so it renders only while the dialog shows.
-function OutsideList({ profile, catalog }: { profile: Profile; catalog: Catalog }) {
+function SendList({
+  profile,
+  catalog,
+  ownCatalog,
+}: Pick<Props, "profile" | "catalog" | "ownCatalog">) {
   return (
-    <ul className="relative flex max-h-[18rem] flex-col gap-2 overflow-y-auto pr-2 text-sm">
-      {timetablesOutsideCatalog(profile, catalog).map((timetable) => (
+    <ul className="relative flex max-h-[min(18rem,calc(100dvh-16rem))] flex-col gap-2 overflow-y-auto pr-2 text-sm">
+      {timetablesToSend(profile, catalog, ownCatalog).map((timetable) => (
         <li key={timetable.name} className="flex items-center justify-between gap-2">
           <span className="min-w-0 truncate">{timetable.name}</span>
           <Button

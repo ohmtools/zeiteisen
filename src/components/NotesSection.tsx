@@ -9,6 +9,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 import {
   ArrowRightLeft,
   AtSign,
@@ -39,6 +40,7 @@ import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 import { dayStamp, downloadText } from "@/lib/download";
 import { kindClass } from "@/lib/kinds";
 import {
+  EMPTY_PICKER,
   isEvery,
   isPast,
   lastDay,
@@ -48,22 +50,27 @@ import {
   mentionLabel,
   isOne,
   partsFor,
+  plainText,
   type MentionTarget,
+  type PickerState,
 } from "@/lib/mentions";
 import { groupName } from "@/lib/primitives/group";
 import type { Profile, ProfileName } from "@/lib/primitives/profile";
 import {
+  changedRange,
   insertInline,
   insertLine,
   insertLink,
   linkHref,
+  linkRange,
+  movedRange,
   notesFromFile,
   notesLines,
   opensMention,
   toggleTask,
   type NotesPiece,
 } from "@/lib/notes";
-import { useStep } from "@/lib/ohmtools/steps";
+import { currentStep, useStep } from "@/lib/ohmtools/steps";
 import { toast } from "@/lib/ohmtools/toast";
 import type { SemesterDates } from "@/lib/primitives/meta";
 import { formatTime } from "@/lib/primitives/subject";
@@ -82,12 +89,26 @@ export type NotesHandle = {
   edit: (at?: number) => void;
 };
 
-type Target = { at: number | null; replace: number };
+// `notes`: the text the positions count in, another tab may change it meanwhile.
+type Target = { at: number | null; replace: number; notes: string };
 
-type LinkTarget = { from: number; to: number } | null;
+type LinkTarget = { from: number; to: number; notes: string } | null;
+
+type LinkFields = { text: string; url: string; checked: boolean };
+
+type Caret = { from?: number; at: number; scrollTop: number | null };
+
+export type NotesDraft = {
+  picking: Target | null;
+  picker: PickerState;
+  linking: { target: LinkTarget; label: string } | null;
+  link: LinkFields;
+  caret: Caret | null;
+};
 
 export function NotesSection({
   ref,
+  draftRef,
   notes,
   onChange,
   onLeave,
@@ -102,6 +123,7 @@ export function NotesSection({
   reveal,
 }: {
   ref?: React.Ref<NotesHandle>;
+  draftRef: React.RefObject<NotesDraft | null>;
   notes: string;
   onChange: (notes: string) => void;
   onLeave: () => void;
@@ -118,10 +140,28 @@ export function NotesSection({
   const narrow = useStep() === "narrow";
   const [editing, setEditing] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
-  const pending = useRef<{ from?: number; at: number; scrollTop: number | null } | null>(null);
-  const showTextarea = editing || notes === "";
+  const pending = useRef<Caret | null>(null);
   const scrolledTo = useRef(0);
+  const [picking, setPicking] = useState<Target | null>(null);
+  const [linking, setLinking] = useState<{ target: LinkTarget; label: string } | null>(null);
+  // Step by step: over several changes at once the place would be lost.
+  if (picking && picking.at !== null && picking.notes !== notes) {
+    const range = { from: picking.at, to: picking.at + picking.replace };
+    const moved = movedRange(picking.notes, notes, range);
+    setPicking({
+      at: moved && moved.from,
+      replace: moved ? picking.replace : 0,
+      notes,
+    });
+  }
+  if (linking?.target && linking.target.notes !== notes) {
+    const moved = movedRange(linking.target.notes, notes, linking.target);
+    setLinking({ ...linking, target: moved && { ...moved, notes } });
+  }
+  const inserting = (picking?.at ?? linking?.target ?? null) !== null;
+  const showTextarea = editing || inserting || notes === "";
   useLayoutEffect(() => {
     if (showTextarea) return;
     const restore = () => {
@@ -132,9 +172,40 @@ export function NotesSection({
     const frame = requestAnimationFrame(restore);
     return () => cancelAnimationFrame(frame);
   }, [showTextarea]);
-  const [picking, setPicking] = useState<Target | null>(null);
-  const [linking, setLinking] = useState<{ target: LinkTarget; label: string } | null>(null);
+  const [picker, setPicker] = useState(EMPTY_PICKER);
+  const [link, setLink] = useState<LinkFields>({ text: "", url: "", checked: false });
   const [linkKey, setLinkKey] = useState(0);
+  const latest = useRef<Omit<NotesDraft, "caret"> & { editing: boolean }>(null);
+  useLayoutEffect(() => {
+    latest.current = { editing, picking, picker, linking, link };
+  });
+  // Another step is another container: this one goes, the next takes over,
+  // two frames late, as a sheet moves the focus one frame after it opens.
+  useLayoutEffect(() => {
+    const step = currentStep();
+    const takeOver = () => {
+      const draft = draftRef.current;
+      draftRef.current = null;
+      if (!draft) return;
+      setPicking(draft.picking);
+      setPicker(draft.picker);
+      setLinking(draft.linking);
+      setLink(draft.link);
+      if (draft.caret) {
+        pending.current = draft.caret;
+        setEditing(true);
+      }
+    };
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(takeOver);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      if (currentStep() === step || !latest.current || draftRef.current) return;
+      const { editing, ...rest } = latest.current;
+      draftRef.current = { ...rest, caret: editing ? caretOf(textareaRef) : null };
+    };
+  }, [draftRef]);
   const keyboard = useKeyboardInset(narrow && editing);
   const lines = notesLines(notes);
   const mentions = mentionsIn(lines);
@@ -170,6 +241,19 @@ export function NotesSection({
     if (keyboard && textarea && document.activeElement === textarea) revealCaret(textarea);
   }, [keyboard]);
 
+  // The browser keeps one undo list for the whole page: a popup's field would
+  // go on into the notes behind it.
+  const popupOpen = picking !== null || linking !== null;
+  useEffect(() => {
+    if (!popupOpen) return;
+    const keepNotes = (event: InputEvent) => {
+      if (event.target !== textareaRef.current || document.activeElement === event.target) return;
+      if (event.inputType.startsWith("history")) event.preventDefault();
+    };
+    document.addEventListener("beforeinput", keepNotes, true);
+    return () => document.removeEventListener("beforeinput", keepNotes, true);
+  }, [popupOpen]);
+
   const startEditing = (at: number, scrollTop: number | null) => {
     pending.current = { at, scrollTop };
     setEditing(true);
@@ -197,14 +281,15 @@ export function NotesSection({
       return;
     }
     const scrolled = textareaRef.current?.scrollTop ?? scrolledTo.current;
+    flushSync(() => setEditing(true));
     pending.current = { at: caret, scrollTop: caret >= text.length - 1 ? null : scrolled };
-    setEditing(true);
-    onChange(text);
+    const textarea = textareaRef.current;
+    if (!textarea || !typeOver(textarea, text)) onChange(text);
   };
   const pick = (token: string) => {
-    const target = picking ?? { at: null, replace: 0 };
+    const target = picking;
     setPicking(null);
-    if (target.at === null) {
+    if (!target || target.at === null) {
       const line = insertLine(notes, notes.length, "");
       apply(insertInline(line.text, line.caret, token));
       return;
@@ -217,13 +302,19 @@ export function NotesSection({
   };
   const openPicker = (target: Target) => {
     setPicking(target);
+    setPicker(EMPTY_PICKER);
     dropKeyboard();
   };
   const openLink = () => {
     const textarea = textareaRef.current;
     const focused = textarea !== null && document.activeElement === textarea;
-    const target = focused ? { from: textarea.selectionStart, to: textarea.selectionEnd } : null;
-    setLinking({ target, label: target ? notes.slice(target.from, target.to) : "" });
+    const target = focused
+      ? { from: textarea.selectionStart, to: textarea.selectionEnd, notes }
+      : null;
+    const range = target && linkRange(notes, target.from, target.to);
+    const label = range ? notes.slice(range.from, range.to) : "";
+    setLinking({ target, label });
+    setLink({ text: label, url: "", checked: false });
     setLinkKey((key) => key + 1);
     dropKeyboard();
   };
@@ -341,6 +432,8 @@ export function NotesSection({
         onOpenChange={(open) => (open ? openLink() : cancelLink())}
         formKey={linkKey}
         label={linking?.label ?? ""}
+        fields={link}
+        onFields={setLink}
         onInsert={insertNamedLink}
       />
       <MentionPicker
@@ -352,20 +445,26 @@ export function NotesSection({
         }
         open={picking !== null}
         onOpenChange={(open) => {
-          if (open) openPicker({ at: caret(), replace: 0 });
+          if (open) openPicker({ at: caret(), replace: 0, notes });
           else cancelPicking();
         }}
         timetables={timetables}
         dates={dates}
         today={today}
         mentions={mentions}
+        state={picker}
+        onState={setPicker}
         onPick={pick}
       />
     </div>
   );
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4 compact:pb-2">
+    <div
+      ref={rootRef}
+      tabIndex={-1}
+      className="flex min-h-0 flex-1 flex-col gap-4 outline-none compact:pb-2"
+    >
       <p className="text-xs text-muted-foreground">{m.notes_text()}</p>
       {limit}
       {bar}
@@ -381,21 +480,28 @@ export function NotesSection({
             const value = event.target.value;
             const at = event.target.selectionStart - 1;
             onChange(value);
-            if (value.length === notes.length + 1 && opensMention(value, at))
-              openPicker({ at, replace: 1 });
+            const typed = !(event.nativeEvent as InputEvent).inputType?.startsWith("history");
+            if (typed && value.length === notes.length + 1 && opensMention(value, at))
+              openPicker({ at, replace: 1, notes: value });
           }}
           onFocus={() => setEditing(true)}
           onBlur={(event) => {
             // Only the window lost the focus: typing goes on when it is back.
             if (document.activeElement === event.currentTarget) return;
+            // Turned: the sidebar is hidden before the next step takes the caret over.
+            if (event.currentTarget.offsetParent === null) return;
             scrolledTo.current = event.currentTarget.scrollTop;
             setEditing(false);
           }}
           onKeyDown={(event) => {
             if (event.key !== "Escape") return;
             event.preventDefault();
+            // The sheet's own Escape heeds no `preventDefault`.
+            event.stopPropagation();
             event.currentTarget.blur();
-            onLeave();
+            // Beside the grid only: a sheet would close, a page keeps it inert.
+            if (currentStep() === "wide") onLeave();
+            else rootRef.current?.focus({ preventScroll: true });
           }}
           className="min-h-0 flex-1 resize-none field-sizing-fixed"
         />
@@ -431,9 +537,7 @@ export function NotesSection({
                     tabIndex={-1}
                     className="my-1 md:my-0.5"
                     checked={task.done}
-                    aria-label={m.notes_task({
-                      text: pieces.map((piece) => piece.text).join(""),
-                    })}
+                    aria-label={m.notes_task({ text: plainText(pieces) })}
                     onCheckedChange={() => onChange(toggleTask(notes, task.at))}
                   />
                   <span
@@ -455,12 +559,24 @@ export function NotesSection({
   );
 }
 
+function caretOf({ current }: React.RefObject<HTMLTextAreaElement | null>): Caret | null {
+  return (
+    current && {
+      from: current.selectionStart,
+      at: current.selectionEnd,
+      scrollTop: current.scrollTop,
+    }
+  );
+}
+
 function LinkPopover({
   trigger,
   open,
   onOpenChange,
   formKey,
   label,
+  fields,
+  onFields,
   onInsert,
 }: {
   trigger: ReactElement<Record<string, unknown>>;
@@ -468,6 +584,8 @@ function LinkPopover({
   onOpenChange: (open: boolean) => void;
   formKey: number;
   label: string;
+  fields: LinkFields;
+  onFields: (fields: LinkFields) => void;
   onInsert: (label: string, url: string) => void;
 }) {
   return (
@@ -481,28 +599,36 @@ function LinkPopover({
       align="start"
       className="gap-3 compact:w-80"
     >
-      <LinkForm key={formKey} label={label} onInsert={onInsert} />
+      <LinkForm
+        key={formKey}
+        label={label}
+        fields={fields}
+        onFields={onFields}
+        onInsert={onInsert}
+      />
     </Popup>
   );
 }
 
 function LinkForm({
   label,
+  fields,
+  onFields,
   onInsert,
 }: {
   label: string;
+  fields: LinkFields;
+  onFields: (fields: LinkFields) => void;
   onInsert: (label: string, url: string) => void;
 }) {
   const narrow = useStep() === "narrow";
   const id = useId();
-  const [text, setText] = useState(label);
-  const [url, setUrl] = useState("");
-  const [checked, setChecked] = useState(false);
+  const { text, url, checked } = fields;
   const urlRef = useRef<HTMLInputElement>(null);
   const valid = linkHref(url) !== null;
   const insert = () => {
     if (valid) onInsert(text, url);
-    else setChecked(true);
+    else onFields({ ...fields, checked: true });
   };
 
   return (
@@ -511,11 +637,11 @@ function LinkForm({
         <FieldLabel htmlFor={`${id}-text`}>{m.notes_link_text()}</FieldLabel>
         <Input
           id={`${id}-text`}
-          autoFocus={!narrow && label === ""}
+          autoFocus={!narrow && label === "" && url === ""}
           value={text}
           enterKeyHint="next"
           className={cn(narrow && "h-11")}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => onFields({ ...fields, text: event.target.value })}
           onKeyDown={(event) => {
             if (event.key !== "Enter") return;
             event.preventDefault();
@@ -529,7 +655,7 @@ function LinkForm({
         <Input
           ref={urlRef}
           id={`${id}-url`}
-          autoFocus={!narrow && label !== ""}
+          autoFocus={!narrow && (label !== "" || url !== "")}
           type="url"
           inputMode="url"
           autoCapitalize="none"
@@ -540,8 +666,8 @@ function LinkForm({
           aria-invalid={checked && !valid}
           className={cn("font-mono", narrow && "h-11")}
           value={url}
-          onChange={(event) => setUrl(event.target.value)}
-          onBlur={() => setChecked(url.trim() !== "")}
+          onChange={(event) => onFields({ ...fields, url: event.target.value })}
+          onBlur={() => onFields({ ...fields, checked: url.trim() !== "" })}
           onKeyDown={(event) => {
             if (event.key !== "Enter") return;
             event.preventDefault();
@@ -694,6 +820,8 @@ function Pieces({ pieces, links }: { pieces: NotesPiece[]; links: Links }) {
 const CHIP =
   "mx-px mb-0.5 inline-flex h-5 max-w-full items-center gap-1 overflow-hidden rounded-sm border px-1.5 align-bottom text-xs leading-none font-normal whitespace-nowrap no-underline md:mb-px md:h-4.5";
 
+const CHIP_NAME = "min-w-0 truncate leading-4 font-semibold";
+
 function MentionChip({
   mention,
   links,
@@ -729,9 +857,9 @@ function MentionChip({
           past && STRUCK,
         )}
       >
-        <b className="font-semibold">{parts?.name ?? entry.subject.name}</b>
-        {kinds.length > 0 && <span>{kinds.join(", ")}</span>}
-        {parts?.group && <span>{parts.group}</span>}
+        <b className={CHIP_NAME}>{parts?.name ?? entry.subject.name}</b>
+        {kinds.length > 0 && <span className="shrink-0">{kinds.join(", ")}</span>}
+        {parts?.group && <span className="shrink-0">{parts.group}</span>}
         <ChipDate mention={mention} />
       </button>
     );
@@ -828,7 +956,8 @@ function MentionChip({
 }
 
 function ChipDate({ mention }: { mention: Extract<NotesPiece, { kind: "mention" }> }) {
-  if (isOne(mention)) return <span className="font-mono">{dayDateLabel(mention.days[0])}</span>;
+  if (isOne(mention))
+    return <span className="shrink-0 font-mono">{dayDateLabel(mention.days[0])}</span>;
   const mark = <Repeat aria-label={m.mention_every()} className="size-3 shrink-0" />;
   if (isEvery(mention)) return mark;
   const { from, until } = mention;
@@ -907,8 +1036,12 @@ function NoticeChip({
             past && STRUCK,
           )}
         >
-          {red ? <Unlink className="size-3" /> : <CircleSlash className="size-3" />}
-          <b className="font-semibold">{mention.label}</b>
+          {red ? (
+            <Unlink className="size-3 shrink-0" />
+          ) : (
+            <CircleSlash className="size-3 shrink-0" />
+          )}
+          <b className={CHIP_NAME}>{mention.label}</b>
           <ChipDate mention={mention} />
         </button>
       }
@@ -948,6 +1081,14 @@ function NoticeChip({
       </div>
     </Popup>
   );
+}
+
+// Only what goes through the browser's own editing can be undone with Ctrl+Z.
+function typeOver(textarea: HTMLTextAreaElement, text: string): boolean {
+  const { from, to, inserted } = changedRange(textarea.value, text);
+  textarea.focus({ preventScroll: true });
+  textarea.setSelectionRange(from, to);
+  return document.execCommand("insertText", false, inserted) && textarea.value === text;
 }
 
 // `setSelectionRange` does not scroll in Chromium, and nothing tells where the

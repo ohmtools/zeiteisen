@@ -23,10 +23,18 @@ import {
   saveCatalogCache,
   type OwnDegreeFile,
 } from "@/lib/primitives/storage";
-import { catalogFetcher, catalogNews, dropCatalogResponses, frozenIndex } from "@/lib/catalog";
+import {
+  catalogFetcher,
+  catalogNews,
+  dropCatalogResponses,
+  frozenIndex,
+  readableFiles,
+} from "@/lib/catalog";
+import type { CatalogAnswer } from "@/lib/catalogStatus";
 import {
   dropsCatalog,
   refreshScheduler,
+  watchStoredSetting,
   type CatalogSetting,
   type RefreshStart,
 } from "@/lib/refresh";
@@ -56,6 +64,7 @@ function announce(news: { locations: boolean; degrees: boolean }) {
 export function useCatalog({ mode, url, sources, onDates, onDropDates, own }: Options): {
   catalog: Catalog;
   searching: boolean;
+  answer: CatalogAnswer;
   unreachable: boolean;
   refresh: () => void;
   fetchJson: FetchJson;
@@ -90,7 +99,9 @@ export function useCatalog({ mode, url, sources, onDates, onDropDates, own }: Op
   );
 
   useEffect(() => {
-    const refresh = async (stale: () => boolean) => {
+    const refresh = async (cancelled: () => boolean) => {
+      const droppedElsewhere = watchStoredSetting();
+      const stale = () => cancelled() || droppedElsewhere();
       const { fetchJson: read, url: from } = latest.current;
       const fresh = await Catalog.load(read);
       if (stale()) return;
@@ -100,7 +111,7 @@ export function useCatalog({ mode, url, sources, onDates, onDropDates, own }: Op
       const index = current === "freeze" ? frozenIndex(before, fresh.index) : fresh.index;
       setCache((previous) => ({ ...previous, index }));
 
-      const listed = new Catalog(index, read);
+      const listed = new Catalog(index, readableFiles(index, read));
       const { cache: next } = await refreshCache(before, listed, current === "auto");
       if (stale()) return;
       setCache(next);
@@ -164,6 +175,7 @@ export function useCatalog({ mode, url, sources, onDates, onDropDates, own }: Op
   return {
     catalog,
     searching: !ignored && !answered,
+    answer: !answered ? "waiting" : asked.ok ? "ok" : "failed",
     unreachable: !ignored && url !== null && answered && !asked.ok && cache.index === null,
     refresh: () => startRef.current({ force: true }),
     fetchJson,

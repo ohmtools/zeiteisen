@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { localized, m } from "@/i18n";
+import { getLocale, localized, m } from "@/i18n";
 import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
 import type { SubjectInformation } from "@/lib/primitives/meta";
@@ -13,6 +13,7 @@ export function SubjectInfoDialog({
 }) {
   const [shown, setShown] = useState(info);
   if (info !== null && info !== shown) setShown(info);
+  const number = new Intl.NumberFormat(getLocale());
 
   return (
     <Popup
@@ -35,14 +36,16 @@ export function SubjectInfoDialog({
         <div className="flex flex-col gap-4 text-sm">
           <section className="flex flex-col gap-1">
             <span className="font-medium">{m.subject_info_sws()}</span>
-            <span>{m.subject_info_sws_lecture({ hours: shown.sws.lecture })}</span>
-            <span>{m.subject_info_sws_exercise({ hours: shown.sws.exercise })}</span>
-            <span>{m.subject_info_sws_laboratory({ hours: shown.sws.laboratory })}</span>
+            <span>{m.subject_info_sws_lecture({ hours: number.format(shown.sws.lecture) })}</span>
+            <span>{m.subject_info_sws_exercise({ hours: number.format(shown.sws.exercise) })}</span>
+            <span>
+              {m.subject_info_sws_laboratory({ hours: number.format(shown.sws.laboratory) })}
+            </span>
           </section>
           {shown.lp !== undefined && (
             <section className="flex flex-col gap-1">
               <span className="font-medium">{m.subject_info_lp()}</span>
-              <span>{shown.lp}</span>
+              <span>{number.format(shown.lp)}</span>
             </section>
           )}
           <section className="flex flex-col gap-1">

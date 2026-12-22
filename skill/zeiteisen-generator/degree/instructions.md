@@ -90,23 +90,27 @@ user").
 python3 <skill-dir>/degree/parse_list.py <list.pdf> --outdir <drafts-dir>
 ```
 
-It rebuilds the table rows (including wrapped names), groups them by code,
+It rebuilds the table rows (including wrapped names, also in vertically
+centred cells, where a name starts above its code), groups them by code,
 applies the rules below, prints each code with its chosen name, recounts the
 codes from the plain PDF text (a `COMPLETENESS` issue means codes were missed:
 add them by hand from the PDF), and lists ISSUES (exit code 2 = something needs
 a decision; `INFO` lines are already decided). It writes the working file
-`list_<faculty>.json` (`code`, `de`, `types` per entry). Two issues you decide
+`list_<faculty>.json` (`code`, `de`, `types` per entry). Four issues you decide
 yourself, correcting the working file by hand: a name whose type word may or
-may not belong to it (`name 'X' or 'Y'?`; the type word rule below), and a
-line below a table that can be a row, the end of a name or the page footer
-(look at the page; the issue says how it was read). Spot-check the file against
+may not belong to it (`name 'X' or 'Y'?`; the type word rule below), a
+line below a table that can be a row, the end of a name or the page footer,
+a name line between two codes that can belong to either, and a row whose code
+can be two (`MOD1 MOD2`; both then get an entry) or has no name (look at the page;
+the issue says how it was read; ask the user where the page doesn't tell). Spot-check the file against
 the PDF. Without a shell, read the table by hand (`no-shell.md`, section 3).
 
 List rules (already decided, don't ask):
 
 - One entry per code, spelled exactly as printed (`101xyz` and `101XYZ` get
   one entry together, see "Codes are unique" below, though printed as
-  two codes; the parser reports such pairs), in list order. The `Typ` column
+  two codes; the parser reports such pairs), also with a space in it (`MOD 2`),
+  in list order. The `Typ` column
   (`SU`, `Pr`, `Ue`, `Tu`, `S`, `WF`, `SU/Ue`, ...) is not output, but it
   hints at the course types when the handbook has no entry.
 - Clean each name: drop a leading repetition of its own code, also with spaces
@@ -119,8 +123,11 @@ List rules (already decided, don't ask):
   doesn't (`Beispielkalender Seminar`, `Propeller Übung`). An adjective's
   ending fits the type word. Where a noun's does too (`Begleitende Übung`,
   `Legende Übung`), the parser can't tell and keeps the type word: decide by
-  the word's meaning. After `mit`, `und` and the like it always stays
-  (`Beispielfach mit Übung`).
+  the word's meaning. After `mit`, `inkl.`, `und`, `+` and the like it always stays
+  (`Beispielfach mit Übung`), as it does after an ordinal or where no letter is
+  left without it (`1. Praktikum`). A dash, colon, comma or slash between the
+  name and the dropped code or type word goes too (`MOD3 - Beispielfach`,
+  `Beispielfach: Übung` = `Beispielfach`).
   Type words in the middle stay (`Beispielfach Praktikum Nachzügler`).
 - Pick the name per code: if all cleaned names agree, use it; otherwise the
   name of the one row whose `Typ` contains `SU`.
@@ -174,6 +181,25 @@ hand. More issues ask for a look at the page:
   take it out of the name, and give a heading its own entry and its parts. Or
   it was read as the heading of parts with another code, but can be a caption.
 
+- a module with several rows in the semester plan that are not surely in
+  different semesters of one plan (the same semester twice, no semester
+  readable, plans that disagree) has no LP in the working file: read the pages
+  and write it there; ask the user if they don't tell, e.g. when two plans give
+  different LP.
+
+- a module whose cell under `LP` is no plain number (`24*`, `12+3`, `siehe 3.3`)
+  has no LP in the working file: look up what the mark or the sum means on the
+  page, write the LP there, and ask the user if the page doesn't tell;
+
+- a row without LP, SWS and parts was read as a group heading, but can be a
+  module whose LP the parser didn't find: then write them there;
+
+- a table whose header holds `LP` more than once (columns `SWS`, `LP` per
+  semester side by side, or per variant of the plan): a module with a number in
+  one of them has it in the working file, one with several has no LP. Read the
+  page, add them up if the columns are semesters of one plan, and check the
+  `Summe` line by hand (the parser doesn't here).
+
 Spot-check a few values against the PDF anyway. Without a shell, read the
 tables by hand (`no-shell.md`, section 3).
 
@@ -183,7 +209,10 @@ Study plan rules (already decided, don't ask):
   `Sem.`), one identifier in several semesters is one module taught over
   several semesters: its LP are **summed** (`6` with 5 LP in semester 1 and
   2 LP in semester 2 = 7 LP; study plans often state this in a reading aid
-  such as "Lesehilfe"). In the catalogues, an identifier printed again
+  such as "Lesehilfe"). Only the semesters of **one** plan add up: a study plan
+  can hold several (start in winter / summer, a dual or part-time variant,
+  specialisation plans with a `Sem.` column), and a module listed in each has
+  its LP once. In the catalogues, an identifier printed again
   (the same elective in two specialisation plans) is the same module; don't
   add it up.
 - **Parts.** A part with its own row (`15a`, `15b`; `MOD2/1`, `MOD2/2` under
@@ -218,7 +247,8 @@ python3 <skill-dir>/degree/handbook_digest.py <handbook.pdf> --out <drafts-dir>/
 ```
 
 It removes running headers/footers, literature lists, staff and contact
-fields, compresses the layout, marks pages (`=== p.N ===`) and prints the
+fields (what can be a module title or the text of another field stays),
+compresses the layout, marks pages (`=== p.N ===`) and prints the
 table of contents. The digest is still long; read it module by module with
 `grep -n` (for a module name or code, or for field labels like `SWS`,
 `Prüfung`, `Leistungsnachweis`, `Lehrform`) and view line ranges, instead of

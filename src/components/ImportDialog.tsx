@@ -103,6 +103,7 @@ export function ImportDialog({
   const included = (i: number) => found[i] !== null && !excluded.has(i);
   const anyIncluded = found.some((_, i) => included(i));
   const missing = found.some((row) => row === null);
+  const waiting = missing && searching;
 
   const warned = useRef<SharedTimetable[] | null>(null);
   useEffect(() => {
@@ -167,11 +168,19 @@ export function ImportDialog({
     const result = await readTimetableFiles(files);
     if (run !== session.current) return;
     for (const error of result.errors) toast.error(`${error.file}: ${error.message}`);
+    for (const source of result.sources) {
+      const hash = source.subjects.hash();
+      if (!shared?.some((one) => one.hash === hash)) {
+        toast.error(m.import_not_in_link({ name: source.name }), {
+          description: m.import_not_in_link_hint(),
+        });
+      }
+    }
     if (result.sources.length > 0) setUploaded((previous) => [...previous, ...result.sources]);
   };
 
   const confirm = async () => {
-    if (!open || busy || !shared || nameInvalid || !anyIncluded) return;
+    if (!open || busy || !shared || nameInvalid || waiting || !anyIncluded) return;
     const run = session.current;
     setBusy(true);
     const picked = shared.filter((_, i) => included(i));
@@ -225,7 +234,10 @@ export function ImportDialog({
               {m.import_next()}
             </Button>
           ) : (
-            <Button disabled={busy || !anyIncluded || nameInvalid} onClick={() => void confirm()}>
+            <Button
+              disabled={busy || waiting || !anyIncluded || nameInvalid}
+              onClick={() => void confirm()}
+            >
               {m.import_confirm()}
             </Button>
           )}
@@ -330,33 +342,21 @@ export function ImportDialog({
                 if (selected.length > 0) void upload(selected);
               }}
             />
-            {missing ? (
-              <>
-                {!searching && (
-                  <p className="text-sm text-muted-foreground">{m.import_missing_hint()}</p>
-                )}
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="self-start"
-                  onClick={() => uploadInput.current?.click()}
-                >
-                  <Upload data-icon="inline-start" />
-                  {m.import_upload()}
-                </Button>
-              </>
-            ) : (
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className="self-start"
-                title={m.import_upload()}
-                aria-label={m.import_upload()}
-                onClick={() => uploadInput.current?.click()}
-              >
-                <Upload />
-              </Button>
+            {missing && !waiting && (
+              <p className="text-sm text-muted-foreground">{m.import_missing_hint()}</p>
             )}
+            {/* One button for both looks: another one would drop the keyboard focus. */}
+            <Button
+              variant={missing ? "secondary" : "ghost"}
+              size={missing ? "sm" : "icon-sm"}
+              className="self-start"
+              title={missing ? undefined : m.import_upload()}
+              aria-label={m.import_upload()}
+              onClick={() => uploadInput.current?.click()}
+            >
+              <Upload data-icon={missing ? "inline-start" : undefined} />
+              {missing && m.import_upload()}
+            </Button>
           </div>
         </div>
       )}
@@ -392,7 +392,7 @@ function SharedRow({ id, found, searching, checked, onToggle }: RowProps) {
       />
       <Label htmlFor={id} className="min-w-0 flex-1">
         <Icon className="size-3.5 shrink-0 text-muted-foreground" />
-        <span className="min-w-0">{text}</span>
+        <span className="min-w-0 wrap-anywhere">{text}</span>
       </Label>
     </li>
   );

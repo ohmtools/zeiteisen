@@ -52,6 +52,7 @@ export type DataAction = {
   key: string;
   icon: LucideIcon;
   label: string;
+  name?: string;
   note?: string;
   disabled?: boolean;
   destructive?: boolean;
@@ -99,6 +100,7 @@ export function useDataControls({
   erase: DataAction;
   ownCount: number;
   elements: ReactNode;
+  closeDialogs: () => void;
 } {
   const ownInput = useRef<HTMLInputElement>(null);
   const picking = useRef<(files: File[]) => void>(() => {});
@@ -142,12 +144,34 @@ export function useDataControls({
       ...ownState(datesManual, ignored, m.dates_manual(), m.dates_catalog_again()),
       onSelect: datesManual ? onCatalogDates : () => pickOne(onUploadDates),
     },
+    ...(datesManual
+      ? [
+          {
+            key: "dates-other",
+            icon: Upload,
+            label: m.own_file_other(),
+            name: m.own_file_other_dates(),
+            onSelect: () => pickOne(onUploadDates),
+          },
+        ]
+      : []),
     {
       key: "locations",
       icon: MapPin,
       ...ownState(ownLocations, ignored, m.locations_manual(), m.locations_catalog_again()),
       onSelect: ownLocations ? onCatalogLocations : () => pickOne(onUploadLocations),
     },
+    ...(ownLocations
+      ? [
+          {
+            key: "locations-other",
+            icon: Upload,
+            label: m.own_file_other(),
+            name: m.own_file_other_locations(),
+            onSelect: () => pickOne(onUploadLocations),
+          },
+        ]
+      : []),
     {
       key: "degrees",
       icon: GraduationCap,
@@ -295,6 +319,14 @@ export function useDataControls({
     erase,
     ownCount: (datesManual ? 1 : 0) + (ownLocations ? 1 : 0) + ownCount,
     elements,
+    closeDialogs: () => {
+      setEditingUrl(false);
+      setRemovingDegrees(false);
+      setPlacing([]);
+      setSkillOpen(false);
+      setRestoring(null);
+      setDeleting(false);
+    },
   };
 }
 

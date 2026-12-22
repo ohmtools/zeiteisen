@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { keepInputMethodKeys } from "@/lib/ime";
 import { startLaunchLog } from "@/lib/launch";
 import { dropRetiredKeys } from "@/lib/retired";
 import "./index.css";
@@ -9,6 +10,7 @@ import { LaunchMarks } from "@/components/LaunchMarks";
 import { ThemeProvider } from "@/components/ohmtools/theme-provider";
 import { followLocaleOfOtherTabs, getLocale } from "@/i18n";
 import { keepFieldsAboveKeyboard } from "@/lib/ohmtools/keyboard";
+import { inputAtStake } from "@/lib/reload";
 
 startLaunchLog();
 
@@ -18,9 +20,11 @@ document.documentElement.lang = getLocale();
 followLocaleOfOtherTabs();
 
 keepFieldsAboveKeyboard();
+keepInputMethodKeys();
 
 const RELOADED_KEY = "tt.reloaded";
 window.addEventListener("vite:preloadError", (event) => {
+  if (inputAtStake()) return;
   try {
     const last = Number(sessionStorage.getItem(RELOADED_KEY) ?? 0);
     if (Date.now() - last < 60_000) return;

@@ -40,7 +40,7 @@ import {
 } from "@/lib/layout";
 import { isHighlighted, type Highlight } from "@/lib/link";
 import type { Step } from "@/lib/ohmtools/steps";
-import { slideIn } from "@/lib/ohmtools/motion";
+import { reducedMotion, slideIn } from "@/lib/ohmtools/motion";
 import { firstAxis, swipeDirection, swipeStep } from "@/lib/swipe";
 import { dateOf, dayName as dayLabel, shortDate } from "@/lib/subjects";
 
@@ -54,6 +54,12 @@ export type WeekView = WeekEvents & {
 // React passes on the touches in its portals (the details' drawer) too.
 function onGrid(list: TouchList, root: HTMLElement | null): Touch[] {
   return Array.from(list).filter((touch) => root?.contains(touch.target as Node) ?? false);
+}
+
+function blockNameAt(target: EventTarget): string | null {
+  const block =
+    target instanceof Element ? target.closest<HTMLElement>("[data-subject-block]") : null;
+  return block?.dataset.subjectBlock || null;
 }
 
 const AFTER_EVERY_WEEK = Number.MAX_SAFE_INTEGER / 2;
@@ -120,7 +126,7 @@ export function TimetableGrid({
     const frame = requestAnimationFrame(() =>
       rootRef.current
         ?.querySelector("[data-flash]")
-        ?.scrollIntoView({ block: "nearest", behavior: "smooth" }),
+        ?.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" }),
     );
     return () => cancelAnimationFrame(frame);
   }, [flashNonce]);
@@ -195,6 +201,8 @@ export function TimetableGrid({
   const related = (entry: Entry) => hovered !== null && entry.subject.name === hovered;
   const sheet = narrow || short;
   const [allDay, setAllDay] = useState<{ segment: AllDaySegment; open: boolean } | null>(null);
+  // Closed for good, or it would come back by itself with the next resize.
+  if (!sheet && allDay?.open) setAllDay({ ...allDay, open: false });
   const closeAllDay = () => setAllDay((shown) => shown && { ...shown, open: false });
 
   const labels = Array.from({ length: HOURS + 1 }, (_, i) => FIRST_HOUR + i).filter(
@@ -283,6 +291,10 @@ export function TimetableGrid({
       onTouchCancel={() => {
         swipeStart.current = null;
       }}
+      onPointerOver={(event) => {
+        if (event.pointerType === "mouse") setHovered(blockNameAt(event.target));
+      }}
+      onPointerLeave={() => setHovered(null)}
       onPointerDown={(event) => {
         // A finger is already down: this pen sends touch events too.
         if (event.pointerType !== "pen" || typeof swipeStart.current?.id === "number") return;
@@ -375,7 +387,6 @@ export function TimetableGrid({
                       unclear={unclear(shown.entry)}
                       dimmed={dimmed(shown.entry)}
                       related={related(shown.entry)}
-                      onHover={setHovered}
                       expanded={openKey === shown.entry.key}
                       noted={noted?.has(shown.entry.key)}
                       flashing={flash?.keys.has(shown.entry.key)}
@@ -389,6 +400,7 @@ export function TimetableGrid({
                       rows={rowsOf(shown.end - shown.start)}
                       dimmed={shown.entries.every(dimmed)}
                       expanded={openKey === shown.key}
+                      noted={shown.entries.some((entry) => noted?.has(entry.key))}
                       flashing={shown.entries.some((entry) => flash?.keys.has(entry.key))}
                       onPress={press(shown.entries)}
                     />
@@ -418,7 +430,6 @@ export function TimetableGrid({
                       unclear={unclear(entry)}
                       dimmed={dimmed(entry)}
                       related={related(entry)}
-                      onHover={setHovered}
                       expanded={openKey === entry.key}
                       noted={noted?.has(entry.key)}
                       flashing={flash?.keys.has(entry.key)}
@@ -437,7 +448,7 @@ export function TimetableGrid({
         </div>
 
         {overlay && (
-          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center p-6">
+          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center p-6 short:p-2">
             <div className="pointer-events-auto">{overlay}</div>
           </div>
         )}
@@ -494,7 +505,10 @@ function DayHead({ day, week, slide }: { day: Day; week: WeekView | null; slide:
       <span data-slide={slide} className="flex items-center gap-2">
         {dayLabel(day)}
         {week && (
-          <span className={cn("font-mono", today && "rounded-sm bg-red px-1 text-red-foreground")}>
+          <span
+            aria-current={today ? "date" : undefined}
+            className={cn("font-mono", today && "rounded-sm bg-red px-1 text-red-foreground")}
+          >
             {shortDate(dateOf(week.start, day), false)}
           </span>
         )}
@@ -623,12 +637,17 @@ function AllDayChip({
 }) {
   const [first, ...rest] = segment.events;
   const className = cn(
-    "flex h-7 min-w-0 flex-1 items-center gap-2 overflow-hidden rounded-sm px-2 text-left text-xs whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring",
+    "relative flex h-7 min-w-0 flex-1 items-center gap-2 overflow-hidden rounded-sm px-2 text-left text-xs whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring",
     first.noLectures ? "bg-input" : "bg-secondary",
   );
   const label = (
     <>
-      {prefix && <span className="text-muted-foreground">{prefix}</span>}
+      <span className="sr-only">{allDayTitle(segment)}</span>
+      {prefix && (
+        <span aria-hidden className="text-muted-foreground">
+          {prefix}
+        </span>
+      )}
       <b className="truncate font-semibold">{localized(first.title)}</b>
       {rest.length > 0 && (
         <span

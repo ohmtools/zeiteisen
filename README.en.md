@@ -58,8 +58,10 @@ Re-run `npm run catalog` after every change. Another origin works too
 
 A release is started on GitHub: Actions → Release → "Run workflow". `current`
 releases the version in `package.json`, or the next patch version if that one is
-out already; `patch`, `minor` and `major` raise it first, and the workflow
-commits the new version to `main`. It tests, tags `v<version>`, builds
+out already (after a pre-release the next pre-release: `1.3.0-rc.1` is followed
+by `1.3.0-rc.2`, still without a `latest` image; `patch` makes the finished
+`1.3.0`); `patch`, `minor` and `major` raise it first, and the workflow commits
+the new version to `main`. It tests, tags `v<version>`, builds
 `zeiteisen-<tag>.zip` and the image `ghcr.io/ohmtools/zeiteisen` (`<tag>`,
 `1.2`, `latest`), then links a draft release in the run's summary: write the
 description there and press "Publish release". The field `notes` stays empty

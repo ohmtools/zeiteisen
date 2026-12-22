@@ -1,8 +1,18 @@
 import { parseQuery, withQuery } from "ufo";
 import * as z from "zod/mini";
 import { appRoot } from "@/lib/catalog";
-import { getProfileFile, getSharedTimetables, type Profile } from "@/lib/primitives/profile";
-import { sharedTimetableSchema, type SharedTimetable } from "@/lib/primitives/timetable";
+import type { Catalog } from "@/lib/primitives/catalog";
+import {
+  getProfileFile,
+  getSharedTimetables,
+  timetablesOutsideCatalog,
+  type Profile,
+} from "@/lib/primitives/profile";
+import {
+  sharedTimetableSchema,
+  type SharedTimetable,
+  type Timetable,
+} from "@/lib/primitives/timetable";
 
 type ShareEnvelope = { v: 1; timetables: SharedTimetable[] };
 
@@ -15,6 +25,9 @@ const envelopeSchema: z.ZodMiniType<ShareEnvelope> = z.object({
 export const MAX_SHARE_LENGTH = 1500;
 
 const SEPARATOR = ".";
+
+// What base64url never holds; opened links carry it percent-encoded.
+const TRAILING_TEXT = /(?:%(?!2D|5F)[\dA-F]{2}|[^\w-])+$/i;
 
 export function encodeShare(profile: Profile): string {
   const t = getSharedTimetables(profile).map(({ hash, subjects }) =>
@@ -47,7 +60,7 @@ export function decodeShareInput(input: string): SharedTimetable[] | null {
   const link = text.indexOf("#v=");
   const at = link < 0 ? text.indexOf("#") : link;
   const [query] = (at < 0 ? text : text.slice(at + 1)).split(/\s/);
-  return decodeShare(query.replace(/[.,;:!?)\]>'"]+$/, ""));
+  return decodeShare(query.replace(TRAILING_TEXT, ""));
 }
 
 export function payloadFromLocation(): SharedTimetable[] | null {
@@ -56,6 +69,14 @@ export function payloadFromLocation(): SharedTimetable[] | null {
 
 export function shareUrl(query: string): string {
   return `${appRoot()}s/#${query}`;
+}
+
+export function timetablesToSend(
+  profile: Profile,
+  catalog: Catalog,
+  ownCatalog: boolean,
+): Timetable[] {
+  return ownCatalog ? profile.timetables : timetablesOutsideCatalog(profile, catalog);
 }
 
 export function profileFileText(profile: Profile): string {

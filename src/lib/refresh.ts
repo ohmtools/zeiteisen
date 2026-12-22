@@ -1,4 +1,5 @@
 import type { CatalogMode } from "@/lib/primitives/catalog";
+import { loadCatalogMode, loadCatalogUrl, type KeyValueStore } from "@/lib/primitives/storage";
 
 let leaving = false;
 
@@ -59,4 +60,10 @@ export type CatalogSetting = { mode: CatalogMode; url: string | null };
 
 export function dropsCatalog(before: CatalogSetting, after: CatalogSetting): boolean {
   return before.url !== after.url || (after.mode === "ignore" && before.mode !== "ignore");
+}
+
+export function watchStoredSetting(store?: KeyValueStore): () => boolean {
+  const read = (): CatalogSetting => ({ mode: loadCatalogMode(store), url: loadCatalogUrl(store) });
+  const before = read();
+  return () => dropsCatalog(before, read());
 }

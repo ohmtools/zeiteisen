@@ -54,7 +54,10 @@ jobs:
               exit 1
             fi
           elif [ "$BUMP" = current ] && [ -n "$at" ]; then
-            raise patch
+            case "$tag" in
+              *-*) raise prerelease ;;
+              *) raise patch ;;
+            esac
             tag="$(current)"
             at="$(tagged_commit "$tag")"
           fi

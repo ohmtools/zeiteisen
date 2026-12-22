@@ -66,7 +66,9 @@ parameter so tests run without a browser.
 
 - Timetables are never updated by themselves, and updates come from the
   catalog only (`catalogUpdate`, by hash). Accepting keeps the name and the
-  `enabled` state of subjects that stay; new ones arrive enabled. A refusal is
+  `enabled` state of subjects that stay (an empty note counts as none, as in
+  the update dialog; the hash still tells them apart); new ones arrive
+  enabled. A refusal is
   stored in `rejected` for good; a later, different version is offered again.
 - What an update changes (`diffSubjects`, the update dialog): subjects
   compared in every field first, identical ones paired one to one; of the
@@ -114,8 +116,9 @@ parameter so tests run without a browser.
 - Profiles parse one at a time: a broken one is dropped alone, a repeated name
   keeps the first.
 - Backup (`loadBackup` / `getBackupFile` / `parseBackupFile` / `saveBackup`) =
-  every key except the catalog cache (the catalog hands it out again) and the
-  iOS hint (about this device only): profiles in their stored shape incl.
+  every key except the catalog cache (the catalog hands it out again), the
+  panel widths (`tt.width.*.v1`) and the iOS hint (both about this device
+  only): profiles in their stored shape incl.
   `locked` and `rejected`, active profile, dates, own locations and
   degree files, sources, catalog mode and URL, notes. Fields an older file
   lacks (own files, mode, URL, notes) restore as their defaults. The

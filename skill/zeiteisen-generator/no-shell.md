@@ -49,17 +49,22 @@ adjustments, since you can't render, crop or measure pixels:
    top to bottom and left to right. For every box note: title line, prefix,
    bracket hints, instructors, room, `#bei Bedarf`, and which row lines its
    top and bottom edges sit on or between.
-3. Times: most edges sit on row boundaries. For an edge inside a row,
+3. Times: most edges sit on row boundaries. Where two rows touch although there
+   is a break between them, a box's top edge is the start of the lower row and
+   its bottom edge the end of the upper one. For an edge inside a row,
    estimate the fraction (1/4, 1/2, 3/4, ...) and apply the rule-3 formula,
    rounded to 15 minutes. If you can't tell whether an edge is on a boundary
    or part-way through a row, ask (name the box, say what you see).
 4. Rotated or tiny text you can't read in the image: find the matching cell
    in the text layer (same code, group and room) and take the spelling from
-   there. If neither source is clear, ask.
+   there. If neither source is clear, ask. In narrow boxes side by side the text
+   layer can run two boxes' names into one line (`Mustermann Max Musterfrau
+   Eva`): give each box its own.
 5. **Count check before writing JSON.** In the reference layout every box has
    exactly one room code, so the number of room codes in the text layer
    should equal your number of boxes (compare per room, e.g. three times
-   `XY.123` in the text means three boxes with that room). Also count titles
+   `XY.123` in the text means three boxes with that room). A title can wrap
+   onto two lines (`MOD2-` / `NZ:Ue`); no instructor has digits. Also count titles
    per code (`MOD1:SU:2.1` appears twice -> two boxes). Resolve every
    mismatch by looking at the image again; if it stays unresolved, ask.
 6. Prefix check: in the text layer a repeat prefix appears right before its
@@ -79,8 +84,10 @@ when to ask), reading the table from the text layer:
   without `Seite` at one height on every page (faculty, date, page number).
 - A row starts with a code followed by a type (`SU`, `Pr`, `Ue`, `Tu`, `S`,
   `V`, `WF`, another short type, or combinations with `/`), then the name. A
+  code can hold a space (`MOD 2` is one code). A
   line without a code and type continues the previous row's name (wrapped
-  names); join a line ending in `-` without a space, unless the next one
+  names), unless the cells are centred vertically: then a name starts above its
+  code (look at the row lines in the image; ask if they don't tell). Join a line ending in `-` without a space, unless the next one
   starts with `und`, `oder` or the like (`Beispiel-` / `und Musterkunde` =
   `Beispiel- und Musterkunde`).
 - Work through the list in order and in chunks (e.g. one page at a time),
@@ -100,8 +107,13 @@ when to ask), reading the table from the text layer:
   also with a number in front (`2 Module sind zu wählen`).
 - Per row note identifier (`Nr.` / `Modul-ID`), name and the number in the
   `LP` column. A row whose identifier has no digit (`ABC`) counts too; the
-  semester's number is no identifier. In the semester plan, sum the LP of an
-  identifier that appears in several semesters; in catalogues, a repeated
+  semester's number is no identifier. An `LP` cell that is no plain number (`24*`,
+  `12+3`) is looked up on the page (footnote, sum) and asked about if that
+  doesn't tell. In the semester plan, sum the LP of an
+  identifier that appears in several semesters, but only within one plan: where
+  the semesters start anew it is a second plan (another start, a variant), and
+  its LP are not added. A plan can have an `LP` column per semester side by
+  side: then a module's LP are the sum of its row. In the same semester twice: ask. In catalogues, a repeated
   identifier is the same module. Rows without LP under a group heading are
   the heading's parts, within the same table and semester; the heading can
   stand in the name column (`MOD2 Beispielgruppe` below row `1`), and its LP

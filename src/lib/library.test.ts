@@ -6,6 +6,7 @@ import {
   folderOf,
   libraryRows,
   loadRow,
+  matchesSearch,
   type LibraryRow,
 } from "@/lib/library";
 
@@ -199,4 +200,16 @@ it("finalNames repairs a name that is no valid file name", () => {
     uploaded: [timetable("a:b", bei3)],
   });
   expect(finalNames(rows, new Set(["u:0"]), ["a-b"]).get("u:0")).toBe("a-b 2");
+});
+
+it("a search keeps what was just added in the dialog in sight", () => {
+  const rows = libraryRows({
+    profiles: [profile("Anna", [timetable("BWL1", bei3)])],
+    catalog: fakeCatalog({ "timetables/BEI3.json": other }).catalog,
+    uploaded: [timetable("Mine", bei3)],
+    empties: [timetable("New timetable", [])],
+  });
+  const found = (query: string) => keysOf(rows.filter((row) => matchesSearch(row, query, "en")));
+  expect(found(" bwl ")).toEqual(["e:0", 'p:["Anna","BWL1"]', "u:0"]);
+  expect(found("")).toHaveLength(4);
 });

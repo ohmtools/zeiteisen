@@ -19,6 +19,8 @@ const FILTER_LABEL: Record<WeekFilter, () => string> = {
   odd: m.filter_odd,
 };
 
+const SHORT_LABEL_QUERY = `${SHORT_QUERY}, (width < 22.5rem)`;
+
 const FILTER_SHORT: Record<WeekFilter, () => string> = {
   all: m.filter_all_short,
   even: m.filter_even_short,
@@ -34,7 +36,7 @@ export function WeekFilterSwitch({
   onChange: (filter: WeekFilter) => void;
   className?: string;
 }) {
-  const labels = useMedia(SHORT_QUERY) ? FILTER_SHORT : FILTER_LABEL;
+  const labels = useMedia(SHORT_LABEL_QUERY) ? FILTER_SHORT : FILTER_LABEL;
   return (
     <Tabs
       value={value}

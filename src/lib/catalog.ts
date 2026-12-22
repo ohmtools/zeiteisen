@@ -8,14 +8,37 @@ import {
   type CatalogSources,
   type FetchJson,
 } from "@/lib/primitives/catalog";
-import type { Locations } from "@/lib/primitives/meta";
+import { degreeSchema, locationsSchema, type Locations } from "@/lib/primitives/meta";
 import type { OwnDegreeFile } from "@/lib/primitives/storage";
 
 export const DEFAULT_CATALOG_URL =
   (import.meta.env.VITE_CATALOG_URL as string | undefined) ?? "catalog/";
 
+export function defaultCatalogHref(): string {
+  return new URL(DEFAULT_CATALOG_URL, appRoot()).href;
+}
+
 export function catalogFetcher(url: string | null): FetchJson {
-  return httpFetcher(url ?? new URL(DEFAULT_CATALOG_URL, appRoot()).href);
+  return httpFetcher(url ?? defaultCatalogHref());
+}
+
+export function isOwnCatalog(url: string | null): boolean {
+  const folder = (href: string) => href.replace(/\/$/, "");
+  return url !== null && folder(url) !== folder(defaultCatalogHref());
+}
+
+export function readableFiles(index: CatalogIndex, fetchJson: FetchJson): FetchJson {
+  const kinds = new Map(index.files.map((entry) => [entry.path, entry.kind]));
+  return async (path) => {
+    const data = await fetchJson(path);
+    return isReadable(kinds.get(path), data) ? data : undefined;
+  };
+}
+
+function isReadable(kind: CatalogKind | undefined, data: unknown): boolean {
+  if (kind === CatalogKind.Locations) return locationsSchema.safeParse(data).success;
+  if (kind === CatalogKind.Degrees) return degreeSchema.safeParse(data).success;
+  return true;
 }
 
 export function catalogNews(
@@ -40,13 +63,21 @@ export function catalogNews(
   };
 }
 
-export function catalogDatesNews(before: CatalogSources, after: CatalogSources): boolean {
+export function catalogDatesNews(
+  before: CatalogSources,
+  after: CatalogSources,
+  index: CatalogIndex | null,
+): boolean {
+  const { dates } = after;
   return (
     before.dates !== null &&
-    after.dates !== null &&
+    dates !== null &&
     !before.datesManual &&
     !after.datesManual &&
-    before.dates.hash !== after.dates.hash
+    before.dates.hash !== dates.hash &&
+    (index?.files ?? []).some(
+      (entry) => entry.kind === CatalogKind.Dates && entry.hash === dates.hash,
+    )
   );
 }
 

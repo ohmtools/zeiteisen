@@ -72,7 +72,12 @@ export const PROFILE_TRIGGER =
 
 export function ProfileTriggerFallback({ name }: { name: string }) {
   return (
-    <Button variant="ghost" className={PROFILE_TRIGGER} disabled aria-label={m.profile_menu()}>
+    <Button
+      variant="ghost"
+      className={PROFILE_TRIGGER}
+      disabled
+      aria-label={m.profile_menu({ name })}
+    >
       <ProfileTriggerContent name={name} />
     </Button>
   );

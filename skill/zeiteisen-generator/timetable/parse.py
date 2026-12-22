@@ -11,7 +11,8 @@ What it does (see instructions.md in this folder for the rules it implements):
   2. Uses boxes labelled with a time range (8:00-9:30, 8.00 - 9.30, ...) as
      the row grid and boxes labelled with a day (German or English, plus a
      Saturday/block column) as day columns.
-  3. Assigns text-layer lines (pdftotext -bbox-layout) to boxes by centre.
+  3. Assigns text-layer lines (pdftotext -bbox-layout) to boxes by centre,
+     after cutting those that run on from one box into the next.
   4. Parses each box (prefix, NAME:KIND:GROUP, brackets, professors, room,
      #bei Bedarf) and converts box edges to times (linear interpolation,
      rounded to 15 min, gaps snap to the nearer row boundary). A cell that
@@ -96,6 +97,7 @@ ROOM = re.compile(r"\b[A-Z]{2,3}\.\d{2,4}[a-z]?\b")
 TIME_LABEL = re.compile(
     r"^(\d{1,2})[:.](\d{2})\s*(?:-|–|bis)\s*(\d{1,2})[:.](\d{2})(?:\s*Uhr)?$"
 )
+TIME_RANGE = re.compile(r"\d{1,2}[:.]\d{2}\s*(?:-|–|bis)\s*\d{1,2}[:.]\d{2}")
 # "10.10.", "10.10.2026", "10. Oktober", "2026-10-10", or the word before a list of dates
 PRINTED_DATE = re.compile(
     r"\bTermine?\b|\b\d{4}-\d{2}-\d{2}\b"
@@ -152,6 +154,18 @@ def find_boxes(img):
     return [], []
 
 
+BOUNDS = {"x0": "xMin", "y0": "yMin", "x1": "xMax", "y1": "yMax"}
+
+
+def line_of(words):
+    """A line of text from its words, with the bounds of all of them."""
+    return {
+        "text": " ".join(w["text"] or "" for w in words),
+        **{b: (min if b in ("x0", "y0") else max)(w[b] for w in words) for b in BOUNDS},
+        "words": words,
+    }
+
+
 def text_lines(pdf):
     xml = subprocess.run(
         ["pdftotext", "-enc", "UTF-8", "-bbox-layout", "-f", "1", "-l", "1", str(pdf), "-"],
@@ -165,17 +179,11 @@ def text_lines(pdf):
         ws = list(ln.iter("word"))
         if not ws:
             continue
-        xs = [float(w.get(k)) * SCALE for w in ws for k in ("xMin", "xMax")]
-        ys = [float(w.get(k)) * SCALE for w in ws for k in ("yMin", "yMax")]
-        lines.append(
-            {
-                "text": " ".join(w.text for w in ws),
-                "x0": min(xs),
-                "y0": min(ys),
-                "x1": max(xs),
-                "y1": max(ys),
-            }
-        )
+        words = [
+            {"text": w.text, **{b: float(w.get(k)) * SCALE for b, k in BOUNDS.items()}}
+            for w in ws
+        ]
+        lines.append(line_of(words))
     return lines
 
 
@@ -196,6 +204,98 @@ def inside(line, box):
     return x0 < cx < x1 and y0 < cy < y1
 
 
+def direction(line, others):
+    """Which way a line is read: "right", "up" or "down" (rotated text). A short word ("Li") is
+    as high as it is wide: it is read like the longest of the `others` in its box."""
+    longest = max([line, *others], key=lambda l: len(l["text"])) if len(line["text"]) < 4 else line
+    if longest["y1"] - longest["y0"] <= longest["x1"] - longest["x0"]:
+        return "right"
+    return "down" if longest["words"][0]["y0"] < longest["words"][-1]["y0"] else "up"
+
+
+def reading_span(word, way):
+    """Where a word starts and ends in the direction it is read (negative upwards)."""
+    if way == "right":
+        return word["x0"], word["x1"]
+    return (word["y0"], word["y1"]) if way == "down" else (-word["y1"], -word["y0"])
+
+
+def height_span(line, way):
+    """The extent of a line across the direction it is read."""
+    return (line["y0"], line["y1"]) if way == "right" else (line["x0"], line["x1"])
+
+
+def lines_by_box(lines, boxes, issues):
+    """The lines as the boxes hold them. pdftotext makes one line of words that stand close
+    together, also across the edge of a box, and can then leave the rest of a name on a line of
+    its own. A word belongs to the box it starts in; where words can have run into the next box,
+    that is an issue."""
+    out, pieces, cuts, overruns = [], [], [], []
+
+    def box_at(word, way, along):
+        x, y = (word["x0"] + word["x1"]) / 2, (word["y0"] + word["y1"]) / 2
+        x, y = (along, y) if way == "right" else (x, abs(along))
+        return next((b for b in boxes if b[0] < x < b[2] and b[1] < y < b[3]), None)
+
+    def join(piece, way, box):
+        """Add a piece to the text it goes on from in its box; whether there is such text."""
+        start = reading_span(piece["words"][0], way)[0]
+        low, high = height_span(piece, way)
+        for i, (l, l_way) in enumerate(out):
+            gap = start - reading_span(l["words"][-1], way)[1]
+            l_low, l_high = height_span(l, way)
+            level = l_way == way and abs(l_low - low) < 3 and abs(l_high - high) < 3
+            if level and -1 < gap < 0.6 * (high - low) and inside(l, box):
+                out[i] = (line_of(l["words"] + piece["words"]), way)
+                return True
+        return False
+
+    for l in lines:
+        home = next((b for b in boxes if inside(l, b)), None)
+        way = direction(l, [o for o in lines if home and inside(o, home)])
+        parts, box = [[]], None
+        for w in l["words"]:
+            start, end = reading_span(w, way)
+            here, after = box_at(w, way, start + 1), box_at(w, way, end)
+            if here and box and here != box:
+                parts.append([])
+            box = here or box
+            parts[-1].append(w)
+            if after and box and after != box:
+                overruns.append((after, end, w, way))
+        for i, words in enumerate(parts):
+            pieces.append((line_of(words) if len(parts) > 1 else l, way, i > 0))
+    pieces.sort(key=lambda p: reading_span(p[0]["words"][0], p[1])[0])
+    for piece, way, cut in pieces:
+        box = next((b for b in boxes if inside(piece, b)), None)
+        if not (box and join(piece, way, box)):
+            out.append((piece, way))
+            if cut and box:
+                cuts.append((box, piece, way))
+
+    def held(box, way):
+        return [l for l, l_way in out if l_way == way and inside(l, box)]
+
+    for box, piece, way in cuts:
+        start = reading_span(piece["words"][0], way)[0]
+        others = [l for l in held(box, way) if l["words"][0] is not piece["words"][0]]
+        if not any(abs(reading_span(l["words"][0], way)[0] - start) < 4 for l in others):
+            issues.append(
+                f"text {piece['text']!r} at the edge of box@x{box[0]},y{box[1]} was read as its own, "
+                f"but can have run into it from the box before; check the image"
+            )
+    for box, end, word, way in overruns:
+        low, high = height_span(word, way)
+        spans = [height_span(l, way) for l in held(box, way)]
+        reached = any(end > reading_span(l["words"][0], way)[0] - 2 for l in held(box, way))
+        if reached and not any(a < high and low < b for a, b in spans):
+            issues.append(
+                f"text {word['text']!r} runs into box@x{box[0]},y{box[1]}, which has no text of its own "
+                f"there; it may hold text of both, check the image"
+            )
+    return [l for l, _ in out]
+
+
 def holds(box, other):
     """The centre of the box `other` lies in `box`."""
     return inside(dict(zip(("x0", "y0", "x1", "y1"), other)), box)
@@ -205,13 +305,15 @@ def to_min(h, m):
     return int(h) * 60 + int(m)
 
 
-def edge_to_time(y, rows, tol=8):
-    """rows: list of (top_y, bottom_y, start_min, end_min)."""
-    for top, bot, s, e in rows:
-        if top - tol <= y <= bot + tol:
-            yy = min(max(y, top), bot)
-            v = s + (yy - top) / (bot - top) * (e - s)
-            break
+def edge_to_time(y, rows, starts, tol=8):
+    """rows: list of (top_y, bottom_y, start_min, end_min) from top to bottom. An edge between two
+    rows closer together than the tolerance is the top of the lower one where a class `starts`,
+    else the bottom of the upper one."""
+    near = [r for r in rows if r[0] - tol <= y <= r[1] + tol]
+    if near:
+        top, bot, s, e = near[-1 if starts else 0]
+        yy = min(max(y, top), bot)
+        v = s + (yy - top) / (bot - top) * (e - s)
     else:  # in a break between rows: snap to the nearer boundary
         cands = [(abs(y - top), s) for top, _, s, _ in rows] + [
             (abs(y - bot), e) for _, bot, _, e in rows
@@ -261,12 +363,13 @@ def parse_box(line_texts, issues, where, prefixes=PREFIXES, kinds=KINDS, room=RO
     rooms = room.findall(full)
     if len(rooms) != 1:
         issues.append(f"{where}: expected exactly one room, found {rooms}: {full!r}")
-    if PRINTED_DATE.search(room.sub(" ", full)):
+    dated = PRINTED_DATE.search(room.sub(" ", full))
+    if dated:
         issues.append(
             f"{where}: cell prints dates, so not every week but type I with one entry "
             f"per date (instructions rule 9): {full!r}"
         )
-    rtype, title, profs = "A", None, []
+    rtype, title, profs, above = "A", None, [], 0
     for i, ln in enumerate(line_texts):
         t = re.sub(r"\[[^\]]*\]", " ", ln)
         t = t.replace("#bei Bedarf", " ").replace("bei Bedarf", " ")
@@ -275,7 +378,14 @@ def parse_box(line_texts, issues, where, prefixes=PREFIXES, kinds=KINDS, room=RO
         if title is None and i == 0 and toks and toks[0] in prefixes:
             rtype = toks.pop(0)
         if title is None and toks and ":" in toks[0]:
-            title = toks.pop(0)
+            title, above = toks.pop(0), len(profs)
+            if profs:
+                issues.append(
+                    f"{where}: text {', '.join(profs)!r} above the title {title!r}: the start of its "
+                    f"name wrapped onto the next line, or an unknown marker? {full!r}"
+                )
+            if title.endswith(":"):
+                issues.append(f"{where}: title {title!r} ends with ':', the rest may stand on the next line: {full!r}")
         if toks:
             profs.append(" ".join(toks))
     if (
@@ -286,6 +396,13 @@ def parse_box(line_texts, issues, where, prefixes=PREFIXES, kinds=KINDS, room=RO
     ):
         issues.append(
             f"{where}: unknown leading marker {profs[0].split()[0]!r} (not in repeat-type enum?)"
+        )
+    # a placeholder may hold digits ("NN_12"); a cell that prints dates is reported above
+    digits = [p for p in profs[above:] if re.search(r"\d", re.sub(r"\bNN\w*", "", p))]
+    if digits and not dated:
+        issues.append(
+            f"{where}: {digits!r} was read as instructor, but holds digits (a wrapped group, a time or "
+            f"weeks?): {full!r}"
         )
     if title is None:  # bracket-only cell
         own = [b for b in brackets if not PROGRAMME_SUFFIX.match(b)]
@@ -432,11 +549,18 @@ def main():
                 )
             elif day_of(txt):
                 days.append((b[0], b[2], day_of(txt)))
+            elif len(TIME_RANGE.findall(txt)) > 1 and not TIME_RANGE.sub("", txt).replace("Uhr", "").strip():
+                issues.append(
+                    f"time rows merged into one box: {txt!r}; the times of the classes beside "
+                    f"them are wrong, measure those rows by hand (instructions rule 3)"
+                )
             else:
                 subjects.append((b, txt))
         rows.sort()
         dnames = [d for _, _, d in days]
         if len(rows) < 2 or len(days) < 5 or len(set(dnames)) != len(dnames):
+            for i in issues:
+                print(" -", i)
             print(
                 f"Grid not recognised (day columns={dnames}, time rows={len(rows)}); "
                 f"the layout differs from the reference. Work by hand; ask the user where unsure."
@@ -464,6 +588,7 @@ def main():
         ]
         subjects.sort()
         found = [b for b, _ in subjects if len(columns(b)) == 1]
+        lines = lines_by_box(lines, found, issues)
         for l in lines:
             if inside(l, grid) and not any(inside(l, b) for b in found):
                 issues.append(
@@ -505,7 +630,7 @@ def main():
                 issues.append(
                     f"{col[0]} {where}: red pixels={has_red} but prefix={rtype}; check the image"
                 )
-            start, end = edge_to_time(y0, rows), edge_to_time(y1 - border, rows)
+            start, end = edge_to_time(y0, rows, True), edge_to_time(y1 - border, rows, False)
             dur = to_min(end["hour"], end["minute"]) - to_min(
                 start["hour"], start["minute"]
             )

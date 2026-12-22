@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useStorageSync } from "@/hooks/useStorageSync";
 import { cleanTimetableName, withCleanNames } from "@/lib/names";
 import { requestPersistence } from "@/lib/persist";
+import { setUnsaved } from "@/lib/reload";
 import {
   initialState,
   removedState,
@@ -44,6 +45,8 @@ import type {
   TimetableSubjectExtra,
 } from "@/lib/primitives/timetable";
 
+export type DeletionToast = { describe: (description: string) => void };
+
 export function useProfiles() {
   const [state, setState] = useState<ProfilesState>(() =>
     initialState(loadProfiles(), loadActive()),
@@ -65,7 +68,9 @@ export function useProfiles() {
       return;
     }
     takenOver.current = null;
-    if (saveProfiles(state.profiles)) {
+    const saved = saveProfiles(state.profiles);
+    setUnsaved("profiles", !saved);
+    if (saved) {
       refused.current = false;
       if (state.profiles !== loaded.current) requestPersistence();
     } else if (!refused.current) {
@@ -87,23 +92,29 @@ export function useProfiles() {
   const update = (change: (profile: Profile) => Profile) =>
     setState((previous) => withChange(previous, previous.active, change));
 
+  // For what waited on a download: its closure still holds the state of the click.
   const latest = useRef(state);
   useEffect(() => {
     latest.current = state;
   }, [state]);
 
-  const undoToast = (message: string, undo: (state: ProfilesState) => ProfilesState) => {
+  const undoToast = (
+    message: string,
+    undo: (state: ProfilesState) => ProfilesState,
+  ): DeletionToast => {
     const onClick = () => {
       if (undo(latest.current) === latest.current) toast.error(m.toast_undo_refused());
       else setState(undo);
     };
-    toast.success(message, { duration: 8000, action: { label: m.undo(), onClick } });
+    const options = { duration: 8000, action: { label: m.undo(), onClick } };
+    const id = toast.success(message, options);
+    return { describe: (description) => toast.success(message, { ...options, id, description }) };
   };
 
   const add = (added: Profile): boolean => {
     const profile = { ...added, timetables: withCleanNames(added.timetables) };
     const name = normalizeName(profile.name);
-    if (!name || nameTaken(state.profiles, name)) return false;
+    if (!name || nameTaken(latest.current.profiles, name)) return false;
     setState((previous) => {
       if (nameTaken(previous.profiles, name)) return previous;
       return { active: name, profiles: [...previous.profiles, { ...profile, name }] };
@@ -133,7 +144,8 @@ export function useProfiles() {
       return profile ? add(duplicateProfile(profile, name)) : false;
     },
     addTimetables: (sources: readonly TimetableSource[]): boolean => {
-      if (!active || active.locked) return false;
+      const { profiles, active: name } = latest.current;
+      if (profileByName(profiles, name)?.locked !== false) return false;
       update((profile) => addTimetables(profile, cleanSources(sources)));
       return true;
     },
@@ -142,7 +154,7 @@ export function useProfiles() {
       if (!active || !removed || active.locked) return;
       const index = active.timetables.indexOf(removed);
       update((profile) => removeTimetable(profile, name));
-      undoToast(m.toast_timetable_removed({ name }), (current) =>
+      return undoToast(m.toast_timetable_removed({ name }), (current) =>
         withChange(current, active.name, (profile) => withTimetableBack(profile, removed, index)),
       );
     },
@@ -151,7 +163,7 @@ export function useProfiles() {
       if (!active || !before || active.locked) return;
       const after = before.subjects.withRemoved(index);
       update((profile) => editSubjects(profile, name, after));
-      undoToast(m.toast_subject_removed({ timetable: name }), (current) =>
+      return undoToast(m.toast_subject_removed({ timetable: name }), (current) =>
         withChange(current, active.name, (profile) =>
           withTimetableRestored(profile, before, after),
         ),
@@ -171,7 +183,7 @@ export function useProfiles() {
       const after = removedState(before, name);
       if (after === before) return;
       setState(after);
-      undoToast(m.toast_profile_removed({ name }), (current) =>
+      return undoToast(m.toast_profile_removed({ name }), (current) =>
         restoredState(current, before, after, name),
       );
     },

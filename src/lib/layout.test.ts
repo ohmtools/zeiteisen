@@ -29,7 +29,25 @@ test("the `other` list takes what the hour grid cannot hold, first to last", () 
   ]);
   const { grid, list } = byDay(generalEntries([t]));
   expect(grid.monday.map((p) => p.entry.subject.name)).toEqual(["MON"]);
-  expect(list.map((e) => e.subject.name)).toEqual(["LATE", "SH", "DATES", "SAT"]);
+  expect(list.map((e) => e.subject.name)).toEqual(["LATE", "SH", "SAT", "DATES"]);
+});
+
+test("dates in the `other` list run by date over months and the new year, not by weekday", () => {
+  const t = timetable("T", [
+    subject("INF", { repeat: dated("2027-01-29") }),
+    subject("MA3", { repeat: dated("2027-02-01") }),
+    subject("PH1", { repeat: dated("2027-02-03") }),
+    subject("SEM", { repeat: dated("2027-02-10", "2026-10-21") }),
+    subject("LATER", {
+      repeat: {
+        type: "I",
+        dates: [{ professor: "", location: "", date: "2027-01-29", ...late }],
+      },
+    }),
+    subject("LATE", { repeat: weekly("friday", "A", late) }),
+  ]);
+  const { list } = byDay(generalEntries([t]));
+  expect(list.map((e) => e.subject.name)).toEqual(["LATE", "SEM", "INF", "LATER", "MA3", "PH1"]);
 });
 
 test("in a week, weekend dates come Saturday before Sunday", () => {

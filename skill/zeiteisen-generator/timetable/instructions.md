@@ -84,7 +84,13 @@ the boxes you see.
    a glance), 1 = the layout was not recognised, 3 = a Python package or
    poppler-utils is missing (install what it names and run it again). An issue
    about text in no detected box or about a later page means the draft may lack
-   classes: add them by hand (steps 1-4). It was built on the reference
+   classes: add them by hand (steps 1-4). Time rows merged into one box (their
+   labels share a line) are missing from its grid, so every class beside them
+   needs its times measured by hand (rule 3). An issue about text that ran from
+   one box into the next asks for a look at the image: a name wider than its box
+   may stand in the neighbour's. It doesn't join a title wrapped onto two lines:
+   text above a title, a title that ends with `:` and digits among the
+   instructors are issues, the entry is then drafted wrong (rule 4). It was built on the reference
    layout. On a different layout it may fail (exit 1) or, worse, succeed with
    wrong assumptions, so always compare the review table with the image. If the
    layout differs, use its output only where it is clearly right and do the rest
@@ -186,6 +192,9 @@ intent (see "Layouts differ" above).
      down a `13:00-14:00` row -> `13:45`. Use the time-label boxes as the
      reference for each row's top and bottom, measured in the same image. An
      edge in a gap between rows (a break) snaps to the nearer row boundary.
+     Where the rows stand right below each other and the break isn't drawn, a
+     box's top edge there is the start of the lower row and a bottom edge the
+     end of the upper one (`9:45` and `9:30`, never the other way round).
    - Sanity check: in the reference layout durations are typically 90 or
      195 minutes. If a duration is unusual, measure again, but keep the
      measured times if they hold up.
@@ -209,6 +218,10 @@ intent (see "Layouts differ" above).
      No `:GROUP` suffix -> omit `group`.
    - In small boxes instructor and room may follow on the same line as the
      title (e.g. `MOD1:Pr:10.5 Muster Max XY.123`); split them off.
+   - A title can wrap onto the next line (`MOD2-` / `NZ:Ue`, `MOD1:Pr:` /
+     `10.5`): join it (`MOD2-NZ:Ue`, `MOD1:Pr:10.5`) when the image shows that it
+     is one. Times or weeks printed in a cell (`10:00-14:00 Uhr`, `KW 41-44`)
+     are no instructor: ask what they mean for the entry.
    - Examples: `MOD/B:SU:2.2` -> `"MOD/B"`, `["SU"]`, group 2/2;
      `MOD1:Pr:10.2` -> `"MOD1"`, `["Pr"]`, group 10/2; `MOD2-NZ:Ue` ->
      `"MOD2-NZ"`, `["Ue"]`, no group.

@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, type ReactNode } from "react";
 import { Archive, FolderOpen, Info, Library, Settings2, type LucideIcon } from "lucide-react";
 import { cn } from "cn";
-import { getLocale, locales, m, setLocale } from "@/i18n";
+import { changeLocale, getLocale, locales, m } from "@/i18n";
 import { Brand } from "@/components/Brand";
 import { DebugButton } from "@/components/DebugDialog";
 import {
@@ -18,6 +18,7 @@ import { GitHubLink } from "@/components/ohmtools/github-link";
 import { LanguageTabs, languageName } from "@/components/ohmtools/settings";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { toast } from "@/lib/ohmtools/toast";
 import type { CatalogMode } from "@/lib/primitives/catalog";
 
 const REPO_URL = "https://github.com/ohmtools/zeiteisen";
@@ -40,6 +41,15 @@ type Controls = ReturnType<typeof useDataControls>;
 
 export function Settings({ state, ...props }: DataProps & { state: AreaState }) {
   const controls = useDataControls(props);
+  const places = useRef(0);
+  // Without a section left (the step changed) the dialogs close for good: their
+  // state outlives it, and the next section opened would bring them back.
+  const onPlace = (by: 1 | -1) => {
+    places.current += by;
+    queueMicrotask(() => {
+      if (places.current === 0) controls.closeDialogs();
+    });
+  };
   const own = controls.ownCount;
   const value: Record<Section, ReactNode> = {
     general: languageName(getLocale()),
@@ -56,6 +66,7 @@ export function Settings({ state, ...props }: DataProps & { state: AreaState }) 
     content: (
       <>
         <div className="hidden">{controls.elements}</div>
+        <DialogPlace onChange={onPlace} />
         <SectionBody section={key} controls={controls} props={props} />
       </>
     ),
@@ -70,6 +81,15 @@ export function Settings({ state, ...props }: DataProps & { state: AreaState }) 
       backLabel={m.panel_back()}
     />
   );
+}
+
+function DialogPlace({ onChange }: { onChange: (by: 1 | -1) => void }): null {
+  const change = useEffectEvent(onChange);
+  useEffect(() => {
+    change(1);
+    return () => change(-1);
+  }, []);
+  return null;
 }
 
 function SectionBody({
@@ -89,7 +109,9 @@ function SectionBody({
           <LanguageTabs
             locales={locales}
             value={getLocale()}
-            onChange={(locale) => void setLocale(locale)}
+            onChange={(locale) => {
+              if (!changeLocale(locale)) toast.error(m.language_error_storage());
+            }}
             label={m.language_label()}
           />
           <Hint>{m.settings_theme_hint()}</Hint>
@@ -175,12 +197,13 @@ function Hint({ children }: { children: ReactNode }) {
 function Actions({ actions }: { actions: DataAction[] }) {
   return (
     <div className="-mx-2.5 flex flex-col">
-      {actions.map(({ key, icon: Icon, label, note, disabled, destructive, onSelect }) => (
+      {actions.map(({ key, icon: Icon, label, name, note, disabled, destructive, onSelect }) => (
         <Button
           key={key}
           variant="ghost"
           className={cn("w-full justify-start px-2.5", destructive && "text-destructive")}
           disabled={disabled}
+          aria-label={name}
           onClick={onSelect}
         >
           <Icon data-icon="inline-start" />

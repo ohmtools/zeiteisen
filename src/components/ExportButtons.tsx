@@ -8,9 +8,9 @@ import { shareLinkOf, useCopied } from "@/hooks/useShareLink";
 import type { Catalog } from "@/lib/primitives/catalog";
 import type { SemesterDates } from "@/lib/primitives/meta";
 import { lectureRange, type DateRange } from "@/lib/primitives/occurrence";
-import { timetablesOutsideCatalog, type Profile } from "@/lib/primitives/profile";
+import type { Profile } from "@/lib/primitives/profile";
 import { downloadText, safeFilename } from "@/lib/download";
-import { profileFileText } from "@/lib/share";
+import { profileFileText, timetablesToSend } from "@/lib/share";
 import { subjectLabel } from "@/lib/subjects";
 import { limit } from "@/lib/upload";
 
@@ -22,6 +22,7 @@ type Props = {
   dates: SemesterDates | null;
   profile: Profile | undefined;
   catalog: Catalog;
+  ownCatalog: boolean;
 };
 
 function downloadProfile(profile: Profile) {
@@ -56,7 +57,7 @@ async function downloadIcs(
   }
 }
 
-export function ExportButtons({ dates, profile, catalog }: Props) {
+export function ExportButtons({ dates, profile, catalog, ownCatalog }: Props) {
   const [copied, copy] = useCopied();
   const share = shareLinkOf(profile);
   const linkBlocked = !share || share.tooLong;
@@ -100,7 +101,7 @@ export function ExportButtons({ dates, profile, catalog }: Props) {
           title={share?.tooLong ? m.groups_export_link_long() : m.groups_export_link_hint()}
           onClick={() => {
             if (!share || !profile) return;
-            if (timetablesOutsideCatalog(profile, catalog).length > 0) setWarning(true);
+            if (timetablesToSend(profile, catalog, ownCatalog).length > 0) setWarning(true);
             else copy(share.url);
           }}
         >
@@ -126,6 +127,7 @@ export function ExportButtons({ dates, profile, catalog }: Props) {
           open={warning}
           profile={profile}
           catalog={catalog}
+          ownCatalog={ownCatalog}
           onOpenChange={setWarning}
           onCopy={() => share && copy(share.url)}
         />
