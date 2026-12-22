@@ -74,8 +74,9 @@ Follow `degree/instructions.md`, step 1 (all rules, including
 when to ask), reading the table from the text layer:
 
 - Skip page headers and footers: the title (`Abkürzungen`), the column header
-  (`Fachkürzel Typ Fach`), the semester/`Stand` line and the `Seite N
-  Fakultät: …` line (it can be glued to the next page's title).
+  (`Fachkürzel Typ Fach`), the semester/`Stand` line and the footer: the `Seite
+  N Fakultät: …` line (it can be glued to the next page's title), or a line
+  without `Seite` at one height on every page (faculty, date, page number).
 - A row starts with a code followed by a type (`SU`, `Pr`, `Ue`, `Tu`, `S`,
   `V`, `WF`, another short type, or combinations with `/`), then the name. A
   line without a code and type continues the previous row's name (wrapped
@@ -95,13 +96,15 @@ when to ask), reading the table from the text layer:
 
 - Find every table with the columns `SWS` and `LP`: the semester plan
   ("Studienverlaufsplan") and the elective catalogues. Skip the change log
-  ("Änderungsdienst"), abbreviations and footnotes.
+  ("Änderungsdienst"), abbreviations, footnotes and captions between the rows,
+  also with a number in front (`2 Module sind zu wählen`).
 - Per row note identifier (`Nr.` / `Modul-ID`), name and the number in the
   `LP` column. A row whose identifier has no digit (`ABC`) counts too; the
   semester's number is no identifier. In the semester plan, sum the LP of an
   identifier that appears in several semesters; in catalogues, a repeated
   identifier is the same module. Rows without LP under a group heading are
-  the heading's parts, within the same table and semester; the heading's LP
+  the heading's parts, within the same table and semester; the heading can
+  stand in the name column (`MOD2 Beispielgruppe` below row `1`), and its LP
   is the sum of its parts. Parts listed without LP below a module that has its
   own get none. Mark elective-slot rows.
 - **Count check:** add up the LP of the rows between two `Summe` lines (or

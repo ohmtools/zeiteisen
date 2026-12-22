@@ -171,6 +171,18 @@ deciding when to ask).
 
 ## 10. Change log
 
+- The degree parsers' open cases; what the PDF leaves open is an issue, never
+  a silent guess. `parse_list.py`: whether the word before a type word is an
+  adjective is told by its ending, which must fit the type word (`Propeller
+  Übung` loses it, `mit begleitender Übung` keeps it), not by a list of words;
+  where a noun's ending fits too (`Begleitende Übung`, `Legende Übung`) it is
+  an issue, unless one reading is far likelier (`INFO`). A page footer without
+  `Seite` is told by its place: below the last row, farther away than a row or
+  not at the edge of the names, or at the height it has on another page.
+  `parse_studyplan.py`: a caption with a number in front (`2 Module sind zu
+  wählen`) is no module, and a group heading in the name column (`MOD2
+  Beispielgruppe` below row `1`) no part of the name above.
+
 - Follow-up to the abbreviation list fixes below. A `Seite N` line is the
   footer when no row stands beside or below it, whatever is at its left
   margin. Adjectives in -end, -iert, -andt keep the type word only where their

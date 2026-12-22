@@ -12,12 +12,15 @@ What it does (rules: instructions.md in this folder, step 1b):
      header word like "Modulname" / "Modul" / "Fach" / "Lehrveranstaltung".
      A table that runs on to the next page without repeating its header keeps
      its columns there (INFO), until a header, footnote or section ends it.
-     A sentence about SWS and LP between or below the rows is skipped.
+     A sentence about SWS and LP between or below the rows is skipped, as is a
+     caption with a number in front (INFO, an issue where it can be a row).
   2. Rebuilds rows: a module identifier (e.g. `1`, `15a`, `MOD2`, `MOD2/1`,
      `WPM 1`) left of the name, the name (wrapped lines joined, also in
      vertically centred cells), and the numbers under the SWS and LP headers.
      A row without LP is a group heading (e.g. `MOD2  Beispielgruppe` followed
-     by `MOD2/1`, `MOD2/2`) up to the end of its table or semester. Parts that
+     by `MOD2/1`, `MOD2/2`) up to the end of its table or semester, also one
+     printed in the name column (INFO, an issue where it can be the rest of the
+     name above). Parts that
      a row lists in its name cell (`15a Teil Theorie` in row `15`) are kept as
      modules without LP. A row with LP whose identifier has no digit (`ABC`) is
      an issue: it can't be told from a label, so it is not in the working file.
@@ -55,6 +58,9 @@ from xml.etree import ElementTree as ET
 
 NAME_HEADERS = ("Modulname", "Modulbezeichnung", "Lehrveranstaltung", "Fach", "Modul", "Bezeichnung")
 ID_RE = re.compile(r"^[A-Za-z]{0,8}-?\d+[A-Za-z]?(?:[/.]\d+[A-Za-z]?)?$")
+# "MOD2 Beispielgruppe", "WPM 1 Beispielgruppe": an identifier and a name in one cell
+NAMED_ID_RE = re.compile(rf"((?:[a-z]?[A-Z]{{1,7}} )?{ID_RE.pattern[1:-1]}) (.+)")
+PART = r"([a-z]|[/.]\d+[A-Za-z]?)"  # what a part's identifier adds to its module's
 CODE_RE = re.compile(r"^[a-z]?[A-Z]{1,7}$")  # the letters of an identifier such as "WPM 1"
 NUM_RE = re.compile(r"^\d+(?:[.,]\d+)?$")
 SLOT_RE = re.compile(r"wahlpflicht|\bFWPM\b|\bAWPM\b", re.IGNORECASE)
@@ -227,6 +233,20 @@ def is_title(line, ident, name, hd):
     return is_text(text)
 
 
+def caption_kind(line, ident, no_numbers, title, hd):
+    """Whether a line with an identifier is no row but a caption ("2 Module der Gruppe B sind zu
+    wählen"): "sure" if its text runs on from before the identifier, up to a number under SWS or LP,
+    or does not start where the names do; "number" if there is no text (a page number, unless name
+    lines stand around it); "open" if it looks like a row without LP; else None."""
+    at = next(i for i, w in enumerate(line) if w["x0"] == ident["x0"]) - (" " in ident["t"])
+    before = at > 0 and line[at - 1]["x0"] >= hd["sem_x1"]
+    if (before or not no_numbers) and is_text(line[at - before:]):
+        return "sure"
+    if title and hd["left"] is not None:
+        return "sure" if len(line) > at + 1 else "number"
+    return "open" if no_numbers and ident["t"].isdigit() and is_text(line[at:]) else None
+
+
 def join_name(name, text):
     """A name and its next line."""
     if name.endswith("-") and text.split()[0].lower() not in JOIN_WORDS:
@@ -234,15 +254,13 @@ def join_name(name, text):
     return f"{name} {text}".strip()
 
 
-def join_wrapped(part):
-    """Add the wrapped name lines of a stretch of a table to its rows. `part`
-    holds both from top to bottom. A line belongs to the row above it, unless
-    the cells are centred vertically: such a row has as many name lines above
-    its identifier as below, at the same distances and after a wider gap. Name
-    lines that list the row's parts ("15a Teil Theorie" in row 15) go to its
-    `parts`, not into its name."""
+def lines_above(part):
+    """How many name lines above each row of `part` (by its index) are its own. `part` holds the
+    rows of a stretch of a table and their wrapped name lines from top to bottom. A line belongs
+    to the row above it, unless the cells are centred vertically: such a row has as many name
+    lines above its identifier as below, at the same distances and after a wider gap."""
     at = [i for i, e in enumerate(part) if "id" in e]
-    above, free = {}, 0  # row index: its name lines above it; first line no row has yet
+    above, free = {}, 0  # free: first line no row has yet
     for n, i in enumerate(at):
         y = part[i]["y"]
         below = (at[n + 1] if n + 1 < len(at) else len(part)) - i - 1
@@ -257,6 +275,46 @@ def join_wrapped(part):
                 k = j
                 break
         above[i], free = k, i + k + 1
+    return above
+
+
+def name_headings(part):
+    """The lines of `part` that can be a group heading in the name column ("MOD2 Beispielgruppe"
+    below row 1) instead of the rest of the name above, which stands closer to its own row than to
+    the next one. Returns (index, identifier, name, whether it is one for sure): a part of it
+    follows (`MOD2/1`), or a part of another module at the distances of rows."""
+    above, found = lines_above(part), []
+    starts = {n - k: part[n]["id"] for n, k in above.items()}
+    below, first = "", None  # the next row's identifier and first line
+    for i in reversed(range(len(part))):
+        if i in starts:
+            below, first = starts[i], i
+        e, row = part[i], next((part[n] for n in reversed(above) if n < i), None)
+        m = "id" not in e and NAMED_ID_RE.fullmatch(e["text"])
+        if not m or any(n - k <= i < n for n, k in above.items()):
+            continue
+        key, name = m.groups()
+        if row and re.fullmatch(re.escape(row["id"]) + PART + "?", key):
+            continue  # a part listed in its module's name cell
+        up = e["y"] - part[i - 1]["y"] if row else 1e9
+        down = part[first]["y"] - part[first - 1]["y"] if first else 1e9
+        own = re.fullmatch(re.escape(key) + PART, below)
+        foreign = re.search("[/.]", below) and not re.search("[/.]", key)
+        code, even, single = key[0].isalpha(), up >= down - 1.5, 1.4 * e["h"]
+        far = min(up, down) > single
+        sure = bool(own and (code or far) or foreign and code and even and far)
+        if sure:
+            below, first = key, i
+        if sure or own or (row or foreign) and (even and (code or far) or code and up > single):
+            found.append((i, key, name, sure))
+    return found[::-1]
+
+
+def join_wrapped(part):
+    """Add the wrapped name lines of a stretch of a table to its rows. Name lines that list the
+    row's parts ("15a Teil Theorie" in row 15) go to its `parts`, not into its name."""
+    above = lines_above(part)
+    at = list(above)
     for n, i in enumerate(at):
         row = part[i]
         # [1-9]: "4.0 Muster" in row 4 is its name
@@ -318,7 +376,7 @@ def main():
             total_line = is_total(line, hd)
             ident, name, sws, lp = parse_row(line, hd)
             no_numbers = sws is None and lp is None
-            wrapped = {"y": line[0]["y"],
+            wrapped = {"y": line[0]["y"], "h": line[0]["h"], "page": page,
                        "text": " ".join(w["t"] for w in line if w["x0"] < hd["name_x1"] - 2)}
             # A line that starts where the names do is a wrapped name, also with a
             # number in front ("Beispiel" / "4.0 Muster"): no section, no identifier
@@ -374,12 +432,15 @@ def main():
                     parts[-1].append(wrapped)
                 continue
             title = no_numbers and is_title(line, ident, name, hd)
-            if name and not title:
+            caption = caption_kind(line, ident, no_numbers, title, hd)
+            if caption in ("sure", "number"):
+                sws = lp = None
+            elif name and not title:
                 hd["left"] = name[0]["x0"]
             rows.append({
                 "id": ident["t"], "name": text, "sws": sws, "lp": lp, "page": page,
                 "timeline": hd["timeline"], "y": line[0]["y"], "block": block, "cut": cut,
-                "title": title,
+                "title": title, "caption": caption, "line": " ".join(w["t"] for w in line),
             })
             parts[-1].append(rows[-1])
             if carried:
@@ -398,7 +459,39 @@ def main():
             print("NOT RECOGNISED: no table with the header columns SWS and LP and a name column.")
         sys.exit(1)
     for part in parts:
+        for i, key, name, sure in name_headings(part):
+            line = part[i]
+            if sure:
+                below = next(e for e in part[i:] if "id" in e)
+                part[i] = {**below, "id": key, "name": name, "sws": None, "lp": None, "y": line["y"],
+                           "caption": None}
+                at = next(k for k, r in enumerate(rows) if r is below)
+                rows.insert(at, part[i])
+                issues.append(f"INFO p.{line['page']}: {line['text']!r} in the name column read as a group heading")
+            else:
+                issues.append(
+                    f"p.{line['page']}: {line['text']!r} in the name column was read as the rest of a "
+                    "name, but can be a group heading or a caption; read the page"
+                )
         join_wrapped(part)
+
+    for i, r in enumerate(rows):
+        below = next((b["id"] for b in rows[i + 1:i + 2] if b["block"] == r["block"]), "")
+        if (
+            not r["caption"]
+            or r["caption"] == "number" and r["name"]
+            or re.fullmatch(re.escape(r["id"]) + PART, below)  # a heading, its parts follow
+        ):
+            continue
+        if r["caption"] == "open" or re.search("[/.]", below):
+            issues.append(
+                f"p.{r['page']}: {r['line']!r} was read as module {r['id']} without LP, but can be a "
+                f"caption; read the page and take it out if it is one"
+            )
+        else:
+            r["skip"] = True
+            issues.append(f"INFO p.{r['page']}: {r['line']!r} read as text between the rows, not as module {r['id']}")
+    rows = [r for r in rows if not r.get("skip")]
 
     # group headings (no LP, no SWS) become parents of the following sub-ids
     # until their table or semester ends
