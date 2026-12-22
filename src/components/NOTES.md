@@ -716,7 +716,8 @@ label]`, several as `@[day day … time? label]` (the time when they share
 - `ImportDialog` always creates a NEW profile: a profile file imports at once;
   a link asks for the name and shows per timetable where its content is found
   (a local copy, the catalog, or missing — upload it right there; "Loading
-  the catalog…" until the catalog has answered). When no timetable could be
+  the catalog…" until the catalog has answered; with a timetable still
+  looked for, "Import" waits for that answer: it would be left out). When no timetable could be
   fetched nothing is created and the link stays for another try.
 - `UpdateDialog`: "New", "Changed" (old → new per field: a class whose
   `SubjectID` pairs up uniquely, `diffSubjects`) and "Dropped", then "Later",

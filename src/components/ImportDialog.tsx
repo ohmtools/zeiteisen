@@ -103,6 +103,7 @@ export function ImportDialog({
   const included = (i: number) => found[i] !== null && !excluded.has(i);
   const anyIncluded = found.some((_, i) => included(i));
   const missing = found.some((row) => row === null);
+  const waiting = missing && searching;
 
   const warned = useRef<SharedTimetable[] | null>(null);
   useEffect(() => {
@@ -171,7 +172,7 @@ export function ImportDialog({
   };
 
   const confirm = async () => {
-    if (!open || busy || !shared || nameInvalid || !anyIncluded) return;
+    if (!open || busy || !shared || nameInvalid || waiting || !anyIncluded) return;
     const run = session.current;
     setBusy(true);
     const picked = shared.filter((_, i) => included(i));
@@ -225,7 +226,10 @@ export function ImportDialog({
               {m.import_next()}
             </Button>
           ) : (
-            <Button disabled={busy || !anyIncluded || nameInvalid} onClick={() => void confirm()}>
+            <Button
+              disabled={busy || waiting || !anyIncluded || nameInvalid}
+              onClick={() => void confirm()}
+            >
               {m.import_confirm()}
             </Button>
           )}
@@ -332,7 +336,7 @@ export function ImportDialog({
             />
             {missing ? (
               <>
-                {!searching && (
+                {!waiting && (
                   <p className="text-sm text-muted-foreground">{m.import_missing_hint()}</p>
                 )}
                 <Button
