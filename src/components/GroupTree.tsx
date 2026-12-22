@@ -32,6 +32,7 @@ import type { EditRequest } from "@/components/SubjectEditor";
 import type { Catalog } from "@/lib/primitives/catalog";
 import { groupName, type GroupCategory } from "@/lib/primitives/group";
 import { sameName } from "@/lib/primitives/name";
+import type { ProfileName } from "@/lib/primitives/profile";
 import type { Subjects } from "@/lib/primitives/subject";
 import {
   timetableHasUpdate,
@@ -56,15 +57,17 @@ import {
   usedGroups,
   type Kept,
   type Toggle,
+  keptPrefix,
 } from "@/lib/groupToggle";
 import type { Highlight, SubjectRef } from "@/lib/link";
-import { dateLabel, dayName, slotShort } from "@/lib/subjects";
+import { datesByClock, datesLabel, dayName, rhythmShort, slotShort } from "@/lib/subjects";
 import { warningLines } from "@/lib/warnings";
 
 // `category` null: the subjects without a group.
 export type CategoryRef = { timetableName: TimetableName; category: GroupCategory | null };
 
 type Props = {
+  profileName: ProfileName;
   timetables: Timetable[];
   locked: boolean;
   catalog: Catalog;
@@ -73,6 +76,8 @@ type Props = {
   category: CategoryRef | null;
   onCategory: (category: CategoryRef | null) => void;
   onSetEnabled: (name: TimetableName, indexes: number[], enabled: boolean) => void;
+  kept: ReadonlyMap<string, Kept>;
+  onKept: (kept: ReadonlyMap<string, Kept>) => void;
   onUpdate: (name: TimetableName) => void;
   onRename: (from: TimetableName, to: string) => void;
   onRemove: (name: TimetableName) => void;
@@ -121,6 +126,7 @@ const STATUS_ICON = {
 };
 
 export function GroupTree({
+  profileName,
   timetables,
   locked,
   catalog,
@@ -129,6 +135,8 @@ export function GroupTree({
   category,
   onCategory,
   onSetEnabled,
+  kept,
+  onKept,
   onUpdate,
   onRename,
   onRemove,
@@ -139,25 +147,29 @@ export function GroupTree({
   flash = null,
 }: Props) {
   const tree = buildTree(timetables);
-  const [kept, setKept] = useState<ReadonlyMap<string, Kept>>(new Map());
-  const keptOf = (name: TimetableName) =>
-    new Map(
+  const keptOf = (name: TimetableName) => {
+    const prefix = keptPrefix(profileName, name);
+    return new Map(
       [...kept]
-        .filter(([key]) => key.startsWith(`${name}\n`))
-        .map(([key, value]) => [key.slice(name.length + 1), value]),
+        .filter(([key]) => key.startsWith(prefix))
+        .map(([key, value]) => [key.slice(prefix.length), value]),
     );
+  };
   const apply = (name: TimetableName, toggle: Toggle) => {
     if (toggle.indexes.length > 0) onSetEnabled(name, toggle.indexes, toggle.enabled);
     const next = new Map(kept);
     for (const [key, value] of toggle.kept) {
-      if (value) next.set(`${name}\n${key}`, value);
-      else next.delete(`${name}\n${key}`);
+      if (value) next.set(keptPrefix(profileName, name) + key, value);
+      else next.delete(keptPrefix(profileName, name) + key);
     }
-    setKept(next);
+    onKept(next);
   };
   const highlight = (name: TimetableName) => (indexes: readonly number[] | null) =>
     onHighlight?.(indexes ? { timetableName: name, indexes } : null);
   const [managing, setManaging] = useState<TimetableName | null>(null);
+  if (managing !== null && (locked || !timetables.some((one) => one.name === managing))) {
+    setManaging(null);
+  }
 
   const openNode = category && tree.find((node) => node.timetable.name === category.timetableName);
   const openCategory = openNode?.categories.find((one) => one.category === category?.category);
@@ -625,8 +637,8 @@ function SubjectFold({
           </span>
         )}
       </CollapsibleTrigger>
-      <CollapsibleContent className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-560 ease-out data-ending-style:h-0 data-ending-style:duration-400 data-starting-style:h-0">
-        <div className="mb-2 ml-4 flex flex-col gap-1 border-l pl-4">
+      <CollapsibleContent className="flow-root h-(--collapsible-panel-height) overflow-x-visible overflow-y-clip transition-[height] duration-560 ease-out data-ending-style:h-0 data-ending-style:duration-400 data-starting-style:h-0">
+        <div className="mb-2 ml-4 flex flex-col gap-1 border-l pr-2 pl-4">
           {problem && <WarningLine>{problem}</WarningLine>}
           {shown.map((one, i) => (
             <div
@@ -651,7 +663,7 @@ function SubjectFold({
               {one.indexes.map((index) => {
                 const subject = subjects.getSubject(index);
                 return (
-                  <div key={index} className="flex h-9 items-center gap-3">
+                  <div key={index} className="flex min-h-9 items-center gap-3">
                     <label className="flex min-w-0 flex-1 items-center gap-3">
                       <Checkbox
                         checked={enabled(index)}
@@ -660,7 +672,7 @@ function SubjectFold({
                       />
                       <span
                         className={cn(
-                          "truncate font-mono text-xs",
+                          "min-w-0 py-1 font-mono text-xs wrap-break-word",
                           !enabled(index) && "text-muted-foreground",
                         )}
                       >
@@ -711,14 +723,11 @@ function SubjectFold({
 function classLine(subject: ReturnType<Subjects<TimetableSubjectExtra>["getSubject"]>): string {
   const { repeat } = subject;
   if (repeat.type === "I") {
-    const [first] = repeat.dates;
-    const when =
-      repeat.dates.length === 1
-        ? dateLabel(first.date)
-        : m.slot_dates({ count: repeat.dates.length });
-    return [when, first?.location].filter(Boolean).join(" · ");
+    return [datesLabel(repeat.dates, slotShort), datesByClock(repeat.dates)[0].location]
+      .filter(Boolean)
+      .join(" · ");
   }
-  return [`${dayName(repeat.day)} ${slotShort(repeat)}`, repeat.location]
+  return [`${dayName(repeat.day)} ${slotShort(repeat)}`, rhythmShort(repeat), repeat.location]
     .filter(Boolean)
     .join(" · ");
 }

@@ -23,7 +23,7 @@ import {
   saveCatalogCache,
   type OwnDegreeFile,
 } from "@/lib/primitives/storage";
-import { catalogFetcher, catalogNews } from "@/lib/catalog";
+import { catalogFetcher, catalogNews, dropCatalogResponses, frozenIndex } from "@/lib/catalog";
 import {
   dropsCatalog,
   refreshScheduler,
@@ -55,16 +55,19 @@ function announce(news: { locations: boolean; degrees: boolean }) {
 
 export function useCatalog({ mode, url, sources, onDates, onDropDates, own }: Options): {
   catalog: Catalog;
+  searching: boolean;
+  unreachable: boolean;
   refresh: () => void;
   fetchJson: FetchJson;
   dropFor: (next: CatalogSetting) => void;
   overrides: Overrides;
 } {
   const [cache, setCache] = useState<CatalogCache>(loadCatalogCache);
+  const [asked, setAsked] = useState<{ url: string | null; ok: boolean } | null>(null);
   const fetchJson = useMemo(() => catalogFetcher(url), [url]);
-  const latest = useRef({ mode, fetchJson, sources, onDates, onDropDates, own, cache });
+  const latest = useRef({ mode, url, fetchJson, sources, onDates, onDropDates, own, cache });
   useEffect(() => {
-    latest.current = { mode, fetchJson, sources, onDates, onDropDates, own, cache };
+    latest.current = { mode, url, fetchJson, sources, onDates, onDropDates, own, cache };
   });
   useStorageSync([CATALOG_KEY], () => {
     const next = loadCatalogCache();
@@ -88,14 +91,17 @@ export function useCatalog({ mode, url, sources, onDates, onDropDates, own }: Op
 
   useEffect(() => {
     const refresh = async (stale: () => boolean) => {
-      const { fetchJson: read } = latest.current;
+      const { fetchJson: read, url: from } = latest.current;
       const fresh = await Catalog.load(read);
-      if (!fresh.index || stale()) return;
-      const index = fresh.index;
+      if (stale()) return;
+      setAsked({ url: from, ok: fresh.index !== null });
+      if (!fresh.index) return;
+      const { mode: current, cache: before } = latest.current;
+      const index = current === "freeze" ? frozenIndex(before, fresh.index) : fresh.index;
       setCache((previous) => ({ ...previous, index }));
 
-      const { mode: current, cache: before } = latest.current;
-      const { cache: next } = await refreshCache(before, fresh, current === "auto");
+      const listed = new Catalog(index, read);
+      const { cache: next } = await refreshCache(before, listed, current === "auto");
       if (stale()) return;
       setCache(next);
       saveCatalogCache(next);
@@ -107,6 +113,7 @@ export function useCatalog({ mode, url, sources, onDates, onDropDates, own }: Op
       const raw = cached(next, entry) ?? (await fresh.json(entry.path));
       const dates = isEntryContent(entry, raw) ? parseDates(raw) : null;
       if (stale() || !dates) return;
+      if (datesToInstall(latest.current.sources, fresh, current === "auto") !== entry) return;
       install(dates, entry, { quiet: recorded.dates === null });
     };
 
@@ -146,13 +153,18 @@ export function useCatalog({ mode, url, sources, onDates, onDropDates, own }: Op
   const dropFor = (next: CatalogSetting) => {
     if (!dropsCatalog({ mode, url }, next)) return;
     cancelRef.current();
+    setAsked(null);
     setCache(emptyCatalogCache);
     saveCatalogCache(emptyCatalogCache);
+    void dropCatalogResponses();
     onDropDates(next);
   };
 
+  const answered = asked !== null && asked.url === url;
   return {
     catalog,
+    searching: !ignored && !answered,
+    unreachable: !ignored && url !== null && answered && !asked.ok && cache.index === null,
     refresh: () => startRef.current({ force: true }),
     fetchJson,
     dropFor,

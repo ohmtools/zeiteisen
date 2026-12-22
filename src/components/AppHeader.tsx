@@ -112,7 +112,7 @@ export function HeaderBrand({
     <>
       <AppLogo />
       {step !== "narrow" && <span className="contents short:hidden">{name}</span>}
-      <div aria-hidden className="h-6 w-px shrink-0 bg-border compact:mx-2" />
+      <div aria-hidden className="h-6 w-px shrink-0 bg-border compact:mx-2 short:mx-0" />
       {profile}
       {step !== "narrow" && <LockButton locked={locked} onToggle={onToggleLock} />}
     </>

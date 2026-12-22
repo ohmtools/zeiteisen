@@ -16,7 +16,12 @@ goes through primitives `storage.ts`.
   profile with them: that put the idle tab's active profile over the one
   the user had just chosen elsewhere (or a restored backup's), so the next
   start opened the wrong one. A profile picked or changed here afterwards
-  is written as ever.
+  is written as ever, "Undo" back to the very list taken over included.
+  Every deletion's "Undo" (profile, timetable, class) that later changes rule
+  out says so in a toast: the button is gone after the press either way.
+  A stored profile that no longer reads is dropped on load and overwritten by
+  the next write, without a word (user decision, 2026-12-21: no user has an
+  incompatible one).
 - Every hook that owns a key re-reads it when ANOTHER tab writes it
   (`useStorageSync`, the `storage` event): otherwise a second open tab's next
   write throws away what the first saved (a restored backup too). All
@@ -24,7 +29,9 @@ goes through primitives `storage.ts`.
   (`src/NOTES.md`). Only `useInstallHint`'s one-time flag is left out: it is
   read once, on the page's first render. A page back from the back/forward
   cache missed those events: `useStorageSync` reads its keys again on
-  `pageshow` (`persisted`). Profiles keep this tab's active
+  `pageshow` (`persisted`); Chromium delivers them late, on the return, so for
+  the language and `useOnline` this is only a safeguard for browsers that drop
+  them. Profiles keep this tab's active
   profile while it exists. A tab that takes a change over does not act on it
   again: what the change brought along (the drop of the old catalog) was
   written by the tab it came from, and arrives the same way.
@@ -36,8 +43,14 @@ goes through primitives `storage.ts`.
   storage — the catalog's first install must not trigger Firefox's prompt.
   A refused write of what the catalog installs by itself is toasted once
   until a write succeeds (it tries again on every refresh), the user's own
-  every time. "Use catalog dates" still downloading when a drop of the
-  catalog's dates comes (ignore, another URL) installs nothing.
+  every time. Own dates whose write was refused are the user's as long as
+  they show (`unsavedOwn`): the catalog installs nothing over them and a
+  backup says so (`sources`), while storage records nothing about them.
+  An uploaded file with events that end before they start is
+  loaded, with a second toast naming them (`backwardEvents`): nothing shows
+  them. "Use catalog dates" still downloading when a drop of the
+  catalog's dates comes (ignore, another URL) or a restore reloads the page
+  installs nothing; nor does a refresh whose dates arrive after an upload.
 - `useOwnData` — `tt.locations.v1` + `tt.degrees.v1`. Own locations
   are used INSTEAD of the catalog's ("Use catalog locations" drops the file;
   the catalog's copy stays cached, never shown or toasted meanwhile). Own
@@ -53,7 +66,9 @@ goes through primitives `storage.ts`.
   `datesManual`), `tt.catalogmode.v1` (the settings' cycling "Catalog":
   ignore → auto-update → freeze) and `tt.catalogurl.v1`. New catalog dates
   another tab installed are toasted here (`catalogDatesNews`), with the id
-  of `useSemesterDates`' own toast, so a tab never says it twice.
+  of `useSemesterDates`' own toast, so a tab never says it twice. A refused
+  write of mode or URL is toasted (`upload_error_storage`, worded for every
+  write), and the URL dialog then says nothing of a saved URL.
 - `useCatalog` — `tt.catalog.v1`. Its scheduling and the drop-on-switch
   rule are plain code in `@/lib/refresh` (tested there). Renders from cache, refreshes on every page
   load, every 5 minutes while visible, on becoming visible again (unless the
@@ -74,20 +89,39 @@ goes through primitives `storage.ts`.
   links. A cache another tab wrote is taken over at once and toasted like an
   own refresh; this tab's next refresh starts from it. The toasts carry fixed
   ids, so a tab whose own refresh brings the same change says it once.
+  `searching`: the catalog in use has not answered yet since the page
+  started or it was set, so a dialog does not call missing what the first
+  read may still bring (at most one `FETCH_TIMEOUT_MS`). `unreachable`: it
+  answered without an index and none is cached, for the user's own URL only:
+  a site served without a catalog looks just the same and says nothing.
   Frozen, the copy
-  on the device stays in use, however old. **Timetables are never
+  on the device stays in use, however old, also of a file the catalog dropped
+  or renamed since (`frozenIndex`). **Timetables are never
   auto-updated**: the catalog only offers, on the user's click.
 - `useNotes` — `tt.notes.v1`, written on every change (no debounce: a few
   KB of text). A refused write toasts once until a write succeeds again.
 - `useNow` — owns nothing: the time, every minute and at once when the page
   comes back (`visibilitychange`, `pageshow`): a phone app resumed the next
   morning showed yesterday's day for up to a minute.
+- `useWhileOpen` — owns nothing: a popup's value while it is open, then the
+  last one it had. A popup is on screen for its exit animation after the state
+  behind it is gone; without this it showed its empty state on the way out
+  ("Update for ", "in the backup: 0", the new profile's name as taken).
+- `useBlockFocus` — owns nothing: gives the focus back to the grid block whose
+  details opened a dialog (editor, "Copy class", module description) once it
+  closes, to the block standing for it after a save (another day, a collected
+  block), else to the grid. The popups cannot: what had the focus before them
+  was in the details, gone by then, a tap never focuses a block, and a page
+  on phones gives nothing back.
 - `useSlideOnChange` — owns nothing: calls back with the direction a number
   moved (week, day, category) in a layout effect, so the animation started
   there covers the new state from its first frame; never on mount.
 - `useOnline` — owns nothing; only explains the catalog, nothing waits on it.
+  Read again on `pageshow` (above).
 - `useShareLink` — `useStripSharedUrl` (App) strips the address bar once the
-  import dialog closes: the URL never mirrors state. `shareLinkOf` builds the
+  import dialog closes: the URL never mirrors state. `useReloadOnNewLink`
+  (App): another link opened in the same tab changes the hash alone, which
+  loads nothing, so the page reloads to read it. `shareLinkOf` builds the
   link button's URL in `ExportButtons`, not in App: encoding hashes every
   timetable of the profile, which the first render has no use for.
 - `useInstallHint` — iOS browser tab (not standalone): one toast, once per

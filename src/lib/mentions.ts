@@ -14,10 +14,13 @@ import {
 import { enabledSubjects, type Timetable } from "@/lib/primitives/timetable";
 import { DAYS, dayOf, eventsForWeek, isoDay, isoWeek } from "@/lib/primitives/week";
 import { weekEntries, type Entry } from "@/lib/layout";
+import { isClassDate } from "@/lib/subjects";
 import {
+  DATE,
   labelParts,
   labelReadings,
   notesLines,
+  TIME,
   type LabelParts,
   type MentionFields,
   type NotesLine,
@@ -68,6 +71,10 @@ function inSpan(mention: MentionTarget, meeting: Entry["meeting"]): boolean {
   return after || before;
 }
 
+function isDays(mention: MentionTarget): boolean {
+  return mention.days.length > 0 && mention.from === null && mention.until === null;
+}
+
 export function lastDay(mention: MentionTarget): string | null {
   const { days, from, until } = mention;
   if (isEvery(mention) || (from !== null && (until === null || from > until))) return null;
@@ -81,9 +88,17 @@ export function lastDay(mention: MentionTarget): string | null {
 
 function labelName(name: string): string {
   return name
-    .replace(/[\]\n]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+    .replace(/@\[|[\]\n]/g, " ")
+    .trim()
+    .split(/\s+/)
+    .map((word) =>
+      TIME.test(word)
+        ? word.replace(":", "h")
+        : DATE.test(word)
+          ? word.replace("-", "/").replace("-", "/")
+          : word,
+    )
+    .join(" ");
 }
 
 export function mentionLabel(subject: Subject): string {
@@ -175,7 +190,8 @@ export function mentionsIn(lines: readonly NotesLine[]): Mention[] {
   for (const line of lines) {
     if (line.heading) heading = plainText(line.pieces);
     for (const piece of line.pieces) {
-      if (piece.kind === "mention") found.push({ ...piece, line, heading });
+      if (piece.kind !== "mention") continue;
+      found.push({ ...piece, line, heading: line.heading ? "" : heading });
     }
   }
   return found;
@@ -249,7 +265,9 @@ export type MentionStatus =
   | { kind: "ok"; entry: Entry }
   | { kind: "off"; entry: Entry }
   | { kind: "elsewhere"; entry: Entry; profile: ProfileName }
-  | { kind: "broken"; candidates: Entry[] };
+  | { kind: "broken"; candidates: Relink[]; classLeft: boolean };
+
+export type Relink = { entry: Entry; text: string; time: string | null };
 
 export function mentionResolver(
   profiles: readonly Profile[],
@@ -260,13 +278,17 @@ export function mentionResolver(
   const day = dayLookup(dates);
   const classes = classLookup(dates, today);
   const active = profiles.find((profile) => profile.name === activeName);
+  const among = (mention: MentionTarget, profile: Profile, all: boolean): Entry[] =>
+    isDays(mention)
+      ? mention.days.flatMap((date) => day(profile, all, date)).sort(byDate)
+      : classes(profile, all);
   return {
     status: (mention) => {
       const find = (profile: Profile, all: boolean) =>
         isOne(mention)
           ? day(profile, all, mention.days[0]).find((entry) => mentionMatches(mention, entry))
           : nextOf(
-              classes(profile, all).filter((entry) => mentionMatches(mention, entry)),
+              among(mention, profile, all).filter((entry) => mentionMatches(mention, entry)),
               today,
             );
       if (active) {
@@ -282,27 +304,51 @@ export function mentionResolver(
       }
       const readings = labelReadings(mention.label);
       const sameNamed = (entry: Entry) => readings.some((parts) => sameName(entry.subject, parts));
+      const classLeft = profiles.some((profile) => classIn(profile, mention.label) !== null);
       if (!isOne(mention)) {
         const named = new Map<string, Entry[]>();
         if (active) {
-          for (const entry of classes(active, false)) {
+          for (const entry of among(mention, active, false)) {
             if (!sameNamed(entry)) continue;
             const label = mentionLabel(entry.subject);
             named.set(label, [...(named.get(label) ?? []), entry]);
           }
         }
-        const candidates = [...named.values()].map((entries) => nextOf(entries, today)!);
-        return { kind: "broken", candidates };
+        const candidates = [...named.values()]
+          .map((entries) => relinked(mention, entries, today))
+          .filter((one) => one !== null);
+        return { kind: "broken", candidates, classLeft };
       }
       const exact = (entry: Entry) => Number(namesClass(mention.label, entry.subject));
       const candidates = active
         ? day(active, false, mention.days[0])
             .filter(sameNamed)
             .sort((a, b) => exact(b) - exact(a))
+            .map((entry) => ({
+              entry,
+              text: mentionToken(entry),
+              time: formatTime(entry.meeting.startTime),
+            }))
         : [];
-      return { kind: "broken", candidates };
+      return { kind: "broken", candidates, classLeft };
     },
   };
+}
+
+function relinked(mention: MentionTarget, entries: readonly Entry[], today: Date): Relink | null {
+  const within = (target: MentionTarget) =>
+    entries.filter((entry) => inSpan(target, entry.meeting));
+  let target = mention;
+  let found = within(target);
+  if (found.length === 0) {
+    found = within({ ...mention, time: null });
+    const times = new Set(found.map((entry) => formatTime(entry.meeting.startTime)));
+    target = { ...mention, time: times.size === 1 ? [...times][0] : null };
+  }
+  const entry = nextOf(found, today);
+  return entry
+    ? { entry, text: withLabel(target, mentionLabel(entry.subject)), time: target.time }
+    : null;
 }
 
 export function followMentions(
@@ -329,6 +375,18 @@ export function followMentions(
   ) => profiles.some((profile) => find(profile, day, mention));
   const editedBefore = before.find((profile) => profile.name === relinkIn);
   const editedAfter = after.find((profile) => profile.name === relinkIn);
+  const stands = (
+    profiles: readonly Profile[],
+    day: ReturnType<typeof dayLookup>,
+    mention: MentionTarget,
+  ) =>
+    profiles.some((profile) =>
+      isDays(mention)
+        ? mention.days.some((date) =>
+            day(profile, true, date).some((one) => mentionMatches(mention, one)),
+          )
+        : classIn(profile, mention.label) !== null,
+    );
   let next = text;
   let moved = 0;
   let lost = 0;
@@ -338,17 +396,17 @@ export function followMentions(
   };
   for (const mention of mentionsOfText(text).reverse()) {
     if (!isOne(mention)) {
-      const was = classIn(editedBefore, mention.label);
-      if (editedBefore && editedAfter && was && !classIn(editedAfter, mention.label)) {
+      let label = mention.label;
+      const was = classIn(editedBefore, label);
+      if (editedBefore && editedAfter && was && !classIn(editedAfter, label)) {
         const successor = followedClass(was, editedAfter);
         if (successor) {
-          replace(mention, withLabel(mention, labelLike(was.parts, successor)));
-          continue;
+          label = labelLike(was.parts, successor);
+          replace(mention, withLabel(mention, label));
         }
       }
-      const somewhere = (profiles: readonly Profile[]) =>
-        profiles.some((profile) => classIn(profile, mention.label));
-      if (somewhere(before) && !somewhere(after)) lost++;
+      if (stands(before, dayBefore, mention) && !stands(after, dayAfter, { ...mention, label }))
+        lost++;
       continue;
     }
     const was = find(editedBefore, dayBefore, mention);
@@ -446,6 +504,7 @@ export function pickerRange(
     for (const { subject } of enabledSubjects(timetable)) {
       if (subject.repeat.type !== "I") continue;
       for (const { date } of subject.repeat.dates) {
+        if (!isClassDate(date)) continue;
         const day = parseISO(date);
         if (day < start) start = day;
         if (day > end) end = day;

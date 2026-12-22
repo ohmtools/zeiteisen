@@ -74,15 +74,20 @@ Follow `degree/instructions.md`, step 1 (all rules, including
 when to ask), reading the table from the text layer:
 
 - Skip page headers and footers: the title (`Abkürzungen`), the column header
-  (`Fachkürzel Typ Fach`), the semester/`Stand` line and the `Seite N
-  Fakultät: …` line (it can be glued to the next page's title).
-- A row starts with a code followed by a type (`SU`, `Pr`, `Ue`, `S`, `WF`
-  or combinations with `/`), then the name. A line without a code and type
-  continues the previous row's name (wrapped names); join a line ending in
-  `-` without a space.
+  (`Fachkürzel Typ Fach`), the semester/`Stand` line and the footer: the `Seite
+  N Fakultät: …` line (it can be glued to the next page's title), or a line
+  without `Seite` at one height on every page (faculty, date, page number).
+- A row starts with a code followed by a type (`SU`, `Pr`, `Ue`, `Tu`, `S`,
+  `V`, `WF`, another short type, or combinations with `/`), then the name. A
+  line without a code and type continues the previous row's name (wrapped
+  names); join a line ending in `-` without a space, unless the next one
+  starts with `und`, `oder` or the like (`Beispiel-` / `und Musterkunde` =
+  `Beispiel- und Musterkunde`).
 - Work through the list in order and in chunks (e.g. one page at a time),
   and keep a running count of rows and codes so nothing is skipped or
   duplicated. Mention the counts in the chat summary.
+- Look for codes that differ only in case (`101xyz` and `101XYZ`): they get
+  one entry, spelled like the first; ask if their names differ.
 
 ### The study plan
 
@@ -91,15 +96,21 @@ when to ask), reading the table from the text layer:
 
 - Find every table with the columns `SWS` and `LP`: the semester plan
   ("Studienverlaufsplan") and the elective catalogues. Skip the change log
-  ("Änderungsdienst"), abbreviations and footnotes.
+  ("Änderungsdienst"), abbreviations, footnotes and captions between the rows,
+  also with a number in front (`2 Module sind zu wählen`).
 - Per row note identifier (`Nr.` / `Modul-ID`), name and the number in the
-  `LP` column. In the semester plan, sum the LP of an identifier that
-  appears in several semesters; in catalogues, a repeated identifier is the
-  same module. Rows without LP under a group heading are the heading's
-  parts; the heading's LP is the sum of its parts. Mark elective-slot rows.
-- **Count check:** add up the LP of the rows between two `Summe` lines and
-  compare with the `Summe` value (e.g. 30 per semester). Every mismatch
-  means a missed or misread row; resolve it before going on.
+  `LP` column. A row whose identifier has no digit (`ABC`) counts too; the
+  semester's number is no identifier. In the semester plan, sum the LP of an
+  identifier that appears in several semesters; in catalogues, a repeated
+  identifier is the same module. Rows without LP under a group heading are
+  the heading's parts, within the same table and semester; the heading can
+  stand in the name column (`MOD2 Beispielgruppe` below row `1`), and its LP
+  is the sum of its parts. Parts listed without LP below a module that has its
+  own get none. Mark elective-slot rows.
+- **Count check:** add up the LP of the rows between two `Summe` lines (or
+  from a plan's header to its first one) and compare with the `Summe` value
+  (e.g. 30 per semester). Every mismatch means a missed or misread row;
+  resolve it before going on.
 
 ### The module handbook
 
@@ -129,8 +140,8 @@ following steps 2-4 of `degree/instructions.md`:
 - **Degree file, most important:** go through the abbreviation list
   row by row and confirm every code is in the file, spelled exactly as
   printed, each exactly once (in any case: `ABC1` and `abc1` are one code
-  to the app), in list order and before any handbook-only
-  entries.
+  to the app, so list codes differing only in case share one entry), in
+  list order and before any handbook-only entries.
 - **Keys:** every required key present; no key that the schema doesn't
   define, at any level (e.g. no `day` at the top level of a timetable entry).
 - **Values:** every enum value exactly as listed in the schema (case
@@ -147,8 +158,10 @@ following steps 2-4 of `degree/instructions.md`:
   n.n: `2.3` does not exist); no `name`, `note`, `degreeProgram`,
   `professor` or `location` has an apostrophe `'` right before `,`, `]` or
   `}` (write `’` or leave it out).
-- **Dates file:** `lectureEnd` is not before `lectureStart`.
-- **Degree file:** every code only once; each description at most
+- **Dates file:** `lectureEnd` is not before `lectureStart`, and no event's
+  `endDate` before its `startDate` (check ranges over New Year).
+- **Locations file:** at least one entry; every code only once, in any case.
+- **Degree file:** at least one entry; every code only once; each description at most
   100 words per language (count them); all texts one line, no Markdown.
   `lp`, when present, is a number (not a string), equals the LP of the
   matched study plan module, and never comes from an elective slot; entries

@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -14,13 +15,16 @@ import { cn } from "@/lib/utils";
 import { AppToaster } from "@/components/ohmtools/app-toaster";
 import { ThemeProvider } from "@/components/ohmtools/theme-provider";
 import { bottomBar } from "@/lib/ohmtools/bottom-bar-height";
-import { useMedia, useStep, SHORT_QUERY } from "@/lib/ohmtools/steps";
+import { coverPages, focusTrail, followFocus, returnFocus } from "@/lib/ohmtools/page-focus";
+import { followHistory } from "@/lib/ohmtools/page-history";
+import { useStep } from "@/lib/ohmtools/steps";
+import { useBack } from "@/lib/ohmtools/use-back";
 
 type Slot = "views" | "bar" | "sidebar" | "page";
 
 type Shell = {
   slots: Partial<Record<Slot, HTMLElement>>;
-  addPage: () => () => void;
+  addPage: () => (closed: boolean) => void;
 };
 
 const ShellContext = createContext<Shell | null>(null);
@@ -31,17 +35,32 @@ export function useShell(): Shell {
   return shell;
 }
 
-export function usePage(active: boolean) {
-  const { addPage } = useShell();
-  useEffect(() => (active ? addPage() : undefined), [active, addPage]);
+function useAddedPage(active: boolean, addPage: Shell["addPage"] | undefined) {
+  const step = useStep();
+  const stepBefore = useRef(step);
+  const closed = useEffectEvent(() => step === stepBefore.current);
+  useEffect(() => {
+    if (!active || !addPage) return;
+    const remove = addPage();
+    return () => remove(closed());
+  }, [active, addPage]);
+  // Runs after every cleanup of the same commit, `remove` above included.
+  useEffect(() => {
+    stepBefore.current = step;
+  }, [step]);
+}
+
+export function usePage(active: boolean, onBack?: () => void) {
+  useAddedPage(active, useShell().addPage);
+  useBack(active && onBack !== undefined, "page", onBack);
 }
 
 // `null` outside an `AppShell` (a popup on an error screen): the caller falls
 // back to another element.
-export function usePageSlot(active: boolean): HTMLElement | null {
+export function usePageSlot(active: boolean, onBack?: () => void): HTMLElement | null {
   const shell = useContext(ShellContext);
-  const addPage = shell?.addPage;
-  useEffect(() => (active && addPage ? addPage() : undefined), [active, addPage]);
+  useAddedPage(active, shell?.addPage);
+  useBack(active, "dialog", onBack);
   return shell?.slots.page ?? null;
 }
 
@@ -49,23 +68,24 @@ export function AppShell({
   title,
   brand,
   actions,
+  toasterLabel,
   className,
   children,
 }: {
   title: string;
   brand: ReactNode;
   actions?: ReactNode;
+  toasterLabel?: string;
   className?: string;
   children: ReactNode;
 }) {
   const step = useStep();
-  const short = useMedia(SHORT_QUERY);
   const [slots, setSlots] = useState<Shell["slots"]>({});
-  const [pages, setPages] = useState(0);
+  // An object: a page that closes while another opens is a change, too.
+  const [pages, setPages] = useState({ open: 0 });
   const header = useRef<HTMLDivElement>(null);
   const brandRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
-  const viewsRef = useRef<HTMLDivElement | null>(null);
   // Stable refs: a new function each render would unset and set the slot
   // again, a state change every render.
   const refs = useMemo(() => {
@@ -79,10 +99,7 @@ export function AppShell({
       return () => set(name, undefined);
     };
     return {
-      views: (element: HTMLDivElement | null) => {
-        viewsRef.current = element;
-        return ref("views")(element);
-      },
+      views: ref("views"),
       sidebar: ref("sidebar"),
       page: ref("page"),
       bar: (element: HTMLElement | null) => {
@@ -96,39 +113,57 @@ export function AppShell({
       },
     };
   }, []);
+  const focusBefore = useRef<readonly HTMLElement[] | null>(null);
   const addPage = useCallback(() => {
-    setPages((n) => n + 1);
-    return () => setPages((n) => n - 1);
+    const before = focusTrail();
+    focusBefore.current = null;
+    setPages(({ open }) => ({ open: open + 1 }));
+    // Not closed: another step shows it as a sheet, a sidebar or a dialog.
+    return (closed: boolean) => {
+      if (closed) focusBefore.current = before;
+      setPages(({ open }) => ({ open: open - 1 }));
+    };
   }, []);
+  const pageSlot = slots.page;
+  // After the render without the page: until then the rest is inert.
+  useLayoutEffect(() => {
+    const top = coverPages(pageSlot);
+    if (focusBefore.current) returnFocus([...(top ? [top] : []), ...focusBefore.current]);
+    focusBefore.current = null;
+  }, [pages, pageSlot]);
   const shell = useMemo(() => ({ slots, addPage }), [slots, addPage]);
+  useEffect(followHistory, []);
+  useEffect(followFocus, []);
 
   const [wrap, setWrap] = useState(false);
+  const viewsSlot = slots.views;
   useLayoutEffect(() => {
     const row = header.current;
-    if (!row || step === "narrow" || short) {
+    if (!row || step === "narrow") {
       setWrap(false);
       return;
     }
     const measure = () => {
-      const views = viewsRef.current?.scrollWidth ?? 0;
-      // 49: three 16px gaps and the 1px divider.
+      const views = viewsSlot?.offsetWidth ?? 0;
+      // 41: three 16px gaps and the 1px divider, less the 8px the actions reach
+      // into the padding.
       const need =
-        (brandRef.current?.offsetWidth ?? 0) + views + (actionsRef.current?.offsetWidth ?? 0) + 49;
+        (brandRef.current?.offsetWidth ?? 0) + views + (actionsRef.current?.offsetWidth ?? 0) + 41;
       const style = getComputedStyle(row);
       const room = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       setWrap(views > 0 && need > room);
     };
     const observer = new ResizeObserver(measure);
-    for (const element of [row, brandRef.current, actionsRef.current, viewsRef.current]) {
+    for (const element of [row, brandRef.current, actionsRef.current, viewsSlot]) {
       if (element) observer.observe(element);
     }
     measure();
     return () => observer.disconnect();
-  }, [step, short]);
+  }, [step, viewsSlot]);
 
-  const inert = pages > 0;
+  const inert = pages.open > 0;
   const views = (
-    <div ref={refs.views} className="flex w-max min-w-0 items-center gap-4 empty:hidden" />
+    <div ref={refs.views} className="flex w-max shrink-0 items-center gap-4 empty:hidden" />
   );
 
   return (
@@ -195,7 +230,7 @@ export function AppShell({
             aria-hidden
             className="fixed inset-x-0 top-0 z-40 hidden h-[calc(env(safe-area-inset-top)+12px)] bg-background supports-[-webkit-touch-callout:none]:[@media(display-mode:standalone)]:[@media(height>=600px),(orientation:portrait)]:block"
           />
-          <AppToaster />
+          <AppToaster containerAriaLabel={toasterLabel} />
         </div>
       </ThemeProvider>
     </ShellContext>

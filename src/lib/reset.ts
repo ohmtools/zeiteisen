@@ -1,3 +1,5 @@
+import { dropCatalogResponses } from "@/lib/catalog";
+import { setLeaving } from "@/lib/refresh";
 import {
   ACTIVE_KEY,
   CATALOG_KEY,
@@ -60,7 +62,12 @@ export async function deleteAppFiles(): Promise<void> {
 }
 
 export async function resetAndReload(parts: readonly DataPart[]): Promise<boolean> {
-  if (!deleteData(parts)) return false;
+  setLeaving(true);
+  if (!deleteData(parts)) {
+    setLeaving(false);
+    return false;
+  }
+  if (parts.includes("catalog") || parts.includes("settings")) await dropCatalogResponses();
   if (parts.includes("app")) await deleteAppFiles();
   location.reload();
   return true;

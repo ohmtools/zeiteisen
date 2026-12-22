@@ -1,6 +1,12 @@
 import { expect, it } from "vitest";
 import { subject } from "@/lib/primitives/fixtures.test-util";
-import { readDegreeFile, readDatesFile, readLocationsFile, readTimetableFiles } from "@/lib/upload";
+import {
+  backwardEvents,
+  readDegreeFile,
+  readDatesFile,
+  readLocationsFile,
+  readTimetableFiles,
+} from "@/lib/upload";
 
 const file = (name: string, content: unknown) =>
   new File([typeof content === "string" ? content : JSON.stringify(content)], name);
@@ -40,7 +46,31 @@ it("reads a dates file", async () => {
   expect("error" in (await readDatesFile(file("dates.json", { year: 1 })))).toBe(true);
 });
 
-it("reads locations and degrees", async () => {
+it("names the events that end before they start, capped", async () => {
+  const event = (title: string, startDate: string, endDate?: string) => ({
+    title: { de: title, en: title },
+    startDate,
+    endDate,
+    noLectures: true,
+  });
+  const read = async (events: unknown[]) => {
+    const dates = { year: 2026, lectureStart: "2026-10-01", lectureEnd: "2027-01-22", events };
+    const result = await readDatesFile(file("dates.json", dates));
+    return "data" in result ? backwardEvents(result.data) : null;
+  };
+  expect(
+    await read([
+      event("Christmas", "2026-12-24", "2026-01-06"),
+      event("One day", "2026-11-01", "2026-11-01"),
+      event("No end", "2026-11-18"),
+      event("Easter", "2027-04-01", "2027-04-06"),
+    ]),
+  ).toEqual(["Christmas"]);
+  const many = Array.from({ length: 7 }, (_, i) => event("E" + i, "2026-12-24", "2026-12-01"));
+  expect((await read(many))?.length).toBe(6);
+});
+
+it("reads locations and degrees, refusing a file that lists none", async () => {
   const locations = { locations: [{ code: "WE", name: "Wassertorstraße" }] };
   expect(await readLocationsFile(file("l.json", locations))).toEqual({ data: locations });
   const degrees = {

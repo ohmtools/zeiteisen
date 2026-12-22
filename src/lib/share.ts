@@ -44,14 +44,14 @@ export function decodeShare(query: string): SharedTimetable[] | null {
 export function decodeShareInput(input: string): SharedTimetable[] | null {
   const text = input.trim();
   if (!text) return null;
-  const at = text.indexOf("#");
+  const link = text.indexOf("#v=");
+  const at = link < 0 ? text.indexOf("#") : link;
   const [query] = (at < 0 ? text : text.slice(at + 1)).split(/\s/);
   return decodeShare(query.replace(/[.,;:!?)\]>'"]+$/, ""));
 }
 
 export function payloadFromLocation(): SharedTimetable[] | null {
-  const query = window.location.hash.slice(1);
-  return query ? decodeShare(query) : null;
+  return decodeShareInput(window.location.hash);
 }
 
 export function shareUrl(query: string): string {

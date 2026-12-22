@@ -1,7 +1,7 @@
 import { m } from "@/i18n";
 import { nameTaken, profileByName, type Profile, type ProfileName } from "@/lib/primitives/profile";
 import { normalizeName, sameName, uniqueName } from "@/lib/primitives/name";
-import type { Subjects } from "@/lib/primitives/subject";
+import { sameSubject, type Subjects } from "@/lib/primitives/subject";
 import type { Timetable, TimetableSubjectExtra } from "@/lib/primitives/timetable";
 
 export type ProfilesState = { profiles: Profile[]; active: ProfileName };
@@ -86,6 +86,20 @@ export function withTimetableRestored(
   after: Subjects<TimetableSubjectExtra>,
 ): Profile {
   const held = profile.timetables.find((one) => one.name === before.name);
-  if (profile.locked || !held || held.subjects !== after) return profile;
+  if (profile.locked || !held || !sameSubjects(held.subjects, after)) return profile;
   return { ...profile, timetables: profile.timetables.map((one) => (one === held ? before : one)) };
+}
+
+function sameSubjects(
+  a: Subjects<TimetableSubjectExtra>,
+  b: Subjects<TimetableSubjectExtra>,
+): boolean {
+  if (a === b) return true;
+  return (
+    a.length === b.length &&
+    a.every(
+      (subject, { enabled }, i) =>
+        enabled === b.getExtra(i).enabled && sameSubject(subject, b.getSubject(i)),
+    )
+  );
 }

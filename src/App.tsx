@@ -21,6 +21,7 @@ import type { EditRequest } from "@/components/SubjectEditor";
 import type { CategoryRef } from "@/components/GroupTree";
 import { Button } from "@/components/ui/button";
 import type { DetailActions } from "@/components/SubjectBlock";
+import { useBlockFocus } from "@/hooks/useBlockFocus";
 import { useCatalog } from "@/hooks/useCatalog";
 import { useCatalogSources } from "@/hooks/useCatalogSources";
 import { useInstallHint } from "@/hooks/useInstallHint";
@@ -30,19 +31,21 @@ import { useOnline } from "@/hooks/useOnline";
 import { useOwnData } from "@/hooks/useOwnData";
 import { useSemesterDates } from "@/hooks/useSemesterDates";
 import { useProfiles } from "@/hooks/useProfiles";
-import { useStripSharedUrl } from "@/hooks/useShareLink";
+import { useReloadOnNewLink, useStripSharedUrl } from "@/hooks/useShareLink";
 import { Catalog, CatalogKind, degreeProgramOf } from "@/lib/primitives/catalog";
 import type { SubjectInformation } from "@/lib/primitives/meta";
-import { uniqueName } from "@/lib/primitives/name";
+import { normalizeName, uniqueName } from "@/lib/primitives/name";
 import { isKnownSharedProfile, type Profile, type ProfileName } from "@/lib/primitives/profile";
 import { Subjects, type Day, type Subject } from "@/lib/primitives/subject";
 import type { TimetableName } from "@/lib/primitives/timetable";
 import { categoriesOf } from "@/lib/primitives/tree";
 import { dayOf, eventsForWeek } from "@/lib/primitives/week";
 import {
+  columnOf,
   type Entry,
   generalEntries,
   nextWeekWithEntries,
+  shortestMinutes,
   weekEntries,
   weekFilterMatches,
   type WeekFilter,
@@ -61,6 +64,7 @@ import {
 } from "@/lib/mentions";
 import { insertInline, insertLine } from "@/lib/notes";
 import { payloadFromLocation } from "@/lib/share";
+import { type Kept, keptPrefix, keptRenamed } from "@/lib/groupToggle";
 import { sameHighlight, type Highlight, type SubjectRef } from "@/lib/link";
 import { useArea, usePanels } from "@/lib/ohmtools/open-state";
 import { toast } from "@/lib/ohmtools/toast";
@@ -118,15 +122,23 @@ export default function App() {
     setPickedWeek(null);
     setPickedDay(null);
   };
-  const atToday = weekTime === shownWeek(null, now) && day === shownDay(null, now, weekTime);
+  const atToday =
+    weekTime === shownWeek(null, now) &&
+    (step !== "narrow" || day === shownDay(null, now, weekTime));
   const sources = useCatalogSources();
   const dates = useSemesterDates(sources);
   const own = useOwnData();
-  const [view, setView] = useState<View>(() => defaultView(dates.dates, new Date()));
+  const [opened] = useState(() => new Date());
+  const [firstDates, setFirstDates] = useState(dates.dates);
+  if (firstDates === null && dates.dates !== null) setFirstDates(dates.dates);
+  const [pickedView, setView] = useState<View | null>(null);
+  const view = pickedView ?? defaultView(firstDates, opened);
   const [filter, setFilter] = useState<WeekFilter>("all");
   const online = useOnline();
   const {
     catalog,
+    searching: catalogSearching,
+    unreachable: catalogUnreachable,
     refresh: refreshCatalog,
     fetchJson: fetchCatalogJson,
     dropFor: dropCatalogFor,
@@ -134,7 +146,7 @@ export default function App() {
   } = useCatalog({
     mode: sources.mode,
     url: sources.url,
-    sources: sources.sources,
+    sources: dates.sources,
     onDates: dates.install,
     // Another catalog is about to install its own dates: no toast about the old
     // ones.
@@ -168,10 +180,16 @@ export default function App() {
   const [updating, setUpdating] = useState<TimetableName | null>(null);
   const [editing, setEditing] = useState<EditRequest | null>(null);
   const [copying, setCopying] = useState<Subject | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const blockFocus = useBlockFocus(
+    gridRef,
+    editing !== null || copying !== null || subjectInfo !== null,
+  );
   useStripSharedUrl(importing);
+  useReloadOnNewLink();
   const timetables = profiles.timetables;
   const hasTimetables = timetables.length > 0;
-  const welcome = !hasTimetables && profiles.profiles.length <= 1;
+  const welcome = !hasTimetables && !profiles.locked && profiles.profiles.length <= 1;
 
   const panels = usePanels<Panel>({
     initial: currentStep() === "wide" && !welcome ? ["notes"] : [],
@@ -185,9 +203,10 @@ export default function App() {
     if (!welcome && panel === null && step === "wide") panels.show("notes", { motion: false });
   }
   const [category, setCategory] = useState<CategoryRef | null>(null);
+  const [kept, setKept] = useState<ReadonlyMap<string, Kept>>(new Map());
   const [highlight, setHighlight] = useState<Highlight | null>(null);
   const [notesByKey, setNotesByKey] = useState(false);
-  const openPanel = (next: Panel | null) => {
+  const openPanel = (next: Panel | null, { motion = true } = {}) => {
     const also = () => {
       setNotesByKey(false);
       if (next !== "groups") {
@@ -196,7 +215,7 @@ export default function App() {
         setHighlight(null);
       }
     };
-    if (next) panels.show(next, { also });
+    if (next) panels.show(next, { also, motion });
     else panels.hideAll({ also });
   };
 
@@ -208,7 +227,6 @@ export default function App() {
     notesRef.current = handle;
     placeCaret(caretPending, handle);
   };
-  const gridRef = useRef<HTMLDivElement>(null);
   const onNotesShortcut = useEffectEvent((event: KeyboardEvent) => {
     if (!isNotesShortcut(event) || currentStep() === "narrow") return;
     event.preventDefault();
@@ -254,19 +272,24 @@ export default function App() {
     const done = setTimeout(() => setBlockFlash(null), 1600);
     return () => clearTimeout(done);
   }, [blockFlash]);
-  const [noteReveal, setNoteReveal] = useState<{ start: number; nonce: number } | null>(null);
   const nonce = useRef(0);
+  const [noteReveal, setNoteReveal] = useState<{ start: number } | null>(null);
   const openNote = (start: number) => {
     openPanel("notes");
-    setNoteReveal({ start, nonce: ++nonce.current });
+    setNoteReveal({ start });
   };
+  useEffect(() => {
+    if (!noteReveal) return;
+    const done = setTimeout(() => setNoteReveal(null), 1600);
+    return () => clearTimeout(done);
+  }, [noteReveal]);
   const mentionInNotes = (entry: Entry) => {
     const line = insertLine(notes, notes.length, "- [ ] ");
     const next = insertInline(line.text, line.caret, mentionToken(entry));
     setNotes(next.text);
     caretPending.current = next.caret;
     flushSync(() => {
-      openPanel("notes");
+      openPanel("notes", { motion: false });
       settings.hide({ motion: false });
     });
     placeCaret(caretPending, notesRef.current);
@@ -306,6 +329,7 @@ export default function App() {
           label: m.undo(),
           onClick: () => {
             if (notesNow.current === text) setNotes(old);
+            else toast.error(m.toast_undo_refused());
           },
         },
       });
@@ -316,7 +340,10 @@ export default function App() {
     ...profiles,
     editSubjects: watched(profiles.editSubjects, true),
     replaceTimetable: watched(profiles.replaceTimetable, true),
-    removeSubject: watched(profiles.removeSubject, false),
+    removeSubject: watched((name: TimetableName, index: number) => {
+      blockFocus.classDeleted();
+      profiles.removeSubject(name, index);
+    }, false),
     removeTimetable: watched(profiles.removeTimetable, false),
     remove: watched(profiles.remove, false),
   };
@@ -349,7 +376,7 @@ export default function App() {
     defaultCatalogUrl: DEFAULT_CATALOG_URL,
     onCatalogUrl: (url) => {
       dropCatalogFor({ mode: sources.mode, url });
-      sources.setUrl(url);
+      return sources.setUrl(url);
     },
     datesManual: dates.manual,
     onUploadDates: (file) => void dates.upload(file),
@@ -366,6 +393,17 @@ export default function App() {
     onAddDegrees: own.addDegrees,
     onRemoveDegrees: own.removeDegrees,
     profileCount: profiles.profiles.length,
+    current: {
+      profiles: profiles.profiles,
+      active: profiles.activeName,
+      dates: dates.dates,
+      locations: own.locations,
+      degrees: own.degrees,
+      sources: dates.sources,
+      catalogMode: sources.mode,
+      catalogUrl: sources.url,
+      notes,
+    },
   };
 
   let week: WeekView | null = null;
@@ -390,15 +428,27 @@ export default function App() {
   const actions: DetailActions = {
     locked: profiles.locked,
     onDisable: (entry) => profiles.setEnabled(entry.timetableName, [entry.index], false),
-    onEdit: (entry) => setEditing({ name: entry.timetableName, index: entry.index }),
-    onCopy: (entry) => setCopying(entry.subject),
+    onEdit: (entry) => {
+      blockFocus.dialogOpensFromDetails();
+      setEditing({ name: entry.timetableName, index: entry.index });
+    },
+    onCopy: (entry) => {
+      blockFocus.dialogOpensFromDetails();
+      setCopying(entry.subject);
+    },
     onJump: (entry) => jumpToGroup({ timetableName: entry.timetableName, index: entry.index }),
-    onInfo: setSubjectInfo,
+    onInfo: (info) => {
+      blockFocus.dialogOpensFromDetails();
+      setSubjectInfo(info);
+    },
     mentionsOf: (entry) => mentions.filter((mention) => matches(mention, entry)),
     onOpenNote: openNote,
     onMention: mentionInNotes,
   };
-  const onScreen = step === "narrow" ? entries.filter((entry) => entry.day === day) : entries;
+  const onScreen =
+    step === "narrow"
+      ? entries.filter((entry) => columnOf(entry.day, entry.meeting) === day)
+      : entries;
   const jumpToMention = (mention: MentionTarget) => {
     const status = mentionResolver(profiles.profiles, profiles.activeName, dates.dates, now).status(
       mention,
@@ -415,7 +465,7 @@ export default function App() {
       const date = next.meeting.date!;
       setView("week");
       // The day goes along: `pickDay` would bind it to the week picked so far.
-      pickWeek(startOfISOWeek(parseISO(date)), dayOfDate(date));
+      pickWeek(startOfISOWeek(parseISO(date)), columnOf(dayOfDate(date), next.meeting));
     }
     setBlockFlash({ mention, nonce: ++nonce.current });
     if (currentStep() !== "wide") openPanel(null);
@@ -471,7 +521,11 @@ export default function App() {
         }
         action={
           next && (
-            <Button variant="secondary" className="w-full" onClick={() => pickWeek(next.start)}>
+            <Button
+              variant="secondary"
+              className="w-full"
+              onClick={() => pickWeek(next.start, columnOf(next.first.day, next.first))}
+            >
               {m.week_empty_jump({ date: shortDate(startOfISOWeek(next.start)) })}
             </Button>
           )
@@ -480,18 +534,26 @@ export default function App() {
     );
   }
 
+  const weekNav = (
+    <WeekNav
+      value={weekStart}
+      onChange={pickWeek}
+      onToday={pickToday}
+      atToday={atToday}
+      step={step}
+      className={step === "narrow" ? "w-full justify-between" : undefined}
+    />
+  );
+  const weekFilter = <WeekFilterSwitch value={filter} onChange={setFilter} />;
+  const inView = view === "week" ? weekNav : weekFilter;
   const weekControl =
-    view === "week" ? (
-      <WeekNav
-        value={weekStart}
-        onChange={pickWeek}
-        onToday={pickToday}
-        atToday={atToday}
-        step={step}
-        className={step === "narrow" ? "w-full justify-between" : undefined}
-      />
+    step === "narrow" ? (
+      inView
     ) : (
-      <WeekFilterSwitch value={filter} onChange={setFilter} />
+      <div className="grid items-center *:col-start-1 *:row-start-1">
+        <div className={cn(view !== "week" && "invisible")}>{weekNav}</div>
+        <div className={cn(view === "week" && "invisible")}>{weekFilter}</div>
+      </div>
     );
 
   const profileMenu = (
@@ -503,7 +565,10 @@ export default function App() {
         catalog={catalog}
         onSelect={profiles.select}
         onOpenAdd={() => setPicking("new-profile")}
-        onRename={profiles.rename}
+        onRename={(from, to) => {
+          profiles.rename(from, to);
+          setKept(keptRenamed(kept, keptPrefix(from), keptPrefix(normalizeName(to))));
+        }}
         onDuplicate={profiles.duplicate}
         onRemove={watchedProfiles.remove}
         onOpenImport={() => setImporting(true)}
@@ -521,7 +586,7 @@ export default function App() {
           title: m.notes_title(),
           actions: (
             <Suspense fallback={null}>
-              <NotesActions notes={notes} onChange={setNotes} />
+              <NotesActions notes={notes} now={() => notesNow.current} onChange={setNotes} />
             </Suspense>
           ),
         }
@@ -556,6 +621,7 @@ export default function App() {
   const panelBody =
     shownPanel === "groups" ? (
       <GroupTree
+        profileName={profiles.activeName}
         timetables={timetables}
         locked={profiles.locked}
         catalog={catalog}
@@ -564,8 +630,14 @@ export default function App() {
         category={category}
         onCategory={setCategory}
         onSetEnabled={profiles.setEnabled}
+        kept={kept}
+        onKept={setKept}
         onUpdate={setUpdating}
-        onRename={profiles.renameTimetable}
+        onRename={(from, to) => {
+          profiles.renameTimetable(from, to);
+          const prefix = (name: string) => keptPrefix(profiles.activeName, name);
+          setKept(keptRenamed(kept, prefix(from), prefix(normalizeName(to))));
+        }}
         onRemove={watchedProfiles.removeTimetable}
         onEdit={setEditing}
         onAddTimetables={() => setPicking("add")}
@@ -618,6 +690,7 @@ export default function App() {
             welcome={welcome}
           />
         }
+        toasterLabel={m.app_toasts()}
       >
         {!welcome && (
           <>
@@ -646,6 +719,8 @@ export default function App() {
         <div
           ref={gridRef}
           tabIndex={-1}
+          onClickCapture={blockFocus.onPressCapture}
+          onKeyDownCapture={blockFocus.onPressCapture}
           className="flex min-h-0 min-w-0 flex-1 flex-col p-4 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] outline-none compact:p-6 compact:pr-[max(1.5rem,env(safe-area-inset-right))] compact:pl-[max(1.5rem,env(safe-area-inset-left))] short:py-3"
         >
           {welcome ? (
@@ -660,6 +735,7 @@ export default function App() {
           ) : (
             <TimetableGrid
               entries={entries}
+              shortest={shortestMinutes(timetables, entries)}
               week={week}
               step={step}
               short={short}
@@ -699,6 +775,8 @@ export default function App() {
             profiles={watchedProfiles}
             catalog={offerCatalog}
             online={online}
+            catalogSearching={online && catalogSearching}
+            catalogUnreachable={!online || catalogUnreachable}
             picking={picking}
             onPickingChange={setPicking}
             updating={updating}

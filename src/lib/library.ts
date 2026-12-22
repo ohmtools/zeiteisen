@@ -101,6 +101,12 @@ export function libraryRows({
   return [...fresh, ...sorted];
 }
 
+export function folderOf(row: LibraryRow): string {
+  const { origin } = row.source;
+  if (row.kind !== "catalog" || origin.kind !== "catalog") return "";
+  return origin.path.split("/").slice(0, -1).join("/");
+}
+
 export function blockedRows(rows: LibraryRow[], picked: ReadonlySet<string>): Set<string> {
   const blocked = new Set<string>();
   const claimed = new Set<SubjectsHash>();

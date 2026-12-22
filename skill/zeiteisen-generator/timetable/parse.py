@@ -6,15 +6,19 @@ Usage:
 
 What it does (see instructions.md in this folder for the rules it implements):
   1. Renders the page at 300 dpi (pdftoppm) and finds every outlined box
-     (thin rectangular outlines of any saturated colour).
+     (thin rectangular outlines of any saturated colour) and, inside the
+     grid, every box filled with such a colour.
   2. Uses boxes labelled with a time range (8:00-9:30, 8.00 - 9.30, ...) as
      the row grid and boxes labelled with a day (German or English, plus a
      Saturday/block column) as day columns.
   3. Assigns text-layer lines (pdftotext -bbox-layout) to boxes by centre.
   4. Parses each box (prefix, NAME:KIND:GROUP, brackets, professors, room,
      #bei Bedarf) and converts box edges to times (linear interpolation,
-     rounded to 15 min, gaps snap to the nearer row boundary).
-  5. Cross-checks: red pixels in a box must match a printed repeat prefix.
+     rounded to 15 min, gaps snap to the nearer row boundary). A cell that
+     prints dates is only reported (instructions rule 9).
+  5. Cross-checks: red pixels in a box must match a printed repeat prefix,
+     every text inside the grid must lie in a detected box, and no class may
+     stand on a later page (only the first is read).
   6. Prints a review table and a list of ISSUES, and writes
      <outdir>/timetable_<code>_<half><year>.timetable.
 
@@ -23,22 +27,30 @@ It was built on one faculty's layout (see instructions.md in this folder,
 work. It is a drafting aid, not an oracle. Always look at the rendered page (the
 PNG is written next to the output as <code>_page.png) and check the review
 table against it. Exit code 0 = no issues found; 2 = issues found (resolve
-them, usually by asking the user, before delivering); 1 = could not parse.
+them, usually by asking the user, before delivering); 1 = could not parse;
+3 = something it needs is missing (install it and run again).
 Needs: poppler-utils, pillow, numpy, scipy.
 """
 
 import argparse
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-import numpy as np
-from PIL import Image
-from scipy import ndimage
+try:
+    import numpy as np
+    from PIL import Image
+    from scipy import ndimage
+except ImportError as exc:
+    print(
+        f"{exc.name} missing: run `pip install numpy pillow scipy --break-system-packages`"
+    )
+    sys.exit(3)
 
 DPI = 300
 SCALE = DPI / 72
@@ -66,7 +78,9 @@ DAY_ORDER = ["monday", "tuesday", "wednesday", "thursday", "friday", "other"]
 def _schema_enums():
     """Allowed kinds and weekly repeat types come from timetable/schema.json, so
     a schema update is picked up without editing this script."""
-    schema = json.loads((Path(__file__).resolve().parent / "schema.json").read_text())
+    schema = json.loads(
+        (Path(__file__).resolve().parent / "schema.json").read_text(encoding="utf-8")
+    )
     item = schema["items"]["properties"]
     kinds = tuple(item["kind"]["items"]["enum"])
     types = ()
@@ -82,6 +96,16 @@ ROOM = re.compile(r"\b[A-Z]{2,3}\.\d{2,4}[a-z]?\b")
 TIME_LABEL = re.compile(
     r"^(\d{1,2})[:.](\d{2})\s*(?:-|–|bis)\s*(\d{1,2})[:.](\d{2})(?:\s*Uhr)?$"
 )
+# "10.10.", "10.10.2026", "10. Oktober", "2026-10-10", or the word before a list of dates
+PRINTED_DATE = re.compile(
+    r"\bTermine?\b|\b\d{4}-\d{2}-\d{2}\b"
+    r"|\b\d{1,2}\.\s?(?:\d{1,2}\.\s?(?:\d{4}|\d{2})?(?!\d)"
+    r"|(?:Jan|Feb|Mär|Apr|Mai\b|Jun|Jul|Aug|Sep|Okt|Nov|Dez))"
+)
+# "INFO " where this script writes it, not in the cell text a message quotes
+DECIDED = re.compile(r"(?:(?:\w+ )?box@\S+: )?INFO ")
+# characters a file name cannot hold (SKILL.md, "File names")
+FORBIDDEN_NAME = re.compile(r'[<>:"/\\|?*\x00-\x1f\x7f]+')
 # A bracket hint with a trailing programme code (another timetable), e.g. "MOD:SU XYZ4".
 PROGRAMME_SUFFIX = re.compile(r"^(\S+)\s+(\S+)$")
 
@@ -106,11 +130,13 @@ def render(pdf, workdir):
 
 
 def find_boxes(img):
-    """Thin rectangular outlines of any saturated colour (or dark lines as fallback)."""
+    """Thin rectangular outlines of any saturated colour (or dark lines as fallback),
+    and separately what is filled with it. The caller places the solid ones: a
+    logo or a marker is solid too."""
     sat = img.max(axis=2) - img.min(axis=2)
     for mask in (sat > 120, img.max(axis=2) < 90):
         lab, _ = ndimage.label(mask)
-        out = []
+        out, solid = [], []
         for i, sl in enumerate(ndimage.find_objects(lab), 1):
             y0, y1, x0, x1 = sl[0].start, sl[0].stop, sl[1].start, sl[1].stop
             h, w = y1 - y0, x1 - x0
@@ -119,16 +145,18 @@ def find_boxes(img):
             filled = (lab[sl] == i).sum()
             if filled < 0.35 * h * w:  # an outline, not a filled blob or text
                 out.append((x0, y0, x1, y1))
+            else:
+                solid.append((x0, y0, x1, y1))
         if len(out) >= 10:
-            return sorted(out, key=lambda t: (t[0], t[1]))
-    return []
+            return sorted(out, key=lambda t: (t[0], t[1])), solid
+    return [], []
 
 
 def text_lines(pdf):
     xml = subprocess.run(
-        ["pdftotext", "-bbox-layout", "-f", "1", "-l", "1", str(pdf), "-"],
+        ["pdftotext", "-enc", "UTF-8", "-bbox-layout", "-f", "1", "-l", "1", str(pdf), "-"],
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         check=True,
     ).stdout
     root = ET.fromstring(re.sub(r'xmlns="[^"]+"', "", xml))
@@ -151,10 +179,26 @@ def text_lines(pdf):
     return lines
 
 
+def later_pages(pdf):
+    """The plain text of every page after the first."""
+    text = subprocess.run(
+        ["pdftotext", "-enc", "UTF-8", str(pdf), "-"],
+        capture_output=True,
+        encoding="utf-8",
+        check=True,
+    ).stdout
+    return text.split("\f")[1:]
+
+
 def inside(line, box):
     x0, y0, x1, y1 = box
     cx, cy = (line["x0"] + line["x1"]) / 2, (line["y0"] + line["y1"]) / 2
     return x0 < cx < x1 and y0 < cy < y1
+
+
+def holds(box, other):
+    """The centre of the box `other` lies in `box`."""
+    return inside(dict(zip(("x0", "y0", "x1", "y1"), other)), box)
 
 
 def to_min(h, m):
@@ -217,6 +261,11 @@ def parse_box(line_texts, issues, where, prefixes=PREFIXES, kinds=KINDS, room=RO
     rooms = room.findall(full)
     if len(rooms) != 1:
         issues.append(f"{where}: expected exactly one room, found {rooms}: {full!r}")
+    if PRINTED_DATE.search(room.sub(" ", full)):
+        issues.append(
+            f"{where}: cell prints dates, so not every week but type I with one entry "
+            f"per date (instructions rule 9): {full!r}"
+        )
     rtype, title, profs = "A", None, []
     for i, ln in enumerate(line_texts):
         t = re.sub(r"\[[^\]]*\]", " ", ln)
@@ -296,10 +345,24 @@ def main():
     )
     ap.add_argument("--code", help="timetable code, if the header cannot be parsed")
     ap.add_argument(
+        "--semester",
+        help="e.g. winter2026 or summer2027, if the header cannot be parsed",
+    )
+    ap.add_argument(
         "--degree-program",
         help="name of the degree file without .degree (e.g. B-ABC), set on every entry",
     )
     args = ap.parse_args()
+    # names and codes hold more than the console encoding of Windows does
+    sys.stdout.reconfigure(encoding="utf-8")
+    for tool in ("pdftotext", "pdftoppm"):
+        if not shutil.which(tool):
+            print(f"{tool} missing: install poppler-utils and run again")
+            return 3
+    semester = re.fullmatch(r"(winter|summer)(\d{4})", args.semester or "")
+    if args.semester and not semester:
+        print(f"--semester {args.semester!r}: write it like winter2026 or summer2027")
+        return 1
     prefixes = tuple(args.prefixes.split(",")) if args.prefixes else PREFIXES
     kinds = tuple(args.kinds.split(",")) if args.kinds else KINDS
     room_re = re.compile(args.room_regex) if args.room_regex else ROOM
@@ -309,7 +372,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         png, img = render(args.pdf, tmp)
-        boxes = find_boxes(img)
+        boxes, solid = find_boxes(img)
         lines = text_lines(args.pdf)
         if not boxes:
             print(
@@ -323,17 +386,23 @@ def main():
             key=lambda l: l["x0"],
         )
         header = " ".join(l["text"] for l in head)
-        # "Winter 26/27", "Winter 2026/27", "Sommer 2027"
-        m = re.search(r"(Winter|Sommer|Summer)\s*(\d{4}|\d{2})(?!\d)(?:/\d{2})?", header)
+        # "Winter 26/27", "Winter 2026/27", "Sommer 2027", "Wintersemester 2026/27"
+        m = re.search(
+            r"(Winter|Sommer|Summer)(?:\s*[Ss]emester)?\s*(\d{4}|\d{2})(?!\d)", header
+        )
         # the code is printed at the right end of the header, after "Fakultät <faculty>"
-        code_m = re.search(r"Fakultät\s+\S+\s+([A-Z][A-Za-z0-9-]*)\s*$", header)
-        if not m:
+        code_m = re.search(r"Fakultät\s+\S+\s+([A-Z]\S*)\s*$", header)
+        if semester:
+            half, year = semester.group(1), int(semester.group(2))
+        elif m:
+            half = "winter" if m.group(1) == "Winter" else "summer"
+            year = int(m.group(2)) if len(m.group(2)) == 4 else 2000 + int(m.group(2))
+        else:
             print(
-                f"No Winter/Sommer semester in header {header!r}; read it from the image or ask."
+                f"No Winter/Sommer semester in header {header!r}; read it from the image "
+                f"and rerun with --semester (ask the user if it is not printed)."
             )
             return 1
-        half = "winter" if m.group(1) == "Winter" else "summer"
-        year = int(m.group(2)) if len(m.group(2)) == 4 else 2000 + int(m.group(2))
         code = args.code or (code_m.group(1) if code_m else None)
         if not code:
             print(
@@ -341,6 +410,16 @@ def main():
                 f"and rerun with --code (ask the user if it is not printed)."
             )
             return 1
+        printed, code = code, FORBIDDEN_NAME.sub("-", code)
+        if code != printed:
+            issues.append(f"INFO code {printed!r} is written {code!r} in the file names")
+
+        class_title = re.compile(r"\S:(?:%s)\b" % "|".join(map(re.escape, kinds)))
+        for n, text in enumerate(later_pages(args.pdf), 2):
+            if class_title.search(text):
+                issues.append(
+                    f"page {n} holds classes too, but only page 1 is read; do that page by hand"
+                )
 
         # Classify boxes: time labels, day headers, subjects
         rows, days, subjects = [], [], []
@@ -366,6 +445,32 @@ def main():
         if len(days) != 6:
             issues.append(f"INFO {len(days)} day columns found: {dnames}")
 
+        def columns(box):
+            return [d for a, e, d in days if a - 10 <= box[0] and box[2] <= e + 10]
+
+        grid = (
+            min(a for a, _, _ in days),
+            rows[0][0],
+            max(e for _, e, _ in days),
+            max(bot for _, bot, _, _ in rows),
+        )
+        # a solid box is a class unless it is a marker in an outlined box or the
+        # ground behind some; a frame around the whole grid is no such box
+        outlined = [b for b, _ in subjects if len(columns(b)) == 1]
+        subjects += [
+            (s, "")
+            for s in solid
+            if holds(grid, s) and not any(holds(b, s) or holds(s, b) for b in outlined)
+        ]
+        subjects.sort()
+        found = [b for b, _ in subjects if len(columns(b)) == 1]
+        for l in lines:
+            if inside(l, grid) and not any(inside(l, b) for b in found):
+                issues.append(
+                    f"text {l['text']!r} at x{l['x0']:.0f},y{l['y0']:.0f} is in no "
+                    f"detected box; a class may be missing, check the image"
+                )
+
         r, g, bl = img[..., 0], img[..., 1], img[..., 2]
         red = (r > 200) & (g < 80) & (bl < 80)
         border = (
@@ -374,7 +479,7 @@ def main():
         result = []
         for b, _ in subjects:
             x0, y0, x1, y1 = b
-            col = [d for a, e, d in days if a - 10 <= x0 and x1 <= e + 10]
+            col = columns(b)
             where = f"box@x{x0},y{y0}"
             if len(col) != 1:
                 issues.append(f"{where}: cannot assign to one day column")
@@ -450,7 +555,7 @@ def main():
     out = outdir / f"timetable_{code}_{half}{year}.timetable"
     out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\nwrote {out}")
-    real = [i for i in issues if "INFO " not in i]
+    real = [i for i in issues if not DECIDED.match(i)]
     if issues:
         print("\nISSUES:")
         for i in issues:

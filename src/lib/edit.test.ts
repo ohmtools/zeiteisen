@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dated, subject, timetable, weekly } from "@/lib/primitives/fixtures.test-util";
+import { subjectSchema } from "@/lib/primitives/subject";
 import { draftOf, nextDate, subjectOfDraft, suggestionsFor, withDates } from "@/lib/edit";
 
 describe("draft round trip", () => {
@@ -47,6 +48,16 @@ describe("draft round trip", () => {
     expect(subjectOfDraft({ ...draftOf(), name: "M1", type: "I" }).problems).toEqual(["dates"]);
   });
 
+  it("refuses a date typed without its full year", () => {
+    const slot = { professor: "", location: "", start: "08:00", end: "09:30" };
+    const on = (date: string) =>
+      subjectOfDraft({ ...draftOf(), name: "M1", type: "I", dates: [{ ...slot, date }] }).problems;
+    expect(on("2026-02-13")).toEqual([]);
+    for (const date of ["", "0026-02-13", "9999-01-01", "12026-02-13"]) {
+      expect(on(date)).toEqual(["date"]);
+    }
+  });
+
   it("refuses a text the hash could not tell apart, wherever it is typed", () => {
     const slot = { professor: "", location: "", start: "08:00", end: "09:30" };
     const draft = { ...draftOf(), name: "M1", slot };
@@ -77,6 +88,33 @@ describe("dates", () => {
     expect(nextDate({ ...base, dates: [] }, new Date(2026, 0, 1)).date).toBe("2026-01-01");
   });
 
+  it("starts over from today after a date without its full year", () => {
+    const typo = { ...base, dates: [{ ...base.dates[0], date: "0026-02-13" }] };
+    expect(nextDate(typo, new Date(2026, 0, 1)).date).toBe("2026-01-08");
+  });
+
+  it("lists a day's slots by the clock, though they are stored in the hash's order", () => {
+    const at = (hour: number, minute: number, end: [number, number]) => ({
+      professor: "",
+      location: "",
+      date: "2026-10-24",
+      startTime: { hour, minute },
+      endTime: { hour: end[0], minute: end[1] },
+    });
+    const block = subjectSchema.parse(
+      subject("BS", {
+        repeat: { type: "I", dates: [at(8, 0, [9, 30]), at(9, 45, [11, 15]), at(14, 0, [15, 30])] },
+      }),
+    );
+    const draft = draftOf(block);
+    expect(draft.dates.map((one) => one.start)).toEqual(["08:00", "09:45", "14:00"]);
+    expect(nextDate(draft, new Date(2026, 0, 1))).toMatchObject({
+      date: "2026-10-31",
+      start: "14:00",
+    });
+    expect(subjectOfDraft(draft)).toEqual({ subject: block, problems: [] });
+  });
+
   it("keeps a picked date's own time and gives new ones the last date's", () => {
     const own = { ...base, dates: [{ ...base.dates[0], start: "10:00", end: "11:00" }] };
     const dates = withDates(own, [new Date(2026, 9, 19), new Date(2026, 9, 5)]);
@@ -97,6 +135,16 @@ describe("dates", () => {
       ["2026-10-05", "10:00"],
       ["2026-10-12", "10:00"],
     ]);
+  });
+
+  it("keeps a date the calendar cannot show, for the user to correct", () => {
+    const mistyped = { ...base.dates[0], date: "0026-02-13", location: "WE.101" };
+    const emptied = { ...base.dates[0], date: "" };
+    const dates = withDates({ ...base, dates: [mistyped, emptied, base.dates[0]] }, [
+      new Date(2026, 9, 12),
+    ]);
+    expect(dates.map((one) => one.date)).toEqual(["0026-02-13", "2026-10-12"]);
+    expect(dates[0]).toEqual(mistyped);
   });
 });
 
@@ -122,5 +170,13 @@ describe("suggestionsFor", () => {
       "15:45-17:15",
       "17:30-19:00",
     ]);
+  });
+
+  it("offers the degree file's codes as written, none known in another case", () => {
+    const known = [timetable("BEI3", [subject("TuS")])];
+    const names = (codes: string[]) =>
+      suggestionsFor(known, { name: "", kinds: ["SU"] }, codes).names;
+    expect(names(["TuS", "WiMa"])).toEqual(["TuS", "WiMa"]);
+    expect(names(["TUS"])).toEqual(["TuS"]);
   });
 });

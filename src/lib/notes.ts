@@ -1,4 +1,4 @@
-import { Kind } from "@/lib/primitives/subject";
+import { isIsoDate, Kind } from "@/lib/primitives/subject";
 
 export type NotesPiece =
   | { kind: "text"; start: number; text: string }
@@ -26,8 +26,8 @@ const TASK = /^(\s*)[-*] \[([ xX])\] /;
 const HEADING = /^#{1,3} /;
 
 const MENTION = /@\[((?:(?!@\[)[^\]\n])+)\]/g;
-const DATE = /^(\d{4}-\d{2}-\d{2})([+-])?$/;
-const TIME = /^(\d{1,2}):(\d{2})$/;
+export const DATE = /^(\d{4}-\d{2}-\d{2})([+-])?$/;
+export const TIME = /^(\d{1,2}):(\d{2})$/;
 const GROUP = /^\d+\.\d+$/;
 
 const KINDS = new Map<string, Kind>(Object.values(Kind).map((kind) => [kind.toLowerCase(), kind]));
@@ -89,6 +89,7 @@ export function mentionFields(content: string): MentionFields | null {
   for (const word of content.trim().split(/\s+/)) {
     const day = DATE.exec(word);
     const clock = TIME.exec(word);
+    if (day && !isIsoDate(day[1])) return null;
     if (day && day[2] === "+") {
       if (from !== null) return null;
       from = day[1];
@@ -112,7 +113,7 @@ export function mentionFields(content: string): MentionFields | null {
 
 const LINK = /\b(?:https?:\/\/|www\.)[^\s<>"]+/gi;
 
-const NAMED_LINK = /\[([^\]\n]+)\]\(((?:https?:\/\/|www\.)(?:[^\s()]|\([^\s()]*\))+)\)/gi;
+const NAMED_LINK = /\[([^[\]\n]+)\]\(((?:https?:\/\/|www\.)(?:[^\s()]|\([^\s()]*\))+)\)/gi;
 
 export function notesLines(text: string): NotesLine[] {
   const lines: NotesLine[] = [];
@@ -210,16 +211,19 @@ function linkPieces(text: string, start: number): NotesPiece[] {
   return pieces;
 }
 
+const MARKS = ".,;:!?'“”„‘’‚«»‹›…";
+
 function trimLink(link: string): string {
+  let round = count(link, ")") - count(link, "(");
+  let square = count(link, "]") - count(link, "[");
   let end = link.length;
-  for (;;) {
+  for (; end > 0; end--) {
     const last = link[end - 1];
-    const body = link.slice(0, end);
-    if (".,;:!?'".includes(last)) end--;
-    else if (last === ")" && count(body, "(") < count(body, ")")) end--;
-    else if (last === "]" && count(body, "[") < count(body, "]")) end--;
-    else return body;
+    if (last === ")" && round > 0) round--;
+    else if (last === "]" && square > 0) square--;
+    else if (!MARKS.includes(last)) break;
   }
+  return link.slice(0, end);
 }
 
 function count(text: string, char: string): number {
@@ -274,9 +278,12 @@ export function insertLink(
 ): { text: string; caret: number } | null {
   const href = linkHref(url);
   if (!href) return null;
-  const name = label.replace(/\s+/g, " ").trim().replace(/\[/g, "(").replace(/\]/g, ")");
+  const own = label.replace(/\s+/g, " ").trim() || href;
+  const name = own.replace(/\[/g, "(").replace(/\]/g, ")");
   const address = href.replace(/\(/g, "%28").replace(/\)/g, "%29");
-  const token = name === "" || name === href ? address : `[${name}](${address})`;
+  const token = own === href && trimLink(address) === address ? address : `[${name}](${address})`;
+  while (to > from && /\s/.test(text[to - 1])) to--;
+  while (from < to && /\s/.test(text[from])) from++;
   const before = text.slice(0, from);
   const after = text.slice(to);
   const inserted =

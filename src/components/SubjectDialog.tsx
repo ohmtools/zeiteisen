@@ -1,4 +1,5 @@
-import { use, useId, useState } from "react";
+import { use, useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { parseISO } from "date-fns";
 import { AlertTriangle, CalendarPlus, CalendarRange, Trash2 } from "lucide-react";
 import { cn } from "cn";
@@ -16,7 +17,6 @@ import { SuggestInput, type Suggestion } from "@/components/SuggestInput";
 import {
   breaksHash,
   isDuplicate,
-  isIsoDate,
   Kind,
   REPEAT_TYPES,
   sameSubject,
@@ -30,6 +30,7 @@ import { MAX_CATEGORY } from "@/lib/primitives/group";
 import { degreeTableOf } from "@/lib/primitives/overrides";
 import {
   draftOf,
+  hasTimes,
   nextDate,
   slotEnd,
   subjectOfDraft,
@@ -40,7 +41,7 @@ import {
   type SubjectDraft,
   type Suggestions,
 } from "@/lib/edit";
-import { dayName, kindName, repeatTypeName, subjectName } from "@/lib/subjects";
+import { dayName, isClassDate, kindName, repeatTypeName, subjectName } from "@/lib/subjects";
 
 export type SubjectTarget = { timetable: Timetable; index: number | null };
 
@@ -121,7 +122,11 @@ function SubjectEditor({
     problems.has("quote") && breaksHash(text.trim()) ? m.subject_error_quote() : null;
   const { degrees } = use(OverridesContext);
   const table = degreeTableOf(draft.degreeProgram || undefined, degrees);
-  const suggestions = suggestionsFor(library, draft, Object.keys(table ?? {}));
+  const suggestions = suggestionsFor(
+    library,
+    draft,
+    Object.values(table ?? {}).map((info) => info.code),
+  );
   const programs = [
     ...new Set([...Object.keys(degrees), draft.degreeProgram].filter(Boolean)),
   ].sort((a, b) => a.localeCompare(b));
@@ -133,9 +138,19 @@ function SubjectEditor({
   const change = (patch: Partial<SubjectDraft>) =>
     setDraft((previous) => ({ ...previous, ...patch }));
 
+  const nameField = useRef<HTMLInputElement>(null);
+  const form = useRef<HTMLFormElement>(null);
   const save = () => {
-    setTried(true);
-    if (!subject || duplicate || unchanged) return;
+    if (!subject) {
+      flushSync(() => setTried(true));
+      const broken = form.current?.querySelector<HTMLElement>(
+        "[aria-invalid=true], [data-problem]",
+      );
+      broken?.scrollIntoView({ block: "center" });
+      broken?.focus({ preventScroll: true });
+      return;
+    }
+    if (duplicate || unchanged) return;
     onSave(
       index === null
         ? timetable.subjects.withAdded(subject, { enabled: true })
@@ -150,6 +165,7 @@ function SubjectEditor({
       open={open}
       onOpenChange={onOpenChange}
       onCancel={onClose}
+      initialFocus={nameField}
       title={index === null ? m.subject_add_title() : m.subject_edit_title()}
       description={m.subject_dialog_text({ timetable: timetable.name })}
       closeLabel={m.panel_close()}
@@ -182,7 +198,8 @@ function SubjectEditor({
     >
       <form
         key={openings}
-        className="relative -m-1 -mr-4 flex min-h-0 flex-col gap-4 overflow-y-auto p-1 pr-4"
+        ref={form}
+        className="relative -mx-4 -my-1 flex min-h-0 flex-col gap-4 overflow-y-auto px-4 py-1"
         onSubmit={(event) => {
           event.preventDefault();
           save();
@@ -194,8 +211,8 @@ function SubjectEditor({
           problem={problemOf(problems, "name") ?? quoteProblem(draft.name)}
         >
           <SuggestInput
+            ref={nameField}
             id={id + "name"}
-            autoFocus
             value={draft.name}
             onValueChange={(name) => change({ name })}
             suggestions={suggestions.names.map((code) => {
@@ -261,8 +278,8 @@ function SubjectEditor({
           />
         </Field>
 
-        <div className="grid grid-cols-2 gap-4">
-          <Field label={m.subject_repeat()} htmlFor={id + "repeat"}>
+        <div className="flex flex-col gap-4 compact:flex-row">
+          <Field label={m.subject_repeat()} htmlFor={id + "repeat"} className="compact:flex-1">
             <Popup<RepeatType>
               kind="select"
               id={id + "repeat"}
@@ -273,7 +290,11 @@ function SubjectEditor({
             />
           </Field>
           {draft.type !== "I" && (
-            <Field label={m.subject_day()} htmlFor={id + "day"}>
+            <Field
+              label={m.subject_day()}
+              htmlFor={id + "day"}
+              className="compact:w-28 compact:shrink-0"
+            >
               <Popup<Day>
                 kind="select"
                 id={id + "day"}
@@ -377,7 +398,11 @@ function Field({
         {label}
       </Label>
       {children}
-      {problem && <p className="text-xs text-destructive">{problem}</p>}
+      {problem && (
+        <p data-problem className="text-xs text-destructive">
+          {problem}
+        </p>
+      )}
     </div>
   );
 }
@@ -409,10 +434,10 @@ function TimeInputs({
   onChange: (slot: SlotDraft) => void;
 }) {
   const id = useId();
+  const ownEnd = useRef(false);
   const setStart = (start: string) => {
     const end = slotEnd(suggestions, start);
-    const ownEnd = slot.end !== "" && slot.end !== slotEnd(suggestions, slot.start);
-    onChange({ ...slot, start, end: end && !ownEnd ? end : slot.end });
+    onChange({ ...slot, start, end: end && !ownEnd.current ? end : slot.end });
   };
   return (
     <div className="grid grid-cols-2 gap-4">
@@ -423,6 +448,10 @@ function TimeInputs({
           list={id + "starts"}
           value={slot.start}
           aria-invalid={invalid || undefined}
+          aria-describedby={invalid ? id + "problem" : undefined}
+          onFocus={() => {
+            ownEnd.current = slot.end !== "" && slot.end !== slotEnd(suggestions, slot.start);
+          }}
           onChange={(event) => setStart(event.target.value)}
         />
       </Field>
@@ -433,9 +462,15 @@ function TimeInputs({
           list={id + "ends"}
           value={slot.end}
           aria-invalid={invalid || undefined}
+          aria-describedby={invalid ? id + "problem" : undefined}
           onChange={(event) => onChange({ ...slot, end: event.target.value })}
         />
       </Field>
+      {invalid && (
+        <p id={id + "problem"} data-problem className="col-span-2 text-xs text-destructive">
+          {m.subject_error_time()}
+        </p>
+      )}
       <datalist id={id + "starts"}>
         {suggestions.slots.map((one) => (
           <option key={one.start + one.end} value={one.start} />
@@ -511,7 +546,6 @@ function SlotEditor({
           invalid={timeProblem}
           onChange={onChange}
         />
-        {timeProblem && <p className="text-xs text-destructive">{m.subject_error_time()}</p>}
         <SlotChips slot={slot} suggestions={suggestions} onChange={onChange} />
       </div>
       <PlaceInputs
@@ -573,7 +607,11 @@ function DatesEditor({
   const id = useId();
   const setRow = (i: number, patch: Partial<SubjectDraft["dates"][number]>) =>
     onChange(dates.map((one, j) => (j === i ? { ...one, ...patch } : one)));
-  const valid = dates.filter((dated) => isIsoDate(dated.date)).map((dated) => parseISO(dated.date));
+  const badDate = (dated: SubjectDraft["dates"][number]) =>
+    problems.has("date") && !isClassDate(dated.date);
+  const valid = dates
+    .filter((dated) => isClassDate(dated.date))
+    .map((dated) => parseISO(dated.date));
   return (
     <div className="flex flex-col gap-2">
       <Label className="text-muted-foreground">{m.subject_dates()}</Label>
@@ -587,7 +625,8 @@ function DatesEditor({
                     id={`${id}date-${i}`}
                     type="date"
                     value={dated.date}
-                    aria-invalid={(problems.has("date") && !dated.date) || undefined}
+                    aria-invalid={badDate(dated) || undefined}
+                    aria-describedby={badDate(dated) ? `${id}date-${i}-problem` : undefined}
                     onChange={(event) => setRow(i, { date: event.target.value })}
                   />
                 </Field>
@@ -603,10 +642,15 @@ function DatesEditor({
                   <Trash2 />
                 </Button>
               </div>
+              {badDate(dated) && (
+                <p id={`${id}date-${i}-problem`} data-problem className="text-xs text-destructive">
+                  {m.subject_error_date()}
+                </p>
+              )}
               <TimeInputs
                 slot={dated}
                 suggestions={suggestions}
-                invalid={problems.has("time")}
+                invalid={problems.has("time") && !hasTimes(dated)}
                 onChange={(slot) => setRow(i, slot)}
               />
               <SlotChips
@@ -624,13 +668,11 @@ function DatesEditor({
           ))}
         </ul>
       )}
-      {(["dates", "date", "time"] as const)
-        .filter((problem) => problems.has(problem))
-        .map((problem) => (
-          <p key={problem} className="text-xs text-destructive">
-            {PROBLEM_TEXT[problem]()}
-          </p>
-        ))}
+      {problems.has("dates") && (
+        <p data-problem className="text-xs text-destructive">
+          {m.subject_error_dates()}
+        </p>
+      )}
       <Button
         type="button"
         variant="secondary"
@@ -647,7 +689,7 @@ function DatesEditor({
           selected={valid}
           defaultMonth={valid[valid.length - 1]}
           onSelect={(picked) => onChange(withDates(draft, picked ?? []))}
-          className="p-0"
+          className="bg-transparent p-0"
         />
       </Expand>
     </div>

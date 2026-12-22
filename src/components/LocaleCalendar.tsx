@@ -6,5 +6,5 @@ import { Calendar } from "@/components/ui/calendar";
 const CALENDAR_LOCALES = { en: enUS, de };
 
 export function LocaleCalendar(props: ComponentProps<typeof Calendar>) {
-  return <Calendar weekStartsOn={1} locale={CALENDAR_LOCALES[getLocale()]} {...props} />;
+  return <Calendar ISOWeek locale={CALENDAR_LOCALES[getLocale()]} {...props} />;
 }

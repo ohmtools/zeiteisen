@@ -4,6 +4,7 @@ import {
   Kind,
   minutesOf,
   type Repeat,
+  sameSubject,
   type Subject,
   type Time,
 } from "@/lib/primitives/subject";
@@ -55,6 +56,15 @@ function entryOf(
     meeting,
     dates,
   };
+}
+
+// The key holds the class's place in the list, which another class takes when
+// one before it is deleted.
+export function stillShown(opened: readonly Entry[], entries: readonly Entry[]): Entry[] {
+  return opened.flatMap((was) => {
+    const now = entries.find((entry) => entry.key === was.key);
+    return now && sameSubject(now.subject, was.subject) ? [now] : [];
+  });
 }
 
 export function generalEntries(timetables: readonly Timetable[]): Entry[] {
@@ -171,8 +181,12 @@ export function layoutDay(entries: Entry[]): Placed[] {
 
 export const WEEKDAYS: readonly Day[] = DAYS.filter((day) => day !== Day.other);
 
+export function columnOf(day: Day, slot: { startTime: Time; endTime: Time }): Day {
+  return isOutsideHours(slot) ? Day.other : day;
+}
+
 function inList(entry: Entry): boolean {
-  return entry.day === Day.other || isOutsideHours(entry.meeting);
+  return columnOf(entry.day, entry.meeting) === Day.other;
 }
 
 export function byDay(entries: Entry[]): { grid: Record<Day, Placed[]>; list: Entry[] } {
@@ -182,6 +196,22 @@ export function byDay(entries: Entry[]): { grid: Record<Day, Placed[]>; list: En
   }
   const list = entries.filter(inList).sort((a, b) => compareMeetings(a.meeting, b.meeting));
   return { grid, list };
+}
+
+export function shortestMinutes(timetables: readonly Timetable[], shown: readonly Entry[]): number {
+  const weekly = enabledOf(timetables)
+    .filter(({ subject }) => subject.repeat.type !== "I")
+    .flatMap(({ subject }) => meetingsOf(subject.repeat))
+    .filter((meeting) => columnOf(meeting.day, meeting) !== Day.other);
+  const meetings = [
+    ...weekly,
+    ...shown.filter((entry) => !inList(entry)).map((entry) => entry.meeting),
+  ];
+  return Math.min(
+    ...meetings.map(({ startTime, endTime }) =>
+      Math.max(minutesOf(endTime) - minutesOf(startTime), 15),
+    ),
+  );
 }
 
 const KIND_PRIORITY: readonly Kind[] = [

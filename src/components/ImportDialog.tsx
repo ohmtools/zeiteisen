@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { CircleAlert, CloudDownload, FileUp, Upload, User } from "lucide-react";
 import { toast } from "@/lib/ohmtools/toast";
 import { m } from "@/i18n";
@@ -7,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useWhileOpen } from "@/hooks/useWhileOpen";
 import type { Catalog } from "@/lib/primitives/catalog";
 import { uniqueName, normalizeName } from "@/lib/primitives/name";
 import {
@@ -28,6 +30,7 @@ type Props = {
   profiles: Profile[];
   catalog: Catalog;
   offline: boolean;
+  searching: boolean;
   initial?: SharedTimetable[] | null;
   // `false`: refused (name taken in another tab), the dialog stays open.
   onImport: (profile: Profile, unresolved: number) => boolean;
@@ -38,9 +41,10 @@ type Found = { source: SubjectsSource; local: boolean } | null;
 export function ImportDialog({
   open,
   onOpenChange,
-  profiles,
+  profiles: allProfiles,
   catalog,
   offline,
+  searching,
   initial,
   onImport,
 }: Props) {
@@ -53,9 +57,25 @@ export function ImportDialog({
   const [busy, setBusy] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const uploadInput = useRef<HTMLInputElement>(null);
+  const field = useRef<HTMLInputElement>(null);
   const session = useRef(0);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (open) {
+      setText("");
+      setFailed(false);
+      setPasted(null);
+      setName(null);
+      setExcluded(new Set());
+      setUploaded([]);
+      setBusy(false);
+    }
+  }
+  const profiles = useWhileOpen(open, allProfiles);
+  const link = useWhileOpen(open, initial ?? null);
 
-  const shared = pasted ?? initial ?? null;
+  const shared = pasted ?? link;
   const nameValue =
     name ??
     uniqueName(
@@ -92,32 +112,29 @@ export function ImportDialog({
     toast.warning(m.import_offline_warning());
   }, [open, shared, offline, missing]);
 
-  const reset = () => {
-    setText("");
-    setFailed(false);
-    setPasted(null);
-    setName(null);
-    setExcluded(new Set());
-    setUploaded([]);
-    setBusy(false);
+  const leave = () => {
     warned.current = null;
     session.current++;
   };
 
   const close = () => {
-    reset();
+    leave();
     onOpenChange(false);
   };
 
   const detected = text.trim() ? decodeShareInput(text) : null;
 
+  const goTo = (link: SharedTimetable[] | null) => {
+    flushSync(() => setPasted(link));
+    field.current?.focus();
+  };
+
   const acceptLink = () => {
     const next = decodeShareInput(text);
-    if (next) {
-      setPasted(next);
-      setExcluded(new Set());
-    }
     setFailed(next === null);
+    if (!next) return;
+    setExcluded(new Set());
+    goTo(next);
   };
 
   const acceptFile = async (file: File) => {
@@ -154,7 +171,7 @@ export function ImportDialog({
   };
 
   const confirm = async () => {
-    if (!shared || nameInvalid || !anyIncluded) return;
+    if (!open || busy || !shared || nameInvalid || !anyIncluded) return;
     const run = session.current;
     setBusy(true);
     const picked = shared.filter((_, i) => included(i));
@@ -165,6 +182,11 @@ export function ImportDialog({
       catalog,
     );
     if (run !== session.current) return;
+    if (profile.timetables.length === 0) {
+      setBusy(false);
+      toast.error(m.import_unresolved({ count: unresolved.length }));
+      return;
+    }
     if (onImport(profile, unresolved.length)) close();
     else setBusy(false);
   };
@@ -174,10 +196,11 @@ export function ImportDialog({
       kind="dialog"
       open={open}
       onOpenChange={(next) => {
-        if (!next) reset();
+        if (!next) leave();
         onOpenChange(next);
       }}
       onCancel={close}
+      initialFocus={field}
       title={m.import_title()}
       description={shared ? m.import_review_text() : m.import_text()}
       closeLabel={m.panel_close()}
@@ -191,7 +214,7 @@ export function ImportDialog({
               if (pasted) {
                 session.current++;
                 setBusy(false);
-                setPasted(null);
+                goTo(null);
               } else close();
             }}
           >
@@ -213,10 +236,10 @@ export function ImportDialog({
         <div className="flex flex-col gap-2">
           <Label htmlFor="import-link">{m.import_link()}</Label>
           <Input
+            ref={field}
             id="import-link"
             value={text}
             aria-invalid={failed || undefined}
-            autoFocus
             placeholder={m.import_link_placeholder()}
             onChange={(event) => {
               setText(event.target.value);
@@ -258,9 +281,9 @@ export function ImportDialog({
           <div className="flex flex-col gap-2">
             <Label htmlFor="import-name">{m.profile_name()}</Label>
             <Input
+              ref={field}
               id="import-name"
               value={nameValue}
-              autoFocus
               aria-invalid={nameClash || nameProblem !== null || undefined}
               onChange={(event) => setName(event.target.value)}
               onKeyDown={(event) => {
@@ -281,6 +304,7 @@ export function ImportDialog({
                     key={i}
                     id={`import-${i}`}
                     found={row}
+                    searching={searching}
                     checked={included(i)}
                     onToggle={(checked) =>
                       setExcluded((previous) => {
@@ -308,7 +332,9 @@ export function ImportDialog({
             />
             {missing ? (
               <>
-                <p className="text-sm text-muted-foreground">{m.import_missing_hint()}</p>
+                {!searching && (
+                  <p className="text-sm text-muted-foreground">{m.import_missing_hint()}</p>
+                )}
                 <Button
                   variant="secondary"
                   size="sm"
@@ -341,14 +367,17 @@ export function ImportDialog({
 type RowProps = {
   id: string;
   found: Found;
+  searching: boolean;
   checked: boolean;
   onToggle: (checked: boolean) => void;
 };
 
-function SharedRow({ id, found, checked, onToggle }: RowProps) {
+function SharedRow({ id, found, searching, checked, onToggle }: RowProps) {
   const { Icon, text } =
     found === null
-      ? { Icon: CircleAlert, text: m.import_missing() }
+      ? searching
+        ? { Icon: CloudDownload, text: m.catalog_loading() }
+        : { Icon: CircleAlert, text: m.import_missing() }
       : found.local
         ? { Icon: User, text: m.import_found_local({ name: found.source.name }) }
         : { Icon: CloudDownload, text: m.import_found_catalog({ name: found.source.name }) };

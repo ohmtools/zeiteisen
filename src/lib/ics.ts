@@ -13,7 +13,7 @@ import { Day, getSubjectID, kindLabel, shortHash, type Subject } from "@/lib/pri
 import { enabledSubjects, type Timetable } from "@/lib/primitives/timetable";
 import type { Meeting } from "@/lib/primitives/week";
 import { safeFilename } from "@/lib/download";
-import { repeatName } from "@/lib/subjects";
+import { isClassDate, repeatName } from "@/lib/subjects";
 
 const PRODUCT_ID = "zeiteisen/ics";
 
@@ -76,6 +76,7 @@ export function lectureExportRange(
     for (const { subject } of enabledSubjects(timetable)) {
       if (subject.repeat.type !== "I") continue;
       for (const { date } of subject.repeat.dates) {
+        if (!isClassDate(date)) continue;
         const day = parseISO(date);
         if (isBefore(day, start)) start = day;
         if (isAfter(day, end)) end = day;

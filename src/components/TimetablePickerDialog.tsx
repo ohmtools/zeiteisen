@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { FilePlus, RefreshCw, Search, Sparkles, Upload, WifiOff } from "lucide-react";
 import { toast } from "@/lib/ohmtools/toast";
 import { cn } from "cn";
@@ -9,12 +9,20 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SkillDialog } from "@/components/SkillDialog";
+import { useWhileOpen } from "@/hooks/useWhileOpen";
 import type { Catalog } from "@/lib/primitives/catalog";
-import { uniqueName, normalizeName } from "@/lib/primitives/name";
+import { compareNames, uniqueName, normalizeName } from "@/lib/primitives/name";
 import { nameTaken, type Profile } from "@/lib/primitives/profile";
 import { Subjects } from "@/lib/primitives/subject";
 import type { TimetableSource } from "@/lib/primitives/timetable";
-import { blockedRows, finalNames, libraryRows, loadRow, type LibraryRow } from "@/lib/library";
+import {
+  blockedRows,
+  finalNames,
+  folderOf,
+  libraryRows,
+  loadRow,
+  type LibraryRow,
+} from "@/lib/library";
 import { readTimetableFiles, type UploadError } from "@/lib/upload";
 import { DURATION_OUT } from "@/lib/ohmtools/motion";
 import { nameProblemText } from "@/lib/names";
@@ -26,6 +34,8 @@ type Props = {
   profiles: Profile[];
   catalog: Catalog;
   offline: boolean;
+  searching: boolean;
+  unreachable: boolean;
   target?: Profile;
   onRetry?: () => void;
   // `false`: refused (name taken or profile locked in another tab), the dialog
@@ -37,10 +47,12 @@ export function TimetablePickerDialog({
   open,
   mode,
   onOpenChange,
-  profiles,
+  profiles: allProfiles,
   catalog,
   offline,
-  target,
+  searching,
+  unreachable,
+  target: activeTarget,
   onRetry,
   onConfirm,
 }: Props) {
@@ -53,7 +65,28 @@ export function TimetablePickerDialog({
   const [skillOpen, setSkillOpen] = useState(false);
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const nameField = useRef<HTMLInputElement>(null);
   const session = useRef(0);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (open) {
+      setName(null);
+      setUploaded([]);
+      setEmpties([]);
+      setPicked(new Set());
+      setErrors([]);
+      setBusy(false);
+      setSkillOpen(false);
+      setQuery("");
+    }
+  }
+  // Closed from outside ends what is still loading, as Cancel does.
+  useEffect(() => {
+    if (!open) session.current++;
+  }, [open]);
+  const profiles = useWhileOpen(open, allProfiles);
+  const target = useWhileOpen(open, activeTarget);
 
   const warned = useRef(false);
   useEffect(() => {
@@ -76,6 +109,7 @@ export function TimetablePickerDialog({
     return () => clearTimeout(done);
   }, [open, shown]);
   const rows = shown ? libraryRows({ profiles, catalog, uploaded, empties, target }) : [];
+  const listed = rows.some((row) => !row.held);
   const blocked = blockedRows(rows, picked);
   const chosen = new Set([...picked].filter((key) => !blocked.has(key)));
   const held = (target?.timetables ?? []).map((timetable) => timetable.name);
@@ -92,17 +126,6 @@ export function TimetablePickerDialog({
   const nameProblem = mode === "new-profile" ? nameProblemText(normalizeName(nameValue)) : null;
   const nameInvalid =
     mode === "new-profile" && (!normalizeName(nameValue) || nameClash || nameProblem !== null);
-
-  const reset = () => {
-    setName(null);
-    setUploaded([]);
-    setEmpties([]);
-    setPicked(new Set());
-    setErrors([]);
-    setBusy(false);
-    setQuery("");
-    session.current++;
-  };
 
   const upload = async (files: File[]) => {
     const run = session.current;
@@ -132,7 +155,7 @@ export function TimetablePickerDialog({
   };
 
   const confirm = async () => {
-    if (nameInvalid) return;
+    if (!open || busy || nameInvalid) return;
     const run = session.current;
     setBusy(true);
     const sources: TimetableSource[] = [];
@@ -145,12 +168,12 @@ export function TimetablePickerDialog({
       else toast.error(m.catalog_error_fetch({ file: fileOf(row) }));
     }
     setBusy(false);
-    if (sources.length === 0 && mode === "add") return;
+    if (sources.length === 0 && (mode === "add" || names.size > 0)) return;
     if (onConfirm(normalizeName(nameValue), sources)) close();
   };
 
   const close = () => {
-    reset();
+    session.current++;
     onOpenChange(false);
   };
 
@@ -159,10 +182,11 @@ export function TimetablePickerDialog({
       kind="dialog"
       open={open}
       onOpenChange={(next) => {
-        if (!next) reset();
+        if (!next) session.current++;
         onOpenChange(next);
       }}
       onCancel={close}
+      initialFocus={nameField}
       title={mode === "add" ? m.picker_add_title() : m.picker_new_title()}
       description={mode === "add" ? m.picker_add_text() : m.picker_new_text()}
       closeLabel={m.panel_close()}
@@ -188,18 +212,21 @@ export function TimetablePickerDialog({
           <div className="flex flex-col gap-2">
             <Label htmlFor="picker-name">{m.profile_name()}</Label>
             <Input
+              ref={nameField}
               id="picker-name"
               value={nameValue}
-              autoFocus
               aria-invalid={nameClash || nameProblem !== null || undefined}
               onChange={(event) => setName(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") void confirm();
+              }}
             />
             {nameClash && <p className="text-sm text-destructive">{m.profile_name_taken()}</p>}
             {nameProblem && <p className="text-sm text-destructive">{nameProblem}</p>}
           </div>
         )}
 
-        {offline && (
+        {unreachable && (
           <div className="flex flex-col items-start gap-2 rounded-lg bg-muted p-3">
             <p className="flex items-center gap-2 text-sm font-medium">
               <WifiOff className="size-4" />
@@ -215,7 +242,7 @@ export function TimetablePickerDialog({
           </div>
         )}
 
-        {rows.length > 0 && (
+        {listed && (
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -229,8 +256,10 @@ export function TimetablePickerDialog({
           </div>
         )}
 
-        {rows.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{m.picker_none()}</p>
+        {!listed ? (
+          <p className="text-sm text-muted-foreground">
+            {searching ? m.catalog_loading() : m.picker_none()}
+          </p>
         ) : (
           <div className="relative -mx-2 flex max-h-[20rem] flex-col gap-3 overflow-y-auto px-2">
             {sectionsOf(rows, query).map((section) => (
@@ -347,13 +376,9 @@ function sectionsOf(rows: readonly LibraryRow[], query: string): Section[] {
     else add("new", null, row);
   }
   const order = (key: string) => (key === "new" ? 0 : key === "p" ? 2 : 1);
-  return [...sections.values()].sort((a, b) => order(a.key) - order(b.key));
-}
-
-function folderOf(row: LibraryRow): string {
-  const { origin } = row.source;
-  if (origin.kind !== "catalog") return "";
-  return origin.path.split("/").slice(1, -1).join("/");
+  return [...sections.values()].sort(
+    (a, b) => order(a.key) - order(b.key) || compareNames(a.key, b.key),
+  );
 }
 
 // The status goes under the name: beside it, German does not fit at 360px.
@@ -372,7 +397,8 @@ function PickerRow({
   addedAs: string | undefined;
   onToggle: (checked: boolean) => void;
 }) {
-  const id = "pick-" + row.key;
+  // Not the row's key: a space in a name would end the id.
+  const id = useId();
   return (
     <li className={cn("flex items-center gap-3 py-1.5", blocked && "opacity-50")}>
       <Checkbox

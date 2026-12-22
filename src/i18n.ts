@@ -26,4 +26,8 @@ export function followLocaleOfOtherTabs(): void {
     if (event.key !== null && event.key !== localStorageKey) return;
     if (resolveLocale() !== shown) location.reload();
   });
+  // The back/forward cache may lose the event.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted && resolveLocale() !== shown) location.reload();
+  });
 }

@@ -78,6 +78,21 @@ describe("labels", () => {
 
   it("keep brackets and line ends out of a name", () => {
     expect(mentionLabel(subject("A]b"))).toBe("A b SU");
+    expect(mentionLabel(subject("A@[b"))).toBe("A b SU");
+  });
+
+  it("keep a time or date in a name apart from the link's", () => {
+    for (const name of ["Exam 10:00", "9:45", "Exam 2027-02-05", "2026-12-24+ x", "A@[b"]) {
+      const timetables = [timetable("BEI3", [subject(name)])];
+      const series = seriesIn(timetables, DATES, pickerRange(timetables, DATES, TODAY));
+      const resolver = mentionResolver([profile("Main", timetables)], "Main", DATES, TODAY);
+      const all = series[0].dates;
+      for (const picked of [all.slice(0, 1), all.slice(0, 2), all]) {
+        const [mention] = mentionsOfText(pickedTokens(picked, series)[0]);
+        expect(all.filter((entry) => mentionMatches(mention, entry))).toEqual(picked);
+        expect(resolver.status(mention).kind).toBe("ok");
+      }
+    }
   });
 });
 
@@ -107,7 +122,7 @@ describe("mentionResolver", () => {
     const status = mentionResolver(PROFILES, "Main", DATES, TODAY).status(mention);
     expect(status.kind).toBe("broken");
     if (status.kind !== "broken") return;
-    expect(status.candidates.map((entry) => entry.subject.name)).toEqual(["MA3"]);
+    expect(status.candidates.map((one) => one.text)).toEqual(["@[2026-10-26 08:00 MA3 Ue 2.1]"]);
   });
 
   it("finds nothing on a day off", () => {
@@ -115,6 +130,7 @@ describe("mentionResolver", () => {
     expect(mentionResolver(PROFILES, "Main", DATES, TODAY).status(mention)).toEqual({
       kind: "broken",
       candidates: [],
+      classLeft: true,
     });
   });
 
@@ -131,6 +147,10 @@ describe("mentionResolver", () => {
     expect(a.heading).toBe("");
     expect(b.heading).toBe("Exams");
     expect(b.line.task?.done).toBe(false);
+    expect(mentionsOfText("# A\n# B @[MA3 Ue]\n@[MA3 Ue]").map((one) => one.heading)).toEqual([
+      "",
+      "B MA3 Ue",
+    ]);
   });
 });
 
@@ -166,7 +186,20 @@ describe("links to every Termin of a class", () => {
     const status = mentionResolver(PROFILES, "Main", DATES, TODAY).status(mention);
     expect(status.kind).toBe("broken");
     if (status.kind !== "broken") return;
-    expect(status.candidates.map((entry) => mentionLabel(entry.subject))).toEqual(["MA3 Ue 2.1"]);
+    expect(status.candidates.map((one) => one.text)).toEqual(["@[MA3 Ue 2.1]"]);
+    expect(status.classLeft).toBe(false);
+  });
+
+  it("tell a class without a date from a gone one", () => {
+    const undated = [
+      profile("Main", [timetable("BEI3", [subject("X", { repeat: weekly("other") })])]),
+    ];
+    const [mention] = mentionsOfText("@[X SU]");
+    expect(mentionResolver(undated, "Main", DATES, TODAY).status(mention)).toEqual({
+      kind: "broken",
+      candidates: [],
+      classLeft: true,
+    });
   });
 
   it("follow their class, whatever its time, and count it lost when gone", () => {
@@ -200,6 +233,82 @@ describe("links to every Termin of a class", () => {
     });
     const removed = [profile("Main", [withSubjects(TIMETABLES[0].subjects.withRemoved(0))])];
     expect(followMentions(EVERY, PROFILES, removed, DATES, null)).toMatchObject({ lost: 1 });
+  });
+});
+
+describe("links to several days of a class", () => {
+  const DAYS = "@[2026-10-12 2026-10-26 08:00 MA3 Ue 2.1]";
+  const edited = (patch: Partial<typeof MA3>) => [
+    profile("Main", [
+      withSubjects(
+        TIMETABLES[0].subjects.withMappedSubjects((one, i) =>
+          i === 0 ? { ...one, ...patch } : one,
+        ),
+      ),
+    ]),
+  ];
+  const LATER = weekly("monday", "A", { startTime: { hour: 9, minute: 45 } });
+  const status = (profiles: typeof PROFILES, text = DAYS) =>
+    mentionResolver(profiles, "Main", DATES, TODAY).status(mentionsOfText(text)[0]);
+
+  it("find their days however far off, without semester dates too", () => {
+    const [mention] = mentionsOfText("@[2026-10-12 2026-10-19 MA3 Ue 2.1]");
+    const resolver = mentionResolver(PROFILES, "Main", null, new Date(2027, 5, 1));
+    expect(resolver.status(mention)).toMatchObject({
+      kind: "ok",
+      entry: { meeting: { date: "2026-10-19" } },
+    });
+  });
+
+  it("offer the same days at the class's new time, nothing where it does not meet", () => {
+    expect(status(edited({ repeat: LATER }))).toMatchObject({
+      kind: "broken",
+      candidates: [{ text: "@[2026-10-12 2026-10-26 09:45 MA3 Ue 2.1]", time: "09:45" }],
+      classLeft: true,
+    });
+    expect(status(edited({ repeat: weekly("tuesday") }))).toEqual({
+      kind: "broken",
+      candidates: [],
+      classLeft: true,
+    });
+    expect(status(PROFILES, "@[2026-10-12 2026-10-26 08:00 MA3 Pr]")).toMatchObject({
+      candidates: [{ text: DAYS, time: "08:00" }],
+      classLeft: false,
+    });
+  });
+
+  it("offer them without a time when the class has several", () => {
+    const second = {
+      ...MA3,
+      repeat: weekly("monday", "A", { startTime: { hour: 14, minute: 0 } }),
+    };
+    const both = [profile("Main", [timetable("BEI3", [{ ...MA3, repeat: LATER }, second])])];
+    const now = status(both, "@[2026-10-12 2026-10-26 08:00 MA3 Ue]");
+    expect(now).toMatchObject({ candidates: [{ text: "@[2026-10-12 2026-10-26 MA3 Ue 2.1]" }] });
+  });
+
+  it("are lost once none of their days fits, followed or not", () => {
+    const follow = (after: typeof PROFILES) => followMentions(DAYS, PROFILES, after, DATES, "Main");
+    expect(follow(edited({ repeat: weekly("tuesday") }))).toEqual({
+      text: DAYS,
+      moved: 0,
+      lost: 1,
+    });
+    expect(follow(edited({ repeat: LATER }))).toEqual({ text: DAYS, moved: 0, lost: 1 });
+    expect(follow(edited({ name: "MA4" }))).toEqual({
+      text: "@[2026-10-12 2026-10-26 08:00 MA4 Ue 2.1]",
+      moved: 1,
+      lost: 0,
+    });
+    expect(follow(edited({ name: "MA4", repeat: LATER }))).toEqual({
+      text: "@[2026-10-12 2026-10-26 08:00 MA4 Ue 2.1]",
+      moved: 1,
+      lost: 1,
+    });
+    const once = edited({ repeat: dated("2026-10-26") });
+    expect(follow(once)).toMatchObject({ lost: 0 });
+    const gone = edited({ repeat: weekly("tuesday") });
+    expect(followMentions(DAYS, gone, edited({ name: "MA4" }), DATES, null).lost).toBe(0);
   });
 });
 
@@ -559,6 +668,14 @@ describe("the picker", () => {
       "PH2 1",
       "PH2 4",
     ]);
+  });
+
+  it("reaches to every date but a year typed with two digits", () => {
+    const typo = timetable("AWPF", [subject("DS", { repeat: dated("0026-02-13", "2026-12-24") })]);
+    expect(pickerRange([typo], DATES, TODAY)).toEqual({
+      start: new Date(2026, 9, 5),
+      end: new Date(2026, 11, 24),
+    });
   });
 
   it("links a row to the next date", () => {

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { m } from "@/i18n";
 import { toast } from "@/lib/ohmtools/toast";
+import { reloadNewest } from "@/lib/reload";
 
 const CHECK_EVERY_MS = 60 * 60_000;
 
@@ -9,7 +10,6 @@ export function UpdatePrompt() {
   const [registration, setRegistration] = useState<ServiceWorkerRegistration>();
   const {
     needRefresh: [needRefresh, setNeedRefresh],
-    updateServiceWorker,
   } = useRegisterSW({ onRegisteredSW: (_url, registration) => setRegistration(registration) });
 
   useEffect(() => {
@@ -34,10 +34,11 @@ export function UpdatePrompt() {
     toast(m.app_update_ready(), {
       id: "app-update",
       duration: Infinity,
-      action: { label: m.app_update_reload(), onClick: () => updateServiceWorker(true) },
+      // `updateServiceWorker` does nothing on a page no worker controls.
+      action: { label: m.app_update_reload(), onClick: () => void reloadNewest() },
       onDismiss: () => setNeedRefresh(false),
     });
-  }, [needRefresh, setNeedRefresh, updateServiceWorker]);
+  }, [needRefresh, setNeedRefresh]);
 
   return null;
 }

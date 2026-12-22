@@ -5,7 +5,6 @@ import {
   Day,
   endsAfterStart,
   formatTime,
-  isIsoDate,
   kindLabel,
   parseTime,
   subjectSchema,
@@ -16,6 +15,7 @@ import {
 } from "@/lib/primitives/subject";
 import type { Timetable } from "@/lib/primitives/timetable";
 import { meetingsOf } from "@/lib/primitives/week";
+import { datesByClock, isClassDate } from "@/lib/subjects";
 
 export type SlotDraft = {
   professor: string;
@@ -78,7 +78,10 @@ export function draftOf(subject?: Subject): SubjectDraft {
     type: repeat.type,
   };
   if (repeat.type === "I") {
-    const dates = repeat.dates.map((dated) => ({ ...slotDraft(dated), date: dated.date }));
+    const dates = datesByClock(repeat.dates).map((dated) => ({
+      ...slotDraft(dated),
+      date: dated.date,
+    }));
     const { date: _, ...last } = dates[dates.length - 1];
     return { ...common, day: Day.Monday, slot: last, dates };
   }
@@ -97,6 +100,10 @@ function slotOf(draft: SlotDraft): Slot | null {
   };
 }
 
+export function hasTimes(draft: SlotDraft): boolean {
+  return slotOf(draft) !== null;
+}
+
 export type DraftResult = { subject: Subject; problems: [] } | { problems: DraftProblem[] };
 
 export function subjectOfDraft(draft: SubjectDraft): DraftResult {
@@ -110,7 +117,7 @@ export function subjectOfDraft(draft: SubjectDraft): DraftResult {
   let repeat: Subject["repeat"] | null = null;
   if (draft.type === "I") {
     if (draft.dates.length === 0) problems.push("dates");
-    if (draft.dates.some((dated) => !isIsoDate(dated.date))) problems.push("date");
+    if (draft.dates.some((dated) => !isClassDate(dated.date))) problems.push("date");
     const slots = draft.dates.map(slotOf);
     if (slots.some((slot) => slot === null)) problems.push("time");
     repeat = {
@@ -141,17 +148,21 @@ export function subjectOfDraft(draft: SubjectDraft): DraftResult {
 export function nextDate(draft: SubjectDraft, today: Date): DatedDraft {
   const last = draft.dates[draft.dates.length - 1];
   if (!last) return { ...draft.slot, date: format(today, "yyyy-MM-dd") };
-  const base = isIsoDate(last.date) ? parseISO(last.date) : today;
+  const base = isClassDate(last.date) ? parseISO(last.date) : today;
   return { ...last, date: format(addDays(base, 7), "yyyy-MM-dd") };
 }
 
 export function withDates(draft: SubjectDraft, picked: readonly Date[]): DatedDraft[] {
   const wanted = [...new Set(picked.map((date) => format(date, "yyyy-MM-dd")))].sort();
   const template = draft.dates[draft.dates.length - 1] ?? draft.slot;
-  return wanted.flatMap((date) => {
-    const held = draft.dates.filter((dated) => dated.date === date);
-    return held.length > 0 ? held : [{ ...template, date }];
-  });
+  const unseen = draft.dates.filter(({ date }) => date !== "" && !isClassDate(date));
+  return [
+    ...unseen,
+    ...wanted.flatMap((date) => {
+      const held = draft.dates.filter((dated) => dated.date === date);
+      return held.length > 0 ? held : [{ ...template, date }];
+    }),
+  ];
 }
 
 export type Suggestions = {
@@ -223,7 +234,8 @@ export function suggestionsFor(
       }
     }
   }
-  for (const code of degreeCodes) if (!names.has(code)) names.set(code, 0);
+  const known = new Set([...names.keys()].map((name) => name.toUpperCase()));
+  for (const code of degreeCodes) if (!known.has(code.toUpperCase())) names.set(code, 0);
 
   return {
     names: byUse(names),

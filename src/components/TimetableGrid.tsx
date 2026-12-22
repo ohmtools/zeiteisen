@@ -11,7 +11,7 @@ import {
 import { cn } from "cn";
 import { getLocale, localized, m } from "@/i18n";
 import {
-  BLOCK_MIN_HEIGHT,
+  BLOCK_PADDING,
   CollectedBlock,
   CollectedList,
   SubjectBlock,
@@ -29,7 +29,15 @@ import type { GlobalEvent } from "@/lib/primitives/meta";
 import { Day, minutesOf } from "@/lib/primitives/subject";
 import { DAYS, isUnclearRepeat, type WeekEvents } from "@/lib/primitives/week";
 import { allDaySegments, type AllDaySegment } from "@/lib/allday";
-import { byDay, FIRST_HOUR, fitDay, LAST_HOUR, WEEKDAYS, type Entry } from "@/lib/layout";
+import {
+  byDay,
+  FIRST_HOUR,
+  fitDay,
+  LAST_HOUR,
+  stillShown,
+  WEEKDAYS,
+  type Entry,
+} from "@/lib/layout";
 import { isHighlighted, type Highlight } from "@/lib/link";
 import type { Step } from "@/lib/ohmtools/steps";
 import { slideIn } from "@/lib/ohmtools/motion";
@@ -62,6 +70,7 @@ const HOUR_LINES = {
 
 type Props = {
   entries: Entry[];
+  shortest: number;
   week: WeekView | null;
   step: Step;
   short: boolean;
@@ -77,6 +86,7 @@ type Props = {
 
 export function TimetableGrid({
   entries,
+  shortest,
   week,
   step,
   short,
@@ -117,12 +127,16 @@ export function TimetableGrid({
   const [hovered, setHovered] = useState<string | null>(null);
   // The grid itself, not its scroll box: under the hour floor it is taller.
   const bodyRef = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [size, setSize] = useState({ width: 0, height: 0, rem: 16 });
   useLayoutEffect(() => {
     const body = bodyRef.current;
     if (!body) return;
     const observer = new ResizeObserver(([entry]) =>
-      setSize({ width: entry.contentRect.width, height: entry.contentRect.height }),
+      setSize({
+        width: entry.contentRect.width,
+        height: entry.contentRect.height,
+        rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
+      }),
     );
     observer.observe(body);
     return () => observer.disconnect();
@@ -130,34 +144,33 @@ export function TimetableGrid({
 
   // `open` turns false first: the content stays for the closing animation.
   const [popup, setPopup] = useState<{
-    keys: string[];
+    opened: Entry[];
     open: boolean;
     point: { x: number; y: number };
     block: HTMLElement;
     keyboard: boolean;
     stay?: boolean;
   } | null>(null);
-  const popupEntries = popup
-    ? popup.keys
-        .map((key) => entries.find((entry) => entry.key === key))
-        .filter((entry) => entry !== undefined)
-    : [];
+  const stillThere = popup ? stillShown(popup.opened, entries) : [];
+  // Closed for good, or it would come back by itself with an undo.
+  if (popup?.open && stillThere.length === 0) setPopup({ ...popup, open: false });
+  const popupEntries = stillThere.length > 0 ? stillThere : (popup?.opened ?? []);
   const content: Popup =
     popupEntries.length === 0
       ? null
-      : popup!.keys.length === 1
+      : popup!.opened.length === 1
         ? { kind: "details", entry: popupEntries[0] }
         : { kind: "list", entries: popupEntries };
   const closePopup = (stay = false) =>
     setPopup((shown) => shown && { ...shown, open: false, stay });
-  const openKey = popup?.open ? popup.keys.join("+") : null;
+  const openKey = popup?.open ? keyOf(popup.opened) : null;
   const press =
-    (keys: string[]): Press =>
+    (pressed: Entry[]): Press =>
     (point, block, keyboard) =>
       setPopup((shown) =>
-        shown?.open && shown.keys.join("+") === keys.join("+")
+        shown?.open && keyOf(shown.opened) === keyOf(pressed)
           ? { ...shown, open: false }
-          : { keys, open: true, point, block, keyboard },
+          : { opened: pressed, open: true, point, block, keyboard },
       );
 
   const { grid, list } = byDay(entries);
@@ -173,35 +186,26 @@ export function TimetableGrid({
     ? size.width - (selectedDay === Day.other ? 0 : 48)
     : (size.width - 56) / 6;
   const hourPx = size.height / HOURS;
-  const shortest = Math.min(
-    ...WEEKDAYS.flatMap((day) =>
-      grid[day].map(({ entry }) =>
-        Math.max(minutesOf(entry.meeting.endTime) - minutesOf(entry.meeting.startTime), 15),
-      ),
-    ),
-  );
-  const floor = brief ? "(2 * 1rem + 0.5rem + 4px)" : BLOCK_MIN_HEIGHT;
-  const hourFloor = Number.isFinite(shortest)
-    ? `max(1.5rem, calc(${floor} * ${60 / shortest}))`
-    : "1.5rem";
+  const unclear = (entry: Entry) => week !== null && isUnclearRepeat(entry.subject.repeat);
+  const hourFloor = `max(1.5rem, (${brief ? 2 : 3} * 1rem + ${BLOCK_PADDING}) * ${60 / shortest})`;
+  // 0.01: at the hour floor the lines fit to the pixel.
+  const rowsOf = (minutes: number) =>
+    Math.floor(((minutes / 60) * hourPx - size.rem / 2 - 4) / size.rem + 0.01);
   const dimmed = (entry: Entry) => highlight !== null && !isHighlighted(entry, highlight);
   const related = (entry: Entry) => hovered !== null && entry.subject.name === hovered;
   const sheet = narrow || short;
   const [allDay, setAllDay] = useState<{ segment: AllDaySegment; open: boolean } | null>(null);
   const closeAllDay = () => setAllDay((shown) => shown && { ...shown, open: false });
 
-  const unclear = (entry: Entry) => week !== null && isUnclearRepeat(entry.subject.repeat);
   const labels = Array.from({ length: HOURS + 1 }, (_, i) => FIRST_HOUR + i).filter(
     (hour) => !short || hour % 2 === 0,
   );
 
-  const details =
+  const popupBody =
     content === null ? null : content.kind === "list" ? (
       <CollectedList
         entries={content.entries}
-        onPick={(entry) =>
-          setPopup((shown) => shown && { ...shown, keys: [entry.key], open: true })
-        }
+        onPick={(entry) => setPopup((shown) => shown && { ...shown, opened: [entry], open: true })}
       />
     ) : (
       <SubjectDetails
@@ -212,6 +216,8 @@ export function TimetableGrid({
         onClose={closePopup}
       />
     );
+  // While it closes, a press could reach the class that took the place of this one.
+  const details = <div className={cn(!popup?.open && "pointer-events-none")}>{popupBody}</div>;
 
   const tracked = (list: TouchList) =>
     Array.from(list).find((touch) => touch.identifier === swipeStart.current?.id);
@@ -252,7 +258,8 @@ export function TimetableGrid({
   return (
     <div
       ref={rootRef}
-      className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden rounded-r-[10px] border border-l-0"
+      tabIndex={-1}
+      className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden rounded-r-[10px] border border-l-0 outline-none"
       onTouchStart={(event) => {
         const root = rootRef.current;
         if (onGrid(event.changedTouches, root).length === 0) return;
@@ -359,6 +366,10 @@ export function TimetableGrid({
                         start: minutesOf(shown.entry.meeting.startTime),
                         end: minutesOf(shown.entry.meeting.endTime),
                       }}
+                      rows={rowsOf(
+                        minutesOf(shown.entry.meeting.endTime) -
+                          minutesOf(shown.entry.meeting.startTime),
+                      )}
                       general={general}
                       brief={brief}
                       unclear={unclear(shown.entry)}
@@ -368,18 +379,18 @@ export function TimetableGrid({
                       expanded={openKey === shown.entry.key}
                       noted={noted?.has(shown.entry.key)}
                       flashing={flash?.keys.has(shown.entry.key)}
-                      onPress={press([shown.entry.key])}
+                      onPress={press([shown.entry])}
                     />
                   ) : (
                     <CollectedBlock
                       key={shown.key}
                       entries={shown.entries}
                       place={shown}
-                      rows={Math.floor((((shown.end - shown.start) / 60) * hourPx) / 16) - 1}
+                      rows={rowsOf(shown.end - shown.start)}
                       dimmed={shown.entries.every(dimmed)}
                       expanded={openKey === shown.key}
                       flashing={shown.entries.some((entry) => flash?.keys.has(entry.key))}
-                      onPress={press(shown.entries.map((entry) => entry.key))}
+                      onPress={press(shown.entries)}
                     />
                   ),
                 )}
@@ -389,35 +400,37 @@ export function TimetableGrid({
           ))}
 
           {showOther && (
-            <div
-              className={cn(
-                "-mt-3 -mb-2 flex flex-col gap-0.5 bg-surface p-0.5",
-                !narrow && "border-l",
-              )}
-            >
-              <div data-slide={columns.length} className="flex flex-col gap-0.5">
-                {list.map((entry) => (
-                  <SubjectBlock
-                    key={entry.key}
-                    entry={entry}
-                    place={null}
-                    general={general}
-                    brief={short}
-                    unclear={unclear(entry)}
-                    dimmed={dimmed(entry)}
-                    related={related(entry)}
-                    onHover={setHovered}
-                    expanded={openKey === entry.key}
-                    noted={noted?.has(entry.key)}
-                    flashing={flash?.keys.has(entry.key)}
-                    onPress={press([entry.key])}
-                  />
-                ))}
-                {narrow && list.length === 0 && (
-                  <span className="p-4 text-center text-sm text-muted-foreground">
-                    {m.grid_other_empty()}
-                  </span>
+            <div className="relative -mt-3 -mb-2">
+              <div
+                className={cn(
+                  "absolute inset-x-0 top-0 min-h-full bg-surface p-0.5",
+                  !narrow && "border-l",
                 )}
+              >
+                <div data-slide={columns.length} className="flex flex-col gap-0.5">
+                  {list.map((entry) => (
+                    <SubjectBlock
+                      key={entry.key}
+                      entry={entry}
+                      place={null}
+                      general={general}
+                      brief={short}
+                      unclear={unclear(entry)}
+                      dimmed={dimmed(entry)}
+                      related={related(entry)}
+                      onHover={setHovered}
+                      expanded={openKey === entry.key}
+                      noted={noted?.has(entry.key)}
+                      flashing={flash?.keys.has(entry.key)}
+                      onPress={press([entry])}
+                    />
+                  ))}
+                  {narrow && list.length === 0 && (
+                    <span className="p-4 text-center text-sm text-muted-foreground">
+                      {m.grid_other_empty()}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           )}
@@ -435,6 +448,7 @@ export function TimetableGrid({
           <DetailsSheet
             open={popup?.open === true && content !== null}
             side={short ? "right" : "bottom"}
+            finalFocus={() => (popup?.block.isConnected === false ? rootRef.current : true)}
             onClose={() => closePopup()}
           >
             {details}
@@ -456,6 +470,7 @@ export function TimetableGrid({
           block={popup?.block ?? null}
           keyboard={popup?.keyboard ?? false}
           stay={popup?.stay === true}
+          fallback={rootRef}
           onClose={closePopup}
         >
           {details}
@@ -464,6 +479,8 @@ export function TimetableGrid({
     </div>
   );
 }
+
+const keyOf = (entries: readonly Entry[]) => entries.map((entry) => entry.key).join("+");
 
 function DayHead({ day, week, slide }: { day: Day; week: WeekView | null; slide: number }) {
   const today = week?.today === day;
@@ -554,7 +571,10 @@ function AllDayRow({
         {DAYS.map((day, i) => (
           <div
             key={day}
-            className={cn("border-l", day === Day.other && "bg-surface")}
+            className={cn(
+              (i === 0 || day === Day.other || segments.length > 0) && "border-l",
+              day === Day.other && "bg-surface",
+            )}
             style={{ gridColumn: i + 1, gridRow: 1 }}
           />
         ))}

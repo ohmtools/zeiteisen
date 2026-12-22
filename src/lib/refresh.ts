@@ -1,5 +1,15 @@
 import type { CatalogMode } from "@/lib/primitives/catalog";
 
+let leaving = false;
+
+export function setLeaving(next: boolean): void {
+  leaving = next;
+}
+
+export function isLeaving(): boolean {
+  return leaving;
+}
+
 export type RefreshStart = (options?: { force?: boolean; restart?: boolean }) => void;
 
 export function refreshScheduler({
@@ -24,14 +34,14 @@ export function refreshScheduler({
   };
 
   const start: RefreshStart = ({ force = false, restart = false } = {}) => {
-    if (stopped) return;
+    if (stopped || leaving) return;
     if (restart) cancel();
     if (skip() || running) return;
     if (!force && !restart && now() - last < freshFor) return;
     running = true;
     last = now();
     const mine = generation;
-    void run(() => stopped || mine !== generation).finally(() => {
+    void run(() => stopped || leaving || mine !== generation).finally(() => {
       if (mine === generation) running = false;
     });
   };

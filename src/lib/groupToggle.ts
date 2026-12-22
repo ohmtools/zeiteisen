@@ -1,9 +1,26 @@
 import { groupName } from "@/lib/primitives/group";
 import { sameSubject, type Subject, type Subjects } from "@/lib/primitives/subject";
-import type { TimetableSubjectExtra } from "@/lib/primitives/timetable";
+import type { ProfileName } from "@/lib/primitives/profile";
+import type { TimetableName, TimetableSubjectExtra } from "@/lib/primitives/timetable";
 import { stateOf, type CategoryNode, type GroupNode } from "@/lib/primitives/tree";
 
 export type Kept = readonly { index: number; subject: Subject }[];
+
+export const keptPrefix = (profile: ProfileName, timetable?: TimetableName) =>
+  timetable === undefined ? `${profile}\n` : `${profile}\n${timetable}\n`;
+
+export function keptRenamed(
+  kept: ReadonlyMap<string, Kept>,
+  from: string,
+  to: string,
+): ReadonlyMap<string, Kept> {
+  return new Map(
+    [...kept].map(([key, value]) => [
+      key.startsWith(from) ? to + key.slice(from.length) : key,
+      value,
+    ]),
+  );
+}
 
 export type Toggle = {
   indexes: number[];

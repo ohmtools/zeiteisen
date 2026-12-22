@@ -49,7 +49,10 @@ a non-slot plan module.
   dates, URL format, unique codes, 100-word descriptions, plain text). A
   rule that can be checked mechanically belongs in the validator.
 - Codes are unique in a degree file. Never offer "two entries
-  with the same code" as an option.
+  with the same code" as an option. The app ignores their case, so list codes
+  that differ only in case share one entry, spelled like the first; which
+  name it gets is a question only if their names differ. Building codes are
+  unique in the same way.
 
 ## 4. Generic, not programme-specific
 
@@ -127,7 +130,8 @@ deciding when to ask).
 
 ## 7. Script conventions
 
-- Standard library plus poppler-utils (`pdftotext`); `validate.py` needs
+- Standard library plus poppler-utils (`pdftotext`, `pdftoppm`); in addition
+  `timetable/parse.py` needs `numpy`, `pillow` and `scipy`, `validate.py`
   `jsonschema`. Don't add heavier dependencies.
 - Exit codes: `0` = fine; `2` = issues need a decision; `1` = input not
   recognised / invalid output; `3` = missing dependency; `4` = broken schema.
@@ -136,6 +140,10 @@ deciding when to ask).
   issues must always be resolved before delivery.
 - Working files (`list_<faculty>.json`, `plan_<major>.json`, digests,
   `.entries.jsonl`) go to a drafts folder, never to the outputs folder.
+- UTF-8 is named everywhere (`pdftotext -enc UTF-8`, `encoding="utf-8"` for
+  its output and every file, `sys.stdout.reconfigure`), and no command
+  redirects a script's output into a deliverable: on Windows Python's default
+  is another encoding, and the skill also runs on users' own computers.
 
 ## 8. Language and style
 
@@ -163,6 +171,57 @@ deciding when to ask).
 
 ## 10. Change log
 
+- The degree parsers' open cases. Only what is certain is taken out of a table
+  or a name (`INFO`); what the PDF leaves open stays as it was read before and
+  is an issue, never a silent guess. `parse_list.py`: whether the word before a
+  type word is an adjective is told by its ending, which must fit the type word
+  and the word before (`Propeller Übung` loses it, `mit begleitender Übung`
+  keeps it); where a noun's ending fits too (`Begleitende Übung`, `Legende
+  Übung`) the name stays whole and is an issue, unless another row has the noun
+  alone. A single word with a bare -e or -er is a noun (`Werkstoffe Übung`,
+  `Strömungslehre Übung`: asking there was a false alarm for one name in four),
+  apart from the few adjectives formed that way (`Freie Übung`, `Geführte
+  Übung`). A page footer without `Seite` is a line
+  below the last row that stands at one height on several pages, far from the
+  table on one of them, or, on one page, far from the table without a code.
+  `parse_studyplan.py`: a caption that starts with a number or an identifier
+  (`2 Module sind zu wählen`) is no module where it stands outside the name
+  column; a group heading in the name column (`MOD2 Beispielgruppe` below row
+  `1`) is no part of the name above where its own parts follow and it stands as
+  far away as a row. A row below the line that ended a table is an issue.
+
+- Follow-up to the abbreviation list fixes below. A `Seite N` line is the
+  footer when no row stands beside or below it, whatever is at its left
+  margin. Adjectives in -end, -iert, -andt keep the type word only where their
+  ending fits it or they are written small, so that a noun
+  (`Beispielkalender Seminar`) loses it.
+
+- Follow-up to the study plan fixes below. A sentence with the words SWS and LP
+  is skipped with its next lines, but ends no table: it can be a caption
+  between two rows, and the rows below it were lost without a word. Parts
+  listed in a module's name cell (`15a Teil Theorie`) are modules without LP,
+  not part of its name. A `Summe` line may count from the last `Summe` line or
+  from any header since: below rows without a `Summe`, a header repeats within
+  the semester or starts a new plan, and only the sums tell which.
+
+- `validate.py` refuses what the app would drop or refuse: an event that ends
+  before it starts, an empty degree or locations file, a building code used
+  twice (in any case; two addresses for one code are a question). Of list
+  codes that differ only in case it takes one: they are one code to the app,
+  and before no file could pass for such a list. With `--list` a code that is
+  no string is reported instead of crashing it.
+
+- `parse.py` drops no class without a word: classes filled with a strong
+  colour are found, and text inside the grid that lies in no detected box is
+  an issue, as are classes on a later page and a cell that prints dates (type
+  `I` stays manual, timetable rule 9). A solid shape counts only inside the
+  grid and outside outlined classes: a logo above the grid must not become the
+  topmost box, nor a marker in a class a second one. `INFO` in a cell's text
+  no longer hides that cell's issue. It reads `Wintersemester 2026/27` and a
+  code like `ABC3/4` (`ABC3-4` in the file names), takes `--semester`, exits
+  with `3` when a package or poppler-utils is missing and reads `pdftotext` as
+  UTF-8 on every system.
+
 - Schema change (user decision, from the app): no subject text (`name`,
   `note`, `degreeProgram`, `professor`, `location`) holds an apostrophe `'`
   right before `,`, `]` or `}` (a `pattern` in the timetable schema;
@@ -173,6 +232,27 @@ deciding when to ask).
   most 99 (`maximum` in the timetable schema): an absurd one from a typo
   hung the app's group tree. `CONIN$` and `CONOUT$` are reserved names like
   `CON` (`validate.py`, SKILL.md, no-shell.md).
+
+- Fixes to the degree parsers. `handbook_digest.py`: a literature list, staff
+  or contact field set in only a little no longer swallows the rest of the
+  handbook (the next line at its label's column ends it), and a number alone
+  on its line is a page number only at the page's edge, elsewhere a value.
+  `parse_studyplan.py`: a line that starts where the names do is a wrapped
+  name, also with a number in front (`Beispiel` / `4.0 Muster`) or beside a
+  second line in another column; names in vertically centred cells go to
+  their own row; `Summer …` is no `Summe` line; a group heading ends with its
+  table or semester, and parts below a header repeated on a new page are an
+  issue unless they carry the heading's own code; a semester that runs over
+  such a page still adds up; the semester's number is no identifier, `WPM 1`
+  is not module `1`, and a row with LP but without a digit in its identifier
+  is an issue (never guessed: a label column would merge rows without a
+  word). `parse_list.py`: the columns come from the one header line and
+  `Seite` in a name is no footer; more adjectives keep their type word
+  (`Begleitendes Seminar`, `Freies Praktikum`; an English plural is then kept
+  as printed too); `mMOD1` loses the code `MOD1` in its name, `3D` keeps
+  `3D-Muster`. Both join `Beispiel-` / `und Musterkunde` with a space. All
+  read and print UTF-8 on every system, and step 5 writes the `.degree` file
+  itself. The list type `Tu` counts as `exercise`.
 
 - Fixes from a code review: `validate.py` refuses `NaN`, `Infinity` and
   numbers out of range (the app's `JSON.parse` / zod refuse them), applies

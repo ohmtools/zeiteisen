@@ -3,8 +3,10 @@ import {
   Day,
   formatTime,
   getSubjectID,
+  isIsoDate,
   Kind,
   kindLabel,
+  minutesOf,
   type DegreeProgram,
   type Repeat,
   type RepeatType,
@@ -79,6 +81,10 @@ export function timeRangeLabel(slot: { startTime: Time; endTime: Time }): string
   return `${formatTime(slot.startTime)}–${formatTime(slot.endTime)}`;
 }
 
+export function isClassDate(date: string): boolean {
+  return isIsoDate(date) && date >= "2000" && date < "2100";
+}
+
 export function dateLabel(date: string): string {
   return new Intl.DateTimeFormat(getLocale(), {
     weekday: "short",
@@ -117,11 +123,28 @@ export function slotLabel(slot: { day: Day; startTime: Time; endTime: Time }): s
   return `${dayName(slot.day)} ${timeRangeLabel(slot)}`;
 }
 
+type ListedDates = Extract<Repeat, { type: "I" }>["dates"];
+
+export function datesByClock(dates: ListedDates): ListedDates {
+  return [...dates].sort(
+    (a, b) =>
+      a.date.localeCompare(b.date) ||
+      minutesOf(a.startTime) - minutesOf(b.startTime) ||
+      minutesOf(a.endTime) - minutesOf(b.endTime),
+  );
+}
+
+export function datesLabel(
+  dates: ListedDates,
+  time: (slot: { startTime: Time; endTime: Time }) => string,
+): string {
+  const [first] = datesByClock(dates);
+  const start = `${dateLabel(first.date)} ${time(first)}`;
+  return dates.length === 1 ? start : m.slot_dates_from({ count: dates.length, start });
+}
+
 export function repeatLabel(repeat: Repeat): string {
-  if (repeat.type !== "I") return slotLabel(repeat);
-  if (repeat.dates.length > 1) return m.slot_dates({ count: repeat.dates.length });
-  const [only] = repeat.dates;
-  return `${dateLabel(only.date)} ${timeRangeLabel(only)}`;
+  return repeat.type === "I" ? datesLabel(repeat.dates, timeRangeLabel) : slotLabel(repeat);
 }
 
 export function subjectLabel(subject: Subject): string {
@@ -129,7 +152,10 @@ export function subjectLabel(subject: Subject): string {
 }
 
 export function classLabel(subject: Subject): string {
-  return `${getSubjectID(subject)} · ${repeatLabel(subject.repeat)}`;
+  const { repeat } = subject;
+  return [getSubjectID(subject), repeatLabel(repeat), rhythmShort(repeat)]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 export function repeatTypeName(type: RepeatType): string {
@@ -160,6 +186,12 @@ export function repeatTypeName(type: RepeatType): string {
 export function repeatName(repeat: Repeat): string | null {
   if (repeat.type === "A" || repeat.type === "I") return null;
   return repeatTypeName(repeat.type);
+}
+
+export function rhythmShortest(repeat: Repeat): string | null {
+  if (repeat.type === "G") return m.rhythm_even_short();
+  if (repeat.type === "U") return m.rhythm_odd_short();
+  return rhythmShort(repeat);
 }
 
 export function rhythmShort(repeat: Repeat): string | null {

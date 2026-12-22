@@ -95,32 +95,49 @@ applies the rules below, prints each code with its chosen name, recounts the
 codes from the plain PDF text (a `COMPLETENESS` issue means codes were missed:
 add them by hand from the PDF), and lists ISSUES (exit code 2 = something needs
 a decision; `INFO` lines are already decided). It writes the working file
-`list_<faculty>.json` (`code`, `de`, `types` per entry). Spot-check it against
+`list_<faculty>.json` (`code`, `de`, `types` per entry). Two issues you decide
+yourself, correcting the working file by hand: a name whose type word may or
+may not belong to it (`name 'X' or 'Y'?`; the type word rule below), and a
+line below a table that can be a row, the end of a name or the page footer
+(look at the page; the issue says how it was read). Spot-check the file against
 the PDF. Without a shell, read the table by hand (`no-shell.md`, section 3).
 
 List rules (already decided, don't ask):
 
-- One entry per code, spelled exactly as printed (`101xyz` and `101XYZ` are
+- One entry per code, spelled exactly as printed (`101xyz` and `101XYZ` get
+  one entry together, see "Codes are unique" below, though printed as
   two codes; the parser reports such pairs), in list order. The `Typ` column
-  (`SU`, `Pr`, `Ue`, `S`, `WF`, `SU/Ue`, ...) is not output, but it hints at
-  the course types when the handbook has no entry.
+  (`SU`, `Pr`, `Ue`, `Tu`, `S`, `WF`, `SU/Ue`, ...) is not output, but it
+  hints at the course types when the handbook has no entry.
 - Clean each name: drop a leading repetition of its own code, also with spaces
   or glued on (`101xyz Beispielfach`, `mMOD6/2Beispielfach`), but not when the
   code is just the start of a word (`TEC Technik`, `ABC ABC-Technik`). Drop
   trailing course-type words (`Praktikum`, `Pr`, `Übung`, `Übungen`, `Uebung`,
   `Seminar`, `Vorlesung`), unless an adjective makes them the name
-  (`Experimentelles Praktikum`). Type words in the middle stay
-  (`Beispielfach Praktikum Nachzügler`).
+  (`Experimentelles Praktikum`, `Begleitendes Seminar`, `Freies Praktikum`,
+  `Beispielfach mit begleitender Übung`); a noun that only ends like one
+  doesn't (`Beispielkalender Seminar`, `Propeller Übung`). An adjective's
+  ending fits the type word. Where a noun's does too (`Begleitende Übung`,
+  `Legende Übung`), the parser can't tell and keeps the type word: decide by
+  the word's meaning. After `mit`, `und` and the like it always stays
+  (`Beispielfach mit Übung`).
+  Type words in the middle stay (`Beispielfach Praktikum Nachzügler`).
 - Pick the name per code: if all cleaned names agree, use it; otherwise the
   name of the one row whose `Typ` contains `SU`.
 - A name that starts with a different code (`mMOD5/2` named `mMOD5/2B
-  Beispielfach B`): drop that other code (`Beispielfach B`).
+  Beispielfach B`, `mMOD1` named `MOD1 Beispielfach 1`): drop that other code
+  (`Beispielfach B`, `Beispielfach 1`). A word such as `3D-Muster` in the name
+  of `3D` is no code and stays.
 - A name that is empty after cleaning (`MODX Pr MODX Praktikum`): keep the
   name as printed (`MODX Praktikum`).
 - Codes are unique in the output: one entry per code, never two entries with
   the same code, in any case (`ABC1` and `abc1` are one code to the app; the
   validator rejects them). Don't offer that as an option
-  when asking about a name.
+  when asking about a name. List codes that differ only in case (`101xyz`,
+  `101XYZ`) share one entry, spelled like the first of them and with the
+  course types of both. If their cleaned names agree, that is all (mention it
+  in the chat summary); if they differ, ask which name it gets, because the
+  other code will show it too.
 - Keep the wording as printed, including abbreviations
   (`Grundl. d. Beispielfachs u. Anw.`) and typos. The list is the faculty's own
   naming; you may point out obvious typos in the chat summary.
@@ -137,10 +154,28 @@ file `plan_<major>.json` (`id`, `name`, `lp`, plus `parent` / `parts` /
 `slot` / `derived`). It prints each module with its LP and a list of ISSUES
 (exit code 2 = something needs a decision; `INFO` lines are already
 decided). It checks every `Summe` line of the semester plan against the rows
-above it; a `COMPLETENESS` issue means a row was missed or misread: read the
-page (`pdftotext -layout -f N -l N <studyplan.pdf> -`) and fix the working
-file by hand. Spot-check a few values against the PDF anyway. Without a
-shell, read the tables by hand (`no-shell.md`, section 3).
+above it and looks for rows below a line that ended a table; a `COMPLETENESS`
+issue means a row was missed or misread: read the page
+(`pdftotext -layout -f N -l N <studyplan.pdf> -`) and fix the working file by
+hand. More issues ask for a look at the page:
+
+- a row with LP whose identifier has no digit (`ABC`) is not in the working
+  file, add it there;
+- parts right below a table header repeated on a new page may still belong to
+  the group heading on the page before (rule "Parts"), or start a table of
+  their own;
+- parts with another code below a group's own parts were counted to that group,
+  but can be modules of their own;
+- a line with a number or identifier in front and no LP (`2 Module sind zu
+  wählen`, `MOD7 oder MOD8 ist zu wählen`) was read as a module, but can be a
+  caption: then take it out;
+- a line in the name column (`MOD2 Beispielgruppe` below row `1`) was read as
+  the rest of that row's name, but can be a group heading or a caption: then
+  take it out of the name, and give a heading its own entry and its parts. Or
+  it was read as the heading of parts with another code, but can be a caption.
+
+Spot-check a few values against the PDF anyway. Without a shell, read the
+tables by hand (`no-shell.md`, section 3).
 
 Study plan rules (already decided, don't ask):
 
@@ -155,7 +190,9 @@ Study plan rules (already decided, don't ask):
   the group heading `MOD2`) has its own LP. A whole module whose parts are
   listed separately gets the sum of its parts (`derived`), for a list or
   handbook entry that names the whole module. A part listed under another
-  module's heading (`ABC3/1` under `MOD1`) belongs to that heading.
+  module's heading (`ABC3/1` under `MOD1`) belongs to that heading, but only
+  within the same table and semester. Parts only listed in their module's name
+  cell (`15a Teil Theorie` in row `15`) have no LP: those stay with the whole.
 - **Elective slots** (`slot`: rows like "Allgemeinwissenschaftliches
   Wahlpflichtmodul", "FWPM der Gruppe 2", "Wahlpflichtmodul (siehe 3.3)")
   reserve credits for a choice. Their LP are **never** given to a catalogue
@@ -295,8 +332,8 @@ types to the three categories:
   Timetables often give one module several codes, e.g. `MOD/A` and `MOD/B`
   (`SU`: two lecture groups) and `MOD` (`Pr`: the lab), or `MOD2-NZ` (`Ue`
   only). Keep only the module's SWS in the categories the code's rows name
-  (`SU`, `S`, `V`, `WF` → lecture, `Ue` → exercise, `Pr` → laboratory; combined
-  types like `SU/Ue` name both). A type not in this mapping doesn't restrict
+  (`SU`, `S`, `V`, `WF` → lecture, `Ue`, `Tu` → exercise, `Pr` →
+  laboratory; combined types like `SU/Ue` name both). A type not in this mapping doesn't restrict
   anything: keep the module's values for that code. If the restriction would
   leave all three at `0`, keep the module's values. Otherwise one module's hours
   would be counted once per code. Start the description of a lab-only code with
@@ -324,8 +361,8 @@ module, use the plan's value and mention the difference in the chat summary
   LP**: credits belong to the module, not to a course type, and the plan
   gives no split. Unlike `sws`, don't restrict them by `Typ`.
 - A part code whose plan module is only listed as a whole (a handbook part
-  "Teil A" of `MOD`, but the plan has only `MOD`): omit `lp`; don't split
-  the module's LP.
+  "Teil A" of `MOD`, but the plan has only `MOD`, or lists the part without
+  LP): omit `lp`; don't split the module's LP.
 - No plan module (list-only code, another programme's code, a slot):
   **omit `lp`**. Never write `0` for "unknown"; `0` would mean the subject
   gives no credits.
@@ -366,7 +403,7 @@ Don't infer the exam from the list's `Typ` column or general knowledge.
 ## Step 5: assemble, validate, summarise
 
 ```text
-python3 -c "import json,sys; print(json.dumps({'subjects': [json.loads(l) for l in open(sys.argv[1], encoding='utf-8') if l.strip()]}, ensure_ascii=False, indent=2))" <drafts-dir>/<major>.entries.jsonl > <drafts-dir>/<major>.degree
+python3 -c "import json,sys; json.dump({'subjects': [json.loads(l) for l in open(sys.argv[1], encoding='utf-8') if l.strip()]}, open(sys.argv[2], 'w', encoding='utf-8'), ensure_ascii=False, indent=2)" <drafts-dir>/<major>.entries.jsonl <drafts-dir>/<major>.degree
 python3 <skill-dir>/scripts/validate.py degree <drafts-dir>/<major>.degree --list <drafts-dir>/list_<faculty>.json --plan <drafts-dir>/plan_<major>.json
 ```
 
@@ -386,8 +423,9 @@ invent entries for them).
 ## Ask the user (collect everything into one message, see SKILL.md)
 
 - the list parser's ISSUES that aren't `INFO`: rows of one code naming
-  different subjects without exactly one `SU` row; a `COMPLETENESS` issue
-  you can't resolve from the PDF.
+  different subjects without exactly one `SU` row; codes that differ only in
+  case and have different names; a `COMPLETENESS` issue you can't resolve from
+  the PDF.
 - a match you can't make with confidence despite the rules of step 3 (e.g.
   two handbook modules with the same name).
 - the same handbook code with different names, or, in a two-language pair, a
@@ -395,7 +433,8 @@ invent entries for them).
 - a handbook with contact hours but no SWS (see `sws`).
 - the study plan parser's ISSUES that aren't `INFO`: a `COMPLETENESS` issue
   you can't resolve from the PDF; catalogue rows of one identifier with
-  different LP; a row whose LP you can't read.
+  different LP; a row whose LP or identifier you can't read; parts below a
+  repeated header whose group the pages don't show.
 - a study plan module you can't match with confidence to an entry (two
   candidates, or an identifier that equals a handbook code of a different
   subject).

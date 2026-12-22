@@ -1,4 +1,4 @@
-import { readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { lstat, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { createJiti } from "jiti";
@@ -7,7 +7,9 @@ const jiti = createJiti(import.meta.url);
 const { shortHash, subjectsFileSchema, subjectsHash } = await jiti.import(
   "../src/lib/primitives/subject.ts",
 );
-const { degreeSchema } = await jiti.import("../src/lib/primitives/meta.ts");
+const { degreeSchema, locationsSchema, semesterDatesSchema } = await jiti.import(
+  "../src/lib/primitives/meta.ts",
+);
 const { DEGREE_EXTENSION, DEGREES_DIR } = await jiti.import("../src/lib/primitives/catalog.ts");
 const { cleanName, nameFromFile, nameProblem, sameName } = await jiti.import(
   "../src/lib/primitives/name.ts",
@@ -36,7 +38,23 @@ if (options.positionals.length !== 1) {
 const toStdout = options.values.stdout;
 const dir = options.positionals[0];
 
+async function isLink(relative) {
+  try {
+    return (await lstat(path.join(dir, relative))).isSymbolicLink();
+  } catch {
+    return false;
+  }
+}
+
+function skipLink(relative) {
+  process.stderr.write(`skipped ${relative}: a link, not a file\n`);
+}
+
 async function filesIn(sub, extensions) {
+  if (await isLink(sub)) {
+    skipLink(sub);
+    return [];
+  }
   let entries;
   try {
     entries = await readdir(path.join(dir, sub), { recursive: true, withFileTypes: true });
@@ -48,8 +66,10 @@ async function filesIn(sub, extensions) {
     path.relative(dir, path.join(entry.parentPath, entry.name)).split(path.sep).join("/");
   const files = [];
   for (const entry of entries) {
-    if (!entry.isFile()) continue;
-    if (extensions.some((extension) => entry.name.endsWith(extension))) files.push(relative(entry));
+    if (entry.isDirectory()) continue;
+    const known = extensions.some((extension) => entry.name.endsWith(extension));
+    if (!entry.isFile()) skipLink(relative(entry));
+    else if (known) files.push(relative(entry));
     else process.stderr.write(`skipped ${relative(entry)}: not ${extensions.join(" or ")}\n`);
   }
   return files.sort();
@@ -102,6 +122,10 @@ function checkPath(relative, kind) {
 }
 
 async function add(relative, kind, hashOf = shortHash) {
+  if (await isLink(relative)) {
+    skipLink(relative);
+    return undefined;
+  }
   checkPath(relative, kind);
   try {
     const file = await read(relative);
@@ -113,22 +137,33 @@ async function add(relative, kind, hashOf = shortHash) {
   }
 }
 
+function readAs(relative, json, schema, list) {
+  if (json === undefined) return null;
+  const parsed = schema.safeParse(json);
+  if (parsed.success) {
+    if (list && parsed.data[list].length === 0) {
+      process.stderr.write(`warning: ${relative} lists no ${list}\n`);
+    }
+    return parsed.data;
+  }
+  const [issue] = parsed.error.issues;
+  const where = issue.path.length > 0 ? `${issue.path.join(".")}: ` : "";
+  process.stderr.write(
+    `warning: ${relative} does not match the format (${where}${issue.message})\n`,
+  );
+  return null;
+}
+
 // `null`: the file was skipped or is broken.
 const codesByProgram = new Map();
 
 function collectCodes(relative, json) {
   const program = relative.slice(DEGREES_DIR.length, -DEGREE_EXTENSION.length);
-  if (json === undefined) {
-    codesByProgram.set(program, null);
-    return;
-  }
-  const parsed = degreeSchema.safeParse(json);
-  if (!parsed.success) {
-    process.stderr.write(`warning: ${relative} does not match the degree format\n`);
-    codesByProgram.set(program, null);
-    return;
-  }
-  codesByProgram.set(program, new Set(parsed.data.subjects.map(({ code }) => code.toUpperCase())));
+  const degree = readAs(relative, json, degreeSchema, "subjects");
+  codesByProgram.set(
+    program,
+    degree && new Set(degree.subjects.map(({ code }) => code.toUpperCase())),
+  );
 }
 
 // The same rule as `subjectInfoOf` and `splitVariant` in src/lib/primitives.
@@ -163,6 +198,7 @@ function checkPrograms(relative, json) {
 }
 
 async function checkDegreesFlat() {
+  if (await isLink("degrees")) return;
   let entries;
   try {
     entries = await readdir(path.join(dir, "degrees"), { withFileTypes: true });
@@ -172,15 +208,17 @@ async function checkDegreesFlat() {
   const nested = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
   if (nested.length === 0) return;
   for (const name of nested) {
-    process.stderr.write(`error: ${DEGREES_DIR}${name}/: ${DEGREES_DIR} must not have subdirectories\n`);
+    process.stderr.write(
+      `error: ${DEGREES_DIR}${name}/: ${DEGREES_DIR} must not have subdirectories\n`,
+    );
   }
   process.stderr.write("index.json not written\n");
   process.exit(1);
 }
 
 await checkDegreesFlat();
-await add("locations.json", "locations");
-await add("dates.json", "dates");
+readAs("locations.json", await add("locations.json", "locations"), locationsSchema, "locations");
+readAs("dates.json", await add("dates.json", "dates"), semesterDatesSchema);
 for (const relative of await filesIn("degrees", [DEGREE_EXTENSION])) {
   collectCodes(relative, await add(relative, "degrees"));
 }

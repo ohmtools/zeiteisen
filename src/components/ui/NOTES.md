@@ -78,7 +78,13 @@ design's, in `src/styles/ohmtools.css`.
     560 ms in, 400 ms out in the app's easing; `Drawer` 560 ms in (its own
     easing; a swipe's close stays its own); the tab indicator 560 ms.
   - `checkbox.tsx`: the indicator renders `MinusIcon` instead of `CheckIcon`
-    when `indeterminate` is set, so a partial pick reads as partial.
+    when `indeterminate` is set, so a partial pick reads as partial. The
+    border is `foreground/50`, not `border-input` (1.3:1, an empty box did
+    not show), `foreground` with the focus, `destructive` in full when
+    invalid: 3:1 or more on every ground, light and dark.
+  - `calendar.tsx`: `CalendarDayButton` puts its `ref` on the button, which
+    shadcn's Base UI version forgets: without it the arrow keys moved the
+    day but not the focus, in the week picker and the class editor's dates.
   - `input.tsx`: date and time fields drop their native appearance. WebKit's
     own minimum size ignored `w-full` and `h-9`: the subject editor's start
     and end ran into each other and out of the dialog on an iPad.
@@ -86,7 +92,8 @@ design's, in `src/styles/ohmtools.css`.
     which this project never uses; `theme="system"` instead (sonner then
     reads `prefers-color-scheme`, the same source as `ThemeProvider`).
     Mounted once, by the design's `AppToaster` inside `AppShell`, which also
-    lifts toasts above the phones' bottom bar.
+    lifts toasts above the phones' bottom bar and names their region
+    (`toasterLabel`, `app_toasts` in the messages).
   - `DialogContent` and `SheetContent` take `closeLabel` (the close
     button's name in the app's language).
 - `cn` comes from the `cn` package (shadcn's clsx + tailwind-merge

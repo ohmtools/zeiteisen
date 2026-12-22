@@ -1,7 +1,13 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { catalogDatesNews, catalogFetcher, catalogNews } from "@/lib/catalog";
-import { emptyCatalogCache, refreshCache, type CatalogSources } from "@/lib/primitives/catalog";
-import { fakeCatalog } from "@/lib/primitives/fixtures.test-util";
+import { catalogDatesNews, catalogFetcher, catalogNews, frozenIndex } from "@/lib/catalog";
+import {
+  Catalog,
+  emptyCatalogCache,
+  refreshCache,
+  type CatalogSources,
+} from "@/lib/primitives/catalog";
+import { fakeCatalog, subject } from "@/lib/primitives/fixtures.test-util";
+import { overridesOf } from "@/lib/primitives/overrides";
 
 const degree = { subjects: [] };
 const locations = { locations: [] };
@@ -90,4 +96,29 @@ test("a first install and a removal of catalog dates are no news", () => {
 test("the user's own switch from or to their own dates is no news", () => {
   expect(catalogDatesNews(at("a", true), at("b"))).toBe(false);
   expect(catalogDatesNews(at("a"), at("b", true))).toBe(false);
+});
+
+test("frozen, locations and degrees the catalog dropped or renamed stay in use", async () => {
+  const at = (code: string) => ({ locations: [{ code }] });
+  const old = fakeCatalog({
+    "degrees/B-A.degree": degree,
+    "locations.json": at("WE"),
+    "timetables/gone.json": [subject("M1")],
+  });
+  const { cache: before } = await refreshCache(emptyCatalogCache, old.catalog, false);
+  const { catalog } = fakeCatalog({
+    "places.json": at("KA"),
+    "timetables/new.json": [subject("M2")],
+  });
+  const index = frozenIndex(before, catalog.index!);
+  expect(new Catalog(index).timetables.map((entry) => entry.path)).toEqual(["timetables/new.json"]);
+  const frozen = new Catalog(index, (path) => catalog.json(path));
+  const { cache: after } = await refreshCache(before, frozen, false);
+  const { locations: buildings, degrees } = overridesOf(frozen, after, none);
+  expect(Object.keys(buildings)).toEqual(["WE"]);
+  expect(Object.keys(degrees)).toEqual(["B-A"]);
+  expect(frozenIndex(after, catalog.index!).files).toEqual(index.files);
+  const { cache: auto } = await refreshCache(after, catalog);
+  expect(Object.keys(auto.files)).toEqual(["places.json"]);
+  expect(frozenIndex(emptyCatalogCache, catalog.index!)).toBe(catalog.index);
 });

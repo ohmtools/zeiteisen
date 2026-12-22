@@ -39,8 +39,7 @@ export function DayToggle({
             role="tab"
             aria-selected={selected}
             className={cn(
-              "relative flex min-w-0 flex-1 flex-col items-center justify-center rounded-md text-sm transition-[scale] duration-560 outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95",
-              weekStart ? "h-14" : "h-10",
+              "relative flex h-14 min-w-0 flex-1 flex-col items-center justify-center rounded-md text-sm transition-[scale] duration-560 outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95",
               selected ? "font-semibold text-red-foreground" : "text-muted-foreground",
             )}
             onClick={() => onChange(day)}

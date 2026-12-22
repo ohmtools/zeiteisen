@@ -21,6 +21,7 @@ import {
 } from "@/components/DataDialogs";
 import { SkillDialog } from "@/components/SkillDialog";
 import { Button } from "@/components/ui/button";
+import { useWhileOpen } from "@/hooks/useWhileOpen";
 import { DEGREE_EXTENSION, type CatalogMode } from "@/lib/primitives/catalog";
 import type { Backup, OwnDegreeFile } from "@/lib/primitives/storage";
 import { downloadBackup, readBackupFile, restoreBackup } from "@/lib/backup";
@@ -31,7 +32,7 @@ export type DataProps = {
   onCatalogMode: (mode: CatalogMode) => void;
   catalogUrl: string | null;
   defaultCatalogUrl: string;
-  onCatalogUrl: (url: string | null) => void;
+  onCatalogUrl: (url: string | null) => boolean;
   datesManual: boolean;
   onUploadDates: (file: File) => void;
   onCatalogDates: () => void;
@@ -44,6 +45,7 @@ export type DataProps = {
   onAddDegrees: (files: OwnDegreeFile[]) => void;
   onRemoveDegrees: (names: string[]) => void;
   profileCount: number;
+  current: Backup;
 };
 
 export type DataAction = {
@@ -87,6 +89,7 @@ export function useDataControls({
   onAddDegrees,
   onRemoveDegrees,
   profileCount,
+  current,
 }: DataProps): {
   own: DataAction[];
   ownHint: string | null;
@@ -123,6 +126,7 @@ export function useDataControls({
   const anyOwn = datesManual || ownLocations || ownCount > 0;
   const backupInput = useRef<HTMLInputElement>(null);
   const [restoring, setRestoring] = useState<Backup | null>(null);
+  const shownBackup = useWhileOpen(restoring !== null, restoring);
   const [deleting, setDeleting] = useState(false);
 
   const pickBackup = async (file: File) => {
@@ -175,7 +179,12 @@ export function useDataControls({
   };
 
   const backup: DataAction[] = [
-    { key: "save", icon: Download, label: m.backup_save(), onSelect: () => downloadBackup() },
+    {
+      key: "save",
+      icon: Download,
+      label: m.backup_save(),
+      onSelect: () => downloadBackup(current),
+    },
     {
       key: "load",
       icon: Upload,
@@ -250,23 +259,24 @@ export function useDataControls({
         title={m.backup_restore_title()}
         description={m.backup_restore_text({
           current: profileCount,
-          count: restoring?.profiles.length ?? 0,
+          count: shownBackup?.profiles.length ?? 0,
         })}
         action={m.backup_restore_confirm()}
         destructive
         onAction={() => {
-          if (restoring && !restoreBackup(restoring)) toast.error(m.upload_error_storage());
+          if (!restoring || restoreBackup(restoring)) return;
+          toast.error(m.backup_restore_refused());
           setRestoring(null);
         }}
         cancel={m.cancel()}
       >
-        <Button variant="secondary" onClick={() => downloadBackup()}>
+        <Button variant="secondary" onClick={() => downloadBackup(current)}>
           <Download data-icon="inline-start" />
           {m.backup_save_first()}
         </Button>
       </Popup>
 
-      <DeleteDataDialog open={deleting} onOpenChange={setDeleting} />
+      <DeleteDataDialog open={deleting} onOpenChange={setDeleting} current={current} />
     </>
   );
 

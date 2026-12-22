@@ -5,6 +5,7 @@ import { PanelHeader } from "@/components/ohmtools/panel-header";
 import { PanelSheet } from "@/components/ohmtools/panel-sheet";
 import { usePage, useShell } from "@/components/ohmtools/app-shell";
 import { useStep } from "@/lib/ohmtools/steps";
+import { useBack } from "@/lib/ohmtools/use-back";
 
 export function Panel({
   open,
@@ -37,7 +38,9 @@ export function Panel({
 }) {
   const step = useStep();
   const { slots } = useShell();
-  usePage(open && step === "narrow");
+  const page = open && step === "narrow";
+  usePage(page, onClose);
+  useBack(page && onBack !== undefined, "sub", onBack);
   const range = { min: width.min, max: Math.max(width.min, width.max) };
   const initial = clamp(width.initial ?? DEFAULT_WIDTH.initial, range);
   const [stored, setStored] = useState(() => ({ key: storageKey, width: readWidth(storageKey) }));

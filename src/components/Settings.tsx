@@ -161,7 +161,7 @@ function SectionBody({
 
 function Group({ title, children }: { title?: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 py-6 first:pt-2 compact:first:pt-4">
+    <section className="flex flex-col gap-3 py-6 nth-2:pt-2 compact:nth-2:pt-4">
       {title && <h4 className="text-sm font-semibold">{title}</h4>}
       {children}
     </section>

@@ -1,9 +1,14 @@
 import * as z from "zod/mini";
 import { de, en } from "zod/locales";
-import { getLocale, m } from "@/i18n";
+import { getLocale, localized, m } from "@/i18n";
 import { cleanTimetableName } from "@/lib/names";
 import { toast } from "@/lib/ohmtools/toast";
-import { degreeSchema, locationsSchema, semesterDatesSchema } from "@/lib/primitives/meta";
+import {
+  degreeSchema,
+  locationsSchema,
+  semesterDatesSchema,
+  type SemesterDates,
+} from "@/lib/primitives/meta";
 import { parseTimetableFile, type TimetableSource } from "@/lib/primitives/timetable";
 
 z.config(getLocale() === "de" ? de() : en());
@@ -108,6 +113,14 @@ async function readJsonFile<T>(
 
 export function readDatesFile(file: File) {
   return readJsonFile(file, semesterDatesSchema, m.upload_error_dates_shape());
+}
+
+export function backwardEvents(dates: SemesterDates): string[] {
+  return limit(
+    dates.events
+      .filter((event) => event.endDate !== undefined && event.endDate < event.startDate)
+      .map((event) => localized(event.title)),
+  );
 }
 
 export function readLocationsFile(file: File) {

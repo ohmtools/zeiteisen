@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { restoreBackup } from "@/lib/backup";
 import { emptyCatalogCache } from "@/lib/primitives/catalog";
-import { profile } from "@/lib/primitives/fixtures.test-util";
+import { profile, subject, timetable } from "@/lib/primitives/fixtures.test-util";
 import {
   loadBackup,
   loadCatalogCache,
@@ -10,17 +10,20 @@ import {
   saveCatalogCache,
   type Backup,
 } from "@/lib/primitives/storage";
+import { isLeaving, setLeaving } from "@/lib/refresh";
 
 const cachedCatalog = {
   ...emptyCatalogCache,
   files: { "locations.json": { hash: "h", data: { locations: [] } } },
 };
 const reload = vi.fn();
+const dropResponses = vi.fn(async () => true);
 let onDevice: Backup;
 
 beforeEach(() => {
   localStorage.clear();
   vi.stubGlobal("location", { reload });
+  vi.stubGlobal("caches", { delete: dropResponses });
   saveBackup({ ...loadBackup(), profiles: [profile("Old", [])], active: "Old", notes: "old" });
   saveCatalogCache(cachedCatalog);
   onDevice = loadBackup();
@@ -30,14 +33,35 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   reload.mockClear();
+  dropResponses.mockClear();
+  setLeaving(false);
 });
+
+function limitStorage(characters: number) {
+  const write = localStorage.setItem.bind(localStorage);
+  const sizes = new Map<string, number>();
+  vi.spyOn(localStorage, "setItem").mockImplementation((key, value) => {
+    const others = [...sizes].filter(([other]) => other !== key).map(([, size]) => size);
+    if (others.reduce((sum, size) => sum + size, value.length) > characters) {
+      throw new Error("quota");
+    }
+    sizes.set(key, value.length);
+    write(key, value);
+  });
+}
 
 test("a restore replaces the data, then reloads: every hook read its state on the first render", () => {
   const backup = { ...onDevice, profiles: [profile("New", [])], active: "New", notes: "new" };
   expect(restoreBackup(backup)).toBe(true);
   expect(loadBackup()).toEqual(backup);
   expect(loadCatalogCache()).toEqual(cachedCatalog);
+  expect(dropResponses).not.toHaveBeenCalled();
   expect(reload).toHaveBeenCalledOnce();
+});
+
+test("no catalog refresh lands between a restore and its reload", () => {
+  expect(restoreBackup(onDevice)).toBe(true);
+  expect(isLeaving()).toBe(true);
 });
 
 test("a refused write puts everything back, so the running page and storage agree", () => {
@@ -50,6 +74,25 @@ test("a refused write puts everything back, so the running page and storage agre
   expect(restoreBackup(backup)).toBe(false);
   expect(loadBackup()).toEqual(onDevice);
   expect(reload).not.toHaveBeenCalled();
+  expect(isLeaving()).toBe(false);
+});
+
+test("a full storage puts everything back, even what the new data left no room for", () => {
+  localStorage.clear();
+  limitStorage(10_000);
+  const sized = (name: string, size: number) =>
+    profile(name, [timetable("BEI3", [subject("M1", { note: "x".repeat(size) })])]);
+  saveBackup({ ...onDevice, profiles: [sized("Old", 6_000)], notes: "n".repeat(2_000) });
+  const before = loadBackup();
+  const storedInTheWay = { locations: [{ code: "x".repeat(4_000) }] };
+  const backup = {
+    ...before,
+    profiles: [sized("New", 10)],
+    locations: storedInTheWay,
+    notes: "o".repeat(7_000),
+  };
+  expect(restoreBackup(backup)).toBe(false);
+  expect(loadBackup()).toEqual(before);
 });
 
 test("a backup reading another catalog, or none, drops the cached one", () => {
@@ -60,6 +103,7 @@ test("a backup reading another catalog, or none, drops the cached one", () => {
     saveCatalogCache(cachedCatalog);
     expect(restoreBackup({ ...onDevice, ...other })).toBe(true);
     expect(loadCatalogCache()).toEqual(emptyCatalogCache);
+    expect(dropResponses).toHaveBeenLastCalledWith("catalog");
     saveBackup(onDevice);
   }
 });

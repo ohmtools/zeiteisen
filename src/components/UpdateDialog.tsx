@@ -4,6 +4,7 @@ import { toast } from "@/lib/ohmtools/toast";
 import { m } from "@/i18n";
 import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
+import { useWhileOpen } from "@/hooks/useWhileOpen";
 import type { Catalog } from "@/lib/primitives/catalog";
 import { diffSubjects, type SubjectChange } from "@/lib/primitives/diff";
 import { groupName } from "@/lib/primitives/group";
@@ -27,7 +28,8 @@ type Props = {
 };
 
 export function UpdateDialog({ timetable, catalog, locked, onOpenChange, onReplace }: Props) {
-  const entry = timetable ? catalogUpdate(timetable, catalog) : null;
+  const shown = useWhileOpen(timetable !== null, timetable);
+  const entry = shown ? catalogUpdate(shown, catalog) : null;
   // The offered file, not the `Catalog` object: every refresh builds a new one,
   // which must not restart the download.
   const offered = entry ? entry.path + "\n" + entry.hash : null;
@@ -37,7 +39,7 @@ export function UpdateDialog({ timetable, catalog, locked, onOpenChange, onRepla
     next: Timetable;
   } | null>(null);
   const next =
-    result && result.timetable === timetable && (result.offered === offered || offered === null)
+    result && result.timetable === shown && (result.offered === offered || offered === null)
       ? result.next
       : null;
   // Read by the download effect without restarting it.
@@ -45,15 +47,27 @@ export function UpdateDialog({ timetable, catalog, locked, onOpenChange, onRepla
   useEffect(() => {
     latest.current = { catalog, onOpenChange, next, entry };
   });
+  const requested = useRef<{ timetable: Timetable; path: string } | null>(null);
 
   useEffect(() => {
-    if (!timetable || (offered === null && latest.current.next !== null)) return;
+    if (!timetable) return;
+    const { entry: offer, next: downloaded } = latest.current;
+    if (!offer) {
+      if (downloaded) return;
+      // Another timetable object: another tab applied or rejected the update.
+      // The same one: the catalog went away (offline, ignored).
+      if (requested.current?.timetable === timetable) {
+        toast.error(m.catalog_error_fetch({ file: requested.current.path }));
+      }
+      latest.current.onOpenChange(false);
+      return;
+    }
+    requested.current = { timetable, path: offer.path };
     let cancelled = false;
-    const file = latest.current.entry?.path ?? timetable.name;
     void update(timetable, latest.current.catalog).then((updated) => {
       if (cancelled) return;
       if (!updated) {
-        toast.error(m.catalog_error_fetch({ file }));
+        toast.error(m.catalog_error_fetch({ file: offer.path }));
         latest.current.onOpenChange(false);
         return;
       }
@@ -65,9 +79,7 @@ export function UpdateDialog({ timetable, catalog, locked, onOpenChange, onRepla
   }, [timetable, offered]);
 
   const diff =
-    timetable && next
-      ? diffSubjects(timetable.subjects.toSubjects(), next.subjects.toSubjects())
-      : null;
+    shown && next ? diffSubjects(shown.subjects.toSubjects(), next.subjects.toSubjects()) : null;
 
   const later = () => onOpenChange(false);
 
@@ -79,7 +91,7 @@ export function UpdateDialog({ timetable, catalog, locked, onOpenChange, onRepla
         if (!open) onOpenChange(false);
       }}
       onCancel={later}
-      title={m.update_title({ name: timetable?.name ?? "" })}
+      title={m.update_title({ name: shown?.name ?? "" })}
       description={entry ? m.update_from_catalog({ file: entry.path }) : ""}
       closeLabel={m.panel_close()}
       // The three German buttons do not fit a dialog's 28rem.

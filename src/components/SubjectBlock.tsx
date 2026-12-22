@@ -1,4 +1,4 @@
-import { use, useMemo, useRef, type ReactNode } from "react";
+import { use, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import {
   ChevronRight,
   Clock,
@@ -17,11 +17,12 @@ import { cn } from "cn";
 import type { SubjectInformation } from "@/lib/primitives/meta";
 import { groupName } from "@/lib/primitives/group";
 import { Day, minutesOf } from "@/lib/primitives/subject";
-import { dayOf, isoDay } from "@/lib/primitives/week";
+import { isoDay } from "@/lib/primitives/week";
 import { m } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 import { FIRST_HOUR, LAST_HOUR, type Entry } from "@/lib/layout";
+import { closingPopupMayMoveFocus } from "@/lib/focus";
 import { KIND_CLASS, kindClass } from "@/lib/kinds";
 import { plainText, type Mention } from "@/lib/mentions";
 import {
@@ -30,6 +31,7 @@ import {
   kindName,
   repeatName,
   rhythmShort,
+  rhythmShortest,
   slotLabel,
   subjectName,
   timeRangeLabel,
@@ -61,9 +63,9 @@ const BLOCK_MOTION =
 
 const TAP_MAX_PX = 10;
 
-// Three 16px lines, `py-1`, the border and the 2px off the hour lines: keep in
-// step with the block's classes.
-export const BLOCK_MIN_HEIGHT = "(3 * 1rem + 0.5rem + 4px)";
+// `py-1`, the border and the 2px off the hour lines, without the text's lines:
+// keep in step with the block's classes.
+export const BLOCK_PADDING = "0.5rem + 4px";
 
 export type Press = (
   point: { x: number; y: number },
@@ -117,9 +119,40 @@ function kindsLine(entry: Entry): string {
   return entry.subject.group ? `${kinds} · ${groupName(entry.subject.group)}` : kinds;
 }
 
+// The block's padding is part of the line.
+const EXTRA_LINE =
+  "@container flex h-4 w-[calc(100%+1rem)] shrink-0 flex-wrap justify-center gap-x-2 overflow-hidden whitespace-nowrap";
+
+// From the width of the longest full text on, in either language.
+const UNCLEAR_FITS = { full: "@[5.5rem]:not-sr-only", short: "@[5.5rem]:hidden" };
+const RHYTHM_FITS = { full: "@[4.75rem]:not-sr-only", short: "@[4.75rem]:hidden" };
+
+function Abbreviated({
+  full,
+  short,
+  from,
+  className,
+}: {
+  full: string;
+  short: string;
+  from: { full: string; short: string };
+  className: string;
+}) {
+  if (full === short) return <span className={className}>{full}</span>;
+  return (
+    <span className={className}>
+      <span className={cn("sr-only", from.full)}>{full}</span>
+      <span aria-hidden className={from.short}>
+        {short}
+      </span>
+    </span>
+  );
+}
+
 type Props = {
   entry: Entry;
   place: BlockPlace;
+  rows?: number;
   general: boolean;
   brief: boolean;
   unclear?: boolean;
@@ -135,6 +168,7 @@ type Props = {
 export function SubjectBlock({
   entry,
   place,
+  rows = Infinity,
   general,
   brief,
   unclear = false,
@@ -159,11 +193,30 @@ export function SubjectBlock({
       ? [
           datesLabel === null && meeting.day !== Day.other ? dayName(meeting.day) : datesLabel,
           timeRangeLabel(meeting),
-        ]
-          .filter((part) => part !== null)
-          .join(" · ")
+        ].filter((part) => part !== null)
       : null;
   const rhythm = general ? rhythmShort(subject.repeat) : null;
+  const extra = unclear ? (
+    <Abbreviated
+      full={m.badge_sh_unclear()}
+      short={m.badge_sh_unclear_short()}
+      from={UNCLEAR_FITS}
+      className="text-warning"
+    />
+  ) : (
+    rhythm && (
+      <Abbreviated
+        full={rhythm}
+        short={rhythmShortest(subject.repeat) ?? rhythm}
+        from={RHYTHM_FITS}
+        className="text-muted-foreground"
+      />
+    )
+  );
+  const room = meeting.location && (
+    <span className="font-mono whitespace-nowrap text-block-room">{meeting.location}</span>
+  );
+  const shared = rows < 4 && extra;
   const spoken = [
     place === null ? null : (datesLabel ?? dayName(meeting.day)),
     place === null ? null : timeRangeLabel(meeting),
@@ -200,11 +253,13 @@ export function SubjectBlock({
     >
       <span
         className={cn(
-          "font-semibold break-normal whitespace-nowrap text-foreground",
-          noted && "px-3",
+          "shrink-0 font-semibold break-normal whitespace-nowrap text-foreground",
+          noted && "flex max-w-[calc(100%+1rem)]",
         )}
       >
-        {subject.name}
+        {noted && <span className="w-4.5 min-w-0" />}
+        {noted ? <span className="shrink-0">{subject.name}</span> : subject.name}
+        {noted && <span className="w-4.5 shrink-0" />}
       </span>
       {noted && (
         <StickyNote
@@ -212,15 +267,26 @@ export function SubjectBlock({
           className="pointer-events-none absolute top-1 right-1 size-3 text-block-kind"
         />
       )}
-      <span className="max-w-full truncate text-block-kind">{kindsLine(entry)}</span>
-      {unclear && <span className="max-w-full truncate text-warning">{m.badge_sh_unclear()}</span>}
+      <span className="max-w-full shrink-0 truncate text-block-kind">{kindsLine(entry)}</span>
+      {!brief && unclear && !shared && <span className={EXTRA_LINE}>{extra}</span>}
       {!brief && when && (
-        <span className="max-w-full truncate font-mono text-block-room">{when}</span>
+        <span className="flex shrink-0 flex-wrap justify-center gap-x-2 font-mono text-block-room">
+          {when.map((part) => (
+            <span key={part} className="whitespace-nowrap">
+              {part}
+            </span>
+          ))}
+        </span>
       )}
-      {!brief && meeting.location && (
-        <span className="font-mono whitespace-nowrap text-block-room">{meeting.location}</span>
+      {!brief && !shared && room}
+      {!brief && !unclear && !shared && extra && <span className={EXTRA_LINE}>{extra}</span>}
+      {/* One line high and wrapping: a room without space wraps out of sight. */}
+      {!brief && shared && (
+        <span className={EXTRA_LINE}>
+          {extra}
+          {room}
+        </span>
       )}
-      {!brief && rhythm && <span className="text-muted-foreground">{rhythm}</span>}
       <span className="sr-only">{spoken}</span>
     </div>
   );
@@ -298,6 +364,7 @@ type PopupProps = {
   block: HTMLElement | null;
   keyboard: boolean;
   stay?: boolean;
+  fallback: RefObject<HTMLElement | null>;
   onClose: () => void;
   children: ReactNode;
 };
@@ -309,9 +376,11 @@ export function SubjectPopup({
   block,
   keyboard,
   stay = false,
+  fallback,
   onClose,
   children,
 }: PopupProps) {
+  const popupRef = useRef<HTMLDivElement>(null);
   const anchor = useMemo(
     () => ({ getBoundingClientRect: () => new DOMRect(point.x, point.y, 0, 0) }),
     [point],
@@ -333,13 +402,17 @@ export function SubjectPopup({
       }}
     >
       <PopoverContent
+        ref={popupRef}
         anchor={anchor}
         align="start"
         side="right"
         sideOffset={8}
         className="w-80 gap-0 p-4"
         initialFocus={keyboard}
-        finalFocus={() => (!stay && block?.isConnected ? block : false)}
+        finalFocus={() => {
+          if (stay || !closingPopupMayMoveFocus(popupRef.current)) return false;
+          return block?.isConnected ? block : fallback.current;
+        }}
       >
         {children}
       </PopoverContent>
@@ -382,11 +455,8 @@ export function CollectedList({
   );
 }
 
-function runningNow(entry: Entry, now: Date, general: boolean): boolean {
-  const { meeting } = entry;
-  const today = general
-    ? meeting.date === null && meeting.day === dayOf(now)
-    : meeting.date === isoDay(now);
+function runningNow({ meeting }: Entry, now: Date): boolean {
+  const today = meeting.date === isoDay(now);
   const minutes = now.getHours() * 60 + now.getMinutes();
   return today && minutes >= minutesOf(meeting.startTime) && minutes < minutesOf(meeting.endTime);
 }
@@ -413,7 +483,7 @@ export function SubjectDetails({
   const fullName = subjectName(subject.name, subject.degreeProgram, overrides.degrees);
   const info = subjectInfoOf(subject.name, subject.degreeProgram, overrides.degrees);
   const links = buildingLinks(meeting.location, overrides.locations);
-  const running = runningNow(entry, now, general);
+  const running = !general && runningNow(entry, now);
   const status = [repeat, running ? m.details_running() : null].filter(Boolean).join(" · ");
   const act =
     (run: () => void, stay = false) =>

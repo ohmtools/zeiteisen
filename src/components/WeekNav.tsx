@@ -2,12 +2,13 @@ import { useRef, useState, type ReactNode } from "react";
 import { addDays, addWeeks, differenceInCalendarWeeks, startOfISOWeek } from "date-fns";
 import { CalendarCheck, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "cn";
-import { getLocale, m } from "@/i18n";
+import { m } from "@/i18n";
 import { ResponsivePopover } from "@/components/ohmtools/responsive-popover";
 import { Button } from "@/components/ui/button";
 import { LazyCalendar } from "@/components/LazyCalendar";
 import { isoWeek } from "@/lib/primitives/week";
 import { useNow } from "@/hooks/useNow";
+import { shortDate } from "@/lib/subjects";
 import { calendarWeek } from "@/lib/view";
 import { useSlideOnChange } from "@/hooks/useSlideOnChange";
 import { slideIn } from "@/lib/ohmtools/motion";
@@ -24,9 +25,26 @@ function relativeWeekLabel(weekStart: Date, now: Date): string {
 }
 
 function weekRangeLabel(weekStart: Date): string {
-  return new Intl.DateTimeFormat(getLocale(), { day: "numeric", month: "numeric" }).formatRange(
-    weekStart,
-    addDays(weekStart, 6),
+  return `${shortDate(weekStart)}–${shortDate(addDays(weekStart, 6))}`;
+}
+
+// A two-digit week from and to two-digit days and months.
+const WIDEST_WEEK = new Date(2026, 11, 21);
+
+function WidestRelativeLabel() {
+  const labels = [
+    m.week_this(),
+    m.week_following(),
+    m.week_last(),
+    m.week_in({ count: 20 }),
+    m.week_ago({ count: 20 }),
+  ];
+  return (
+    <span className="grid *:col-start-1 *:row-start-1">
+      {labels.map((label) => (
+        <span key={label}>{label}</span>
+      ))}
+    </span>
   );
 }
 
@@ -51,26 +69,47 @@ export function WeekNav({ value, onChange, onToday, atToday, step, className }: 
   useSlideOnChange(value.getTime(), (direction) => {
     if (labelRef.current) slideIn(labelRef.current, direction, { distance: 12 });
   });
+  const labelOf = (week: Date, relative: ReactNode) => (
+    <>
+      {!compact && <span className="text-sm font-medium">{relative}</span>}
+      <span
+        className={cn(
+          "font-mono text-xs",
+          compact ? "font-medium text-foreground" : "text-muted-foreground",
+        )}
+      >
+        {m.week_number({ number: isoWeek(week) })}
+      </span>
+      <span
+        className={cn(
+          "font-mono text-xs text-muted-foreground",
+          compact && "hidden md:inline short:max-[56rem]:hidden",
+        )}
+      >
+        {!compact && "· "}
+        {weekRangeLabel(week)}
+      </span>
+    </>
+  );
+  const row = "flex h-5 min-w-0 items-center justify-center gap-x-2 whitespace-nowrap";
   const label = (
-    <span ref={labelRef} className="flex min-w-0 items-center gap-2">
-      {!compact && (
-        <span className="shrink-0 text-sm font-medium">{relativeWeekLabel(value, now)}</span>
+    <span className="grid min-w-0 *:col-start-1 *:row-start-1">
+      {step !== "narrow" && (
+        <span aria-hidden className={cn(row, "invisible")}>
+          {labelOf(WIDEST_WEEK, <WidestRelativeLabel />)}
+        </span>
       )}
-      <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">
-        <span className={cn(compact && "font-medium text-foreground")}>
-          {m.week_number({ number: isoWeek(value) })}
-        </span>
-        <span className={cn(compact ? "hidden md:inline" : "max-[23rem]:hidden")}>
-          {compact ? " " : " · "}
-          {weekRangeLabel(value)}
-        </span>
+      {/* One line high and wrapping: a range without space wraps out of sight
+          whole, cut in half it would read as another one. */}
+      <span ref={labelRef} className={cn(row, "flex-wrap overflow-hidden")}>
+        {labelOf(value, relativeWeekLabel(value, now))}
       </span>
     </span>
   );
   const trigger = (
     <Button
       variant="ghost"
-      className={cn("h-9 min-w-0 gap-2 px-2", step === "narrow" && "flex-1")}
+      className={cn("h-9 min-w-0 gap-2 px-2", step === "narrow" && "flex-1 px-0")}
       title={m.week_pick()}
       aria-haspopup="dialog"
     >

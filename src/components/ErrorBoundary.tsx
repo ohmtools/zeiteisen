@@ -3,6 +3,7 @@ import { m } from "@/i18n";
 import { lazyDeferred } from "@/components/lazyDeferred";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { reloadNewest } from "@/lib/reload";
 
 const ErrorTools = lazyDeferred((d) => d.ErrorTools);
 
@@ -37,20 +38,4 @@ function ErrorScreen() {
       </ErrorBoundary>
     </Empty>
   );
-}
-
-async function reloadNewest() {
-  try {
-    const sw = navigator.serviceWorker;
-    const waiting = sw?.controller && (await sw.getRegistration())?.waiting;
-    if (waiting) {
-      sw.addEventListener("controllerchange", () => location.reload(), { once: true });
-      setTimeout(() => location.reload(), 3000);
-      waiting.postMessage({ type: "SKIP_WAITING" });
-      return;
-    }
-  } catch {
-    // No service worker.
-  }
-  location.reload();
 }

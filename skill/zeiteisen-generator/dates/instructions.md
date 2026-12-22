@@ -62,7 +62,9 @@ This includes the rows that also define `lectureStart` / `lectureEnd`.
 - `startDate`: the first date of the row. For `01.10.2026` this is
   `2026-10-01`.
 - `endDate`: only for ranges (`10.09.2026 bis 09.10.2026` -> start
-  `2026-09-10`, end `2026-10-09`). Omit it for single days.
+  `2026-09-10`, end `2026-10-09`). Omit it for single days. It is never
+  before `startDate`: a range over New Year ends in the next year
+  (`24.12.2026 bis 06.01.2027`).
 - A deadline like `bis spätestens 02.11.2026` / `no later than …` has
   `startDate` = that date and no `endDate`. Keep the deadline character in
   the title (e.g. "Deadline: …" / "Frist: …").

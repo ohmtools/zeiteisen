@@ -6,6 +6,7 @@ import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
 import { transition } from "@/lib/ohmtools/motion";
+import { useBack } from "@/lib/ohmtools/use-back";
 
 export type SettingsSection = {
   key: string;
@@ -100,6 +101,7 @@ export function SettingsPage({
   const section = sections.find((one) => one.key === key);
   const go = (next: string | null) =>
     transition(next === null ? "back" : "forward", () => setKey(next));
+  useBack(section !== undefined, "sub", () => go(null));
 
   if (!section) {
     return (

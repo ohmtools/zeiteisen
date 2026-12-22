@@ -55,6 +55,11 @@ function shareCard(): Plugin {
       site = config.env.VITE_SITE_URL ?? "";
       if (!site) config.logger.warn("VITE_SITE_URL is empty: link previews get no image.");
     },
+    transformIndexHtml: {
+      order: "pre",
+      // Vite leaves the placeholder as it stands when the variable is not set.
+      handler: (html) => html.replaceAll("%VITE_SITE_URL%", site),
+    },
     generateBundle(_, bundle) {
       const page = bundle["index.html"];
       if (page?.type !== "asset") return this.error("og-share: no index.html in the bundle");
@@ -115,6 +120,8 @@ export default defineConfig({
           "icon-*.png",
           "logo.svg",
         ],
+        // Opened in the browser, a catalog file is the file, not the app.
+        navigateFallbackDenylist: [/\/catalog\//],
         // No part of the build, so not precached. Without an answer after 5 s
         // (dead Wi-Fi, captive portal) the cached copy serves.
         runtimeCaching: [
@@ -122,6 +129,7 @@ export default defineConfig({
             urlPattern: ({ url }) => url.pathname.includes("/catalog/"),
             handler: "NetworkFirst",
             options: {
+              // `dropCatalogResponses` deletes it by this name.
               cacheName: "catalog",
               networkTimeoutSeconds: 5,
               expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 180 },

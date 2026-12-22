@@ -4,6 +4,7 @@ import {
   httpFetcher,
   type CatalogCache,
   type CatalogEntry,
+  type CatalogIndex,
   type CatalogSources,
   type FetchJson,
 } from "@/lib/primitives/catalog";
@@ -47,6 +48,23 @@ export function catalogDatesNews(before: CatalogSources, after: CatalogSources):
     !after.datesManual &&
     before.dates.hash !== after.dates.hash
   );
+}
+
+export function frozenIndex(cache: CatalogCache, index: CatalogIndex): CatalogIndex {
+  const listed = new Set(index.files.map((entry) => entry.path));
+  const kept = (cache.index?.files ?? []).filter(
+    (entry) =>
+      entry.kind !== CatalogKind.Timetables &&
+      cache.files[entry.path] !== undefined &&
+      !listed.has(entry.path),
+  );
+  return kept.length === 0 ? index : { ...index, files: [...kept, ...index.files] };
+}
+
+export async function dropCatalogResponses(): Promise<void> {
+  try {
+    await globalThis.caches?.delete("catalog");
+  } catch {}
 }
 
 export function appRoot(): string {

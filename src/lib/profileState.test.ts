@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { m } from "@/i18n";
 import { profile, subject, timetable } from "@/lib/primitives/fixtures.test-util";
+import { loadProfiles, saveProfiles } from "@/lib/primitives/storage";
 import {
   initialState,
   removedState,
@@ -162,8 +163,20 @@ describe("withTimetableRestored (undo a deleted class)", () => {
     expect(withTimetableRestored(edited, before, after).timetables[0]).toBe(before);
   });
 
-  it("changes nothing once the timetable was edited again", () => {
-    const again = profile("P", [{ ...before, subjects: after.withRemoved(0) }]);
-    expect(withTimetableRestored(again, before, after)).toBe(again);
+  it("still does after another tab wrote another profile and all were read anew", () => {
+    localStorage.clear();
+    saveProfiles([edited, profile("Q", [])]);
+    const [read] = loadProfiles();
+    expect(read.timetables[0].subjects).not.toBe(after);
+    expect(withTimetableRestored(read, before, after).timetables[0]).toBe(before);
+  });
+
+  it("changes nothing once the timetable was edited again or a class switched off", () => {
+    for (const subjects of [after.withRemoved(0), after.with(0, { enabled: false })]) {
+      const again = profile("P", [{ ...before, subjects }]);
+      expect(withTimetableRestored(again, before, after)).toBe(again);
+    }
+    const locked = { ...edited, locked: true };
+    expect(withTimetableRestored(locked, before, after)).toBe(locked);
   });
 });

@@ -46,7 +46,10 @@ function glyph(t, x, y, size) {
   let svg = logo.replace(/viewBox="[^"]*" width="512" height="512"/, 'viewBox="56 60 400 400"');
   if (t === themes.light) {
     svg = svg
-      .replace('stop-color="#FFFFFF"/><stop offset="1" stop-color="#DBDBDB"', 'stop-color="#333333"/><stop offset="1" stop-color="#0A0A0A"')
+      .replace(
+        'stop-color="#FFFFFF"/><stop offset="1" stop-color="#DBDBDB"',
+        'stop-color="#333333"/><stop offset="1" stop-color="#0A0A0A"',
+      )
       .replace('opacity="0.32"', `opacity="${t.shadow}"`);
   }
   const href = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
@@ -186,7 +189,11 @@ function banner(theme, language, name) {
 
 // [svg, size, PNG path]
 const cards = {
-  og: [card({ size: [1200, 630], theme: "dark", layout: "card", lines: ogLines, days: weekdays.de }), "1200x630", path.join(root, "public", "og.png")],
+  og: [
+    card({ size: [1200, 630], theme: "dark", layout: "card", lines: ogLines, days: weekdays.de }),
+    "1200x630",
+    path.join(root, "public", "og.png"),
+  ],
   "og-share": [
     card({
       size: [1200, 630],

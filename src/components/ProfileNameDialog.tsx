@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { m } from "@/i18n";
 import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useWhileOpen } from "@/hooks/useWhileOpen";
 import { nameProblemText } from "@/lib/names";
 import { normalizeName } from "@/lib/primitives/name";
 
@@ -17,6 +18,7 @@ type Props = {
 };
 
 export function ProfileNameDialog({ open, mode, initial, taken, onOpenChange, onSubmit }: Props) {
+  const field = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(initial);
   const [wasOpen, setWasOpen] = useState(open);
   if (wasOpen !== open) {
@@ -25,7 +27,7 @@ export function ProfileNameDialog({ open, mode, initial, taken, onOpenChange, on
   }
 
   const wanted = normalizeName(name);
-  const clash = taken(wanted);
+  const clash = useWhileOpen(open, taken(wanted));
   const problem = nameProblemText(wanted);
   const invalid = !wanted || clash || problem !== null;
 
@@ -41,6 +43,7 @@ export function ProfileNameDialog({ open, mode, initial, taken, onOpenChange, on
       open={open}
       onOpenChange={onOpenChange}
       onCancel={() => onOpenChange(false)}
+      initialFocus={field}
       title={mode === "rename" ? m.profile_rename() : m.profile_duplicate_title()}
       description={mode === "rename" ? m.profile_rename_text() : m.profile_duplicate_text()}
       closeLabel={m.panel_close()}
@@ -58,9 +61,9 @@ export function ProfileNameDialog({ open, mode, initial, taken, onOpenChange, on
       <div className="flex flex-col gap-2">
         <Label htmlFor="profile-name">{m.profile_name()}</Label>
         <Input
+          ref={field}
           id="profile-name"
           value={name}
-          autoFocus
           aria-invalid={clash || problem !== null || undefined}
           onChange={(event) => setName(event.target.value)}
           onKeyDown={(event) => {

@@ -14,7 +14,10 @@ Checks, in addition to the JSON schema itself:
     exist), and every slot ends after it starts; the app refuses the first
     and cannot show the second; no text holds an apostrophe ' right before
     , ] or } (the app refuses it: its fingerprint could not tell it apart)
-  * dates: `lectureEnd` is not before `lectureStart`; the app refuses it
+  * dates: `lectureEnd` is not before `lectureStart`; the app refuses it. No
+    event ends before it starts; the app takes the file but never shows it
+  * degree and locations: at least one entry; the app refuses an empty file
+  * locations: codes unique in any case (the app keeps only the last)
   * timetable: `degreeProgram`, if present, is one value on every entry, the
     bare name of a degree file (`B-ABC` for `B-ABC.degree`): a valid file
     name (below), no path, no extension; the app looks the degree file up by
@@ -24,7 +27,8 @@ Checks, in addition to the JSON schema itself:
     language, texts single-line without Markdown; with --list (the working
     file of parse_list.py): every code of the abbreviation list is present,
     spelled exactly as in the list (this check is the most important one), and
-    list codes come first, in list order, before handbook-only codes. With
+    list codes come first, in list order, before handbook-only codes. Of list
+    codes that differ only in case one is enough: they are one to the app. With
     --plan (the working file of parse_studyplan.py): every `lp` value is the
     LP of a study plan module that is not an elective slot (so no LP is
     invented or taken from a slot); the number of entries with LP is printed.
@@ -235,37 +239,59 @@ def dates_problems(data):
     """Rules of the app's dates format that the JSON schema can't express."""
     if not isinstance(data, dict):
         return []
+    errors = []
     start, end = data.get("lectureStart"), data.get("lectureEnd")
     # ISO dates compare as strings; malformed ones are the schema's to report.
     if isinstance(start, str) and isinstance(end, str) and end < start:
-        return [f"$.lectureEnd: {end} is before lectureStart {start}"]
-    return []
+        errors.append(f"$.lectureEnd: {end} is before lectureStart {start}")
+    for i, event in entries_of(data, "events"):
+        start, end = event.get("startDate"), event.get("endDate")
+        if isinstance(start, str) and isinstance(end, str) and end < start:
+            errors.append(
+                f"$.events[{i}].endDate: {end} is before startDate {start}; "
+                f"the app never shows the event"
+            )
+    return errors
+
+
+def entries_of(data, key):
+    """The entries of the file's list `key` that are objects, with their index;
+    anything else is left to the schema errors."""
+    entries = data.get(key) if isinstance(data, dict) else None
+    if not isinstance(entries, list):
+        return []
+    return [(i, e) for i, e in enumerate(entries) if isinstance(e, dict)]
 
 
 def subjects_of(data):
-    """The degree file's subjects that are objects, with their index; anything
-    else is left to the schema errors."""
-    subjects = data.get("subjects") if isinstance(data, dict) else None
-    if not isinstance(subjects, list):
-        return []
-    return [(i, s) for i, s in enumerate(subjects) if isinstance(s, dict)]
+    return entries_of(data, "subjects")
+
+
+def code_problems(data, key):
+    """The app refuses a file whose list `key` is empty (the schema lets it
+    default to empty) and looks codes up in upper case: `ABC1` and `abc1` are
+    one."""
+    if isinstance(data, dict) and data.get(key, []) == []:
+        return [f"$.{key}: empty; the app refuses the file"]
+    errors, seen = [], {}
+    for i, entry in entries_of(data, key):
+        code = entry.get("code")
+        if not isinstance(code, str):
+            continue  # reported by the schema
+        j = seen.setdefault(code.upper(), i)
+        if j != i:
+            errors.append(
+                f"$.{key}[{i}].code: {code!r} already used by $.{key}[{j}]"
+                + ("" if data[key][j]["code"] == code else " (codes ignore case)")
+            )
+    return errors
 
 
 def degree_problems(data):
     """Rules of degree/instructions.md that a JSON schema can't express."""
-    errors, seen = [], {}
+    errors = code_problems(data, "subjects")
     for i, s in subjects_of(data):
         code = s.get("code")
-        if isinstance(code, str):
-            # The app looks codes up in upper case: `ABC1` and `abc1` are one.
-            key = code.upper()
-            if key in seen:
-                j = seen[key]
-                errors.append(
-                    f"$.subjects[{i}].code: {code!r} already used by $.subjects[{j}]"
-                    + ("" if data["subjects"][j]["code"] == code else " (codes ignore case)")
-                )
-            seen.setdefault(key, i)
         for field in ("name", "description", "test"):
             texts = s.get(field)
             if not isinstance(texts, dict):
@@ -330,20 +356,27 @@ def pick_branch(error, kind):
 
 
 def list_coverage(data, list_path):
-    """Every code of the abbreviation list must be in the output (exact spelling)."""
+    """Every code of the abbreviation list must be in the output (exact spelling),
+    or another code of the list that is the same to the app."""
     entries = json.loads(Path(list_path).read_text(encoding="utf-8")).get("entries", [])
-    subjects = [s for _, s in subjects_of(data)]
-    have = {s.get("code") for s in subjects}
-    missing = [e["code"] for e in entries if e["code"] not in have]
+    # a code that is no string is reported by the schema
+    subjects = [s for _, s in subjects_of(data) if isinstance(s.get("code"), str)]
+    have = {s["code"] for s in subjects} & {e["code"] for e in entries}
+    held = {c.upper(): c for c in have}
+    absent = [e["code"] for e in entries if e["code"] not in have]
+    missing = [c for c in absent if c.upper() not in held]
     print(
         f"list coverage: {len(entries) - len(missing)} of {len(entries)} list codes present"
     )
+    for c in absent:
+        if c.upper() in held:
+            print(f"INFO list code {c!r} is covered by {held[c.upper()]!r} (codes ignore case)")
     errors = [f"list code {c!r} missing from the output" for c in missing]
     # order: list codes first, in list order; handbook-only codes after them
     rank = {e["code"]: i for i, e in enumerate(entries)}
     last, seen_other = -1, None
     for s in subjects:
-        c = s.get("code")
+        c = s["code"]
         if c in rank:
             if seen_other is not None:
                 errors.append(
@@ -354,7 +387,7 @@ def list_coverage(data, list_path):
                 errors.append(f"list code {c!r} is out of list order")
                 break
             last = rank[c]
-        elif c is not None and seen_other is None:
+        elif seen_other is None:
             seen_other = c
     return errors
 
@@ -387,6 +420,8 @@ def take_option(args, flag):
 
 
 def main():
+    # codes and names hold more than the console encoding of Windows does
+    sys.stdout.reconfigure(encoding="utf-8")
     args = sys.argv[1:]
     list_path = take_option(args, "--list")
     plan_path = take_option(args, "--plan")
@@ -427,6 +462,8 @@ def main():
         errors += timetable_problems(data)
     if task == "dates":
         errors += dates_problems(data)
+    if task == "locations":
+        errors += code_problems(data, "locations")
     if task == "degree":
         errors += degree_problems(data)
         if list_path:

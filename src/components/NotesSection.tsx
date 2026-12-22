@@ -2,6 +2,7 @@ import {
   useEffect,
   useId,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -46,9 +47,7 @@ import {
   mentionsIn,
   mentionLabel,
   isOne,
-  mentionToken,
   partsFor,
-  withLabel,
   type MentionTarget,
 } from "@/lib/mentions";
 import { groupName } from "@/lib/primitives/group";
@@ -114,20 +113,29 @@ export function NotesSection({
   onJump: (mention: MentionTarget) => void;
   onShowGroup: (entry: Entry) => void;
   onSelectProfile: (profile: ProfileName) => void;
-  reveal: { start: number; nonce: number } | null;
+  reveal: { start: number } | null;
 }) {
   const narrow = useStep() === "narrow";
   const [editing, setEditing] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
-  const pending = useRef<{ at: number; scrollTop: number | null } | null>(null);
+  const pending = useRef<{ from?: number; at: number; scrollTop: number | null } | null>(null);
   const showTextarea = editing || notes === "";
+  const scrolledTo = useRef(0);
+  useLayoutEffect(() => {
+    if (showTextarea) return;
+    const restore = () => {
+      if (viewRef.current) viewRef.current.scrollTop = scrolledTo.current;
+    };
+    restore();
+    // On phones Chromium scrolls to the first line after this.
+    const frame = requestAnimationFrame(restore);
+    return () => cancelAnimationFrame(frame);
+  }, [showTextarea]);
   const [picking, setPicking] = useState<Target | null>(null);
   const [linking, setLinking] = useState<{ target: LinkTarget; label: string } | null>(null);
   const [linkKey, setLinkKey] = useState(0);
   const keyboard = useKeyboardInset(narrow && editing);
-  const [faded, setFaded] = useState<number | null>(null);
-  const lit = reveal && reveal.nonce !== faded ? reveal.start : null;
   const lines = notesLines(notes);
   const mentions = mentionsIn(lines);
   const resolver = useMemo(
@@ -141,8 +149,9 @@ export function NotesSection({
     if (!textarea || !caret) return;
     pending.current = null;
     textarea.focus({ preventScroll: true });
-    textarea.setSelectionRange(caret.at, caret.at);
+    textarea.setSelectionRange(caret.from ?? caret.at, caret.at);
     textarea.scrollTop = caret.scrollTop ?? textarea.scrollHeight;
+    if (caret.scrollTop !== null) revealCaret(textarea);
   });
 
   useEffect(() => {
@@ -152,19 +161,13 @@ export function NotesSection({
         ?.querySelector(`[data-line="${reveal.start}"]`)
         ?.scrollIntoView({ block: "center", behavior: "smooth" }),
     );
-    const done = setTimeout(() => setFaded(reveal.nonce), 1600);
-    return () => {
-      cancelAnimationFrame(frame);
-      clearTimeout(done);
-    };
+    return () => cancelAnimationFrame(frame);
   }, [reveal]);
 
   // Setting the selection again scrolls the caret back into view.
   useEffect(() => {
     const textarea = textareaRef.current;
-    if (!keyboard || !textarea || document.activeElement !== textarea) return;
-    const { selectionStart, selectionEnd, selectionDirection } = textarea;
-    textarea.setSelectionRange(selectionStart, selectionEnd, selectionDirection ?? undefined);
+    if (keyboard && textarea && document.activeElement === textarea) revealCaret(textarea);
   }, [keyboard]);
 
   const startEditing = (at: number, scrollTop: number | null) => {
@@ -193,7 +196,7 @@ export function NotesSection({
       );
       return;
     }
-    const scrolled = textareaRef.current?.scrollTop ?? viewRef.current?.scrollTop ?? null;
+    const scrolled = textareaRef.current?.scrollTop ?? scrolledTo.current;
     pending.current = { at: caret, scrollTop: caret >= text.length - 1 ? null : scrolled };
     setEditing(true);
     onChange(text);
@@ -238,7 +241,7 @@ export function NotesSection({
     const target = linking?.target ?? null;
     setLinking(null);
     if (target) {
-      pending.current = { at: target.to, scrollTop: viewRef.current?.scrollTop ?? null };
+      pending.current = { from: target.from, at: target.to, scrollTop: scrolledTo.current };
       setEditing(true);
     }
   };
@@ -246,11 +249,8 @@ export function NotesSection({
   const cancelPicking = () => {
     const target = picking;
     setPicking(null);
-    if (target && target.at !== null && target.replace > 0) {
-      pending.current = {
-        at: target.at + target.replace,
-        scrollTop: viewRef.current?.scrollTop ?? null,
-      };
+    if (target && target.at !== null) {
+      pending.current = { at: target.at + target.replace, scrollTop: scrolledTo.current };
       setEditing(true);
     }
   };
@@ -385,14 +385,19 @@ export function NotesSection({
               openPicker({ at, replace: 1 });
           }}
           onFocus={() => setEditing(true)}
-          onBlur={() => setEditing(false)}
+          onBlur={(event) => {
+            // Only the window lost the focus: typing goes on when it is back.
+            if (document.activeElement === event.currentTarget) return;
+            scrolledTo.current = event.currentTarget.scrollTop;
+            setEditing(false);
+          }}
           onKeyDown={(event) => {
             if (event.key !== "Escape") return;
             event.preventDefault();
             event.currentTarget.blur();
             onLeave();
           }}
-          className="min-h-0 flex-1 field-sizing-fixed"
+          className="min-h-0 flex-1 resize-none field-sizing-fixed"
         />
       ) : (
         <div
@@ -416,7 +421,7 @@ export function NotesSection({
                 "-mx-1 rounded-sm px-1 transition-colors duration-500",
                 task && "flex items-start gap-2",
                 heading && "font-semibold",
-                lit === start && "bg-accent",
+                reveal?.start === start && "bg-accent",
               )}
             >
               {task ? (
@@ -424,7 +429,7 @@ export function NotesSection({
                   {indent && <span data-start={start}>{indent}</span>}
                   <Checkbox
                     tabIndex={-1}
-                    className="my-px md:my-0.5"
+                    className="my-1 md:my-0.5"
                     checked={task.done}
                     aria-label={m.notes_task({
                       text: pieces.map((piece) => piece.text).join(""),
@@ -558,16 +563,14 @@ function LinkForm({
 
 export function NotesActions({
   notes,
+  now,
   onChange,
 }: {
   notes: string;
+  now: () => string;
   onChange: (notes: string) => void;
 }) {
   const uploadInput = useRef<HTMLInputElement>(null);
-  const current = useRef(notes);
-  useEffect(() => {
-    current.current = notes;
-  }, [notes]);
   const count = new Intl.NumberFormat(getLocale());
 
   const downloadNotes = () =>
@@ -605,7 +608,8 @@ export function NotesActions({
         action: {
           label: m.undo(),
           onClick: () => {
-            if (current.current === read.text) onChange(old);
+            if (now() === read.text) onChange(old);
+            else toast.error(m.toast_undo_refused());
           },
         },
       });
@@ -685,8 +689,10 @@ function Pieces({ pieces, links }: { pieces: NotesPiece[]; links: Links }) {
   );
 }
 
+// Height and margin stay within the line (24px, 20px from `md` on), or a line
+// with a chip would be taller than in the text area.
 const CHIP =
-  "mx-px inline-flex h-5 max-w-full items-center gap-1 overflow-hidden rounded-sm border px-1.5 align-[-0.25em] text-xs leading-none font-normal whitespace-nowrap no-underline";
+  "mx-px mb-0.5 inline-flex h-5 max-w-full items-center gap-1 overflow-hidden rounded-sm border px-1.5 align-bottom text-xs leading-none font-normal whitespace-nowrap no-underline md:mb-px md:h-4.5";
 
 function MentionChip({
   mention,
@@ -768,21 +774,27 @@ function MentionChip({
         tone="red"
         past={past}
         icon={<CircleAlert />}
-        title={m.mention_class_broken_title()}
-        text={m.mention_class_broken_text({ label: mention.label })}
+        title={status.classLeft ? m.mention_dates_broken_title() : m.mention_class_broken_title()}
+        text={
+          status.classLeft
+            ? m.mention_dates_broken_text({ label: mention.label })
+            : m.mention_class_broken_text({ label: mention.label })
+        }
         actions={[
-          ...status.candidates.map((entry) => ({
+          ...status.candidates.map(({ entry, text, time }) => ({
             label: m.mention_relink(),
-            detail: mentionLabel(entry.subject),
+            detail: [mentionLabel(entry.subject), time].filter(Boolean).join(" "),
             icon: <Link2 />,
-            run: () => replace(withLabel(mention, mentionLabel(entry.subject))),
+            run: () => replace(text),
           })),
           keepText,
         ]}
       />
     );
   }
-  const moved = status.candidates.find((entry) => namesClass(mention.label, entry.subject));
+  const moved = status.candidates.find(({ entry }) =>
+    namesClass(mention.label, entry.subject),
+  )?.entry;
   return (
     <NoticeChip
       mention={mention}
@@ -801,12 +813,12 @@ function MentionChip({
           : m.mention_broken_text({ date: dayDateLabel(mention.days[0]) })
       }
       actions={[
-        ...[...new Map(status.candidates.map((entry) => [mentionToken(entry), entry]))].map(
-          ([token, entry]) => ({
+        ...[...new Map(status.candidates.map((one) => [one.text, one])).values()].map(
+          ({ entry, text }) => ({
             label: m.mention_relink(),
             detail: `${entry.subject.kind.join(", ")}${entry.subject.group ? ` ${groupName(entry.subject.group)}` : ""} ${formatTime(entry.meeting.startTime)}`,
             icon: <Link2 />,
-            run: () => replace(token),
+            run: () => replace(text),
           }),
         ),
         keepText,
@@ -936,6 +948,25 @@ function NoticeChip({
       </div>
     </Popup>
   );
+}
+
+// `setSelectionRange` does not scroll in Chromium, and nothing tells where the
+// caret is: a hidden copy with the text up to it is measured.
+function revealCaret(textarea: HTMLTextAreaElement) {
+  const { value, selectionEnd, offsetWidth, clientHeight, scrollTop } = textarea;
+  const copy = textarea.cloneNode() as HTMLTextAreaElement;
+  copy.removeAttribute("aria-label");
+  copy.style.cssText = `position:fixed;visibility:hidden;width:${offsetWidth}px;height:0;min-height:0;overflow-y:scroll`;
+  const word = /^\S*/.exec(value.slice(selectionEnd))![0];
+  copy.value = value.slice(0, selectionEnd) + word;
+  textarea.after(copy);
+  const { lineHeight, paddingTop } = getComputedStyle(textarea);
+  const padding = Number.parseFloat(paddingTop);
+  const bottom = copy.scrollHeight - padding;
+  copy.remove();
+  const top = bottom - Number.parseFloat(lineHeight);
+  if (bottom > scrollTop + clientHeight) textarea.scrollTop = bottom + padding - clientHeight;
+  else if (top < scrollTop) textarea.scrollTop = top - padding;
 }
 
 function lineEnd(notes: string, start: number): number {

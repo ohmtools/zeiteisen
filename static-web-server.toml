@@ -32,6 +32,16 @@ X-Content-Type-Options = "nosniff"
 X-Frame-Options = "DENY"
 X-Permitted-Cross-Domain-Policies = "none"
 
+# Files an older one may replace (the image rolled back, a catalog file
+# restored from a backup): the server answers 304 to every file that is not
+# newer than the browser's copy.
+[[advanced.headers]]
+source = "/{sw.js,sw-launch.js,catalog/**}"
+[advanced.headers.headers]
+Cache-Control = "no-store"
+
+# The image build puts the names of the real files here (Containerfile), or
+# browsers would keep a 404 for a year.
 [[advanced.headers]]
 source = "/assets/**"
 [advanced.headers.headers]

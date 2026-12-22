@@ -18,11 +18,15 @@
   subjects, loaded from `src/lib/primitives/subject.ts` through jiti, so it is
   exactly what the app match and re-check against; every other file get
   `shortHash` of its parsed JSON. Missing subdirectory, unreadable file, a file
-  with another extension and a timetable that fail the schema are skipped with a
-  `skipped …` line on stderr, not fatal. Degree files are checked against
-  `degreeSchema` (`meta.ts`, through jiti) and warned about, never refused: a
-  file not matching the format, a timetable subject whose `degreeProgram` names
-  no `degrees/<name>.degree` (or a skipped or broken one, said so), and one
+  with another extension, a symlink to a file or a whole directory (never
+  followed: `catalog-remote` copies it as a link, and the server refuses a
+  target outside its root) and a timetable that fail the schema are skipped
+  with a `skipped …` line on stderr, not fatal. `locations.json`, `dates.json` and the degree files are checked
+  against their schemas (`meta.ts`, through jiti) and warned about, never
+  refused: a file not matching the format, an empty list of locations or
+  subjects (what a misspelled key reads as), a timetable subject whose
+  `degreeProgram` names no `degrees/<name>.degree` (or a skipped or broken
+  one, said so), and one
   whose code (or the part before its last slash, with something after it, like
   `splitVariant`) is not in that file. Files are never merged, so a code in
   several files is fine. The index is still written. Every path segment is
@@ -98,13 +102,18 @@
   points `core.hooksPath` there through `prepare` → `npm run hooks`): bumps
   the patch version in `package.json` and `package-lock.json` on every commit
   whose staged `package.json` version equals HEAD's, so the version `Brand`
-  shows tells deploys apart (user decision). A version changed by hand is
-  kept, and the lockfile is synced to it. The staged and working copies are
-  rewritten separately (index blob via `update-index --cacheinfo`), so
-  unstaged edits stay unstaged. `--amend` (read from the parent `git commit`
-  process: `/proc`, else `ps`) compares against `HEAD~1`, or every amend
-  would bump again. `git commit <paths>` commits from a temporary
-  `next-index-*.lock`; `index.lock`, the real index afterwards, gets the
-  bump too, or the index ends up a version behind HEAD. The first commit,
-  `SKIP_VERSION_BUMP=1` and `--no-verify` skip it; a version that is not
-  `major.minor.patch` is warned about and left alone.
+  shows tells deploys apart (user decision). A commit with nothing staged is
+  left alone unless it says `--allow-empty`: git refuses it after the hook,
+  and the bump would stay behind in the index. A merge without conflicts and
+  any merge made on GitHub run no pre-commit hook and keep the version (a
+  `pre-merge-commit` hook comes too late, the merge's tree is written by
+  then); the release workflow raises a version that is out already. A version
+  changed by hand is kept, and the lockfile is synced to it. The staged and
+  working copies are rewritten separately (the index blob via
+  `update-index --cacheinfo`), so unstaged edits stay unstaged. `--amend`
+  (read from the parent `git commit` process: `/proc`, else `ps`) compares
+  against `HEAD~1`, or every amend would bump again. `git commit <paths>`
+  commits from a temporary `next-index-*.lock`; `index.lock`, the real index
+  afterwards, gets the bump too, or the index ends up a version behind HEAD.
+  The first commit, `SKIP_VERSION_BUMP=1` and `--no-verify` skip it; a
+  version that is not `major.minor.patch` is warned about and left alone.

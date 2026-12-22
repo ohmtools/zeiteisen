@@ -151,13 +151,14 @@ function PickerBody({
     );
   }
 
+  const onDate = rows.every(({ entry }) => entry.meeting.date === parsed.date) ? parsed.date : null;
   const caption =
     series.length === 0
       ? m.mention_empty()
       : rows.length === 0
         ? m.mention_none()
-        : parsed.date !== null
-          ? m.mention_on_date({ count: rows.length, date: dayDateLabel(parsed.date) })
+        : onDate !== null
+          ? m.mention_on_date({ count: rows.length, date: dayDateLabel(onDate) })
           : parsed.week !== null
             ? m.mention_in_week({ count: rows.length, week: String(parsed.week) })
             : m.mention_next();
@@ -264,6 +265,7 @@ function DatesStep({
   const entry = dates[0];
   const month = new Intl.DateTimeFormat(getLocale(), { month: "short" });
   const day = new Intl.DateTimeFormat(getLocale(), { day: "numeric" });
+  const dot = getLocale() === "de" ? "." : "";
   const next = dates.find(({ meeting }) => !isPast(meeting.date!, today));
   const allPicked = dates.every(isPicked);
   const times = [
@@ -341,7 +343,7 @@ function DatesStep({
                       .join(", ")}
                     onClick={() => onToggle(one)}
                   >
-                    {day.format(parseISO(one.meeting.date!))}.
+                    {day.format(parseISO(one.meeting.date!)) + dot}
                     {past && (
                       <span
                         aria-hidden

@@ -40,6 +40,10 @@ export function ProfileMenu({
   const [duplicating, setDuplicating] = useState<string | null>(null);
   const active = profileByName(profiles, activeName);
   const source = duplicating === null ? undefined : profileByName(profiles, duplicating);
+  if (renaming !== null && !profiles.some((one) => one.name === renaming && !one.locked)) {
+    setRenaming(null);
+  }
+  if (duplicating !== null && !source) setDuplicating(null);
   const then = (run: () => void) => () => {
     setOpen(false);
     run();

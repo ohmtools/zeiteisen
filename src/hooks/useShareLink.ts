@@ -12,6 +12,16 @@ export function useStripSharedUrl(keepUrl: boolean): void {
   }, [keepUrl]);
 }
 
+export function useReloadOnNewLink(): void {
+  useEffect(() => {
+    const onHashChange = () => {
+      if (window.location.hash.length > 1) window.location.reload();
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+}
+
 export type ShareLink = { query: string; url: string; tooLong: boolean };
 
 export function shareLinkOf(profile: Profile | undefined): ShareLink | null {

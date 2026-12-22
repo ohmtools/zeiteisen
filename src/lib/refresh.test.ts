@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { dropsCatalog, refreshScheduler } from "@/lib/refresh";
+import { afterEach, describe, expect, it } from "vitest";
+import { dropsCatalog, refreshScheduler, setLeaving } from "@/lib/refresh";
 
 function schedulerFinishedByHand({ ignored = false } = {}) {
   const runs: { stale: () => boolean; finish: () => void }[] = [];
@@ -98,6 +98,23 @@ describe("refreshScheduler", () => {
     expect(runs[0].stale()).toBe(true);
     start({ restart: true });
     expect(runs).toHaveLength(1);
+  });
+});
+
+describe("setLeaving", () => {
+  afterEach(() => setLeaving(false));
+
+  it("makes the running refresh stale and starts none while the page is on its way out", () => {
+    const { start, runs } = schedulerFinishedByHand();
+    start();
+    setLeaving(true);
+    expect(runs[0].stale()).toBe(true);
+    start({ restart: true });
+    expect(runs).toHaveLength(1);
+    setLeaving(false);
+    start({ restart: true });
+    expect(runs).toHaveLength(2);
+    expect(runs[1].stale()).toBe(false);
   });
 });
 

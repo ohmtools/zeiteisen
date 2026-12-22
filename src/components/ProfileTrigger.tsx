@@ -58,14 +58,17 @@ export function AppLogo({ className }: { className?: string }) {
 export function ProfileTriggerContent({ name }: { name: string }) {
   return (
     <>
-      <span className="truncate font-semibold">{name}</span>
+      <span className="truncate font-semibold" title={name}>
+        {name}
+      </span>
       <ChevronsUpDown className="text-muted-foreground" />
     </>
   );
 }
 
 // Buttons do not shrink by default: a long name would run under the header's.
-export const PROFILE_TRIGGER = "-ml-2 h-9 min-w-0 shrink gap-2 px-2 text-sm";
+export const PROFILE_TRIGGER =
+  "-ml-2 h-9 min-w-0 shrink gap-2 px-2 text-sm compact:max-w-56 wide:max-w-80 short:max-w-28";
 
 export function ProfileTriggerFallback({ name }: { name: string }) {
   return (

@@ -2,7 +2,14 @@ import { expect, it } from "vitest";
 import { subject } from "@/lib/primitives/fixtures.test-util";
 import { Subjects } from "@/lib/primitives/subject";
 import { categoriesOf } from "@/lib/primitives/tree";
-import { toggleCategory, toggleGroup, type Toggle } from "@/lib/groupToggle";
+import {
+  type Kept,
+  keptPrefix,
+  keptRenamed,
+  toggleCategory,
+  toggleGroup,
+  type Toggle,
+} from "@/lib/groupToggle";
 
 const g21 = { category: 2, index: 1 };
 const g22 = { category: 2, index: 2 };
@@ -65,4 +72,22 @@ it("toggles a whole category like a tri-state checkbox, keeping partial picks", 
 it("switches the groups that are off on with some on, leaving a partial one as it is", () => {
   const some = withEnabled(base, [1, 3], false);
   expect(enabled(apply(some, toggleCategory(some, category, new Map())))).toEqual([0, 2, 3]);
+});
+
+it("moves what is kept along with a renamed profile or timetable, and nothing else", () => {
+  const kept = new Map<string, Kept>(
+    [`${keptPrefix("P", "T")}2`, `${keptPrefix("P", "T2")}2`, `${keptPrefix("PQ", "T")}2`].map(
+      (key) => [key, []],
+    ),
+  );
+  expect([...keptRenamed(kept, keptPrefix("P"), keptPrefix("Q")).keys()]).toEqual([
+    "Q\nT\n2",
+    "Q\nT2\n2",
+    "PQ\nT\n2",
+  ]);
+  expect([...keptRenamed(kept, keptPrefix("P", "T"), keptPrefix("P", "X")).keys()]).toEqual([
+    "P\nX\n2",
+    "P\nT2\n2",
+    "PQ\nT\n2",
+  ]);
 });

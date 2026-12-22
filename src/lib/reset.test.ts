@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { isLeaving, setLeaving } from "@/lib/refresh";
 import {
   CATALOG_KEY,
   DATES_KEY,
@@ -66,6 +67,7 @@ describe("deleteData", () => {
 describe("resetAndReload", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    setLeaving(false);
   });
 
   it("deletes, empties the offline app files when chosen, then reloads", async () => {
@@ -84,8 +86,20 @@ describe("resetAndReload", () => {
     expect(await resetAndReload(["catalog", "app"])).toBe(true);
     expect(localStorage.getItem(CATALOG_KEY)).toBeNull();
     expect(unregister).toHaveBeenCalled();
-    expect(deleted).toEqual(["workbox-precache"]);
+    expect(deleted).toEqual(["catalog", "workbox-precache"]);
     expect(reload).toHaveBeenCalledOnce();
+    expect(isLeaving()).toBe(true);
+  });
+
+  it("empties the service worker's catalog copies with the catalog or the settings only", async () => {
+    vi.stubGlobal("location", { reload: vi.fn() });
+    const drop = vi.fn(async () => true);
+    vi.stubGlobal("caches", { delete: drop });
+    await resetAndReload(["notes"]);
+    expect(drop).not.toHaveBeenCalled();
+    await resetAndReload(["settings"]);
+    await resetAndReload(["catalog"]);
+    expect(drop.mock.calls).toEqual([["catalog"], ["catalog"]]);
   });
 
   it("reloads nothing when the browser refuses", async () => {
@@ -96,6 +110,7 @@ describe("resetAndReload", () => {
     });
     expect(await resetAndReload(["profiles"])).toBe(false);
     expect(reload).not.toHaveBeenCalled();
+    expect(isLeaving()).toBe(false);
     refuse.mockRestore();
   });
 });
