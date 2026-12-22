@@ -21,7 +21,8 @@ re-implements primitive logic.
 - `catalogStatus.ts` — the status line of a timetable in the groups.
 - `layout.ts` — grid blocks (`Entry`: timetable name + subject index, since
   `SubjectID` is not unique). Hours fixed 8–19, Mon–Fri columns plus `other`
-  as a column of its own, in time order. Listed dates with the same slot
+  as a column of its own: weekly classes by weekday, then listed dates by
+  date (user decision, 2026-12-22; by weekday the next exam was not the first). Listed dates with the same slot
   merge into one block in the general view. `columnOf`: the column a block is
   shown in, `other` outside the hours whatever its day. `fitDay` puts a laid
   out day into a column of a given width: no lane under `MIN_LANE_PX` (48px), the rest of a

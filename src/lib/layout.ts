@@ -189,12 +189,17 @@ function inList(entry: Entry): boolean {
   return columnOf(entry.day, entry.meeting) === Day.other;
 }
 
+function compareListed(a: Entry, b: Entry): number {
+  const [first, second] = [a, b].map(({ dates }) => [...dates].sort()[0] ?? "");
+  return first.localeCompare(second) || compareMeetings(a.meeting, b.meeting);
+}
+
 export function byDay(entries: Entry[]): { grid: Record<Day, Placed[]>; list: Entry[] } {
   const grid = {} as Record<Day, Placed[]>;
   for (const day of WEEKDAYS) {
     grid[day] = layoutDay(entries.filter((e) => e.day === day && !inList(e)));
   }
-  const list = entries.filter(inList).sort((a, b) => compareMeetings(a.meeting, b.meeting));
+  const list = entries.filter(inList).sort(compareListed);
   return { grid, list };
 }
 
