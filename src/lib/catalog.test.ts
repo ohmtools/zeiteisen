@@ -4,6 +4,7 @@ import {
   Catalog,
   emptyCatalogCache,
   refreshCache,
+  type CatalogIndex,
   type CatalogSources,
 } from "@/lib/primitives/catalog";
 import { fakeCatalog, subject } from "@/lib/primitives/fixtures.test-util";
@@ -83,19 +84,29 @@ const at = (hash: string | null, datesManual = false): CatalogSources => ({
   datesManual,
 });
 
+const offers = (hash: string): CatalogIndex => ({
+  version: 1,
+  files: [{ path: "dates.json", kind: "dates", hash }],
+});
+
 test("new catalog dates are news only when catalog dates were replaced", () => {
-  expect(catalogDatesNews(at("a"), at("b"))).toBe(true);
-  expect(catalogDatesNews(at("a"), at("a"))).toBe(false);
+  expect(catalogDatesNews(at("a"), at("b"), offers("b"))).toBe(true);
+  expect(catalogDatesNews(at("a"), at("a"), offers("b"))).toBe(false);
+});
+
+test("catalog dates a restored backup brought are no news: the catalog does not list them", () => {
+  expect(catalogDatesNews(at("a"), at("b"), offers("a"))).toBe(false);
+  expect(catalogDatesNews(at("a"), at("b"), null)).toBe(false);
 });
 
 test("a first install and a removal of catalog dates are no news", () => {
-  expect(catalogDatesNews(at(null), at("b"))).toBe(false);
-  expect(catalogDatesNews(at("a"), at(null))).toBe(false);
+  expect(catalogDatesNews(at(null), at("b"), offers("b"))).toBe(false);
+  expect(catalogDatesNews(at("a"), at(null), offers("b"))).toBe(false);
 });
 
 test("the user's own switch from or to their own dates is no news", () => {
-  expect(catalogDatesNews(at("a", true), at("b"))).toBe(false);
-  expect(catalogDatesNews(at("a"), at("b", true))).toBe(false);
+  expect(catalogDatesNews(at("a", true), at("b"), offers("b"))).toBe(false);
+  expect(catalogDatesNews(at("a"), at("b", true), offers("b"))).toBe(false);
 });
 
 test("frozen, locations and degrees the catalog dropped or renamed stay in use", async () => {

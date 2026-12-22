@@ -40,13 +40,21 @@ export function catalogNews(
   };
 }
 
-export function catalogDatesNews(before: CatalogSources, after: CatalogSources): boolean {
+export function catalogDatesNews(
+  before: CatalogSources,
+  after: CatalogSources,
+  index: CatalogIndex | null,
+): boolean {
+  const { dates } = after;
   return (
     before.dates !== null &&
-    after.dates !== null &&
+    dates !== null &&
     !before.datesManual &&
     !after.datesManual &&
-    before.dates.hash !== after.dates.hash
+    before.dates.hash !== dates.hash &&
+    (index?.files ?? []).some(
+      (entry) => entry.kind === CatalogKind.Dates && entry.hash === dates.hash,
+    )
   );
 }
 

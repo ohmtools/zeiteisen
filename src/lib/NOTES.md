@@ -10,7 +10,7 @@ re-implements primitive logic.
   not a drop, not a file an own one replaces), for this tab's refresh and
   another tab's alike. `catalogDatesNews`: another tab installed newer
   catalog dates (not a first install, a removal or a switch from or to own
-  dates). `frozenIndex`: the index a frozen device goes by, the catalog's plus
+  dates, nor a restored backup's: the cached index must list them). `frozenIndex`: the index a frozen device goes by, the catalog's plus
   the locations and degree files it holds that the catalog no longer lists.
   `dropCatalogResponses`: the service worker keeps the catalog's answers in a
   cache of its own; it goes wherever the user drops the catalog (deletion,

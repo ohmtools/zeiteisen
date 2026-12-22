@@ -7,6 +7,7 @@ import type { CatalogEntry, CatalogMode, CatalogSources } from "@/lib/primitives
 import {
   CATALOG_MODE_KEY,
   CATALOG_URL_KEY,
+  loadCatalogCache,
   loadCatalogMode,
   loadCatalogUrl,
   loadSources,
@@ -22,7 +23,7 @@ export function useCatalogSources() {
   const [url, setUrlState] = useState<string | null>(loadCatalogUrl);
   useStorageSync([SOURCES_KEY, CATALOG_MODE_KEY, CATALOG_URL_KEY], () => {
     const next = loadSources();
-    if (catalogDatesNews(sources, next)) {
+    if (catalogDatesNews(sources, next, loadCatalogCache().index)) {
       toast.success(m.toast_catalog_dates_updated(), { id: "catalog-dates" });
     }
     setSources(next);
