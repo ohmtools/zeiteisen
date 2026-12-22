@@ -97,10 +97,10 @@ add them by hand from the PDF), and lists ISSUES (exit code 2 = something needs
 a decision; `INFO` lines are already decided). It writes the working file
 `list_<faculty>.json` (`code`, `de`, `types` per entry). Two issues you decide
 yourself, correcting the working file by hand: a name whose type word may or
-may not belong to it (`name 'X' or 'Y'?`; the type word rule below), and text
-right below a table that was taken for the page footer (look at the page).
-Spot-check the file against the PDF. Without a shell, read the table by hand
-(`no-shell.md`, section 3).
+may not belong to it (`name 'X' or 'Y'?`; the type word rule below), and a
+line below a table that can be a row, the end of a name or the page footer
+(look at the page; the issue says how it was read). Spot-check the file against
+the PDF. Without a shell, read the table by hand (`no-shell.md`, section 3).
 
 List rules (already decided, don't ask):
 
@@ -117,8 +117,10 @@ List rules (already decided, don't ask):
   (`Experimentelles Praktikum`, `Begleitendes Seminar`, `Freies Praktikum`,
   `Beispielfach mit begleitender Übung`); a noun that only ends like one
   doesn't (`Beispielkalender Seminar`, `Propeller Übung`). An adjective's
-  ending fits the type word. Where a noun's does too, the parser can't tell
-  (`Begleitende Übung`, `Legende Übung`): decide by the word's meaning.
+  ending fits the type word. Where a noun's does too (`Begleitende Übung`,
+  `Legende Übung`), the parser can't tell and keeps the type word: decide by
+  the word's meaning. After `mit`, `und` and the like it always stays
+  (`Beispielfach mit Übung`).
   Type words in the middle stay (`Beispielfach Praktikum Nachzügler`).
 - Pick the name per code: if all cleaned names agree, use it; otherwise the
   name of the one row whose `Typ` contains `SU`.
@@ -152,21 +154,25 @@ file `plan_<major>.json` (`id`, `name`, `lp`, plus `parent` / `parts` /
 `slot` / `derived`). It prints each module with its LP and a list of ISSUES
 (exit code 2 = something needs a decision; `INFO` lines are already
 decided). It checks every `Summe` line of the semester plan against the rows
-above it; a `COMPLETENESS` issue means a row was missed or misread: read the
-page (`pdftotext -layout -f N -l N <studyplan.pdf> -`) and fix the working
-file by hand. More issues ask for a look at the page:
+above it and looks for rows below a line that ended a table; a `COMPLETENESS`
+issue means a row was missed or misread: read the page
+(`pdftotext -layout -f N -l N <studyplan.pdf> -`) and fix the working file by
+hand. More issues ask for a look at the page:
 
 - a row with LP whose identifier has no digit (`ABC`) is not in the working
   file, add it there;
 - parts right below a table header repeated on a new page may still belong to
   the group heading on the page before (rule "Parts"), or start a table of
   their own;
-- a line with a number in front and no LP (`2 Module sind zu wählen`) was read
-  as a module, but can be a caption: then take it out;
-- a line with an identifier in the name column (`MOD2 Beispielgruppe` below row
-  `1`) was read as the rest of that row's name, but can be a group heading or a
-  caption: then take it out of the name, and give a heading its own entry and
-  its parts.
+- parts with another code below a group's own parts were counted to that group,
+  but can be modules of their own;
+- a line with a number or identifier in front and no LP (`2 Module sind zu
+  wählen`, `MOD7 oder MOD8 ist zu wählen`) was read as a module, but can be a
+  caption: then take it out;
+- a line in the name column (`MOD2 Beispielgruppe` below row `1`) was read as
+  the rest of that row's name, but can be a group heading or a caption: then
+  take it out of the name, and give a heading its own entry and its parts. Or
+  it was read as the heading of parts with another code, but can be a caption.
 
 Spot-check a few values against the PDF anyway. Without a shell, read the
 tables by hand (`no-shell.md`, section 3).

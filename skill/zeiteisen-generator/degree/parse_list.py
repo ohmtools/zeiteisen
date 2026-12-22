@@ -12,11 +12,13 @@ What it does (rules: instructions.md in this folder, step 1):
   2. Rebuilds rows: a word in the code column starts a new row; name words
      below it (wrapped names) belong to the same row. Page headers and
      footers are skipped; a footer without the word "Seite" is told by its
-     place, and is an issue where it stands as near as a row.
+     text, which stands at one height on several pages, and by its distance
+     from the table; what can be either is an issue.
   3. Groups rows by code (exact spelling), cleans each name (drops a leading
      repetition of the code, drops trailing course-type words such as
-     "Praktikum" / "Übung", but not after an adjective; an issue where the
-     word before can be a noun too), and picks one German name per code.
+     "Praktikum" / "Übung", but not after an adjective; where the word before
+     can be a noun too, the name keeps the type word and is an issue), and
+     picks one German name per code.
   4. Prints the rows per code, the chosen name, and ISSUES; writes
      <outdir>/list_<faculty>.json: {"faculty", "semester", "entries":
      [{"code", "de", "types"}]} in list order. This is a working file, not a
@@ -35,11 +37,12 @@ import subprocess
 import sys
 from collections import OrderedDict
 from pathlib import Path
+from statistics import median
 from xml.etree import ElementTree as ET
 
-# The endings of an adjective before a course-type word, each with the words it needs right before
-# it: "Begleitendes Seminar" stands alone, "Begleitender Übung" only after "mit" and the like.
-WITH = r"mit|in|zu|von|bei|aus|nach|inkl\."
+# The endings of an adjective before a course-type word, each with the words it needs before it:
+# "Begleitendes Seminar" stands alone, "begleitender Übung" only after "mit" and the like.
+WITH = r"mit|zu|von|bei|aus|nach|inkl\.|inklusive|einschließlich"
 DATIVE = "dem|einem|im|am|zum|vom|beim"
 NEUTER = {"es": "", "em": WITH, "en": DATIVE}
 FEMININE = {"e": "", "er": WITH, "en": "der|einer|zur"}
@@ -59,10 +62,9 @@ TYPE_WORDS = {
     "SU": MASCULINE,
 }
 
-ADJECTIVE = re.compile(r"(isch|lich|ig|iert|andt|ell|al|iv|är|end)(e[mnrs]?)$")
-# Endings nouns have as often: "Propeller", "Signale", "Legende", and in these forms more often
-NOUN_TOO = ("ell", "al", "iv", "är", "end")
-NOUN = re.compile(r"((ell|al|iv|är)en?|ender)$")
+ADJECTIVE = re.compile(r"(isch|lich|ig|iert|andt|end|ell|al|iv|är)?(e[mnrs]?)$")
+CLEAR = ("isch", "lich", "ig", "iert", "andt")  # nouns end like the others: "Legende", "Signale"
+NOUN = re.compile(r"(w|wochen)endes?$|[^e]ie$", re.IGNORECASE)  # "Energiewende", "Kategorie"
 
 HEADER = ("Fachkürzel", "Typ", "Fach")
 
@@ -72,6 +74,8 @@ TYPE = r"[A-ZÄÖÜ][A-Za-zÄÖÜäöü]{0,3}(?:/[A-ZÄÖÜ][A-Za-zÄÖÜäöü]
 
 # "Beispiel-" / "und Musterkunde": the hyphen is part of the name, a space follows
 JOIN_WORDS = ("und", "u.", "oder", "bzw.", "sowie", "&")
+# no name ends with these: "Beispielfach mit Übung" stays whole
+LINKS = (*JOIN_WORDS, *"mit ohne in im zu zum zur der die das den dem des für".split())
 
 
 def pages(pdf):
@@ -128,9 +132,12 @@ def is_row(line, x_type, x_name, code_words=1):
     # a code is one word; "Fakultät: xyz" and "Stand 15.09.2026" are two
     code = [w for w in line if w[1] < x_type]
     typ = "".join(w[0] for w in line if x_type <= w[1] < x_name)
-    # "Abkürzungsverzeichnis WS 26/27" can stand like a code, its type and its name
-    running = len(line) > 2 and is_text(line)
-    return 1 <= len(code) <= code_words and re.fullmatch(TYPE, typ) and not running
+    return 1 <= len(code) <= code_words and re.fullmatch(TYPE, typ)
+
+
+def is_code(word):
+    """Whether a word can be a code, unlike "Technik", "Stand" or a page number."""
+    return re.search(r"\d|[A-ZÄÖÜ]{2}", word) and re.search(r"[^\W\d]", word)
 
 
 def footer(words, y_top, x_type, x_name):
@@ -152,75 +159,87 @@ def footer(words, y_top, x_type, x_name):
 
 
 def cut_footers(tables):
-    """Take the text below each page's table out of its lines: a page footer without the word
-    "Seite". Below the last row with a type only its wrapped name and rows without a type belong
-    to the table, at the distances and the left edges found above it. Yields (page, text, whether
-    it can still be a part of the table)."""
+    """Take page footers without the word "Seite" out of the lines of `tables` (one per page).
+    Only the lines below the last row with a type are looked at. Yields (page, text, whether it
+    stays in the table, whether that is sure)."""
+    heights = [w[4] - w[2] for t in tables for line in t["lines"] for w in line]
+    two_lines = 2 * median(heights) if heights else 0
     edges, rows_apart, lines_apart = set(), [], []
+
+    def codes(t, line):
+        return [w[0] for w in line if w[1] < t["columns"][0]]
+
+    def name_x(t, line):
+        return next((w[1] for w in line if w[1] >= t["columns"][1]), None)
 
     def aligned(t, line, set_in=3):
         """Whether a line has a name that starts where names do."""
-        x = next((w[1] for w in line if w[1] >= t["x_name"]), None)
+        x = name_x(t, line)
         return x is not None and any(-3 < x - edge < set_in for edge in edges)
 
-    def bare_row(t, line):
-        codes = [w for w in line if w[1] < t["x_type"]]
-        return len(codes) == 1 and not is_text(line) and aligned(t, line)
-
     for t in tables:
-        columns = t["x_type"], t["x_name"]
-        rows = [i for i, line in enumerate(t["lines"]) if is_row(line, *columns)]
-        table = t["lines"][rows[0] : rows[-1] + 1] if rows else []
-        named = [line for line in table if line[-1][1] >= t["x_name"]]
-        edges |= {next(w[1] for w in line if w[1] >= t["x_name"]) for line in named}
-        for above, line in zip(table, table[1:]):
-            if line[0][1] < t["x_type"]:
-                rows_apart.append(line[0][2] - above[0][2])
-        for above, line in zip(named, named[1:]):
-            if line[0][1] >= t["x_type"]:
+        for above, line in zip([None, *t["lines"]], t["lines"]):
+            if is_row(line, *t["columns"]) and is_code(line[0][0]):
+                edges.add(name_x(t, line))
+                rows_apart += [line[0][2] - above[0][2]] if above else []
+            elif above and not codes(t, line):
                 lines_apart.append(line[0][2] - above[0][2])
+    edges.discard(None)
     if not edges:
         return
-    for t in tables:
-        # a code printed as two words ("ABC 1") makes a row too, if its name stands like the others
-        columns = t["x_type"], t["x_name"]
-        t["last"] = max(
-            (
-                i
-                for i, line in enumerate(t["lines"])
-                if is_row(line, *columns) or is_row(line, *columns, 9) and aligned(t, line)
-            ),
-            default=-1,
-        )
+    row = median(rows_apart) if rows_apart else two_lines
+    wrap = 1.3 * max((d for d in lines_apart if d <= two_lines), default=row)
 
-    def table_end(t, footers=()):
-        """The index of the first line below the table, whether it is as near as a row."""
-        y = t["lines"][t["last"]][0][2] if t["last"] >= 0 else t["y_top"]
-        for i, line in enumerate(t["lines"][t["last"] + 1 :], t["last"] + 1):
-            gap, two_lines = line[0][2] - y, 2 * (line[0][4] - line[0][2])
-            near = gap <= 1.5 * max(rows_apart, default=two_lines)
-            wrap = min(two_lines, 1.3 * max(lines_apart or rows_apart or [two_lines]))
-            if any(abs(line[0][2] - f) < 2 for f in footers):
-                return i, False
-            if line[0][1] < t["x_type"]:
-                fits = near and bare_row(t, line)
-            else:  # a wrapped line can be set in a little
-                fits = gap <= wrap and line[0][1] >= t["x_name"] and aligned(t, line, 20)
-            if not fits:
-                return i, near
-            y = line[0][2]
-        return len(t["lines"]), True
+    def is_far(gap):
+        return gap > max(1.5 * row, two_lines)
 
-    # a footer stands at one height on every page, also right below a full table
-    ends = [(t, *table_end(t)) for t in tables]
-    footers = [t["lines"][i][0][2] for t, i, near in ends if not near]
+    def same(a, b):
+        """Whether two lines stand at one height and differ in numbers only, as a footer does."""
+        a_text, b_text = ([re.search(r"[^\W\d]", w[0]) and w[0] for w in line] for line in (a, b))
+        return abs(a[0][2] - b[0][2]) < 2 and a_text == b_text
+
+    def below(t, footers=()):
+        """(line, far from the table, stays in it, sure) for the lines below the last row."""
+        lines, columns = t["lines"], t["columns"]
+        last = -1
+        for i, line in enumerate(lines):
+            # a code printed as two words ("ABC 1") makes a row too, if its name stands like the others
+            row_like = is_row(line, *columns) or is_row(line, *columns, 9) and aligned(t, line)
+            if row_like and not any(same(line, f) for f in footers):
+                gap = line[0][2] - (lines[i - 1][0][2] if i else t["y_top"])
+                if is_code(codes(t, line)[0]) or not is_far(gap):
+                    last = i
+        y = lines[last][0][2] if last >= 0 else t["y_top"]
+        for line in lines[last + 1 :]:
+            code, gap = codes(t, line), line[0][2] - y
+            far, like_code = is_far(gap), len(code) == 1 and is_code(code[0])
+            typed, named = is_row(line, *columns), aligned(t, line)
+            if not like_code and any(same(line, f) for f in footers):
+                stays, sure = False, True
+            elif not code:  # a wrapped line can be set in a little
+                stays, sure = not far, far or gap <= wrap and aligned(t, line, 20)
+            elif like_code or typed or named and not is_text(line):
+                stays, sure = True, len(code) == 1 and not far or like_code and (typed or named)
+            else:
+                stays, sure = False, far
+            yield line, far, stays, sure
+            if stays and (sure or not far):
+                y = line[0][2]
+
+    # a footer stands at one height on several pages, on one of them far from the table
+    footers = [
+        line
+        for t in tables
+        for line, far, *_ in below(t)
+        if far and any(same(line, other) for u in tables if u is not t for other in u["lines"])
+    ]
     for t in tables:
-        i, near = table_end(t, footers)
-        below = t["lines"][i:]
-        del t["lines"][i:]
-        if below:
-            text = " / ".join(" ".join(w[0] for w in line) for line in below)
-            yield t["page"], text, near or any(bare_row(t, line) for line in below)
+        lines = list(below(t, footers))
+        t["lines"] = t["lines"][: len(t["lines"]) - len(lines)]
+        for line, _, stays, sure in lines:
+            t["lines"] += [line] if stays else []
+            if not (stays and sure):
+                yield t["page"], " ".join(w[0] for w in line), stays, sure
 
 
 def bare(code):
@@ -234,32 +253,35 @@ def norm(s):
 
 def is_adjective(words, type_word):
     """Whether the last of `words`, the one before `type_word`, is an adjective, so that the type
-    word belongs to the name, and the doubt about it: 0 none, 1 there are exceptions, 2 the word
-    can as well be the other ("Begleitende Übung", "Legende Übung")."""
-    word, forms = words[-1], TYPE_WORDS[type_word]
-    if re.search(r"(w|wochen)endes?$", word, re.IGNORECASE):
-        return False, 0
+    word belongs to the name, and the doubt about it: 0 none, 1 there are exceptions, 2 it can as
+    well be a noun ("Begleitende Übung", "Legende Übung"). In doubt the name stays whole."""
+    word, before = words[-1], " ".join(words[:-1])
+    if word.lower() in LINKS:
+        return True, 0
     m = ADJECTIVE.search(word)
-    if not m:
-        # "Freies Praktikum": nothing but -es words is no name of its own. "Freie Übung" is none
-        # either, but "Beispielreihe Übung" looks the same
-        alone = next(iter(forms))
-        if len(type_word) > 2 and all(w.endswith(alone) for w in words):
-            return (True, 0) if alone == "es" else (False, 1)
+    if not m or NOUN.search(word):
         return False, 0
     suffix, ending = m.groups()
+    needs = TYPE_WORDS[type_word].get(ending)
+    # after "des" an adjective ends in -en: "Bau eines Tisches Praktikum"
+    if needs is None and suffix not in CLEAR or re.search(r"\b(des|eines)$", before) and ending == "es":
+        return False, 0
+    governed = needs and re.search(rf"\b({needs})( \S+{ending}| und)*$", before, re.IGNORECASE)
+    fits = needs == "" or governed
     if word[0].islower():
-        return ending in forms or not NOUN.search(word), 0
-    if ending in forms and ending in ("es", "em"):
-        return True, 0
-    before = forms.get(ending)
-    if before == "" or before and re.search(
-        rf"\b({before})( \S+{ending}| und)*$", " ".join(words[:-1]), re.IGNORECASE
-    ):
-        return not NOUN.search(word), 2 if suffix in NOUN_TOO else 1
-    if suffix in ("isch", "lich", "ig") or ending == "es":
+        if suffix in CLEAR or governed or fits and re.search(r"(,|\b(und|oder|sowie))$", before):
+            return True, 0
+        return (True, 2) if fits or suffix else (False, 0)
+    if fits and (suffix in CLEAR or suffix and ending in ("es", "em")):
+        # "Technische Übung", but also "Tische Übung"
+        return True, 1 if len(words) == 1 and ending in ("e", "er") else 0
+    if fits and ending == "es" and all(w.endswith("es") for w in words):
+        return True, 1  # "Freies Praktikum", but also "Services Praktikum"
+    if not fits:
+        return (True, 2) if suffix in ("isch", "lich", "ig") else (False, 0)
+    if suffix == "end" or suffix and governed or len(words) == 1:
         return True, 2
-    return False, 0
+    return False, 1 if suffix else 0  # "Zwei Signale Übung"
 
 
 def without_code(code, name):
@@ -345,23 +367,27 @@ def main():
         footer_y = footer(words, y_top, x_type, x_name)
         lines = lines_of(w for w in words if y_top < w[2] < footer_y - 2)
         tables.append(
-            {"page": page, "lines": lines, "x_type": x_type, "x_name": x_name, "y_top": y_top}
+            {"page": page, "lines": lines, "columns": (x_type, x_name), "y_top": y_top}
         )
 
     footers = OrderedDict()
-    for page, text, near in cut_footers(tables):
-        if near:
-            issues.append(
-                f"p.{page}: text right below the table was taken for the page footer: {text!r}; "
-                "if it is a row or the end of a name, add it by hand"
-            )
-        else:
+    for page, text, stays, sure in cut_footers(tables):
+        if not stays:
             footers[text] = True
+        if not sure:
+            issues.append(
+                f"p.{page}: {text!r} below the table was "
+                + (
+                    "read as a row or the end of a name, but can be a page footer; take it out if it is"
+                    if stays
+                    else "left out as a page footer; if it is a row or the end of a name, add it by hand"
+                )
+            )
     if footers:
         issues.append(f"INFO text below the tables left out as page footers: {list(footers)}")
 
     for t in tables:
-        x_type, x_name = t["x_type"], t["x_name"]
+        x_type, x_name = t["columns"]
         body = sorted((w for l in t["lines"] for w in l), key=lambda w: (round(w[2]), w[1]))
         current = None
         for text_, x0, y0, *_ in body:
@@ -393,6 +419,11 @@ def main():
     for r in rows:
         r["raw"] = " ".join(r["name"])
     names = {without_code(r["code"], r["raw"]) for r in rows}
+    # "Anzeige Praktikum" tells that "Anzeige" is a noun, so "Anzeige Übung" is no name either
+    for r in rows:
+        doubts = []
+        name = clean_name(r["code"], r["raw"], (), doubts)
+        names |= set() if doubts else {name}
     by_code = OrderedDict()
     for r in rows:
         r["doubts"] = []
@@ -433,7 +464,7 @@ def main():
             doubt, word, adjective, other = doubts[0][-1]
             issues.append(
                 f"{'INFO ' if doubt == 1 else ''}{code}: name {chosen!r} or {other!r}? {word!r} was read "
-                f"as {'an adjective' if adjective else 'a noun'}; decide by the word"
+                f"as {'an adjective' if adjective else 'a noun'}{'' if doubt == 1 else '; decide by the word'}"
             )
         if not chosen:
             # decided rule: keep the name as printed ("MODX Praktikum")
@@ -470,7 +501,10 @@ def main():
         encoding="utf-8",
     ).stdout
     raw_codes = OrderedDict()
+    left_out = {norm(text) for text in footers}
     for line in layout.splitlines():
+        if norm(line) in left_out:
+            continue
         # the type column is followed by 2+ spaces
         m = re.match(rf"^\s*(\S+)\s+{TYPE}\s{{2,}}\S", line)
         if m and m.group(1) not in ("Fachkürzel",):

@@ -171,17 +171,21 @@ deciding when to ask).
 
 ## 10. Change log
 
-- The degree parsers' open cases; what the PDF leaves open is an issue, never
-  a silent guess. `parse_list.py`: whether the word before a type word is an
-  adjective is told by its ending, which must fit the type word (`Propeller
-  Übung` loses it, `mit begleitender Übung` keeps it), not by a list of words;
-  where a noun's ending fits too (`Begleitende Übung`, `Legende Übung`) it is
-  an issue, unless one reading is far likelier (`INFO`). A page footer without
-  `Seite` is told by its place: below the last row, farther away than a row or
-  not at the edge of the names, or at the height it has on another page.
-  `parse_studyplan.py`: a caption with a number in front (`2 Module sind zu
-  wählen`) is no module, and a group heading in the name column (`MOD2
-  Beispielgruppe` below row `1`) no part of the name above.
+- The degree parsers' open cases. Only what is certain is taken out of a table
+  or a name (`INFO`); what the PDF leaves open stays as it was read before and
+  is an issue, never a silent guess. `parse_list.py`: whether the word before a
+  type word is an adjective is told by its ending, which must fit the type word
+  and the word before (`Propeller Übung` loses it, `mit begleitender Übung`
+  keeps it), not by a list of words; where a noun's ending fits too
+  (`Begleitende Übung`, `Legende Übung`) the name stays whole and is an issue,
+  unless another row has the noun alone. A page footer without `Seite` is a line
+  below the last row that stands at one height on several pages, far from the
+  table on one of them, or, on one page, far from the table without a code.
+  `parse_studyplan.py`: a caption that starts with a number or an identifier
+  (`2 Module sind zu wählen`) is no module where it stands outside the name
+  column; a group heading in the name column (`MOD2 Beispielgruppe` below row
+  `1`) is no part of the name above where its own parts follow and it stands as
+  far away as a row. A row below the line that ended a table is an issue.
 
 - Follow-up to the abbreviation list fixes below. A `Seite N` line is the
   footer when no row stands beside or below it, whatever is at its left
