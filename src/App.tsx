@@ -189,18 +189,21 @@ export default function App() {
   useReloadOnNewLink();
   const timetables = profiles.timetables;
   const hasTimetables = timetables.length > 0;
-  const welcome = !hasTimetables && !profiles.locked && profiles.profiles.length <= 1;
+  const unused = !hasTimetables && !profiles.locked && profiles.profiles.length <= 1;
+  const [hadNotes, setHadNotes] = useState(notes !== "");
+  const welcome = unused && !hadNotes;
 
   const panels = usePanels<Panel>({
     initial: currentStep() === "wide" && !welcome ? ["notes"] : [],
   });
   const panel = panels.open[0] ?? null;
+  if (!hadNotes && notes !== "" && !(unused && panel === "notes")) setHadNotes(true);
   const [shownPanel, setShownPanel] = useState<Panel>(panel ?? "notes");
   if (panel && panel !== shownPanel) setShownPanel(panel);
   const [wasWelcome, setWasWelcome] = useState(welcome);
   if (wasWelcome !== welcome) {
     setWasWelcome(welcome);
-    if (!welcome && panel === null && step === "wide") panels.show("notes", { motion: false });
+    if (!unused && panel === null && step === "wide") panels.show("notes", { motion: false });
   }
   const [category, setCategory] = useState<CategoryRef | null>(null);
   const [kept, setKept] = useState<ReadonlyMap<string, Kept>>(new Map());

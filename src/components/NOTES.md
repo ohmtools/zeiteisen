@@ -85,7 +85,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   first visit (one empty, unlocked profile) shows the app's name and
   settings only, and the grid's place shows the welcome with three ways in
   (catalog, import, empty timetable); a locked one keeps the header, its
-  lock is the way on. A long profile name truncates on every step
+  lock is the way on. With notes on the device it is no first visit: the
+  header keeps its buttons, the notes would be out of reach (typed on the
+  welcome, from N, it holds until their panel closes). A long profile name truncates on every step
   (`PROFILE_TRIGGER`, the full one in its `title`): from compact on the
   shell lets the brand push everything else aside.
 - The panel's header is App's (`Panel` draws it): groups with "+" (add
