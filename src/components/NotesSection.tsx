@@ -140,6 +140,7 @@ export function NotesSection({
   const narrow = useStep() === "narrow";
   const [editing, setEditing] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
   const pending = useRef<Caret | null>(null);
   const scrolledTo = useRef(0);
@@ -459,7 +460,11 @@ export function NotesSection({
   );
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4 compact:pb-2">
+    <div
+      ref={rootRef}
+      tabIndex={-1}
+      className="flex min-h-0 flex-1 flex-col gap-4 outline-none compact:pb-2"
+    >
       <p className="text-xs text-muted-foreground">{m.notes_text()}</p>
       {limit}
       {bar}
@@ -491,8 +496,12 @@ export function NotesSection({
           onKeyDown={(event) => {
             if (event.key !== "Escape") return;
             event.preventDefault();
+            // The sheet's own Escape heeds no `preventDefault`.
+            event.stopPropagation();
             event.currentTarget.blur();
-            onLeave();
+            // Beside the grid only: a sheet would close, a page keeps it inert.
+            if (currentStep() === "wide") onLeave();
+            else rootRef.current?.focus({ preventScroll: true });
           }}
           className="min-h-0 flex-1 resize-none field-sizing-fixed"
         />

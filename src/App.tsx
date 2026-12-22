@@ -785,7 +785,11 @@ export default function App() {
 
         <PanelGroup
           open={panel !== null}
-          onClose={() => openPanel(null)}
+          onClose={() => {
+            openPanel(null);
+            // Opened by N: no button to give the focus back to.
+            if (panel === "notes" && notesByKey) gridRef.current?.focus({ preventScroll: true });
+          }}
           {...header}
           initialFocus={!(panel === "notes" && notesByKey)}
           width={PANEL_WIDTHS[shownPanel]}

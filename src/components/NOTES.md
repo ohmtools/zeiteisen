@@ -485,7 +485,8 @@ label]`, several as `@[day day … time? label]` (the time when they share
   phones, the design's rule) opens
   the notes panel with the caret at the end (`flushSync` and
   `motion: false`: the text area has to be on screen to take the focus). Escape in the text area goes back to the
-  grid.
+  grid on wide screens; in the sheet and on the page the focus stays with the
+  notes and the next Escape closes them, after N onto the grid.
 - Download: `zeiteisen-notes-<date>.txt` (localized), `text/plain`.
 - Upload: any `.txt` (`notesFromFile`): UTF-8 only, BOM dropped, CRLF made
   `\n`; not text or over `MAX_NOTES_LENGTH` = a toast, nothing changes. It
