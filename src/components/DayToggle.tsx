@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from "react";
 import { cn } from "cn";
 import { m } from "@/i18n";
 import { Day } from "@/lib/primitives/subject";
@@ -16,11 +17,25 @@ export function DayToggle({
   className?: string;
 }) {
   const index = DAYS.indexOf(value);
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const next = {
+      ArrowLeft: (index - 1 + DAYS.length) % DAYS.length,
+      ArrowRight: (index + 1) % DAYS.length,
+      Home: 0,
+      End: DAYS.length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    event.currentTarget.querySelectorAll<HTMLElement>("[role=tab]")[next].focus();
+    onChange(DAYS[next]);
+  };
   return (
     <div
       role="tablist"
       aria-label={m.grid_day_pick()}
       className={cn("relative flex gap-1", className)}
+      onKeyDown={onKeyDown}
     >
       <span
         aria-hidden
@@ -38,6 +53,7 @@ export function DayToggle({
             type="button"
             role="tab"
             aria-selected={selected}
+            tabIndex={selected ? 0 : -1}
             className={cn(
               "relative flex h-14 min-w-0 flex-1 flex-col items-center justify-center rounded-md text-sm transition-[scale] duration-560 outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95",
               selected ? "font-semibold text-red-foreground" : "text-muted-foreground",

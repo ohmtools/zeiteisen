@@ -611,6 +611,8 @@ label]`, several as `@[day day … time? label]` (the time when they share
 - Screen readers: a block in the hour grid carries its day (or date) and time
   as `sr-only` text, every block its timetable (nothing visible names it).
   Hour labels are `aria-hidden`, the now-line too.
+- The phones' day bar takes the keys of a tab bar: the arrows, Home and End
+  pick the day, Tab stops at it once.
 
 ## Group selection
 
