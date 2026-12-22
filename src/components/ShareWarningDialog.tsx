@@ -38,7 +38,7 @@ export function ShareWarningDialog({ open, profile, catalog, onOpenChange, onCop
 // Hashes every timetable, so it renders only while the dialog shows.
 function OutsideList({ profile, catalog }: { profile: Profile; catalog: Catalog }) {
   return (
-    <ul className="relative flex max-h-[18rem] flex-col gap-2 overflow-y-auto pr-2 text-sm">
+    <ul className="relative flex max-h-[min(18rem,calc(100dvh-14rem))] flex-col gap-2 overflow-y-auto pr-2 text-sm">
       {timetablesOutsideCatalog(profile, catalog).map((timetable) => (
         <li key={timetable.name} className="flex items-center justify-between gap-2">
           <span className="min-w-0 truncate">{timetable.name}</span>
