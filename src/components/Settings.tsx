@@ -197,12 +197,13 @@ function Hint({ children }: { children: ReactNode }) {
 function Actions({ actions }: { actions: DataAction[] }) {
   return (
     <div className="-mx-2.5 flex flex-col">
-      {actions.map(({ key, icon: Icon, label, note, disabled, destructive, onSelect }) => (
+      {actions.map(({ key, icon: Icon, label, name, note, disabled, destructive, onSelect }) => (
         <Button
           key={key}
           variant="ghost"
           className={cn("w-full justify-start px-2.5", destructive && "text-destructive")}
           disabled={disabled}
+          aria-label={name}
           onClick={onSelect}
         >
           <Icon data-icon="inline-start" />

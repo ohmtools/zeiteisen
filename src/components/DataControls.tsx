@@ -52,6 +52,7 @@ export type DataAction = {
   key: string;
   icon: LucideIcon;
   label: string;
+  name?: string;
   note?: string;
   disabled?: boolean;
   destructive?: boolean;
@@ -143,12 +144,22 @@ export function useDataControls({
       ...ownState(datesManual, ignored, m.dates_manual(), m.dates_catalog_again()),
       onSelect: datesManual ? onCatalogDates : () => pickOne(onUploadDates),
     },
+    ...(datesManual
+      ? [loadOther("dates-other", m.own_file_other_dates(), () => pickOne(onUploadDates))]
+      : []),
     {
       key: "locations",
       icon: MapPin,
       ...ownState(ownLocations, ignored, m.locations_manual(), m.locations_catalog_again()),
       onSelect: ownLocations ? onCatalogLocations : () => pickOne(onUploadLocations),
     },
+    ...(ownLocations
+      ? [
+          loadOther("locations-other", m.own_file_other_locations(), () =>
+            pickOne(onUploadLocations),
+          ),
+        ]
+      : []),
     {
       key: "degrees",
       icon: GraduationCap,
@@ -305,6 +316,10 @@ export function useDataControls({
       setDeleting(false);
     },
   };
+}
+
+function loadOther(key: string, name: string, onSelect: () => void): DataAction {
+  return { key, icon: Upload, label: m.own_file_other(), name, onSelect };
 }
 
 function ownState(

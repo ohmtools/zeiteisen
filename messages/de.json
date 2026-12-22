@@ -340,6 +340,9 @@
   "locations_catalog_again": "Katalog-Standorte verwenden",
   "degrees_manual": "Studiengänge laden…",
   "data_own_file": "eigene Datei",
+  "own_file_other": "Andere Datei laden…",
+  "own_file_other_dates": "Andere Datei laden… (Termine)",
+  "own_file_other_locations": "Andere Datei laden… (Standorte)",
   "data_own_hint": "Eigene Dateien ersetzen die gleichnamigen des Katalogs. Der Katalog ändert sie nie.",
   "upload_locations_loaded": "Standorte geladen.",
   "upload_degrees_loaded": [

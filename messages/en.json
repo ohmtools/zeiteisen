@@ -340,6 +340,9 @@
   "locations_catalog_again": "Use catalog locations",
   "degrees_manual": "Load degree programs…",
   "data_own_file": "own file",
+  "own_file_other": "Load another file…",
+  "own_file_other_dates": "Load another file… (dates)",
+  "own_file_other_locations": "Load another file… (locations)",
   "data_own_hint": "Your own files replace the catalog's of the same name. The catalog never changes them.",
   "upload_locations_loaded": "Locations loaded.",
   "upload_degrees_loaded": [

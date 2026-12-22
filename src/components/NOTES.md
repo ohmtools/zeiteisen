@@ -150,7 +150,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   (`DataControls.tsx`) holds their state, dialogs (`DataDialogs.tsx`) and
   hidden inputs. Own files: dates and locations one row each ("Load …"
   while the catalog's is in use, "Use catalog …" plus a trailing "own file"
-  note while an own file is, disabled while the catalog is ignored); degree
+  note while an own file is, disabled while the catalog is ignored; under it
+  then "Load another file…", also while ignored: a catalog without dates or
+  ignored left no other way off the own file, user decision, 2026-12-22); degree
   programs "Load …" / "Add …" (several `.degree` files, trailing "n own";
   after picking, a dialog asks each file's name — the `degreeProgram`
   subjects name, filled in with its file name without `.degree`, stored NFC
