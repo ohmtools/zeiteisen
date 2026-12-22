@@ -51,3 +51,18 @@ export function coverPages(slot: HTMLElement | undefined): HTMLElement | undefin
   for (const page of pages) page.inert = top !== undefined && page !== top;
   return top;
 }
+
+// Popups keep their Esc from the window or take it with the focus inside them.
+export function goesBack(event: KeyboardEvent, page: Element): boolean {
+  const target = event.target as Node | null;
+  // Safari ends a composition before the keydown, only `keyCode` still tells (WebKit bug 165004).
+  const composing = event.isComposing || event.keyCode === 229;
+  return (
+    event.key === "Escape" &&
+    !event.repeat &&
+    !event.defaultPrevented &&
+    !composing &&
+    !page.closest("[inert]") &&
+    (page.contains(target) || target === page.ownerDocument.body)
+  );
+}

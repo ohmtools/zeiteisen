@@ -31,12 +31,14 @@ Designentscheidungen"; this file keeps what the code has to hold to.
     bottom (within thumb reach, user decision) the view tabs, the week nav
     (or the week filter) and the two-line day bar, the picked day red. A
     panel (and the settings) is a page of its own over all that, with a back
-    arrow; the rest is inert under it. The browser's back does what the
-    arrow does, level by level (a drawer or dialog over the page, which runs
-    its Cancel; the category, then the groups; a section, then the settings;
-    the design's `page-history.ts`, its specs/app-shell.md "Back"): one
-    history entry per open level, with the address and `history.state` left
-    as they are. A popup over the grid gets none: back leaves the app
+    arrow; the rest is inert under it. The page takes the focus as it opens
+    and gives it back as it closes (the design's `Page`). Esc and the
+    browser's back do what the arrow does, level by level (a drawer
+    or dialog over the page, which runs its Cancel; the category, then the
+    groups; a section, then the settings; the design's `page-history.ts`,
+    its specs/app-shell.md "Back"): one history entry per open level, with
+    the address and `history.state` left as they are. Esc in the notes' text
+    only leaves the text (`preventDefault`). A popup over the grid gets none: back leaves the app
     (Android's closes a drawer first).
   - **Compact** (from 40rem, or under 600px height in landscape: a phone
     turned sideways, iPads upright, small laptops): the whole week, one

@@ -7,6 +7,7 @@ import {
   useEffectEvent,
   useLayoutEffect,
   useMemo,
+  useReducer,
   useRef,
   useState,
   type ReactNode,
@@ -137,29 +138,32 @@ export function AppShell({
 
   const [wrap, setWrap] = useState(false);
   const viewsSlot = slots.views;
+  const [sizes, resized] = useReducer((count: number) => count + 1, 0);
   useLayoutEffect(() => {
-    const row = header.current;
-    if (!row || step === "narrow") {
-      setWrap(false);
-      return;
-    }
-    const measure = () => {
-      const views = viewsSlot?.offsetWidth ?? 0;
-      // 41: three 16px gaps and the 1px divider, less the 8px the actions reach
-      // into the padding.
-      const need =
-        (brandRef.current?.offsetWidth ?? 0) + views + (actionsRef.current?.offsetWidth ?? 0) + 41;
-      const style = getComputedStyle(row);
-      const room = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-      setWrap(views > 0 && need > room);
-    };
-    const observer = new ResizeObserver(measure);
-    for (const element of [row, brandRef.current, actionsRef.current, viewsSlot]) {
+    const observer = new ResizeObserver(() => resized());
+    for (const element of [header.current, brandRef.current, actionsRef.current, viewsSlot]) {
       if (element) observer.observe(element);
     }
-    measure();
     return () => observer.disconnect();
   }, [step, viewsSlot]);
+  const fitsOneRow = () => {
+    const row = header.current;
+    if (!row || step === "narrow") return true;
+    const views = viewsSlot?.offsetWidth ?? 0;
+    // 41: three 16px gaps and the 1px divider, less the 8px the actions reach
+    // into the padding.
+    const need =
+      (brandRef.current?.offsetWidth ?? 0) + views + (actionsRef.current?.offsetWidth ?? 0) + 41;
+    const style = getComputedStyle(row);
+    const room = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    return views === 0 || need <= room;
+  };
+  // Into two rows only in the commit after a resize, not in the observer or with the step: until
+  // then the app is still shrinking its brand, views and actions for it, and one row may hold them.
+  useLayoutEffect(() => setWrap(!fitsOneRow()), [sizes, viewsSlot]);
+  useLayoutEffect(() => {
+    if (fitsOneRow()) setWrap(false);
+  }, [step]);
 
   const inert = pages.open > 0;
   const views = (
