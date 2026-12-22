@@ -39,6 +39,8 @@ export function DetailsSheet({
       </Sheet>
     );
   }
+  // `true` takes the focus back even from a dialog opened out of the details.
+  const drawer = () => popup.current?.closest<HTMLElement>('[data-slot="drawer-popup"]') ?? null;
   return (
     <PhoneDrawer
       open={open}
@@ -46,9 +48,11 @@ export function DetailsSheet({
       dismiss="close"
       title={title}
       titleHidden
-      finalFocus={finalFocus}
+      finalFocus={finalFocus && (() => closingPopupMayMoveFocus(drawer()) && finalFocus())}
     >
-      {children}
+      <div ref={popup} className="contents">
+        {children}
+      </div>
     </PhoneDrawer>
   );
 }
