@@ -465,6 +465,8 @@ export function NotesSection({
           onBlur={(event) => {
             // Only the window lost the focus: typing goes on when it is back.
             if (document.activeElement === event.currentTarget) return;
+            // Turned: the sidebar is hidden before the next step takes the caret over.
+            if (event.currentTarget.offsetParent === null) return;
             scrolledTo.current = event.currentTarget.scrollTop;
             setEditing(false);
           }}
