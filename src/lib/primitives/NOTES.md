@@ -66,7 +66,9 @@ parameter so tests run without a browser.
 
 - Timetables are never updated by themselves, and updates come from the
   catalog only (`catalogUpdate`, by hash). Accepting keeps the name and the
-  `enabled` state of subjects that stay; new ones arrive enabled. A refusal is
+  `enabled` state of subjects that stay (an empty note counts as none, as in
+  the update dialog; the hash still tells them apart); new ones arrive
+  enabled. A refusal is
   stored in `rejected` for good; a later, different version is offered again.
 - What an update changes (`diffSubjects`, the update dialog): subjects
   compared in every field first, identical ones paired one to one; of the

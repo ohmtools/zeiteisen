@@ -354,14 +354,15 @@ export class Subjects<T extends object> {
   }
 
   withNewSubjects(after: readonly Subject[], fresh: () => T): Subjects<T> {
+    const keyOf = (subject: Subject) => serialize({ ...subject, note: subject.note || undefined });
     const kept = new Map<string, T[]>();
     this.forEach((subject, extra) => {
-      const key = serialize(subject);
+      const key = keyOf(subject);
       kept.set(key, [...(kept.get(key) ?? []), extra]);
     });
     return new Subjects(
       after,
-      after.map((subject) => kept.get(serialize(subject))?.shift() ?? fresh()),
+      after.map((subject) => kept.get(keyOf(subject))?.shift() ?? fresh()),
     );
   }
 

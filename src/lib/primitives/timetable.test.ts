@@ -30,6 +30,21 @@ test("withNewSubjects keeps extras of subjects that stay, pairs duplicates one t
   ]);
 });
 
+test("withNewSubjects keeps the extras of a subject whose empty note went away or came", () => {
+  const off = (note?: string) =>
+    timetable("T", [{ ...a, note }]).subjects.with(0, { enabled: false });
+  const enabled = (before: ReturnType<typeof off>, note?: string) =>
+    before.withNewSubjects([{ ...a, note }], () => ({ enabled: true })).map((_, e) => e.enabled);
+  expect(enabled(off(""), undefined)).toEqual([false]);
+  expect(enabled(off(undefined), "")).toEqual([false]);
+  expect(
+    off("")
+      .withNewSubjects([a], () => ({ enabled: true }))
+      .map((_, e) => e.enabled),
+  ).toEqual([false]);
+  expect(enabled(off("x"), "")).toEqual([true]);
+});
+
 test("a catalog timetable has an update until it is taken or dismissed", async () => {
   const { catalog } = fakeCatalog({ "timetables/BEI3.json": [a, c] });
   const held = timetable("BEI3", [a, b], { origin });
