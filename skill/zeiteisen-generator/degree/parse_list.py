@@ -41,7 +41,8 @@ from pathlib import Path
 from statistics import median
 from xml.etree import ElementTree as ET
 
-from parse_studyplan import lines_above
+sys.dont_write_bytecode = True  # no cache file in the skill's folder
+from parse_studyplan import lines_above  # noqa: E402
 
 # The endings of an adjective before a course-type word, each with the words it needs before it:
 # "Begleitendes Seminar" stands alone, "begleitender Übung" only after "mit" and the like.
