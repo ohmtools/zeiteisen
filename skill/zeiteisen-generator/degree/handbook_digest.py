@@ -10,7 +10,9 @@ This script keeps the text and its label/value layout but:
 
   * removes running page headers/footers and page numbers,
   * compresses layout whitespace and drops blank lines,
-  * drops literature lists (label "Literatur..." up to the next field label),
+  * drops literature lists (label "Literatur..." up to the next field label or
+    a centred module title); "Literatur" within the value of another field and
+    lines that can be a module title stay,
   * marks each PDF page as `=== p.N ===`,
   * prints the table of contents (lines with dotted leaders) as an index.
 
@@ -29,7 +31,8 @@ from collections import Counter
 from pathlib import Path
 
 DROP_LABEL = re.compile(
-    r"^(\s*)(Literatur\w*|Empfohlene Literatur\w*|Literature|Reading list|Kontakt"
+    r"^(\s*)((?:Empfohlene )?Literatur(?:angaben?|hinweise?|verzeichnis|listen?|empfehlung(?:en)?|quellen?)?"
+    r"|Literature|Reading list|Kontakt"
     r"|Dozent\S*|Modulverantwort\w*|Kursniveau|Frist des Moduls"
     r"|Datum der letzten Änderung|Voraussetzung für)(:|\s{2,}|\s*$|\s*\()"
 )
@@ -38,6 +41,7 @@ PAGE_NO = re.compile(
 )
 # a page number only at the page's edge: elsewhere the value of a field ("4", "4 / 2")
 BARE_NO = re.compile(r"^\s*\d+(\s*/\s*\d+)?\s*$")
+TITLE_LINES = 3  # of a module's title, with its translation, at most
 TOC_LINE = re.compile(r"^(.*?\S)\s*\.{4,}\s*(\d+)\s*$")
 
 
@@ -57,6 +61,46 @@ def edge_lines(page):
 
 def indent(line):
     return len(line) - len(line.lstrip())
+
+
+def field_name(line):
+    return re.split(r"\s{2,}", line.strip())[0]
+
+
+class ValueColumn:
+    """Where the values of the current field start, told by the lines above."""
+
+    def __init__(self):
+        self.label, self.value = 0, None
+        self.usual = None  # of the last field that had a value
+
+    def holds(self, line):
+        """Whether `line` goes on with the value of the field above, so that a field's name in
+        front of it is text ("Literatur (Recherche und Zitieren)")."""
+        ind = indent(line)
+        return self.value is not None and ind > self.label + 1 and ind >= self.value - 2
+
+    def read(self, line):
+        if self.holds(line):
+            return
+        ind = indent(line)
+        gap = re.search(r"\S\s{2,}(?=\S)", line)
+        if gap is None and self.value is None and ind > self.label + 1:
+            self.value = ind  # below a label without a value
+        else:
+            self.label, self.value = ind, gap.end() if gap else None
+        self.usual = self.value or self.usual
+
+
+def put_back(blocks, out):
+    """Write the last dropped blocks that can be a title to their places; returns their number of lines."""
+    count = 0
+    for at, block in reversed(blocks):
+        if count + len(block) > TITLE_LINES:
+            break
+        out[at:at] = block
+        count += len(block)
+    return count
 
 
 def main():
@@ -94,17 +138,30 @@ def main():
         if len(k[1]) >= 15 and c >= max(3, 0.85 * len(pages))
     }
 
+    # the labels' column: the leftmost where several names come again and again
+    names = Counter((indent(line), field_name(line)) for p in pages for line in p if line.strip())
+    columns = Counter(ind for (ind, _), count in names.items() if count > 2)
+    outer = min((ind for ind, count in columns.items() if count > 1), default=None)
+
     toc, out, dropped = [], [], 0
     # while dropping a block: the column its values start in (can span pages);
     # pending = label column of a label line without a value (next line decides);
     # label_col = label column of the block being dropped
     drop_col, pending, label_col = None, None, 0
+    # blocks: the dropped lines that stand below a blank line or page break, as
+    # (place in out, lines); the last can turn out to be the title of a module
+    blocks, column = [], ValueColumn()
+    fields = set()  # of the current module: one that comes again starts the next
     for no, (p, edge) in enumerate(zip(pages, edges), 1):
         out.append(f"=== p.{no} ===")
         filled = [i for i, line in enumerate(p) if line.strip() and edge.get(i) not in running]
         ends = {filled[0], filled[-1]} if filled else set()
+        blank, top = 0, True
         for i, line in enumerate(p):
-            if not line.strip() or edge.get(i) in running:
+            if not line.strip():
+                blank += 1
+                continue
+            if edge.get(i) in running:
                 continue
             if PAGE_NO.match(line) or (i in ends and BARE_NO.match(line)):
                 continue
@@ -113,20 +170,42 @@ def main():
                 toc.append(f"p.{no}: {' '.join(m.group(1).split())} ... {m.group(2)}")
                 continue
             ind = indent(line)
+            gap = 1 if top else blank  # blank lines above; a page break counts as one
+            blank, top = 0, False
+            text = " " * min(ind // 4, 10) + re.sub(r" {3,}", "   ", line.strip())
             if pending is not None:
                 # label without a value: an indented next line holds its value;
                 # a line at the label column means the field was empty
                 drop_col = ind if ind > pending + 3 else None
+                if drop_col is not None and gap:
+                    drop_col = column.usual or drop_col
                 pending = None
             if drop_col is not None:
                 # a line starting clearly left of the value column, or no further in
                 # than the label itself (values set in little), is the next field label
                 if ind <= label_col or ind < drop_col - 6:
                     drop_col = None
+                    if field_name(line) in fields:
+                        dropped -= put_back(blocks, out)
+                # a centred module title: it stands apart and starts elsewhere
+                elif gap > 1 or gap and abs(ind - drop_col) > 3:
+                    drop_col = None
+                    dropped -= put_back(blocks, out)
                 else:
+                    if gap:
+                        blocks.append((len(out), []))
+                    if blocks:
+                        blocks[-1][1].append(text)
                     dropped += 1
                     continue
+            blocks = []
             d = DROP_LABEL.match(line)
+            if d and column.holds(line) and ind != outer and not re.match(r"\s*\S+( \S+)*\s{3,}\S", line):
+                d = None
+            if not column.holds(line):
+                name = field_name(line)
+                fields = {name} if name in fields else fields | {name}
+            column.read(line)
             if d:
                 rest = line[d.end() :]
                 label_col = len(d.group(1))
@@ -136,8 +215,7 @@ def main():
                     pending = label_col
                 dropped += 1
                 continue
-            text = re.sub(r" {3,}", "   ", line.strip())
-            out.append(" " * min(ind // 4, 10) + text)
+            out.append(text)
 
     digest = "\n".join(out) + "\n"
     target = (

@@ -175,6 +175,12 @@ deciding when to ask).
   first was read, so modules of later semesters had too few LP or none. Whether
   the columns add up (semesters) or not (variants) stays open: no LP then.
 
+- `handbook_digest.py` keeps what is not surely literature, staff or contact: a
+  field name inside another field's value (`Literaturrecherche`), a line that
+  stands apart and starts in another column (a centred module title), and the
+  last such block when the next field starts a new module (its label comes
+  again). A line too many costs a few tokens, a lost title the module.
+
 - `parse_list.py`: with a type word or the code goes the separator beside it
   (`Beispielfach - Praktikum`), and the type word stays where the name would end
   in the middle (`inkl. Praktikum`, `1. Praktikum`). A hyphen on its word

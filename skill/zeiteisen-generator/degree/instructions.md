@@ -247,7 +247,8 @@ python3 <skill-dir>/degree/handbook_digest.py <handbook.pdf> --out <drafts-dir>/
 ```
 
 It removes running headers/footers, literature lists, staff and contact
-fields, compresses the layout, marks pages (`=== p.N ===`) and prints the
+fields (what can be a module title or the text of another field stays),
+compresses the layout, marks pages (`=== p.N ===`) and prints the
 table of contents. The digest is still long; read it module by module with
 `grep -n` (for a module name or code, or for field labels like `SWS`,
 `Prüfung`, `Leistungsnachweis`, `Lehrform`) and view line ranges, instead of
