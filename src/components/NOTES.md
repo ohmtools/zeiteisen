@@ -43,8 +43,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   - **Compact** (from 40rem, or under 600px height in landscape: a phone
     turned sideways, iPads upright, small laptops): the whole week, one
     header row (week nav as "‹ CW 43 [today] ›", range from `md`; what does
-    not fit there goes to a second row: on an iPad upright in German, on a
-    small phone sideways, 667px, with a long profile name), panels as a 380px
+    not fit there goes to a second row: on an iPad upright and on a small
+    phone sideways, 667px, in both languages), panels as a 380px
     sheet from the right. On `short` screens blocks show code and kinds
     only, every second hour is labelled, the header is 48px and the details
     are a sheet from the right. A second header row costs them 48px, so the
