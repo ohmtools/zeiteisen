@@ -78,6 +78,7 @@ import {
   shownDay,
   shownWeek,
   weekPick,
+  type IsoDay,
   type Picked,
 } from "@/lib/view";
 
@@ -101,7 +102,7 @@ export default function App() {
   const now = useNow();
   const step = useStep();
   const short = useMedia(SHORT_QUERY);
-  const [pickedWeek, setPickedWeek] = useState<Picked<number> | null>(null);
+  const [pickedWeek, setPickedWeek] = useState<Picked<IsoDay> | null>(null);
   const weekTime = shownWeek(pickedWeek, now);
   // One Date per shown week: a new one on every tick of `now` would build the
   // week's blocks again.

@@ -4,6 +4,7 @@ import {
   endOfISOWeek,
   isSaturday,
   isSunday,
+  parseISO,
   setHours,
   startOfDay,
   startOfISOWeek,
@@ -11,7 +12,7 @@ import {
 import type { SemesterDates } from "@/lib/primitives/meta";
 import { lectureRange } from "@/lib/primitives/occurrence";
 import type { Day } from "@/lib/primitives/subject";
-import { dayOf } from "@/lib/primitives/week";
+import { dayOf, isoDay } from "@/lib/primitives/week";
 
 type EpochMs = number;
 
@@ -41,14 +42,20 @@ export function current<T>(picked: Picked<T> | null, now: Date): T | null {
   return picked !== null && now.getTime() < picked.until ? picked.value : null;
 }
 
-export function weekPick(value: EpochMs, now: Date): Picked<EpochMs> {
+export type IsoDay = string;
+
+export function weekPick(week: EpochMs, now: Date): Picked<IsoDay> {
   const opening = openingWeek(now);
-  const back = isSunday(now) && value < opening;
-  return { value, until: back ? opening : addDays(opening, 6).getTime() };
+  const back = isSunday(now) && week < opening;
+  return {
+    value: isoDay(new Date(week)),
+    until: back ? opening : addDays(opening, 6).getTime(),
+  };
 }
 
-export function shownWeek(picked: Picked<EpochMs> | null, now: Date): EpochMs {
-  return current(picked, now) ?? openingWeek(now);
+export function shownWeek(picked: Picked<IsoDay> | null, now: Date): EpochMs {
+  const week = current(picked, now);
+  return week === null ? openingWeek(now) : parseISO(week).getTime();
 }
 
 const NEXT_DAY_HOUR = 19;
@@ -64,8 +71,8 @@ function dayEnd(now: Date): EpochMs {
   return (isSaturday(now) ? addDays(startOfDay(now), 1) : addDays(evening, 1)).getTime();
 }
 
-export function dayPick(value: Day, week: Picked<EpochMs> | null, now: Date): Picked<Day> {
-  const picked = week !== null && current(week, now) !== null && week.value !== openingWeek(now);
+export function dayPick(value: Day, week: Picked<IsoDay> | null, now: Date): Picked<Day> {
+  const picked = week !== null && shownWeek(week, now) !== openingWeek(now);
   return { value, until: picked ? week.until : dayEnd(now) };
 }
 

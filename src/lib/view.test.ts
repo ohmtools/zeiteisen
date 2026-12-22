@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { SemesterDates } from "@/lib/primitives/meta";
 import type { Day } from "@/lib/primitives/subject";
 import {
@@ -94,6 +94,20 @@ describe("shownWeek / shownDay", () => {
     const week = weekPick(midnight("2025-11-03"), at("2025-10-08"));
     expect(shownWeek(week, time("2025-10-11T23:59"))).toBe(midnight("2025-11-03"));
     expect(shownWeek(week, time("2025-10-12T00:00"))).toBe(midnight("2025-10-13"));
+  });
+
+  it("keep the picked week's Monday when the device changes its time zone", () => {
+    try {
+      vi.stubEnv("TZ", "Europe/Berlin");
+      const now = at("2026-10-21");
+      const week = weekPick(midnight("2026-10-26"), now);
+      vi.stubEnv("TZ", "America/New_York");
+      expect(shownWeek(week, now)).toBe(midnight("2026-10-26"));
+      vi.stubEnv("TZ", "Asia/Tokyo");
+      expect(shownWeek(week, now)).toBe(midnight("2026-10-26"));
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("hold a week pick made on Sunday through the week ahead", () => {

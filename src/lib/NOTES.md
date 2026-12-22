@@ -219,8 +219,9 @@ re-implements primitive logic.
   next one at 19:00 (user decision), a day pick holds until the next 19:00,
   Saturday evening's until midnight (the day turns to the Monday ahead then);
   in a week the user picked, as long as that pick, so the day does not move
-  there with the clock. A week pick takes the day pick along. The week is
-  epoch ms, so what depends on it is not recomputed on every tick of
+  there with the clock. A week pick takes the day pick along; it is held as
+  its Monday's date, so a device changing its time zone stays in that week.
+  The shown week is epoch ms, so what depends on it is not recomputed on every tick of
   `useNow`.
 - `swipe.ts` — the grid's swipe as plain code: what counts (50px sideways,
   1.5 times the move up or down, its first move out of a press's 10px slop
