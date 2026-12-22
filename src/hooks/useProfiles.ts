@@ -44,6 +44,8 @@ import type {
   TimetableSubjectExtra,
 } from "@/lib/primitives/timetable";
 
+export type DeletionToast = { describe: (description: string) => void };
+
 export function useProfiles() {
   const [state, setState] = useState<ProfilesState>(() =>
     initialState(loadProfiles(), loadActive()),
@@ -93,12 +95,17 @@ export function useProfiles() {
     latest.current = state;
   }, [state]);
 
-  const undoToast = (message: string, undo: (state: ProfilesState) => ProfilesState) => {
+  const undoToast = (
+    message: string,
+    undo: (state: ProfilesState) => ProfilesState,
+  ): DeletionToast => {
     const onClick = () => {
       if (undo(latest.current) === latest.current) toast.error(m.toast_undo_refused());
       else setState(undo);
     };
-    toast.success(message, { duration: 8000, action: { label: m.undo(), onClick } });
+    const options = { duration: 8000, action: { label: m.undo(), onClick } };
+    const id = toast.success(message, options);
+    return { describe: (description) => toast.success(message, { ...options, id, description }) };
   };
 
   const add = (added: Profile): boolean => {
@@ -144,7 +151,7 @@ export function useProfiles() {
       if (!active || !removed || active.locked) return;
       const index = active.timetables.indexOf(removed);
       update((profile) => removeTimetable(profile, name));
-      undoToast(m.toast_timetable_removed({ name }), (current) =>
+      return undoToast(m.toast_timetable_removed({ name }), (current) =>
         withChange(current, active.name, (profile) => withTimetableBack(profile, removed, index)),
       );
     },
@@ -153,7 +160,7 @@ export function useProfiles() {
       if (!active || !before || active.locked) return;
       const after = before.subjects.withRemoved(index);
       update((profile) => editSubjects(profile, name, after));
-      undoToast(m.toast_subject_removed({ timetable: name }), (current) =>
+      return undoToast(m.toast_subject_removed({ timetable: name }), (current) =>
         withChange(current, active.name, (profile) =>
           withTimetableRestored(profile, before, after),
         ),
@@ -173,7 +180,7 @@ export function useProfiles() {
       const after = removedState(before, name);
       if (after === before) return;
       setState(after);
-      undoToast(m.toast_profile_removed({ name }), (current) =>
+      return undoToast(m.toast_profile_removed({ name }), (current) =>
         restoredState(current, before, after, name),
       );
     },

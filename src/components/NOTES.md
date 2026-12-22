@@ -355,7 +355,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   edited in the active profile follows it (same date, its new start) where
   the change is clear, toast "1 link in the notes updated" with Undo for the
   notes; a link found somewhere before and nowhere after: toast "1 link …
-  now points nowhere". Nothing hit, nothing said. Renaming a timetable or a
+  now points nowhere", as the second line of the toast that offers "Undo"
+  (the deletion's, "updated") where there is one: a toast of its own would
+  cover that button. Nothing hit, nothing said. Renaming a timetable or a
   profile touches no link (neither is part of it); switching off and
   switching profiles are not watched.
 - **Termin picker** (`MentionPicker`, the design's `Popup` kind popover: at

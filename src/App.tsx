@@ -30,7 +30,7 @@ import { useNow } from "@/hooks/useNow";
 import { useOnline } from "@/hooks/useOnline";
 import { useOwnData } from "@/hooks/useOwnData";
 import { useSemesterDates } from "@/hooks/useSemesterDates";
-import { useProfiles } from "@/hooks/useProfiles";
+import { useProfiles, type DeletionToast } from "@/hooks/useProfiles";
 import { useReloadOnNewLink, useStripSharedUrl } from "@/hooks/useShareLink";
 import { Catalog, CatalogKind, degreeProgramOf } from "@/lib/primitives/catalog";
 import type { SubjectInformation } from "@/lib/primitives/meta";
@@ -305,19 +305,28 @@ export default function App() {
     placeCaret(caretPending, notesRef.current);
   };
 
-  const following = useRef<{ before: Profile[]; relinkIn: ProfileName | null } | null>(null);
+  const following = useRef<{
+    before: Profile[];
+    relinkIn: ProfileName | null;
+    deletion?: DeletionToast;
+  } | null>(null);
   const notesNow = useRef(notes);
   useEffect(() => {
     notesNow.current = notes;
   }, [notes]);
   const watched =
-    <A extends unknown[], R>(change: (...args: A) => R, relink: boolean) =>
+    <A extends unknown[], R extends DeletionToast | void>(
+      change: (...args: A) => R,
+      relink: boolean,
+    ) =>
     (...args: A): R => {
       following.current = {
         before: profiles.profiles,
         relinkIn: relink ? profiles.activeName : null,
       };
-      return change(...args);
+      const deletion = change(...args);
+      following.current.deletion = deletion ?? undefined;
+      return deletion;
     };
   useEffect(() => {
     const pending = following.current;
@@ -331,9 +340,12 @@ export default function App() {
       dates.dates,
       pending.relinkIn,
     );
+    // A second toast would cover the "Undo" of the first.
+    const lostText = lost > 0 ? m.toast_mentions_lost({ count: lost }) : undefined;
     if (moved > 0) {
       setNotes(text);
       toast.success(m.toast_mentions_moved({ count: moved }), {
+        description: lostText,
         duration: 8000,
         action: {
           label: m.undo(),
@@ -343,8 +355,8 @@ export default function App() {
           },
         },
       });
-    }
-    if (lost > 0) toast.warning(m.toast_mentions_lost({ count: lost }));
+    } else if (lostText && pending.deletion) pending.deletion.describe(lostText);
+    else if (lostText) toast.warning(lostText);
   }, [profiles.profiles, dates.dates, setNotes]);
   const watchedProfiles = {
     ...profiles,
@@ -352,7 +364,7 @@ export default function App() {
     replaceTimetable: watched(profiles.replaceTimetable, true),
     removeSubject: watched((name: TimetableName, index: number) => {
       blockFocus.classDeleted();
-      profiles.removeSubject(name, index);
+      return profiles.removeSubject(name, index);
     }, false),
     removeTimetable: watched(profiles.removeTimetable, false),
     remove: watched(profiles.remove, false),
