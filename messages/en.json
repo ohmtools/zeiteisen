@@ -74,6 +74,7 @@
   "kind_seminar": "Seminar",
   "kind_tutorial": "Tutorial",
   "language_label": "Language",
+  "language_error_storage": "Your browser refused to save the language, so it stays as it is.",
   "location_maps": "Map",
   "location_site": "Campus",
   "picker_add_text": "The picked timetables are copied into this profile. Catalog updates are only ever offered.",

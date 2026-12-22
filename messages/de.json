@@ -74,6 +74,7 @@
   "kind_seminar": "Seminar",
   "kind_tutorial": "Tutorium",
   "language_label": "Sprache",
+  "language_error_storage": "Dein Browser hat das Speichern der Sprache abgelehnt, sie bleibt, wie sie ist.",
   "location_maps": "Karte",
   "location_site": "Standort",
   "picker_add_text": "Die gewählten Stundenpläne werden in dieses Profil kopiert. Updates aus dem Katalog werden dir nur angeboten.",

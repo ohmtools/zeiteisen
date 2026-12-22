@@ -89,8 +89,9 @@
 - A page keeps the locale it started with: `src/i18n.ts` overwrites
   paraglide's `getLocale` with the first answer, because paraglide otherwise
   re-reads localStorage on every message (thousands per full grid render). It
-  is safe only because every locale change reloads: `setLocale`, another tab's
-  switch (`followLocaleOfOtherTabs`, from `main.tsx`, which compares with
+  is safe only because every locale change reloads: `changeLocale` (not where the browser
+  refuses to store the choice: the reload would bring the old language back
+  and take what was never saved along), another tab's switch (`followLocaleOfOtherTabs`, from `main.tsx`, which compares with
   paraglide's own uncached resolver), a restored backup and "Delete data…".
   Anything new that changes the locale without a reload breaks this.
 - A `{count}` that can be 1 is a plural variant (`declarations`,

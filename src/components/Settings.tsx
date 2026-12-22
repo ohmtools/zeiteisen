@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Archive, FolderOpen, Info, Library, Settings2, type LucideIcon } from "lucide-react";
 import { cn } from "cn";
-import { getLocale, locales, m, setLocale } from "@/i18n";
+import { changeLocale, getLocale, locales, m } from "@/i18n";
 import { Brand } from "@/components/Brand";
 import { DebugButton } from "@/components/DebugDialog";
 import {
@@ -18,6 +18,7 @@ import { GitHubLink } from "@/components/ohmtools/github-link";
 import { LanguageTabs, languageName } from "@/components/ohmtools/settings";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { toast } from "@/lib/ohmtools/toast";
 import type { CatalogMode } from "@/lib/primitives/catalog";
 
 const REPO_URL = "https://github.com/ohmtools/zeiteisen";
@@ -89,7 +90,9 @@ function SectionBody({
           <LanguageTabs
             locales={locales}
             value={getLocale()}
-            onChange={(locale) => void setLocale(locale)}
+            onChange={(locale) => {
+              if (!changeLocale(locale)) toast.error(m.language_error_storage());
+            }}
             label={m.language_label()}
           />
           <Hint>{m.settings_theme_hint()}</Hint>

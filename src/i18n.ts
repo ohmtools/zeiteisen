@@ -2,12 +2,13 @@ import {
   getLocale as currentLocale,
   localStorageKey,
   overwriteGetLocale,
+  setLocale,
   type Locale,
 } from "@paraglide/runtime.js";
 import type { Localized } from "@/lib/primitives/meta";
 
 export { m } from "@paraglide/messages.js";
-export { baseLocale, getLocale, locales, setLocale } from "@paraglide/runtime.js";
+export { baseLocale, getLocale, locales } from "@paraglide/runtime.js";
 export type { Locale } from "@paraglide/runtime.js";
 
 // Paraglide would read localStorage again for every message. Every locale
@@ -18,6 +19,18 @@ overwriteGetLocale(() => (pageLocale ??= resolveLocale()));
 
 export function localized(value: Localized): string {
   return currentLocale() === "de" ? value.de : value.en;
+}
+
+// Paraglide reloads even when the browser refuses to keep the choice: the page
+// would come back in the old language, without what was never saved.
+export function changeLocale(locale: Locale): boolean {
+  try {
+    localStorage.setItem(localStorageKey, locale);
+  } catch {
+    return false;
+  }
+  void setLocale(locale);
+  return true;
 }
 
 export function followLocaleOfOtherTabs(): void {
