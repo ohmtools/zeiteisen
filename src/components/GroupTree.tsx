@@ -458,7 +458,11 @@ function TimetableSection({
               onToggle={onToggle}
             />
             <PartialHint category={category} subjects={timetable.subjects} />
-            {empty.has(category.category) && <WarningLine>{m.tree_category_empty()}</WarningLine>}
+            {empty.has(category.category) && (
+              <WarningLine>
+                {category.category === null ? m.tree_subject_none() : m.tree_category_empty()}
+              </WarningLine>
+            )}
           </div>
         );
       })}
