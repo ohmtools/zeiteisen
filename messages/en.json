@@ -491,7 +491,7 @@
     }
   ],
   "panel_groups": "Groups",
-  "profile_menu": "Switch and export profiles",
+  "profile_menu": "{name}: Switch and export profiles",
   "panel_back": "Back",
   "panel_close": "Close",
   "panel_width": "Sidebar width",

@@ -118,7 +118,11 @@ export function ProfileMenu({
       <Popup
         kind="popover"
         trigger={
-          <Button variant="ghost" className={PROFILE_TRIGGER} aria-label={m.profile_menu()}>
+          <Button
+            variant="ghost"
+            className={PROFILE_TRIGGER}
+            aria-label={m.profile_menu({ name: activeName })}
+          >
             <ProfileTriggerContent name={activeName} />
           </Button>
         }

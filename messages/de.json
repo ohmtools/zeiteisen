@@ -491,7 +491,7 @@
     }
   ],
   "panel_groups": "Gruppen",
-  "profile_menu": "Profil wechseln und exportieren",
+  "profile_menu": "{name}: Profil wechseln und exportieren",
   "panel_back": "Zurück",
   "panel_close": "Schließen",
   "panel_width": "Breite der Seitenleiste",
