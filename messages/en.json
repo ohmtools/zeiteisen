@@ -45,6 +45,8 @@
   "import_link": "Link",
   "import_link_placeholder": "Paste link…",
   "import_missing": "Timetable file missing",
+  "import_not_in_link": "“{name}” does not belong to this link.",
+  "import_not_in_link_hint": "It may be a different version of the timetable.",
   "import_none": "This link holds no timetables.",
   "import_offline_warning": "Some timetables are missing on this device. They may be available online once you are back on the network.",
   "import_review_text": "Choose which timetables to import.",

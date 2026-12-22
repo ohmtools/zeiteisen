@@ -168,6 +168,14 @@ export function ImportDialog({
     const result = await readTimetableFiles(files);
     if (run !== session.current) return;
     for (const error of result.errors) toast.error(`${error.file}: ${error.message}`);
+    for (const source of result.sources) {
+      const hash = source.subjects.hash();
+      if (!shared?.some((one) => one.hash === hash)) {
+        toast.error(m.import_not_in_link({ name: source.name }), {
+          description: m.import_not_in_link_hint(),
+        });
+      }
+    }
     if (result.sources.length > 0) setUploaded((previous) => [...previous, ...result.sources]);
   };
 

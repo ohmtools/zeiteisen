@@ -45,6 +45,8 @@
   "import_link": "Link",
   "import_link_placeholder": "Link einfügen…",
   "import_missing": "Stundenplandatei fehlt",
+  "import_not_in_link": "„{name}“ gehört nicht zu diesem Link.",
+  "import_not_in_link_hint": "Vielleicht ist es eine andere Fassung des Stundenplans.",
   "import_none": "Dieser Link enthält keine Stundenpläne.",
   "import_offline_warning": "Einige Stundenpläne fehlen auf diesem Gerät. Sie sind möglicherweise online verfügbar, sobald du wieder im Netz bist.",
   "import_review_text": "Wähle, welche Stundenpläne importiert werden.",
