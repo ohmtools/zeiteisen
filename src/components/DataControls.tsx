@@ -145,7 +145,15 @@ export function useDataControls({
       onSelect: datesManual ? onCatalogDates : () => pickOne(onUploadDates),
     },
     ...(datesManual
-      ? [loadOther("dates-other", m.own_file_other_dates(), () => pickOne(onUploadDates))]
+      ? [
+          {
+            key: "dates-other",
+            icon: Upload,
+            label: m.own_file_other(),
+            name: m.own_file_other_dates(),
+            onSelect: () => pickOne(onUploadDates),
+          },
+        ]
       : []),
     {
       key: "locations",
@@ -155,9 +163,13 @@ export function useDataControls({
     },
     ...(ownLocations
       ? [
-          loadOther("locations-other", m.own_file_other_locations(), () =>
-            pickOne(onUploadLocations),
-          ),
+          {
+            key: "locations-other",
+            icon: Upload,
+            label: m.own_file_other(),
+            name: m.own_file_other_locations(),
+            onSelect: () => pickOne(onUploadLocations),
+          },
         ]
       : []),
     {
@@ -316,10 +328,6 @@ export function useDataControls({
       setDeleting(false);
     },
   };
-}
-
-function loadOther(key: string, name: string, onSelect: () => void): DataAction {
-  return { key, icon: Upload, label: m.own_file_other(), name, onSelect };
 }
 
 function ownState(
