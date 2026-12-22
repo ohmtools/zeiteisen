@@ -7,6 +7,10 @@ if (!("localStorage" in globalThis)) {
       setItem: (key: string, value: string) => void store.set(key, String(value)),
       removeItem: (key: string) => void store.delete(key),
       clear: () => store.clear(),
+      key: (index: number) => [...store.keys()][index] ?? null,
+      get length() {
+        return store.size;
+      },
     },
   });
 }

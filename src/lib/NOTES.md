@@ -161,8 +161,9 @@ re-implements primitive logic.
   what the app holds, not from storage: after a refused write only the app has
   the change, and a backup is how the user keeps it (the error screen has no
   app state and reads storage). A restore
-  writes storage (a refused write puts every key back as it was, so storage and
-  the running page agree) and reloads the page, because every hook read its
+  writes storage (a refused write puts every key back as it was, as its raw
+  text and a missing one missing: written anew they need more room than there
+  was, so storage and the running page agree) and reloads the page, because every hook read its
   state on the first render. A backup reading another catalog URL (or `ignore`)
   empties the catalog cache too, as the settings' switch does. From the write
   to the reload no catalog refresh lands (`setLeaving`, `refresh.ts`).
