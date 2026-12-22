@@ -9,6 +9,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 import {
   ArrowRightLeft,
   AtSign,
@@ -53,6 +54,7 @@ import {
 import { groupName } from "@/lib/primitives/group";
 import type { Profile, ProfileName } from "@/lib/primitives/profile";
 import {
+  changedRange,
   insertInline,
   insertLine,
   insertLink,
@@ -121,8 +123,11 @@ export function NotesSection({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
   const pending = useRef<{ from?: number; at: number; scrollTop: number | null } | null>(null);
-  const showTextarea = editing || notes === "";
   const scrolledTo = useRef(0);
+  const [picking, setPicking] = useState<Target | null>(null);
+  const [linking, setLinking] = useState<{ target: LinkTarget; label: string } | null>(null);
+  const inserting = (picking?.at ?? linking?.target ?? null) !== null;
+  const showTextarea = editing || inserting || notes === "";
   useLayoutEffect(() => {
     if (showTextarea) return;
     const restore = () => {
@@ -133,8 +138,6 @@ export function NotesSection({
     const frame = requestAnimationFrame(restore);
     return () => cancelAnimationFrame(frame);
   }, [showTextarea]);
-  const [picking, setPicking] = useState<Target | null>(null);
-  const [linking, setLinking] = useState<{ target: LinkTarget; label: string } | null>(null);
   const [linkKey, setLinkKey] = useState(0);
   const keyboard = useKeyboardInset(narrow && editing);
   const lines = notesLines(notes);
@@ -198,9 +201,10 @@ export function NotesSection({
       return;
     }
     const scrolled = textareaRef.current?.scrollTop ?? scrolledTo.current;
+    flushSync(() => setEditing(true));
     pending.current = { at: caret, scrollTop: caret >= text.length - 1 ? null : scrolled };
-    setEditing(true);
-    onChange(text);
+    const textarea = textareaRef.current;
+    if (!textarea || !typeOver(textarea, text)) onChange(text);
   };
   const pick = (token: string) => {
     const target = picking ?? { at: null, replace: 0 };
@@ -950,6 +954,14 @@ function NoticeChip({
       </div>
     </Popup>
   );
+}
+
+// Only what goes through the browser's own editing can be undone with Ctrl+Z.
+function typeOver(textarea: HTMLTextAreaElement, text: string): boolean {
+  const { from, to, inserted } = changedRange(textarea.value, text);
+  textarea.focus({ preventScroll: true });
+  textarea.setSelectionRange(from, to);
+  return document.execCommand("insertText", false, inserted) && textarea.value === text;
 }
 
 // `setSelectionRange` does not scroll in Chromium, and nothing tells where the

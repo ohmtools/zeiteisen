@@ -302,6 +302,18 @@ export function insertLink(
   return { text: before + inserted + after, caret: before.length + inserted.length };
 }
 
+export function changedRange(
+  before: string,
+  after: string,
+): { from: number; to: number; inserted: string } {
+  let from = 0;
+  while (from < before.length && before[from] === after[from]) from++;
+  let kept = 0;
+  const most = Math.min(before.length, after.length) - from;
+  while (kept < most && before.at(-1 - kept) === after.at(-1 - kept)) kept++;
+  return { from, to: before.length - kept, inserted: after.slice(from, after.length - kept) };
+}
+
 export function linkHref(url: string): string | null {
   const typed = url.trim();
   if (typed === "" || /\s/.test(typed)) return null;

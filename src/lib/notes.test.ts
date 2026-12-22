@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  changedRange,
   insertInline,
   insertLine,
   insertLink,
@@ -259,6 +260,37 @@ describe("insertLink", () => {
 
 it("linkHref takes a colon before digits for a port, not a scheme", () => {
   expect(linkHref("example.com:8080/x")).toBe("https://example.com:8080/x");
+});
+
+describe("changedRange", () => {
+  const rebuilt = (before: string, after: string) => {
+    const { from, to, inserted } = changedRange(before, after);
+    expect(before.slice(0, from) + inserted + before.slice(to)).toBe(after);
+    return { from, to, inserted };
+  };
+
+  it("names only what an insert puts into the text", () => {
+    expect(rebuilt("a\nb", insertLine("a\nb", 0, "- [ ] ").text)).toEqual({
+      from: 2,
+      to: 2,
+      inserted: "- [ ] \n",
+    });
+    expect(rebuilt("see foo.", insertLink("see foo.", 4, 7, "foo", "a.de")!.text)).toEqual({
+      from: 4,
+      to: 7,
+      inserted: "[foo](https://a.de/)",
+    });
+    expect(rebuilt("@", insertInline("@", 0, "@[MA3 SU]", 1).text)).toEqual({
+      from: 1,
+      to: 1,
+      inserted: "[MA3 SU] ",
+    });
+  });
+
+  it("does not count a repeated character twice", () => {
+    expect(rebuilt("aa", "aaa")).toEqual({ from: 2, to: 2, inserted: "a" });
+    expect(rebuilt("aaa", "aa")).toEqual({ from: 2, to: 3, inserted: "" });
+  });
 });
 
 describe("opensMention", () => {

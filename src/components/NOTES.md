@@ -292,7 +292,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   on the empty line the caret is on, else on a new line after it
   (`insertLine`); without a caret at the end. The buttons keep the focus off
   themselves (`preventDefault` on mousedown), so the text area keeps its
-  caret.
+  caret. All four write through the browser's own editing (`typeOver`), and
+  the text area stays while a popup of the bar is open at its caret: else
+  Ctrl+Z could take back neither the insert nor what was typed before.
 - **Link with its own text** (user request, 2026-10-26): "Link" opens a
   popover at its button like "Termin" (`Popup kind="popover"`, a drawer on
   phones; user request: a centred dialog looked unlike the Termin picker)
