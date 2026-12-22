@@ -24,6 +24,7 @@ import {
   type OwnDegreeFile,
 } from "@/lib/primitives/storage";
 import { catalogFetcher, catalogNews, dropCatalogResponses, frozenIndex } from "@/lib/catalog";
+import type { CatalogAnswer } from "@/lib/catalogStatus";
 import {
   dropsCatalog,
   refreshScheduler,
@@ -56,6 +57,7 @@ function announce(news: { locations: boolean; degrees: boolean }) {
 export function useCatalog({ mode, url, sources, onDates, onDropDates, own }: Options): {
   catalog: Catalog;
   searching: boolean;
+  answer: CatalogAnswer;
   unreachable: boolean;
   refresh: () => void;
   fetchJson: FetchJson;
@@ -164,6 +166,7 @@ export function useCatalog({ mode, url, sources, onDates, onDropDates, own }: Op
   return {
     catalog,
     searching: !ignored && !answered,
+    answer: !answered ? "waiting" : asked.ok ? "ok" : "failed",
     unreachable: !ignored && url !== null && answered && !asked.ok && cache.index === null,
     refresh: () => startRef.current({ force: true }),
     fetchJson,

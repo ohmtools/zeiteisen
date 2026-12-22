@@ -16,6 +16,7 @@ re-implements primitive logic.
   cache of its own; it goes wherever the user drops the catalog (deletion,
   another URL, ignore, such a restore), or an offline start brings the old
   index right back.
+- `catalogStatus.ts` — the status line of a timetable in the groups.
 - `layout.ts` — grid blocks (`Entry`: timetable name + subject index, since
   `SubjectID` is not unique). Hours fixed 8–19, Mon–Fri columns plus `other`
   as a column of its own, in time order. Listed dates with the same slot

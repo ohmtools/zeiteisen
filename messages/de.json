@@ -518,6 +518,8 @@
   "tree_status_own": "Eigener Stundenplan · keine Updates",
   "tree_status_current": "Aus dem Katalog · aktuell",
   "tree_status_update": "Aus dem Katalog · veraltet",
+  "tree_status_gone": "Nicht mehr im Katalog",
+  "tree_status_loading": "Aus dem Katalog · wird geladen…",
   "tree_status_unreachable": "Aus dem Katalog · Katalog nicht erreichbar",
   "tree_status_ignored": "Aus dem Katalog · Katalog ignoriert",
   "tree_locked_text": "Das Profil ist gesperrt. Gruppen und Termine lassen sich erst nach dem Entsperren ändern.",

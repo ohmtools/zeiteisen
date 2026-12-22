@@ -619,8 +619,9 @@ label]`, several as `@[day day … time? label]` (the time when they share
   pen (`TimetableDialog`: name and "Remove timetable", at once with "Undo"
   in the toast) and
   download; under it one status line (user decision): "Own timetable · no
-  updates", "From the catalog · current / outdated / catalog unreachable /
-  catalog ignored" (a refused update counts as current). Then "Classes
+  updates", "From the catalog · current / outdated / loading / catalog unreachable /
+  catalog ignored" (a refused update counts as current), "No longer in the
+  catalog" (only once the catalog itself has answered without the file). Then "Classes
   without a group" (one cell "All classes") if there are any, a ruler per
   category (ascending), "partly picked" under a ruler with dashed cells,
   "No group picked yet" right under its category, the other warnings (one

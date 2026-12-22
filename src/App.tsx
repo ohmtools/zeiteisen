@@ -138,6 +138,7 @@ export default function App() {
   const {
     catalog,
     searching: catalogSearching,
+    answer: catalogAnswer,
     unreachable: catalogUnreachable,
     refresh: refreshCatalog,
     fetchJson: fetchCatalogJson,
@@ -630,6 +631,7 @@ export default function App() {
         catalog={catalog}
         online={online}
         catalogIgnored={sources.mode === "ignore"}
+        catalogAnswer={catalogAnswer}
         category={category}
         onCategory={setCategory}
         onSetEnabled={profiles.setEnabled}

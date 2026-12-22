@@ -35,7 +35,6 @@ import { sameName } from "@/lib/primitives/name";
 import type { ProfileName } from "@/lib/primitives/profile";
 import type { Subjects } from "@/lib/primitives/subject";
 import {
-  timetableHasUpdate,
   type Timetable,
   type TimetableName,
   type TimetableSubjectExtra,
@@ -48,6 +47,7 @@ import {
   type TimetableNode,
 } from "@/lib/primitives/tree";
 import { Warn, warningsFor } from "@/lib/primitives/warnings";
+import { catalogStatus, type CatalogAnswer, type CatalogStatus } from "@/lib/catalogStatus";
 import { downloadTimetable } from "@/lib/download";
 import { catchLostFocus } from "@/lib/focus";
 import {
@@ -74,6 +74,7 @@ type Props = {
   catalog: Catalog;
   online: boolean;
   catalogIgnored: boolean;
+  catalogAnswer: CatalogAnswer;
   category: CategoryRef | null;
   onCategory: (category: CategoryRef | null) => void;
   onSetEnabled: (name: TimetableName, indexes: number[], enabled: boolean) => void;
@@ -100,24 +101,12 @@ function saveTimetable(timetable: Timetable) {
 // What a button is found by once its section or view was built anew.
 const categoryKey = (name: TimetableName, category: GroupCategory | null) => `${name}\n${category}`;
 
-type CatalogStatus = "own" | "current" | "update" | "unreachable" | "ignored";
-
-function catalogStatus(
-  timetable: Timetable,
-  catalog: Catalog,
-  online: boolean,
-  ignored: boolean,
-): CatalogStatus {
-  if (timetable.origin.kind !== "catalog") return "own";
-  if (ignored) return "ignored";
-  if (!online || !catalog.index) return "unreachable";
-  return timetableHasUpdate(timetable, catalog) ? "update" : "current";
-}
-
 const STATUS_TEXT: Record<CatalogStatus, () => string> = {
   own: m.tree_status_own,
   current: m.tree_status_current,
   update: m.tree_status_update,
+  gone: m.tree_status_gone,
+  loading: m.tree_status_loading,
   unreachable: m.tree_status_unreachable,
   ignored: m.tree_status_ignored,
 };
@@ -126,6 +115,8 @@ const STATUS_ICON = {
   own: Unlink,
   current: Link,
   update: Link,
+  gone: Unlink,
+  loading: Link,
   unreachable: WifiOff,
   ignored: Link,
 };
@@ -137,6 +128,7 @@ export function GroupTree({
   catalog,
   online,
   catalogIgnored,
+  catalogAnswer,
   category,
   onCategory,
   onSetEnabled,
@@ -288,7 +280,11 @@ export function GroupTree({
               key={node.timetable.name}
               node={node}
               locked={locked}
-              status={catalogStatus(node.timetable, catalog, online, catalogIgnored)}
+              status={catalogStatus(node.timetable, catalog, {
+                online,
+                ignored: catalogIgnored,
+                answer: catalogAnswer,
+              })}
               kept={keptOf(node.timetable.name)}
               onApply={(toggle) => apply(node.timetable.name, toggle)}
               onToggle={toggleGroupOf(node)}

@@ -518,6 +518,8 @@
   "tree_status_own": "Own timetable · no updates",
   "tree_status_current": "From the catalog · current",
   "tree_status_update": "From the catalog · outdated",
+  "tree_status_gone": "No longer in the catalog",
+  "tree_status_loading": "From the catalog · loading…",
   "tree_status_unreachable": "From the catalog · catalog unreachable",
   "tree_status_ignored": "From the catalog · catalog ignored",
   "tree_locked_text": "The profile is locked. Groups and classes can be changed once it is unlocked.",
