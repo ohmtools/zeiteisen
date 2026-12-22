@@ -591,8 +591,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   on the page the next Tab would start at the top. What took the focus
   meanwhile keeps it (`closingPopupMayMoveFocus`): a dialog, the notes' text pressed
   outside. A press never focuses a block (`preventDefault` on mousedown).
-  The popup shows the entry under its key as the grid has it now: an edit
-  shows at once, a block that left the grid takes the popup with it.
+  A block that left the grid takes the popup with it, for good. So does a
+  class another tab changed or deleted: its place in the list, which the key
+  names, may be another class's by then (`stillShown`).
 - **Tree ↔ grid** (user decision): on wide screens, hovering (mouse, read off
   the ruler by position so it works on locked, disabled cells too) or
   keyboard focus (`:focus-visible`) on a group cell keeps its blocks and dims
@@ -706,7 +707,6 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   never applied late. When no pick could be downloaded the dialog stays open
   with its picks: no empty profile instead (nothing picked at all may start
   one). Enter in the name confirms, as in every other name field.
-  never applied late.
 - Opening the picker or the import asks the catalog again: the page may have
   read the index hours ago.
 - `ImportDialog` always creates a NEW profile: a profile file imports at once;

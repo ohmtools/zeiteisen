@@ -29,7 +29,15 @@ import type { GlobalEvent } from "@/lib/primitives/meta";
 import { Day, minutesOf } from "@/lib/primitives/subject";
 import { DAYS, isUnclearRepeat, type WeekEvents } from "@/lib/primitives/week";
 import { allDaySegments, type AllDaySegment } from "@/lib/allday";
-import { byDay, FIRST_HOUR, fitDay, LAST_HOUR, WEEKDAYS, type Entry } from "@/lib/layout";
+import {
+  byDay,
+  FIRST_HOUR,
+  fitDay,
+  LAST_HOUR,
+  stillShown,
+  WEEKDAYS,
+  type Entry,
+} from "@/lib/layout";
 import { isHighlighted, type Highlight } from "@/lib/link";
 import type { Step } from "@/lib/ohmtools/steps";
 import { slideIn } from "@/lib/ohmtools/motion";
@@ -136,34 +144,32 @@ export function TimetableGrid({
 
   // `open` turns false first: the content stays for the closing animation.
   const [popup, setPopup] = useState<{
-    keys: string[];
+    opened: Entry[];
     open: boolean;
     point: { x: number; y: number };
     block: HTMLElement;
     keyboard: boolean;
     stay?: boolean;
   } | null>(null);
-  const popupEntries = popup
-    ? popup.keys
-        .map((key) => entries.find((entry) => entry.key === key))
-        .filter((entry) => entry !== undefined)
-    : [];
+  const popupEntries = popup ? stillShown(popup.opened, entries) : [];
+  // Closed for good, or it would come back by itself with an undo.
+  if (popup?.open && popupEntries.length === 0) setPopup({ ...popup, open: false });
   const content: Popup =
     popupEntries.length === 0
       ? null
-      : popup!.keys.length === 1
+      : popup!.opened.length === 1
         ? { kind: "details", entry: popupEntries[0] }
         : { kind: "list", entries: popupEntries };
   const closePopup = (stay = false) =>
     setPopup((shown) => shown && { ...shown, open: false, stay });
-  const openKey = popup?.open ? popup.keys.join("+") : null;
+  const openKey = popup?.open ? keyOf(popup.opened) : null;
   const press =
-    (keys: string[]): Press =>
+    (pressed: Entry[]): Press =>
     (point, block, keyboard) =>
       setPopup((shown) =>
-        shown?.open && shown.keys.join("+") === keys.join("+")
+        shown?.open && keyOf(shown.opened) === keyOf(pressed)
           ? { ...shown, open: false }
-          : { keys, open: true, point, block, keyboard },
+          : { opened: pressed, open: true, point, block, keyboard },
       );
 
   const { grid, list } = byDay(entries);
@@ -198,9 +204,7 @@ export function TimetableGrid({
     content === null ? null : content.kind === "list" ? (
       <CollectedList
         entries={content.entries}
-        onPick={(entry) =>
-          setPopup((shown) => shown && { ...shown, keys: [entry.key], open: true })
-        }
+        onPick={(entry) => setPopup((shown) => shown && { ...shown, opened: [entry], open: true })}
       />
     ) : (
       <SubjectDetails
@@ -372,7 +376,7 @@ export function TimetableGrid({
                       expanded={openKey === shown.entry.key}
                       noted={noted?.has(shown.entry.key)}
                       flashing={flash?.keys.has(shown.entry.key)}
-                      onPress={press([shown.entry.key])}
+                      onPress={press([shown.entry])}
                     />
                   ) : (
                     <CollectedBlock
@@ -383,7 +387,7 @@ export function TimetableGrid({
                       dimmed={shown.entries.every(dimmed)}
                       expanded={openKey === shown.key}
                       flashing={shown.entries.some((entry) => flash?.keys.has(entry.key))}
-                      onPress={press(shown.entries.map((entry) => entry.key))}
+                      onPress={press(shown.entries)}
                     />
                   ),
                 )}
@@ -415,7 +419,7 @@ export function TimetableGrid({
                       expanded={openKey === entry.key}
                       noted={noted?.has(entry.key)}
                       flashing={flash?.keys.has(entry.key)}
-                      onPress={press([entry.key])}
+                      onPress={press([entry])}
                     />
                   ))}
                   {narrow && list.length === 0 && (
@@ -472,6 +476,8 @@ export function TimetableGrid({
     </div>
   );
 }
+
+const keyOf = (entries: readonly Entry[]) => entries.map((entry) => entry.key).join("+");
 
 function DayHead({ day, week, slide }: { day: Day; week: WeekView | null; slide: number }) {
   const today = week?.today === day;

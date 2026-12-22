@@ -4,6 +4,7 @@ import {
   Kind,
   minutesOf,
   type Repeat,
+  sameSubject,
   type Subject,
   type Time,
 } from "@/lib/primitives/subject";
@@ -55,6 +56,15 @@ function entryOf(
     meeting,
     dates,
   };
+}
+
+// The key holds the class's place in the list, which another class takes when
+// one before it is deleted.
+export function stillShown(opened: readonly Entry[], entries: readonly Entry[]): Entry[] {
+  return opened.flatMap((was) => {
+    const now = entries.find((entry) => entry.key === was.key);
+    return now && sameSubject(now.subject, was.subject) ? [now] : [];
+  });
 }
 
 export function generalEntries(timetables: readonly Timetable[]): Entry[] {

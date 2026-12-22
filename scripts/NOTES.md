@@ -107,10 +107,9 @@
   and the bump would stay behind in the index. A merge without conflicts and
   any merge made on GitHub run no pre-commit hook and keep the version (a
   `pre-merge-commit` hook comes too late, the merge's tree is written by
-  then): commit once more before `npm run release` (`git commit --allow-empty`
-  will do). A version changed by hand is
-  kept, and the lockfile is synced to it. The staged and working copies are
-  rewritten separately (index blob via `update-index --cacheinfo`), so
+  then); the release workflow raises a version that is out already. A version
+  changed by hand is kept, and the lockfile is synced to it. The staged and
+  working copies are rewritten separately (index blob via `update-index --cacheinfo`), so
   unstaged edits stay unstaged. `--amend` (read from the parent `git commit`
   process: `/proc`, else `ps`) compares against `HEAD~1`, or every amend
   would bump again. `git commit <paths>` commits from a temporary

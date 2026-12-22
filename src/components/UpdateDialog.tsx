@@ -49,13 +49,18 @@ export function UpdateDialog({ timetable, catalog, locked, onOpenChange, onRepla
   });
 
   useEffect(() => {
-    if (!timetable || (offered === null && latest.current.next !== null)) return;
+    if (!timetable) return;
+    const { entry: offer, next: downloaded } = latest.current;
+    if (!offer) {
+      // Another tab applied or rejected it.
+      if (!downloaded) latest.current.onOpenChange(false);
+      return;
+    }
     let cancelled = false;
-    const file = latest.current.entry?.path ?? timetable.name;
     void update(timetable, latest.current.catalog).then((updated) => {
       if (cancelled) return;
       if (!updated) {
-        toast.error(m.catalog_error_fetch({ file }));
+        toast.error(m.catalog_error_fetch({ file: offer.path }));
         latest.current.onOpenChange(false);
         return;
       }

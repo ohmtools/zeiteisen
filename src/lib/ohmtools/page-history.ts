@@ -27,7 +27,7 @@ let ownKeys = new Set<string>();
 let navigation: Navigation | undefined;
 let queued = false;
 let waitingForInput = false;
-let leavingDocument = false;
+let leaving: "no" | "maybe" | "reloading" = "no";
 let travellingTo: string | null = null;
 let last: { index: number; url: string; state: unknown } | undefined;
 const undoneAddresses: string[] = [];
@@ -50,6 +50,7 @@ export function followHistory(): () => void {
   navigation = found;
   found.addEventListener("currententrychange", onEntryChange);
   found.addEventListener("navigate", onNavigate);
+  found.addEventListener("navigateerror", onNavigateError);
   ownKeys = new Set([...ownKeys, ...stored()]);
   // After `location.replace` Chromium keeps the entry's key for the new document.
   if (!entries()[here() - 1]?.sameDocument) ownKeys.delete(found.currentEntry.key);
@@ -58,6 +59,7 @@ export function followHistory(): () => void {
   return () => {
     found.removeEventListener("currententrychange", onEntryChange);
     found.removeEventListener("navigate", onNavigate);
+    found.removeEventListener("navigateerror", onNavigateError);
     navigation = undefined;
   };
 }
@@ -93,7 +95,7 @@ const isLeftover = (entry: Entry | undefined) => isOwn(entry) && !heldKeys.inclu
 const levelsWithEntry = () => (levels[0]?.layer === "popup" ? [] : levels);
 
 function sync(forward = false) {
-  if (!navigation || travellingTo !== null || leavingDocument) return;
+  if (!navigation || travellingTo !== null || leaving !== "no") return;
   heldKeys = heldKeys.slice(0, levelsWithEntry().length);
   const all = entries();
   let to = here();
@@ -154,14 +156,21 @@ function onEntryChange(event: Event) {
 type NavigateEvent = Event & {
   destination: { sameDocument: boolean };
   downloadRequest: string | null;
+  navigationType: string;
 };
 
-// A traversal of ours would cancel a reload that is under way. Nothing tells
-// for sure that the document stays after all: the next input counts as that.
+// A traversal of ours would cancel a navigation that is under way. A link may
+// turn out to be a download, which nothing tells: the next input ends that.
 function onNavigate(event: Event) {
-  const { destination, downloadRequest } = event as NavigateEvent;
+  const { destination, downloadRequest, navigationType } = event as NavigateEvent;
   if (destination.sameDocument || downloadRequest !== null) return;
-  leavingDocument = true;
+  leaving = navigationType === "reload" ? "reloading" : "maybe";
+  waitingForInput = true;
+}
+
+function onNavigateError() {
+  if (leaving !== "reloading") return;
+  leaving = "maybe";
   waitingForInput = true;
 }
 
@@ -216,7 +225,7 @@ function onHashChange(event: HashChangeEvent) {
 
 function onPageShow(event: PageTransitionEvent) {
   if (!event.persisted) return;
-  leavingDocument = false;
+  leaving = "no";
   travellingTo = null;
   sync();
 }
@@ -224,7 +233,7 @@ function onPageShow(event: PageTransitionEvent) {
 function onInput() {
   if (!waitingForInput) return;
   waitingForInput = false;
-  leavingDocument = false;
+  if (leaving === "maybe") leaving = "no";
   for (const level of levels) level.asked = false;
   sync();
 }

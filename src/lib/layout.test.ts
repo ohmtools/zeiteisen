@@ -12,6 +12,7 @@ import {
   MIN_LANE_PX,
   nextWeekWithEntries,
   shortestMinutes,
+  stillShown,
   weekEntries,
   weekFilterMatches,
 } from "@/lib/layout";
@@ -63,6 +64,18 @@ test("an empty week names the next class and the column it is in", () => {
   expect(columnOf(thursday.day, thursday)).toBe("thursday");
   const evening = next({ repeat: weekly("tuesday", "A", late) });
   expect(columnOf(evening.day, evening)).toBe("other");
+});
+
+test("open details leave with their class, not on to the one that takes its place in the list", () => {
+  const monday = subject("MA3", { repeat: weekly("monday") });
+  const wednesday = subject("MA3", { repeat: weekly("wednesday") });
+  const shown = (...subjects: Parameters<typeof timetable>[1]) =>
+    generalEntries([timetable("T", subjects)]);
+  const opened = shown(monday, wednesday).slice(0, 1);
+  const names = (entries: ReturnType<typeof shown>) =>
+    stillShown(opened, entries).map((entry) => entry.day);
+  expect(names(shown(monday, wednesday))).toEqual(["monday"]);
+  expect(names(shown(wednesday))).toEqual([]);
 });
 
 test("the shortest class counts in every view and week, but not outside the hour grid", () => {

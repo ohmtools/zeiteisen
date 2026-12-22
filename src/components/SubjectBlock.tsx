@@ -62,8 +62,8 @@ const BLOCK_MOTION =
 
 const TAP_MAX_PX = 10;
 
-// Three 16px lines, `py-1`, the border and the 2px off the hour lines: keep in
-// step with the block's classes.
+// `py-1`, the border and the 2px off the hour lines, without the text's lines:
+// keep in step with the block's classes.
 export const BLOCK_PADDING = "0.5rem + 4px";
 
 export type Press = (
