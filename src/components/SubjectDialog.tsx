@@ -143,9 +143,8 @@ function SubjectEditor({
   const save = () => {
     if (!subject) {
       flushSync(() => setTried(true));
-      const broken = form.current?.querySelector<HTMLElement>(
-        "[aria-invalid=true], [data-problem]",
-      );
+      const problem = form.current?.querySelector<HTMLElement>("[data-problem-of]");
+      const broken = document.getElementById(problem?.dataset.problemOf ?? "");
       broken?.scrollIntoView({ block: "center" });
       broken?.focus({ preventScroll: true });
       return;
@@ -219,7 +218,7 @@ function SubjectEditor({
               const full = subjectName(code, draft.degreeProgram, degrees);
               return { value: code, hint: full === code ? undefined : full };
             })}
-            aria-invalid={problems.has("name") || quoteProblem(draft.name) !== null || undefined}
+            {...brokenField(id + "name", problems.has("name") || quoteProblem(draft.name) !== null)}
           />
         </Field>
 
@@ -238,8 +237,13 @@ function SubjectEditor({
           />
         </Field>
 
-        <Field label={m.subject_kinds()} problem={problemOf(problems, "kinds")}>
+        <Field
+          label={m.subject_kinds()}
+          field={id + "kinds"}
+          problem={problemOf(problems, "kinds")}
+        >
           <ToggleGroup
+            aria-label={m.subject_kinds()}
             variant="outline"
             size="sm"
             multiple
@@ -255,8 +259,13 @@ function SubjectEditor({
               })
             }
           >
-            {KINDS.map((kind) => (
-              <ToggleGroupItem key={kind} value={kind} title={kind}>
+            {KINDS.map((kind, i) => (
+              <ToggleGroupItem
+                key={kind}
+                value={kind}
+                title={kind}
+                {...(i === 0 && describedButton(id + "kinds", problems.has("kinds")))}
+              >
                 {kindName(kind)}
               </ToggleGroupItem>
             ))}
@@ -274,7 +283,7 @@ function SubjectEditor({
             value={draft.group}
             onValueChange={(group) => change({ group })}
             suggestions={suggestions.groups.map((value) => ({ value }))}
-            aria-invalid={problems.has("group") || undefined}
+            {...brokenField(id + "group", problems.has("group"))}
           />
         </Field>
 
@@ -329,7 +338,7 @@ function SubjectEditor({
           <Input
             id={id + "note"}
             value={draft.note}
-            aria-invalid={quoteProblem(draft.note) !== null || undefined}
+            {...brokenField(id + "note", quoteProblem(draft.note) !== null)}
             onChange={(event) => change({ note: event.target.value })}
           />
         </Field>
@@ -379,9 +388,41 @@ function problemOf(problems: ReadonlySet<DraftProblem>, problem: DraftProblem): 
   return problems.has(problem) ? PROBLEM_TEXT[problem]() : null;
 }
 
+const problemId = (field: string) => `${field}-problem`;
+
+function brokenField(field: string, broken: boolean) {
+  return broken ? { "aria-invalid": true, "aria-describedby": problemId(field) } : {};
+}
+
+// aria-invalid is not for buttons.
+function describedButton(field: string, broken: boolean) {
+  return { id: field, "aria-describedby": broken ? problemId(field) : undefined };
+}
+
+function Problem({
+  field,
+  className,
+  children,
+}: {
+  field: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <p
+      id={problemId(field)}
+      data-problem-of={field}
+      className={cn("text-xs text-destructive", className)}
+    >
+      {children}
+    </p>
+  );
+}
+
 function Field({
   label,
   htmlFor,
+  field = htmlFor ?? "",
   problem,
   className,
   children,
@@ -389,6 +430,7 @@ function Field({
   label: string;
   className?: string;
   htmlFor?: string;
+  field?: string;
   problem?: string | null;
   children: React.ReactNode;
 }) {
@@ -398,11 +440,7 @@ function Field({
         {label}
       </Label>
       {children}
-      {problem && (
-        <p data-problem className="text-xs text-destructive">
-          {problem}
-        </p>
-      )}
+      {problem && <Problem field={field}>{problem}</Problem>}
     </div>
   );
 }
@@ -447,8 +485,7 @@ function TimeInputs({
           type="time"
           list={id + "starts"}
           value={slot.start}
-          aria-invalid={invalid || undefined}
-          aria-describedby={invalid ? id + "problem" : undefined}
+          {...brokenField(id + "start", invalid)}
           onFocus={() => {
             ownEnd.current = slot.end !== "" && slot.end !== slotEnd(suggestions, slot.start);
           }}
@@ -461,15 +498,14 @@ function TimeInputs({
           type="time"
           list={id + "ends"}
           value={slot.end}
-          aria-invalid={invalid || undefined}
-          aria-describedby={invalid ? id + "problem" : undefined}
+          {...brokenField(id + "start", invalid)}
           onChange={(event) => onChange({ ...slot, end: event.target.value })}
         />
       </Field>
       {invalid && (
-        <p id={id + "problem"} data-problem className="col-span-2 text-xs text-destructive">
+        <Problem field={id + "start"} className="col-span-2">
           {m.subject_error_time()}
-        </p>
+        </Problem>
       )}
       <datalist id={id + "starts"}>
         {suggestions.slots.map((one) => (
@@ -508,7 +544,7 @@ function PlaceInputs({
           value={slot.location}
           onValueChange={(location) => onChange({ ...slot, location })}
           suggestions={plain(suggestions.locations)}
-          aria-invalid={location !== null || undefined}
+          {...brokenField(id + "location", location !== null)}
         />
       </Field>
       <Field label={m.subject_professor()} htmlFor={id + "professor"} problem={professor}>
@@ -517,7 +553,7 @@ function PlaceInputs({
           value={slot.professor}
           onValueChange={(professor) => onChange({ ...slot, professor })}
           suggestions={plain(suggestions.professors)}
-          aria-invalid={professor !== null || undefined}
+          {...brokenField(id + "professor", professor !== null)}
         />
       </Field>
     </div>
@@ -625,8 +661,7 @@ function DatesEditor({
                     id={`${id}date-${i}`}
                     type="date"
                     value={dated.date}
-                    aria-invalid={badDate(dated) || undefined}
-                    aria-describedby={badDate(dated) ? `${id}date-${i}-problem` : undefined}
+                    {...brokenField(`${id}date-${i}`, badDate(dated))}
                     onChange={(event) => setRow(i, { date: event.target.value })}
                   />
                 </Field>
@@ -643,9 +678,7 @@ function DatesEditor({
                 </Button>
               </div>
               {badDate(dated) && (
-                <p id={`${id}date-${i}-problem`} data-problem className="text-xs text-destructive">
-                  {m.subject_error_date()}
-                </p>
+                <Problem field={`${id}date-${i}`}>{m.subject_error_date()}</Problem>
               )}
               <TimeInputs
                 slot={dated}
@@ -668,16 +701,13 @@ function DatesEditor({
           ))}
         </ul>
       )}
-      {problems.has("dates") && (
-        <p data-problem className="text-xs text-destructive">
-          {m.subject_error_dates()}
-        </p>
-      )}
+      {problems.has("dates") && <Problem field={id + "add"}>{m.subject_error_dates()}</Problem>}
       <Button
         type="button"
         variant="secondary"
         size="sm"
         className="self-start"
+        {...describedButton(id + "add", problems.has("dates"))}
         onClick={() => onChange([...dates, nextDate(draft, new Date())])}
       >
         <CalendarPlus data-icon="inline-start" />

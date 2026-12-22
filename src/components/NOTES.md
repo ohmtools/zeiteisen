@@ -693,7 +693,9 @@ label]`, several as `@[day day … time? label]` (the time when they share
   before `,`, `]` or `}` (`breaksHash`) is refused at its own field, a date
   without its full year (`isClassDate`) too. A refused press on Save scrolls
   to the first broken field and focuses it: the form is longer than the
-  screen, and the messages stand at the fields. Save stays off while the form
+  screen, and the messages stand at the fields, tied to them for screen
+  readers. Kinds and dates have no field: the first kind and "Add date" take
+  the focus. Save stays off while the form
   gives the subject back as stored or merely trimmed (a file's trailing
   space is no change that should end catalog updates).
 - Subject editor: an optional "Degree program" select (None + every degree
