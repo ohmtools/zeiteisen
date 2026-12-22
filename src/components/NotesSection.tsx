@@ -224,6 +224,19 @@ export function NotesSection({
     if (keyboard && textarea && document.activeElement === textarea) revealCaret(textarea);
   }, [keyboard]);
 
+  // The browser keeps one undo list for the whole page: a popup's field would
+  // go on into the notes behind it.
+  const popupOpen = picking !== null || linking !== null;
+  useEffect(() => {
+    if (!popupOpen) return;
+    const keepNotes = (event: InputEvent) => {
+      if (event.target !== textareaRef.current || document.activeElement === event.target) return;
+      if (event.inputType.startsWith("history")) event.preventDefault();
+    };
+    document.addEventListener("beforeinput", keepNotes, true);
+    return () => document.removeEventListener("beforeinput", keepNotes, true);
+  }, [popupOpen]);
+
   const startEditing = (at: number, scrollTop: number | null) => {
     pending.current = { at, scrollTop };
     setEditing(true);

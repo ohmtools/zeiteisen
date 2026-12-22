@@ -297,7 +297,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   themselves (`preventDefault` on mousedown), so the text area keeps its
   caret. All four write through the browser's own editing (`typeOver`), and
   the text area stays while a popup of the bar is open at its caret: else
-  Ctrl+Z could take back neither the insert nor what was typed before.
+  Ctrl+Z could take back neither the insert nor what was typed before. The
+  browser has one undo list for the whole page, so while the popup is open
+  the list ends at the popup's fields (`beforeinput` cancelled).
 - **Link with its own text** (user request, 2026-10-26): "Link" opens a
   popover at its button like "Termin" (`Popup kind="popover"`, a drawer on
   phones; user request: a centred dialog looked unlike the Termin picker)
