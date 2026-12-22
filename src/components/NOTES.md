@@ -542,7 +542,9 @@ label]`, several as `@[day day … time? label]` (the time when they share
   and jumps there (`nextWeekWithEntries`, only computed for an empty week),
   on phones to the day it is shown on (`columnOf`: Other outside the hours,
   the links in the notes too).
-  A profile without timetables shows its own card there.
+  A profile without timetables shows its own card there. On `short` screens
+  the card is one row, its button beside the text: the grid has room for about
+  100px there.
 - Opens on Current week inside the lecture period, General otherwise (user
   decision), until a tab is picked (`src/lib/NOTES.md`, `view.ts`).
 - A horizontal touch swipe changes the day on phones, the week on compact

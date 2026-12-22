@@ -438,7 +438,7 @@ export function TimetableGrid({
         </div>
 
         {overlay && (
-          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center p-6">
+          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center p-6 short:p-2">
             <div className="pointer-events-auto">{overlay}</div>
           </div>
         )}

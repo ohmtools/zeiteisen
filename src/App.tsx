@@ -504,7 +504,7 @@ export default function App() {
         text={m.empty_text()}
         action={
           profiles.locked ? null : (
-            <Button className="w-full" onClick={() => setPicking("add")}>
+            <Button className="w-full short:w-auto" onClick={() => setPicking("add")}>
               {m.empty_add()}
             </Button>
           )
@@ -528,7 +528,7 @@ export default function App() {
           next && (
             <Button
               variant="secondary"
-              className="w-full"
+              className="w-full short:w-auto"
               onClick={() => pickWeek(next.start, columnOf(next.first.day, next.first))}
             >
               {m.week_empty_jump({ date: shortDate(startOfISOWeek(next.start)) })}
@@ -845,8 +845,8 @@ function EmptyState({
   action: React.ReactNode;
 }) {
   return (
-    <div className="flex max-w-xs animate-in flex-col items-center gap-4 rounded-[10px] bg-background/80 p-4 text-center backdrop-blur-sm duration-560 ease-out fade-in-0 zoom-in-95">
-      <span className="flex size-9 items-center justify-center rounded-md bg-secondary">
+    <div className="flex max-w-xs animate-in flex-col items-center gap-4 rounded-[10px] bg-background/80 p-4 text-center backdrop-blur-sm duration-560 ease-out fade-in-0 zoom-in-95 short:max-w-2xl short:flex-row short:p-2 short:text-left">
+      <span className="flex size-9 items-center justify-center rounded-md bg-secondary short:hidden">
         <CalendarDays className="size-4" />
       </span>
       <div className="flex flex-col gap-1">
