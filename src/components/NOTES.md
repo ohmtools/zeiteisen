@@ -302,6 +302,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   Ctrl+Z could take back neither the insert nor what was typed before. The
   browser has one undo list for the whole page, so while the popup is open
   the list ends at the popup's fields (`beforeinput` cancelled).
+  Another tab changing the notes meanwhile moves the place along
+  (`movedRange`); is its own text gone, the insert goes to the end, never over
+  foreign text.
 - **Link with its own text** (user request, 2026-10-26): "Link" opens a
   popover at its button like "Termin" (`Popup kind="popover"`, a drawer on
   phones; user request: a centred dialog looked unlike the Termin picker)

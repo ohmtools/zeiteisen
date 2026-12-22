@@ -314,6 +314,27 @@ export function changedRange(
   return { from, to: before.length - kept, inserted: after.slice(from, after.length - kept) };
 }
 
+export function movedRange(
+  before: string,
+  after: string,
+  range: { from: number; to: number },
+): { from: number; to: number } | null {
+  if (before === after) return range;
+  let { from, to, inserted } = changedRange(before, after);
+  const lineStart = before.slice(0, from).lastIndexOf("\n") + 1;
+  const lineHead = before.slice(lineStart, from);
+  const onlyOne = from === to ? inserted : inserted === "" ? before.slice(from, to) : "";
+  const wholeLines = onlyOne.endsWith(`\n${lineHead}`);
+  if (wholeLines) {
+    from -= lineHead.length;
+    to -= lineHead.length;
+  }
+  if (range.to <= from && !(wholeLines && range.from === to)) return range;
+  if (range.from < to) return null;
+  const by = after.length - before.length;
+  return { from: range.from + by, to: range.to + by };
+}
+
 export function linkHref(url: string): string | null {
   const typed = url.trim();
   if (typed === "" || /\s/.test(typed)) return null;

@@ -6,6 +6,7 @@ import {
   insertLink,
   linkHref,
   linkRange,
+  movedRange,
   notesFromFile,
   notesLines,
   opensMention,
@@ -189,6 +190,37 @@ describe("insertInline", () => {
   it("puts a space before it after a word", () => {
     expect(insertInline("Exam", 4, "@[x]")).toEqual({ text: "Exam @[x] ", caret: 10 });
     expect(insertInline("(", 1, "@[x]")).toEqual({ text: "(@[x] ", caret: 6 });
+  });
+});
+
+describe("movedRange", () => {
+  const moved = (before: string, after: string, from: number, to = from) => {
+    const range = movedRange(before, after, { from, to });
+    return range && `${after.slice(0, range.from)}<${after.slice(range.from, range.to)}>`;
+  };
+
+  it("follows its text when something else changes before or behind it", () => {
+    expect(moved("first words\nlast", "X\nfirst words\nlast", 6, 11)).toBe("X\nfirst <words>");
+    expect(moved("first words\nlast", "words\nlast", 6, 11)).toBe("<words>");
+    expect(moved("first words\nlast", "first words\nlast\nX", 6, 11)).toBe("first <words>");
+    expect(moved("first words", "first words\nX", 11)).toBe("first words<>");
+    expect(moved("a", "a", 1)).toBe("a<>");
+  });
+
+  it("stays with its task when another one comes or goes above it", () => {
+    const [one, two] = ["- [ ] b", "- [ ] x\n- [ ] b"];
+    expect(moved(one, two, 0, 7)).toBe("- [ ] x\n<- [ ] b>");
+    expect(moved(one, two, 6)).toBe("- [ ] x\n- [ ] <>");
+    expect(moved(one, two, 0)).toBe("- [ ] x\n<>");
+    expect(moved(two, one, 8, 15)).toBe("<- [ ] b>");
+    expect(moved(two, one, 14)).toBe("- [ ] <>");
+  });
+
+  it("is lost when its own text changed, never put over another", () => {
+    expect(moved("first words", "first other", 6, 11)).toBeNull();
+    expect(moved("first words", "", 6, 11)).toBeNull();
+    expect(moved("first words", "first big words here", 0, 11)).toBeNull();
+    expect(moved("a @ b", "a b", 2, 3)).toBeNull();
   });
 });
 

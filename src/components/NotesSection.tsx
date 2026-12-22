@@ -63,6 +63,7 @@ import {
   insertLink,
   linkHref,
   linkRange,
+  movedRange,
   notesFromFile,
   notesLines,
   opensMention,
@@ -88,9 +89,10 @@ export type NotesHandle = {
   edit: (at?: number) => void;
 };
 
-type Target = { at: number | null; replace: number };
+// `notes`: the text the positions count in, another tab may change it meanwhile.
+type Target = { at: number | null; replace: number; notes: string };
 
-type LinkTarget = { from: number; to: number } | null;
+type LinkTarget = { from: number; to: number; notes: string } | null;
 
 type LinkFields = { text: string; url: string; checked: boolean };
 
@@ -269,16 +271,22 @@ export function NotesSection({
     const textarea = textareaRef.current;
     if (!textarea || !typeOver(textarea, text)) onChange(text);
   };
+  const pickingRange = () =>
+    picking && picking.at !== null
+      ? movedRange(picking.notes, notes, { from: picking.at, to: picking.at + picking.replace })
+      : null;
+  const linkingRange = () =>
+    linking?.target ? movedRange(linking.target.notes, notes, linking.target) : null;
   const pick = (token: string) => {
-    const target = picking ?? { at: null, replace: 0 };
+    const target = pickingRange();
     setPicking(null);
-    if (target.at === null) {
+    if (!target) {
       const line = insertLine(notes, notes.length, "");
       apply(insertInline(line.text, line.caret, token));
       return;
     }
-    const replace = target.replace > 0 && notes[target.at] === "@" ? target.replace : 0;
-    apply(insertInline(notes, target.at, token, replace));
+    const replace = notes[target.from] === "@" ? target.to - target.from : 0;
+    apply(insertInline(notes, target.from, token, replace));
   };
   const dropKeyboard = () => {
     if (narrow) textareaRef.current?.blur();
@@ -291,7 +299,9 @@ export function NotesSection({
   const openLink = () => {
     const textarea = textareaRef.current;
     const focused = textarea !== null && document.activeElement === textarea;
-    const target = focused ? { from: textarea.selectionStart, to: textarea.selectionEnd } : null;
+    const target = focused
+      ? { from: textarea.selectionStart, to: textarea.selectionEnd, notes }
+      : null;
     const range = target && linkRange(notes, target.from, target.to);
     const label = range ? notes.slice(range.from, range.to) : "";
     setLinking({ target, label });
@@ -300,7 +310,7 @@ export function NotesSection({
     dropKeyboard();
   };
   const insertNamedLink = (label: string, url: string) => {
-    const target = linking?.target ?? null;
+    const target = linkingRange();
     const line = target ? null : insertLine(notes, notes.length, "");
     const result = line
       ? insertLink(line.text, line.caret, line.caret, label, url)
@@ -310,7 +320,7 @@ export function NotesSection({
     apply(result);
   };
   const cancelLink = () => {
-    const target = linking?.target ?? null;
+    const target = linkingRange();
     setLinking(null);
     if (target) {
       pending.current = { from: target.from, at: target.to, scrollTop: scrolledTo.current };
@@ -319,10 +329,10 @@ export function NotesSection({
   };
 
   const cancelPicking = () => {
-    const target = picking;
+    const target = pickingRange();
     setPicking(null);
-    if (target && target.at !== null) {
-      pending.current = { at: target.at + target.replace, scrollTop: scrolledTo.current };
+    if (target) {
+      pending.current = { at: target.to, scrollTop: scrolledTo.current };
       setEditing(true);
     }
   };
@@ -426,7 +436,7 @@ export function NotesSection({
         }
         open={picking !== null}
         onOpenChange={(open) => {
-          if (open) openPicker({ at: caret(), replace: 0 });
+          if (open) openPicker({ at: caret(), replace: 0, notes });
           else cancelPicking();
         }}
         timetables={timetables}
@@ -459,7 +469,7 @@ export function NotesSection({
             onChange(value);
             const typed = !(event.nativeEvent as InputEvent).inputType?.startsWith("history");
             if (typed && value.length === notes.length + 1 && opensMention(value, at))
-              openPicker({ at, replace: 1 });
+              openPicker({ at, replace: 1, notes: value });
           }}
           onFocus={() => setEditing(true)}
           onBlur={(event) => {
