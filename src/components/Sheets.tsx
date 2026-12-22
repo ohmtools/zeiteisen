@@ -40,7 +40,14 @@ export function DetailsSheet({
     );
   }
   return (
-    <PhoneDrawer open={open} onOpenChange={change} dismiss="close" title={title} titleHidden>
+    <PhoneDrawer
+      open={open}
+      onOpenChange={change}
+      dismiss="close"
+      title={title}
+      titleHidden
+      finalFocus={finalFocus}
+    >
       {children}
     </PhoneDrawer>
   );

@@ -65,6 +65,7 @@ export function PhoneDrawer({
   titleHidden = false,
   description,
   initialFocus,
+  finalFocus,
   footer,
   className,
   children,
@@ -76,6 +77,7 @@ export function PhoneDrawer({
   titleHidden?: boolean;
   description?: ReactNode;
   initialFocus?: React.ComponentProps<typeof DrawerContent>["initialFocus"];
+  finalFocus?: React.ComponentProps<typeof DrawerContent>["finalFocus"];
   footer?: ReactNode;
   className?: string;
   children?: ReactNode;
@@ -86,7 +88,7 @@ export function PhoneDrawer({
       onOpenChange={dismissible(dismiss, onOpenChange)}
       showSwipeHandle={dismiss !== "block"}
     >
-      <DrawerContent initialFocus={initialFocus}>
+      <DrawerContent initialFocus={initialFocus} finalFocus={finalFocus}>
         <div
           className={cn(
             "relative flex flex-col gap-4 overflow-y-auto px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]",

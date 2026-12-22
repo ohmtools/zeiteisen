@@ -151,9 +151,10 @@ export function TimetableGrid({
     keyboard: boolean;
     stay?: boolean;
   } | null>(null);
-  const popupEntries = popup ? stillShown(popup.opened, entries) : [];
+  const stillThere = popup ? stillShown(popup.opened, entries) : [];
   // Closed for good, or it would come back by itself with an undo.
-  if (popup?.open && popupEntries.length === 0) setPopup({ ...popup, open: false });
+  if (popup?.open && stillThere.length === 0) setPopup({ ...popup, open: false });
+  const popupEntries = stillThere.length > 0 ? stillThere : (popup?.opened ?? []);
   const content: Popup =
     popupEntries.length === 0
       ? null
@@ -200,7 +201,7 @@ export function TimetableGrid({
     (hour) => !short || hour % 2 === 0,
   );
 
-  const details =
+  const popupBody =
     content === null ? null : content.kind === "list" ? (
       <CollectedList
         entries={content.entries}
@@ -215,6 +216,8 @@ export function TimetableGrid({
         onClose={closePopup}
       />
     );
+  // While it closes, a press could reach the class that took the place of this one.
+  const details = <div className={cn(!popup?.open && "pointer-events-none")}>{popupBody}</div>;
 
   const tracked = (list: TouchList) =>
     Array.from(list).find((touch) => touch.identifier === swipeStart.current?.id);

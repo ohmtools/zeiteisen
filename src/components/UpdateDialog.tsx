@@ -47,15 +47,22 @@ export function UpdateDialog({ timetable, catalog, locked, onOpenChange, onRepla
   useEffect(() => {
     latest.current = { catalog, onOpenChange, next, entry };
   });
+  const requested = useRef<{ timetable: Timetable; path: string } | null>(null);
 
   useEffect(() => {
     if (!timetable) return;
     const { entry: offer, next: downloaded } = latest.current;
     if (!offer) {
-      // Another tab applied or rejected it.
-      if (!downloaded) latest.current.onOpenChange(false);
+      if (downloaded) return;
+      // Another timetable object: another tab applied or rejected the update.
+      // The same one: the catalog went away (offline, ignored).
+      if (requested.current?.timetable === timetable) {
+        toast.error(m.catalog_error_fetch({ file: requested.current.path }));
+      }
+      latest.current.onOpenChange(false);
       return;
     }
+    requested.current = { timetable, path: offer.path };
     let cancelled = false;
     void update(timetable, latest.current.catalog).then((updated) => {
       if (cancelled) return;
