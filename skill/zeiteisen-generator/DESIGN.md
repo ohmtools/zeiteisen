@@ -176,9 +176,12 @@ deciding when to ask).
   is an issue, never a silent guess. `parse_list.py`: whether the word before a
   type word is an adjective is told by its ending, which must fit the type word
   and the word before (`Propeller Übung` loses it, `mit begleitender Übung`
-  keeps it), not by a list of words; where a noun's ending fits too
-  (`Begleitende Übung`, `Legende Übung`) the name stays whole and is an issue,
-  unless another row has the noun alone. A page footer without `Seite` is a line
+  keeps it); where a noun's ending fits too (`Begleitende Übung`, `Legende
+  Übung`) the name stays whole and is an issue, unless another row has the noun
+  alone. A single word with a bare -e or -er is a noun (`Werkstoffe Übung`,
+  `Strömungslehre Übung`: asking there was a false alarm for one name in four),
+  apart from the few adjectives formed that way (`Freie Übung`, `Geführte
+  Übung`). A page footer without `Seite` is a line
   below the last row that stands at one height on several pages, far from the
   table on one of them, or, on one page, far from the table without a code.
   `parse_studyplan.py`: a caption that starts with a number or an identifier

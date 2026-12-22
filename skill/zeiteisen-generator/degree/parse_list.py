@@ -64,6 +64,13 @@ TYPE_WORDS = {
 
 ADJECTIVE = re.compile(r"(isch|lich|ig|iert|andt|end|ell|al|iv|är)?(e[mnrs]?)$")
 CLEAR = ("isch", "lich", "ig", "iert", "andt")  # nouns end like the others: "Legende", "Signale"
+# Adjectives without such an ending, and "Geführte", "Rechnergestützte". Any other single word is
+# far likelier a noun: "Werkstoffe Übung".
+PLAIN = re.compile(
+    r"^(offen|allgemein|weiter|ander|neu|klein|groß|höher|kurz|lang|erst|zweit|dritt|viert"
+    r"|separat|privat|komplett)er?$|(frei|sam|bar|haft|los|ern)er?$|(ge|be|ver)(?!\w*mente$)\w+(t|en)er?$",
+    re.IGNORECASE,
+)
 NOUN = re.compile(r"(w|wochen)endes?$|[^e]ie$", re.IGNORECASE)  # "Energiewende", "Kategorie"
 
 HEADER = ("Fachkürzel", "Typ", "Fach")
@@ -279,9 +286,9 @@ def is_adjective(words, type_word):
         return True, 1  # "Freies Praktikum", but also "Services Praktikum"
     if not fits:
         return (True, 2) if suffix in ("isch", "lich", "ig") else (False, 0)
-    if suffix == "end" or suffix and governed or len(words) == 1:
+    if suffix == "end" or suffix and governed or len(words) == 1 and (suffix or PLAIN.search(word)):
         return True, 2
-    return False, 1 if suffix else 0  # "Zwei Signale Übung"
+    return False, 1 if suffix or len(words) == 1 else 0  # "Zwei Signale Übung"
 
 
 def without_code(code, name):
