@@ -60,8 +60,9 @@ goes through primitives `storage.ts`.
   `readDegrees` checks picked files without storing them, `addDegrees`
   stores them under the names the user gave (settings dialog, file name
   without `.degree` filled in); a held name, in any case, is replaced and moves last,
-  removing goes by name. Upload toasts say the catalog never touches
-  own files.
+  removing goes by name. Both start from the files the app holds, not from
+  storage: one whose write was refused stays until the reload. Upload toasts
+  say the catalog never touches own files.
 - `useCatalogSources` — `tt.sources.v1` (where the dates came from,
   `datesManual`), `tt.catalogmode.v1` (the settings' cycling "Catalog":
   ignore → auto-update → freeze) and `tt.catalogurl.v1`. New catalog dates

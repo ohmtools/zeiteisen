@@ -59,7 +59,7 @@ export function useOwnData() {
     },
     addDegrees: (files: readonly OwnDegreeFile[]) => {
       if (files.length === 0) return;
-      const next = withOwnDegrees(loadOwnDegrees(), files);
+      const next = withOwnDegrees(degrees, files);
       setDegrees(next);
       if (!saved(saveOwnDegrees(next))) return;
       requestPersistence();
@@ -73,7 +73,7 @@ export function useOwnData() {
       if (saved(saveOwnLocations(null))) toast.success(m.toast_catalog_locations_again());
     },
     removeDegrees: (names: readonly string[]) => {
-      const next = loadOwnDegrees().filter((file) => !names.includes(file.name));
+      const next = degrees.filter((file) => !names.includes(file.name));
       setDegrees(next);
       if (!saved(saveOwnDegrees(next))) return;
       toast.success(
