@@ -195,6 +195,8 @@ export function TimetableGrid({
   const related = (entry: Entry) => hovered !== null && entry.subject.name === hovered;
   const sheet = narrow || short;
   const [allDay, setAllDay] = useState<{ segment: AllDaySegment; open: boolean } | null>(null);
+  // Closed for good, or it would come back by itself with the next resize.
+  if (!sheet && allDay?.open) setAllDay({ ...allDay, open: false });
   const closeAllDay = () => setAllDay((shown) => shown && { ...shown, open: false });
 
   const labels = Array.from({ length: HOURS + 1 }, (_, i) => FIRST_HOUR + i).filter(
