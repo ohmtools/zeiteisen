@@ -87,6 +87,7 @@ export function useProfiles() {
   const update = (change: (profile: Profile) => Profile) =>
     setState((previous) => withChange(previous, previous.active, change));
 
+  // For what waited on a download: its closure still holds the state of the click.
   const latest = useRef(state);
   useEffect(() => {
     latest.current = state;
@@ -103,7 +104,7 @@ export function useProfiles() {
   const add = (added: Profile): boolean => {
     const profile = { ...added, timetables: withCleanNames(added.timetables) };
     const name = normalizeName(profile.name);
-    if (!name || nameTaken(state.profiles, name)) return false;
+    if (!name || nameTaken(latest.current.profiles, name)) return false;
     setState((previous) => {
       if (nameTaken(previous.profiles, name)) return previous;
       return { active: name, profiles: [...previous.profiles, { ...profile, name }] };
@@ -133,7 +134,8 @@ export function useProfiles() {
       return profile ? add(duplicateProfile(profile, name)) : false;
     },
     addTimetables: (sources: readonly TimetableSource[]): boolean => {
-      if (!active || active.locked) return false;
+      const { profiles, active: name } = latest.current;
+      if (profileByName(profiles, name)?.locked !== false) return false;
       update((profile) => addTimetables(profile, cleanSources(sources)));
       return true;
     },
