@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, type ReactNode } from "react";
 import { Archive, FolderOpen, Info, Library, Settings2, type LucideIcon } from "lucide-react";
 import { cn } from "cn";
 import { changeLocale, getLocale, locales, m } from "@/i18n";
@@ -41,6 +41,15 @@ type Controls = ReturnType<typeof useDataControls>;
 
 export function Settings({ state, ...props }: DataProps & { state: AreaState }) {
   const controls = useDataControls(props);
+  const places = useRef(0);
+  // Without a section left (the step changed) the dialogs close for good: their
+  // state outlives it, and the next section opened would bring them back.
+  const onPlace = (by: 1 | -1) => {
+    places.current += by;
+    queueMicrotask(() => {
+      if (places.current === 0) controls.closeDialogs();
+    });
+  };
   const own = controls.ownCount;
   const value: Record<Section, ReactNode> = {
     general: languageName(getLocale()),
@@ -57,6 +66,7 @@ export function Settings({ state, ...props }: DataProps & { state: AreaState }) 
     content: (
       <>
         <div className="hidden">{controls.elements}</div>
+        <DialogPlace onChange={onPlace} />
         <SectionBody section={key} controls={controls} props={props} />
       </>
     ),
@@ -71,6 +81,15 @@ export function Settings({ state, ...props }: DataProps & { state: AreaState }) 
       backLabel={m.panel_back()}
     />
   );
+}
+
+function DialogPlace({ onChange }: { onChange: (by: 1 | -1) => void }): null {
+  const change = useEffectEvent(onChange);
+  useEffect(() => {
+    change(1);
+    return () => change(-1);
+  }, []);
+  return null;
 }
 
 function SectionBody({

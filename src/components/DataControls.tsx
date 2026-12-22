@@ -99,6 +99,7 @@ export function useDataControls({
   erase: DataAction;
   ownCount: number;
   elements: ReactNode;
+  closeDialogs: () => void;
 } {
   const ownInput = useRef<HTMLInputElement>(null);
   const picking = useRef<(files: File[]) => void>(() => {});
@@ -295,6 +296,14 @@ export function useDataControls({
     erase,
     ownCount: (datesManual ? 1 : 0) + (ownLocations ? 1 : 0) + ownCount,
     elements,
+    closeDialogs: () => {
+      setEditingUrl(false);
+      setRemovingDegrees(false);
+      setPlacing([]);
+      setSkillOpen(false);
+      setRestoring(null);
+      setDeleting(false);
+    },
   };
 }
 

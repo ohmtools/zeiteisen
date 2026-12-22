@@ -136,7 +136,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   catalog mode, version), each section a page one level deeper (forward /
   back transitions, back goes to the list). `useDataControls`' dialogs and
   file inputs render inside the open section, so their dialogs stand over
-  the settings dialog.
+  the settings dialog. A step change that leaves no section open (wide to
+  compact or narrow) closes them for good.
   The sections: general (language tabs, the languages named in themselves;
   a note that light and dark follow the browser), own files (below them,
   after a divider, "Create with AI…" with a note), catalog (mode tabs
