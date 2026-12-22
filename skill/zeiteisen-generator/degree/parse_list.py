@@ -9,7 +9,8 @@ Usage:
 What it does (rules: instructions.md in this folder, step 1):
   1. Reads word positions (pdftotext -bbox) and finds the three columns from
      the header line "Fachkürzel Typ Fach" on each page.
-  2. Rebuilds rows: a word in the code column starts a new row; name words
+  2. Rebuilds rows: a line with text in the code column starts a new row, all of
+     that text is its code ("MOD 2"; an issue where it can be two); name words
      below it (wrapped names) belong to the same row, in vertically centred
      cells those above it too; a line that can be either is an issue. Page headers and
      footers are skipped; a footer without the word "Seite" is told by its
@@ -253,6 +254,17 @@ def cut_footers(tables):
                 yield t["page"], " ".join(w[0] for w in line), stays, sure
 
 
+def one_code(words, page, issues):
+    """The words of one line in the code column as one word: "MOD 2" is one code."""
+    code = " ".join(w[0] for w in words)
+    if not is_text(words) or sum(bool(re.search(r"\d", w[0])) for w in words) > 1 or re.search(r"[,;]| \W", code):
+        issues.append(
+            f"p.{page}: {code!r} was read as one code, but can be several, or a code and something else; "
+            "look at the page"
+        )
+    return (code, *words[0][1:3], *words[-1][3:])
+
+
 def reading_order(t, issues):
     """The words of a table in the order of its rows: a code, its type, its name. In vertically
     centred cells a name starts above its code. A line nearer to the code below it than to the
@@ -277,7 +289,8 @@ def reading_order(t, issues):
     order, end = [], 0
     for i, k in above.items():
         order += sum(lines[end : i - k], [])
-        order += [w for w in lines[i] if w[1] < x_name]
+        order.append(one_code([w for w in lines[i] if w[1] < x_type], t["page"], issues))
+        order += [w for w in lines[i] if x_type <= w[1] < x_name]
         order += sum(lines[i - k : i], [])
         order += [w for w in lines[i] if w[1] >= x_name]
         end = i + 1
@@ -519,6 +532,8 @@ def main():
             chosen = " ".join(rs[0]["raw"].split())
             issues.append(
                 f"INFO {code}: name empty after cleaning, kept as printed: {chosen!r}"
+                if chosen
+                else f"{code}: no name found beside this code; look at the page"
             )
         else:
             first = chosen.split()[0]
@@ -553,8 +568,8 @@ def main():
     for line in layout.splitlines():
         if norm(line) in left_out:
             continue
-        # the type column is followed by 2+ spaces
-        m = re.match(rf"^\s*(\S+)\s+{TYPE}\s{{2,}}\S", line)
+        # the type column is followed by 2+ spaces, and so is a code with a space in it ("MOD 2")
+        m = re.match(rf"^\s*(\S+(?: \S+)+(?=  )|\S+)\s+{TYPE}\s{{2,}}\S", line)
         if m and m.group(1) not in ("Fachkürzel",):
             raw_codes[m.group(1)] = True
     missing = [c for c in raw_codes if c not in by_code]

@@ -96,11 +96,12 @@ applies the rules below, prints each code with its chosen name, recounts the
 codes from the plain PDF text (a `COMPLETENESS` issue means codes were missed:
 add them by hand from the PDF), and lists ISSUES (exit code 2 = something needs
 a decision; `INFO` lines are already decided). It writes the working file
-`list_<faculty>.json` (`code`, `de`, `types` per entry). Three issues you decide
+`list_<faculty>.json` (`code`, `de`, `types` per entry). Four issues you decide
 yourself, correcting the working file by hand: a name whose type word may or
 may not belong to it (`name 'X' or 'Y'?`; the type word rule below), a
 line below a table that can be a row, the end of a name or the page footer,
-and a name line between two codes that can belong to either (look at the page;
+a name line between two codes that can belong to either, and a row whose code
+can be two (`MOD1 MOD2`; both then get an entry) or has no name (look at the page;
 the issue says how it was read; ask the user where the page doesn't tell). Spot-check the file against
 the PDF. Without a shell, read the table by hand (`no-shell.md`, section 3).
 
@@ -108,7 +109,8 @@ List rules (already decided, don't ask):
 
 - One entry per code, spelled exactly as printed (`101xyz` and `101XYZ` get
   one entry together, see "Codes are unique" below, though printed as
-  two codes; the parser reports such pairs), in list order. The `Typ` column
+  two codes; the parser reports such pairs), also with a space in it (`MOD 2`),
+  in list order. The `Typ` column
   (`SU`, `Pr`, `Ue`, `Tu`, `S`, `WF`, `SU/Ue`, ...) is not output, but it
   hints at the course types when the handbook has no entry.
 - Clean each name: drop a leading repetition of its own code, also with spaces

@@ -79,6 +79,7 @@ when to ask), reading the table from the text layer:
   without `Seite` at one height on every page (faculty, date, page number).
 - A row starts with a code followed by a type (`SU`, `Pr`, `Ue`, `Tu`, `S`,
   `V`, `WF`, another short type, or combinations with `/`), then the name. A
+  code can hold a space (`MOD 2` is one code). A
   line without a code and type continues the previous row's name (wrapped
   names), unless the cells are centred vertically: then a name starts above its
   code (look at the row lines in the image; ask if they don't tell). Join a line ending in `-` without a space, unless the next one

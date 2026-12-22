@@ -171,6 +171,10 @@ deciding when to ask).
 
 ## 10. Change log
 
+- `parse_list.py` reads all text of one line in the code column as one code
+  (`MOD 2`), in the recount too; where it can be two it asks. A code without
+  any name beside it is an issue, no `INFO`.
+
 - `parse_list.py` reads names in vertically centred cells (with
   `lines_above` of `parse_studyplan.py`). A name line that is nearer to the
   code below it, but not surely that code's, is an issue; before, the row
