@@ -685,13 +685,26 @@ export function pickedTokens(picked: readonly Entry[], series: readonly Series[]
     if (mine.length === 1) tokens.push(mentionToken(mine[0]));
     else if (mine.length === all.length) tokens.push(classToken(mine[0].subject));
     else {
-      const days = [...new Set(mine.map((entry) => entry.meeting.date!))];
-      const times = new Set(mine.map((entry) => formatTime(entry.meeting.startTime)));
-      const time = times.size === 1 ? [...times] : [];
-      tokens.push(`@[${[...days, ...time, label].join(" ")}]`);
+      const days = new Set(mine.map((entry) => entry.meeting.date!));
+      const times = [...new Set(mine.map((entry) => formatTime(entry.meeting.startTime)))];
+      const at = (time: string) => mine.filter((one) => formatTime(one.meeting.startTime) === time);
+      const daysSuffice = all.every(
+        (entry) => !days.has(entry.meeting.date!) || keys.has(pickKey(entry)),
+      );
+      if (times.length > 1 && daysSuffice) tokens.push(`@[${[...days, label].join(" ")}]`);
+      else tokens.push(...times.map((time) => timeToken(at(time), time, label)));
     }
   }
   return tokens;
+}
+
+function timeToken(entries: readonly Entry[], time: string, label: string): string {
+  const days = new Set(entries.map((entry) => entry.meeting.date!));
+  return `@[${[...days, time, label].join(" ")}]`;
+}
+
+export function severalADay(dates: readonly Entry[]): boolean {
+  return new Set(dates.map((entry) => entry.meeting.date)).size < dates.length;
 }
 
 export function isPast(date: string, today: Date): boolean {

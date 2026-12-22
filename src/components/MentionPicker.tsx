@@ -25,6 +25,7 @@ import {
   pickerRows,
   pickKey,
   seriesIn,
+  severalADay,
   type Mention,
 } from "@/lib/mentions";
 import { dayDateLabel, dayName, kindNames, subjectName, timeRangeLabel } from "@/lib/subjects";
@@ -268,6 +269,7 @@ function DatesStep({
   const dot = getLocale() === "de" ? "." : "";
   const next = dates.find(({ meeting }) => !isPast(meeting.date!, today));
   const allPicked = dates.every(isPicked);
+  const timed = severalADay(dates);
   const times = [
     ...new Set(
       dates.map(({ meeting }) => `${dayName(meeting.day)} ${formatTime(meeting.startTime)}`),
@@ -326,7 +328,8 @@ function DatesStep({
                     aria-pressed={on}
                     className={cn(
                       "relative px-0 font-mono font-normal",
-                      narrow ? "h-11" : "h-8",
+                      timed && "flex-col gap-0 leading-tight",
+                      narrow || timed ? "h-11" : "h-8",
                       past && "text-muted-foreground",
                       isNext && "ring-[1.5px] ring-foreground ring-inset",
                       !past && !isNext && "bg-accent",
@@ -344,10 +347,14 @@ function DatesStep({
                     onClick={() => onToggle(one)}
                   >
                     {day.format(parseISO(one.meeting.date!)) + dot}
+                    {timed && <span className="text-xs">{formatTime(one.meeting.startTime)}</span>}
                     {past && (
                       <span
                         aria-hidden
-                        className="pointer-events-none absolute inset-x-[22%] top-1/2 h-[1.5px] -translate-y-1/2 bg-current"
+                        className={cn(
+                          "pointer-events-none absolute inset-x-[22%] h-[1.5px] -translate-y-1/2 bg-current",
+                          timed ? "top-[32%]" : "top-1/2",
+                        )}
                       />
                     )}
                     {inNotes && (

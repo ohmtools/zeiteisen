@@ -733,6 +733,24 @@ describe("the picker", () => {
     expect(named).toEqual([ma3[0], ma3[3]]);
   });
 
+  it("splits a link by start time where the days alone would name a Termin not picked", () => {
+    const lecture = (hour: number) =>
+      subject("MA3", { repeat: weekly("monday", "A", { startTime: { hour, minute: 0 } }) });
+    const double = seriesIn([timetable("T", [lecture(8), lecture(10)])], DATES, {
+      start: new Date("2026-10-05T00:00:00"),
+      end: new Date("2026-10-16T00:00:00"),
+    });
+    const [early, late, nextEarly] = datesByLabel(double).get("MA3 SU")!;
+    const tokens = pickedTokens([early, late, nextEarly], double);
+    expect(tokens).toEqual(["@[2026-10-05 2026-10-12 08:00 MA3 SU]", "@[2026-10-05 10:00 MA3 SU]"]);
+    const links = mentionsOfText(tokens.join(" "));
+    const named = double
+      .flatMap((one) => one.dates)
+      .filter((entry) => links.some((link) => mentionMatches(link, entry)));
+    expect(named).toHaveLength(3);
+    expect(pickedTokens([early, late], double)).toEqual(["@[2026-10-05 MA3 SU]"]);
+  });
+
   it("reads dates without a year as the nearest one", () => {
     expect(parseMentionQuery("9.11", TODAY).date).toBe("2026-11-09");
     expect(parseMentionQuery("10.2.", TODAY).date).toBe("2027-02-10");

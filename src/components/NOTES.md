@@ -370,7 +370,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   a second box), a bar at the bottom says how many and "Insert" writes the
   links, one per class (`pickedTokens`): one Termin as `@[date time
 label]`, several as `@[day day … time? label]` (the time when they share
-  one), all dates of the class in the picker (more than one) as
+  one; one link per time where the days alone would name a Termin not
+  picked), all dates of the class in the picker (more than one) as
   `@[label]`. Enter with nothing picked inserts the first, highlighted row
   at once. Step 1: a row per class and weekday time of the active
   profile's grid (`seriesIn`, the lecture period widened to every listed
@@ -385,7 +386,8 @@ label]`, several as `@[day day … time? label]` (the time when they share
   exam with the same label are one), a month per line, "Pick all" above;
   picked dates filled, past ones muted AND struck through with a line of
   their own (user decision: `line-through` alone vanished in grey two-digit
-  numbers), the next one ringed, those already linked with the notes' icon.
+  numbers), the next one ringed, those already linked with the notes' icon,
+  with the start under each day once one day has several.
   Picks hold across both steps until the picker closes. Same two steps on
   every step (user decision). From the bar without a caret the links go on
   a line of their own at the end. "Pick in the timetable" was designed and
