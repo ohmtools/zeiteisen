@@ -49,6 +49,7 @@ import {
   mentionLabel,
   isOne,
   partsFor,
+  plainText,
   type MentionTarget,
 } from "@/lib/mentions";
 import { groupName } from "@/lib/primitives/group";
@@ -437,9 +438,7 @@ export function NotesSection({
                     tabIndex={-1}
                     className="my-1 md:my-0.5"
                     checked={task.done}
-                    aria-label={m.notes_task({
-                      text: pieces.map((piece) => piece.text).join(""),
-                    })}
+                    aria-label={m.notes_task({ text: plainText(pieces) })}
                     onCheckedChange={() => onChange(toggleTask(notes, task.at))}
                   />
                   <span
