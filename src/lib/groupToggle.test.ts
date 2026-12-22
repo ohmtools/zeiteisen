@@ -1,9 +1,11 @@
 import { expect, it } from "vitest";
-import { subject } from "@/lib/primitives/fixtures.test-util";
+import { profile, subject, timetable } from "@/lib/primitives/fixtures.test-util";
+import type { Profile } from "@/lib/primitives/profile";
 import { Subjects } from "@/lib/primitives/subject";
 import { categoriesOf } from "@/lib/primitives/tree";
 import {
   type Kept,
+  keptFollowed,
   keptPrefix,
   keptRenamed,
   toggleCategory,
@@ -72,6 +74,22 @@ it("toggles a whole category like a tri-state checkbox, keeping partial picks", 
 it("switches the groups that are off on with some on, leaving a partial one as it is", () => {
   const some = withEnabled(base, [1, 3], false);
   expect(enabled(apply(some, toggleCategory(some, category, new Map())))).toEqual([0, 2, 3]);
+});
+
+it("moves what is kept along when a profile, a timetable or both are renamed, here or in another tab", () => {
+  const plan = (name: string, timetableName: string) =>
+    profile(name, [timetable(timetableName, []), timetable("X", [])]);
+  const other = profile("Z", [timetable("T", [])]);
+  const kept = new Map<string, Kept>([
+    ["P\nT\n2.1", []],
+    ["Z\nT\n2.1", []],
+  ]);
+  const follow = (after: Profile[]) => [
+    ...keptFollowed(kept, [plan("P", "T"), other], after).keys(),
+  ];
+  expect(follow([plan("Q", "T"), other])).toEqual(["Q\nT\n2.1", "Z\nT\n2.1"]);
+  expect(follow([plan("P", "U"), other])).toEqual(["P\nU\n2.1", "Z\nT\n2.1"]);
+  expect(follow([plan("Q", "U"), other])).toEqual(["Q\nU\n2.1", "Z\nT\n2.1"]);
 });
 
 it("moves what is kept along with a renamed profile or timetable, and nothing else", () => {

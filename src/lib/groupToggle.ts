@@ -1,8 +1,9 @@
 import { groupName } from "@/lib/primitives/group";
 import { sameSubject, type Subject, type Subjects } from "@/lib/primitives/subject";
-import type { ProfileName } from "@/lib/primitives/profile";
+import type { Profile, ProfileName } from "@/lib/primitives/profile";
 import type { TimetableName, TimetableSubjectExtra } from "@/lib/primitives/timetable";
 import { stateOf, type CategoryNode, type GroupNode } from "@/lib/primitives/tree";
+import { renamedIn } from "@/lib/profileState";
 
 export type Kept = readonly { index: number; subject: Subject }[];
 
@@ -20,6 +21,25 @@ export function keptRenamed(
       value,
     ]),
   );
+}
+
+export function keptFollowed(
+  kept: ReadonlyMap<string, Kept>,
+  before: readonly Profile[],
+  after: readonly Profile[],
+): ReadonlyMap<string, Kept> {
+  const profile = renamedIn(before, after);
+  let next = profile
+    ? keptRenamed(kept, keptPrefix(profile.from.name), keptPrefix(profile.to.name))
+    : kept;
+  for (const now of after) {
+    const was = now === profile?.to ? profile.from : before.find((one) => one.name === now.name);
+    const timetable = was && renamedIn(was.timetables, now.timetables);
+    if (!timetable) continue;
+    const prefix = (name: TimetableName) => keptPrefix(now.name, name);
+    next = keptRenamed(next, prefix(timetable.from.name), prefix(timetable.to.name));
+  }
+  return next;
 }
 
 export type Toggle = {

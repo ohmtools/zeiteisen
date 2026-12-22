@@ -34,7 +34,7 @@ import { useProfiles } from "@/hooks/useProfiles";
 import { useReloadOnNewLink, useStripSharedUrl } from "@/hooks/useShareLink";
 import { Catalog, CatalogKind, degreeProgramOf } from "@/lib/primitives/catalog";
 import type { SubjectInformation } from "@/lib/primitives/meta";
-import { normalizeName, uniqueName } from "@/lib/primitives/name";
+import { uniqueName } from "@/lib/primitives/name";
 import { isKnownSharedProfile, type Profile, type ProfileName } from "@/lib/primitives/profile";
 import { Subjects, type Day, type Subject } from "@/lib/primitives/subject";
 import type { TimetableName } from "@/lib/primitives/timetable";
@@ -64,7 +64,7 @@ import {
 } from "@/lib/mentions";
 import { insertInline, insertLine } from "@/lib/notes";
 import { payloadFromLocation } from "@/lib/share";
-import { type Kept, keptPrefix, keptRenamed } from "@/lib/groupToggle";
+import { type Kept, keptFollowed } from "@/lib/groupToggle";
 import { sameHighlight, type Highlight, type SubjectRef } from "@/lib/link";
 import { useArea, usePanels } from "@/lib/ohmtools/open-state";
 import { toast } from "@/lib/ohmtools/toast";
@@ -209,6 +209,11 @@ export default function App() {
   }
   const [category, setCategory] = useState<CategoryRef | null>(null);
   const [kept, setKept] = useState<ReadonlyMap<string, Kept>>(new Map());
+  const [keptFor, setKeptFor] = useState(profiles.profiles);
+  if (keptFor !== profiles.profiles) {
+    setKeptFor(profiles.profiles);
+    setKept(keptFollowed(kept, keptFor, profiles.profiles));
+  }
   const [highlight, setHighlight] = useState<Highlight | null>(null);
   const [notesByKey, setNotesByKey] = useState(false);
   const openPanel = (next: Panel | null, { motion = true } = {}) => {
@@ -570,10 +575,7 @@ export default function App() {
         catalog={catalog}
         onSelect={profiles.select}
         onOpenAdd={() => setPicking("new-profile")}
-        onRename={(from, to) => {
-          profiles.rename(from, to);
-          setKept(keptRenamed(kept, keptPrefix(from), keptPrefix(normalizeName(to))));
-        }}
+        onRename={profiles.rename}
         onDuplicate={profiles.duplicate}
         onRemove={watchedProfiles.remove}
         onOpenImport={() => setImporting(true)}
@@ -640,11 +642,7 @@ export default function App() {
         onKept={setKept}
         updating={updating}
         onUpdate={setUpdating}
-        onRename={(from, to) => {
-          profiles.renameTimetable(from, to);
-          const prefix = (name: string) => keptPrefix(profiles.activeName, name);
-          setKept(keptRenamed(kept, prefix(from), prefix(normalizeName(to))));
-        }}
+        onRename={profiles.renameTimetable}
         onRemove={watchedProfiles.removeTimetable}
         onEdit={setEditing}
         onAddTimetables={() => setPicking("add")}

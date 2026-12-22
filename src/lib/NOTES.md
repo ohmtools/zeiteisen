@@ -105,7 +105,8 @@ re-implements primitive logic.
 - `groupToggle.ts` — what a group cell or a category's "all" icon switches,
   and the pick a partial group remembers while off (kept with its subjects,
   so an entry whose subject moved is dropped; App keeps it per profile and
-  timetable, `keptRenamed` moves it along with a rename).
+  timetable; `keptFollowed` compares the profiles before and after every change,
+  so it moves along with a rename in any tab: one name gone, one new).
 - `library.ts` — the picker's rows. ONE ROW PER SOURCE, never merged
   (user decision): each catalog file, every profile's copy, uploads, new empty
   timetables. A profile row copies its timetable WITH its `enabled` flags and
