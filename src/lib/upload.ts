@@ -47,11 +47,20 @@ function labelOf(node: unknown): string | undefined {
   return typeof label === "string" ? label : undefined;
 }
 
+// zod's locale leaves the primitives' own messages in English.
+const RULES: Record<string, () => string> = {
+  "lectureEnd must not be before lectureStart": m.upload_issue_lecture_end,
+  "endTime must be after startTime": m.upload_issue_end_time,
+  "group index exceeds its category": m.upload_issue_group_index,
+  "no ' right before , ] or }": m.upload_issue_apostrophe,
+};
+
 function issueDetails(error: z.core.$ZodError, json: unknown): string[] {
   return limit(
-    error.issues.map((issue) =>
-      issue.path.length > 0 ? `${formatPath(issue.path, json)}: ${issue.message}` : issue.message,
-    ),
+    error.issues.map((issue) => {
+      const message = RULES[issue.message]?.() ?? issue.message;
+      return issue.path.length > 0 ? `${formatPath(issue.path, json)}: ${message}` : message;
+    }),
   );
 }
 

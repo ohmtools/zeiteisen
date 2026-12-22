@@ -55,7 +55,8 @@ re-implements primitive logic.
   backups that read today). `toastUploadError` = the settings' error
   toast (zod details capped at 5 +
   "n more"). Runs `z.config(de() | en())` once: zod/mini ships no locale, so
-  messages read "Invalid input" wherever this module was not loaded. Off the
+  messages read "Invalid input" wherever this module was not loaded; the
+  primitives' own rules are worded here, by their message (`RULES`). Off the
   first load.
 - `notes.ts` — the notes' read view (read on every start and keystroke, so
   in linear time only): lines, links (http(s) and `www.` only, trailing
