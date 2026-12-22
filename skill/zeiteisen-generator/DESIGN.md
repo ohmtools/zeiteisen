@@ -175,6 +175,12 @@ deciding when to ask).
   first was read, so modules of later semesters had too few LP or none. Whether
   the columns add up (semesters) or not (variants) stays open: no LP then.
 
+- `parse_list.py`: with a type word or the code goes the separator beside it
+  (`Beispielfach - Praktikum`), and the type word stays where the name would end
+  in the middle (`inkl. Praktikum`, `1. Praktikum`). A hyphen on its word
+  (`Beispiel- Praktikum`) is part of a compound: as printed. So is a name that
+  lists several codes (`ABC / DEF Technik`).
+
 - `parse_studyplan.py`: a cell under `LP` that is no plain number (`24*`, `12+3`)
   is an issue, also in a row without SWS, which was taken for a group heading
   without a word; so is a heading without any parts. No number is picked out of

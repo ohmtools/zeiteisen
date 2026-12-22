@@ -18,7 +18,8 @@ What it does (rules: instructions.md in this folder, step 1):
      from the table; what can be either is an issue.
   3. Groups rows by code (exact spelling), cleans each name (drops a leading
      repetition of the code, drops trailing course-type words such as
-     "Praktikum" / "Übung", but not after an adjective; where the word before
+     "Praktikum" / "Übung", each with the dash or colon beside it, but not after
+     an adjective, `mit`, `inkl.` or a number like `1.`; where the word before
      can be a noun too, the name keeps the type word and is an issue), and
      picks one German name per code.
   4. Prints the rows per code, the chosen name, and ISSUES; writes
@@ -87,7 +88,16 @@ TYPE = r"[A-ZÄÖÜ][A-Za-zÄÖÜäöü]{0,3}(?:/[A-ZÄÖÜ][A-Za-zÄÖÜäöü]
 # "Beispiel-" / "und Musterkunde": the hyphen is part of the name, a space follows
 JOIN_WORDS = ("und", "u.", "oder", "bzw.", "sowie", "&")
 # no name ends with these: "Beispielfach mit Übung" stays whole
-LINKS = (*JOIN_WORDS, *"mit ohne in im zu zum zur der die das den dem des für".split())
+LINKS = (
+    *JOIN_WORDS,
+    *f"{WITH}|{DATIVE}".replace("\\", "").split("|"),
+    *"ohne in zur der die das den des für + inkl incl. einschl. samt nebst".split(),
+    *"ein eine einen einer eines als an auf durch über unter vor".split(),
+)
+# "Beispielfach - Praktikum", "Beispielfach: Übung"; in "Beispiel- Praktikum" the hyphen is the name's
+SEPARATOR = re.compile(r"(\s+[-–—/|]|\s*[:,;–—])+$")
+# "MOD3 - Beispielfach", "MOD3: Beispielfach", but not "ABC- und DEF-Technik"
+CODE_SEPARATOR = re.compile(r"\s*[:|]\s*|\s+[-–—]\s*|[-–—]\s+(?!(und|u\.|oder|bzw\.|sowie|&)\s)")
 
 
 def pages(pdf):
@@ -356,6 +366,13 @@ def without_code(code, name):
             squashed += ch.lower()
         if squashed == c:
             rest = n[i + 1 :]
+            separator = CODE_SEPARATOR.match(rest)
+            if separator:
+                n = rest[separator.end() :]
+                break
+            # "ABC / DEF Technik": the code is one of several in the name
+            if re.match(r"\s*[/,;+&]|\s+(und|oder)\s", rest):
+                break
             glued = rest[:1] not in ("", " ")
             # "mMOD5/2B Beispiel..." for code "mMOD5/2": the glued "B" belongs to another code; keep
             if glued and len(rest.split()[0]) <= 2:
@@ -364,7 +381,7 @@ def without_code(code, name):
             if glued and code[-1].isalpha() and rest[0].isalpha():
                 break
             # "ABC-Technik" for code "ABC": the code is part of a hyphenated compound
-            if glued and rest[0] == "-":
+            if glued and rest[0] in "-–—":
                 break
             n = rest.lstrip()
             break
@@ -376,15 +393,37 @@ def without_code(code, name):
 def clean_name(code, name, names=(), doubts=None):
     """`names`: the names of all rows; one that is there without the type word is a name of its own.
     `doubts` collects (doubt, word before the type word, read as an adjective, other name)."""
-    n = without_code(code, name)
+    return without_types(without_code(code, name), names, doubts)
+
+
+def is_no_name(rest, names):
+    """Whether a name without its type word, `rest`, ends in the middle: in "1." ("1. Praktikum"),
+    in "mit:" or in a list of type words ("mit Vorlesung, Übung"). Then the type word stays."""
+    cut = SEPARATOR.sub("", rest)
+    if not cut:
+        return False
+    last = cut.split()[-1]
+    if not re.search(r"[^\W\d_]", cut) or re.fullmatch(r"\d+\.", last):
+        return True
+    if cut == rest:
+        return False
+    listed = rest[-1] in ",/" and without_types(cut, names).split()[-1:]
+    return last.lower() in LINKS or bool(listed) and listed[0] in TYPE_WORDS
+
+
+def without_types(n, names=(), doubts=None):
     changed = True
     while changed:
         changed = False
         for t in TYPE_WORDS:
             if n.endswith(" " + t) or n == t:
-                rest = n[: -len(t)].rstrip()
+                printed = n[: -len(t)].rstrip()
+                if is_no_name(printed, names):
+                    break
+                rest = SEPARATOR.sub("", printed)
                 words = rest.split() or [""]
-                adjective, doubt = (False, 0) if rest in names else is_adjective(words, t)
+                noun = rest in names or rest != printed  # nothing before a separator describes the type word
+                adjective, doubt = (False, 0) if noun else is_adjective(words, t)
                 if doubt and doubts is not None:
                     doubts.append((doubt, words[-1], adjective, rest if adjective else n))
                 if adjective:
@@ -466,6 +505,7 @@ def main():
                     and current["ly"] is not None
                     and abs(y0 - current["ly"]) > 3
                     and current["name"][-1].endswith("-")
+                    and current["name"][-1] != "-"  # a dash: "Beispielfach -" / "Praktikum"
                     and text_.lower() not in JOIN_WORDS
                 ):
                     current["name"][-1] += text_
@@ -546,7 +586,7 @@ def main():
                 and not re.search(r"-\w*[a-zäöüß]{2}", first)
             ):
                 # decided rule: drop the other code ("mMOD5/2B Beispielfach B" -> "Beispielfach B")
-                old, chosen = chosen, chosen[len(first) :].strip()
+                old, chosen = chosen, re.sub(r"^\s*([-–—:|/,+]\s+)*", "", chosen[len(first) :])
                 issues.append(
                     f"INFO {code}: name started with a different code {first!r}, dropped it: {old!r} -> {chosen!r}"
                 )

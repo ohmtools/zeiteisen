@@ -123,8 +123,11 @@ List rules (already decided, don't ask):
   doesn't (`Beispielkalender Seminar`, `Propeller Übung`). An adjective's
   ending fits the type word. Where a noun's does too (`Begleitende Übung`,
   `Legende Übung`), the parser can't tell and keeps the type word: decide by
-  the word's meaning. After `mit`, `und` and the like it always stays
-  (`Beispielfach mit Übung`).
+  the word's meaning. After `mit`, `inkl.`, `und`, `+` and the like it always stays
+  (`Beispielfach mit Übung`), as it does after an ordinal or where no letter is
+  left without it (`1. Praktikum`). A dash, colon, comma or slash between the
+  name and the dropped code or type word goes too (`MOD3 - Beispielfach`,
+  `Beispielfach: Übung` = `Beispielfach`).
   Type words in the middle stay (`Beispielfach Praktikum Nachzügler`).
 - Pick the name per code: if all cleaned names agree, use it; otherwise the
   name of the one row whose `Typ` contains `SU`.
