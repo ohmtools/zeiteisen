@@ -55,10 +55,16 @@ function storedTexts(): Stored | null {
 }
 
 function putBack(before: Stored): void {
-  const changed = before.filter(([key, text]) => localStorage.getItem(key) !== text);
-  for (const [key] of changed) localStorage.removeItem(key);
-  for (const [key, text] of changed) {
-    if (text === null) continue;
+  const changed = before
+    .map(([key, text]) => ({ key, text, now: localStorage.getItem(key) }))
+    .filter(({ text, now }) => now !== text)
+    .map((one) => ({ ...one, growth: (one.text?.length ?? 0) - (one.now?.length ?? 0) }))
+    .sort((a, b) => a.growth - b.growth);
+  for (const { key, text } of changed) {
+    if (text === null) {
+      localStorage.removeItem(key);
+      continue;
+    }
     try {
       localStorage.setItem(key, text);
     } catch {

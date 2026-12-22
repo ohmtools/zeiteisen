@@ -111,6 +111,32 @@ test("a full storage gets back exactly the keys it had, no room needed for missi
   expect(localStorage.length).toBe(2);
 });
 
+test("a refused restore never lets a key vanish on the way: another tab would save its defaults over it", () => {
+  const texts = () =>
+    Object.fromEntries(
+      Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)!).map((key) => [
+        key,
+        localStorage.getItem(key),
+      ]),
+    );
+  const before = texts();
+  const backup = { ...onDevice, profiles: [profile("New", [])], active: "New", notes: "new" };
+  const write = localStorage.setItem.bind(localStorage);
+  const remove = vi.spyOn(localStorage, "removeItem");
+  const writesOfOneRestore = 9;
+  for (let refused = 1; refused <= writesOfOneRestore; refused++) {
+    let count = 0;
+    vi.spyOn(localStorage, "setItem").mockImplementation((key, value) => {
+      count++;
+      if (count === refused) throw new Error("quota");
+      write(key, value);
+    });
+    expect(restoreBackup(backup)).toBe(false);
+    expect(texts()).toEqual(before);
+  }
+  expect(remove).not.toHaveBeenCalled();
+});
+
 test("a backup reading another catalog, or none, drops the cached one", () => {
   for (const other of [
     { catalogUrl: "https://example.org/catalog/" },

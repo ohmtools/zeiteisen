@@ -169,7 +169,9 @@ re-implements primitive logic.
   app state and reads storage). A restore
   writes storage (a refused write puts every key back as it was, as its raw
   text and a missing one missing: written anew they need more room than there
-  was, so storage and the running page agree) and reloads the page, because every hook read its
+  was, so storage and the running page agree; nothing that comes back is
+  removed first, what shrinks is written before what grows: another tab that
+  reads a key as gone saves its defaults over the profiles) and reloads the page, because every hook read its
   state on the first render. A backup reading another catalog URL (or `ignore`)
   empties the catalog cache too, as the settings' switch does. From the write
   to the reload no catalog refresh lands (`setLeaving`, `refresh.ts`).
