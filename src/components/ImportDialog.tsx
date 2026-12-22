@@ -342,33 +342,21 @@ export function ImportDialog({
                 if (selected.length > 0) void upload(selected);
               }}
             />
-            {missing ? (
-              <>
-                {!waiting && (
-                  <p className="text-sm text-muted-foreground">{m.import_missing_hint()}</p>
-                )}
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="self-start"
-                  onClick={() => uploadInput.current?.click()}
-                >
-                  <Upload data-icon="inline-start" />
-                  {m.import_upload()}
-                </Button>
-              </>
-            ) : (
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className="self-start"
-                title={m.import_upload()}
-                aria-label={m.import_upload()}
-                onClick={() => uploadInput.current?.click()}
-              >
-                <Upload />
-              </Button>
+            {missing && !waiting && (
+              <p className="text-sm text-muted-foreground">{m.import_missing_hint()}</p>
             )}
+            {/* One button for both looks: another one would drop the keyboard focus. */}
+            <Button
+              variant={missing ? "secondary" : "ghost"}
+              size={missing ? "sm" : "icon-sm"}
+              className="self-start"
+              title={missing ? undefined : m.import_upload()}
+              aria-label={m.import_upload()}
+              onClick={() => uploadInput.current?.click()}
+            >
+              <Upload data-icon={missing ? "inline-start" : undefined} />
+              {missing && m.import_upload()}
+            </Button>
           </div>
         </div>
       )}
