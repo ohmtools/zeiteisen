@@ -689,6 +689,8 @@ label]`, several as `@[day day … time? label]` (the time when they share
   file on the device, by its bare name, after the name because it decides the
   name hints). The draft's own value stays listed even when its file is not
   on the device, so an edit never drops it silently.
+- `SuggestInput` counts as open only while a suggestion fits: Base UI hides
+  the rest of the form from screen readers as long as the list is open.
 - Screen readers: each category ruler is a `group` labelled by its category
   line; a cell with some of its classes picked is `aria-pressed="mixed"`. The
   icon buttons name their timetable ("Download BEI3"). The jump's flash and

@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { Input } from "@/components/ui/input";
 
@@ -13,21 +13,33 @@ type Props = Omit<ComponentProps<typeof Input>, "value" | "onChange"> & {
   suggestions: readonly Suggestion[];
 };
 
+function matches(item: Suggestion, query: string): boolean {
+  const wanted = query.trim().toLowerCase();
+  if (!wanted) return true;
+  return (
+    item.value.toLowerCase().includes(wanted) ||
+    (item.hint?.toLowerCase().includes(wanted) ?? false)
+  );
+}
+
 export function SuggestInput({ value, onValueChange, suggestions, ...props }: Props) {
+  const [open, setOpen] = useState(false);
+  // An open list without a match shows nothing, yet Base UI hides the rest of
+  // the form from screen readers. The next letter typed opens it again.
+  if (open && !suggestions.some((item) => matches(item, value))) setOpen(false);
+
   return (
     <Autocomplete.Root
       items={suggestions}
       value={value}
-      onValueChange={onValueChange}
-      itemToStringValue={(item: Suggestion) => item.value}
-      filter={(item: Suggestion, query: string) => {
-        const wanted = query.trim().toLowerCase();
-        if (!wanted) return true;
-        return (
-          item.value.toLowerCase().includes(wanted) ||
-          (item.hint?.toLowerCase().includes(wanted) ?? false)
-        );
+      onValueChange={(next, { reason }) => {
+        // Esc with the list closed is the dialog's, it does not empty the field.
+        if (reason !== "escape-key") onValueChange(next);
       }}
+      open={open}
+      onOpenChange={setOpen}
+      itemToStringValue={(item: Suggestion) => item.value}
+      filter={matches}
       limit={50}
       openOnInputClick
     >
