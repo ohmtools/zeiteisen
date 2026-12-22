@@ -145,6 +145,20 @@ export function NotesSection({
   const scrolledTo = useRef(0);
   const [picking, setPicking] = useState<Target | null>(null);
   const [linking, setLinking] = useState<{ target: LinkTarget; label: string } | null>(null);
+  // Step by step: over several changes at once the place would be lost.
+  if (picking && picking.at !== null && picking.notes !== notes) {
+    const range = { from: picking.at, to: picking.at + picking.replace };
+    const moved = movedRange(picking.notes, notes, range);
+    setPicking({
+      at: moved && moved.from,
+      replace: moved ? picking.replace : 0,
+      notes,
+    });
+  }
+  if (linking?.target && linking.target.notes !== notes) {
+    const moved = movedRange(linking.target.notes, notes, linking.target);
+    setLinking({ ...linking, target: moved && { ...moved, notes } });
+  }
   const inserting = (picking?.at ?? linking?.target ?? null) !== null;
   const showTextarea = editing || inserting || notes === "";
   useLayoutEffect(() => {
@@ -271,22 +285,16 @@ export function NotesSection({
     const textarea = textareaRef.current;
     if (!textarea || !typeOver(textarea, text)) onChange(text);
   };
-  const pickingRange = () =>
-    picking && picking.at !== null
-      ? movedRange(picking.notes, notes, { from: picking.at, to: picking.at + picking.replace })
-      : null;
-  const linkingRange = () =>
-    linking?.target ? movedRange(linking.target.notes, notes, linking.target) : null;
   const pick = (token: string) => {
-    const target = pickingRange();
+    const target = picking;
     setPicking(null);
-    if (!target) {
+    if (!target || target.at === null) {
       const line = insertLine(notes, notes.length, "");
       apply(insertInline(line.text, line.caret, token));
       return;
     }
-    const replace = notes[target.from] === "@" ? target.to - target.from : 0;
-    apply(insertInline(notes, target.from, token, replace));
+    const replace = target.replace > 0 && notes[target.at] === "@" ? target.replace : 0;
+    apply(insertInline(notes, target.at, token, replace));
   };
   const dropKeyboard = () => {
     if (narrow) textareaRef.current?.blur();
@@ -310,7 +318,7 @@ export function NotesSection({
     dropKeyboard();
   };
   const insertNamedLink = (label: string, url: string) => {
-    const target = linkingRange();
+    const target = linking?.target ?? null;
     const line = target ? null : insertLine(notes, notes.length, "");
     const result = line
       ? insertLink(line.text, line.caret, line.caret, label, url)
@@ -320,7 +328,7 @@ export function NotesSection({
     apply(result);
   };
   const cancelLink = () => {
-    const target = linkingRange();
+    const target = linking?.target ?? null;
     setLinking(null);
     if (target) {
       pending.current = { from: target.from, at: target.to, scrollTop: scrolledTo.current };
@@ -329,10 +337,10 @@ export function NotesSection({
   };
 
   const cancelPicking = () => {
-    const target = pickingRange();
+    const target = picking;
     setPicking(null);
-    if (target) {
-      pending.current = { at: target.to, scrollTop: scrolledTo.current };
+    if (target && target.at !== null) {
+      pending.current = { at: target.at + target.replace, scrollTop: scrolledTo.current };
       setEditing(true);
     }
   };
