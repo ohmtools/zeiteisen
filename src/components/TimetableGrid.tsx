@@ -40,7 +40,7 @@ import {
 } from "@/lib/layout";
 import { isHighlighted, type Highlight } from "@/lib/link";
 import type { Step } from "@/lib/ohmtools/steps";
-import { slideIn } from "@/lib/ohmtools/motion";
+import { reducedMotion, slideIn } from "@/lib/ohmtools/motion";
 import { firstAxis, swipeDirection, swipeStep } from "@/lib/swipe";
 import { dateOf, dayName as dayLabel, shortDate } from "@/lib/subjects";
 
@@ -120,7 +120,7 @@ export function TimetableGrid({
     const frame = requestAnimationFrame(() =>
       rootRef.current
         ?.querySelector("[data-flash]")
-        ?.scrollIntoView({ block: "nearest", behavior: "smooth" }),
+        ?.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" }),
     );
     return () => cancelAnimationFrame(frame);
   }, [flashNonce]);
