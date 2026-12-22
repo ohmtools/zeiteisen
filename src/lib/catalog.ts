@@ -14,8 +14,17 @@ import type { OwnDegreeFile } from "@/lib/primitives/storage";
 export const DEFAULT_CATALOG_URL =
   (import.meta.env.VITE_CATALOG_URL as string | undefined) ?? "catalog/";
 
+export function defaultCatalogHref(): string {
+  return new URL(DEFAULT_CATALOG_URL, appRoot()).href;
+}
+
 export function catalogFetcher(url: string | null): FetchJson {
-  return httpFetcher(url ?? new URL(DEFAULT_CATALOG_URL, appRoot()).href);
+  return httpFetcher(url ?? defaultCatalogHref());
+}
+
+export function isOwnCatalog(url: string | null): boolean {
+  const folder = (href: string) => href.replace(/\/$/, "");
+  return url !== null && folder(url) !== folder(defaultCatalogHref());
 }
 
 export function readableFiles(index: CatalogIndex, fetchJson: FetchJson): FetchJson {

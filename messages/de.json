@@ -132,6 +132,7 @@
   "share_warning_copy": "Link trotzdem kopieren",
   "share_warning_description": "Diese Stundenpläne lassen sich über den Link allein nicht öffnen. Lade sie herunter und schick die Dateien zusammen mit dem Link.",
   "share_warning_download": "{name}.timetable herunterladen",
+  "share_warning_own_catalog": "Der Link enthält deine eigene Katalog-URL nicht. Schick die Dateien mit. Nur wer dieselbe Katalog-URL eingestellt hat, braucht die Stundenpläne aus diesem Katalog nicht.",
   "share_warning_title": "Diese Stundenpläne mitschicken",
   "slot_dates": "{count} Termine",
   "slot_dates_from": "{count} Termine ab {start}",

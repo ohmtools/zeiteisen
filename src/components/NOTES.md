@@ -191,7 +191,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   the lecture period also holds listed dates outside it; classes without a
   weekday are named in a warning toast (`src/lib/NOTES.md`, `ics.ts`). Link
   warns first when a timetable is outside the catalog (the receiver needs its
-  file); past `MAX_SHARE_LENGTH` it is disabled and the profile file becomes
+  file), and always with a catalog URL of one's own (user decision,
+  2026-12-22): the link does not carry the address, so the list then names
+  every timetable; past `MAX_SHARE_LENGTH` it is disabled and the profile file becomes
   the obvious fallback. ICS without dates asks for the range; Export stays
   off while a year is half typed (the field reads year 2, then 20, …).
 - Transient feedback is a toast (`toast()` from `@/lib/ohmtools/toast`),

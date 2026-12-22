@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { profile, subject, timetable } from "@/lib/primitives/fixtures.test-util";
+import { afterEach, describe, expect, it, test, vi } from "vitest";
+import { fakeCatalog, profile, subject, timetable } from "@/lib/primitives/fixtures.test-util";
 import { getSharedTimetables, parseProfileFile } from "@/lib/primitives/profile";
 import {
   MAX_SHARE_LENGTH,
@@ -9,6 +9,7 @@ import {
   payloadFromLocation,
   profileFileText,
   shareUrl,
+  timetablesToSend,
 } from "@/lib/share";
 
 const first = timetable("BEI1", [subject("M1"), subject("PH")]);
@@ -140,4 +141,14 @@ it("grows with the number of timetables, not their size: four semesters stay far
   );
   expect(encodeShare(big)).toContain(".");
   expect(encodeShare(big).length).toBeLessThan(MAX_SHARE_LENGTH / 2);
+});
+
+test("with a catalog of one's own the receiver needs its timetables too", () => {
+  const listed = [subject("M1")];
+  const { catalog } = fakeCatalog({ "timetables/BEI3.json": listed });
+  const mixed = profile("Mixed", [timetable("BEI3", listed), timetable("Mine", [subject("ET1")])]);
+  const names = (ownCatalog: boolean) =>
+    timetablesToSend(mixed, catalog, ownCatalog).map((one) => one.name);
+  expect(names(false)).toEqual(["Mine"]);
+  expect(names(true)).toEqual(["BEI3", "Mine"]);
 });

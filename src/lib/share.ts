@@ -1,8 +1,18 @@
 import { parseQuery, withQuery } from "ufo";
 import * as z from "zod/mini";
 import { appRoot } from "@/lib/catalog";
-import { getProfileFile, getSharedTimetables, type Profile } from "@/lib/primitives/profile";
-import { sharedTimetableSchema, type SharedTimetable } from "@/lib/primitives/timetable";
+import type { Catalog } from "@/lib/primitives/catalog";
+import {
+  getProfileFile,
+  getSharedTimetables,
+  timetablesOutsideCatalog,
+  type Profile,
+} from "@/lib/primitives/profile";
+import {
+  sharedTimetableSchema,
+  type SharedTimetable,
+  type Timetable,
+} from "@/lib/primitives/timetable";
 
 type ShareEnvelope = { v: 1; timetables: SharedTimetable[] };
 
@@ -59,6 +69,14 @@ export function payloadFromLocation(): SharedTimetable[] | null {
 
 export function shareUrl(query: string): string {
   return `${appRoot()}s/#${query}`;
+}
+
+export function timetablesToSend(
+  profile: Profile,
+  catalog: Catalog,
+  ownCatalog: boolean,
+): Timetable[] {
+  return ownCatalog ? profile.timetables : timetablesOutsideCatalog(profile, catalog);
 }
 
 export function profileFileText(profile: Profile): string {

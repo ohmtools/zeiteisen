@@ -5,6 +5,7 @@ import {
   catalogNews,
   frozenIndex,
   readableFiles,
+  isOwnCatalog,
 } from "@/lib/catalog";
 import {
   Catalog,
@@ -157,4 +158,12 @@ test("frozen, locations and degrees the catalog dropped or renamed stay in use",
   const { cache: auto } = await refreshCache(after, catalog);
   expect(Object.keys(auto.files)).toEqual(["places.json"]);
   expect(frozenIndex(emptyCatalogCache, catalog.index!)).toBe(catalog.index);
+});
+
+test("an address that is the default one, typed out, is no catalog of one's own", () => {
+  vi.stubGlobal("window", { location: { origin: "https://example.org" } });
+  expect(isOwnCatalog(null)).toBe(false);
+  expect(isOwnCatalog("https://example.org/catalog/")).toBe(false);
+  expect(isOwnCatalog("https://example.org/catalog")).toBe(false);
+  expect(isOwnCatalog("https://other.example/catalog/")).toBe(true);
 });

@@ -51,7 +51,7 @@ import {
   weekFilterMatches,
   type WeekFilter,
 } from "@/lib/layout";
-import { DEFAULT_CATALOG_URL } from "@/lib/catalog";
+import { DEFAULT_CATALOG_URL, isOwnCatalog } from "@/lib/catalog";
 import {
   dayOfDate,
   followMentions,
@@ -594,6 +594,7 @@ export default function App() {
         activeName={profiles.activeName}
         dates={dates.dates}
         catalog={catalog}
+        ownCatalog={isOwnCatalog(sources.url)}
         onSelect={profiles.select}
         onOpenAdd={() => setPicking("new-profile")}
         onRename={profiles.rename}

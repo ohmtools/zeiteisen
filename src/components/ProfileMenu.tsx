@@ -15,6 +15,7 @@ type Props = {
   activeName: string;
   dates: SemesterDates | null;
   catalog: Catalog;
+  ownCatalog: boolean;
   onSelect: (name: string) => void;
   onOpenAdd: () => void;
   onRename: (from: string, to: string) => void;
@@ -28,6 +29,7 @@ export function ProfileMenu({
   activeName,
   dates,
   catalog,
+  ownCatalog,
   onSelect,
   onOpenAdd,
   onRename,
@@ -108,7 +110,7 @@ export function ProfileMenu({
         <span className="text-xs text-muted-foreground">
           {m.profile_export({ name: activeName })}
         </span>
-        <ExportButtons dates={dates} profile={active} catalog={catalog} />
+        <ExportButtons dates={dates} profile={active} catalog={catalog} ownCatalog={ownCatalog} />
       </div>
     </div>
   );
