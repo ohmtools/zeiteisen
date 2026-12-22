@@ -700,7 +700,8 @@ label]`, several as `@[day day … time? label]` (the time when they share
 
 - `TimetablePickerDialog` is the ONLY way a timetable enters a profile (new
   profile or add), one row per source (see `src/lib/NOTES.md`): a search,
-  then new rows (uploads, empties), the catalog by folder ("Catalog · B-EI",
+  then new rows (uploads, empties; never searched away: nothing would seem to
+  happen), the catalog by folder ("Catalog · B-EI",
   its top level first) with its change date, then "From other profiles" ("Copy from “X” · 14 of 40
   picked"). Content the profile holds already is greyed out ("Already in the
   profile"); the profile's own copies are not listed. Below: "Empty

@@ -101,6 +101,13 @@ export function libraryRows({
   return [...fresh, ...sorted];
 }
 
+// What was added in the dialog itself stays in sight, whatever is searched.
+export function matchesSearch(row: LibraryRow, query: string, locale: string): boolean {
+  if (row.kind === "empty" || row.kind === "upload") return true;
+  const lower = (text: string) => text.toLocaleLowerCase(locale);
+  return lower(row.name).includes(lower(query.trim()));
+}
+
 export function folderOf(row: LibraryRow): string {
   const { origin } = row.source;
   if (row.kind !== "catalog" || origin.kind !== "catalog") return "";
