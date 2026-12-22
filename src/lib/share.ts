@@ -16,6 +16,9 @@ export const MAX_SHARE_LENGTH = 1500;
 
 const SEPARATOR = ".";
 
+// What base64url never holds; opened links carry it percent-encoded.
+const TRAILING_TEXT = /(?:%(?!2D|5F)[\dA-F]{2}|[^\w-])+$/i;
+
 export function encodeShare(profile: Profile): string {
   const t = getSharedTimetables(profile).map(({ hash, subjects }) =>
     subjects === undefined ? hash : hash + SEPARATOR + subjects,
@@ -47,7 +50,7 @@ export function decodeShareInput(input: string): SharedTimetable[] | null {
   const link = text.indexOf("#v=");
   const at = link < 0 ? text.indexOf("#") : link;
   const [query] = (at < 0 ? text : text.slice(at + 1)).split(/\s/);
-  return decodeShare(query.replace(/[.,;:!?)\]>'"]+$/, ""));
+  return decodeShare(query.replace(TRAILING_TEXT, ""));
 }
 
 export function payloadFromLocation(): SharedTimetable[] | null {
