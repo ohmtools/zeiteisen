@@ -1,5 +1,6 @@
 import {
   getLocale as currentLocale,
+  getLocaleForUrl,
   localStorageKey,
   overwriteGetLocale,
   setLocale,
@@ -12,8 +13,9 @@ export { baseLocale, getLocale, locales } from "@paraglide/runtime.js";
 export type { Locale } from "@paraglide/runtime.js";
 
 // Paraglide would read localStorage again for every message. Every locale
-// change reloads the page, so its first answer holds.
-const resolveLocale = currentLocale;
+// change reloads the page, so its first answer holds. Its own `getLocale` also
+// stores what it detected as if it were chosen; the URL plays no part here.
+const resolveLocale = () => getLocaleForUrl("/");
 let pageLocale: Locale | undefined;
 overwriteGetLocale(() => (pageLocale ??= resolveLocale()));
 

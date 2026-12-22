@@ -88,11 +88,16 @@
   catalog / dates files, never a message.
 - A page keeps the locale it started with: `src/i18n.ts` overwrites
   paraglide's `getLocale` with the first answer, because paraglide otherwise
-  re-reads localStorage on every message (thousands per full grid render). It
+  re-reads localStorage on every message (thousands per full grid render). A
+  language only detected is never stored (user decision, 2026-12-22): paraglide's
+  own `getLocale` writes its first answer as if it were chosen, so the locale is
+  resolved with `getLocaleForUrl`, which only reads. `PARAGLIDE_LOCALE` is there
+  once the user picked one in the settings; one an earlier version stored counts
+  as picked. It
   is safe only because every locale change reloads: `changeLocale` (not where the browser
   refuses to store the choice: the reload would bring the old language back
   and take what was never saved along), another tab's switch (`followLocaleOfOtherTabs`, from `main.tsx`, which compares with
-  paraglide's own uncached resolver), a restored backup and "Delete data…".
+  the same uncached resolver), a restored backup and "Delete data…".
   Anything new that changes the locale without a reload breaks this.
 - A `{count}` that can be 1 is a plural variant (`declarations`,
   `countPlural=one` / `other`, see `picker_added`), not a second message.
