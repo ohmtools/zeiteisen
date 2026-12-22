@@ -269,6 +269,14 @@ export function insertInline(
   return { text: before + inserted + after, caret: before.length + inserted.length };
 }
 
+export function linkRange(text: string, from: number, to: number): { from: number; to: number } {
+  const start = from === 0 ? 0 : text.lastIndexOf("\n", from - 1) + 1;
+  const line = text.slice(start).split("\n", 1)[0];
+  const mark = TASK.exec(line) ?? HEADING.exec(line);
+  const first = Math.max(from, start + (mark?.[0].length ?? 0));
+  return { from: first, to: Math.max(first, to) };
+}
+
 export function insertLink(
   text: string,
   from: number,
@@ -282,6 +290,7 @@ export function insertLink(
   const name = own.replace(/\[/g, "(").replace(/\]/g, ")");
   const address = href.replace(/\(/g, "%28").replace(/\)/g, "%29");
   const token = own === href && trimLink(address) === address ? address : `[${name}](${address})`;
+  ({ from, to } = linkRange(text, from, to));
   while (to > from && /\s/.test(text[to - 1])) to--;
   while (from < to && /\s/.test(text[from])) from++;
   const before = text.slice(0, from);

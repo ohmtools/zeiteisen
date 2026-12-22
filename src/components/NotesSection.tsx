@@ -57,6 +57,7 @@ import {
   insertLine,
   insertLink,
   linkHref,
+  linkRange,
   notesFromFile,
   notesLines,
   opensMention,
@@ -223,7 +224,8 @@ export function NotesSection({
     const textarea = textareaRef.current;
     const focused = textarea !== null && document.activeElement === textarea;
     const target = focused ? { from: textarea.selectionStart, to: textarea.selectionEnd } : null;
-    setLinking({ target, label: target ? notes.slice(target.from, target.to) : "" });
+    const range = target && linkRange(notes, target.from, target.to);
+    setLinking({ target, label: range ? notes.slice(range.from, range.to) : "" });
     setLinkKey((key) => key + 1);
     dropKeyboard();
   };

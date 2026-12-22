@@ -298,7 +298,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   with "Text" (the selection, if any) and "Address" (`https://` added when
   no scheme is typed; anything but http(s) refused, `linkHref`). "Insert" writes
   `[text](url)` in place of the selection (the space around it stays, the
-  line break a triple click takes along too), or at the caret, spaced like
+  line break a triple click takes along too, and so does the line's `- [ ] `
+  or `# `, `linkRange`), or at the caret, spaced like
   a Termin link (`insertLink`); without text the bare address, as its own
   text where its last character would not count to it ("…/U.S."); without a
   caret on a line of its own at the end. Brackets in the text turn round,

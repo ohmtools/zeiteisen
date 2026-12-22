@@ -4,6 +4,7 @@ import {
   insertLine,
   insertLink,
   linkHref,
+  linkRange,
   notesFromFile,
   notesLines,
   opensMention,
@@ -231,6 +232,19 @@ describe("insertLink", () => {
     const { text } = insertLink("", 0, 0, "a [b]", "https://w.org/A_(B)")!;
     expect(text).toBe("[a (b)](https://w.org/A_%28B%29) ");
     expect(notesLines(text)[0].pieces[0]).toMatchObject({ kind: "link", text: "a (b)" });
+  });
+
+  it("keeps the mark of a task or heading whose whole line is selected", () => {
+    const task = "- [ ] read\nend";
+    expect(linkRange(task, 0, 11)).toEqual({ from: 6, to: 11 });
+    expect(insertLink(task, 0, 11, "read", "a.de")!.text).toBe("- [ ] [read](https://a.de/)\nend");
+    expect(insertLink("a\n  * [x] b", 2, 11, "b", "a.de")!.text).toBe(
+      "a\n  * [x] [b](https://a.de/) ",
+    );
+    expect(insertLink("## Exam", 0, 7, "Exam", "a.de")!.text).toBe("## [Exam](https://a.de/) ");
+    expect(insertLink("- [ ] ", 0, 6, "b", "a.de")!.text).toBe("- [ ] [b](https://a.de/) ");
+    expect(linkRange("\n- [ ] a", 0, 0)).toEqual({ from: 0, to: 0 });
+    expect(linkRange("- [ ] a b", 8, 9)).toEqual({ from: 8, to: 9 });
   });
 
   it("refuses anything but an http(s) address", () => {
