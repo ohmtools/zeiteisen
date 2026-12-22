@@ -171,6 +171,10 @@ deciding when to ask).
 
 ## 10. Change log
 
+- `parse.py` assigns words, not whole `pdftotext` lines, to the boxes they start
+  in: a name as wide as its box was one line with the neighbour's, which then
+  had none. Pieces that can have run over the edge are an issue.
+
 - `parse.py`: between two rows drawn closer together than its tolerance, a class
   starts with the lower row (`9:45`, not `9:30`) and ends with the upper one.
   Time labels that share a line merge into one box: an issue of its own.

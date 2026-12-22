@@ -11,7 +11,8 @@ What it does (see instructions.md in this folder for the rules it implements):
   2. Uses boxes labelled with a time range (8:00-9:30, 8.00 - 9.30, ...) as
      the row grid and boxes labelled with a day (German or English, plus a
      Saturday/block column) as day columns.
-  3. Assigns text-layer lines (pdftotext -bbox-layout) to boxes by centre.
+  3. Assigns text-layer lines (pdftotext -bbox-layout) to boxes by centre,
+     after cutting those that run on from one box into the next.
   4. Parses each box (prefix, NAME:KIND:GROUP, brackets, professors, room,
      #bei Bedarf) and converts box edges to times (linear interpolation,
      rounded to 15 min, gaps snap to the nearer row boundary). A cell that
@@ -153,6 +154,18 @@ def find_boxes(img):
     return [], []
 
 
+BOUNDS = {"x0": "xMin", "y0": "yMin", "x1": "xMax", "y1": "yMax"}
+
+
+def line_of(words):
+    """A line of text from its words, with the bounds of all of them."""
+    return {
+        "text": " ".join(w["text"] or "" for w in words),
+        **{b: (min if b in ("x0", "y0") else max)(w[b] for w in words) for b in BOUNDS},
+        "words": words,
+    }
+
+
 def text_lines(pdf):
     xml = subprocess.run(
         ["pdftotext", "-enc", "UTF-8", "-bbox-layout", "-f", "1", "-l", "1", str(pdf), "-"],
@@ -166,17 +179,11 @@ def text_lines(pdf):
         ws = list(ln.iter("word"))
         if not ws:
             continue
-        xs = [float(w.get(k)) * SCALE for w in ws for k in ("xMin", "xMax")]
-        ys = [float(w.get(k)) * SCALE for w in ws for k in ("yMin", "yMax")]
-        lines.append(
-            {
-                "text": " ".join(w.text for w in ws),
-                "x0": min(xs),
-                "y0": min(ys),
-                "x1": max(xs),
-                "y1": max(ys),
-            }
-        )
+        words = [
+            {"text": w.text, **{b: float(w.get(k)) * SCALE for b, k in BOUNDS.items()}}
+            for w in ws
+        ]
+        lines.append(line_of(words))
     return lines
 
 
@@ -195,6 +202,98 @@ def inside(line, box):
     x0, y0, x1, y1 = box
     cx, cy = (line["x0"] + line["x1"]) / 2, (line["y0"] + line["y1"]) / 2
     return x0 < cx < x1 and y0 < cy < y1
+
+
+def direction(line, others):
+    """Which way a line is read: "right", "up" or "down" (rotated text). A short word ("Li") is
+    as high as it is wide: it is read like the longest of the `others` in its box."""
+    longest = max([line, *others], key=lambda l: len(l["text"])) if len(line["text"]) < 4 else line
+    if longest["y1"] - longest["y0"] <= longest["x1"] - longest["x0"]:
+        return "right"
+    return "down" if longest["words"][0]["y0"] < longest["words"][-1]["y0"] else "up"
+
+
+def reading_span(word, way):
+    """Where a word starts and ends in the direction it is read (negative upwards)."""
+    if way == "right":
+        return word["x0"], word["x1"]
+    return (word["y0"], word["y1"]) if way == "down" else (-word["y1"], -word["y0"])
+
+
+def height_span(line, way):
+    """The extent of a line across the direction it is read."""
+    return (line["y0"], line["y1"]) if way == "right" else (line["x0"], line["x1"])
+
+
+def lines_by_box(lines, boxes, issues):
+    """The lines as the boxes hold them. pdftotext makes one line of words that stand close
+    together, also across the edge of a box, and can then leave the rest of a name on a line of
+    its own. A word belongs to the box it starts in; where words can have run into the next box,
+    that is an issue."""
+    out, pieces, cuts, overruns = [], [], [], []
+
+    def box_at(word, way, along):
+        x, y = (word["x0"] + word["x1"]) / 2, (word["y0"] + word["y1"]) / 2
+        x, y = (along, y) if way == "right" else (x, abs(along))
+        return next((b for b in boxes if b[0] < x < b[2] and b[1] < y < b[3]), None)
+
+    def join(piece, way, box):
+        """Add a piece to the text it goes on from in its box; whether there is such text."""
+        start = reading_span(piece["words"][0], way)[0]
+        low, high = height_span(piece, way)
+        for i, (l, l_way) in enumerate(out):
+            gap = start - reading_span(l["words"][-1], way)[1]
+            l_low, l_high = height_span(l, way)
+            level = l_way == way and abs(l_low - low) < 3 and abs(l_high - high) < 3
+            if level and -1 < gap < 0.6 * (high - low) and inside(l, box):
+                out[i] = (line_of(l["words"] + piece["words"]), way)
+                return True
+        return False
+
+    for l in lines:
+        home = next((b for b in boxes if inside(l, b)), None)
+        way = direction(l, [o for o in lines if home and inside(o, home)])
+        parts, box = [[]], None
+        for w in l["words"]:
+            start, end = reading_span(w, way)
+            here, after = box_at(w, way, start + 1), box_at(w, way, end)
+            if here and box and here != box:
+                parts.append([])
+            box = here or box
+            parts[-1].append(w)
+            if after and box and after != box:
+                overruns.append((after, end, w, way))
+        for i, words in enumerate(parts):
+            pieces.append((line_of(words) if len(parts) > 1 else l, way, i > 0))
+    pieces.sort(key=lambda p: reading_span(p[0]["words"][0], p[1])[0])
+    for piece, way, cut in pieces:
+        box = next((b for b in boxes if inside(piece, b)), None)
+        if not (box and join(piece, way, box)):
+            out.append((piece, way))
+            if cut and box:
+                cuts.append((box, piece, way))
+
+    def held(box, way):
+        return [l for l, l_way in out if l_way == way and inside(l, box)]
+
+    for box, piece, way in cuts:
+        start = reading_span(piece["words"][0], way)[0]
+        others = [l for l in held(box, way) if l["words"][0] is not piece["words"][0]]
+        if not any(abs(reading_span(l["words"][0], way)[0] - start) < 4 for l in others):
+            issues.append(
+                f"text {piece['text']!r} at the edge of box@x{box[0]},y{box[1]} was read as its own, "
+                f"but can have run into it from the box before; check the image"
+            )
+    for box, end, word, way in overruns:
+        low, high = height_span(word, way)
+        spans = [height_span(l, way) for l in held(box, way)]
+        reached = any(end > reading_span(l["words"][0], way)[0] - 2 for l in held(box, way))
+        if reached and not any(a < high and low < b for a, b in spans):
+            issues.append(
+                f"text {word['text']!r} runs into box@x{box[0]},y{box[1]}, which has no text of its own "
+                f"there; it may hold text of both, check the image"
+            )
+    return [l for l, _ in out]
 
 
 def holds(box, other):
@@ -474,6 +573,7 @@ def main():
         ]
         subjects.sort()
         found = [b for b, _ in subjects if len(columns(b)) == 1]
+        lines = lines_by_box(lines, found, issues)
         for l in lines:
             if inside(l, grid) and not any(inside(l, b) for b in found):
                 issues.append(
