@@ -58,6 +58,11 @@ function placeStyle(place: NonNullable<BlockPlace>): CSSProperties {
 
 const BLOCK_SELECTOR = "[data-subject-block]";
 
+export function blockNameAt(target: EventTarget): string | null {
+  const block = target instanceof Element ? target.closest<HTMLElement>(BLOCK_SELECTOR) : null;
+  return block?.dataset.subjectBlock || null;
+}
+
 const BLOCK_MOTION =
   "animate-in fade-in-0 zoom-in-95 animation-duration-400 duration-200 ease-out transition-[opacity,box-shadow,scale,filter] hover:brightness-[0.97] active:scale-[0.97] dark:hover:brightness-125";
 
@@ -168,7 +173,6 @@ type Props = {
   unclear?: boolean;
   dimmed?: boolean;
   related?: boolean;
-  onHover?: (name: string | null) => void;
   expanded: boolean;
   noted?: boolean;
   flashing?: boolean;
@@ -184,7 +188,6 @@ export function SubjectBlock({
   unclear = false,
   dimmed = false,
   related = false,
-  onHover,
   expanded,
   noted = false,
   flashing = false,
@@ -239,6 +242,7 @@ export function SubjectBlock({
   return (
     <div
       {...press}
+      data-subject-block={subject.name}
       aria-expanded={expanded}
       data-flash={flashing ? "" : undefined}
       // `clip`, not `hidden`, which would turn `overflow-x: visible` into
@@ -254,12 +258,6 @@ export function SubjectBlock({
         flashing && "z-[3] ring-2 ring-foreground motion-safe:animate-pulse",
       )}
       style={place ? placeStyle(place) : undefined}
-      onPointerEnter={(event) => {
-        if (event.pointerType === "mouse") onHover?.(subject.name);
-      }}
-      onPointerLeave={(event) => {
-        if (event.pointerType === "mouse") onHover?.(null);
-      }}
     >
       <span className={cn(NAME, "flex justify-center-safe")}>
         {noted && <span className="w-4.5 min-w-0 shrink-99999" />}

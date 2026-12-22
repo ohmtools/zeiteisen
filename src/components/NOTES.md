@@ -644,6 +644,8 @@ label]`, several as `@[day day … time? label]` (the time when they share
   it has just opened (the cell mounts flashing).
 - Hovering a block with the mouse gives every block of the same subject name
   (across timetables) a faint ring (user decision: subtle, nothing dimmed).
+  The grid listens, not the blocks: one that goes while the mouse rests on it
+  (another week, switched off) sends no "leave", and its ring stayed.
 - Screen readers: a block in the hour grid carries its day (or date) and time
   as `sr-only` text, every block its timetable (nothing visible names it); a
   collected block names its day, its time span and its classes, an all-day chip

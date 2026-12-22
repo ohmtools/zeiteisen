@@ -12,6 +12,7 @@ import { cn } from "cn";
 import { getLocale, localized, m } from "@/i18n";
 import {
   BLOCK_PADDING,
+  blockNameAt,
   CollectedBlock,
   CollectedList,
   SubjectBlock,
@@ -285,6 +286,10 @@ export function TimetableGrid({
       onTouchCancel={() => {
         swipeStart.current = null;
       }}
+      onPointerOver={(event) => {
+        if (event.pointerType === "mouse") setHovered(blockNameAt(event.target));
+      }}
+      onPointerLeave={() => setHovered(null)}
       onPointerDown={(event) => {
         // A finger is already down: this pen sends touch events too.
         if (event.pointerType !== "pen" || typeof swipeStart.current?.id === "number") return;
@@ -377,7 +382,6 @@ export function TimetableGrid({
                       unclear={unclear(shown.entry)}
                       dimmed={dimmed(shown.entry)}
                       related={related(shown.entry)}
-                      onHover={setHovered}
                       expanded={openKey === shown.entry.key}
                       noted={noted?.has(shown.entry.key)}
                       flashing={flash?.keys.has(shown.entry.key)}
@@ -421,7 +425,6 @@ export function TimetableGrid({
                       unclear={unclear(entry)}
                       dimmed={dimmed(entry)}
                       related={related(entry)}
-                      onHover={setHovered}
                       expanded={openKey === entry.key}
                       noted={noted?.has(entry.key)}
                       flashing={flash?.keys.has(entry.key)}
