@@ -1,4 +1,4 @@
-import { use, useMemo, useRef, type ReactNode, type RefObject } from "react";
+import { use, useMemo, useRef, type CSSProperties, type ReactNode, type RefObject } from "react";
 import {
   ChevronRight,
   Clock,
@@ -43,7 +43,7 @@ import { useNow } from "@/hooks/useNow";
 // Minutes of the day; `null` in the `other` column, which has no hours.
 export type BlockPlace = { lane: number; lanes: number; start: number; end: number } | null;
 
-function placeStyle(place: NonNullable<BlockPlace>): React.CSSProperties {
+function placeStyle(place: NonNullable<BlockPlace>): CSSProperties {
   const total = (LAST_HOUR - FIRST_HOUR) * 60;
   const start = place.start - FIRST_HOUR * 60;
   const length = Math.max(place.end - place.start, 15);
@@ -122,6 +122,16 @@ function kindsLine(entry: Entry): string {
 // The block's padding is part of the line.
 const EXTRA_LINE =
   "@container flex h-4 w-[calc(100%+1rem)] shrink-0 flex-wrap justify-center gap-x-2 overflow-hidden whitespace-nowrap";
+
+// 0.97: at the hour floor the lines fit to the pixel.
+const ONE_LINE_FITS = "opacity-0 [@container(min-height:0.97rem)]:opacity-100";
+const TWO_LINES_FIT = {
+  apart: "hidden [@container(min-height:1.97rem)]:contents",
+  shared: "[@container(min-height:1.97rem)]:hidden",
+};
+
+// Runs into the padding.
+const NAME = "w-[calc(100%+1rem)] shrink-0 font-semibold text-foreground";
 
 // From the width of the longest full text on, in either language.
 const UNCLEAR_FITS = { full: "@[5.5rem]:not-sr-only", short: "@[5.5rem]:hidden" };
@@ -216,7 +226,7 @@ export function SubjectBlock({
   const room = meeting.location && (
     <span className="font-mono whitespace-nowrap text-block-room">{meeting.location}</span>
   );
-  const shared = rows < 4 && extra;
+  const extraLine = extra && <span className={EXTRA_LINE}>{extra}</span>;
   const spoken = [
     place === null ? null : (datesLabel ?? dayName(meeting.day)),
     place === null ? null : timeRangeLabel(meeting),
@@ -251,14 +261,17 @@ export function SubjectBlock({
         if (event.pointerType === "mouse") onHover?.(null);
       }}
     >
-      <span
-        className={cn(
-          "shrink-0 font-semibold break-normal whitespace-nowrap text-foreground",
-          noted && "flex max-w-[calc(100%+1rem)]",
-        )}
-      >
-        {noted && <span className="w-4.5 min-w-0" />}
-        {noted ? <span className="shrink-0">{subject.name}</span> : subject.name}
+      <span className={cn(NAME, "flex justify-center-safe")}>
+        {noted && <span className="w-4.5 min-w-0 shrink-99999" />}
+        <span className="max-w-full">
+          {/* The group keeps a line of its own. */}
+          <span
+            className={cn("block overflow-hidden text-ellipsis", place && "line-clamp-(--lines)")}
+            style={place ? ({ "--lines": Math.max(1, rows - 1) } as CSSProperties) : undefined}
+          >
+            {subject.name}
+          </span>
+        </span>
         {noted && <span className="w-4.5 shrink-0" />}
       </span>
       {noted && (
@@ -274,23 +287,40 @@ export function SubjectBlock({
           <span className="shrink-0 whitespace-pre"> · {groupName(subject.group)}</span>
         )}
       </span>
-      {!brief && unclear && !shared && <span className={EXTRA_LINE}>{extra}</span>}
-      {!brief && when && (
-        <span className="flex shrink-0 flex-wrap justify-center gap-x-2 font-mono text-block-room">
-          {when.map((part) => (
-            <span key={part} className="whitespace-nowrap">
-              {part}
+      {place === null && (
+        <>
+          {!brief && unclear && extraLine}
+          {!brief && when && (
+            <span className="flex shrink-0 flex-wrap justify-center gap-x-2 font-mono text-block-room">
+              {when.map((part) => (
+                <span key={part} className="whitespace-nowrap">
+                  {part}
+                </span>
+              ))}
             </span>
-          ))}
-        </span>
+          )}
+          {!brief && room}
+          {!brief && !unclear && extraLine}
+        </>
       )}
-      {!brief && !shared && room}
-      {!brief && !unclear && !shared && extra && <span className={EXTRA_LINE}>{extra}</span>}
-      {/* One line high and wrapping: a room without space wraps out of sight. */}
-      {!brief && shared && (
-        <span className={EXTRA_LINE}>
-          {extra}
-          {room}
+      {place && !brief && (room || extra) && (
+        <span className="flex min-h-0 w-full flex-1 flex-col items-center [container-type:size]">
+          {room && extra ? (
+            <>
+              <span className={TWO_LINES_FIT.apart}>
+                {unclear && extraLine}
+                {room}
+                {!unclear && extraLine}
+              </span>
+              {/* One line high and wrapping: a room without space wraps out of sight. */}
+              <span className={cn(EXTRA_LINE, ONE_LINE_FITS, TWO_LINES_FIT.shared)}>
+                {extra}
+                {room}
+              </span>
+            </>
+          ) : (
+            <span className={ONE_LINE_FITS}>{room || extraLine}</span>
+          )}
         </span>
       )}
       <span className="sr-only">{spoken}</span>
@@ -345,10 +375,7 @@ export function CollectedBlock({
       style={placeStyle(place)}
     >
       {shown.map((entry) => (
-        <span
-          key={entry.key}
-          className="font-semibold break-normal whitespace-nowrap text-foreground"
-        >
+        <span key={entry.key} className={cn(NAME, "truncate")}>
           {entry.subject.name}
         </span>
       ))}

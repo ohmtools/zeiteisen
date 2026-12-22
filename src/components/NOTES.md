@@ -539,15 +539,22 @@ label]`, several as `@[day day … time? label]` (the time when they share
   its own week only, the one time they may move: a single exam of 30 minutes
   would stretch the whole semester. The fourth line only one view has (the rhythm in
   General, "dates unclear" in the week) does not count: a block without
-  the height for it (`rows`) puts it on the room's line, first, and where
+  the height for it puts it on the room's line, first, and where
   the width does not hold both the room goes, whole. Below the floor the body
   scrolls inside the frame (iPhone SE, Safari with its bars), day names and
   all-day row stay. The Other list never stretches the hours: it stands
   outside the row's flow and scrolls on past 19:00.
 - **Colour by kind only** (user decision, was a tint per timetable): the most
   specific kind of the subject (`colourKind`: Pr, Ue, Tu, S, WF, SU), the
-  kinds always also written in the block. Name never cut or broken inside;
-  kinds and group, then room (mono); in General the rhythm ("even weeks",
+  kinds always also written in the block. **A name wraps between words and
+  never covers a neighbour** (user decision, 2026-12-22; ran over the columns
+  beside it before): it may use the padding, only a word wider than the block
+  ends in "…", nothing is hyphenated. Where the height does not hold a name of
+  several lines, the group keeps its line and the name ends in "…" before it;
+  the room, then the rhythm, take what lines are left, whole or not at all.
+  How many that are, the browser knows alone: CSS asks the height left under
+  the group (a `size` container), no block is measured. In a collected block
+  each name is one line. Then kinds and group, then room (mono); in General the rhythm ("even weeks",
   "G1"). Every line centred (user decision). **The room is never cut**
   (user decision): wider than the block it runs out evenly over padding,
   border and gap (`overflow-x-visible overflow-y-clip`), or it is left out

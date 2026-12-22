@@ -72,8 +72,10 @@ components are its `shadcn/NOTES.md`.
   too large next to zeiteisen). Formulas (KaTeX) scale with it.
 - No wide letter spacing (`tracking-wider`, `tracking-widest`). Uppercase
   text is ruled out for every project, in ohmtools/design.
-- Codes and names are never cut short or broken inside a word; what does not
-  fit is collected ("+n"), not truncated.
+- Codes and names are never broken inside a word: a name wraps between words,
+  and only a word still wider than its block ends in "…" (user decision,
+  2026-12-22), so that nothing covers a neighbour. Classes that do not fit
+  side by side are collected ("+n").
 - A name inside a sentence is quoted in the text itself: English “…”, German
   „…“. Not in titles, button labels or file names.
 
