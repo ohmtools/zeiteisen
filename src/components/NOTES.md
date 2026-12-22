@@ -521,7 +521,7 @@ label]`, several as `@[day day … time? label]` (the time when they share
   "G1"). Every line centred (user decision). **The room is never cut**
   (user decision): wider than the block it runs out evenly over padding,
   border and gap (`overflow-x-visible overflow-y-clip`), or it is left out
-  whole (above); only the kinds truncate. The rhythm and "dates unclear" are
+  whole (above); only the kinds truncate, never the group behind them. The rhythm and "dates unclear" are
   never cut either: where the block is too narrow they are said in one word
   ("unclear", "odd"; `Abbreviated`). In Other the date and the time take a
   line each where one does not hold both, never cut: they say when.

@@ -267,7 +267,13 @@ export function SubjectBlock({
           className="pointer-events-none absolute top-1 right-1 size-3 text-block-kind"
         />
       )}
-      <span className="max-w-full shrink-0 truncate text-block-kind">{kindsLine(entry)}</span>
+      {/* Runs into the padding; only the kinds give way. */}
+      <span className="flex max-w-[calc(100%+0.75rem)] shrink-0 text-block-kind">
+        <span className="truncate">{subject.kind.join(", ")}</span>
+        {subject.group && (
+          <span className="shrink-0 whitespace-pre"> · {groupName(subject.group)}</span>
+        )}
+      </span>
       {!brief && unclear && !shared && <span className={EXTRA_LINE}>{extra}</span>}
       {!brief && when && (
         <span className="flex shrink-0 flex-wrap justify-center gap-x-2 font-mono text-block-room">
