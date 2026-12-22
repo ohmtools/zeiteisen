@@ -59,7 +59,8 @@ design's, in `src/styles/ohmtools.css`.
     `--normal-border` and the class.
   - `TabsList` (default variant): one indicator span before the tabs glides
     to the active tab (`translate` + `width`, measured from `offsetLeft` /
-    `offsetWidth`, re-measured on `data-active` changes and resizes); the
+    `offsetWidth`, re-measured on `data-active` changes and resizes; after
+    a resize it is in place at once, gliding it lagged behind its tab); the
     active tab itself has no fill, border or shadow any more. Not Base UI's
     `Tabs.Indicator`: it put 3 KB gzip into the first load.
   - `SheetContent` and `DrawerContent` round their free corners 10px
