@@ -77,6 +77,7 @@ export function TimetablePickerDialog({
       setPicked(new Set());
       setErrors([]);
       setBusy(false);
+      setSkillOpen(false);
       setQuery("");
     }
   }
