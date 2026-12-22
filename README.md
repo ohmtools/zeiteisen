@@ -56,19 +56,19 @@ Nach jeder Änderung `npm run catalog` neu ausführen. Ein anderer Origin geht a
 
 ## Deployment
 
-Ein Release startet man auf GitHub: Actions → Release → „Run workflow“. `current` veröffentlicht
-die Version aus `package.json` oder, wenn es sie schon als Release gibt, die nächste Patch-Version;
+Ein Release startet man auf GitHub: Actions → Release → „Run workflow“. `current` veröffentlicht die
+Version aus `package.json` oder, wenn es sie schon als Release gibt, die nächste Patch-Version;
 `patch`, `minor` und `major` erhöhen sie vorher, der Workflow committet die neue Version auf `main`.
 Er testet, setzt den Tag `v<version>`, baut `zeiteisen-<tag>.zip` und das Image
 `ghcr.io/ohmtools/zeiteisen` (`<tag>`, `1.2`, `latest`) und verlinkt dann in der Zusammenfassung des
-Laufs einen Release-Entwurf: dort die Beschreibung schreiben und „Publish release“ drücken. Mit
-`notes` (Markdown) veröffentlicht der Workflow das Release selbst, mit diesem Text als Beschreibung;
-das Feld auf GitHub fasst nur eine Zeile, ein längerer Text kommt aus einer Datei:
-`gh workflow run release.yml -f version=minor -F notes=@notes.md` (im Absatz keine Zeilenumbrüche,
-GitHub zeigt sie an). Nie mit „Draft a new release“ auf der Releases-Seite anfangen: Releases sind
-unveränderlich, das ZIP ließe sich nicht mehr anhängen. Das Image ist schon vor dem Veröffentlichen
-da. Den Origin für die Bilder der Linkvorschau nimmt das ZIP aus der Repository-Variable
-`VITE_SITE_URL` (z. B. `https://zeiteisen.example.org`).
+Laufs einen Release-Entwurf: dort die Beschreibung schreiben und „Publish release“ drücken. Das Feld
+`notes` bleibt dort leer: es verschluckt Zeilenumbrüche, und mit nur einer Zeile bleibt es immer
+beim Entwurf. Mehrzeiliges Markdown aus einer Datei veröffentlicht der Workflow selbst als
+Beschreibung: `gh workflow run release.yml -f version=minor -F notes=@notes.md` (im Absatz keine
+Zeilenumbrüche, GitHub zeigt sie an). Nie mit „Draft a new release“ auf der Releases-Seite anfangen:
+Releases sind unveränderlich, das ZIP ließe sich nicht mehr anhängen. Das Image ist schon vor dem
+Veröffentlichen da. Den Origin für die Bilder der Linkvorschau nimmt das ZIP aus der
+Repository-Variable `VITE_SITE_URL` (z. B. `https://zeiteisen.example.org`).
 
 Das Image enthält nur `dist/` und [static-web-server](https://static-web-server.net) (Alpine) auf
 Port 8080 und läuft als `nobody`. Es sendet alle Header selbst (CSP, COOP/COEP/CORP,

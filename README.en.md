@@ -62,15 +62,15 @@ out already; `patch`, `minor` and `major` raise it first, and the workflow
 commits the new version to `main`. It tests, tags `v<version>`, builds
 `zeiteisen-<tag>.zip` and the image `ghcr.io/ohmtools/zeiteisen` (`<tag>`,
 `1.2`, `latest`), then links a draft release in the run's summary: write the
-description there and press "Publish release". With `notes` (Markdown) the
-workflow publishes the release itself, with them as its description; the field
-on GitHub holds one line only, a longer text goes in from a file:
-`gh workflow run release.yml -f version=minor -F notes=@notes.md` (no line
-breaks inside a paragraph, GitHub shows them). Never start with "Draft a new
-release" on the Releases page: releases are immutable, the ZIP could not be
-added. The image is out before the release is published. The ZIP takes the
-origin for its link preview images from the repository variable
-`VITE_SITE_URL` (e.g. `https://zeiteisen.example.org`).
+description there and press "Publish release". The field `notes` stays empty
+there: it drops line breaks, and a single line always ends as a draft. Markdown
+of several lines from a file is published by the workflow itself as the
+description: `gh workflow run release.yml -f version=minor -F notes=@notes.md`
+(no line breaks inside a paragraph, GitHub shows them). Never start with "Draft
+a new release" on the Releases page: releases are immutable, the ZIP could not
+be added. The image is out before the release is published. The ZIP takes the
+origin for its link preview images from the repository variable `VITE_SITE_URL`
+(e.g. `https://zeiteisen.example.org`).
 
 The image is `dist/` and [static-web-server](https://static-web-server.net)
 (Alpine) on port 8080, running as `nobody`. It sends all headers itself (CSP,
