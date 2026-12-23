@@ -33,6 +33,7 @@ import {
   draftOf,
   hasTimes,
   nextDate,
+  orderedKinds,
   slotEnd,
   subjectOfDraft,
   suggestionsFor,
@@ -251,13 +252,12 @@ function SubjectEditor({
             multiple
             className="flex-wrap"
             value={draft.kinds}
-            // The kinds keep the file's order: it is part of the subject's key.
             onValueChange={(values) =>
               change({
-                kinds: [
-                  ...draft.kinds.filter((kind) => values.includes(kind)),
-                  ...KINDS.filter((kind) => values.includes(kind) && !draft.kinds.includes(kind)),
-                ],
+                kinds: orderedKinds(
+                  KINDS.filter((kind) => values.includes(kind)),
+                  original?.kind,
+                ),
               })
             }
           >

@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { dated, subject, timetable, weekly } from "@/lib/primitives/fixtures.test-util";
 import { subjectSchema } from "@/lib/primitives/subject";
-import { draftOf, nextDate, subjectOfDraft, suggestionsFor, withDates } from "@/lib/edit";
+import {
+  draftOf,
+  nextDate,
+  orderedKinds,
+  subjectOfDraft,
+  suggestionsFor,
+  withDates,
+} from "@/lib/edit";
 
 describe("draft round trip", () => {
   it("gives back the very subject it was made from", () => {
@@ -23,6 +30,13 @@ describe("draft round trip", () => {
 
   it("holds a kind a file lists twice only once", () => {
     expect(draftOf(subject("M1", { kind: ["SU", "Ue", "SU"] })).kinds).toEqual(["SU", "Ue"]);
+  });
+
+  it("puts a kind switched off and on again back in its stored place", () => {
+    expect(orderedKinds(["Ue", "SU"], ["SU", "Ue"])).toEqual(["SU", "Ue"]);
+    expect(orderedKinds(["SU", "Ue"], ["Ue", "SU"])).toEqual(["Ue", "SU"]);
+    expect(orderedKinds(["SU", "Pr", "Ue"], ["Ue", "SU"])).toEqual(["Ue", "SU", "Pr"]);
+    expect(orderedKinds(["Pr", "SU"])).toEqual(["SU", "Pr"]);
   });
 
   it("leaves out an empty group and note instead of storing undefined", () => {

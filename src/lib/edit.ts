@@ -5,10 +5,10 @@ import {
   Day,
   endsAfterStart,
   formatTime,
+  Kind,
   kindLabel,
   parseTime,
   subjectSchema,
-  type Kind,
   type RepeatType,
   type Slot,
   type Subject,
@@ -143,6 +143,11 @@ export function subjectOfDraft(draft: SubjectDraft): DraftResult {
   // Unreachable while the checks above cover the schema.
   if (!parsed.success) return { problems: ["date"] };
   return { subject: parsed.data, problems: [] };
+}
+
+// The stored order first: it is part of the subject's key.
+export function orderedKinds(picked: readonly Kind[], stored: readonly Kind[] = []): Kind[] {
+  return [...new Set([...stored, ...Object.values(Kind)])].filter((kind) => picked.includes(kind));
 }
 
 export function nextDate(draft: SubjectDraft, today: Date): DatedDraft {
