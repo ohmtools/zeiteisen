@@ -42,8 +42,8 @@ type Controls = ReturnType<typeof useDataControls>;
 export function Settings({ state, ...props }: DataProps & { state: AreaState }) {
   const controls = useDataControls(props);
   const places = useRef(0);
-  // Without a section left (the step changed) the dialogs close for good: their
-  // state outlives it, and the next section opened would bring them back.
+  // Without a section left the dialogs close for good: their state
+  // outlives it, and the next section opened would bring them back.
   const onPlace = (by: 1 | -1) => {
     places.current += by;
     queueMicrotask(() => {

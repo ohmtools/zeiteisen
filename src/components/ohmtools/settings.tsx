@@ -1,12 +1,15 @@
 // ohmtools/design: shadcn/src/components/ohmtools/settings.tsx (copied by `ohmtools-design add`, do not edit)
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronRight, X, type LucideIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { KeptHere, type Keep } from "@/components/ohmtools/kept";
 import { Page } from "@/components/ohmtools/page";
 import { transition } from "@/lib/ohmtools/motion";
-import { useBack } from "@/lib/ohmtools/use-back";
+import { focusAfter, onePopupPerEsc, unlessFocused } from "@/lib/ohmtools/page-focus";
+import { useBack, type Opening } from "@/lib/ohmtools/use-back";
 
 export type SettingsSection = {
   key: string;
@@ -18,19 +21,28 @@ export type SettingsSection = {
 
 type Labels = { title: string; closeLabel?: string; backLabel?: string };
 
+// `Area` keeps the open section's content; without it the dialog and the page show it themselves.
+type Kept = { keep?: Keep };
+
 export function SettingsDialog({
   open,
   onClose,
   sections,
   section: at,
+  onSectionChange,
+  opening,
+  keep,
   title,
   closeLabel = "Close",
-}: Labels & {
-  open: boolean;
-  onClose: () => void;
-  sections: readonly SettingsSection[];
-  section?: string;
-}) {
+}: Labels &
+  Kept & {
+    open: boolean;
+    onClose: () => void;
+    sections: readonly SettingsSection[];
+    section?: string;
+    onSectionChange?: (key: string | undefined) => void;
+    opening?: Opening;
+  }) {
   const [key, setKey] = useState(at ?? sections[0]?.key);
   // While rendering, not in an effect: the right section from the first frame on.
   const [seen, setSeen] = useState({ open, at });
@@ -40,17 +52,25 @@ export function SettingsDialog({
   }
   const section = sections.find((one) => one.key === key) ?? sections[0];
   const current = useRef<HTMLButtonElement | null>(null);
+  const popup = useRef<HTMLDivElement>(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (open && wasOpen.current) current.current?.focus();
+    wasOpen.current = open;
+  }, [open, at]);
 
   return (
     <Dialog
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={onePopupPerEsc((next) => {
         if (!next) onClose();
-      }}
+      })}
     >
       <DialogContent
         showCloseButton={false}
-        initialFocus={current}
+        ref={popup}
+        initialFocus={unlessFocused(popup, current)}
+        finalFocus={opening && focusAfter(opening)}
         className="flex h-[min(45rem,calc(100dvh-3rem))] gap-0 overflow-hidden p-0 short:h-[calc(100dvh-1.5rem)] compact:max-w-[min(62.5rem,calc(100%-3rem-env(safe-area-inset-left)-env(safe-area-inset-right)))] compact:p-0"
       >
         <nav
@@ -67,7 +87,10 @@ export function SettingsDialog({
               variant="ghost"
               aria-current={one === section?.key ? "page" : undefined}
               className="w-full justify-start px-2.5 aria-[current=page]:bg-accent aria-[current=page]:font-semibold"
-              onClick={() => setKey(one)}
+              onClick={() => {
+                setKey(one);
+                onSectionChange?.(one);
+              }}
             >
               <Icon data-icon="inline-start" className="text-muted-foreground" />
               <span className="truncate">{label}</span>
@@ -81,9 +104,7 @@ export function SettingsDialog({
               <X />
             </DialogClose>
           </div>
-          <div className="relative flex min-h-0 flex-1 flex-col divide-y overflow-y-auto px-6 short:px-5">
-            {section?.content}
-          </div>
+          {section && <SectionHere keep={keep} section={section} />}
         </div>
       </DialogContent>
     </Dialog>
@@ -94,19 +115,36 @@ export function SettingsPage({
   onClose,
   sections,
   section: at,
+  onSectionChange,
   title,
   backLabel = "Back",
-}: Labels & { onClose: () => void; sections: readonly SettingsSection[]; section?: string }) {
+  opening,
+  keep,
+}: Labels &
+  Kept & {
+    onClose: () => void;
+    sections: readonly SettingsSection[];
+    section?: string;
+    onSectionChange?: (key: string | undefined) => void;
+    opening?: Opening;
+  }) {
   const [key, setKey] = useState<string | null>(at ?? null);
   const [last, setLast] = useState(key);
+  const [seen, setSeen] = useState(at);
+  if (seen !== at) {
+    setSeen(at);
+    setKey(at ?? null);
+    if (at) setLast(at);
+  }
   const lastRow = useRef<HTMLButtonElement>(null);
   const section = sections.find((one) => one.key === key);
   const go = (next: string | null) =>
     transition(next === null ? "back" : "forward", () => {
       setKey(next);
       if (next !== null) setLast(next);
+      onSectionChange?.(next ?? undefined);
     });
-  useBack(section !== undefined, "sub", () => go(null));
+  useBack(section !== undefined, "sub", () => go(null), opening);
 
   if (!section) {
     return (
@@ -115,23 +153,27 @@ export function SettingsPage({
         title={title}
         onBack={onClose}
         backLabel={backLabel}
+        opening={opening}
         initialFocus={lastRow}
       >
-        <nav aria-label={title} className="relative min-h-0 flex-1 overflow-y-auto pt-2">
+        <nav
+          aria-label={title}
+          className="relative min-h-0 flex-1 overflow-y-auto pt-2 pb-[env(safe-area-inset-bottom)]"
+        >
           <ul>
             {sections.map(({ key: one, icon: Icon, label, value }) => (
               <li key={one} className="group">
                 <button
                   ref={one === last ? lastRow : undefined}
                   type="button"
-                  className="flex h-14 w-full items-center gap-3.5 pl-4 text-left text-[0.9375rem] font-medium outline-none hover:bg-accent focus-visible:bg-accent active:bg-accent compact:pl-6"
+                  className="flex h-14 w-full items-center gap-3.5 pl-4 text-left text-sm font-medium outline-none hover:bg-accent focus-visible:bg-accent active:bg-accent compact:pl-6"
                   onClick={() => go(one)}
                 >
                   <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
                   <span className="flex h-full min-w-0 flex-1 items-center gap-2 border-b pr-4 group-last:border-b-0 compact:pr-6">
                     <span className="flex-1 truncate">{label}</span>
                     {value && (
-                      <span className="shrink-0 text-[0.8125rem] font-normal text-muted-foreground">
+                      <span className="shrink-0 text-xs font-normal text-muted-foreground">
                         {value}
                       </span>
                     )}
@@ -151,11 +193,42 @@ export function SettingsPage({
       title={section.label}
       onBack={() => go(null)}
       backLabel={backLabel}
+      opening={opening}
     >
-      <div className="relative flex min-h-0 flex-1 flex-col divide-y overflow-y-auto px-4 pb-[env(safe-area-inset-bottom)] compact:px-6">
-        {section.content}
-      </div>
+      <SectionHere page keep={keep} section={section} />
     </Page>
+  );
+}
+
+function SectionHere({
+  keep,
+  page,
+  section: { key, content },
+}: Kept & { page?: boolean; section: SettingsSection }) {
+  if (keep) return <KeptHere keep={keep} name={key} />;
+  return (
+    <SettingsSectionBody key={key} page={page}>
+      {content}
+    </SettingsSectionBody>
+  );
+}
+
+export function SettingsSectionBody({
+  page = false,
+  children,
+}: {
+  page?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={cn(
+        "relative flex min-h-0 flex-1 flex-col divide-y overflow-y-auto",
+        page ? "px-4 pb-[env(safe-area-inset-bottom)] compact:px-6" : "px-6 short:px-5",
+      )}
+    >
+      {children}
+    </div>
   );
 }
 

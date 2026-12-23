@@ -3,12 +3,13 @@ export function closingPopupMayMoveFocus(popup: HTMLElement | null): boolean {
   return active === null || active === document.body || popup?.contains(active) === true;
 }
 
+// Also what lies around the panel: the design focuses its scroller, which names nothing.
 function focusLost(panel: HTMLElement): boolean {
   const active = document.activeElement;
-  if (active === null || active === document.body) return true;
+  if (active === null || active === document.body || active.contains(panel)) return true;
   const sheet = panel.closest("[role=dialog]");
   if (sheet === null) return false;
-  return active === sheet || active.closest("[role=dialog], [role=alertdialog]") === null;
+  return active.closest("[role=dialog], [role=alertdialog]") === null;
 }
 
 // Focuses `target` once what held the focus is gone: a popup keeps it until

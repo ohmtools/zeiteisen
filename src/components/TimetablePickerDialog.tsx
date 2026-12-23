@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { FilePlus, RefreshCw, Search, Sparkles, Upload, WifiOff } from "lucide-react";
+import { useStep } from "@/lib/ohmtools/steps";
 import { toast } from "@/lib/ohmtools/toast";
 import { cn } from "cn";
 import { getLocale, m } from "@/i18n";
@@ -57,6 +58,7 @@ export function TimetablePickerDialog({
   onRetry,
   onConfirm,
 }: Props) {
+  const narrow = useStep() === "narrow";
   const [name, setName] = useState<string | null>(null);
   const [uploaded, setUploaded] = useState<TimetableSource[]>([]);
   const [empties, setEmpties] = useState<TimetableSource[]>([]);
@@ -187,7 +189,7 @@ export function TimetablePickerDialog({
         onOpenChange(next);
       }}
       onCancel={close}
-      initialFocus={nameField}
+      initialFocus={narrow ? undefined : nameField}
       title={mode === "add" ? m.picker_add_title() : m.picker_new_title()}
       description={mode === "add" ? m.picker_add_text() : m.picker_new_text()}
       closeLabel={m.panel_close()}
@@ -399,14 +401,14 @@ function PickerRow({
   // Not the row's key: a space in a name would end the id.
   const id = useId();
   return (
-    <li className={cn("flex items-center gap-3 py-1.5", blocked && "opacity-50")}>
+    <li className="flex items-center gap-3 py-1.5">
       <Checkbox
         id={id}
         checked={checked && !blocked}
         disabled={blocked}
         onCheckedChange={(next) => onToggle(next === true)}
       />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className={cn("flex min-w-0 flex-1 flex-col", blocked && "opacity-50")}>
         <Label htmlFor={id} className="text-sm font-medium">
           {row.name}
         </Label>

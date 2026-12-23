@@ -33,7 +33,7 @@ design's, in `src/styles/ohmtools.css`.
 - Hand-edits (DESIGN.md, "Hand-edits"), kept when the design regenerates:
   - `PopoverContent` forwards `anchor` to Base UI's `Positioner` (the grid's
     details open where the pointer clicked).
-  - `DialogHeader` carries `pr-10`: the close X is absolute in the top right
+  - `DialogHeader` carries `pr-10`: the close X lies in the top right
     corner, so without it title and wrapping description run into it.
   - `DialogContent`: from `compact:` on centred, at most 28rem (a dialog
     widens it with its own `compact:max-w-…`); below `compact:` a sheet
@@ -47,7 +47,8 @@ design's, in `src/styles/ohmtools.css`.
   - `AlertDialogCancel` defaults to `ghost` (user decision: buttons are
     ghost unless they are the main action).
   - The overlays of `Dialog`, `AlertDialog`, `Sheet` and `Drawer` are a plain
-    scrim, `bg-black/40 dark:bg-black/70`, no blur (the design darkens).
+    scrim, `bg-black/40 dark:bg-black/70`, no blur (the design darkens); over
+    a sheet or another dialog it is clear, one scrim is enough.
   - Every floating surface is frosted glass (user decision: a popover on an
     iPad stood out too little from the black grid): `popup-glass`
     (the design's stylesheet) instead of `bg-popover` and shadcn's shadow on
@@ -79,7 +80,9 @@ design's, in `src/styles/ohmtools.css`.
     560 ms in, 400 ms out in the app's easing; `Drawer` 560 ms in (its own
     easing; a swipe's close stays its own); the tab indicator 560 ms.
   - `checkbox.tsx`: the indicator renders `MinusIcon` instead of `CheckIcon`
-    when `indeterminate` is set, so a partial pick reads as partial. The
+    when `indeterminate` is set, so a partial pick reads as partial. A
+    disabled one and the `Label` right after it are dimmed: a row around them
+    takes no `opacity-50` of its own, or the box is down to 25 %. The
     border is `foreground/50`, not `border-input` (1.3:1, an empty box did
     not show), `foreground` with the focus, `destructive` in full when
     invalid: 3:1 or more on every ground, light and dark.

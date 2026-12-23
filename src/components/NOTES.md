@@ -137,8 +137,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   catalog mode, version), each section a page one level deeper (forward /
   back transitions, back goes to the list). `useDataControls`' dialogs and
   file inputs render inside the open section, so their dialogs stand over
-  the settings dialog. A step change that leaves no section open (wide to
-  compact or narrow) closes them for good.
+  the settings dialog. A step change keeps the section and them; a section
+  that goes closes them for good.
   The sections: general (language tabs, the languages named in themselves;
   a note that light and dark follow the browser), own files (below them,
   after a divider, "Create with AI…" with a note), catalog (mode tabs
@@ -224,7 +224,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   closing. A dialog's field focused on opening goes through `initialFocus`:
   with `autoFocus` the popup takes the field itself for what had the focus
   before, and closing drops it to the page. The notes' popovers (link, Termin
-  picker) may: they give it back to their button. A button of a dialog still
+  picker) may: they give it back to their button. The dialogs that are pages
+  on phones pass none there: a focused field brings up the keyboard over a
+  form just opened. A button of a dialog still
   takes presses while the dialog fades out: an action that closes it does
   nothing then. Over a dialog only another dialog or a question:
   the export's dates are the device's date fields, the subject editor's

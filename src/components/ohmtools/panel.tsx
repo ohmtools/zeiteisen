@@ -1,12 +1,23 @@
 // ohmtools/design: shadcn/src/components/ohmtools/panel.tsx (copied by `ohmtools-design add`, do not edit)
-import { useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { createPortal } from "react-dom";
+import { Kept, KeptHere, useKept } from "@/components/ohmtools/kept";
 import { Page } from "@/components/ohmtools/page";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
 import { PanelSheet } from "@/components/ohmtools/panel-sheet";
 import { usePage, useShell } from "@/components/ohmtools/app-shell";
-import { useStep } from "@/lib/ohmtools/steps";
-import { useBack } from "@/lib/ohmtools/use-back";
+import { focusTrail, focusWentAway, returnFocus, takeFocus } from "@/lib/ohmtools/page-focus";
+import { currentStep, useStep } from "@/lib/ohmtools/steps";
+import { useBack, useInTurn, useOpening } from "@/lib/ohmtools/use-back";
 
 export function Panel({
   open,
@@ -38,85 +49,171 @@ export function Panel({
   children: ReactNode;
 }) {
   const step = useStep();
-  const { slots } = useShell();
+  const { slots, lastPage } = useShell();
   const page = open && step === "narrow";
-  usePage(page, onClose);
-  useBack(page && onBack !== undefined, "sub", onBack);
+  const opening = useOpening(open);
+  const inTurn = useInTurn(open, opening, step);
+  usePage(page, onClose, opening);
+  useBack(page && onBack !== undefined, "sub", onBack, opening);
+  // A page opened later lies over the panel: the sheet comes back as that closes.
+  const covered = step === "compact" && lastPage > opening.order;
+  useBack(open && step === "compact" && !covered, "popup", onClose, opening);
   const range = { min: width.min, max: Math.max(width.min, width.max) };
   const initial = clamp(width.initial ?? DEFAULT_WIDTH.initial, range);
   const [stored, setStored] = useState(() => ({ key: storageKey, width: readWidth(storageKey) }));
   // One container may show several panels in turn: each keeps its own width.
   if (stored.key !== storageKey) setStored({ key: storageKey, width: readWidth(storageKey) });
   const [drag, setDrag] = useState<number | null>(null);
-  const shown = clamp(drag ?? stored.width ?? initial, range);
+  const asked = Math.max(range.min, drag ?? stored.width ?? initial);
 
-  const body = (
-    <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] compact:px-6">
+  const column = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (step === "wide" && opening.turned && column.current) takeFocus(column.current);
+  }, [opening.turned, step]);
+  const keep = useKept(open, covered);
+  const place = <KeptHere keep={keep} />;
+  const target = slots[step === "wide" ? "sidebar" : "page"];
+  const sheet = step === "compact";
+  const container = sheet
+    ? inTurn && (
+        <PanelSheet
+          open={open && !covered}
+          label={title}
+          opening={opening}
+          initialFocus={initialFocus}
+          width={initial}
+          onClose={onClose}
+        >
+          <PanelHeader
+            title={title}
+            subtitle={subtitle}
+            actions={actions}
+            onBack={onBack}
+            backLabel={backLabel}
+            onClose={onClose}
+            closeLabel={closeLabel}
+          />
+          {place}
+        </PanelSheet>
+      )
+    : open &&
+      target &&
+      createPortal(
+        step === "wide" ? (
+          <section
+            ref={(element) => {
+              column.current = element;
+              return () => {
+                if (currentStep() !== "wide" || !element?.contains(document.activeElement)) return;
+                // A render alone comes here, too: only a sidebar that is gone gives it back.
+                queueMicrotask(() => {
+                  if (!element.isConnected) returnFocus(opening.focusBefore);
+                });
+              };
+            }}
+            aria-label={title}
+            className="relative flex min-h-0 flex-col border-l outline-none"
+            style={{ width: asked, minWidth: range.min, maxWidth: range.max }}
+          >
+            <ResizeEdge
+              label={resizeLabel}
+              width={clamp(asked, range)}
+              range={range}
+              onDrag={setDrag}
+              onDone={(next) => {
+                setDrag(null);
+                // The initial width is not stored, so a later `initial` applies.
+                const keep = next === null || next === initial ? null : next;
+                setStored({ key: storageKey, width: keep });
+                writeWidth(storageKey, keep);
+              }}
+            />
+            <PanelHeader
+              title={title}
+              subtitle={subtitle}
+              actions={actions}
+              onBack={onBack}
+              backLabel={backLabel}
+              onClose={onClose}
+              closeLabel={closeLabel}
+            />
+            {place}
+          </section>
+        ) : (
+          <Page
+            title={title}
+            subtitle={subtitle}
+            actions={actions}
+            onBack={onBack ?? onClose}
+            backLabel={backLabel}
+            opening={opening}
+          >
+            {place}
+          </Page>
+        ),
+        target,
+      );
+  return (
+    <>
+      {container}
+      <Kept keep={keep} frame={`${step} ${inTurn}`} scrim={sheet ? "dimmed" : undefined}>
+        <PanelBody sub={onBack !== undefined}>{children}</PanelBody>
+      </Kept>
+    </>
+  );
+}
+
+function PanelBody({ sub, children }: { sub: boolean; children: ReactNode }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const mainPlace = useRef(0);
+  const shown = useRef(sub);
+  const focusBefore = useRef<readonly HTMLElement[]>([]);
+  useLayoutEffect(() => {
+    if (shown.current === sub) return;
+    shown.current = sub;
+    const inMain = focusBefore.current;
+    focusBefore.current = focusTrail();
+    const element = scroller.current;
+    if (!element || !focusWentAway()) return;
+    element.tabIndex = -1;
+    returnFocus([element, ...(sub ? [] : inMain.filter((one) => element.contains(one)))]);
+    if (document.activeElement !== element) element.removeAttribute("tabindex");
+  }, [sub]);
+  return (
+    <div
+      ref={scroller}
+      onScroll={({ currentTarget }) => {
+        if (!sub) mainPlace.current = currentTarget.scrollTop;
+      }}
+      // Tab reaches a scroller without controls, but not one with a `tabindex` of -1.
+      onBlur={({ target, currentTarget }) => {
+        if (target === currentTarget && document.hasFocus()) target.removeAttribute("tabindex");
+      }}
+      className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] compact:px-6 [&[tabindex]]:outline-none"
+    >
+      {/* First: a view that scrolls to something as it appears does so after this. */}
+      <ViewPlace sub={sub} scroller={scroller} mainPlace={mainPlace} />
       {children}
     </div>
   );
-  if (step === "compact") {
-    return (
-      <PanelSheet open={open} initialFocus={initialFocus} width={initial} onClose={onClose}>
-        <PanelHeader
-          title={title}
-          subtitle={subtitle}
-          actions={actions}
-          onBack={onBack}
-          backLabel={backLabel}
-          onClose={onClose}
-          closeLabel={closeLabel}
-        />
-        {body}
-      </PanelSheet>
-    );
-  }
-  const target = slots[step === "wide" ? "sidebar" : "page"];
-  if (!open || !target) return null;
-  return createPortal(
-    step === "wide" ? (
-      <section
-        aria-label={title}
-        className="relative flex min-h-0 flex-col border-l"
-        style={{ width: shown, minWidth: range.min }}
-      >
-        <ResizeEdge
-          label={resizeLabel}
-          width={shown}
-          range={range}
-          onDrag={setDrag}
-          onDone={(next) => {
-            setDrag(null);
-            // The initial width is not stored, so a later `initial` applies.
-            const keep = next === null || next === initial ? null : next;
-            setStored({ key: storageKey, width: keep });
-            writeWidth(storageKey, keep);
-          }}
-        />
-        <PanelHeader
-          title={title}
-          subtitle={subtitle}
-          actions={actions}
-          onBack={onBack}
-          backLabel={backLabel}
-          onClose={onClose}
-          closeLabel={closeLabel}
-        />
-        {body}
-      </section>
-    ) : (
-      <Page
-        title={title}
-        subtitle={subtitle}
-        actions={actions}
-        onBack={onBack ?? onClose}
-        backLabel={backLabel}
-      >
-        {body}
-      </Page>
-    ),
-    target,
-  );
+}
+
+function ViewPlace({
+  sub,
+  scroller,
+  mainPlace,
+}: {
+  sub: boolean;
+  scroller: RefObject<HTMLElement | null>;
+  mainPlace: RefObject<number>;
+}) {
+  const shown = useRef(sub);
+  useLayoutEffect(() => {
+    if (shown.current === sub) return;
+    shown.current = sub;
+    scroller.current?.scrollTo({ top: sub ? 0 : mainPlace.current, behavior: "instant" });
+  }, [sub, scroller, mainPlace]);
+  return null;
 }
 
 // In px.
@@ -161,13 +258,33 @@ function ResizeEdge({
   onDrag: (width: number) => void;
   onDone: (width: number | null) => void;
 }) {
-  const limit = (column: HTMLElement) => {
+  // The columns shrink in proportion to the widths asked for: `ask` finds the one shown as `wanted`.
+  const measure = (column: HTMLElement) => {
     const sidebar = column.parentElement;
     const row = sidebar?.parentElement;
-    if (!sidebar || !row) return range.max;
-    const room = row.clientWidth * SIDEBAR_SHARE - sidebar.getBoundingClientRect().width;
-    return Math.min(range.max, column.getBoundingClientRect().width + Math.max(0, room));
+    if (!sidebar || !row) return null;
+    const padding = parseFloat(getComputedStyle(sidebar).paddingRight);
+    const room = row.clientWidth * SIDEBAR_SHARE - padding;
+    const others = { asked: 0, most: 0, least: 0 };
+    for (const one of sidebar.children as HTMLCollectionOf<HTMLElement>) {
+      if (one === column) continue;
+      const { style } = one;
+      const asked = parseFloat(style.width);
+      others.asked += asked;
+      others.most += Math.min(asked, parseFloat(style.maxWidth));
+      others.least += parseFloat(style.minWidth);
+    }
+    return {
+      width: column.getBoundingClientRect().width,
+      ask: (wanted: number) => {
+        const next = clamp(Math.min(room - others.least, wanted), range);
+        if (next + others.most <= room || next >= room) return next;
+        return Math.round((next * others.asked) / (room - next));
+      },
+    };
   };
+  const endDrag = useRef<(() => void) | null>(null);
+  useEffect(() => () => endDrag.current?.(), []);
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
     event.preventDefault();
@@ -175,48 +292,51 @@ function ResizeEdge({
     const column = handle.parentElement;
     if (!column) return;
     handle.setPointerCapture(event.pointerId);
+    const measured = measure(column);
+    if (!measured) return;
     const startX = event.clientX;
-    const start = column.getBoundingClientRect().width;
-    const most = limit(column);
-    let last = width;
+    let last: number | null = null;
     const root = document.documentElement;
     root.style.cursor = "col-resize";
     root.style.userSelect = "none";
     handle.dataset.dragging = "";
     const move = (e: globalThis.PointerEvent) => {
-      last = clamp(Math.min(most, start + startX - e.clientX), range);
+      last = measured.ask(measured.width + startX - e.clientX);
       onDrag(last);
     };
     const end = () => {
+      endDrag.current = null;
       handle.removeEventListener("pointermove", move);
       handle.removeEventListener("pointerup", end);
       handle.removeEventListener("pointercancel", end);
       root.style.cursor = "";
       root.style.userSelect = "";
       delete handle.dataset.dragging;
-      onDone(last);
+      if (last !== null) onDone(last);
     };
+    endDrag.current = end;
     handle.addEventListener("pointermove", move);
     handle.addEventListener("pointerup", end);
     handle.addEventListener("pointercancel", end);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const column = event.currentTarget.parentElement;
-    const most = column ? limit(column) : range.max;
+    const measured = column && measure(column);
+    if (!measured) return;
     const step = event.shiftKey ? 64 : 16;
     const next =
       event.key === "ArrowLeft"
-        ? width + step
+        ? measured.width + step
         : event.key === "ArrowRight"
-          ? width - step
+          ? measured.width - step
           : event.key === "Home"
             ? range.min
             : event.key === "End"
-              ? most
+              ? range.max
               : null;
     if (next === null) return;
     event.preventDefault();
-    onDone(clamp(Math.min(most, next), range));
+    onDone(measured.ask(next));
   };
   return (
     <div

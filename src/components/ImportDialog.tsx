@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { CircleAlert, CloudDownload, FileUp, Upload, User } from "lucide-react";
+import { useStep } from "@/lib/ohmtools/steps";
 import { toast } from "@/lib/ohmtools/toast";
 import { m } from "@/i18n";
 import { Popup } from "@/components/ohmtools/popup";
@@ -48,6 +49,7 @@ export function ImportDialog({
   initial,
   onImport,
 }: Props) {
+  const narrow = useStep() === "narrow";
   const [text, setText] = useState("");
   const [failed, setFailed] = useState(false);
   const [pasted, setPasted] = useState<SharedTimetable[] | null>(null);
@@ -209,7 +211,7 @@ export function ImportDialog({
         onOpenChange(next);
       }}
       onCancel={close}
-      initialFocus={field}
+      initialFocus={narrow ? undefined : field}
       title={m.import_title()}
       description={shared ? m.import_review_text() : m.import_text()}
       closeLabel={m.panel_close()}
@@ -390,7 +392,7 @@ function SharedRow({ id, found, searching, checked, onToggle }: RowProps) {
         disabled={found === null}
         onCheckedChange={(next) => onToggle(next === true)}
       />
-      <Label htmlFor={id} className="min-w-0 flex-1">
+      <Label htmlFor={id} className="min-w-0 flex-1 opacity-100!">
         <Icon className="size-3.5 shrink-0 text-muted-foreground" />
         <span className="min-w-0 wrap-anywhere">{text}</span>
       </Label>

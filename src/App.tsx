@@ -757,7 +757,8 @@ export default function App() {
               onImport={() => setImporting(true)}
               onEmpty={() => {
                 const name = addEmptyTimetable();
-                if (name) openPanel("groups");
+                // At once: the render without the welcome would open the notes instead.
+                if (name) openPanel("groups", { motion: false });
               }}
             />
           ) : (

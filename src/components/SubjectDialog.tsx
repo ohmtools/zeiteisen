@@ -23,6 +23,7 @@ import {
   type Day,
   type RepeatType,
 } from "@/lib/primitives/subject";
+import { useStep } from "@/lib/ohmtools/steps";
 import type { Timetable, TimetableSubjectExtra } from "@/lib/primitives/timetable";
 import type { Subjects } from "@/lib/primitives/subject";
 import { DAYS } from "@/lib/primitives/week";
@@ -90,6 +91,7 @@ function SubjectEditor({
   onSave: (subjects: Subjects<TimetableSubjectExtra>) => void;
   onDelete: (index: number) => void;
 }) {
+  const narrow = useStep() === "narrow";
   const { timetable, index } = target;
   const original = index === null ? null : timetable.subjects.getSubject(index);
   const [draft, setDraft] = useState<SubjectDraft>(() => draftOf(original ?? undefined));
@@ -164,7 +166,7 @@ function SubjectEditor({
       open={open}
       onOpenChange={onOpenChange}
       onCancel={onClose}
-      initialFocus={nameField}
+      initialFocus={narrow ? undefined : nameField}
       title={index === null ? m.subject_add_title() : m.subject_edit_title()}
       description={m.subject_dialog_text({ timetable: timetable.name })}
       closeLabel={m.panel_close()}
