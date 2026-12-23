@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useWhileOpen } from "@/hooks/useWhileOpen";
+import { useInitialFocus } from "@/hooks/useInitialFocus";
 import { nameProblemText } from "@/lib/names";
 import { normalizeName, sameName } from "@/lib/primitives/name";
 import type { TimetableName } from "@/lib/primitives/timetable";
@@ -32,6 +33,7 @@ export function TimetableDialog({
     if (name !== null) setDraft(name);
   }
   const field = useRef<HTMLInputElement>(null);
+  const initialFocus = useInitialFocus(name !== null && !locked, field);
   const wanted = normalizeName(draft);
   const clash = useWhileOpen(
     name !== null,
@@ -57,7 +59,7 @@ export function TimetableDialog({
       }}
       onCancel={onClose}
       title={m.timetable_manage_title()}
-      initialFocus={field}
+      initialFocus={initialFocus}
       closeLabel={m.panel_close()}
       footer={
         <>

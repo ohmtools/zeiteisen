@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SkillDialog } from "@/components/SkillDialog";
 import { useWhileOpen } from "@/hooks/useWhileOpen";
+import { useInitialFocus } from "@/hooks/useInitialFocus";
 import type { Catalog } from "@/lib/primitives/catalog";
 import { compareNames, uniqueName, normalizeName } from "@/lib/primitives/name";
 import { nameTaken, type Profile } from "@/lib/primitives/profile";
@@ -69,6 +70,7 @@ export function TimetablePickerDialog({
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const nameField = useRef<HTMLInputElement>(null);
+  const initialFocus = useInitialFocus(open, nameField);
   const session = useRef(0);
   const [wasOpen, setWasOpen] = useState(open);
   if (wasOpen !== open) {
@@ -189,7 +191,7 @@ export function TimetablePickerDialog({
         onOpenChange(next);
       }}
       onCancel={close}
-      initialFocus={narrow ? undefined : nameField}
+      initialFocus={narrow ? undefined : initialFocus}
       title={mode === "add" ? m.picker_add_title() : m.picker_new_title()}
       description={mode === "add" ? m.picker_add_text() : m.picker_new_text()}
       closeLabel={m.panel_close()}

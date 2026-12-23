@@ -14,6 +14,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { LazyCalendar } from "@/components/LazyCalendar";
 import { OverridesContext } from "@/components/OverridesContext";
 import { SuggestInput, type Suggestion } from "@/components/SuggestInput";
+import { useInitialFocus } from "@/hooks/useInitialFocus";
 import {
   breaksHash,
   isDuplicate,
@@ -142,6 +143,7 @@ function SubjectEditor({
     setDraft((previous) => ({ ...previous, ...patch }));
 
   const nameField = useRef<HTMLInputElement>(null);
+  const initialFocus = useInitialFocus(open, nameField);
   const form = useRef<HTMLFormElement>(null);
   const save = () => {
     if (!subject) {
@@ -167,7 +169,7 @@ function SubjectEditor({
       open={open}
       onOpenChange={onOpenChange}
       onCancel={onClose}
-      initialFocus={narrow ? undefined : nameField}
+      initialFocus={narrow ? undefined : initialFocus}
       title={index === null ? m.subject_add_title() : m.subject_edit_title()}
       description={m.subject_dialog_text({ timetable: timetable.name })}
       closeLabel={m.panel_close()}

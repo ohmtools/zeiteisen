@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useWhileOpen } from "@/hooks/useWhileOpen";
+import { useInitialFocus } from "@/hooks/useInitialFocus";
 import { nameProblemText } from "@/lib/names";
 import { normalizeName } from "@/lib/primitives/name";
 
@@ -19,6 +20,7 @@ type Props = {
 
 export function ProfileNameDialog({ open, mode, initial, taken, onOpenChange, onSubmit }: Props) {
   const field = useRef<HTMLInputElement>(null);
+  const initialFocus = useInitialFocus(open, field);
   const [name, setName] = useState(initial);
   const [wasOpen, setWasOpen] = useState(open);
   if (wasOpen !== open) {
@@ -43,7 +45,7 @@ export function ProfileNameDialog({ open, mode, initial, taken, onOpenChange, on
       open={open}
       onOpenChange={onOpenChange}
       onCancel={() => onOpenChange(false)}
-      initialFocus={field}
+      initialFocus={initialFocus}
       title={mode === "rename" ? m.profile_rename() : m.profile_duplicate_title()}
       description={mode === "rename" ? m.profile_rename_text() : m.profile_duplicate_text()}
       closeLabel={m.panel_close()}

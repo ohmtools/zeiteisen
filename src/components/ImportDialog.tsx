@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useWhileOpen } from "@/hooks/useWhileOpen";
+import { useInitialFocus } from "@/hooks/useInitialFocus";
 import type { Catalog } from "@/lib/primitives/catalog";
 import { uniqueName, normalizeName } from "@/lib/primitives/name";
 import {
@@ -60,6 +61,7 @@ export function ImportDialog({
   const fileInput = useRef<HTMLInputElement>(null);
   const uploadInput = useRef<HTMLInputElement>(null);
   const field = useRef<HTMLInputElement>(null);
+  const initialFocus = useInitialFocus(open, field);
   const session = useRef(0);
   const [wasOpen, setWasOpen] = useState(open);
   if (wasOpen !== open) {
@@ -211,7 +213,7 @@ export function ImportDialog({
         onOpenChange(next);
       }}
       onCancel={close}
-      initialFocus={narrow ? undefined : field}
+      initialFocus={narrow ? undefined : initialFocus}
       title={m.import_title()}
       description={shared ? m.import_review_text() : m.import_text()}
       closeLabel={m.panel_close()}

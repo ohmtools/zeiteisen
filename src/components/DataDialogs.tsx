@@ -11,6 +11,7 @@ import { downloadBackup } from "@/lib/backup";
 import { resetAndReload, type DataPart } from "@/lib/reset";
 import { catalogUrlOf } from "@/components/catalogUrl";
 import { DataPartsList } from "@/components/DataParts";
+import { useInitialFocus } from "@/hooks/useInitialFocus";
 import { appRoot } from "@/lib/catalog";
 import { degreeNames, type DegreeName } from "@/lib/degrees";
 import { toast } from "@/lib/ohmtools/toast";
@@ -94,6 +95,7 @@ export function DegreeNamesDialog({
   const files = useWhileOpen(open, picked);
   const held = useWhileOpen(open, loaded);
   const field = useRef<HTMLInputElement>(null);
+  const initialFocus = useInitialFocus(open, field);
   const [names, setNames] = useState(() => files.map((file) => file.name));
   const [shown, setShown] = useState(files);
   if (shown !== files) {
@@ -121,7 +123,7 @@ export function DegreeNamesDialog({
         if (!next) onClose();
       }}
       onCancel={onClose}
-      initialFocus={field}
+      initialFocus={initialFocus}
       title={m.degree_names_title()}
       description={m.degree_names_text()}
       closeLabel={m.panel_close()}
@@ -248,6 +250,7 @@ export function CatalogUrlDialog({
   onSave: (url: string | null) => boolean;
 }) {
   const field = useRef<HTMLInputElement>(null);
+  const initialFocus = useInitialFocus(open, field);
   const [value, setValue] = useState(url ?? "");
   const [wasOpen, setWasOpen] = useState(open);
   if (wasOpen !== open) {
@@ -270,7 +273,7 @@ export function CatalogUrlDialog({
       open={open}
       onOpenChange={onOpenChange}
       onCancel={() => onOpenChange(false)}
-      initialFocus={field}
+      initialFocus={initialFocus}
       title={m.catalog_url_title()}
       description={m.catalog_url_text()}
       closeLabel={m.panel_close()}
