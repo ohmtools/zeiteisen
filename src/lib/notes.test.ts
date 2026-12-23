@@ -7,6 +7,7 @@ import {
   linkHref,
   linkRange,
   movedRange,
+  movedSelection,
   notesFromFile,
   notesLines,
   opensMention,
@@ -221,6 +222,30 @@ describe("movedRange", () => {
     expect(moved("first words", "", 6, 11)).toBeNull();
     expect(moved("first words", "first big words here", 0, 11)).toBeNull();
     expect(moved("a @ b", "a b", 2, 3)).toBeNull();
+  });
+});
+
+describe("movedSelection", () => {
+  it("stays at its text when another tab writes above or below", () => {
+    expect(movedSelection("one\ntwo", "one\ntwo\nthree", { from: 2, to: 2 })).toEqual({
+      from: 2,
+      to: 2,
+    });
+    expect(movedSelection("one\ntwo", "zero\none\ntwo", { from: 4, to: 7 })).toEqual({
+      from: 9,
+      to: 12,
+    });
+  });
+
+  it("collapses to where the text changed when its own is gone, not to the end", () => {
+    expect(movedSelection("one\ntwo\nthree", "one\nthree", { from: 5, to: 5 })).toEqual({
+      from: 5,
+      to: 5,
+    });
+    expect(movedSelection("one two three", "one 2 three", { from: 4, to: 7 })).toEqual({
+      from: 4,
+      to: 4,
+    });
   });
 });
 

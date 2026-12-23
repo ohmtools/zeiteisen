@@ -336,6 +336,15 @@ export function movedRange(
   return { from: range.from + by, to: range.to + by };
 }
 
+export function movedSelection(
+  before: string,
+  after: string,
+  selected: { from: number; to: number },
+): { from: number; to: number } {
+  const { from } = changedRange(before, after);
+  return movedRange(before, after, selected) ?? { from, to: from };
+}
+
 export function linkHref(url: string): string | null {
   const typed = url.trim();
   if (typed === "" || /\s/.test(typed)) return null;

@@ -38,6 +38,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useKeyboardInset } from "@/hooks/useKeyboardInset";
+import { useStorageSync } from "@/hooks/useStorageSync";
 import { dayStamp, downloadText } from "@/lib/download";
 import { kindClass } from "@/lib/kinds";
 import {
@@ -64,6 +65,7 @@ import {
   linkHref,
   linkRange,
   movedRange,
+  movedSelection,
   notesFromFile,
   notesLines,
   opensMention,
@@ -74,7 +76,7 @@ import { currentStep, useStep } from "@/lib/ohmtools/steps";
 import { toast } from "@/lib/ohmtools/toast";
 import type { SemesterDates } from "@/lib/primitives/meta";
 import { formatTime } from "@/lib/primitives/subject";
-import { MAX_NOTES_LENGTH } from "@/lib/primitives/storage";
+import { loadNotes, MAX_NOTES_LENGTH, NOTES_KEY } from "@/lib/primitives/storage";
 import type { Timetable } from "@/lib/primitives/timetable";
 import type { Entry } from "@/lib/layout";
 import { dayDateLabel, shortDate } from "@/lib/subjects";
@@ -183,6 +185,24 @@ export function NotesSection({
     textarea.scrollTop = caret.scrollTop ?? textarea.scrollHeight;
     if (caret.scrollTop !== null) revealCaret(textarea);
   });
+
+  // Read as the other tab writes: with the new text the browser puts the caret at the end.
+  const overwritten = useRef<{ from: number; to: number; notes: string } | null>(null);
+  useStorageSync([NOTES_KEY], () => {
+    const textarea = textareaRef.current;
+    if (!textarea || document.activeElement !== textarea || loadNotes() === notes) return;
+    const { selectionStart: from, selectionEnd: to } = textarea;
+    overwritten.current ??= { from, to, notes };
+  });
+  useLayoutEffect(() => {
+    const before = overwritten.current;
+    const textarea = textareaRef.current;
+    overwritten.current = null;
+    if (!before || !textarea) return;
+    const { from, to } = movedSelection(before.notes, notes, before);
+    textarea.setSelectionRange(from, to);
+    revealCaret(textarea);
+  }, [notes]);
 
   useEffect(() => {
     if (!reveal) return;
