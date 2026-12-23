@@ -229,8 +229,9 @@ re-implements primitive logic.
   the phone shows Sunday's own list ("Other"). The phone's day turns to the
   next one at 19:00 (user decision), a day pick holds until the next 19:00,
   Saturday evening's until midnight (the day turns to the Monday ahead then);
-  in a week the user picked, as long as that pick, so the day does not move
-  there with the clock. A week pick takes the day pick along; it is held as
+  in a week the user picked, as long as that pick. Without a day pick such a
+  week keeps the day the clock said as the user went there (`phoneDay`), so
+  the day never moves there with the clock. A week pick takes the day pick along; it is held as
   its Monday's date, so a device changing its time zone stays in that week.
   The shown week is epoch ms, so what depends on it is not recomputed on every tick of
   `useNow`.

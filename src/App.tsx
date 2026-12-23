@@ -76,11 +76,12 @@ import {
   current,
   dayPick,
   defaultView,
+  phoneDay,
   shownDay,
   shownWeek,
   weekPick,
-  type IsoDay,
   type Picked,
+  type WeekPick,
 } from "@/lib/view";
 
 type PendingCaret = "end" | number | null;
@@ -103,18 +104,18 @@ export default function App() {
   const now = useNow();
   const step = useStep();
   const short = useMedia(SHORT_QUERY);
-  const [pickedWeek, setPickedWeek] = useState<Picked<IsoDay> | null>(null);
+  const [pickedWeek, setPickedWeek] = useState<WeekPick | null>(null);
   const weekTime = shownWeek(pickedWeek, now);
   // One Date per shown week: a new one on every tick of `now` would build the
   // week's blocks again.
   const weekStart = useMemo(() => new Date(weekTime), [weekTime]);
   const [pickedDay, setPickedDay] = useState<Picked<Day> | null>(null);
-  const day = shownDay(pickedDay, now, weekTime);
+  const day = phoneDay(pickedDay, pickedWeek, now);
   // The clock is read on the click, so the handlers do not change, and
   // re-render the grid, on every tick.
   const pickWeek = (next: Date, nextDay?: Day) => {
     const at = new Date();
-    const week = weekPick(next.getTime(), at);
+    const week = weekPick(next.getTime(), at, pickedWeek);
     setPickedWeek(week);
     const value = nextDay ?? current(pickedDay, at);
     if (value !== null) setPickedDay(dayPick(value, week, at));
