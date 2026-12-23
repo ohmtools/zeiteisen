@@ -16,7 +16,7 @@ import { Panel as PanelGroup } from "@/components/ohmtools/panel";
 import { ViewControls, Views } from "@/components/ohmtools/views";
 import { OverridesContext } from "@/components/OverridesContext";
 import type { DataProps } from "@/components/DataControls";
-import type { NotesDraft, NotesHandle } from "@/components/NotesSection";
+import type { NotesHandle } from "@/components/NotesSection";
 import type { EditRequest } from "@/components/SubjectEditor";
 import type { CategoryRef } from "@/components/GroupTree";
 import { Button } from "@/components/ui/button";
@@ -217,7 +217,6 @@ export default function App() {
   }
   const [highlight, setHighlight] = useState<Highlight | null>(null);
   const [notesByKey, setNotesByKey] = useState(false);
-  const notesDraft = useRef<NotesDraft | null>(null);
   const openPanel = (next: Panel | null, { motion = true } = {}) => {
     const also = () => {
       setNotesByKey(false);
@@ -227,7 +226,6 @@ export default function App() {
         setHighlight(null);
       }
     };
-    notesDraft.current = null;
     if (next) panels.show(next, { also, motion });
     else panels.hideAll({ also });
   };
@@ -675,7 +673,6 @@ export default function App() {
     ) : (
       <NotesSection
         ref={notesHandle}
-        draftRef={notesDraft}
         notes={notes}
         onChange={setNotes}
         onLeave={() => gridRef.current?.focus()}

@@ -52,7 +52,6 @@ import {
   partsFor,
   plainText,
   type MentionTarget,
-  type PickerState,
 } from "@/lib/mentions";
 import { groupName } from "@/lib/primitives/group";
 import type { Profile, ProfileName } from "@/lib/primitives/profile";
@@ -98,17 +97,8 @@ type LinkFields = { text: string; url: string; checked: boolean };
 
 type Caret = { from?: number; at: number; scrollTop: number | null };
 
-export type NotesDraft = {
-  picking: Target | null;
-  picker: PickerState;
-  linking: { target: LinkTarget; label: string } | null;
-  link: LinkFields;
-  caret: Caret | null;
-};
-
 export function NotesSection({
   ref,
-  draftRef,
   notes,
   onChange,
   onLeave,
@@ -123,7 +113,6 @@ export function NotesSection({
   reveal,
 }: {
   ref?: React.Ref<NotesHandle>;
-  draftRef: React.RefObject<NotesDraft | null>;
   notes: string;
   onChange: (notes: string) => void;
   onLeave: () => void;
@@ -175,37 +164,6 @@ export function NotesSection({
   const [picker, setPicker] = useState(EMPTY_PICKER);
   const [link, setLink] = useState<LinkFields>({ text: "", url: "", checked: false });
   const [linkKey, setLinkKey] = useState(0);
-  const latest = useRef<Omit<NotesDraft, "caret"> & { editing: boolean }>(null);
-  useLayoutEffect(() => {
-    latest.current = { editing, picking, picker, linking, link };
-  });
-  // Another step is another container: this one goes, the next takes over,
-  // two frames late, as a sheet moves the focus one frame after it opens.
-  useLayoutEffect(() => {
-    const step = currentStep();
-    const takeOver = () => {
-      const draft = draftRef.current;
-      draftRef.current = null;
-      if (!draft) return;
-      setPicking(draft.picking);
-      setPicker(draft.picker);
-      setLinking(draft.linking);
-      setLink(draft.link);
-      if (draft.caret) {
-        pending.current = draft.caret;
-        setEditing(true);
-      }
-    };
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(takeOver);
-    });
-    return () => {
-      cancelAnimationFrame(frame);
-      if (currentStep() === step || !latest.current || draftRef.current) return;
-      const { editing, ...rest } = latest.current;
-      draftRef.current = { ...rest, caret: editing ? caretOf(textareaRef) : null };
-    };
-  }, [draftRef]);
   const keyboard = useKeyboardInset(narrow && editing);
   const lines = notesLines(notes);
   const mentions = mentionsIn(lines);
@@ -488,7 +446,7 @@ export function NotesSection({
           onBlur={(event) => {
             // Only the window lost the focus: typing goes on when it is back.
             if (document.activeElement === event.currentTarget) return;
-            // Turned: the sidebar is hidden before the next step takes the caret over.
+            // Turned: the sidebar is hidden before the text area moves to the next step.
             if (event.currentTarget.offsetParent === null) return;
             scrolledTo.current = event.currentTarget.scrollTop;
             setEditing(false);
@@ -556,16 +514,6 @@ export function NotesSection({
         </div>
       )}
     </div>
-  );
-}
-
-function caretOf({ current }: React.RefObject<HTMLTextAreaElement | null>): Caret | null {
-  return (
-    current && {
-      from: current.selectionStart,
-      at: current.selectionEnd,
-      scrollTop: current.scrollTop,
-    }
   );
 }
 

@@ -334,11 +334,10 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   Opening the picker or the link popup on phones blurs the text area, and
   neither autofocuses a field there (the drawer's own way on touch); a tap
   on a field brings the keyboard, the drawer lifted above it.
-- **Turning the phone keeps what is open** (page, sheet and sidebar are
-  different containers, `NotesSection` starts anew in each): the caret, the
-  link popup with its fields and the picker with its picks are handed over
-  through App's `notesDraft`, only when the step changed; closing the panel
-  drops them.
+- **Turning the phone keeps what is open**: the caret, the link popup with its
+  fields and the picker with its picks. The design's `Panel` and `Popup` move
+  their content from page to sheet to sidebar, `NotesSection` stays the same
+  one; closing the panel drops them.
 - The caret's line is brought into view by hand (`revealCaret`), when the
   keyboard makes the text area shorter and when the text area comes back
   after a popup, scrolled as before: placing the caret scrolls nothing in
