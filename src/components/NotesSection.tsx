@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useEffectEvent,
   useId,
   useImperativeHandle,
   useLayoutEffect,
@@ -193,11 +194,18 @@ export function NotesSection({
     return () => cancelAnimationFrame(frame);
   }, [reveal]);
 
-  // Setting the selection again scrolls the caret back into view.
+  const keepCaretInSight = useEffectEvent(() => {
+    const textarea = textareaRef.current;
+    if (editing && textarea && textarea.clientHeight > 0) revealCaret(textarea);
+  });
+  // The keyboard and a turn of the device leave the text area another size.
   useEffect(() => {
     const textarea = textareaRef.current;
-    if (keyboard && textarea && document.activeElement === textarea) revealCaret(textarea);
-  }, [keyboard]);
+    if (!textarea) return;
+    const observer = new ResizeObserver(() => keepCaretInSight());
+    observer.observe(textarea);
+    return () => observer.disconnect();
+  }, [showTextarea]);
 
   // The browser keeps one undo list for the whole page: a popup's field would
   // go on into the notes behind it.

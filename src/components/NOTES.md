@@ -338,8 +338,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   fields and the picker with its picks. The design's `Panel` and `Popup` move
   their content from page to sheet to sidebar, `NotesSection` stays the same
   one; closing the panel drops them.
-- The caret's line is brought into view by hand (`revealCaret`), when the
-  keyboard makes the text area shorter and when the text area comes back
+- The caret's line is brought into view by hand (`revealCaret`), whenever the
+  text area gets another size while typed in (the keyboard, a turned phone:
+  the panel only restores how far it was scrolled) and when it comes back
   after a popup, scrolled as before: placing the caret scrolls nothing in
   Chromium.
 - **Links to a Termin** (user request): `@[2026-10-26 09:45 MA3 Ue 2.1]`,
