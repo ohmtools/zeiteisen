@@ -394,7 +394,7 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   or unpicks (a box at the row's start; no kind dot beside it, it read as
   a second box), a bar at the bottom says how many and "Insert" writes the
   links, one per class (`pickedTokens`): one Termin as `@[date time
-label]`, several as `@[day day … time? label]` (the time when they share
+  label]`, several as `@[day day … time? label]` (the time when they share
   one; one link per time where the days alone would name a Termin not
   picked), all dates of the class in the picker (more than one) as
   `@[label]`. Enter with nothing picked inserts the first, highlighted row

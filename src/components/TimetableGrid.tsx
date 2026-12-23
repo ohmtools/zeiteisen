@@ -267,7 +267,7 @@ export function TimetableGrid({
     <div
       ref={rootRef}
       tabIndex={-1}
-      className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden rounded-r-[10px] border border-l-0 outline-none"
+      className="isolate flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden rounded-r-[10px] border border-l-0 outline-none"
       onTouchStart={(event) => {
         const root = rootRef.current;
         if (onGrid(event.changedTouches, root).length === 0) return;
