@@ -222,6 +222,7 @@ export function TimetableGrid({
   const opening = useOpening(detailsOpen);
   const inTurn = useInTurn(detailsOpen, opening, sheet ? (short ? "sheet" : "drawer") : "popover");
   useBack(detailsOpen, "popup", () => closePopup(), opening);
+  const title = content?.kind === "list" ? m.grid_collected_title() : m.details_title();
   const block = popup?.block;
   const finalFocus = () => {
     const next = focusAfter({ ...opening, focusBefore: block ? [block] : [] })?.() ?? true;
@@ -488,6 +489,7 @@ export function TimetableGrid({
             <DetailsSheet
               open={detailsOpen}
               side={short ? "right" : "bottom"}
+              title={title}
               finalFocus={finalFocus}
               onClose={() => closePopup()}
             >
@@ -507,7 +509,7 @@ export function TimetableGrid({
         inTurn && (
           <SubjectPopup
             open={detailsOpen}
-            label={content?.kind === "list" ? m.grid_collected_title() : m.details_title()}
+            label={title}
             anchor={popup?.anchor}
             block={popup?.block ?? null}
             keyboard={popup?.keyboard ?? false}
