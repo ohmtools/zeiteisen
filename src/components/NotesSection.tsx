@@ -163,6 +163,12 @@ export function NotesSection({
     const moved = movedRange(linking.target.notes, notes, linking.target);
     setLinking({ ...linking, target: moved && { ...moved, notes } });
   }
+  // Only the view has the line to scroll to, and the text area's own blur leaves it too late.
+  const [revealed, setRevealed] = useState(reveal);
+  if (revealed !== reveal) {
+    setRevealed(reveal);
+    if (reveal) setEditing(false);
+  }
   const inserting = (picking?.at ?? linking?.target ?? null) !== null;
   const showTextarea = editing || inserting || notes === "";
   useLayoutEffect(() => {

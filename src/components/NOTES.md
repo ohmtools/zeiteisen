@@ -633,7 +633,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   (each line linking to the block, in the general view only links to every
   Termin of its class; the heading above the line under it, the
   block's own link left out of the words; "Go to note" opens the notes
-  scrolled to the line, lit for a moment), "Module description" (only with
+  scrolled to the line, lit for a moment, also out of their text area),
+  "Module description" (only with
   a degree file, opens `SubjectInfoDialog`), note, "on request"; then
   "Mention in the notes" (week view, nothing linking yet: a new task at the
   end with the link, caret after it; not locked, the notes are no part of
