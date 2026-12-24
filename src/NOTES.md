@@ -43,9 +43,12 @@
   toast, while the old worker still has them; a new lazy chunk a form needs
   belongs in that list. "Reload" is `reloadNewest` (`@/lib/reload`), not
   the plugin's `updateServiceWorker`: that one reloads only a page a worker
-  controls, which the very first visit is not. Besides the browser's own check on every start,
-  it asks again when the page becomes visible or stays open, at most once an
-  hour. Should a chunk still go missing (the user cleared the caches, or a
+  controls, which the very first visit is not. For the same reason the toast
+  does not wait for the plugin alone (`waiting`: without a controlled page the
+  new worker never waits): `watchForNewVersion` (`@/lib/newVersion`) offers
+  every version found after the page's own, also the next one after a toast
+  wiped away. Besides the browser's own check on every start, it asks again
+  when the page becomes visible or stays open, at most once an hour. Should a chunk still go missing (the user cleared the caches, or a
   tab from before this) or never come (the first visit goes offline before the
   worker has the files), `reloadForMissingPart` reloads on `vite:preloadError`
   (at most once a minute, not while a dialog with a text field is open or a

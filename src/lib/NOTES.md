@@ -204,6 +204,8 @@ re-implements primitive logic.
   `reloadForMissingPart` is such a reload (`src/NOTES.md`).
   `reloadOnceNothingIsLost` asks once a second while one waits (another tab's
   language), never otherwise.
+- `newVersion.ts` — `watchForNewVersion`: tells `UpdatePrompt` of every worker
+  installed after the page's own (`src/NOTES.md`).
 - `retired.ts` — keys no version reads any more, dropped on start
   (`main.tsx`): `tt.notesstrip.v1`, the desktop notes strip's height and
   folding, which the notes panel replaced with nothing to carry over (user

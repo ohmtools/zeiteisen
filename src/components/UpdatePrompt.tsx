@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { m } from "@/i18n";
 import { toast } from "@/lib/ohmtools/toast";
+import { watchForNewVersion } from "@/lib/newVersion";
 import { reloadLosesNothing, reloadNewest } from "@/lib/reload";
 
 const CHECK_EVERY_MS = 60 * 60_000;
@@ -32,6 +33,16 @@ export function UpdatePrompt() {
       else setReplaced(true);
     },
   });
+
+  // On its own the plugin misses versions on a page no worker controls, and
+  // any after the first one it holds to be another tab's.
+  useEffect(() => {
+    if (!registration) return;
+    return watchForNewVersion(registration, () => {
+      setNeedRefresh(true);
+      loadLaterParts();
+    });
+  }, [registration, setNeedRefresh]);
 
   useEffect(() => {
     if (!registration) return;
