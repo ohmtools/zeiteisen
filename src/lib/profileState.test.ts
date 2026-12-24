@@ -4,6 +4,7 @@ import { profile, subject, timetable } from "@/lib/primitives/fixtures.test-util
 import { loadActive, loadProfiles, PROFILES_KEY, saveProfiles } from "@/lib/primitives/storage";
 import {
   initialState,
+  isUnused,
   removedState,
   renamedState,
   restoredState,
@@ -210,5 +211,14 @@ describe("withTimetableRestored (undo a deleted class)", () => {
     }
     const locked = { ...edited, locked: true };
     expect(withTimetableRestored(locked, before, after)).toBe(locked);
+  });
+});
+
+describe("isUnused", () => {
+  it("is one empty profile, not locked", () => {
+    expect(isUnused([b])).toBe(true);
+    expect(isUnused([a])).toBe(false);
+    expect(isUnused([{ ...b, locked: true }])).toBe(false);
+    expect(isUnused([b, profile("C", [])])).toBe(false);
   });
 });

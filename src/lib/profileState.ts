@@ -7,6 +7,13 @@ import type { Timetable, TimetableSubjectExtra } from "@/lib/primitives/timetabl
 
 export type ProfilesState = { profiles: Profile[]; active: ProfileName };
 
+// A first visit: one empty profile, not locked, as its lock is the way on.
+export function isUnused(profiles: readonly Profile[]): boolean {
+  return (
+    profiles.length <= 1 && profiles.every((one) => !one.locked && one.timetables.length === 0)
+  );
+}
+
 export function withDefault(state: ProfilesState): ProfilesState {
   const profile: Profile = {
     name: uniqueName(

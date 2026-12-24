@@ -111,6 +111,10 @@ export function weekEntries(
 export const WEEK_FILTERS = ["all", "even", "odd"] as const;
 export type WeekFilter = (typeof WEEK_FILTERS)[number];
 
+export function isWeekFilter(value: unknown): value is WeekFilter {
+  return WEEK_FILTERS.some((filter) => filter === value);
+}
+
 // G and U only (user decision): the four-week rhythms stay and show their code.
 export function weekFilterMatches(repeat: Repeat, filter: WeekFilter): boolean {
   if (filter === "even") return repeat.type !== "U";

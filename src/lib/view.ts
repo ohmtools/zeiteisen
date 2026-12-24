@@ -12,7 +12,7 @@ import {
 import type { SemesterDates } from "@/lib/primitives/meta";
 import { lectureRange } from "@/lib/primitives/occurrence";
 import type { Day } from "@/lib/primitives/subject";
-import { dayOf, isoDay } from "@/lib/primitives/week";
+import { DAYS, dayOf, isoDay } from "@/lib/primitives/week";
 
 // A number, so what depends on a week is not computed again on every tick of
 // `useNow`.
@@ -97,4 +97,37 @@ export function shownDay(picked: Picked<Day> | null, now: Date, week: EpochMs): 
 export function phoneDay(picked: Picked<Day> | null, week: WeekPick | null, now: Date): Day {
   const clock = week && isElsewhere(week, now) ? new Date(week.since) : now;
   return current(picked, now) ?? shownDay(null, clock, shownWeek(week, now));
+}
+
+export function todayIn(week: EpochMs, now: Date): Day | null {
+  const today = dayOf(now);
+  return week === calendarWeek(now) && today !== "other" ? today : null;
+}
+
+// `day`: the one a phone shows, `null` where the whole week is on screen.
+export function isAtToday(week: EpochMs, day: Day | null, now: Date): boolean {
+  return week === shownWeek(null, now) && (day === null || day === shownDay(null, now, week));
+}
+
+export type PickedPlace = { week: WeekPick | null; day: Picked<Day> | null };
+
+// The day picked before goes along, bound to the new week.
+export function placeInWeek(
+  week: Date,
+  day: Day | undefined,
+  before: PickedPlace,
+  now: Date,
+): PickedPlace {
+  const picked = weekPick(week.getTime(), now, before.week);
+  const value = day ?? current(before.day, now);
+  return { week: picked, day: value === null ? before.day : dayPick(value, picked, now) };
+}
+
+// The general view's tab comes second, so it slides in as after every week.
+const AFTER_EVERY_WEEK = Number.MAX_SAFE_INTEGER / 2;
+
+// Which way the grid slides: a page with a higher number comes in from the right.
+export function slidePage(week: Date | null, day: Day | null): number {
+  const base = week ? week.getTime() : AFTER_EVERY_WEEK;
+  return day === null ? base : base + DAYS.indexOf(day);
 }

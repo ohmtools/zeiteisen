@@ -8,6 +8,7 @@ import {
   columnOf,
   fitDay,
   generalEntries,
+  isWeekFilter,
   layoutDay,
   MIN_LANE_PX,
   nextWeekWithEntries,
@@ -167,4 +168,10 @@ test("a column too narrow for every lane gathers the rest, a lone block staying 
     );
   expect(names(3 * MIN_LANE_PX)).toEqual(["A", "B", "C", "D"]);
   expect(names(3 * MIN_LANE_PX - 1)).toEqual(["A", ["B+C", 8 * 60, 11 * 60], "D"]);
+});
+
+test("only the three filters are one", () => {
+  expect(["all", "even", "odd"].every(isWeekFilter)).toBe(true);
+  expect(isWeekFilter("week")).toBe(false);
+  expect(isWeekFilter(null)).toBe(false);
 });

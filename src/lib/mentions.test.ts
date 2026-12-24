@@ -6,11 +6,13 @@ import {
   followMentions,
   labelParts,
   lastDay,
+  marksBlock,
   mentionLabel,
   mentionMatches,
   mentionResolver,
   mentionsOfText,
   mentionToken,
+  notedKeys,
   onePerLine,
   parseMentionQuery,
   partsFor,
@@ -19,11 +21,14 @@ import {
   pickerRows,
   plainText,
   seriesIn,
+  showsMention,
   successorIndex,
+  withMentionTask,
 } from "@/lib/mentions";
 import { groupName } from "@/lib/primitives/group";
 import type { Subjects } from "@/lib/primitives/subject";
-import type { Entry } from "@/lib/layout";
+import { eventsForWeek } from "@/lib/primitives/week";
+import { generalEntries, weekEntries, type Entry } from "@/lib/layout";
 import type { Timetable } from "@/lib/primitives/timetable";
 
 const DATES: SemesterDates = {
@@ -795,5 +800,49 @@ describe("the picker", () => {
     expect(parseMentionQuery("2.1.2027", TODAY).group).toBeNull();
     expect(parseMentionQuery("2.1.", TODAY).group).toBeNull();
     expect(pickerRows(series, parseMentionQuery("ma3 2.1.", TODAY), grouped, TODAY)).toEqual([]);
+  });
+});
+
+describe("the blocks a link names", () => {
+  const monday = new Date("2026-10-26T00:00:00");
+  const inWeek = weekEntries(TIMETABLES, monday, eventsForWeek(DATES, monday));
+  const inGeneral = generalEntries(TIMETABLES);
+  const linksIn = (text: string) => mentionsOfText(text);
+  const marked = (text: string, entries: readonly Entry[], general: boolean) =>
+    entries
+      .filter((entry) => notedKeys(linksIn(text), entries, general).has(entry.key))
+      .map((entry) => mentionLabel(entry.subject));
+
+  it("are marked in the week by date, class or span", () => {
+    expect(marked("@[2026-10-26 08:00 MA3 Ue 2.1]", inWeek, false)).toEqual(["MA3 Ue 2.1"]);
+    expect(marked("@[2026-11-02 08:00 MA3 Ue 2.1]", inWeek, false)).toEqual([]);
+    expect(marked("@[MA3 Ue 2.1]", inWeek, false)).toEqual(["MA3 Ue 2.1"]);
+    expect(marked("@[2026-10-28+ PH2]", inWeek, false)).toEqual(["PH2 SU"]);
+    expect(marked("@[2026-10-29+ PH2]", inWeek, false)).toEqual([]);
+  });
+
+  it("are marked in the general view, which has no dates, by class only", () => {
+    expect(marked("@[MA3 Ue 2.1]", inGeneral, true)).toEqual(["MA3 Ue 2.1"]);
+    expect(marked("@[2026-10-26 08:00 MA3 Ue 2.1]", inGeneral, true)).toEqual([]);
+    expect(marksBlock(linksIn("@[2026-10-01+ MA3]")[0], inGeneral[0], true)).toBe(false);
+  });
+
+  it("are on screen in their own week only", () => {
+    const [link] = linksIn("@[2026-10-26 08:00 MA3 Ue 2.1]");
+    const later = new Date("2026-11-02T00:00:00");
+    const inLaterWeek = weekEntries(TIMETABLES, later, eventsForWeek(DATES, later));
+    expect(showsMention(link, inWeek[0], inWeek, false)).toBe(true);
+    expect(showsMention(link, inWeek[0], inLaterWeek, false)).toBe(false);
+    expect(showsMention(link, inWeek[0], inGeneral, true)).toBe(false);
+    expect(showsMention(linksIn("@[MA3]")[0], inWeek[0], inGeneral, true)).toBe(true);
+  });
+
+  it("become a task of their own at the end of the notes", () => {
+    const task = "- [ ] @[2026-10-26 08:00 MA3 Ue 2.1] ";
+    expect(withMentionTask("Sheet 3", inWeek[0])).toEqual({
+      text: `Sheet 3\n${task}`,
+      caret: `Sheet 3\n${task}`.length,
+    });
+    expect(withMentionTask("", inWeek[0]).text).toBe(task);
   });
 });

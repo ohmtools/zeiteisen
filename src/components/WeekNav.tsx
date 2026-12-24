@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { addDays, addWeeks, differenceInCalendarWeeks, startOfISOWeek } from "date-fns";
+import { addDays, addWeeks, startOfISOWeek } from "date-fns";
 import { CalendarCheck, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "cn";
 import { m } from "@/i18n";
@@ -9,26 +9,11 @@ import { Button } from "@/components/ui/button";
 import { LazyCalendar } from "@/components/LazyCalendar";
 import { isoWeek } from "@/lib/primitives/week";
 import { useNow } from "@/hooks/useNow";
-import { shortDate } from "@/lib/subjects";
 import { calendarWeek } from "@/lib/view";
+import { relativeWeekLabel, weekRangeLabel } from "@/lib/weekLabels";
 import { useSlideOnChange } from "@/hooks/useSlideOnChange";
 import { slideIn } from "@/lib/ohmtools/motion";
 import type { Step } from "@/lib/ohmtools/steps";
-
-// By the calendar: on Sunday the week the app opens on reads "Next week".
-function relativeWeekLabel(weekStart: Date, now: Date): string {
-  const offset = differenceInCalendarWeeks(weekStart, now, {
-    weekStartsOn: 1,
-  });
-  if (offset === 0) return m.week_this();
-  if (offset === 1) return m.week_following();
-  if (offset === -1) return m.week_last();
-  return offset > 0 ? m.week_in({ count: offset }) : m.week_ago({ count: -offset });
-}
-
-function weekRangeLabel(weekStart: Date): string {
-  return `${shortDate(weekStart)}–${shortDate(addDays(weekStart, 6))}`;
-}
 
 // Gives the header's label its width whatever the week, or paging would bring a
 // second header row in some: a two-digit week, from and to two-digit days and months.

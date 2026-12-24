@@ -4,6 +4,7 @@ import { m } from "@/i18n";
 import { Day } from "@/lib/primitives/subject";
 import { DAYS } from "@/lib/primitives/week";
 import { dateOf, dayName, shortDate } from "@/lib/subjects";
+import { dayByKey } from "@/lib/swipe";
 
 export function DayToggle({
   value,
@@ -19,16 +20,12 @@ export function DayToggle({
   const index = DAYS.indexOf(value);
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const next = {
-      ArrowLeft: (index - 1 + DAYS.length) % DAYS.length,
-      ArrowRight: (index + 1) % DAYS.length,
-      Home: 0,
-      End: DAYS.length - 1,
-    }[event.key];
-    if (next === undefined) return;
+    const next = dayByKey(value, event.key);
+    if (next === null) return;
     event.preventDefault();
-    event.currentTarget.querySelectorAll<HTMLElement>("[role=tab]")[next].focus();
-    onChange(DAYS[next]);
+    const tabs = event.currentTarget.querySelectorAll<HTMLElement>("[role=tab]");
+    tabs[DAYS.indexOf(next)].focus();
+    onChange(next);
   };
   return (
     <div

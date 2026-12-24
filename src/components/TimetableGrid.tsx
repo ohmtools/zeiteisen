@@ -48,6 +48,7 @@ import { focusAfter } from "@/lib/ohmtools/page-focus";
 import { useBack, useInTurn, useOpening } from "@/lib/ohmtools/use-back";
 import { firstAxis, swipeDirection, swipeStep } from "@/lib/swipe";
 import { dateOf, dayName as dayLabel, shortDate } from "@/lib/subjects";
+import { slidePage } from "@/lib/view";
 
 const DetailsSheet = lazyDeferred((d) => d.DetailsSheet);
 
@@ -66,14 +67,6 @@ function blockNameAt(target: EventTarget): string | null {
   const block =
     target instanceof Element ? target.closest<HTMLElement>("[data-subject-block]") : null;
   return block?.dataset.subjectBlock || null;
-}
-
-// The general view's tab comes second, so it slides in as after every week.
-const AFTER_EVERY_WEEK = Number.MAX_SAFE_INTEGER / 2;
-
-function pageOf(week: WeekView | null, narrow: boolean, day: Day): number {
-  const base = week ? week.start.getTime() : AFTER_EVERY_WEEK;
-  return narrow ? base + DAYS.indexOf(day) : base;
 }
 
 // The pressed point; the block itself once the screen has another size, which moves them apart.
@@ -136,7 +129,7 @@ export function TimetableGrid({
   } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   // Labels and contents only, never the hour lines, one column after the other.
-  useSlideOnChange(pageOf(week, narrow, selectedDay), (direction) => {
+  useSlideOnChange(slidePage(week?.start ?? null, narrow ? selectedDay : null), (direction) => {
     for (const element of rootRef.current?.querySelectorAll<HTMLElement>("[data-slide]") ?? []) {
       slideIn(element, direction, { delay: Number(element.dataset.slide) * 24 });
     }

@@ -17,6 +17,8 @@ import { weekEntries, type Entry } from "@/lib/layout";
 import { isClassDate } from "@/lib/subjects";
 import {
   DATE,
+  insertInline,
+  insertLine,
   labelParts,
   labelReadings,
   notesLines,
@@ -134,6 +136,53 @@ export function mentionMatches(
     formatTime(entry.meeting.startTime) === mention.time &&
     namesClass(mention.label, entry.subject)
   );
+}
+
+// The general view has no dates: there only a link to every one of a class marks its blocks.
+export function marksBlock(
+  mention: MentionTarget,
+  entry: Pick<Entry, "subject" | "meeting">,
+  general: boolean,
+): boolean {
+  return (!general || isEvery(mention)) && mentionMatches(mention, entry);
+}
+
+const isSpan = (mention: MentionTarget) => mention.from !== null || mention.until !== null;
+
+// Only blocks on days some link names are compared, all of them once a link names a
+// class or a span.
+export function notedKeys(
+  mentions: readonly MentionTarget[],
+  entries: readonly Entry[],
+  general: boolean,
+): Set<string> {
+  const days = new Set(mentions.filter((one) => !isSpan(one)).flatMap((one) => one.days));
+  const anyDay = mentions.some((one) => isEvery(one) || isSpan(one));
+  const marked = entries.filter(
+    (entry) =>
+      (anyDay || (entry.meeting.date !== null && days.has(entry.meeting.date))) &&
+      mentions.some((mention) => marksBlock(mention, entry, general)),
+  );
+  return new Set(marked.map((entry) => entry.key));
+}
+
+// `next`: the Termin the link leads to.
+export function showsMention(
+  mention: MentionTarget,
+  next: Entry,
+  onScreen: readonly Entry[],
+  general: boolean,
+): boolean {
+  return onScreen.some((entry) =>
+    general
+      ? marksBlock(mention, entry, true)
+      : entry.key === next.key && entry.meeting.date === next.meeting.date,
+  );
+}
+
+export function withMentionTask(notes: string, entry: Entry): { text: string; caret: number } {
+  const line = insertLine(notes, notes.length, "- [ ] ");
+  return insertInline(line.text, line.caret, mentionToken(entry));
 }
 
 function sameName(subject: Subject, parts: LabelParts): boolean {

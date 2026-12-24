@@ -60,12 +60,9 @@ import {
   type Toggle,
   keptPrefix,
 } from "@/lib/groupToggle";
-import type { Highlight, SubjectRef } from "@/lib/link";
+import type { CategoryRef, Highlight, SubjectRef } from "@/lib/link";
 import { datesByClock, datesLabel, dayName, rhythmShort, slotShort } from "@/lib/subjects";
 import { warningLines } from "@/lib/warnings";
-
-// `category` null: the subjects without a group.
-export type CategoryRef = { timetableName: TimetableName; category: GroupCategory | null };
 
 type Props = {
   profileName: ProfileName;

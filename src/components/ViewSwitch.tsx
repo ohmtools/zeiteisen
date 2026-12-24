@@ -1,14 +1,10 @@
 import { cn } from "cn";
 import { m } from "@/i18n";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { WEEK_FILTERS, type WeekFilter } from "@/lib/layout";
+import { isWeekFilter, WEEK_FILTERS, type WeekFilter } from "@/lib/layout";
 import { SHORT_QUERY, useMedia } from "@/lib/ohmtools/steps";
 
 export type View = "week" | "general";
-
-function isFilter(value: unknown): value is WeekFilter {
-  return WEEK_FILTERS.some((filter) => filter === value);
-}
 
 const LIST = "h-9 w-full compact:w-auto";
 const TRIGGER = "px-3 short:px-2";
@@ -43,7 +39,7 @@ export function WeekFilterSwitch({
     <Tabs
       value={value}
       onValueChange={(next) => {
-        if (isFilter(next)) onChange(next);
+        if (isWeekFilter(next)) onChange(next);
       }}
       className={cn("min-w-0", className)}
     >
