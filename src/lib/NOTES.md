@@ -201,6 +201,8 @@ re-implements primitive logic.
   screen. Lets a waiting new version take over first, also on a page no
   service worker controls (`src/NOTES.md`). `reloadLosesNothing` and
   `inputAtStake` ask the DOM what a reload nobody asked for would throw away.
+  `reloadOnceNothingIsLost` asks once a second while such a reload waits
+  (another tab's language), never otherwise.
 - `retired.ts` — keys no version reads any more, dropped on start
   (`main.tsx`): `tt.notesstrip.v1`, the desktop notes strip's height and
   folding, which the notes panel replaced with nothing to carry over (user

@@ -45,9 +45,20 @@ export function inputAtStake(): boolean {
 }
 
 // The shell makes its header inert under every page (the settings on a phone).
+// "Undo" sits in a success toast, the update's "Reload" in a plain one.
+const HELD_BY =
+  "[role=dialog], [role=alertdialog], header[inert], [data-sonner-toast][data-type=success] [data-action]";
+
 export function reloadLosesNothing(): boolean {
-  return (
-    !inputAtStake() &&
-    document.querySelector("[role=dialog], [role=alertdialog], header[inert]") === null
-  );
+  return !inputAtStake() && document.querySelector(HELD_BY) === null;
+}
+
+const RETRY_MS = 1000;
+let retry: ReturnType<typeof setTimeout> | undefined;
+
+export function reloadOnceNothingIsLost(wanted: () => boolean): void {
+  clearTimeout(retry);
+  if (!wanted()) return;
+  if (reloadLosesNothing()) location.reload();
+  else retry = setTimeout(() => reloadOnceNothingIsLost(wanted), RETRY_MS);
 }

@@ -36,9 +36,9 @@
   the files it started with, until ANY tab uses "Reload": the new worker then
   takes over all of them and drops the old files. The other tabs reload by
   themselves only if nothing is lost (`reloadLosesNothing`: no dialog, area
-  or page of the shell open, no field focused, nothing the browser refused to
-  store); otherwise the toast stays, or comes back, and they reload when the
-  user asks (user decision, 2026-12-22). So that a form open there can still
+  or page of the shell open, no field focused, no "Undo" on offer, nothing the
+  browser refused to store); otherwise the toast stays, or comes back, and
+  they reload when the user asks (user decision, 2026-12-22). So that a form open there can still
   be finished, `UpdatePrompt` loads the remaining chunks when it shows the
   toast, while the old worker still has them; a new lazy chunk a form needs
   belongs in that list. "Reload" is `reloadNewest` (`@/lib/reload`), not
@@ -109,7 +109,8 @@
   is safe only because every locale change reloads: `changeLocale` (not where the browser
   refuses to store the choice: the reload would bring the old language back
   and take what was never saved along), another tab's switch (`followLocaleOfOtherTabs`, from `main.tsx`, which compares with
-  the same uncached resolver), a restored backup and "Delete data…".
+  the same uncached resolver; it waits, the old language kept, until the reload
+  loses nothing: `reloadOnceNothingIsLost`), a restored backup and "Delete data…".
   Anything new that changes the locale without a reload breaks this.
 - A `{count}` that can be 1 is a plural variant (`declarations`,
   `countPlural=one` / `other`, see `picker_added`), not a second message.

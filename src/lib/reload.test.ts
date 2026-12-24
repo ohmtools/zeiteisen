@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { inputAtStake, reloadLosesNothing, reloadNewest, setUnsaved } from "@/lib/reload";
+import {
+  inputAtStake,
+  reloadLosesNothing,
+  reloadNewest,
+  reloadOnceNothingIsLost,
+  setUnsaved,
+} from "@/lib/reload";
 
 const reload = vi.fn();
 const uncontrolledPage = (waiting: unknown) =>
@@ -63,7 +69,7 @@ it("a version another tab let in reloads this one only if nothing is lost", () =
   expect(reloadLosesNothing()).toBe(true);
   page({ focused: true });
   expect(reloadLosesNothing()).toBe(false);
-  for (const open of ["[role=dialog] ", "[role=alertdialog]", "header[inert]"]) {
+  for (const open of ["[role=dialog] ", "[role=alertdialog]", "header[inert]", "[data-action]"]) {
     page({ open: [open] });
     expect(reloadLosesNothing()).toBe(false);
   }
@@ -84,4 +90,28 @@ it("a change the browser refused to store keeps the page from reloading by itsel
   expect(reloadLosesNothing()).toBe(false);
   setUnsaved("profiles", false);
   expect(reloadLosesNothing()).toBe(true);
+});
+
+it("a reload nobody waits for comes once nothing is lost any more, and only once: a second one would start it over", () => {
+  page({ open: ["[role=dialog] "] });
+  reloadOnceNothingIsLost(() => true);
+  vi.advanceTimersByTime(60_000);
+  expect(reload).not.toHaveBeenCalled();
+  page();
+  vi.advanceTimersByTime(60_000);
+  expect(reload).toHaveBeenCalledOnce();
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+it("a reload no longer wanted does not come, and nothing goes on checking", () => {
+  let wanted = true;
+  page({ focused: true });
+  reloadOnceNothingIsLost(() => wanted);
+  reloadOnceNothingIsLost(() => wanted);
+  expect(vi.getTimerCount()).toBe(1);
+  wanted = false;
+  page();
+  vi.advanceTimersByTime(60_000);
+  expect(reload).not.toHaveBeenCalled();
+  expect(vi.getTimerCount()).toBe(0);
 });

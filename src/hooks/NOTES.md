@@ -29,9 +29,9 @@ goes through primitives `storage.ts`.
   (`useStorageSync`, the `storage` event): otherwise a second open tab's next
   write throws away what the first saved (a restored backup too). All
   settings and data are synced (user decision); the language too, by a reload
-  (`src/NOTES.md`). Only `useInstallHint`'s one-time flag is left out: it is
-  read once, on the page's first render. A page back from the back/forward
-  cache missed those events: `useStorageSync` reads its keys again on
+  as soon as that loses nothing (`src/NOTES.md`). Only `useInstallHint`'s
+  one-time flag is left out: it is read once, on the page's first render. A
+  page back from the back/forward cache missed those events: `useStorageSync` reads its keys again on
   `pageshow` (`persisted`); Chromium delivers them late, on the return, so for
   the language and `useOnline` this is only a safeguard for browsers that drop
   them. Profiles keep this tab's active

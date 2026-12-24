@@ -7,6 +7,7 @@ import {
   type Locale,
 } from "@paraglide/runtime.js";
 import type { Localized } from "@/lib/primitives/meta";
+import { reloadOnceNothingIsLost } from "@/lib/reload";
 
 export { m } from "@paraglide/messages.js";
 export { baseLocale, getLocale, locales } from "@paraglide/runtime.js";
@@ -37,12 +38,12 @@ export function changeLocale(locale: Locale): boolean {
 
 export function followLocaleOfOtherTabs(): void {
   const shown = currentLocale();
+  const follow = () => reloadOnceNothingIsLost(() => resolveLocale() !== shown);
   window.addEventListener("storage", (event) => {
-    if (event.key !== null && event.key !== localStorageKey) return;
-    if (resolveLocale() !== shown) location.reload();
+    if (event.key === null || event.key === localStorageKey) follow();
   });
   // The back/forward cache may lose the event.
   window.addEventListener("pageshow", (event) => {
-    if (event.persisted && resolveLocale() !== shown) location.reload();
+    if (event.persisted) follow();
   });
 }
