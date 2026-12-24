@@ -73,6 +73,7 @@ import {
   typesMention,
   type NotesPiece,
 } from "@/lib/notes";
+import { reducedMotion } from "@/lib/ohmtools/motion";
 import { currentStep, useStep } from "@/lib/ohmtools/steps";
 import { toast } from "@/lib/ohmtools/toast";
 import type { SemesterDates } from "@/lib/primitives/meta";
@@ -210,7 +211,7 @@ export function NotesSection({
     const frame = requestAnimationFrame(() => {
       viewRef.current
         ?.querySelector(`[data-line="${reveal.start}"]`)
-        ?.scrollIntoView({ block: "center", behavior: "smooth" });
+        ?.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
       // The view itself would start editing.
       const root = rootRef.current;
       if (!root?.contains(document.activeElement)) root?.focus({ preventScroll: true });
