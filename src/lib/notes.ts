@@ -80,6 +80,9 @@ function sameParts(a: LabelParts, b: LabelParts): boolean {
   return a.name === b.name && a.group === b.group && String(a.kinds) === String(b.kinds);
 }
 
+// The interface offers only what the picker writes. Parts of a label, `+` and `-`
+// after a date and any other order are typed by hand and mentioned nowhere in it,
+// keep it so (user request, 2026-10-26).
 export function mentionFields(content: string): MentionFields | null {
   const days: string[] = [];
   let from: string | null = null;
@@ -113,6 +116,7 @@ export function mentionFields(content: string): MentionFields | null {
 
 const LINK = /\b(?:https?:\/\/|www\.)[^\s<>"]+/gi;
 
+// The address may hold one level of brackets, as Wikipedia's do.
 const NAMED_LINK = /\[([^[\]\n]+)\]\(((?:https?:\/\/|www\.)(?:[^\s()]|\([^\s()]*\))+)\)/gi;
 
 // Read on every start and keystroke: in linear time only.
@@ -447,6 +451,7 @@ export function typesMention(
   return overMarked || added;
 }
 
+// Plain text has no schema, this is its check.
 export function notesFromFile(
   bytes: BufferSource,
   max: number,

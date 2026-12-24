@@ -86,7 +86,8 @@ import { dayDateLabel, shortDate } from "@/lib/subjects";
 
 const SHOW_COUNT_FROM = MAX_NOTES_LENGTH * 0.9;
 
-// The text area's box and type: switching between the two moves no line.
+// The text area's box and type: switching between the two moves no line, so a
+// heading is bold only. No underline on either, focused or not (user decision).
 const VIEW =
   "relative min-h-0 flex-1 cursor-text overflow-y-auto rounded-lg border border-transparent px-2.5 py-2 text-base whitespace-pre-wrap wrap-break-word outline-none md:text-sm short:pointer-coarse:text-base";
 
@@ -94,7 +95,8 @@ export type NotesHandle = {
   edit: (at?: number) => void;
 };
 
-// `notes`: the text the positions count in, another tab may change it meanwhile.
+// `at` null: at the end, for there was no caret, or another tab changed the text
+// around it. `notes`: the text the positions count in.
 type Target = { at: number | null; replace: number; notes: string };
 
 type LinkTarget = { from: number; to: number; notes: string } | null;
@@ -169,6 +171,8 @@ export function NotesSection({
     setRevealed(reveal);
     if (reveal) setEditing(false);
   }
+  // The text area stays while a popup is open at its caret: a new one could take back
+  // with Ctrl+Z neither the insert nor what was typed before.
   const inserting = (picking?.at ?? linking?.target ?? null) !== null;
   const showTextarea = editing || inserting || notes === "";
   useLayoutEffect(() => {
@@ -181,6 +185,7 @@ export function NotesSection({
     const frame = requestAnimationFrame(restore);
     return () => cancelAnimationFrame(frame);
   }, [showTextarea]);
+  // Here, not in the popups, which a turned phone builds anew.
   const [picker, setPicker] = useState(EMPTY_PICKER);
   const [link, setLink] = useState<LinkFields>({ text: "", url: "", checked: false });
   const [linkKey, setLinkKey] = useState(0);
@@ -326,9 +331,13 @@ export function NotesSection({
     const replace = target.replace > 0 && notes[target.at] === "@" ? target.replace : 0;
     apply(insertInline(notes, target.at, token, replace));
   };
+  // It stayed up on phones, and the drawer filled what it left, its search field out
+  // of sight (user report). So no field of the popups takes the focus there.
   const dropKeyboard = () => {
     if (narrow) textareaRef.current?.blur();
   };
+  // The search goes into the picker's own field, never into the note: a typed "@"
+  // waits there for the finished link.
   const openPicker = (target: Target) => {
     setPicking(target);
     setPicker(EMPTY_PICKER);
@@ -380,13 +389,14 @@ export function NotesSection({
     if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return;
     if (event.target instanceof Element && event.target.closest("a, button, [role=checkbox]"))
       return;
+    // Marked to be copied.
     if (window.getSelection()?.isCollapsed === false) return;
     const at = caretAt(event.clientX, event.clientY) ?? notes.length;
     startEditing(at, event.currentTarget.scrollTop);
   };
 
   // By Tab only: a mouse press focuses the view too, but its click places the
-  // caret.
+  // caret. What lies in the view is out of the Tab order, it would vanish under it.
   const onViewFocus = (event: React.FocusEvent<HTMLDivElement>) => {
     if (event.target === event.currentTarget && event.currentTarget.matches(":focus-visible"))
       startEditing(notes.length, null);
@@ -419,8 +429,12 @@ export function NotesSection({
       ),
   };
 
+  // The text area keeps the focus and its caret.
   const keepFocus = (event: React.MouseEvent) => event.preventDefault();
+  // The label under the icon: beside it the German ones overran sidebar and sheet.
   const barButton = "h-11 min-w-0 flex-1 flex-col gap-0.5 px-1 text-xs";
+  // Right above the text (user decision, 2026-10-26), on phones at the bottom within
+  // thumb reach, there right above the keyboard, which covered it (user report).
   const bar = (
     <div
       role="toolbar"
@@ -499,6 +513,7 @@ export function NotesSection({
       tabIndex={-1}
       className="flex min-h-0 flex-1 flex-col gap-4 outline-none compact:pb-2"
     >
+      {/* No help on the syntax (user decision, 2026-10-26): the bar shows what there is. */}
       <p className="text-xs text-muted-foreground">{m.notes_text()}</p>
       {limit}
       {bar}
@@ -540,6 +555,7 @@ export function NotesSection({
             if (currentStep() === "wide") onLeave();
             else if (root) (popupOver(root) ?? root).focus({ preventScroll: true });
           }}
+          // The same space left, right and below (user request): no negative margin.
           className="min-h-0 flex-1 resize-none field-sizing-fixed"
         />
       ) : (
@@ -596,6 +612,7 @@ export function NotesSection({
   );
 }
 
+// A popover like the Termin picker, not a dialog (user request, 2026-10-26).
 function LinkPopover({
   trigger,
   open,
@@ -626,6 +643,7 @@ function LinkPopover({
       align="start"
       className="gap-3 compact:w-80"
     >
+      {/* The form alone is keyed per opening: a popup that mounts open never slides in. */}
       <LinkForm
         key={formKey}
         label={label}
@@ -852,6 +870,7 @@ function Pieces({ pieces, links }: { pieces: NotesPiece[]; links: Links }) {
 const CHIP =
   "mx-px mb-0.5 inline-flex h-5 max-w-full items-center gap-1 overflow-hidden rounded-sm border px-1.5 align-bottom text-xs leading-none font-normal whitespace-nowrap no-underline md:mb-px md:h-4.5";
 
+// What is too long for the line shortens the name, never a single date.
 const CHIP_NAME = "min-w-0 truncate leading-4 font-semibold";
 
 function MentionChip({
@@ -1153,6 +1172,7 @@ function caretLine(textarea: HTMLTextAreaElement, { fontSize, lineHeight, width 
   return { top: bottom - Number.parseFloat(lineHeight), bottom, padding };
 }
 
+// Out of sight, the user has scrolled away to read: then nothing moves.
 function caretInSight(textarea: HTMLTextAreaElement, shown: Shown): boolean {
   const { top, bottom } = caretLine(textarea, shown);
   return bottom > shown.scrollTop && top < shown.scrollTop + shown.height;
@@ -1171,6 +1191,9 @@ function lineEnd(notes: string, start: number): number {
   return end === -1 ? notes.length : end;
 }
 
+// Lines, links and chips carry `data-end`, too, as they show other text than they
+// stand for: right of a line's last character is its end, after a link's `)` the
+// link's.
 function caretAt(x: number, y: number): number | null {
   let node: Node | null = null;
   let offset = 0;

@@ -32,6 +32,8 @@ import {
 import { dayDateLabel, dayName, kindNames, subjectName, timeRangeLabel } from "@/lib/subjects";
 import { useStep } from "@/lib/ohmtools/steps";
 
+// Classes first, then one's dates, the same on every step. Picking in the timetable
+// itself was too much (user decisions).
 export function MentionPicker({
   trigger,
   open,
@@ -361,6 +363,8 @@ function DatesStep({
                   >
                     {day.format(parseISO(one.meeting.date!)) + dot}
                     {timed && <span className="text-xs">{formatTime(one.meeting.startTime)}</span>}
+                    {/* A line of its own (user decision): `line-through` vanished in grey, two-digit
+                        numbers. */}
                     {past && (
                       <span
                         aria-hidden
@@ -387,6 +391,7 @@ function DatesStep({
   );
 }
 
+// Alone at the row's start: a dot in the kind's colour beside it read as a second box.
 function PickMark({ on }: { on: boolean }) {
   return (
     <span

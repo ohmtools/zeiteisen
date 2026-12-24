@@ -162,6 +162,8 @@ function sameClass(parts: LabelParts, subject: Subject) {
   );
 }
 
+// `@[ma3 ue]` fits an "MA3 SU,Ue", too: any case, the kind among others (user
+// decisions).
 function fits(parts: LabelParts, subject: Subject) {
   return (
     sameName(subject, parts) &&

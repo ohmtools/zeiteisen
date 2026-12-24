@@ -256,6 +256,7 @@ export default function App() {
     if (!isNotesShortcut(event) || currentStep() === "narrow") return;
     event.preventDefault();
     caretPending.current = "end";
+    // At once: the text area has to be on screen to take the focus.
     flushSync(() => {
       panels.show("notes", {
         motion: false,
@@ -335,6 +336,9 @@ export default function App() {
   useEffect(() => {
     notesNow.current = notes;
   }, [notes]);
+  // Links in the notes follow their class (user decision): around every change that can
+  // hit one `followMentions` compares the profiles. Renaming and switching off touch
+  // none.
   const watched =
     <A extends unknown[], R extends DeletionToast | void>(
       change: (...args: A) => R,
@@ -490,6 +494,9 @@ export default function App() {
     step === "narrow"
       ? entries.filter((entry) => columnOf(entry.day, entry.meeting) === day)
       : entries;
+  // Every block on screen that the link names pulses (user request); the week view
+  // moves only when its Termin is not among them. The panel closes where it covers
+  // the grid.
   const jumpToMention = (mention: MentionTarget) => {
     const status = mentionResolver(profiles.profiles, profiles.activeName, dates.dates, now).status(
       mention,
