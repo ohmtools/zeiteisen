@@ -11,7 +11,8 @@ goes through primitives `storage.ts`.
   name (the dialogs check first; this is the guard behind them). Deleting the
   last profile starts a fresh default. Toasts fire outside state updaters (an
   updater may run twice). A write carries every timetable (~25 KB each); a
-  browser that refuses it gets ONE `upload_error_storage` toast. Profiles
+  browser that refuses it gets ONE `upload_error_storage` toast until a write
+  succeeds or another tab's profiles are taken over. Profiles
   taken over from another tab are not written back, nor this tab's active
   profile with them: that put the idle tab's active profile over the one
   the user had just chosen elsewhere (or a restored backup's), so the next
@@ -104,7 +105,8 @@ goes through primitives `storage.ts`.
   or renamed since (`frozenIndex`). **Timetables are never
   auto-updated**: the catalog only offers, on the user's click.
 - `useNotes` — `tt.notes.v1`, written on every change (no debounce: a few
-  KB of text). A refused write toasts once until a write succeeds again.
+  KB of text). A refused write toasts once until a write succeeds again or
+  another tab's notes are taken over: nothing unsaved is left here then.
 - `useNow` — owns nothing: the time, every minute and at once when the page
   comes back (`visibilitychange`, `pageshow`): a phone app resumed the next
   morning showed yesterday's day for up to a minute.

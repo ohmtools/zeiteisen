@@ -84,6 +84,8 @@ export function useProfiles() {
     const profiles = loadProfiles();
     loaded.current = profiles;
     takenOver.current = { profiles };
+    refused.current = false;
+    setUnsaved("profiles", false);
     setState((previous) => syncedState(previous, profiles));
   });
 
