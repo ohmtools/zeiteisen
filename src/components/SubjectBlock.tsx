@@ -488,9 +488,7 @@ export function CollectedList({
               className={cn("size-3 shrink-0 rounded-sm border", kindClass(entry.subject.kind))}
             />
             <span className="flex min-w-0 flex-col">
-              <span className="font-semibold wrap-break-word whitespace-normal">
-                {entry.subject.name}
-              </span>
+              <span className="font-semibold">{entry.subject.name}</span>
               <span className="truncate font-mono text-xs text-muted-foreground">
                 {kindsLine(entry)} · {timeRangeLabel(entry.meeting)}
               </span>
