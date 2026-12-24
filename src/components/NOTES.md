@@ -163,7 +163,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   held file, else one that replaces a catalog file (named, in the catalog's
   spelling, which the file then takes); cancel loads none) plus "Remove own
   degree programs…", a dialog listing the files with a remove button each and
-  "Remove all"; removing is immediate, the last one closes it. "Create with
+  "Remove all"; removing is immediate, the last one closes it, and the focus
+  goes to the "Load …" row, the one that opened it being gone. "Create with
   AI…" (always enabled) opens `SkillDialog`, with a download of the shipped
   `zeiteisen-generator.zip` (root-based `BASE_URL` href, never relative:
   share links open the app on `/s/`). While any own file is in use a muted
