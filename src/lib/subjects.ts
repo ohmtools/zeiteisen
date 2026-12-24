@@ -35,7 +35,7 @@ export function subjectName(
 
 // Up to where a browser may first wrap the name, `null` where it may not.
 export function firstPart(name: string): string | null {
-  return name.match(/^[^\s-]+(?:-|(?=\s))/)?.[0] ?? null;
+  return name.match(/^[^\s–-]+(?:[–-]|(?=\s))/)?.[0] ?? null;
 }
 
 export function programIn(

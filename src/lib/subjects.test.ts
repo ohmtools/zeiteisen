@@ -104,5 +104,6 @@ it("tells apart a class listed twice under one ID by its slot", () => {
 it("takes a name apart where a browser may first wrap it", () => {
   expect(firstPart("Höhere Mathematik 2")).toBe("Höhere");
   expect(firstPart("Mess-Regelungstechnik 2")).toBe("Mess-");
+  expect(firstPart("Hardware–Software Codesign")).toBe("Hardware–");
   expect(firstPart("MA3")).toBeNull();
 });
