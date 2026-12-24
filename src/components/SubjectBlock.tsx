@@ -16,18 +16,25 @@ import {
 import { cn } from "cn";
 import type { SubjectInformation } from "@/lib/primitives/meta";
 import { groupName } from "@/lib/primitives/group";
-import { Day, minutesOf } from "@/lib/primitives/subject";
-import { isoDay } from "@/lib/primitives/week";
 import { m } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent } from "@/components/ui/popover";
-import { FIRST_HOUR, LAST_HOUR, type Entry } from "@/lib/layout";
+import {
+  collectedText,
+  kindsLine,
+  namesThatFit,
+  placeStyle,
+  runningNow,
+  spokenText,
+  whenLines,
+  type BlockPlace,
+} from "@/lib/blocks";
+import type { Entry } from "@/lib/layout";
 import { closingPopupMayMoveFocus } from "@/lib/focus";
 import { KIND_CLASS, kindClass } from "@/lib/kinds";
 import { plainText, type Mention } from "@/lib/mentions";
 import {
   dateLabel,
-  dayName,
   firstPart,
   kindName,
   programIn,
@@ -41,22 +48,6 @@ import {
 import { buildingLinks, subjectInfoOf } from "@/lib/primitives/overrides";
 import { OverridesContext } from "@/components/OverridesContext";
 import { useNow } from "@/hooks/useNow";
-
-// Minutes of the day; `null` in the `other` column, which has no hours.
-export type BlockPlace = { lane: number; lanes: number; start: number; end: number } | null;
-
-function placeStyle(place: NonNullable<BlockPlace>): CSSProperties {
-  const total = (LAST_HOUR - FIRST_HOUR) * 60;
-  const start = place.start - FIRST_HOUR * 60;
-  const length = Math.max(place.end - place.start, 15);
-  const share = 100 / place.lanes;
-  return {
-    top: `calc(${(start / total) * 100}% + 1px)`,
-    height: `calc(${(length / total) * 100}% - 2px)`,
-    left: `calc(${place.lane * share}% + ${place.lane === 0 ? 2 : 1}px)`,
-    right: `calc(${(place.lanes - place.lane - 1) * share}% + ${place.lane === place.lanes - 1 ? 2 : 1}px)`,
-  };
-}
 
 const BLOCK_SELECTOR = "[data-subject-block]";
 
@@ -115,11 +106,6 @@ function usePress(onPress: Press) {
       pressBeside(event.currentTarget);
     },
   };
-}
-
-function kindsLine(entry: Entry): string {
-  const kinds = entry.subject.kind.join(", ");
-  return entry.subject.group ? `${kinds} · ${groupName(entry.subject.group)}` : kinds;
 }
 
 // The block's padding is part of the line.
@@ -225,24 +211,12 @@ export function SubjectBlock({
   flashing = false,
   onPress,
 }: Props) {
-  const { subject, meeting, dates } = entry;
+  const { subject, meeting } = entry;
   const press = usePress(onPress);
   // The group keeps a line of its own.
   const lines = place ? Math.max(1, rows - 1) : Infinity;
   const first = noted && lines > 1 ? firstPart(subject.name) : null;
-  const datesLabel =
-    dates.length === 1
-      ? dateLabel(dates[0])
-      : dates.length > 1
-        ? m.slot_dates({ count: dates.length })
-        : null;
-  const when =
-    place === null
-      ? [
-          datesLabel === null && meeting.day !== Day.other ? dayName(meeting.day) : datesLabel,
-          timeRangeLabel(meeting),
-        ].filter((part) => part !== null)
-      : null;
+  const when = place === null ? whenLines(entry) : null;
   const rhythm = general ? rhythmShort(subject.repeat) : null;
   const extra = unclear ? (
     <Abbreviated
@@ -265,15 +239,6 @@ export function SubjectBlock({
     <span className="font-mono whitespace-nowrap text-block-room">{meeting.location}</span>
   );
   const extraLine = extra && <span className={EXTRA_LINE}>{extra}</span>;
-  // Its timetable, too: nothing visible names it.
-  const spoken = [
-    place === null ? null : (datesLabel ?? dayName(meeting.day)),
-    place === null ? null : timeRangeLabel(meeting),
-    entry.timetableName,
-    noted ? m.block_noted() : null,
-  ]
-    .filter((part) => part !== null)
-    .join(", ");
 
   return (
     <div
@@ -357,12 +322,10 @@ export function SubjectBlock({
           )}
         </span>
       )}
-      <span className="sr-only">{spoken}</span>
+      <span className="sr-only">{spokenText(entry, place !== null, noted)}</span>
     </div>
   );
 }
-
-const timeOf = (minutes: number) => ({ hour: Math.floor(minutes / 60), minute: minutes % 60 });
 
 export function CollectedBlock({
   entries,
@@ -385,19 +348,12 @@ export function CollectedBlock({
 }) {
   const press = usePress(onPress);
   const kinds = [...new Set(entries.flatMap((entry) => entry.subject.kind))].join(", ");
-  const room = Math.max(1, rows - 1);
-  const shown = entries.length <= room ? entries : entries.slice(0, Math.max(0, room - 1));
-  const more = entries.length - shown.length;
-  const time = timeRangeLabel({ startTime: timeOf(place.start), endTime: timeOf(place.end) });
-  const spoken = m.grid_collected({
-    when: `${dayName(entries[0].meeting.day)}, ${time}`,
-    subjects: entries.map((entry) => entry.subject.name).join(", "),
-  });
+  const { shown, more } = namesThatFit(entries, rows);
   return (
     <div
       {...press}
       aria-expanded={expanded}
-      aria-label={noted ? `${spoken}, ${m.block_noted()}` : spoken}
+      aria-label={collectedText(entries, place, noted)}
       data-flash={flashing ? "" : undefined}
       className={cn(
         "pointer-events-auto absolute z-[2] flex cursor-pointer flex-col items-center overflow-hidden rounded-sm border border-dashed border-muted-foreground/50 bg-surface px-2 py-1 text-center text-xs leading-4 outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -420,8 +376,6 @@ export function CollectedBlock({
     </div>
   );
 }
-
-export type Popup = { kind: "details"; entry: Entry } | { kind: "list"; entries: Entry[] } | null;
 
 export type DetailActions = {
   locked: boolean;
@@ -505,7 +459,7 @@ export function CollectedList({
   noted,
   onPick,
 }: {
-  entries: Entry[];
+  entries: readonly Entry[];
   noted?: ReadonlySet<string>;
   onPick: (entry: Entry) => void;
 }) {
@@ -542,12 +496,6 @@ export function CollectedList({
       </div>
     </div>
   );
-}
-
-function runningNow({ meeting }: Entry, now: Date): boolean {
-  const today = meeting.date === isoDay(now);
-  const minutes = now.getHours() * 60 + now.getMinutes();
-  return today && minutes >= minutesOf(meeting.startTime) && minutes < minutesOf(meeting.endTime);
 }
 
 const LINK = "underline underline-offset-4 hover:text-foreground";

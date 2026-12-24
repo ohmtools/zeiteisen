@@ -1,13 +1,21 @@
 import { describe, expect, it } from "vitest";
+import { m } from "@/i18n";
 import { dated, subject, timetable, weekly } from "@/lib/primitives/fixtures.test-util";
 import { subjectSchema } from "@/lib/primitives/subject";
 import {
+  checkDraft,
   draftOf,
+  hasOwnEnd,
+  isStillThere,
   nextDate,
   orderedKinds,
+  problemText,
+  programsToPick,
+  quoteProblemText,
   subjectOfDraft,
   suggestionsFor,
   withDates,
+  withStart,
 } from "@/lib/edit";
 
 describe("draft round trip", () => {
@@ -192,5 +200,89 @@ describe("suggestionsFor", () => {
       suggestionsFor(known, { name: "", kinds: ["SU"] }, codes).names;
     expect(names(["TuS", "WiMa"])).toEqual(["TuS", "WiMa"]);
     expect(names(["TUS"])).toEqual(["TuS"]);
+  });
+});
+
+describe("checkDraft", () => {
+  const spaced = subject("M1 ", { note: "bring a laptop " });
+  const { subjects } = timetable("BEI3", [subject("M1"), spaced, subject("PH")]);
+  const draftAt = (index: number) => draftOf(subjects.getSubject(index));
+
+  it("takes a class for unchanged also where only the draft's trimming differs", () => {
+    expect(checkDraft(draftAt(0), subjects, 0).unchanged).toBe(true);
+    expect(checkDraft(draftAt(1), subjects, 1)).toMatchObject({
+      subject: { name: "M1", note: "bring a laptop" },
+      unchanged: true,
+      duplicate: false,
+    });
+    expect(checkDraft({ ...draftAt(1), note: "" }, subjects, 1).unchanged).toBe(false);
+  });
+
+  it("finds the class twice in the timetable, but not an unchanged copy", () => {
+    expect(checkDraft(draftAt(0), subjects, null)).toMatchObject({
+      unchanged: false,
+      duplicate: true,
+    });
+    expect(checkDraft({ ...draftAt(2), name: "M1" }, subjects, 2).duplicate).toBe(true);
+    const twice = subjects.withAdded(subject("PH"), { enabled: true });
+    expect(checkDraft(draftAt(2), twice, 2).duplicate).toBe(false);
+  });
+
+  it("has no class while there are problems", () => {
+    expect(checkDraft(draftOf(), subjects, null)).toEqual({
+      subject: null,
+      problems: ["name", "time"],
+      unchanged: false,
+      duplicate: false,
+    });
+  });
+});
+
+describe("the texts of the problems", () => {
+  it("are shown at their own field only", () => {
+    const problems = new Set(["name", "quote"] as const);
+    expect(problemText(problems, "name")).toBe(m.subject_error_name());
+    expect(problemText(problems, "group")).toBeNull();
+    expect(quoteProblemText(problems, "it's fine")).toBeNull();
+    expect(quoteProblemText(problems, "X', ")).toBe(m.subject_error_quote());
+    expect(quoteProblemText(new Set(), "X',")).toBeNull();
+  });
+});
+
+describe("isStillThere", () => {
+  const { subjects } = timetable("BEI3", [subject("M1"), subject("PH")]);
+
+  it("asks for the very class at its index", () => {
+    expect(isStillThere(subjects, 1, subject("PH"))).toBe(true);
+    expect(isStillThere(subjects.withRemoved(0), 1, subject("PH"))).toBe(false);
+    expect(isStillThere(subjects.withRemoved(0), 0, subject("M1"))).toBe(false);
+  });
+
+  it("asks only for the timetable where one is added", () => {
+    expect(isStillThere(subjects, null, null)).toBe(true);
+    expect(isStillThere(undefined, null, null)).toBe(false);
+  });
+});
+
+it("a class's own degree program stays to be picked without its file", () => {
+  expect(programsToPick(["B-ME", "B-EI"], "B-ABC")).toEqual(["B-ABC", "B-EI", "B-ME"]);
+  expect(programsToPick(["B-ME", "B-EI"], "B-EI")).toEqual(["B-EI", "B-ME"]);
+  expect(programsToPick([], "")).toEqual([]);
+});
+
+describe("the end of a class", () => {
+  const usual = suggestionsFor([], { name: "", kinds: [] });
+  const slot = { professor: "", location: "", start: "08:00", end: "09:30" };
+
+  it("follows the start along the usual blocks", () => {
+    expect(withStart(slot, "09:45", usual, false)).toMatchObject({ start: "09:45", end: "11:15" });
+    expect(withStart(slot, "10:00", usual, false).end).toBe("09:30");
+  });
+
+  it("stays once it was typed", () => {
+    expect(hasOwnEnd(slot, usual)).toBe(false);
+    expect(hasOwnEnd({ ...slot, end: "" }, usual)).toBe(false);
+    expect(hasOwnEnd({ ...slot, end: "10:00" }, usual)).toBe(true);
+    expect(withStart({ ...slot, end: "10:00" }, "09:45", usual, true).end).toBe("10:00");
   });
 });

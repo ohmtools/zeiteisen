@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import type { Catalog } from "@/lib/primitives/catalog";
 import type { Profile } from "@/lib/primitives/profile";
 import { downloadTimetable } from "@/lib/download";
-import { timetablesToSend } from "@/lib/share";
+import { timetablesToSend } from "@/lib/export";
 
 type Props = {
   open: boolean;

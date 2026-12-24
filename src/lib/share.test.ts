@@ -1,16 +1,15 @@
-import { afterEach, describe, expect, it, test, vi } from "vitest";
-import { fakeCatalog, profile, subject, timetable } from "@/lib/primitives/fixtures.test-util";
-import { getSharedTimetables, parseProfileFile } from "@/lib/primitives/profile";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { profile, subject, timetable } from "@/lib/primitives/fixtures.test-util";
+import { getSharedTimetables } from "@/lib/primitives/profile";
 import {
   MAX_SHARE_LENGTH,
   decodeShare,
   decodeShareInput,
   encodeShare,
   linkHolder,
+  openedLink,
   payloadFromLocation,
-  profileFileText,
   shareUrl,
-  timetablesToSend,
 } from "@/lib/share";
 
 const first = timetable("BEI1", [subject("M1"), subject("PH")]);
@@ -150,12 +149,6 @@ describe("linkHolder", () => {
   });
 });
 
-it("profileFileText reads back through parseProfileFile", () => {
-  const read = parseProfileFile(JSON.parse(profileFileText(simon)), "Simon.json", [])!;
-  expect(read.name).toBe("Simon");
-  expect(getSharedTimetables(read)).toEqual(getSharedTimetables(simon));
-});
-
 describe("shareUrl", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -182,12 +175,20 @@ it("grows with the number of timetables, not their size: four semesters stay far
   expect(encodeShare(big).length).toBeLessThan(MAX_SHARE_LENGTH / 2);
 });
 
-test("with a catalog of one's own the receiver needs its timetables too", () => {
-  const listed = [subject("M1")];
-  const { catalog } = fakeCatalog({ "timetables/BEI3.json": listed });
-  const mixed = profile("Mixed", [timetable("BEI3", listed), timetable("Mine", [subject("ET1")])]);
-  const names = (ownCatalog: boolean) =>
-    timetablesToSend(mixed, catalog, ownCatalog).map((one) => one.name);
-  expect(names(false)).toEqual(["Mine"]);
-  expect(names(true)).toEqual(["BEI3", "Mine"]);
+describe("openedLink", () => {
+  const link = getSharedTimetables(simon);
+  const mia = profile("Mia", []);
+
+  it("is imported where no profile holds what it does", () => {
+    expect(openedLink(link, [mia], "Mia")).toEqual({ toImport: link, switchTo: null });
+  });
+
+  it("leads to the profile that does, unless that is open already", () => {
+    expect(openedLink(link, [mia, simon], "Mia")).toEqual({ toImport: null, switchTo: "Simon" });
+    expect(openedLink(link, [mia, simon], "Simon")).toEqual({ toImport: null, switchTo: null });
+  });
+
+  it("asks for nothing without a link", () => {
+    expect(openedLink(null, [mia], "Mia")).toEqual({ toImport: null, switchTo: null });
+  });
 });

@@ -18,7 +18,6 @@ import { OverridesContext } from "@/components/OverridesContext";
 import type { DataProps } from "@/components/DataControls";
 import type { NotesHandle } from "@/components/NotesSection";
 import type { EditRequest } from "@/components/SubjectEditor";
-import type { CategoryRef } from "@/components/GroupTree";
 import { Button } from "@/components/ui/button";
 import type { DetailActions } from "@/components/SubjectBlock";
 import { useBlockFocus } from "@/hooks/useBlockFocus";
@@ -39,8 +38,7 @@ import type { Profile, ProfileName } from "@/lib/primitives/profile";
 import { MAX_NOTES_LENGTH } from "@/lib/primitives/storage";
 import { Subjects, type Day, type Subject } from "@/lib/primitives/subject";
 import type { TimetableName } from "@/lib/primitives/timetable";
-import { categoriesOf } from "@/lib/primitives/tree";
-import { dayOf, eventsForWeek } from "@/lib/primitives/week";
+import { eventsForWeek } from "@/lib/primitives/week";
 import {
   columnOf,
   type Entry,
@@ -55,32 +53,39 @@ import { DEFAULT_CATALOG_URL, degreePrograms, isOwnCatalog } from "@/lib/catalog
 import {
   dayOfDate,
   followMentions,
-  isEvery,
-  type Mention,
-  mentionMatches,
+  marksBlock,
   mentionResolver,
   mentionsOfText,
-  mentionToken,
   type MentionTarget,
+  notedKeys,
   onePerLine,
+  showsMention,
+  withMentionTask,
 } from "@/lib/mentions";
-import { insertInline, insertLine } from "@/lib/notes";
+import { isUnused } from "@/lib/profileState";
 import { payloadFromLocation } from "@/lib/share";
-import { type Kept, keptFollowed } from "@/lib/groupToggle";
-import { sameHighlight, type Highlight, type SubjectRef } from "@/lib/link";
+import { type Kept, keptFollowed } from "@/lib/kept";
+import {
+  categoryHighlight,
+  type CategoryRef,
+  categoryStillThere,
+  type Highlight,
+  sameHighlight,
+  type SubjectRef,
+} from "@/lib/link";
+import { isNotesShortcut } from "@/lib/shortcut";
 import { useArea, usePanels } from "@/lib/ohmtools/open-state";
 import { toast } from "@/lib/ohmtools/toast";
 import { currentStep, SHORT_QUERY, useMedia, useStep } from "@/lib/ohmtools/steps";
 import { dateLabel, shortDate } from "@/lib/subjects";
 import {
-  calendarWeek,
-  current,
   dayPick,
   defaultView,
+  isAtToday,
   phoneDay,
-  shownDay,
+  placeInWeek,
   shownWeek,
-  weekPick,
+  todayIn,
   type Picked,
   type WeekPick,
 } from "@/lib/view";
@@ -117,20 +122,16 @@ export default function App() {
   // The clock is read on the click, so the handlers do not change, and
   // re-render the grid, on every tick.
   const pickWeek = (next: Date, nextDay?: Day) => {
-    const at = new Date();
-    const week = weekPick(next.getTime(), at, pickedWeek);
-    setPickedWeek(week);
-    const value = nextDay ?? current(pickedDay, at);
-    if (value !== null) setPickedDay(dayPick(value, week, at));
+    const place = placeInWeek(next, nextDay, { week: pickedWeek, day: pickedDay }, new Date());
+    setPickedWeek(place.week);
+    setPickedDay(place.day);
   };
   const pickDay = (next: Day) => setPickedDay(dayPick(next, pickedWeek, new Date()));
   const pickToday = () => {
     setPickedWeek(null);
     setPickedDay(null);
   };
-  const atToday =
-    weekTime === shownWeek(null, now) &&
-    (step !== "narrow" || day === shownDay(null, now, weekTime));
+  const atToday = isAtToday(weekTime, step === "narrow" ? day : null, now);
   const sources = useCatalogSources();
   const dates = useSemesterDates(sources);
   const own = useOwnData();
@@ -197,10 +198,9 @@ export default function App() {
   useReloadOnNewLink();
   const timetables = profiles.timetables;
   const hasTimetables = timetables.length > 0;
-  // A first visit: one empty profile, not locked (its lock is the way on), and no
-  // notes, which the welcome's header would put out of reach. Notes typed on the
-  // welcome, after N, end it only once their panel closes.
-  const unused = !hasTimetables && !profiles.locked && profiles.profiles.length <= 1;
+  // On a first visit without notes, which the welcome's header would put out of reach.
+  // Notes typed on the welcome, after N, end it only once their panel closes.
+  const unused = isUnused(profiles.profiles);
   const [hadNotes, setHadNotes] = useState(notes !== "");
   const welcome = unused && !hadNotes;
 
@@ -310,8 +310,7 @@ export default function App() {
     return () => clearTimeout(done);
   }, [noteReveal]);
   const mentionInNotes = (entry: Entry) => {
-    const line = insertLine(notes, notes.length, "- [ ] ");
-    const next = insertInline(line.text, line.caret, mentionToken(entry));
+    const next = withMentionTask(notes, entry);
     const fits = next.text.length <= MAX_NOTES_LENGTH;
     if (fits) setNotes(next.text);
     else {
@@ -398,10 +397,9 @@ export default function App() {
   const offerCatalog = online ? catalog : Catalog.empty;
   // Going online would bring nothing while the catalog is ignored.
   const catalogOffline = !online && sources.mode !== "ignore";
-  const categoryHighlight = categoryLit(
-    category,
+  const openCategoryHighlight = categoryHighlight(
+    step === "wide" && panel === "groups" ? category : null,
     timetables,
-    step === "wide" && panel === "groups",
   );
 
   const addEmptyTimetable = (): TimetableName | null => {
@@ -457,20 +455,16 @@ export default function App() {
     weekFilterMatches(entry.subject.repeat, filter),
   );
   if (view === "week") {
-    const containsToday = calendarWeek(now) === weekTime;
-    const today = dayOf(now);
     const events = eventsForWeek(dates.dates, weekStart);
     week = {
       ...events,
-      today: containsToday && today !== "other" ? today : null,
+      today: todayIn(weekTime, now),
       start: weekStart,
     };
     entries = weekEntries(timetables, weekStart, events);
   }
 
-  const matches = (mention: MentionTarget, entry: Entry) =>
-    (week !== null || isEvery(mention)) && mentionMatches(mention, entry);
-
+  const general = week === null;
   const actions: DetailActions = {
     locked: profiles.locked,
     onDisable: (entry) => profiles.setEnabled(entry.timetableName, [entry.index], false),
@@ -487,7 +481,8 @@ export default function App() {
       blockFocus.dialogOpensFromDetails();
       setSubjectInfo(info);
     },
-    mentionsOf: (entry) => onePerLine(mentions.filter((mention) => matches(mention, entry))),
+    mentionsOf: (entry) =>
+      onePerLine(mentions.filter((mention) => marksBlock(mention, entry, general))),
     onOpenNote: openNote,
     onMention: mentionInNotes,
   };
@@ -504,13 +499,7 @@ export default function App() {
     );
     if (status.kind !== "ok") return;
     const next = status.entry;
-    const shown =
-      week === null
-        ? onScreen.some((entry) => matches(mention, entry))
-        : onScreen.some(
-            (entry) => entry.key === next.key && entry.meeting.date === next.meeting.date,
-          );
-    if (!shown) {
+    if (!showsMention(mention, next, onScreen, general)) {
       const date = next.meeting.date!;
       setView("week");
       // The day goes along: `pickDay` would bind it to the week picked so far.
@@ -522,25 +511,14 @@ export default function App() {
   const flashed = blockFlash
     ? {
         keys: new Set(
-          entries.filter((entry) => matches(blockFlash.mention, entry)).map((entry) => entry.key),
+          entries
+            .filter((entry) => marksBlock(blockFlash.mention, entry, general))
+            .map((entry) => entry.key),
         ),
         nonce: blockFlash.nonce,
       }
     : null;
-  // Only blocks on days some link names are compared, all of them once a link names a
-  // class or a span.
-  const spans = (mention: Mention) => mention.from !== null || mention.until !== null;
-  const mentionedDates = new Set(mentions.filter((one) => !spans(one)).flatMap((one) => one.days));
-  const anyClass = mentions.some((mention) => isEvery(mention) || spans(mention));
-  const noted = new Set(
-    entries
-      .filter(
-        (entry) =>
-          (anyClass || (entry.meeting.date !== null && mentionedDates.has(entry.meeting.date))) &&
-          mentions.some((mention) => matches(mention, entry)),
-      )
-      .map((entry) => entry.key),
-  );
+  const noted = notedKeys(mentions, entries, general);
 
   let overlay = null;
   if (!hasTimetables) {
@@ -632,7 +610,7 @@ export default function App() {
   const lock = step === "narrow" && (
     <LockButton locked={profiles.locked} onToggle={profiles.toggleLock} />
   );
-  const openCategory = shownPanel === "groups" ? categoryOf(category, timetables) : null;
+  const openCategory = shownPanel === "groups" ? categoryStillThere(category, timetables) : null;
   const header =
     shownPanel === "notes"
       ? {
@@ -794,7 +772,7 @@ export default function App() {
               step={step}
               short={short}
               overlay={overlay}
-              highlight={(step === "wide" ? highlight : null) ?? categoryHighlight}
+              highlight={(step === "wide" ? highlight : null) ?? openCategoryHighlight}
               actions={actions}
               selectedDay={day}
               onSelectDay={pickDay}
@@ -858,34 +836,6 @@ export default function App() {
       </AppShell>
     </OverridesContext>
   );
-}
-
-function categoryOf(
-  category: CategoryRef | null,
-  timetables: ReturnType<typeof useProfiles>["timetables"],
-): CategoryRef | null {
-  if (!category) return null;
-  const timetable = timetables.find((one) => one.name === category.timetableName);
-  const found =
-    timetable && categoriesOf(timetable.subjects).some((one) => one.category === category.category);
-  return found ? category : null;
-}
-
-function categoryLit(
-  category: CategoryRef | null,
-  timetables: ReturnType<typeof useProfiles>["timetables"],
-  shown: boolean,
-): Highlight | null {
-  if (!category || !shown) return null;
-  const timetable = timetables.find((one) => one.name === category.timetableName);
-  const node = timetable
-    ? categoriesOf(timetable.subjects).find((one) => one.category === category.category)
-    : undefined;
-  if (!node) return null;
-  return {
-    timetableName: category.timetableName,
-    indexes: node.groups.flatMap((group) => group.indexes),
-  };
 }
 
 // One row on short screens: the grid has room for about 100px there.
@@ -954,16 +904,4 @@ function placeCaret(pending: { current: PendingCaret }, handle: NotesHandle | nu
   if (at === null || !handle) return;
   pending.current = null;
   handle.edit(at === "end" ? undefined : at);
-}
-
-function isNotesShortcut(event: KeyboardEvent): boolean {
-  if (event.key !== "n" && event.key !== "N") return false;
-  if (event.ctrlKey || event.metaKey || event.altKey) return false;
-  if (event.isComposing || event.repeat || event.defaultPrevented) return false;
-  const target = event.target;
-  if (!(target instanceof HTMLElement)) return true;
-  if (target.isContentEditable) return false;
-  return !target.closest(
-    "input, textarea, select, [role=dialog], [role=alertdialog], [role=menu], [role=listbox]",
-  );
 }

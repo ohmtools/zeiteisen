@@ -1,6 +1,11 @@
+import { DEGREE_EXTENSION } from "@/lib/primitives/catalog";
 import { sameName } from "@/lib/primitives/name";
 import type { OwnDegreeFile } from "@/lib/primitives/storage";
 import type { DegreeProgram } from "@/lib/primitives/subject";
+
+export function degreeNameOf(file: string): DegreeProgram {
+  return file.endsWith(DEGREE_EXTENSION) ? file.slice(0, -DEGREE_EXTENSION.length) : file;
+}
 
 // Apart from `degrees.ts`: the settings' check stays out of the first load.
 export function withOwnDegrees(

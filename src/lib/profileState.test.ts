@@ -3,11 +3,16 @@ import { m } from "@/i18n";
 import { profile, subject, timetable } from "@/lib/primitives/fixtures.test-util";
 import { loadActive, loadProfiles, PROFILES_KEY, saveProfiles } from "@/lib/primitives/storage";
 import {
+  addedState,
+  changedState,
   initialState,
+  isUnused,
+  lockToggledState,
   removedState,
   renamedState,
   restoredState,
   saveState,
+  selectedState,
   syncedState,
   withTimetableBack,
   withTimetableRestored,
@@ -211,4 +216,59 @@ describe("withTimetableRestored (undo a deleted class)", () => {
     const locked = { ...edited, locked: true };
     expect(withTimetableRestored(locked, before, after)).toBe(locked);
   });
+});
+
+describe("isUnused", () => {
+  it("is one empty profile, not locked", () => {
+    expect(isUnused([b])).toBe(true);
+    expect(isUnused([a])).toBe(false);
+    expect(isUnused([{ ...b, locked: true }])).toBe(false);
+    expect(isUnused([b, profile("C", [])])).toBe(false);
+  });
+});
+
+describe("changedState", () => {
+  const emptied = (one: typeof a) => ({ ...one, timetables: [] });
+
+  it("changes the one profile", () => {
+    const next = changedState(state("A", a, b), "A", emptied);
+    expect(next.profiles).toEqual([{ ...a, timetables: [] }, b]);
+    expect(next.active).toBe("A");
+  });
+
+  it("is the same state for a locked or missing profile, or without a change", () => {
+    const locked = state("A", { ...a, locked: true }, b);
+    expect(changedState(locked, "A", emptied)).toBe(locked);
+    const before = state("A", a, b);
+    expect(changedState(before, "Gone", emptied)).toBe(before);
+    expect(changedState(before, "A", (one) => one)).toBe(before);
+  });
+});
+
+describe("addedState", () => {
+  it("opens the added profile, last in the list, its names repaired", () => {
+    const added = profile(" C ", [timetable("a:b", []), timetable("a-b", [])]);
+    const next = addedState(state("A", a, b), added);
+    expect(names(next)).toEqual(["A", "B", "C"]);
+    expect(next.active).toBe("C");
+    expect(next.profiles[2].timetables.map((one) => one.name)).toEqual(["a-b", "a-b 2"]);
+  });
+
+  it("is the same state for a name that is taken or empty", () => {
+    const before = state("A", a, b);
+    expect(addedState(before, profile("a", []))).toBe(before);
+    expect(addedState(before, profile("  ", []))).toBe(before);
+  });
+});
+
+it("selects a profile that is there", () => {
+  const before = state("A", a, b);
+  expect(selectedState(before, "B").active).toBe("B");
+  expect(selectedState(before, "Gone")).toBe(before);
+});
+
+it("locks the open profile, and unlocks it although it is locked", () => {
+  const locked = lockToggledState(state("B", a, b));
+  expect(locked.profiles.map((one) => one.locked)).toEqual([false, true]);
+  expect(lockToggledState(locked).profiles.map((one) => one.locked)).toEqual([false, false]);
 });

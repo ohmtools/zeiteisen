@@ -1,19 +1,23 @@
 import { addDays, format, parseISO } from "date-fns";
-import { groupName, parseGroupName } from "@/lib/primitives/group";
+import { m } from "@/i18n";
+import { groupName, MAX_CATEGORY, parseGroupName } from "@/lib/primitives/group";
 import {
   breaksHash,
   Day,
   endsAfterStart,
   formatTime,
+  isDuplicate,
   Kind,
   kindLabel,
   parseTime,
+  sameSubject,
   subjectSchema,
   type RepeatType,
   type Slot,
   type Subject,
+  type Subjects,
 } from "@/lib/primitives/subject";
-import type { Timetable } from "@/lib/primitives/timetable";
+import type { Timetable, TimetableSubjectExtra } from "@/lib/primitives/timetable";
 import { meetingsOf } from "@/lib/primitives/week";
 import { datesByClock, isClassDate } from "@/lib/subjects";
 
@@ -147,6 +151,82 @@ export function subjectOfDraft(draft: SubjectDraft): DraftResult {
   return { subject: parsed.data, problems: [] };
 }
 
+export type DraftCheck = {
+  subject: Subject | null;
+  problems: DraftProblem[];
+  unchanged: boolean;
+  duplicate: boolean;
+};
+
+// `index` null: a class to be added.
+export function checkDraft(
+  draft: SubjectDraft,
+  subjects: Subjects<TimetableSubjectExtra>,
+  index: number | null,
+): DraftCheck {
+  const result = subjectOfDraft(draft);
+  if (!("subject" in result)) {
+    return { subject: null, problems: result.problems, unchanged: false, duplicate: false };
+  }
+  const { subject } = result;
+  const unchanged = index !== null && isUnchanged(subject, subjects.getSubject(index));
+  return {
+    subject,
+    problems: [],
+    unchanged,
+    // A class and its fresh copy are the same until one is edited.
+    duplicate: !unchanged && isDuplicate(subjects, subject, index ?? undefined),
+  };
+}
+
+// Merely trimmed is unchanged, too: a file's trailing space should not end the
+// catalog's updates.
+function isUnchanged(subject: Subject, original: Subject): boolean {
+  const reread = subjectOfDraft(draftOf(original));
+  return (
+    sameSubject(subject, original) || ("subject" in reread && sameSubject(subject, reread.subject))
+  );
+}
+
+const PROBLEM_TEXT: Record<DraftProblem, () => string> = {
+  name: () => m.subject_error_name(),
+  kinds: () => m.subject_error_kinds(),
+  group: () => m.subject_error_group({ max: MAX_CATEGORY }),
+  quote: () => m.subject_error_quote(),
+  time: () => m.subject_error_time(),
+  dates: () => m.subject_error_dates(),
+  date: () => m.subject_error_date(),
+};
+
+export function problemText(
+  problems: ReadonlySet<DraftProblem>,
+  problem: DraftProblem,
+): string | null {
+  return problems.has(problem) ? PROBLEM_TEXT[problem]() : null;
+}
+
+export function quoteProblemText(problems: ReadonlySet<DraftProblem>, text: string): string | null {
+  return breaksHash(text.trim()) ? problemText(problems, "quote") : null;
+}
+
+// Another tab may shift the indexes. `index` null: a class to be added.
+export function isStillThere(
+  subjects: Subjects<TimetableSubjectExtra> | undefined,
+  index: number | null,
+  subject: Subject | null,
+): boolean {
+  if (!subjects) return false;
+  if (index === null) return true;
+  return (
+    subject !== null && index < subjects.length && sameSubject(subjects.getSubject(index), subject)
+  );
+}
+
+// The draft's own stays listed without its file, so an edit never drops it silently.
+export function programsToPick(known: readonly string[], own: string): string[] {
+  return [...new Set([...known, own].filter(Boolean))].sort((a, b) => a.localeCompare(b));
+}
+
 // The stored order first: it is part of the subject's key.
 export function orderedKinds(picked: readonly Kind[], stored: readonly Kind[] = []): Kind[] {
   return [...new Set([...stored, ...Object.values(Kind)])].filter((kind) => picked.includes(kind));
@@ -270,4 +350,19 @@ export function suggestionsFor(
 
 export function slotEnd(suggestions: Suggestions, start: string): string | null {
   return suggestions.slots.find((slot) => slot.start === start)?.end ?? null;
+}
+
+export function hasOwnEnd(slot: SlotDraft, suggestions: Suggestions): boolean {
+  return slot.end !== "" && slot.end !== slotEnd(suggestions, slot.start);
+}
+
+// The end follows the usual blocks, unless it was typed.
+export function withStart(
+  slot: SlotDraft,
+  start: string,
+  suggestions: Suggestions,
+  ownEnd: boolean,
+): SlotDraft {
+  const end = slotEnd(suggestions, start);
+  return { ...slot, start, end: end && !ownEnd ? end : slot.end };
 }

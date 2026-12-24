@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstAxis, swipeDirection, swipeStep } from "@/lib/swipe";
+import { dayByKey, firstAxis, swipeDirection, swipeStep } from "@/lib/swipe";
 
 describe("swipeDirection", () => {
   it("goes on for a move to the left, back for one to the right", () => {
@@ -38,5 +38,19 @@ describe("swipeStep", () => {
   it("stops at the ends without weeks", () => {
     expect(swipeStep("other", 1, false)).toBeNull();
     expect(swipeStep("monday", -1, false)).toBeNull();
+  });
+});
+
+describe("dayByKey", () => {
+  it("goes round with the arrows and to the ends with Home and End", () => {
+    expect(dayByKey("monday", "ArrowRight")).toBe("tuesday");
+    expect(dayByKey("other", "ArrowRight")).toBe("monday");
+    expect(dayByKey("monday", "ArrowLeft")).toBe("other");
+    expect(dayByKey("friday", "Home")).toBe("monday");
+    expect(dayByKey("friday", "End")).toBe("other");
+  });
+
+  it("leaves every other key alone", () => {
+    expect(dayByKey("monday", "Tab")).toBeNull();
   });
 });

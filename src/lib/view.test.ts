@@ -5,10 +5,14 @@ import {
   calendarWeek,
   dayPick,
   defaultView,
+  isAtToday,
   openingWeek,
   phoneDay,
+  placeInWeek,
   shownDay,
   shownWeek,
+  slidePage,
+  todayIn,
   weekPick,
   type Picked,
 } from "@/lib/view";
@@ -217,5 +221,71 @@ describe("phoneDay", () => {
     const now = time("2025-10-08T18:55");
     const week = weekPick(midnight("2025-10-13"), now);
     expect(phoneDay(dayPick("friday", week, now), week, time("2025-10-08T19:00"))).toBe("friday");
+  });
+});
+
+describe("todayIn", () => {
+  it("is the weekday, in the running week alone", () => {
+    const wednesday = at("2025-10-15");
+    expect(todayIn(calendarWeek(wednesday), wednesday)).toBe("wednesday");
+    expect(todayIn(calendarWeek(at("2025-10-22")), wednesday)).toBeNull();
+  });
+
+  it("is none on a weekend, which has no column", () => {
+    expect(todayIn(calendarWeek(at("2025-10-18")), at("2025-10-18"))).toBeNull();
+  });
+});
+
+describe("isAtToday", () => {
+  const now = at("2025-10-15");
+  const week = openingWeek(now);
+
+  it("is where the app opens, on a phone the day, too", () => {
+    expect(isAtToday(week, null, now)).toBe(true);
+    expect(isAtToday(week, "wednesday", now)).toBe(true);
+    expect(isAtToday(week, "monday", now)).toBe(false);
+    expect(isAtToday(openingWeek(at("2025-10-22")), null, now)).toBe(false);
+  });
+});
+
+describe("placeInWeek", () => {
+  const now = at("2025-10-15");
+  const nextWeek = new Date(openingWeek(at("2025-10-22")));
+  const nothing = { week: null, day: null };
+
+  it("takes the day picked before along, for as long as the week", () => {
+    const before = { week: null, day: dayPick("friday", null, now) };
+    const place = placeInWeek(nextWeek, undefined, before, now);
+    expect(shownWeek(place.week, now)).toBe(nextWeek.getTime());
+    expect(place.day).toEqual({ value: "friday", until: place.week!.until });
+  });
+
+  it("goes to the day asked for instead", () => {
+    const before = { week: null, day: dayPick("friday", null, now) };
+    expect(placeInWeek(nextWeek, "monday", before, now).day?.value).toBe("monday");
+  });
+
+  it("picks no day by itself", () => {
+    expect(placeInWeek(nextWeek, undefined, nothing, now).day).toBeNull();
+  });
+});
+
+describe("slidePage", () => {
+  const week = (iso: string) => new Date(openingWeek(at(iso)));
+
+  it("counts up by week, by day within one, and ends with the general view", () => {
+    const pages = [
+      slidePage(week("2025-10-15"), "monday"),
+      slidePage(week("2025-10-15"), "other"),
+      slidePage(week("2025-10-22"), "monday"),
+      slidePage(null, "monday"),
+      slidePage(null, "tuesday"),
+    ];
+    expect(pages).toEqual([...pages].sort((a, b) => a - b));
+    expect(new Set(pages).size).toBe(pages.length);
+  });
+
+  it("is one page for the whole week", () => {
+    expect(slidePage(week("2025-10-15"), null)).toBe(week("2025-10-15").getTime());
   });
 });

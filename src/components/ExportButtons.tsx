@@ -4,18 +4,18 @@ import { toast } from "@/lib/ohmtools/toast";
 import { m } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { ShareWarningDialog } from "@/components/ShareWarningDialog";
-import { shareLinkOf, useCopied } from "@/hooks/useShareLink";
+import { useCopied } from "@/hooks/useShareLink";
 import type { Catalog } from "@/lib/primitives/catalog";
 import type { SemesterDates } from "@/lib/primitives/meta";
 import { lectureRange, type DateRange } from "@/lib/primitives/occurrence";
 import type { Profile } from "@/lib/primitives/profile";
-import { downloadText, safeFilename } from "@/lib/download";
-import { profileFileText, timetablesToSend } from "@/lib/share";
-import { subjectLabel } from "@/lib/subjects";
-import { limit } from "@/lib/upload";
+import { downloadCalendar, downloadProfile, shareLinkOf, timetablesToSend } from "@/lib/export";
+
+// Here, not in the component: the React Compiler skips one with an `import()` in it.
+const loadExportDialog = () => import("@/components/ExportDialog");
 
 const ExportDialog = lazy(() =>
-  import("@/components/ExportDialog").then((module) => ({ default: module.ExportDialog })),
+  loadExportDialog().then((module) => ({ default: module.ExportDialog })),
 );
 
 type Props = {
@@ -24,38 +24,6 @@ type Props = {
   catalog: Catalog;
   ownCatalog: boolean;
 };
-
-function downloadProfile(profile: Profile) {
-  downloadText(`${safeFilename(profile.name)}.profile`, profileFileText(profile));
-  toast.success(m.toast_json_saved());
-}
-
-async function downloadIcs(
-  profile: Profile,
-  dates: SemesterDates | null,
-  range: DateRange,
-  lecture: boolean,
-) {
-  const { icsFile, lectureExportRange, undatedClasses } = await import("@/lib/ics");
-  const span = lecture ? lectureExportRange(profile.timetables, range) : range;
-  const { file, error } = icsFile(profile.timetables, dates, span, profile.name);
-  if (error !== null) {
-    toast.error(m.toast_ics_failed());
-    return;
-  }
-  if (file) {
-    downloadText(file.filename, file.text, "text/calendar");
-    toast.success(m.toast_ics_saved({ count: file.count }));
-  } else {
-    toast.error(m.toast_ics_empty());
-  }
-  const undated = [...new Set(undatedClasses(profile.timetables).map(subjectLabel))];
-  if (undated.length > 0) {
-    toast.warning(m.toast_ics_undated({ count: undated.length }), {
-      description: m.toast_ics_undated_hint({ classes: limit(undated).join(", ") }),
-    });
-  }
-}
 
 // In the profile menu, never in the header (user decision): up there they would
 // imply global state like the dates, which never leave the device.
@@ -69,16 +37,14 @@ export function ExportButtons({ dates, profile, catalog, ownCatalog }: Props) {
 
   const runExport = (range: DateRange, lecture = false) => {
     if (!profile) return;
-    return downloadIcs(profile, dates, range, lecture).catch(() =>
-      toast.error(m.toast_ics_failed()),
-    );
+    return downloadCalendar(profile, dates, range, lecture);
   };
 
   const startExport = async () => {
     const range = lectureRange(dates);
     if (range) await runExport(range, true);
     else {
-      await import("@/components/ExportDialog");
+      await loadExportDialog();
       setExportLoaded(true);
       setExporting(true);
     }

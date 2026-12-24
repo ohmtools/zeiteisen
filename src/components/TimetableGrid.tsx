@@ -10,7 +10,7 @@ import {
   type TouchList,
 } from "react";
 import { cn } from "cn";
-import { getLocale, localized, m } from "@/i18n";
+import { localized, m } from "@/i18n";
 import {
   BLOCK_PADDING,
   CollectedBlock,
@@ -20,7 +20,6 @@ import {
   SubjectPopup,
   type DetailActions,
   type Point,
-  type Popup,
   type Press,
 } from "@/components/SubjectBlock";
 import { lazyDeferred } from "@/components/lazyDeferred";
@@ -28,19 +27,11 @@ import { useTriggerInSight } from "@/components/ohmtools/phone-drawer";
 import { NowLine } from "@/components/NowLine";
 import { useSlideOnChange } from "@/hooks/useSlideOnChange";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import type { GlobalEvent } from "@/lib/primitives/meta";
 import { Day, minutesOf } from "@/lib/primitives/subject";
 import { DAYS, isUnclearRepeat, type WeekEvents } from "@/lib/primitives/week";
-import { allDaySegments, type AllDaySegment } from "@/lib/allday";
-import {
-  byDay,
-  FIRST_HOUR,
-  fitDay,
-  LAST_HOUR,
-  stillShown,
-  WEEKDAYS,
-  type Entry,
-} from "@/lib/layout";
+import { allDaySegments, allDayTitle, eventNote, type AllDaySegment } from "@/lib/allday";
+import { popupContent, rowsIn } from "@/lib/blocks";
+import { byDay, FIRST_HOUR, fitDay, keyOf, LAST_HOUR, WEEKDAYS, type Entry } from "@/lib/layout";
 import { isHighlighted, type Highlight } from "@/lib/link";
 import type { Step } from "@/lib/ohmtools/steps";
 import { reducedMotion, slideIn } from "@/lib/ohmtools/motion";
@@ -48,6 +39,7 @@ import { focusAfter } from "@/lib/ohmtools/page-focus";
 import { useBack, useInTurn, useOpening } from "@/lib/ohmtools/use-back";
 import { firstAxis, swipeDirection, swipeStep } from "@/lib/swipe";
 import { dateOf, dayName as dayLabel, shortDate } from "@/lib/subjects";
+import { slidePage } from "@/lib/view";
 
 const DetailsSheet = lazyDeferred((d) => d.DetailsSheet);
 
@@ -66,14 +58,6 @@ function blockNameAt(target: EventTarget): string | null {
   const block =
     target instanceof Element ? target.closest<HTMLElement>("[data-subject-block]") : null;
   return block?.dataset.subjectBlock || null;
-}
-
-// The general view's tab comes second, so it slides in as after every week.
-const AFTER_EVERY_WEEK = Number.MAX_SAFE_INTEGER / 2;
-
-function pageOf(week: WeekView | null, narrow: boolean, day: Day): number {
-  const base = week ? week.start.getTime() : AFTER_EVERY_WEEK;
-  return narrow ? base + DAYS.indexOf(day) : base;
 }
 
 // The pressed point; the block itself once the screen has another size, which moves them apart.
@@ -136,7 +120,7 @@ export function TimetableGrid({
   } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   // Labels and contents only, never the hour lines, one column after the other.
-  useSlideOnChange(pageOf(week, narrow, selectedDay), (direction) => {
+  useSlideOnChange(slidePage(week?.start ?? null, narrow ? selectedDay : null), (direction) => {
     for (const element of rootRef.current?.querySelectorAll<HTMLElement>("[data-slide]") ?? []) {
       slideIn(element, direction, { delay: Number(element.dataset.slide) * 24 });
     }
@@ -182,16 +166,11 @@ export function TimetableGrid({
     keyboard: boolean;
     stay?: boolean;
   } | null>(null);
-  const stillThere = popup ? stillShown(popup.opened, entries) : [];
+  const { content, gone } = popup
+    ? popupContent(popup.opened, entries)
+    : { content: null, gone: false };
   // Closed for good, or it would come back by itself with an undo.
-  if (popup?.open && stillThere.length === 0) setPopup({ ...popup, open: false });
-  const popupEntries = stillThere.length > 0 ? stillThere : (popup?.opened ?? []);
-  const content: Popup =
-    popupEntries.length === 0
-      ? null
-      : popup!.opened.length === 1
-        ? { kind: "details", entry: popupEntries[0] }
-        : { kind: "list", entries: popupEntries };
+  if (popup?.open && gone) setPopup({ ...popup, open: false });
   const closePopup = (stay = false) =>
     setPopup((shown) => shown && { ...shown, open: false, stay });
   const openKey = popup?.open ? keyOf(popup.opened) : null;
@@ -221,9 +200,7 @@ export function TimetableGrid({
   // Three lines of the shortest class stay whole, two on short screens. A fourth, which
   // one view alone has, does not count, or the hours would move between the views.
   const hourFloor = `max(1.5rem, (${brief ? 2 : 3} * 1rem + ${BLOCK_PADDING}) * ${60 / shortest})`;
-  // 0.01: at the hour floor the lines fit to the pixel.
-  const rowsOf = (minutes: number) =>
-    Math.floor(((minutes / 60) * hourPx - size.rem / 2 - 4) / size.rem + 0.01);
+  const rowsOf = (minutes: number) => rowsIn(minutes, hourPx, size.rem);
   const dimmed = (entry: Entry) => highlight !== null && !isHighlighted(entry, highlight);
   const related = (entry: Entry) => hovered !== null && entry.subject.name === hovered;
   const sheet = narrow || short;
@@ -448,7 +425,7 @@ export function TimetableGrid({
                     />
                   ),
                 )}
-                {week?.today === day && <NowLine firstHour={FIRST_HOUR} lastHour={LAST_HOUR} />}
+                {week?.today === day && <NowLine />}
               </div>
             </div>
           ))}
@@ -541,8 +518,6 @@ export function TimetableGrid({
   );
 }
 
-const keyOf = (entries: readonly Entry[]) => entries.map((entry) => entry.key).join("+");
-
 function DayHead({ day, week, slide }: { day: Day; week: WeekView | null; slide: number }) {
   const today = week?.today === day;
   return (
@@ -565,19 +540,6 @@ function DayHead({ day, week, slide }: { day: Day; week: WeekView | null; slide:
       </span>
     </div>
   );
-}
-
-function eventRange(event: GlobalEvent): string {
-  const format = new Intl.DateTimeFormat(getLocale(), { day: "numeric", month: "numeric" });
-  const start = new Date(`${event.startDate}T00:00:00`);
-  if (!event.endDate || event.endDate === event.startDate) return format.format(start);
-  return format.formatRange(start, new Date(`${event.endDate}T00:00:00`));
-}
-
-function eventNote(event: GlobalEvent): string {
-  return [event.description ? localized(event.description) : null, eventRange(event)]
-    .filter((part) => part !== null)
-    .join(" · ");
 }
 
 function AllDayRow({
@@ -665,13 +627,6 @@ function AllDayRow({
       </div>
     </>
   );
-}
-
-function allDayTitle(segment: AllDaySegment): string {
-  const days = DAYS.slice(segment.from, segment.to + 1)
-    .map(dayLabel)
-    .join(", ");
-  return m.grid_allday_title({ days });
 }
 
 // The title alone (user decision): dates and note are in its list.
@@ -769,11 +724,7 @@ function AllDayList({ segment }: { segment: AllDaySegment }) {
       {segment.events.map((event) => (
         <div key={localized(event.title) + event.startDate} className="text-sm">
           <b className="font-semibold">{localized(event.title)}</b>
-          <small className="block text-xs text-muted-foreground">
-            {[event.noLectures ? m.grid_no_lectures_note() : null, eventNote(event)]
-              .filter((part) => part !== null)
-              .join(" · ")}
-          </small>
+          <small className="block text-xs text-muted-foreground">{eventNote(event)}</small>
         </div>
       ))}
     </div>

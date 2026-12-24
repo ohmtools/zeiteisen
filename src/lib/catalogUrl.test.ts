@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { catalogUrlOf, THIS_COMPUTER } from "@/components/catalogUrl";
+import { catalogUrlOf, THIS_COMPUTER } from "@/lib/catalogUrl";
 import { loadCatalogUrl, saveCatalogUrl } from "@/lib/primitives/storage";
 import serverConfig from "../../static-web-server.toml?raw";
 

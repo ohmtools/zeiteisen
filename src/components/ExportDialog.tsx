@@ -5,7 +5,7 @@ import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { brokenField, problemId } from "@/components/brokenField";
+import { brokenField, problemId } from "@/lib/brokenField";
 import type { DateRange } from "@/lib/primitives/occurrence";
 import { isoDay } from "@/lib/primitives/week";
 import { isClassDate } from "@/lib/subjects";

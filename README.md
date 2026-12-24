@@ -25,6 +25,7 @@ Vite + React 19 + TypeScript + Tailwind v4 + shadcn/ui (base-vega), `paraglide-j
 npm run dev                 # Entwicklungsserver, liefert srv/catalog/ unter /catalog/ aus
 npm run build               # Texte, Typprüfung, ZIP des KI-Skills, Build nach dist/
 npm test                    # Vitest
+npm run test:e2e            # Playwright, prüft den Stand in dist/
 npm run lint && npm run fmt # oxlint, oxfmt
 npm run messages            # nach Änderungen an messages/*.json
 npm run schema              # JSON-Schemas (auch :timetable :dates :locations :degree :catalog)

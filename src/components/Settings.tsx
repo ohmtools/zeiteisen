@@ -5,7 +5,6 @@ import { changeLocale, getLocale, locales, m } from "@/i18n";
 import { Brand } from "@/components/Brand";
 import { DebugButton } from "@/components/DebugDialog";
 import {
-  CATALOG_MODES,
   MODE_OPTION,
   MODE_TEXT,
   useDataControls,
@@ -19,13 +18,9 @@ import { LanguageTabs, languageName } from "@/components/ohmtools/settings";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/lib/ohmtools/toast";
-import type { CatalogMode } from "@/lib/primitives/catalog";
+import { CATALOG_MODES, isCatalogMode, ownFilesText } from "@/lib/dataSettings";
 
 const REPO_URL = "https://github.com/ohmtools/zeiteisen";
-
-function isCatalogMode(value: unknown): value is CatalogMode {
-  return CATALOG_MODES.some((mode) => mode === value);
-}
 
 type Section = "general" | "files" | "catalog" | "backup" | "about";
 
@@ -51,10 +46,9 @@ export function Settings({ state, ...props }: DataProps & { state: AreaState }) 
       if (places.current === 0) controls.closeDialogs();
     });
   };
-  const own = controls.ownCount;
   const value: Record<Section, ReactNode> = {
     general: languageName(getLocale()),
-    files: own === 0 ? null : own === 1 ? m.data_own_file() : m.data_own_files({ count: own }),
+    files: ownFilesText(controls.ownCount),
     catalog: MODE_OPTION[props.catalogMode](),
     backup: null,
     about: <span className="font-mono text-xs">v{__APP_VERSION__}</span>,

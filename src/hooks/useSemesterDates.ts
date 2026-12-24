@@ -2,14 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { useStorageSync } from "@/hooks/useStorageSync";
 import { requestPersistence } from "@/lib/persist";
 import { toast } from "@/lib/ohmtools/toast";
+import { readDates } from "@/lib/catalogRefresh";
 import { isLeaving, watchStoredSetting } from "@/lib/refresh";
 import { setUnsaved as holdReload } from "@/lib/reload";
 import { loadUpload } from "@/lib/uploader";
 import { m } from "@/i18n";
 import {
   Catalog,
-  isEntryContent,
-  parseDates,
   type CatalogEntry,
   type CatalogSources,
   type FetchJson,
@@ -111,9 +110,9 @@ export function useSemesterDates(sources: Sources) {
     switchToCatalogDates: async (fetchJson: FetchJson) => {
       const dropsAtStart = catalogDrops.current;
       const droppedElsewhere = watchStoredSetting();
-      const entry = (await Catalog.load(fetchJson)).dates;
-      const raw = entry ? await fetchJson(entry.path) : undefined;
-      const next = entry && isEntryContent(entry, raw) ? parseDates(raw) : null;
+      const catalog = await Catalog.load(fetchJson);
+      const entry = catalog.dates;
+      const next = entry && (await readDates(catalog, entry));
       // Dropped by the user, or a restore is reloading the page, during the download.
       if (catalogDrops.current !== dropsAtStart || droppedElsewhere() || isLeaving()) return;
       if (!entry || !next) {

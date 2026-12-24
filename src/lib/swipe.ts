@@ -1,6 +1,22 @@
 import type { Day } from "@/lib/primitives/subject";
 import { DAYS } from "@/lib/primitives/week";
 
+export function dayByKey(day: Day, key: string): Day | null {
+  const index = DAYS.indexOf(day);
+  switch (key) {
+    case "ArrowLeft":
+      return DAYS[(index - 1 + DAYS.length) % DAYS.length];
+    case "ArrowRight":
+      return DAYS[(index + 1) % DAYS.length];
+    case "Home":
+      return DAYS[0];
+    case "End":
+      return DAYS[DAYS.length - 1];
+    default:
+      return null;
+  }
+}
+
 const SWIPE_MIN_PX = 50;
 
 const SLOP_PX = 10;

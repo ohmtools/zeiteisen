@@ -31,6 +31,10 @@
   deferred chunk, `components/deferred.ts`, always through `lazyDeferred`, never
   plain `lazy()`. Anything new that is not the shell or the grid goes behind that
   import, and its fallback never shifts the layout.
+- A module of `src/lib/` is in the first load as a whole once App or the grid imports
+  it. What only the deferred chunk needs stands in a module of its own
+  (`groupToggle.ts` beside `kept.ts`, `notesEdit.ts` beside `notes.ts`,
+  `mentionTexts.ts` and `mentionPicker.ts` beside `mentions.ts`).
 - The design's groups load their drawer and dialog code with them (user
   decision, 2026-10-25, 208 -> 238 KB gzip): the first load should not become
   unpleasantly long, but no contortions to keep a container out of it.
@@ -88,7 +92,7 @@
   directly. One fired before `AppShell`'s toaster subscribed is replayed by
   sonner, so the state hooks may toast from the first render on.
 - Tests sit beside their module, pure logic only (no component tests), and reuse
-  `primitives/fixtures.test-util.ts`.
+  `primitives/fixtures.test-util.ts`. What a user does in the browser is in `e2e/`.
 - The link preview's origin comes from `VITE_SITE_URL` (`.env`; empty = no
   preview image, the build warns) or, in the container, from `SITE_URL` at every
   start. Its images come from `scripts/og/card.mjs`.

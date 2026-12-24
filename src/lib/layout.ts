@@ -33,6 +33,8 @@ export type Entry = {
   dates: string[];
 };
 
+export const keyOf = (entries: readonly Entry[]) => entries.map((entry) => entry.key).join("+");
+
 type Enabled = { timetableName: TimetableName; index: number; subject: Subject };
 
 function enabledOf(timetables: readonly Timetable[]): Enabled[] {
@@ -110,6 +112,10 @@ export function weekEntries(
 
 export const WEEK_FILTERS = ["all", "even", "odd"] as const;
 export type WeekFilter = (typeof WEEK_FILTERS)[number];
+
+export function isWeekFilter(value: unknown): value is WeekFilter {
+  return WEEK_FILTERS.some((filter) => filter === value);
+}
 
 // G and U only (user decision): the four-week rhythms stay and show their code.
 export function weekFilterMatches(repeat: Repeat, filter: WeekFilter): boolean {
@@ -298,7 +304,7 @@ export function fitDay(placed: readonly Placed[], width: number): Shown[] {
       } else if (group.length > 1) {
         shown.push({
           kind: "collected",
-          key: group.map((entry) => entry.key).join("+"),
+          key: keyOf(group),
           entries: group,
           lane: last,
           lanes: fits,

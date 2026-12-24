@@ -3,7 +3,8 @@ import { m } from "@/i18n";
 import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
 import { SubjectDialog, type SubjectTarget } from "@/components/SubjectDialog";
-import { sameSubject, type Subject, type Subjects } from "@/lib/primitives/subject";
+import { isStillThere } from "@/lib/edit";
+import type { Subject, Subjects } from "@/lib/primitives/subject";
 import type { Timetable, TimetableName, TimetableSubjectExtra } from "@/lib/primitives/timetable";
 
 // `index` null adds one. `subject`: what must still sit at that index, else
@@ -31,8 +32,7 @@ export function SubjectEditor({
   onDelete: (name: TimetableName, index: number) => void;
   onAddEmpty: () => TimetableName | null;
 }) {
-  // Another tab may shift the indexes: the editor closes when another subject
-  // sits at this one.
+  // The editor closes when another subject sits at this index.
   const [taken, setTaken] = useState<{
     request: EditRequest;
     subject: Subject | null;
@@ -59,14 +59,7 @@ export function SubjectEditor({
   }
   const timetable = taken && timetables.find((one) => one.name === taken.request.name);
   const index = taken?.request.index ?? null;
-  const stillThere =
-    taken !== null &&
-    timetable !== undefined &&
-    timetable !== null &&
-    (index === null ||
-      (taken.subject !== null &&
-        index < timetable.subjects.length &&
-        sameSubject(timetable.subjects.getSubject(index), taken.subject)));
+  const stillThere = isStillThere(timetable?.subjects, index, taken?.subject ?? null);
   if (request === seen && taken !== null && (locked || !stillThere)) setTaken(null);
   const dropped = request !== null && request === seen && taken === null;
   useEffect(() => {

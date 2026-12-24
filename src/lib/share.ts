@@ -1,21 +1,14 @@
 import { parseQuery, withQuery } from "ufo";
 import * as z from "zod/mini";
 import { appRoot } from "@/lib/catalog";
-import type { Catalog } from "@/lib/primitives/catalog";
 import {
-  getProfileFile,
   getSharedTimetables,
   isKnownSharedProfile,
   profileByName,
-  timetablesOutsideCatalog,
   type Profile,
   type ProfileName,
 } from "@/lib/primitives/profile";
-import {
-  sharedTimetableSchema,
-  type SharedTimetable,
-  type Timetable,
-} from "@/lib/primitives/timetable";
+import { sharedTimetableSchema, type SharedTimetable } from "@/lib/primitives/timetable";
 
 type ShareEnvelope = { v: 1; timetables: SharedTimetable[] };
 
@@ -79,22 +72,18 @@ export function linkHolder(
   return (profileByName(holders, active) ?? holders[0])?.name ?? null;
 }
 
+// A link whose content a profile holds already imports nothing, it leads to that profile.
+export function openedLink(
+  link: SharedTimetable[] | null,
+  profiles: readonly Profile[],
+  active: ProfileName,
+): { toImport: SharedTimetable[] | null; switchTo: ProfileName | null } {
+  const holder = link && linkHolder(link, profiles, active);
+  return { toImport: holder ? null : link, switchTo: holder === active ? null : holder };
+}
+
 // The fragment never reaches a server; `/s/` only brings the link preview of a
 // shared timetable (`vite.config.ts`).
 export function shareUrl(query: string): string {
   return `${appRoot()}s/#${query}`;
-}
-
-// With a catalog of one's own every one (user decision, 2026-12-22): the link does
-// not carry its address.
-export function timetablesToSend(
-  profile: Profile,
-  catalog: Catalog,
-  ownCatalog: boolean,
-): Timetable[] {
-  return ownCatalog ? profile.timetables : timetablesOutsideCatalog(profile, catalog);
-}
-
-export function profileFileText(profile: Profile): string {
-  return JSON.stringify(getProfileFile(profile), null, 2);
 }

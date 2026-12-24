@@ -22,6 +22,7 @@ code there and put what concerns more than one place there, not here.
 - `src/lib/primitives/**`, code and `NOTES.md`: edit only with the user's permission, asked every time,
   listing what changes and why. It is the one source for types, schemas, overlap math, hashing, storage
   and catalog: import, never redefine.
+- `src/lib/` is plain TypeScript without React; logic belongs there, with a test. oxlint enforces it.
 - Validate every upload with its zod schemas; reject with a localized error.
 - Timetables are never updated by themselves: updates come from the catalog and are offered per profile.
 - Dates and notes never leave the device, except in its backup.
@@ -46,10 +47,12 @@ decided here, in `DESIGN.md`. Read both before a visible change.
 ## Checks
 
 ```sh
-npm run fmt && npm run lint && npm test && npm run build
+npm run fmt && npm run lint && npm test && npm run build && npm run test:e2e
 npm run skill                     # after editing the primitives or skill/, commit the schemas
 npm run catalog -- ./srv/catalog  # after editing it
 ```
+
+`npm run test:e2e` runs the main flows (`e2e/`) in a browser against the build in `dist/`.
 
 Every visible change in the browser, too: 360 and 400 px, 844 × 390, 834 × 1194 and 1440 px, German and
 English, light and dark. How to: "Checking" in `src/components/NOTES.md`.
@@ -75,4 +78,3 @@ User decisions, in Ultracode, too:
 - Look at the machine first (`nproc`, `free -g`): with a browser or a build, about one agent per core.
 - Fix findings, small ones too, one commit each. "Braucht eine Entscheidung" is only for large things,
   real doubt and what breaks a rule of the user.
-- Known, not to be solved now: browser checks take the most time, every agent scripts its own.

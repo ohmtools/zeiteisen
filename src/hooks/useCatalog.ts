@@ -3,13 +3,8 @@ import { useStorageSync } from "@/hooks/useStorageSync";
 import { toast } from "@/lib/ohmtools/toast";
 import { m } from "@/i18n";
 import {
-  cached,
   Catalog,
-  datesToInstall,
   emptyCatalogCache,
-  isEntryContent,
-  parseDates,
-  refreshCache,
   type CatalogCache,
   type CatalogEntry,
   type CatalogMode,
@@ -23,20 +18,13 @@ import {
   saveCatalogCache,
   type OwnDegreeFile,
 } from "@/lib/primitives/storage";
-import {
-  catalogFetcher,
-  catalogNews,
-  degreePrograms,
-  dropCatalogResponses,
-  frozenIndex,
-  readableFiles,
-} from "@/lib/catalog";
+import { catalogFetcher, catalogNews, degreePrograms, dropCatalogResponses } from "@/lib/catalog";
+import { catalogReach, readCatalog } from "@/lib/catalogRefresh";
 import type { CatalogAnswer } from "@/lib/catalogStatus";
 import { inCatalogSpelling } from "@/lib/ownDegrees";
 import {
   dropsCatalog,
   refreshScheduler,
-  watchStoredSetting,
   type CatalogSetting,
   type RefreshStart,
 } from "@/lib/refresh";
@@ -108,34 +96,18 @@ export function useCatalog({ mode, url, sources, onDates, onDropDates, own }: Op
   );
 
   useEffect(() => {
-    const refresh = async (cancelled: () => boolean) => {
-      const droppedElsewhere = watchStoredSetting();
-      const stale = () => cancelled() || droppedElsewhere();
-      const { fetchJson: read, url: from } = latest.current;
-      const fresh = await Catalog.load(read);
-      if (stale()) return;
-      setAsked({ url: from, ok: fresh.index !== null });
-      if (!fresh.index) return;
-      const { mode: current, cache: before } = latest.current;
-      const index = current === "freeze" ? frozenIndex(before, fresh.index) : fresh.index;
-      setCache((previous) => ({ ...previous, index }));
-
-      const listed = new Catalog(index, readableFiles(index, read));
-      const { cache: next } = await refreshCache(before, listed, current === "auto");
-      if (stale()) return;
-      setCache(next);
-      saveCatalogCache(next);
-      announce(catalogNews(before, next, latest.current.own));
-
-      const { sources: recorded, onDates: install } = latest.current;
-      const entry = datesToInstall(recorded, fresh, current === "auto");
-      if (!entry) return;
-      const raw = cached(next, entry) ?? (await fresh.json(entry.path));
-      const dates = isEntryContent(entry, raw) ? parseDates(raw) : null;
-      if (stale() || !dates) return;
-      // The user may have loaded dates of their own meanwhile.
-      if (datesToInstall(latest.current.sources, fresh, current === "auto") !== entry) return;
-      install(dates, entry, { quiet: recorded.dates === null });
+    const refresh = (cancelled: () => boolean) => {
+      const { url: from } = latest.current;
+      return readCatalog(() => latest.current, cancelled, {
+        onAnswer: (ok) => setAsked({ url: from, ok }),
+        onIndex: (index) => setCache((previous) => ({ ...previous, index })),
+        onCache: (next, before) => {
+          setCache(next);
+          saveCatalogCache(next);
+          announce(catalogNews(before, next, latest.current.own));
+        },
+        onDates: (...found) => latest.current.onDates(...found),
+      });
     };
 
     const scheduler = refreshScheduler({
@@ -184,14 +156,9 @@ export function useCatalog({ mode, url, sources, onDates, onDropDates, own }: Op
     onDropDates(next);
   };
 
-  const answered = asked !== null && asked.url === url;
   return {
     catalog,
-    // No answer yet: nothing is called missing that the first read may still bring.
-    searching: !ignored && !answered,
-    answer: !answered ? "waiting" : asked.ok ? "ok" : "failed",
-    // The user's own URL only: a site without a catalog looks just the same.
-    unreachable: !ignored && url !== null && answered && !asked.ok && cache.index === null,
+    ...catalogReach({ mode, url }, asked, cache.index !== null),
     refresh: () => startRef.current({ force: true }),
     fetchJson,
     dropFor,
