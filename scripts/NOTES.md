@@ -59,8 +59,9 @@
   The schemas are committed, because the `ohmtools/claude-plugins`
   marketplace installs the skill folder straight from git as the plugin
   `zeiteisen`; CI fails when `npm run build` changes anything in `skill/`.
-  The plugin's manifest `skill/zeiteisen-generator/.claude-plugin/plugin.json`
-  stays out of the zip as a dotfile.
+  It names this path: moving the folder breaks the plugin. The plugin's
+  manifest `skill/zeiteisen-generator/.claude-plugin/plugin.json` (Claude.ai
+  refuses the plugin without it) stays out of the zip as a dotfile.
 - `scripts/app-icons.mjs` (`node scripts/app-icons.mjs`, by hand after a
   logo change) renders the app icons, all committed, as the OhmTools design
   asks (its `specs/icons.md`: one glyph, each platform's own ground).

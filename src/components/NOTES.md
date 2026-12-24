@@ -860,8 +860,36 @@ stylesheet).
 
 ## Checking
 
-Phones at 360px in German (longest labels) and 400px, English too; a phone
-turned sideways (844×390); desktop 1440; dark and light. Screenshots cannot
-swipe or hover: flip a `useState` default temporarily, or drive pointer
-events from a throwaway `public/_*.html` that iframes `/`, and delete it
-after.
+The sizes and languages stand in `CLAUDE.md`; 360px in German has the longest
+labels. Pointer events: drive them from a throwaway `public/_*.html` that
+iframes `/`, or with Playwright.
+
+Headless chromium is available. Vite binds localhost, the browser shares its
+network namespace:
+
+```sh
+npx vite --port 5173 --strictPort &   # in the background
+web-shot -s 1440x1100 http://localhost:5173/ <scratchpad>/page.png  # then Read it
+web-shot -c http://localhost:5173/    # console output only
+```
+
+- Screenshots can't click or hover: flip a `useState` default temporarily and
+  restore it.
+- Populated profile: a throwaway `public/_seed.html` that fetches
+  `/catalog/timetables/BEI3.json`, writes `tt.profiles.v1` / `tt.active.v1`
+  (and `PARAGLIDE_LOCALE`) and renders `/` in a full-size iframe (a
+  `location.href` redirect hangs headless chromium with a populated profile).
+  Open menus render unreliably inside that iframe: shoot `/` directly for them.
+  Without `srv/catalog/` (gitignored, may be missing): a `<script
+  type="module">` in the seed page can import
+  `/src/lib/primitives/fixtures.test-util.ts` and `storage.ts` and
+  `saveProfiles` a profile built with `subject` / `timetable` / `profile`.
+- German: `localStorage.setItem("PARAGLIDE_LOCALE","de")` before loading `/`;
+  after `npm run messages` restart the dev server or it has no effect.
+- Dark mode: temporarily force `classList.toggle("dark", true)` in
+  `theme-provider.tsx` (headless ignores color-scheme flags), or drive
+  Playwright yourself with `colorScheme: "dark"`.
+- Delete throwaway `public/_*.html` files afterwards.
+- Stop the dev server by PID (`ps -eo pid,args | grep "[v]ite --port"`), in a
+  separate Bash call from the one that started it, never with
+  `pkill -f` / `pgrep -f` (the pattern matches the calling shell).

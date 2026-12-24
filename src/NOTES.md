@@ -4,6 +4,27 @@
   permission). Everything else is glue: hooks own state, components render,
   `src/lib/*` words and wires. No second model — import types from
   primitives.
+- Students pick their index per category: at the first vote under the overlap
+  rule, later free per subject. So the app allows any combination and only
+  warns.
+- Terms: a **timetable file** is a plain `Subject[]`. A **`Timetable`** is what a
+  profile holds: name + subjects with their `enabled` flag + origin + refused
+  updates. A **profile** is one saved variant of the user's timetable, owning
+  full copies of its timetables — nothing shared between profiles. There is no
+  per-timetable grid: the grid shows every timetable of the active profile. No
+  semesters.
+- The catalog (`VITE_CATALOG_URL`, dev copy `srv/catalog/`, mounted in
+  `npm run dev` only) is optional and read-only: missing, broken or offline
+  changes nothing; the user can also point it elsewhere or ignore it
+  (settings). Building links and subject full names live ONLY there (or in the
+  user's own files uploaded in the settings); a subject's full name comes
+  only from the degree file its `degreeProgram` names (`B-EI` ->
+  `degrees/B-EI.degree`, flat), never merged.
+  Re-run `npm run catalog -- ./srv/catalog` after editing it.
+- Vite 8, React 19 with the React Compiler, TypeScript, Tailwind v4; `zod/mini`,
+  never classic zod; lint and format with `oxlint` and `oxfmt`. Imports use the
+  `@/` alias without extensions. TypeScript 7 removed `baseUrl`: if a tool
+  (`shadcn init`) adds it back, delete it.
 - **First paint = the shell and the grid.** `App.tsx` statically imports
   the design's shell (`AppShell`, `Views`, `ViewControls`, `Panel` with its
   compact sheet, the toaster; the drawer behind the week picker's `Popup`)
