@@ -65,7 +65,7 @@ goes through primitives `storage.ts`.
   are used INSTEAD of the catalog's ("Use catalog locations" drops the file;
   the catalog's copy stays cached, never shown or toasted meanwhile). Own
   degree files are several files, each REPLACING the catalog file of the
-  same name, never merged (user decision; `useCatalog` builds one
+  same name (in any case), never merged (user decision; `useCatalog` builds one
   table per file, keyed by `degreeProgram`):
   `readDegrees` checks picked files without storing them, `addDegrees`
   stores them under the names the user gave (settings dialog, file name

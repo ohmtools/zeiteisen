@@ -29,6 +29,7 @@ import {
   dateLabel,
   dayName,
   kindName,
+  programIn,
   repeatName,
   rhythmShort,
   rhythmShortest,
@@ -518,7 +519,8 @@ export function SubjectDetails({
   const repeat = repeatName(subject.repeat);
   const overrides = use(OverridesContext);
   const fullName = subjectName(subject.name, subject.degreeProgram, overrides.degrees);
-  const info = subjectInfoOf(subject.name, subject.degreeProgram, overrides.degrees);
+  const program = programIn(overrides.degrees, subject.degreeProgram);
+  const info = subjectInfoOf(subject.name, program, overrides.degrees);
   const links = buildingLinks(meeting.location, overrides.locations);
   const running = !general && runningNow(entry, now);
   const status = [repeat, running ? m.details_running() : null].filter(Boolean).join(" · ");

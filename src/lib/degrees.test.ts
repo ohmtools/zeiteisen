@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { degreeNames } from "@/lib/degrees";
-import { withOwnDegrees } from "@/lib/ownDegrees";
+import { inCatalogSpelling, withOwnDegrees } from "@/lib/ownDegrees";
 import type { OwnDegreeFile } from "@/lib/primitives/storage";
 
 const own = (name: string, codes: string[] = []): OwnDegreeFile => ({
@@ -47,5 +47,18 @@ describe("withOwnDegrees", () => {
     const next = withOwnDegrees([own("B-EI", ["OLD"]), own("B-ME")], [own("b-ei", ["NEW"])]);
     expect(next.map((file) => file.name)).toEqual(["B-ME", "b-ei"]);
     expect(next[1].data.subjects[0].code).toBe("NEW");
+  });
+});
+
+describe("inCatalogSpelling", () => {
+  const names = (own: OwnDegreeFile[]) =>
+    inCatalogSpelling(own, ["B-EI", "B-ME"]).map((file) => file.name);
+
+  it("lets a file loaded while the catalog was not replace the catalog's in another case", () => {
+    expect(names([own("b-ei"), own("B-ME"), own("b-xy")])).toEqual(["B-EI", "B-ME", "b-xy"]);
+  });
+
+  it("leaves the catalog's name to the own file that has it already", () => {
+    expect(names([own("B-EI"), own("b-ei")])).toEqual(["B-EI", "b-ei"]);
   });
 });

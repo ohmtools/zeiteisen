@@ -45,7 +45,14 @@ import {
   type SubjectDraft,
   type Suggestions,
 } from "@/lib/edit";
-import { dayName, isClassDate, kindName, repeatTypeName, subjectName } from "@/lib/subjects";
+import {
+  dayName,
+  isClassDate,
+  kindName,
+  programIn,
+  repeatTypeName,
+  subjectName,
+} from "@/lib/subjects";
 
 export type SubjectTarget = { timetable: Timetable; index: number | null };
 
@@ -126,7 +133,7 @@ function SubjectEditor({
   const quoteProblem = (text: string) =>
     problems.has("quote") && breaksHash(text.trim()) ? m.subject_error_quote() : null;
   const { degrees } = use(OverridesContext);
-  const table = degreeTableOf(draft.degreeProgram || undefined, degrees);
+  const table = degreeTableOf(programIn(degrees, draft.degreeProgram), degrees);
   const suggestions = suggestionsFor(
     library,
     draft,

@@ -46,8 +46,10 @@ test("a changed catalog degree file is news unless an own file replaces it", asy
   };
   const { cache: after } = await refreshCache(withOldA, catalog);
   expect(catalogNews(withOldA, after, none).degrees).toBe(true);
-  const own = { locations: null, degrees: [{ name: "B-A", data: degree }] };
-  expect(catalogNews(withOldA, after, own).degrees).toBe(false);
+  for (const name of ["B-A", "b-a"]) {
+    const own = { locations: null, degrees: [{ name, data: degree }] };
+    expect(catalogNews(withOldA, after, own).degrees).toBe(false);
+  }
 });
 
 test("a first download and an unchanged file are no news", async () => {

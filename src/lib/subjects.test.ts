@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import type { Overrides } from "@/lib/primitives/overrides";
 import { subject, weekly } from "@/lib/primitives/fixtures.test-util";
-import { classLabel, dayDateLabel, isClassDate, subjectName } from "@/lib/subjects";
+import { classLabel, dayDateLabel, isClassDate, programIn, subjectName } from "@/lib/subjects";
 
 const info = (code: string, en: string) => ({
   code,
@@ -25,6 +25,14 @@ it("names a subject from the file its degreeProgram names only, codes differ bet
 it("shows the code without a degreeProgram or its file", () => {
   expect(subjectName("M1", undefined, tables)).toBe("M1");
   expect(subjectName("M1", "gone", tables)).toBe("M1");
+});
+
+it("finds the file in any case, an own one keeps the name it was loaded under", () => {
+  expect(subjectName("M1", "bei", tables)).toBe("Maths 1");
+  expect(subjectName("M1", "b-ei", { "B-EI": tables.BEI, "b-ei": tables.XYZ })).toBe("Materials 1");
+  expect(programIn(tables, "bei")).toBe("BEI");
+  expect(programIn(tables, "gone")).toBeUndefined();
+  expect(programIn(tables, undefined)).toBeUndefined();
 });
 
 it("keeps the slash fallback within the one file", () => {

@@ -32,7 +32,7 @@ import { useOwnData } from "@/hooks/useOwnData";
 import { useSemesterDates } from "@/hooks/useSemesterDates";
 import { useProfiles, type DeletionToast } from "@/hooks/useProfiles";
 import { useOpenedLink, useReloadOnNewLink, useStripSharedUrl } from "@/hooks/useShareLink";
-import { Catalog, CatalogKind, degreeProgramOf } from "@/lib/primitives/catalog";
+import { Catalog } from "@/lib/primitives/catalog";
 import type { SubjectInformation } from "@/lib/primitives/meta";
 import { uniqueName } from "@/lib/primitives/name";
 import type { Profile, ProfileName } from "@/lib/primitives/profile";
@@ -51,7 +51,7 @@ import {
   weekFilterMatches,
   type WeekFilter,
 } from "@/lib/layout";
-import { DEFAULT_CATALOG_URL, isOwnCatalog } from "@/lib/catalog";
+import { DEFAULT_CATALOG_URL, degreePrograms, isOwnCatalog } from "@/lib/catalog";
 import {
   dayOfDate,
   followMentions,
@@ -413,10 +413,7 @@ export default function App() {
     onUploadLocations: (file) => void own.uploadLocations(file),
     onCatalogLocations: own.switchToCatalogLocations,
     ownDegrees: own.degrees,
-    catalogDegrees: catalog
-      .entries(CatalogKind.Degrees)
-      .map(degreeProgramOf)
-      .filter((program) => program !== null),
+    catalogDegrees: degreePrograms(catalog),
     onReadDegrees: own.readDegrees,
     onAddDegrees: own.addDegrees,
     onRemoveDegrees: own.removeDegrees,
