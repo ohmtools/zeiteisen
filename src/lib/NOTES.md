@@ -267,9 +267,10 @@ re-implements primitive logic.
   rule: unique in any case; a name matching a catalog file in another case
   takes its spelling, so it really replaces it: on upload, and as the lookup
   tables are built (`inCatalogSpelling`) for one uploaded while the catalog was
-  not there, what is stored stays. A subject finds its file in any case, the
-  exact spelling first (`programIn`): without a catalog nothing else would
-  bring an own `b-ei` and a class of `B-EI` together.
+  not there, unless the catalog lists its exact name too; what is stored
+  stays. A subject finds its file in any case, the exact spelling first
+  (`programIn`): without a catalog nothing else would bring an own `b-ei` and a
+  class of `B-EI` together.
   Two modules so the settings' check stays out of the first load.
 - `link.ts` — tree ↔ grid: a group cell's `indexes` meet a block's timetable
   name + index.

@@ -61,4 +61,13 @@ describe("inCatalogSpelling", () => {
   it("leaves the catalog's name to the own file that has it already", () => {
     expect(names([own("B-EI"), own("b-ei")])).toEqual(["B-EI", "b-ei"]);
   });
+
+  it("keeps a name the catalog lists exactly, also where it lists another case of it", () => {
+    for (const programs of [
+      ["B-EI", "b-ei"],
+      ["b-ei", "B-EI"],
+    ]) {
+      expect(inCatalogSpelling([own("b-ei")], programs)[0].name).toBe("b-ei");
+    }
+  });
 });

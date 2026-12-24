@@ -15,6 +15,7 @@ export function inCatalogSpelling(
 ): OwnDegreeFile[] {
   const free = programs.filter((program) => !own.some((file) => file.name === program));
   return own.map((file) => {
+    if (programs.includes(file.name)) return file;
     const name = free.find((program) => sameName(program, file.name));
     return name === undefined ? file : { ...file, name };
   });
