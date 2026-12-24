@@ -88,13 +88,17 @@ the boxes you see.
    labels share a line) are missing from its grid, so every class beside them
    needs its times measured by hand (rule 3). An issue about text that ran from
    one box into the next asks for a look at the image: a name wider than its box
-   may stand in the neighbour's. It doesn't join a title wrapped onto two lines:
-   text above a title, a title that ends with `:` and digits among the
-   instructors are issues, the entry is then drafted wrong (rule 4). It was built on the reference
-   layout. On a different layout it may fail (exit 1) or, worse, succeed with
-   wrong assumptions, so always compare the review table with the image. If the
-   layout differs, use its output only where it is clearly right and do the rest
-   by hand (steps 1-4). Allowed kinds and repeat types are read from
+   may stand in the neighbour's. Boxes that share an edge are told apart where
+   each has a title. Several titles in what it reads as one box are an issue: the
+   draft has an entry for each, but all with the times of the whole box and the
+   lines below the title, so check times, instructors and room by hand. It doesn't
+   join a title wrapped onto two lines: text above a title, a title that ends with
+   `:` and digits or a `:` among the instructors are issues, the entry is then
+   drafted wrong (rule 4). It was built on the reference layout. On a different
+   layout it may fail (exit 1) or, worse, succeed with wrong assumptions, so
+   always compare the review table with the image. If the layout differs, use its
+   output only where it is clearly right and do the rest by hand (steps 1-4).
+   Allowed kinds and repeat types are read from
    `schema.json`. Options `--prefixes`, `--kinds` and `--room-regex` adapt it to
    other cell conventions once you know them (see `--help`); `--code` and
    `--semester` (`winter2026`, `summer2027`) supply what it can't read from the
@@ -192,6 +196,9 @@ intent (see "Layouts differ" above).
      down a `13:00-14:00` row -> `13:45`. Use the time-label boxes as the
      reference for each row's top and bottom, measured in the same image. An
      edge in a gap between rows (a break) snaps to the nearer row boundary.
+     Boxes that touch there cover the break: the class above ends with the upper
+     row, the one below starts with the lower row (`9:30` and `9:45`); in a break
+     longer than 15 minutes, ask.
      Where the rows stand right below each other and the break isn't drawn, a
      box's top edge there is the start of the lower row and a bottom edge the
      end of the upper one (`9:45` and `9:30`, never the other way round).
@@ -222,6 +229,10 @@ intent (see "Layouts differ" above).
      `10.5`): join it (`MOD2-NZ:Ue`, `MOD1:Pr:10.5`) when the image shows that it
      is one. Times or weeks printed in a cell (`10:00-14:00 Uhr`, `KW 41-44`)
      are no instructor: ask what they mean for the entry.
+   - A second title in a box (`MOD1:SU` … `MOD2:SU` …) is a second class, never an
+     instructor. If the image shows two boxes that touch, measure each one's
+     times; if it is one box without a line between them, ask which times and
+     which room belong to which.
    - Examples: `MOD/B:SU:2.2` -> `"MOD/B"`, `["SU"]`, group 2/2;
      `MOD1:Pr:10.2` -> `"MOD1"`, `["Pr"]`, group 10/2; `MOD2-NZ:Ue` ->
      `"MOD2-NZ"`, `["Ue"]`, no group.

@@ -174,6 +174,14 @@ deciding when to ask).
 - `handbook_digest.py` keeps a line that starts with `Voraussetzung für`: in a
   narrow label column `Voraussetzung für die Vergabe von Leistungspunkten`
   wraps, and the line dropped with its value was often the exam form.
+- `parse.py`: a second title in a box is no instructor. Boxes that share an edge
+  are one outline to it and were read as one class; it now tells them apart by
+  the cells the lines enclose, if each has a title. Without a line between them
+  (one box, touching filled ones) which times and room belong to which is open:
+  one entry per title and an issue. A shared edge in a break isn't read as the
+  nearer row boundary, which is wrong for one of the two classes: the upper one
+  ends with its row, the lower one starts with its own (`INFO`; an issue in a
+  break longer than 15 minutes, where the edge can be a time).
 
 - `parse_studyplan.py`: a header with several `LP` columns is an issue. Only the
   first was read, so modules of later semesters had too few LP or none. Whether
