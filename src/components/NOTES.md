@@ -221,6 +221,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   a region with fields in it keeps 4px of room on every side (`-m-1 p-1`,
   the degree names), the subject editor 16px at the sides (`-mx-4 px-4`): its
   `Expand` button stands 10px out to the left.
+- The subject editor's row template stands on every step, not `compact:`: on a
+  phone turned upright the style sheet drops it before React moves the form,
+  which then grew to its full height and lost how far it was scrolled.
 - Popups (`Popup`, DESIGN.md "Popups"): on phones every menu, popover,
   dialog and question is a drawer from the bottom (the content 16px under
   the swipe handle, buttons 44px, the main one on top); from compact on a
