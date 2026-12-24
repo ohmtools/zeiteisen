@@ -82,6 +82,7 @@ type Props = {
   onKept: (kept: ReadonlyMap<string, Kept>) => void;
   updating: TimetableName | null;
   editing: boolean;
+  adding: boolean;
   onUpdate: (name: TimetableName) => void;
   onRename: (from: TimetableName, to: string) => void;
   onRemove: (name: TimetableName) => void;
@@ -102,6 +103,7 @@ function saveTimetable(timetable: Timetable) {
 // What a button is found by once its section or view was built anew.
 const categoryKey = (name: TimetableName, category: GroupCategory | null) => `${name}\n${category}`;
 const updateKey = (name: TimetableName) => `${name}\nupdate`;
+const addKey = "\nadd";
 const editKey = (index: number) => `edit\n${index}`;
 const subjectKey = (subject: Subject) => `${subject.name}\n${subject.kind.join(", ")}`;
 
@@ -140,6 +142,7 @@ export function GroupTree({
   onKept,
   updating,
   editing,
+  adding,
   onUpdate,
   onRename,
   onRemove,
@@ -188,7 +191,7 @@ export function GroupTree({
   });
 
   const button = (key: string) =>
-    [...(viewRef.current?.querySelectorAll<HTMLElement>("[data-focus-key]") ?? [])].find(
+    [...(viewRef.current?.querySelectorAll<HTMLElement>("[data-focus-key]:enabled") ?? [])].find(
       (one) => one.dataset.focusKey === key,
     ) ?? null;
   const catchFocus = () =>
@@ -212,7 +215,7 @@ export function GroupTree({
 
   // Keys of the buttons for the focus as the open dialog closes, the first one there takes it.
   const backTo = useRef<((now: Timetable[]) => string[]) | null>(null);
-  const dialogOpen = managing !== null || updating !== null || editing;
+  const dialogOpen = managing !== null || updating !== null || editing || adding;
   const onDialogClosed = useEffectEvent(() => {
     const keys = backTo.current?.(timetables);
     backTo.current = null;
@@ -293,7 +296,15 @@ export function GroupTree({
         {tree.length === 0 ? (
           <div className="flex flex-col gap-4 py-6">
             <p className="text-sm text-muted-foreground">{m.tree_empty()}</p>
-            <Button className="self-start" disabled={locked} onClick={onAddTimetables}>
+            <Button
+              className="self-start"
+              disabled={locked}
+              data-focus-key={addKey}
+              onClick={() => {
+                backTo.current = () => [addKey];
+                onAddTimetables();
+              }}
+            >
               <Plus data-icon="inline-start" />
               {m.profile_add_timetables()}
             </Button>
