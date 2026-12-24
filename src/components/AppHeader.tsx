@@ -124,8 +124,7 @@ export function LockButton({ locked, onToggle }: { locked: boolean; onToggle: ()
     <Button
       variant="ghost"
       size="icon"
-      className={ICON}
-      aria-pressed={locked}
+      className={locked ? "bg-accent hover:bg-accent dark:hover:bg-accent" : undefined}
       aria-label={locked ? m.groups_unlock_hint() : m.groups_lock_hint()}
       title={locked ? m.groups_unlock_hint() : m.groups_lock_hint()}
       onClick={onToggle}

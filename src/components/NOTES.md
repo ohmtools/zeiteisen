@@ -98,6 +98,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
 - Lock applies to the profile, so its button sits on every view of it (header,
   groups page), never on notes or settings. Filled while locked; the groups
   panel then says so with an "Unlock" button (user decision, was no line).
+  The lock's name says what a press does, so it has no `aria-pressed`
+  ("Unlock …, pressed" read as the opposite).
 - `WeekNav` stays one row: ‹ · relative label ("This week", "In 4 weeks";
   opens the week picker) with "CW 43 · 19.10.–25.10." · today (icon only,
   user decision: back to this week and the phone's default day, disabled
