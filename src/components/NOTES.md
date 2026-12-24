@@ -639,6 +639,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   where the pointer clicked (Enter / Space, or a click with `detail` 0: beside
   the block); a drawer on phones, a sheet on `short` screens (`DetailsSheet`,
   deferred). A swipe opens nothing; one that changes the day closes it.
+  Turning the screen shows them anew above an open panel, which becomes a
+  sheet or page (the design's `useOpening`, `useInTurn` and `useBack`), the
+  all-day row's popover too.
 - **One popup for the whole grid** (state in `TimetableGrid`), not a Base UI
   popover per block: a root per block was most of the first render of a full
   grid. Blocks are `role="button"` divs that do what a trigger did by hand:

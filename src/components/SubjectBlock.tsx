@@ -1,4 +1,4 @@
-import { use, useMemo, useRef, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { use, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
 import {
   ChevronRight,
   Clock,
@@ -397,24 +397,24 @@ export type DetailActions = {
 
 type PopupProps = {
   open: boolean;
-  content: Popup;
   point: { x: number; y: number };
   block: HTMLElement | null;
   keyboard: boolean;
+  turned: boolean;
   stay?: boolean;
-  fallback: RefObject<HTMLElement | null>;
+  finalFocus: () => HTMLElement | boolean | null;
   onClose: () => void;
   children: ReactNode;
 };
 
 export function SubjectPopup({
   open,
-  content,
   point,
   block,
   keyboard,
+  turned,
   stay = false,
-  fallback,
+  finalFocus,
   onClose,
   children,
 }: PopupProps) {
@@ -425,7 +425,7 @@ export function SubjectPopup({
   );
   return (
     <Popover
-      open={open && content !== null}
+      open={open}
       onOpenChange={(next, details) => {
         if (next) return;
         const target = details.event?.target;
@@ -447,10 +447,11 @@ export function SubjectPopup({
         side="right"
         sideOffset={8}
         className="relative max-h-(--available-height) w-80 gap-0 overflow-y-auto p-4"
-        initialFocus={keyboard}
+        initialFocus={() => (turned ? popupRef.current : keyboard)}
         finalFocus={() => {
           if (stay || !closingPopupMayMoveFocus(popupRef.current)) return false;
-          return block?.isConnected ? block : fallback.current;
+          const target = finalFocus();
+          return target === true ? block : target;
         }}
       >
         {children}

@@ -19,6 +19,7 @@ export function useBlockFocus(grid: RefObject<HTMLElement | null>, open: boolean
     origin.current = null;
     // The grid is inert until the shell has rendered without the phones' page.
     const frame = requestAnimationFrame(() => {
+      if (grid.current?.closest("[aria-hidden=true], [inert]")) return;
       const replacement = () => blocksOf(grid.current).find((one) => !blocksBefore.includes(one));
       const next = block?.isConnected ? block : block && replacement();
       (next ?? grid.current)?.focus({ preventScroll: true });

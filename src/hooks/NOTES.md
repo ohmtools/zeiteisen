@@ -126,7 +126,8 @@ goes through primitives `storage.ts`.
 - `useBlockFocus` — owns nothing: gives the focus back to the grid block whose
   details opened a dialog (editor, "Copy class", module description) once it
   closes, to the block standing for it after a save (another day, a collected
-  block), else to the grid. The popups cannot: what had the focus before them
+  block), else to the grid; not under a panel's sheet, which has it then (the
+  screen was turned). The popups cannot: what had the focus before them
   was in the details, gone by then, a tap never focuses a block, and a page
   on phones gives nothing back.
 - `useSlideOnChange` — owns nothing: calls back with the direction a number

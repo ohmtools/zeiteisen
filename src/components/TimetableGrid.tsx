@@ -4,6 +4,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type ReactElement,
   type ReactNode,
   type Touch,
   type TouchList,
@@ -41,6 +42,8 @@ import {
 import { isHighlighted, type Highlight } from "@/lib/link";
 import type { Step } from "@/lib/ohmtools/steps";
 import { reducedMotion, slideIn } from "@/lib/ohmtools/motion";
+import { focusAfter } from "@/lib/ohmtools/page-focus";
+import { useBack, useInTurn, useOpening } from "@/lib/ohmtools/use-back";
 import { firstAxis, swipeDirection, swipeStep } from "@/lib/swipe";
 import { dateOf, dayName as dayLabel, shortDate } from "@/lib/subjects";
 
@@ -200,6 +203,16 @@ export function TimetableGrid({
   const dimmed = (entry: Entry) => highlight !== null && !isHighlighted(entry, highlight);
   const related = (entry: Entry) => hovered !== null && entry.subject.name === hovered;
   const sheet = narrow || short;
+  // A turned screen shows an open panel anew: the details wait for it, or it would cover them.
+  const detailsOpen = popup?.open === true;
+  const opening = useOpening(detailsOpen);
+  const inTurn = useInTurn(detailsOpen, opening, sheet ? (short ? "sheet" : "drawer") : "popover");
+  useBack(detailsOpen, "popup", () => closePopup(), opening);
+  const block = popup?.block;
+  const finalFocus = () => {
+    const next = focusAfter({ ...opening, focusBefore: block ? [block] : [] })?.() ?? true;
+    return next === true && !block?.isConnected ? rootRef.current : next;
+  };
   const [allDay, setAllDay] = useState<{ segment: AllDaySegment; open: boolean } | null>(null);
   // Closed for good, or it would come back by itself with the next resize.
   if (!sheet && allDay?.open) setAllDay({ ...allDay, open: false });
@@ -456,14 +469,16 @@ export function TimetableGrid({
 
       {sheet ? (
         <Suspense fallback={null}>
-          <DetailsSheet
-            open={popup?.open === true && content !== null}
-            side={short ? "right" : "bottom"}
-            finalFocus={() => (popup?.block.isConnected === false ? rootRef.current : true)}
-            onClose={() => closePopup()}
-          >
-            {details}
-          </DetailsSheet>
+          {inTurn && (
+            <DetailsSheet
+              open={detailsOpen}
+              side={short ? "right" : "bottom"}
+              finalFocus={finalFocus}
+              onClose={() => closePopup()}
+            >
+              {details}
+            </DetailsSheet>
+          )}
           <DetailsSheet
             open={allDay?.open === true}
             side={short ? "right" : "bottom"}
@@ -474,18 +489,20 @@ export function TimetableGrid({
           </DetailsSheet>
         </Suspense>
       ) : (
-        <SubjectPopup
-          open={popup?.open === true}
-          content={content}
-          point={popup?.point ?? { x: 0, y: 0 }}
-          block={popup?.block ?? null}
-          keyboard={popup?.keyboard ?? false}
-          stay={popup?.stay === true}
-          fallback={rootRef}
-          onClose={closePopup}
-        >
-          {details}
-        </SubjectPopup>
+        inTurn && (
+          <SubjectPopup
+            open={detailsOpen}
+            point={popup?.point ?? { x: 0, y: 0 }}
+            block={popup?.block ?? null}
+            keyboard={popup?.keyboard ?? false}
+            turned={opening.turned}
+            stay={popup?.stay === true}
+            finalFocus={finalFocus}
+            onClose={closePopup}
+          >
+            {details}
+          </SubjectPopup>
+        )
       )}
     </div>
   );
@@ -672,13 +689,35 @@ function AllDayChip({
     );
   }
   return (
-    <Popover>
-      <PopoverTrigger render={<button type="button" data-slide={slide} className={className} />}>
-        {label}
-      </PopoverTrigger>
-      <PopoverContent align="start" className="w-80 gap-3">
-        <AllDayList segment={segment} />
-      </PopoverContent>
+    <AllDayPopover
+      segment={segment}
+      trigger={<button type="button" data-slide={slide} className={className} />}
+    >
+      {label}
+    </AllDayPopover>
+  );
+}
+
+function AllDayPopover({
+  segment,
+  trigger,
+  children,
+}: {
+  segment: AllDaySegment;
+  trigger: ReactElement;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const opening = useOpening(open);
+  const inTurn = useInTurn(open, opening, "popover");
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger render={trigger}>{children}</PopoverTrigger>
+      {inTurn && (
+        <PopoverContent align="start" className="w-80 gap-3" finalFocus={focusAfter(opening)}>
+          <AllDayList segment={segment} />
+        </PopoverContent>
+      )}
     </Popover>
   );
 }
