@@ -46,10 +46,12 @@ decided here, in `DESIGN.md`. Read both before a visible change.
 ## Checks
 
 ```sh
-npm run fmt && npm run lint && npm test && npm run build
+npm run fmt && npm run lint && npm test && npm run build && npm run test:e2e
 npm run skill                     # after editing the primitives or skill/, commit the schemas
 npm run catalog -- ./srv/catalog  # after editing it
 ```
+
+`npm run test:e2e` runs the main flows (`e2e/`) in a browser against the build in `dist/`.
 
 Every visible change in the browser, too: 360 and 400 px, 844 × 390, 834 × 1194 and 1440 px, German and
 English, light and dark. How to: "Checking" in `src/components/NOTES.md`.

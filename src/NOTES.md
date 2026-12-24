@@ -88,7 +88,7 @@
   directly. One fired before `AppShell`'s toaster subscribed is replayed by
   sonner, so the state hooks may toast from the first render on.
 - Tests sit beside their module, pure logic only (no component tests), and reuse
-  `primitives/fixtures.test-util.ts`.
+  `primitives/fixtures.test-util.ts`. What a user does in the browser is in `e2e/`.
 - The link preview's origin comes from `VITE_SITE_URL` (`.env`; empty = no
   preview image, the build warns) or, in the container, from `SITE_URL` at every
   start. Its images come from `scripts/og/card.mjs`.

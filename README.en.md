@@ -24,6 +24,7 @@ Vite + React 19 + TypeScript + Tailwind v4 + shadcn/ui (base-vega), `paraglide-j
 npm run dev                 # dev server, serves srv/catalog/ at /catalog/
 npm run build               # messages, typecheck, AI skill zip, build to dist/
 npm test                    # vitest
+npm run test:e2e            # Playwright, tests what is in dist/
 npm run lint && npm run fmt # oxlint, oxfmt
 npm run messages            # after editing messages/*.json
 npm run schema              # JSON schemas (also :timetable :dates :locations :degree :catalog)

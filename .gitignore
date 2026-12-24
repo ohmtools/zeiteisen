@@ -11,6 +11,8 @@ dist
 srv
 catalog
 dist-ssr
+playwright-report
+test-results
 *.local
 
 .vscode/*
