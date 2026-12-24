@@ -62,6 +62,14 @@ describe("decodeShareInput", () => {
     expect(decodeShareInput(`Gruppe #3, #BEI3: ${link}`)).toEqual(expected);
   });
 
+  it("ends a link where the text goes on without a space, [link](link) of Markdown too", () => {
+    const link = `https://example.org/s/#${query}`;
+    expect(decodeShareInput(`[${link}](${link})`)).toEqual(expected);
+    expect(decodeShareInput(`<a href="${link}">${link}</a>`)).toEqual(expected);
+    expect(decodeShareInput(`<${link}|Mein Plan>`)).toEqual(expected);
+    expect(decodeShareInput(`${link}“schau`)).toEqual(expected);
+  });
+
   it.each(["“", "”", "«", "’", "…", "*", "~", "\u200b", "“.", "🙂"])(
     "leaves out %j standing right behind the link",
     (after) => {
@@ -70,13 +78,17 @@ describe("decodeShareInput", () => {
   );
 
   it("keeps every character a hash or a selection can end with", () => {
-    for (const end of ["-", "_", "%2D", "%5F", "a", "Z", "0"]) {
+    for (const end of ["-", "_", "%2D", "%5F", "%5f", "a", "Z", "0"]) {
       const last = decodeURIComponent(end);
       expect(decodeShareInput(`#v=1&t=abc${end}`)).toEqual([{ hash: `abc${last}` }]);
       expect(decodeShareInput(`#v=1&t=abc.__${end}`)).toEqual([
         { hash: "abc", subjects: `__${last}` },
       ]);
     }
+  });
+
+  it("reads the dot before a selection percent-encoded too", () => {
+    expect(decodeShareInput("#v=1&t=abc%2EA_")).toEqual([{ hash: "abc", subjects: "A_" }]);
   });
 
   it("is null for empty or broken input", () => {
@@ -102,6 +114,16 @@ describe("payloadFromLocation", () => {
   it("reads an opened link whose end the browser percent-encoded", () => {
     expect(open(`#${encodeShare(simon)}${encodeURIComponent("“…")}`)).toEqual(
       getSharedTimetables(simon),
+    );
+  });
+
+  it("ends an opened link at the first character no link holds, percent-encoded too", () => {
+    const query = encodeShare(simon);
+    const expected = getSharedTimetables(simon);
+    expect(open(`#${query}](https://example.org/s/#${query})`)).toEqual(expected);
+    expect(open(`#${query}${encodeURIComponent("“schau")}`)).toEqual(expected);
+    expect(open(`#${query}${encodeURIComponent(`](https://example.org/s/#${query})`)}`)).toEqual(
+      expected,
     );
   });
 

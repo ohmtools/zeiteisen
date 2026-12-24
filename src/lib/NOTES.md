@@ -133,10 +133,10 @@ re-implements primitive logic.
   on `/s/` the built-in `catalog/` would miss.
   `MAX_SHARE_LENGTH` 1500; four real-size timetables stay far below.
   `decodeShareInput` takes a link out of a message too: from its `#v=` (a
-  hashtag may stand before it) to the next space, whatever base64url
-  never holds cut off its end (punctuation, quotes, `*`, also
-  percent-encoded). An opened link is read the same way: the full stop may
-  have been taken into it.
+  hashtag may stand before it) to the first character no link holds (a
+  space, a quote, the `]` of Markdown's `[link](link)`, also
+  percent-encoded), punctuation cut off its end. An opened link is read the
+  same way: the full stop may have been taken into it.
 - `download.ts` — Blob URL downloads. The URL is revoked after 10s: revoking
   in the same task as `click()` cancels the download in Chromium when several
   files are saved in one go.
