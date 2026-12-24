@@ -729,7 +729,11 @@ function AllDayPopover({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger render={trigger}>{children}</PopoverTrigger>
       {inTurn && (
-        <PopoverContent align="start" className="w-80 gap-3" finalFocus={focusAfter(opening)}>
+        <PopoverContent
+          align="start"
+          className="max-h-(--available-height) w-80 gap-3 overflow-y-auto"
+          finalFocus={focusAfter(opening)}
+        >
           <AllDayList segment={segment} />
         </PopoverContent>
       )}
