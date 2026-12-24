@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, test, vi } from "vitest";
 import { fakeCatalog, profile, subject, timetable } from "@/lib/primitives/fixtures.test-util";
 import { getSharedTimetables, parseProfileFile } from "@/lib/primitives/profile";
 import {
@@ -7,8 +7,10 @@ import {
   decodeShareInput,
   encodeShare,
   linkHolder,
+  openedLink,
   payloadFromLocation,
   profileFileText,
+  shareLinkOf,
   shareUrl,
   timetablesToSend,
 } from "@/lib/share";
@@ -190,4 +192,39 @@ test("with a catalog of one's own the receiver needs its timetables too", () => 
     timetablesToSend(mixed, catalog, ownCatalog).map((one) => one.name);
   expect(names(false)).toEqual(["Mine"]);
   expect(names(true)).toEqual(["BEI3", "Mine"]);
+});
+
+describe("openedLink", () => {
+  const link = getSharedTimetables(simon);
+  const mia = profile("Mia", []);
+
+  it("is imported where no profile holds what it does", () => {
+    expect(openedLink(link, [mia], "Mia")).toEqual({ toImport: link, switchTo: null });
+  });
+
+  it("leads to the profile that does, unless that is open already", () => {
+    expect(openedLink(link, [mia, simon], "Mia")).toEqual({ toImport: null, switchTo: "Simon" });
+    expect(openedLink(link, [mia, simon], "Simon")).toEqual({ toImport: null, switchTo: null });
+  });
+
+  it("asks for nothing without a link", () => {
+    expect(openedLink(null, [mia], "Mia")).toEqual({ toImport: null, switchTo: null });
+  });
+});
+
+describe("shareLinkOf", () => {
+  beforeEach(() => vi.stubGlobal("window", { location: { origin: "https://example.org" } }));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("is none without a timetable", () => {
+    expect(shareLinkOf(undefined)).toBeNull();
+    expect(shareLinkOf(profile("Mia", []))).toBeNull();
+  });
+
+  it("says when the link is too long to be sent", () => {
+    const query = encodeShare(simon);
+    expect(shareLinkOf(simon)).toEqual({ query, url: shareUrl(query), tooLong: false });
+    const many = Array.from({ length: 200 }, (_, i) => timetable(`T${i}`, [subject(`M${i}`)]));
+    expect(shareLinkOf(profile("Many", many))?.tooLong).toBe(true);
+  });
 });

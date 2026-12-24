@@ -25,6 +25,7 @@ import { useWhileOpen } from "@/hooks/useWhileOpen";
 import { DEGREE_EXTENSION, type CatalogMode } from "@/lib/primitives/catalog";
 import type { Backup, OwnDegreeFile } from "@/lib/primitives/storage";
 import { downloadBackup, readBackupFile, restoreBackup } from "@/lib/backup";
+import { ownFileRow, ownFilesText } from "@/lib/dataSettings";
 import { catchLostFocus } from "@/lib/focus";
 import { toast } from "@/lib/ohmtools/toast";
 
@@ -60,8 +61,6 @@ export type DataAction = {
   ref?: Ref<HTMLButtonElement>;
   onSelect: () => void;
 };
-
-export const CATALOG_MODES: readonly CatalogMode[] = ["ignore", "auto", "freeze"];
 
 export const MODE_OPTION: Record<CatalogMode, () => string> = {
   ignore: m.catalog_mode_ignore_option,
@@ -153,7 +152,10 @@ export function useDataControls({
     {
       key: "dates",
       icon: CalendarDays,
-      ...ownState(datesManual, ignored, m.dates_manual(), m.dates_catalog_again()),
+      ...ownFileRow(datesManual, ignored, {
+        load: m.dates_manual(),
+        back: m.dates_catalog_again(),
+      }),
       onSelect: datesManual ? onCatalogDates : () => pickOne(onUploadDates),
     },
     // Also while the catalog is ignored: then, or without dates in it, there was no
@@ -172,7 +174,10 @@ export function useDataControls({
     {
       key: "locations",
       icon: MapPin,
-      ...ownState(ownLocations, ignored, m.locations_manual(), m.locations_catalog_again()),
+      ...ownFileRow(ownLocations, ignored, {
+        load: m.locations_manual(),
+        back: m.locations_catalog_again(),
+      }),
       onSelect: ownLocations ? onCatalogLocations : () => pickOne(onUploadLocations),
     },
     ...(ownLocations
@@ -190,12 +195,7 @@ export function useDataControls({
       key: "degrees",
       icon: GraduationCap,
       label: ownCount > 0 ? m.degrees_add() : m.degrees_manual(),
-      note:
-        ownCount === 0
-          ? undefined
-          : ownCount === 1
-            ? m.data_own_file()
-            : m.data_own_files({ count: ownCount }),
+      note: ownFilesText(ownCount) ?? undefined,
       ref: loadDegrees,
       onSelect: () => pickOwn((files) => void pickDegrees(files), true),
     },
@@ -342,18 +342,5 @@ export function useDataControls({
       setRestoring(null);
       setDeleting(false);
     },
-  };
-}
-
-function ownState(
-  own: boolean,
-  ignored: boolean,
-  load: string,
-  back: string,
-): Pick<DataAction, "label" | "note" | "disabled"> {
-  return {
-    label: own ? back : load,
-    note: own ? m.data_own_file() : undefined,
-    disabled: own && ignored,
   };
 }

@@ -79,10 +79,30 @@ export function linkHolder(
   return (profileByName(holders, active) ?? holders[0])?.name ?? null;
 }
 
+// A link whose content a profile holds already imports nothing, it leads to that profile.
+export function openedLink(
+  link: SharedTimetable[] | null,
+  profiles: readonly Profile[],
+  active: ProfileName,
+): { toImport: SharedTimetable[] | null; switchTo: ProfileName | null } {
+  const holder = link && linkHolder(link, profiles, active);
+  return { toImport: holder ? null : link, switchTo: holder === active ? null : holder };
+}
+
 // The fragment never reaches a server; `/s/` only brings the link preview of a
 // shared timetable (`vite.config.ts`).
 export function shareUrl(query: string): string {
   return `${appRoot()}s/#${query}`;
+}
+
+export type ShareLink = { query: string; url: string; tooLong: boolean };
+
+// Not for App: it hashes every timetable of the profile, too slow for the first
+// render.
+export function shareLinkOf(profile: Profile | undefined): ShareLink | null {
+  if (!profile || profile.timetables.length === 0) return null;
+  const query = encodeShare(profile);
+  return { query, url: shareUrl(query), tooLong: query.length > MAX_SHARE_LENGTH };
 }
 
 // With a catalog of one's own every one (user decision, 2026-12-22): the link does

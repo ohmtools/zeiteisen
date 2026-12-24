@@ -4,9 +4,8 @@ import { requestPersistence } from "@/lib/persist";
 import { toast } from "@/lib/ohmtools/toast";
 import { setUnsaved } from "@/lib/reload";
 import { loadUpload } from "@/lib/uploader";
-import { withOwnDegrees } from "@/lib/ownDegrees";
+import { degreeNameOf, withOwnDegrees } from "@/lib/ownDegrees";
 import { m } from "@/i18n";
-import { DEGREE_EXTENSION } from "@/lib/primitives/catalog";
 import type { Locations } from "@/lib/primitives/meta";
 import {
   DEGREES_KEY,
@@ -59,7 +58,7 @@ export function useOwnData() {
       for (const file of files) {
         const result = await readDegreeFile(file);
         if ("error" in result) toastUploadError(result.error);
-        else read.push({ name: withoutExtension(file.name), data: result.data });
+        else read.push({ name: degreeNameOf(file.name), data: result.data });
       }
       return read;
     },
@@ -91,8 +90,4 @@ export function useOwnData() {
       );
     },
   };
-}
-
-function withoutExtension(file: string): string {
-  return file.endsWith(DEGREE_EXTENSION) ? file.slice(0, -DEGREE_EXTENSION.length) : file;
 }

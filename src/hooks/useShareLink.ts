@@ -1,28 +1,19 @@
 import { useEffect, useState } from "react";
 import { toast } from "@/lib/ohmtools/toast";
 import { m } from "@/i18n";
-import type { Profile } from "@/lib/primitives/profile";
 import type { SharedTimetable } from "@/lib/primitives/timetable";
 import type { useProfiles } from "@/hooks/useProfiles";
 import { appRoot } from "@/lib/catalog";
-import {
-  encodeShare,
-  linkHolder,
-  MAX_SHARE_LENGTH,
-  payloadFromLocation,
-  shareUrl,
-} from "@/lib/share";
+import { openedLink, payloadFromLocation } from "@/lib/share";
 
 export function useOpenedLink({
   profiles,
   activeName,
   select,
 }: ReturnType<typeof useProfiles>): SharedTimetable[] | null {
-  const [{ toImport, switchTo }] = useState(() => {
-    const link = payloadFromLocation();
-    const holder = link && linkHolder(link, profiles, activeName);
-    return { toImport: holder ? null : link, switchTo: holder === activeName ? null : holder };
-  });
+  const [{ toImport, switchTo }] = useState(() =>
+    openedLink(payloadFromLocation(), profiles, activeName),
+  );
   const [switched, setSwitched] = useState(false);
   // While rendering: the grid never shows the other profile first.
   if (switchTo && !switched) {
@@ -52,16 +43,6 @@ export function useReloadOnNewLink(): void {
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
-}
-
-export type ShareLink = { query: string; url: string; tooLong: boolean };
-
-// Not for App: it hashes every timetable of the profile, too slow for the first
-// render.
-export function shareLinkOf(profile: Profile | undefined): ShareLink | null {
-  if (!profile || profile.timetables.length === 0) return null;
-  const query = encodeShare(profile);
-  return { query, url: shareUrl(query), tooLong: query.length > MAX_SHARE_LENGTH };
 }
 
 export function useCopied(): [boolean, (text: string) => void] {

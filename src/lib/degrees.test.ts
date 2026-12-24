@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { degreeNames } from "@/lib/degrees";
-import { inCatalogSpelling, withOwnDegrees } from "@/lib/ownDegrees";
+import { degreeNameOf, inCatalogSpelling, withOwnDegrees } from "@/lib/ownDegrees";
 import type { OwnDegreeFile } from "@/lib/primitives/storage";
 
 const own = (name: string, codes: string[] = []): OwnDegreeFile => ({
@@ -74,4 +74,9 @@ describe("inCatalogSpelling", () => {
       expect(inCatalogSpelling([own("b-ei")], programs)[0].name).toBe("b-ei");
     }
   });
+});
+
+it("a degree program is named by its file without the ending", () => {
+  expect(degreeNameOf("B-EI.degree")).toBe("B-EI");
+  expect(degreeNameOf("B-EI.json")).toBe("B-EI.json");
 });
