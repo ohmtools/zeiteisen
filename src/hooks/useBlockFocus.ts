@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject, type SyntheticEvent } from "react";
+import { focusAfter } from "@/lib/ohmtools/page-focus";
 
 const BLOCK = "[data-subject-block]";
 
@@ -19,7 +20,11 @@ export function useBlockFocus(grid: RefObject<HTMLElement | null>, open: boolean
     origin.current = null;
     // The grid is inert until the shell has rendered without the phones' page.
     const frame = requestAnimationFrame(() => {
-      if (grid.current?.closest("[aria-hidden=true], [inert]")) return;
+      if (grid.current?.closest("[aria-hidden=true], [inert]")) {
+        const inPanel = focusAfter({ turned: true, focusBefore: [] })?.();
+        if (inPanel instanceof HTMLElement) inPanel.focus({ preventScroll: true });
+        return;
+      }
       const replacement = () => blocksOf(grid.current).find((one) => !blocksBefore.includes(one));
       const next = block?.isConnected ? block : block && replacement();
       (next ?? grid.current)?.focus({ preventScroll: true });
