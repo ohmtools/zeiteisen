@@ -89,15 +89,17 @@ the boxes you see.
    needs its times measured by hand (rule 3). An issue about text that ran from
    one box into the next asks for a look at the image: a name wider than its box
    may stand in the neighbour's. Boxes that share an edge are told apart where
-   each has a title. Several titles in what it reads as one box are an issue: the
-   draft has an entry for each, but all with the times of the whole box and the
-   lines below the title, so check times, instructors and room by hand. It doesn't
-   join a title wrapped onto two lines: text above a title, a title that ends with
-   `:` and digits or a `:` among the instructors are issues, the entry is then
-   drafted wrong (rule 4). It was built on the reference layout. On a different
-   layout it may fail (exit 1) or, worse, succeed with wrong assumptions, so
-   always compare the review table with the image. If the layout differs, use its
-   output only where it is clearly right and do the rest by hand (steps 1-4).
+   each has a title. One of them without any text is an issue (`INFO` if it looks
+   blank): if the image shows a class there, add it by hand. Several titles in
+   what it reads as one box are an issue: the draft has an entry for each, but all
+   with the times of the whole box and the lines below the title, so check times,
+   instructors and room by hand. It doesn't join a title wrapped onto two lines:
+   text above a title, a title that ends with `:` and digits or a `:` among the
+   instructors are issues, the entry is then drafted wrong (rule 4). It was built
+   on the reference layout. On a different layout it may fail (exit 1) or, worse,
+   succeed with wrong assumptions, so always compare the review table with the
+   image. If the layout differs, use its output only where it is clearly right and
+   do the rest by hand (steps 1-4).
    Allowed kinds and repeat types are read from
    `schema.json`. Options `--prefixes`, `--kinds` and `--room-regex` adapt it to
    other cell conventions once you know them (see `--help`); `--code` and

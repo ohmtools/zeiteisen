@@ -612,13 +612,26 @@ def main():
         words = [w for l in lines for w in l["words"]]
 
         def classes_sharing_edges(box):
-            """The boxes one outline holds, if all its text is in one with a title."""
+            """The boxes one outline holds, if all its text is in one with a title. Those without any
+            text are reported: a picture of a class, or blank space that the others enclose."""
             within = [b for b in boxes + solid if area(b) < area(box) and holds(box, b)]
             own = [w for w in words if inside(w, box) and not any(inside(w, b) for b in within)]
             titles = [w for w in own if class_title.search(w["text"] or "")]
             parts = [p for p in shared.get(box, []) if any(inside(t, p) for t in titles)]
-            split = len(parts) > 1 and all(any(inside(w, p) for p in parts) for w in own)
-            return parts if split else [box]
+            if len(parts) < 2 or not all(any(inside(w, p) for p in parts) for w in own):
+                return [box]
+            for cell in shared[box]:
+                if cell in parts or any(holds(cell, b) for b in within):
+                    continue
+                x0, y0, x1, y1 = cell
+                has_print = (img[y0 + 8 : y1 - 8, x0 + 8 : x1 - 8].max(axis=2) < 90).any()
+                issues.append(
+                    f"box@x{x0},y{y0}: "
+                    + ("" if has_print else "INFO looks blank: ")
+                    + "no text in the text layer, but it shares its lines with classes; "
+                    "a class may be missing, check the image"
+                )
+            return parts
 
         # Classify boxes: time labels, day headers, subjects
         rows, days, subjects = [], [], []
