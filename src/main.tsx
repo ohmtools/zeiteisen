@@ -26,6 +26,7 @@ window.addEventListener("vite:preloadError", () => void reloadForMissingPart());
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
+    {/* `AppShell` has its own; the error screen stands outside of it. */}
     <ThemeProvider>
       <ErrorBoundary>
         <App />

@@ -418,6 +418,7 @@ function PickerRow({
         disabled={blocked}
         onCheckedChange={(next) => onToggle(next === true)}
       />
+      {/* Not around the checkbox, which dims itself: twice would leave 25 %. */}
       <div className={cn("flex min-w-0 flex-1 flex-col", blocked && "opacity-50")}>
         <Label htmlFor={id} className="text-sm font-medium">
           {row.name}

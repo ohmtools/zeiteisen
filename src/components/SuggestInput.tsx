@@ -22,6 +22,8 @@ function matches(item: Suggestion, query: string): boolean {
   );
 }
 
+// Not shadcn's combobox: the text stays free. The popup's classes come from there,
+// with the glass and the speed of the design's popups.
 export function SuggestInput({ value, onValueChange, suggestions, ...props }: Props) {
   const [open, setOpen] = useState(false);
   // An open list without a match shows nothing, yet Base UI hides the rest of
