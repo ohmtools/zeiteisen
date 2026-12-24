@@ -189,7 +189,10 @@ re-implements primitive logic.
   of a broken storage, and sparing keys there is a risk (user decision). The
   caller reloads, like a restore. "Offline app files" (`deleteAppFiles`)
   unregisters the service worker and empties Cache Storage, so that reload
-  fetches every file from the server; the worker precaches again on it.
+  fetches every file from the server; the worker precaches again on it. One
+  another tab uses outlives that and would never be installed again: it is
+  told which files it held and fetches them anew (`public/sw-refill.js`,
+  imported into the generated worker by `vite.config.ts`).
   Everything ticked = a first visit.
   `resetAndReload` is the one way to do it, for the settings' dialog and
   the error screen alike; like a restore, it lets no catalog refresh land

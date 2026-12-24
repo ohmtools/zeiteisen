@@ -105,7 +105,7 @@ export default defineConfig({
       // `globIgnores` does not reach the manifest's icons.
       includeManifestIcons: false,
       workbox: {
-        importScripts: ["sw-launch.js"],
+        importScripts: ["sw-launch.js", "sw-refill.js"],
         globPatterns: ["**/*.{js,css,html,svg,png,woff2,zip}"],
         // Geist's other scripts: German and English never load them. The images
         // are for crawlers or read at install.
@@ -113,8 +113,9 @@ export default defineConfig({
           "**/geist-{cyrillic,cyrillic-ext,vietnamese}-*.woff2",
           "**/geist-mono-{cyrillic,cyrillic-ext,vietnamese,symbols2}-*.woff2",
           "og.png",
-          // Kept by the service worker itself, as its imported script.
+          // Kept by the service worker itself, as its imported scripts.
           "sw-launch.js",
+          "sw-refill.js",
           "og-share.png",
           "apple-touch-icon.png",
           "icon-*.png",
