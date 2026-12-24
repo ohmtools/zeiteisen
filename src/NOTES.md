@@ -46,10 +46,14 @@
   controls, which the very first visit is not. Besides the browser's own check on every start,
   it asks again when the page becomes visible or stays open, at most once an
   hour. Should a chunk still go missing (the user cleared the caches, or a
-  tab from before this), `main.tsx` reloads on `vite:preloadError` (at most
-  once a minute, and not while a dialog with a text field is open or a field
-  is focused: the calendar then says so in its place, an upload in a toast),
-  and `ErrorBoundary` around App shows a reload button
+  tab from before this) or never come (the first visit goes offline before the
+  worker has the files), `reloadForMissingPart` reloads on `vite:preloadError`
+  (at most once a minute, not while a dialog with a text field is open or a
+  field is focused, and only once a request for the page itself is answered,
+  or the browser's error page would replace the running app; `navigator.onLine`
+  misses dead Wi-Fi). Without a reload the calendar says so in its place, an
+  upload or export in a toast, and the next click asks for the part again.
+  `ErrorBoundary` around App shows a reload button
   instead of a blank page if that is not enough, with backup and "Delete
   data…" from the deferred chunk below it (`components/NOTES.md`). Its
   reload is the same `reloadNewest`, which lets a waiting new version take

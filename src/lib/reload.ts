@@ -62,3 +62,29 @@ export function reloadOnceNothingIsLost(wanted: () => boolean): void {
   if (reloadLosesNothing()) location.reload();
   else retry = setTimeout(() => reloadOnceNothingIsLost(wanted), RETRY_MS);
 }
+
+const RELOADED_KEY = "tt.reloaded";
+const ANSWER_LIMIT_MS = 5000;
+
+// A reload without an answer (offline and no service worker, dead Wi-Fi)
+// leaves the browser's error page in place of the running app.
+async function pageAnswers(): Promise<boolean> {
+  try {
+    const signal = AbortSignal.timeout(ANSWER_LIMIT_MS);
+    return (await fetch(location.href, { cache: "no-store", signal })).ok;
+  } catch {
+    return false;
+  }
+}
+
+export async function reloadForMissingPart(): Promise<void> {
+  if (inputAtStake() || !(await pageAnswers()) || inputAtStake()) return;
+  try {
+    const last = Number(sessionStorage.getItem(RELOADED_KEY) ?? 0);
+    if (Date.now() - last < 60_000) return;
+    sessionStorage.setItem(RELOADED_KEY, String(Date.now()));
+  } catch {
+    return;
+  }
+  location.reload();
+}

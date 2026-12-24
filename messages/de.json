@@ -406,7 +406,7 @@
   "skill_check": "KI kann Fehler machen. Der Skill fragt nach, statt zu raten, aber prüfe die Ergebnisse, bevor du dich darauf verlässt.",
   "skill_download": "Skill herunterladen",
   "app_error_title": "Etwas ist schiefgelaufen",
-  "app_error_text": "Ein Teil der App konnte nicht geladen werden, wahrscheinlich wegen einer neuen Version. Deine Daten sind auf diesem Gerät sicher.",
+  "app_error_text": "Ein Teil der App konnte nicht geladen werden. Vielleicht bist du offline, oder es gibt eine neue Version. Deine Daten sind auf diesem Gerät sicher.",
   "app_error_reload": "Neu laden",
   "app_error_help": "Hilft Neuladen nicht: Speichere eine Sicherung und lösche dann, was den Start verhindert.",
   "app_update_ready": "Eine neue Version ist verfügbar.",

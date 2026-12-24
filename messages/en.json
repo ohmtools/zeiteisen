@@ -406,7 +406,7 @@
   "skill_check": "AI can make mistakes. The skill asks instead of guessing, but check its results before you rely on them.",
   "skill_download": "Download skill",
   "app_error_title": "Something went wrong",
-  "app_error_text": "Part of the app could not be loaded, probably because a new version was published. Your data is safe on this device.",
+  "app_error_text": "Part of the app could not be loaded. You may be offline, or a new version was published. Your data is safe on this device.",
   "app_error_reload": "Reload",
   "app_error_help": "If reloading does not help: save a backup, then delete what keeps the app from starting.",
   "app_update_ready": "A new version is available.",

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   inputAtStake,
+  reloadForMissingPart,
   reloadLosesNothing,
   reloadNewest,
   reloadOnceNothingIsLost,
@@ -80,6 +81,48 @@ it("a missing part of the app reloads the page unless something typed would go",
   expect(inputAtStake()).toBe(false);
   page({ open: ["[role=dialog] "] });
   expect(inputAtStake()).toBe(true);
+});
+
+const answer = (fetched: () => Promise<unknown>) => {
+  const session = new Map<string, string>();
+  vi.stubGlobal("fetch", fetched);
+  vi.stubGlobal("sessionStorage", {
+    getItem: (key: string) => session.get(key) ?? null,
+    setItem: (key: string, value: string) => session.set(key, value),
+  });
+};
+
+it("a missing part reloads a page that still answers, at most once a minute", async () => {
+  page();
+  answer(async () => ({ ok: true }));
+  await reloadForMissingPart();
+  await reloadForMissingPart();
+  expect(reload).toHaveBeenCalledOnce();
+  vi.advanceTimersByTime(60_000);
+  await reloadForMissingPart();
+  expect(reload).toHaveBeenCalledTimes(2);
+});
+
+it("a missing part never swaps the running app for the browser's error page", async () => {
+  page();
+  answer(() => Promise.reject(new TypeError("Failed to fetch")));
+  await reloadForMissingPart();
+  answer(async () => ({ ok: false }));
+  await reloadForMissingPart();
+  expect(reload).not.toHaveBeenCalled();
+  answer(async () => ({ ok: true }));
+  await reloadForMissingPart();
+  expect(reload).toHaveBeenCalledOnce();
+});
+
+it("a field focused while the page is asked for keeps it from reloading", async () => {
+  page();
+  answer(async () => {
+    page({ focused: true });
+    return { ok: true };
+  });
+  await reloadForMissingPart();
+  expect(reload).not.toHaveBeenCalled();
 });
 
 it("a change the browser refused to store keeps the page from reloading by itself", () => {

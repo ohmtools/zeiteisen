@@ -76,6 +76,7 @@ export function ExportButtons({ dates, profile, catalog, ownCatalog }: Props) {
     const range = lectureRange(dates);
     if (range) await runExport(range, true);
     else {
+      await import("@/components/ExportDialog");
       setExportLoaded(true);
       setExporting(true);
     }
