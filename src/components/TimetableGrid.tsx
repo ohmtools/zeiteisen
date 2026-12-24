@@ -19,6 +19,7 @@ import {
   SubjectDetails,
   SubjectPopup,
   type DetailActions,
+  type Point,
   type Popup,
   type Press,
 } from "@/components/SubjectBlock";
@@ -70,6 +71,19 @@ const AFTER_EVERY_WEEK = Number.MAX_SAFE_INTEGER / 2;
 function pageOf(week: WeekView | null, narrow: boolean, day: Day): number {
   const base = week ? week.start.getTime() : AFTER_EVERY_WEEK;
   return narrow ? base + DAYS.indexOf(day) : base;
+}
+
+// The pressed point; the block itself once the screen has another size, which moves them apart.
+function anchorAt({ x, y }: Point, block: HTMLElement) {
+  const { innerWidth: width, innerHeight: height } = window;
+  return {
+    contextElement: block,
+    getBoundingClientRect: () => {
+      const resized = window.innerWidth !== width || window.innerHeight !== height;
+      if (resized && block.isConnected) return block.getBoundingClientRect();
+      return new DOMRect(Math.min(x, window.innerWidth), Math.min(y, window.innerHeight), 0, 0);
+    },
+  };
 }
 
 const HOURS = LAST_HOUR - FIRST_HOUR;
@@ -155,7 +169,7 @@ export function TimetableGrid({
   const [popup, setPopup] = useState<{
     opened: Entry[];
     open: boolean;
-    point: { x: number; y: number };
+    anchor: ReturnType<typeof anchorAt>;
     block: HTMLElement;
     keyboard: boolean;
     stay?: boolean;
@@ -179,7 +193,7 @@ export function TimetableGrid({
       setPopup((shown) =>
         shown?.open && keyOf(shown.opened) === keyOf(pressed)
           ? { ...shown, open: false }
-          : { opened: pressed, open: true, point, block, keyboard },
+          : { opened: pressed, open: true, anchor: anchorAt(point, block), block, keyboard },
       );
 
   const { grid, list } = byDay(entries);
@@ -492,7 +506,7 @@ export function TimetableGrid({
         inTurn && (
           <SubjectPopup
             open={detailsOpen}
-            point={popup?.point ?? { x: 0, y: 0 }}
+            anchor={popup?.anchor}
             block={popup?.block ?? null}
             keyboard={popup?.keyboard ?? false}
             turned={opening.turned}

@@ -1,4 +1,4 @@
-import { use, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
+import { use, useRef, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import {
   ChevronRight,
   Clock,
@@ -68,11 +68,9 @@ const TAP_MAX_PX = 10;
 // keep in step with the block's classes.
 export const BLOCK_PADDING = "0.5rem + 4px";
 
-export type Press = (
-  point: { x: number; y: number },
-  block: HTMLElement,
-  keyboard: boolean,
-) => void;
+export type Point = { x: number; y: number };
+
+export type Press = (point: Point, block: HTMLElement, keyboard: boolean) => void;
 
 function usePress(onPress: Press) {
   const down = useRef<{ x: number; y: number } | null>(null);
@@ -397,7 +395,7 @@ export type DetailActions = {
 
 type PopupProps = {
   open: boolean;
-  point: { x: number; y: number };
+  anchor: ComponentProps<typeof PopoverContent>["anchor"];
   block: HTMLElement | null;
   keyboard: boolean;
   turned: boolean;
@@ -409,7 +407,7 @@ type PopupProps = {
 
 export function SubjectPopup({
   open,
-  point,
+  anchor,
   block,
   keyboard,
   turned,
@@ -419,10 +417,6 @@ export function SubjectPopup({
   children,
 }: PopupProps) {
   const popupRef = useRef<HTMLDivElement>(null);
-  const anchor = useMemo(
-    () => ({ getBoundingClientRect: () => new DOMRect(point.x, point.y, 0, 0) }),
-    [point],
-  );
   return (
     <Popover
       open={open}
