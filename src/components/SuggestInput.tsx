@@ -1,11 +1,7 @@
 import { useState, type ComponentProps } from "react";
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { Input } from "@/components/ui/input";
-
-export type Suggestion = {
-  value: string;
-  hint?: string;
-};
+import { matchesSuggestion, type Suggestion } from "@/lib/suggest";
 
 type Props = Omit<ComponentProps<typeof Input>, "value" | "onChange"> & {
   value: string;
@@ -13,22 +9,13 @@ type Props = Omit<ComponentProps<typeof Input>, "value" | "onChange"> & {
   suggestions: readonly Suggestion[];
 };
 
-function matches(item: Suggestion, query: string): boolean {
-  const wanted = query.trim().toLowerCase();
-  if (!wanted) return true;
-  return (
-    item.value.toLowerCase().includes(wanted) ||
-    (item.hint?.toLowerCase().includes(wanted) ?? false)
-  );
-}
-
 // Not shadcn's combobox: the text stays free. The popup's classes come from there,
 // with the glass and the speed of the design's popups.
 export function SuggestInput({ value, onValueChange, suggestions, ...props }: Props) {
   const [open, setOpen] = useState(false);
   // An open list without a match shows nothing, yet Base UI hides the rest of
   // the form from screen readers. The next letter typed opens it again.
-  if (open && !suggestions.some((item) => matches(item, value))) setOpen(false);
+  if (open && !suggestions.some((item) => matchesSuggestion(item, value))) setOpen(false);
 
   return (
     <Autocomplete.Root
@@ -41,7 +28,7 @@ export function SuggestInput({ value, onValueChange, suggestions, ...props }: Pr
       open={open}
       onOpenChange={setOpen}
       itemToStringValue={(item: Suggestion) => item.value}
-      filter={matches}
+      filter={matchesSuggestion}
       limit={50}
       openOnInputClick
     >

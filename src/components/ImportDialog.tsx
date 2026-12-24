@@ -10,7 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { brokenField, problemId } from "@/components/brokenField";
+import { brokenField, problemId } from "@/lib/brokenField";
 import { useWhileOpen } from "@/hooks/useWhileOpen";
 import { useInitialFocus } from "@/hooks/useInitialFocus";
 import type { Catalog } from "@/lib/primitives/catalog";

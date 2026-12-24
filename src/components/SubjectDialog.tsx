@@ -11,35 +11,30 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { brokenField, problemId } from "@/components/brokenField";
+import { brokenField, problemId } from "@/lib/brokenField";
 import { LazyCalendar } from "@/components/LazyCalendar";
 import { OverridesContext } from "@/components/OverridesContext";
-import { SuggestInput, type Suggestion } from "@/components/SuggestInput";
+import { SuggestInput } from "@/components/SuggestInput";
 import { useInitialFocus } from "@/hooks/useInitialFocus";
-import {
-  breaksHash,
-  isDuplicate,
-  Kind,
-  REPEAT_TYPES,
-  sameSubject,
-  type Day,
-  type RepeatType,
-} from "@/lib/primitives/subject";
+import { Kind, REPEAT_TYPES, type Day, type RepeatType } from "@/lib/primitives/subject";
 import { useStep } from "@/lib/ohmtools/steps";
 import type { Timetable, TimetableSubjectExtra } from "@/lib/primitives/timetable";
 import type { Subjects } from "@/lib/primitives/subject";
 import { DAYS } from "@/lib/primitives/week";
-import { MAX_CATEGORY } from "@/lib/primitives/group";
 import { degreeTableOf } from "@/lib/primitives/overrides";
 import {
+  checkDraft,
   draftOf,
+  hasOwnEnd,
   hasTimes,
   nextDate,
   orderedKinds,
-  slotEnd,
-  subjectOfDraft,
+  problemText,
+  programsToPick,
+  quoteProblemText,
   suggestionsFor,
   withDates,
+  withStart,
   type DraftProblem,
   type SlotDraft,
   type SubjectDraft,
@@ -53,6 +48,7 @@ import {
   repeatTypeName,
   subjectName,
 } from "@/lib/subjects";
+import type { Suggestion } from "@/lib/suggest";
 
 export type SubjectTarget = { timetable: Timetable; index: number | null };
 
@@ -119,22 +115,10 @@ function SubjectEditor({
     }
   }
 
-  const result = subjectOfDraft(draft);
-  const subject = "subject" in result ? result.subject : null;
-  // Merely trimmed is unchanged, too: a file's trailing space should not end the
-  // catalog's updates.
-  const reread = subjectOfDraft(draftOf(original ?? undefined));
-  const trimmed = original !== null && "subject" in reread ? reread.subject : null;
-  const unchanged =
-    subject !== null &&
-    original !== null &&
-    (sameSubject(subject, original) || (trimmed !== null && sameSubject(subject, trimmed)));
-  // A class and its fresh copy are the same until one is edited.
-  const duplicate =
-    subject !== null && !unchanged && isDuplicate(timetable.subjects, subject, index ?? undefined);
-  const problems = new Set(tried ? result.problems : []);
-  const quoteProblem = (text: string) =>
-    problems.has("quote") && breaksHash(text.trim()) ? m.subject_error_quote() : null;
+  const check = checkDraft(draft, timetable.subjects, index);
+  const { subject, unchanged, duplicate } = check;
+  const problems = new Set(tried ? check.problems : []);
+  const quoteProblem = (text: string) => quoteProblemText(problems, text);
   const { degrees } = use(OverridesContext);
   const table = degreeTableOf(programIn(degrees, draft.degreeProgram), degrees);
   const suggestions = suggestionsFor(
@@ -142,13 +126,12 @@ function SubjectEditor({
     draft,
     Object.values(table ?? {}).map((info) => info.code),
   );
-  // The draft's own stays listed without its file, so an edit never drops it silently.
-  const programs = [
-    ...new Set([...Object.keys(degrees), draft.degreeProgram].filter(Boolean)),
-  ].sort((a, b) => a.localeCompare(b));
   const programItems = [
     { value: "", label: m.subject_degree_program_none() },
-    ...programs.map((program) => ({ value: program, label: program })),
+    ...programsToPick(Object.keys(degrees), draft.degreeProgram).map((program) => ({
+      value: program,
+      label: program,
+    })),
   ];
 
   const change = (patch: Partial<SubjectDraft>) =>
@@ -230,7 +213,7 @@ function SubjectEditor({
         <Field
           label={m.subject_name()}
           htmlFor={id + "name"}
-          problem={problemOf(problems, "name") ?? quoteProblem(draft.name)}
+          problem={problemText(problems, "name") ?? quoteProblem(draft.name)}
         >
           <SuggestInput
             ref={nameField}
@@ -263,7 +246,7 @@ function SubjectEditor({
         <Field
           label={m.subject_kinds()}
           field={id + "kinds"}
-          problem={problemOf(problems, "kinds")}
+          problem={problemText(problems, "kinds")}
         >
           <ToggleGroup
             aria-label={m.subject_kinds()}
@@ -297,7 +280,7 @@ function SubjectEditor({
         <Field
           label={m.subject_group_label()}
           htmlFor={id + "group"}
-          problem={problemOf(problems, "group")}
+          problem={problemText(problems, "group")}
         >
           <SuggestInput
             id={id + "group"}
@@ -396,20 +379,6 @@ function SubjectEditor({
   );
 }
 
-const PROBLEM_TEXT: Record<DraftProblem, () => string> = {
-  name: () => m.subject_error_name(),
-  kinds: () => m.subject_error_kinds(),
-  group: () => m.subject_error_group({ max: MAX_CATEGORY }),
-  quote: () => m.subject_error_quote(),
-  time: () => m.subject_error_time(),
-  dates: () => m.subject_error_dates(),
-  date: () => m.subject_error_date(),
-};
-
-function problemOf(problems: ReadonlySet<DraftProblem>, problem: DraftProblem): string | null {
-  return problems.has(problem) ? PROBLEM_TEXT[problem]() : null;
-}
-
 // Kinds and dates have no field: the first kind and "Add date" stand in. aria-invalid
 // is not for buttons.
 function describedButton(field: string, broken: boolean) {
@@ -493,10 +462,6 @@ function TimeInputs({
 }) {
   const id = useId();
   const ownEnd = useRef(false);
-  const setStart = (start: string) => {
-    const end = slotEnd(suggestions, start);
-    onChange({ ...slot, start, end: end && !ownEnd.current ? end : slot.end });
-  };
   return (
     <div className="grid grid-cols-2 gap-4">
       <Field label={m.subject_start()} htmlFor={id + "start"}>
@@ -507,9 +472,11 @@ function TimeInputs({
           value={slot.start}
           {...brokenField(id + "start", invalid)}
           onFocus={() => {
-            ownEnd.current = slot.end !== "" && slot.end !== slotEnd(suggestions, slot.start);
+            ownEnd.current = hasOwnEnd(slot, suggestions);
           }}
-          onChange={(event) => setStart(event.target.value)}
+          onChange={(event) =>
+            onChange(withStart(slot, event.target.value, suggestions, ownEnd.current))
+          }
         />
       </Field>
       <Field label={m.subject_end()} htmlFor={id + "end"}>

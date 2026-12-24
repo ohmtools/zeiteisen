@@ -30,7 +30,7 @@ import {
 import { parseISO } from "date-fns";
 import { cn } from "cn";
 import { getLocale, m } from "@/i18n";
-import { brokenField, problemId } from "@/components/brokenField";
+import { brokenField, problemId } from "@/lib/brokenField";
 import { MentionPicker } from "@/components/MentionPicker";
 import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
