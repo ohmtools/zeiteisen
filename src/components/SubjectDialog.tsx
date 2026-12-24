@@ -454,6 +454,7 @@ function Field({
 function Notice({ destructive, children }: { destructive?: boolean; children: React.ReactNode }) {
   return (
     <p
+      role={destructive ? "alert" : undefined}
       className={
         destructive
           ? "flex items-start gap-2 text-xs text-destructive"

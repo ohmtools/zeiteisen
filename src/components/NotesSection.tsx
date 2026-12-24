@@ -691,6 +691,8 @@ function LinkForm({
           enterKeyHint="done"
           placeholder="https://…"
           {...brokenField(`${id}-url`, checked && !valid)}
+          // Without it the browser calls an address without "https://" invalid.
+          aria-invalid={checked && !valid}
           className={cn("font-mono", narrow && "h-11")}
           value={url}
           onChange={(event) => onFields({ ...fields, url: event.target.value })}

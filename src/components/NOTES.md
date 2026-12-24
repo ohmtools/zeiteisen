@@ -213,8 +213,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
 - An error in a dialog or in the link popup is spoken as it appears
   (`FieldError`, or a toast) and tied to its field (`brokenField`), read again
   on the way back to it. In the class editor it is only tied: Save goes to the
-  first broken field, where it is read. A refused file has no field: the
-  message alone, taken away as the next file is picked, or the same one twice
+  first broken field, where it is read. Without a field the message is spoken
+  alone: the same class twice (`role="alert"`), or a refused file, whose
+  message is taken away as the next file is picked, or the same one twice
   would stay silent. In the timetable picker, below everything else there, it
   scrolls into view.
 - A region that scrolls inside a dialog clips what its children draw
