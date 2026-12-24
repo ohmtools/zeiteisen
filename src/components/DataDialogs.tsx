@@ -167,11 +167,7 @@ export function DegreeNamesDialog({
 
 function DegreeNameNote({ id, checked }: { id: string; checked: DegreeName }) {
   if (checked.problem) {
-    return (
-      <p id={id} className="text-sm text-destructive">
-        {checked.problem}
-      </p>
-    );
+    return <FieldError id={id}>{checked.problem}</FieldError>;
   }
   if (!checked.replaces) return null;
   return (

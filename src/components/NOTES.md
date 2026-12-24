@@ -210,10 +210,12 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   bottom right. The region they appear in, a landmark for screen readers,
   is named by `app_toasts` (`AppShell`'s `toasterLabel`). Copying the link
   toasts too (user decision), on top of the button's inline "Copied".
-- An error in a dialog is spoken as it appears (`FieldError`, or a toast) and
-  tied to its field (`brokenField`), read again on the way back to it. A
-  refused file has no field: the message alone, taken away as the next file
-  is picked, or the same one twice would stay silent.
+- An error in a dialog or in the link popup is spoken as it appears
+  (`FieldError`, or a toast) and tied to its field (`brokenField`), read again
+  on the way back to it. In the class editor it is only tied: Save goes to the
+  first broken field, where it is read. A refused file has no field: the
+  message alone, taken away as the next file is picked, or the same one twice
+  would stay silent.
 - A region that scrolls inside a dialog clips what its children draw
   outside their box: a field's 3px focus ring was cut off on the left. Such
   a region with fields in it keeps 4px of room on every side (`-m-1 p-1`,

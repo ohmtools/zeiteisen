@@ -30,6 +30,7 @@ import {
 import { parseISO } from "date-fns";
 import { cn } from "cn";
 import { getLocale, m } from "@/i18n";
+import { brokenField, problemId } from "@/components/brokenField";
 import { MentionPicker } from "@/components/MentionPicker";
 import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
@@ -682,7 +683,7 @@ function LinkForm({
           spellCheck={false}
           enterKeyHint="done"
           placeholder="https://…"
-          aria-invalid={checked && !valid}
+          {...brokenField(`${id}-url`, checked && !valid)}
           className={cn("font-mono", narrow && "h-11")}
           value={url}
           onChange={(event) => onFields({ ...fields, url: event.target.value })}
@@ -693,7 +694,9 @@ function LinkForm({
             insert();
           }}
         />
-        {checked && !valid && <FieldError>{m.notes_link_invalid()}</FieldError>}
+        {checked && !valid && (
+          <FieldError id={problemId(`${id}-url`)}>{m.notes_link_invalid()}</FieldError>
+        )}
       </Field>
       <Button
         disabled={checked && !valid}
