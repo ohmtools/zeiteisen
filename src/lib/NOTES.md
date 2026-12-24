@@ -217,7 +217,8 @@ re-implements primitive logic.
   ("Unlock"); it leaves a focus that found its way. `focusAfterDialog`: what
   opened a dialog may be gone as that closes (a timetable's pen after a
   rename), and the dialog would then give the focus to whatever had it before;
-  taken during the exit animation, the focus stays.
+  taken during the exit animation, the focus stays. Both scroll to it only by
+  keyboard: after a press the list stays where it is.
 - `persist.ts` — `navigator.storage.persist()` once per page load, after the
   first real write (not the load-time rewrite: Firefox prompts).
 - `view.ts` — the app opens on Current week while what is left of the shown

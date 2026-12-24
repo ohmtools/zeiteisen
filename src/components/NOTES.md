@@ -767,7 +767,10 @@ Designentscheidungen"; this file keeps what the code has to hold to.
 - The groups panel never loses the focus: a category takes it as it opens and
   hands it to its chevron on the way back (on phones too, from the back
   arrow); a rename and an update end on the timetable's pen, a removal and
-  "Unlock" on the panel's content.
+  "Unlock" on the panel's content. In a category an edited class ends on its
+  pen, renamed on its new fold, a deleted one on its subject's fold; without
+  either on the panel's content. A class whose group leaves the fold as it is
+  switched off hands it to "Show other groups".
 - Lock applies to the profile: cells, checkboxes, rename, removal, subject
   edits and update decisions are disabled or hidden; exports and downloads
   keep working.

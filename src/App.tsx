@@ -661,6 +661,7 @@ export default function App() {
         kept={kept}
         onKept={setKept}
         updating={updating}
+        editing={editing !== null}
         onUpdate={setUpdating}
         onRename={profiles.renameTimetable}
         onRemove={watchedProfiles.removeTimetable}

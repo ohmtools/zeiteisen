@@ -1,3 +1,5 @@
+import { bringIntoSight } from "@/lib/ohmtools/page-focus";
+
 export function closingPopupMayMoveFocus(popup: HTMLElement | null): boolean {
   const active = document.activeElement;
   return active === null || active === document.body || popup?.contains(active) === true;
@@ -12,16 +14,24 @@ function focusLost(panel: HTMLElement): boolean {
   return active.closest("[role=dialog], [role=alertdialog]") === null;
 }
 
+// The new focus then has to be in sight. After a press a list that scrolls to it only jumps.
+const byKeyboard = () => document.activeElement?.matches(":focus-visible") === true;
+
+function giveFocus(panel: HTMLElement, target: HTMLElement | null, scroll: boolean) {
+  if (!target) return panel.focus({ preventScroll: true });
+  target.focus({ preventScroll: !scroll });
+  // A closing phone page may have given it the focus already, without scrolling.
+  if (scroll) bringIntoSight(target);
+}
+
 // Focuses `target` once what held the focus is gone.
 export function catchLostFocus(panel: () => HTMLElement | null, target: () => HTMLElement | null) {
   const until = performance.now() + 1000;
+  const scroll = byKeyboard();
   const look = () => {
     const at = panel();
     if (!at || at.contains(document.activeElement)) return;
-    if (focusLost(at)) {
-      const next = target();
-      (next ?? at).focus({ preventScroll: next === null });
-    }
+    if (focusLost(at)) giveFocus(at, target(), scroll);
     if (performance.now() < until) requestAnimationFrame(look);
   };
   requestAnimationFrame(look);
@@ -29,6 +39,12 @@ export function catchLostFocus(panel: () => HTMLElement | null, target: () => HT
 
 // A dialog whose opener is gone gives the focus to whatever had it before. A frame later: what a
 // phone's page covers is inert until the shell has rendered without it.
-export function focusAfterDialog(target: () => HTMLElement | null) {
-  requestAnimationFrame(() => target()?.focus());
+export function focusAfterDialog(
+  panel: () => HTMLElement | null,
+  target: () => HTMLElement | null,
+) {
+  requestAnimationFrame(() => {
+    const at = panel();
+    if (at) giveFocus(at, target(), byKeyboard());
+  });
 }
