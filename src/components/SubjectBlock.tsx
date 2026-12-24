@@ -28,6 +28,7 @@ import { plainText, type Mention } from "@/lib/mentions";
 import {
   dateLabel,
   dayName,
+  firstPart,
   kindName,
   programIn,
   repeatName,
@@ -138,10 +139,28 @@ const NAME = "w-[calc(100%+1rem)] shrink-0 font-semibold text-foreground";
 const NOTE_MARK = "h-3 w-4.5 min-w-2.5 text-block-kind";
 const BESIDE_NOTE = "max-w-[calc(100%-0.625rem)] shrink-99";
 
+// Only the first line stands beside the mark, the others run on under it.
+const UNDER_NOTE = "w-[calc(100%+0.625rem)]";
+
+// The float's percentage keeps it out of the name's own width; a first word too
+// wide to stand beside it would go under it. The outer span is for Safari: right
+// inside `line-clamp` a float is a box of its own there.
+function wrapUnderNote(name: string, first: string) {
+  return (
+    <span>
+      <span className="float-right h-4 w-[min(100%,0.625rem)]" />
+      <span className="inline-block max-w-[calc(100%-0.625rem)] overflow-hidden align-top text-ellipsis">
+        {first}
+      </span>
+      {name.slice(first.length)}
+    </span>
+  );
+}
+
 function nameLine(name: ReactNode, noted: boolean, key?: string) {
   return (
     <span key={key} className={cn(NAME, "flex")}>
-      {noted && <span className="w-4.5 min-w-0 shrink-99999" />}
+      {noted && <span className="w-4.5 min-w-0 shrink-9999999" />}
       <span className={cn("grow", noted ? BESIDE_NOTE : "max-w-full")}>{name}</span>
       {noted && <StickyNote aria-hidden className={NOTE_MARK} />}
     </span>
@@ -205,6 +224,9 @@ export function SubjectBlock({
 }: Props) {
   const { subject, meeting, dates } = entry;
   const press = usePress(onPress);
+  // The group keeps a line of its own.
+  const lines = place ? Math.max(1, rows - 1) : Infinity;
+  const first = noted && lines > 1 ? firstPart(subject.name) : null;
   const datesLabel =
     dates.length === 1
       ? dateLabel(dates[0])
@@ -271,11 +293,14 @@ export function SubjectBlock({
     >
       {nameLine(
         <span
-          className={cn("block overflow-hidden text-ellipsis", place && "line-clamp-(--lines)")}
-          // The group keeps a line of its own.
-          style={place ? ({ "--lines": Math.max(1, rows - 1) } as CSSProperties) : undefined}
+          className={cn(
+            "block overflow-hidden text-ellipsis",
+            place && "line-clamp-(--lines)",
+            first && UNDER_NOTE,
+          )}
+          style={place ? ({ "--lines": lines } as CSSProperties) : undefined}
         >
-          {subject.name}
+          {first ? wrapUnderNote(subject.name, first) : subject.name}
         </span>,
         noted,
       )}

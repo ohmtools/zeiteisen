@@ -1,7 +1,14 @@
 import { expect, it } from "vitest";
 import type { Overrides } from "@/lib/primitives/overrides";
 import { subject, weekly } from "@/lib/primitives/fixtures.test-util";
-import { classLabel, dayDateLabel, isClassDate, programIn, subjectName } from "@/lib/subjects";
+import {
+  classLabel,
+  dayDateLabel,
+  firstPart,
+  isClassDate,
+  programIn,
+  subjectName,
+} from "@/lib/subjects";
 
 const info = (code: string, en: string) => ({
   code,
@@ -92,4 +99,10 @@ it("tells apart a class listed twice under one ID by its slot", () => {
     classLabel(subject("ELK1", { repeat: weekly(day) })),
   );
   expect(monday).not.toBe(tuesday);
+});
+
+it("takes a name apart where a browser may first wrap it", () => {
+  expect(firstPart("Höhere Mathematik 2")).toBe("Höhere");
+  expect(firstPart("Mess-Regelungstechnik 2")).toBe("Mess-");
+  expect(firstPart("MA3")).toBeNull();
 });

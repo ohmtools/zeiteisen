@@ -33,6 +33,11 @@ export function subjectName(
   return table ? nameIn(name, table) : name;
 }
 
+// Up to where a browser may first wrap the name, `null` where it may not.
+export function firstPart(name: string): string | null {
+  return name.match(/^[^\s-]+(?:-|(?=\s))/)?.[0] ?? null;
+}
+
 export function programIn(
   tables: Overrides["degrees"],
   degreeProgram: DegreeProgram | undefined,
