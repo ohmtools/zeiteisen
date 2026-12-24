@@ -129,6 +129,7 @@ export function DegreeNamesDialog({
       title={m.degree_names_title()}
       description={m.degree_names_text()}
       closeLabel={m.panel_close()}
+      className="wrap-anywhere"
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>

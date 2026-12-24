@@ -200,7 +200,7 @@ export function TimetablePickerDialog({
       closeLabel={m.panel_close()}
       backLabel={m.panel_back()}
       page
-      className="compact:max-w-[min(36rem,calc(100%-2rem))]"
+      className="wrap-anywhere compact:max-w-[min(36rem,calc(100%-2rem))]"
       footer={
         <>
           <Button variant="ghost" onClick={close}>
@@ -342,7 +342,7 @@ export function TimetablePickerDialog({
                   <li key={error.file + error.message}>
                     {error.file ? `${error.file}: ${error.message}` : error.message}
                     {error.details && (
-                      <ul className="list-disc pl-4 break-words">
+                      <ul className="list-disc pl-4">
                         {error.details.map((detail, i) => (
                           <li key={i}>{detail}</li>
                         ))}
