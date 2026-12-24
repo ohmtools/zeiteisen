@@ -403,12 +403,12 @@ function PickMark({ on }: { on: boolean }) {
 
 function ClassName({ entry }: { entry: Entry }) {
   return (
-    <span className="flex gap-1 whitespace-nowrap">
-      <b className="truncate font-semibold">{entry.subject.name}</b>{" "}
-      <span className="shrink-0 font-normal">{entry.subject.kind.join(", ")}</span>
+    <span className="wrap-anywhere whitespace-normal">
+      <b className="font-semibold">{entry.subject.name}</b>{" "}
+      <span className="font-normal">{entry.subject.kind.join(", ")}</span>
       {entry.subject.group && (
-        <span className="shrink-0 font-normal text-muted-foreground">
-          {" "}
+        <span className="font-normal text-muted-foreground">
+          {"\u00a0"}
           {groupName(entry.subject.group)}
         </span>
       )}
