@@ -1,3 +1,5 @@
+// Every commit raises the patch version, so the one `Brand` shows tells deploys
+// apart (user decision).
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -38,6 +40,7 @@ function withVersion(text, version) {
   return JSON.stringify(json, null, 2) + "\n";
 }
 
+// `null` for a pre-release: it is never compared, a change from or to one is kept.
 function parse(version) {
   const parts = /^(\d+)\.(\d+)\.(\d+)$/.exec(version ?? "");
   return parts && parts.slice(1).map(Number);
@@ -47,6 +50,8 @@ function compare(a, b) {
   return a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 }
 
+// From the whole history: a clean `git revert` runs no pre-commit hook and
+// brings an old version back, and no number may be given out twice.
 function highestUpTo(old, base) {
   const log = ["log", "-m", "-p", "-U0", "--format=", "--no-color", "--no-ext-diff"];
   const diffs = git([...log, base, "--", "package.json"]);
@@ -69,13 +74,15 @@ function parentArgs() {
 }
 
 // `git commit <paths>` commits from a temporary `next-index-*.lock` and keeps
-// `index.lock` as the real index afterwards.
+// `index.lock` as the real index afterwards: without the version there, too,
+// it would be one behind HEAD.
 function indexes() {
   const current = process.env.GIT_INDEX_FILE;
   if (!current || !path.basename(current).startsWith("next-index-")) return [undefined];
   return [current, path.join(git(["rev-parse", "--absolute-git-dir"]), "index.lock")];
 }
 
+// The index alone: unstaged edits of the file stay unstaged.
 function setStaged(file, version, index) {
   const env = index ? { GIT_INDEX_FILE: index } : undefined;
   const entry = tryGit(["ls-files", "-s", "--", file], { env });
@@ -89,6 +96,7 @@ function setStaged(file, version, index) {
 if (process.env.SKIP_VERSION_BUMP) process.exit(0);
 
 const args = parentArgs();
+// Against HEAD every `--amend` would raise it again.
 const base = args.includes("--amend") ? "HEAD~1" : "HEAD";
 const before = tryGit(["show", `${base}:package.json`]);
 if (before === null) process.exit(0);
@@ -100,6 +108,7 @@ const old = versionOf(before);
 const staged = versionOf(git(["show", ":package.json"]));
 const oldParts = parse(old);
 const stagedParts = parse(staged);
+// `git revert -n` and `--continue` stage the old version: it only ever goes up.
 const lowered = oldParts && stagedParts && compare(stagedParts, oldParts) < 0;
 let target = staged;
 if (staged === old || lowered) {

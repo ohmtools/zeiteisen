@@ -1,3 +1,5 @@
+// Run by hand, what it writes is committed. Sizes, contents and where each
+// image goes: ohmtools/design, `specs/icons.md`.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";

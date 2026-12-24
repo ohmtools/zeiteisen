@@ -21,6 +21,7 @@ export const schemas = {
 };
 
 export function jsonSchema(kind) {
+  // The classic `z.toJSONSchema` reads zod/mini's schemas, too: they share the core.
   return z.toJSONSchema(schemas[kind][1], options);
 }
 

@@ -1,3 +1,5 @@
 #!/bin/sh
 # Skip: --no-verify or SKIP_VERSION_BUMP=1
+# A clean merge runs no pre-commit hook and keeps the version, one made on
+# GitHub too; `pre-merge-commit` comes too late, the merge's tree is written.
 exec node scripts/bump-version.mjs

@@ -46,6 +46,8 @@ async function isLink(relative) {
   }
 }
 
+// Never followed: `catalog-remote` copies a link as a link, and the server
+// refuses a target outside its root.
 function skipLink(relative) {
   process.stderr.write(`skipped ${relative}: a link, not a file\n`);
 }
@@ -59,6 +61,7 @@ async function filesIn(sub, extensions) {
   try {
     entries = await readdir(path.join(dir, sub), { withFileTypes: true });
   } catch (error) {
+    // Not fatal: a catalog may hold only some kinds of files.
     process.stderr.write(`skipped ${sub}: ${error.message}\n`);
     return [];
   }
@@ -77,10 +80,13 @@ async function filesIn(sub, extensions) {
 async function read(relative) {
   const file = path.join(dir, relative);
   const raw = await readFile(file, "utf8");
+  // The picker shows it as "last changed"; `catalog-remote` keeps it.
   const modified = (await stat(file)).mtime.toISOString();
   return { json: JSON.parse(raw), modified };
 }
 
+// `Subjects.hash()` of what the app parses: it finds a timetable by it and
+// checks it again on every load.
 function timetableHash(json) {
   const parsed = subjectsFileSchema.safeParse(json);
   if (!parsed.success) {
@@ -136,11 +142,13 @@ async function add(relative, kind, hashOf = shortHash) {
   }
 }
 
+// Only warns: the file is indexed all the same.
 function readAs(relative, json, schema, list) {
   if (json === undefined) return null;
   const parsed = schema.safeParse(json);
   if (parsed.success) {
     if (list && parsed.data[list].length === 0) {
+      // What a misspelled key reads as.
       process.stderr.write(`warning: ${relative} lists no ${list}\n`);
     }
     return parsed.data;
@@ -196,6 +204,7 @@ function checkPrograms(relative, json) {
   }
 }
 
+// The one hard error: a subject names its degree file by its bare name.
 async function checkDegreesFlat() {
   if (await isLink("degrees")) return;
   let entries;
@@ -221,6 +230,7 @@ readAs("dates.json", await add("dates.json", "dates"), semesterDatesSchema);
 for (const relative of await filesIn("degrees", [DEGREE_EXTENSION])) {
   collectCodes(relative, await add(relative, "degrees"));
 }
+// `.timetable` is the app's own download, dropped in as it is.
 for (const relative of await filesIn("timetables", [".json", ".timetable"])) {
   const json = await add(relative, "timetables", timetableHash);
   if (json !== undefined) checkPrograms(relative, json);

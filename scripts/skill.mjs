@@ -40,6 +40,7 @@ async function collect(dir, prefix) {
   const entries = await readdir(dir, { withFileTypes: true });
   entries.sort((a, b) => a.name.localeCompare(b.name));
   for (const entry of entries) {
+    // The plugin's manifest (`.claude-plugin/`) stays out, too.
     if (entry.name.startsWith(".") || entry.name === "__pycache__") continue;
     const full = path.join(dir, entry.name);
     const zipped = `${prefix}/${entry.name}`;
@@ -49,6 +50,8 @@ async function collect(dir, prefix) {
   return files;
 }
 
+// One folder at the top, as Claude's skill upload expects; a fixed date, so an
+// unchanged skill gives the same ZIP.
 const files = await collect(source, name);
 const zip = zipSync(files, { level: 9, mtime: new Date(2000, 0, 1) });
 await mkdir(path.dirname(out), { recursive: true });

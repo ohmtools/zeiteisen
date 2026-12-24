@@ -1,9 +1,15 @@
+// Run by hand after a change of the logo, the icons are committed. Grounds and
+// sizes: ohmtools/design, `specs/icons.md`. The watch has to stay inside the
+// maskable safe zone, a circle of 40 % radius.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
+// User decisions (2026-12-17): a pocket watch as a line that ends in a red
+// terminal, its crown, blocks in white, blue and orange, lit from above with a
+// soft shadow.
 const logo = fs.readFileSync(path.join(root, "public/logo.svg"), "utf8");
 const favicon = fs.readFileSync(path.join(root, "public/favicon.svg"), "utf8");
 
@@ -17,6 +23,7 @@ const apple = onBackdrop(
   "url(#backdrop)",
   '<linearGradient id="backdrop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#313131"/><stop offset="1" stop-color="#141414"/></linearGradient>',
 );
+// Without a maskable icon Android shrinks the other one onto a white plate.
 const android = onBackdrop("#1F1F1F");
 const monochrome = logo
   .replace(/\s*<g id="shadow"[\s\S]*?<\/g>/, "")

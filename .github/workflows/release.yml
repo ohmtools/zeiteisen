@@ -55,6 +55,7 @@ jobs:
             fi
           elif [ "$BUMP" = current ] && [ -n "$at" ]; then
             case "$tag" in
+              # Never on to the finished version: that takes `patch` (user decision, 2026-12-22)
               *-*) raise prerelease ;;
               *) raise patch ;;
             esac
@@ -88,6 +89,7 @@ jobs:
             refs+=("HEAD:refs/heads/main")
           fi
           git tag -f "$TAG"
+          # Refused when main has moved on meanwhile: start the release again
           git push --atomic origin "${refs[@]}"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Draft the release with the build as a ZIP
