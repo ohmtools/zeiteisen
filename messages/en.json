@@ -536,6 +536,7 @@
   "tree_locked_text": "The profile is locked. Groups and classes can be changed once it is unlocked.",
   "tree_no_group_title": "Classes without a group",
   "tree_all_classes": "All classes",
+  "tree_all_ungrouped": "All classes without a group",
   "tree_category_empty": "No group picked yet",
   "tree_partial": "{groups} partly picked",
   "tree_add_subject_short": "Add subject",

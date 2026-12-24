@@ -28,7 +28,7 @@ export function GroupCell({
   onHighlight,
   onToggle,
 }: CellProps) {
-  const name = group.group ? groupName(group.group) : m.tree_no_group();
+  const name = group.group ? groupName(group.group) : m.tree_all_ungrouped();
   const ref = useRef<HTMLButtonElement>(null);
   const shown = useRef(false);
   useEffect(() => {
