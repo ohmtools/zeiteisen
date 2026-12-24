@@ -27,7 +27,6 @@ import {
   Unlink,
   Upload,
 } from "lucide-react";
-import { parseISO } from "date-fns";
 import { cn } from "cn";
 import { getLocale, m } from "@/i18n";
 import { brokenField, problemId } from "@/lib/brokenField";
@@ -49,24 +48,17 @@ import {
   isPast,
   lastDay,
   mentionResolver,
-  namesClass,
   mentionsIn,
-  mentionLabel,
   isOne,
   partsFor,
   plainText,
   type MentionTarget,
 } from "@/lib/mentions";
-import { groupName } from "@/lib/primitives/group";
 import type { Profile, ProfileName } from "@/lib/primitives/profile";
 import {
   changedRange,
-  insertInline,
   insertLine,
-  insertLink,
   linkHref,
-  linkRange,
-  movedRange,
   movedSelection,
   notesFromFile,
   notesLines,
@@ -74,17 +66,28 @@ import {
   typesMention,
   type NotesPiece,
 } from "@/lib/notes";
+import {
+  lengthText,
+  lineEnd,
+  movedLinkTarget,
+  movedTarget,
+  textToLink,
+  withLink,
+  withReplaced,
+  withToken,
+  type Edit,
+  type LinkTarget,
+  type Target,
+} from "@/lib/notesEdit";
+import { mentionDates, noticeOf, relinksOf } from "@/lib/mentionTexts";
 import { reducedMotion } from "@/lib/ohmtools/motion";
 import { currentStep, useStep } from "@/lib/ohmtools/steps";
 import { toast } from "@/lib/ohmtools/toast";
 import type { SemesterDates } from "@/lib/primitives/meta";
-import { formatTime } from "@/lib/primitives/subject";
 import { loadNotes, MAX_NOTES_LENGTH, NOTES_KEY } from "@/lib/primitives/storage";
 import type { Timetable } from "@/lib/primitives/timetable";
 import type { Entry } from "@/lib/layout";
-import { dayDateLabel, shortDate } from "@/lib/subjects";
-
-const SHOW_COUNT_FROM = MAX_NOTES_LENGTH * 0.9;
+import { dayDateLabel } from "@/lib/subjects";
 
 // The text area's box and type: switching between the two moves no line, so a
 // heading is bold only. No underline on either, focused or not (user decision).
@@ -94,12 +97,6 @@ const VIEW =
 export type NotesHandle = {
   edit: (at?: number) => void;
 };
-
-// `at` null: at the end, for there was no caret, or another tab changed the text
-// around it. `notes`: the text the positions count in.
-type Target = { at: number | null; replace: number; notes: string };
-
-type LinkTarget = { from: number; to: number; notes: string } | null;
 
 type LinkFields = { text: string; url: string; checked: boolean };
 
@@ -152,19 +149,10 @@ export function NotesSection({
   const [picking, setPicking] = useState<Target | null>(null);
   const [linking, setLinking] = useState<{ target: LinkTarget; label: string } | null>(null);
   // Step by step: over several changes at once the place would be lost.
-  if (picking && picking.at !== null && picking.notes !== notes) {
-    const range = { from: picking.at, to: picking.at + picking.replace };
-    const moved = movedRange(picking.notes, notes, range);
-    setPicking({
-      at: moved && moved.from,
-      replace: moved ? picking.replace : 0,
-      notes,
-    });
-  }
-  if (linking?.target && linking.target.notes !== notes) {
-    const moved = movedRange(linking.target.notes, notes, linking.target);
-    setLinking({ ...linking, target: moved && { ...moved, notes } });
-  }
+  const pickingNow = picking && movedTarget(picking, notes);
+  if (pickingNow !== picking) setPicking(pickingNow);
+  const linkingNow = movedLinkTarget(linking?.target ?? null, notes);
+  if (linking && linkingNow !== linking.target) setLinking({ ...linking, target: linkingNow });
   // Only the view has the line to scroll to, and the text area's own blur leaves it too late.
   const [revealed, setRevealed] = useState(reveal);
   if (revealed !== reveal) {
@@ -307,7 +295,7 @@ export function NotesSection({
     const textarea = textareaRef.current;
     return textarea && document.activeElement === textarea ? textarea.selectionStart : null;
   };
-  const apply = ({ text, caret }: { text: string; caret: number }) => {
+  const apply = ({ text, caret }: Edit) => {
     if (text.length > MAX_NOTES_LENGTH) {
       toast.error(
         m.notes_full({ max: new Intl.NumberFormat(getLocale()).format(MAX_NOTES_LENGTH) }),
@@ -323,13 +311,7 @@ export function NotesSection({
   const pick = (token: string) => {
     const target = picking;
     setPicking(null);
-    if (!target || target.at === null) {
-      const line = insertLine(notes, notes.length, "");
-      apply(insertInline(line.text, line.caret, token));
-      return;
-    }
-    const replace = target.replace > 0 && notes[target.at] === "@" ? target.replace : 0;
-    apply(insertInline(notes, target.at, token, replace));
+    apply(withToken(notes, target, token));
   };
   // It stayed up on phones, and the drawer filled what it left, its search field out
   // of sight (user report). So no field of the popups takes the focus there.
@@ -349,19 +331,14 @@ export function NotesSection({
     const target = focused
       ? { from: textarea.selectionStart, to: textarea.selectionEnd, notes }
       : null;
-    const range = target && linkRange(notes, target.from, target.to);
-    const label = range ? notes.slice(range.from, range.to) : "";
+    const label = textToLink(notes, target);
     setLinking({ target, label });
     setLink({ text: label, url: "", checked: false });
     setLinkKey((key) => key + 1);
     dropKeyboard();
   };
   const insertNamedLink = (label: string, url: string) => {
-    const target = linking?.target ?? null;
-    const line = target ? null : insertLine(notes, notes.length, "");
-    const result = line
-      ? insertLink(line.text, line.caret, line.caret, label, url)
-      : insertLink(notes, target!.from, target!.to, label, url);
+    const result = withLink(notes, linking?.target ?? null, label, url);
     if (!result) return;
     setLinking(null);
     apply(result);
@@ -402,17 +379,7 @@ export function NotesSection({
       startEditing(notes.length, null);
   };
 
-  const count = new Intl.NumberFormat(getLocale());
-  const limit = notes.length >= SHOW_COUNT_FROM && (
-    <span className="text-sm text-muted-foreground">
-      {notes.length >= MAX_NOTES_LENGTH
-        ? m.notes_full({ max: count.format(MAX_NOTES_LENGTH) })
-        : m.notes_count({
-            count: count.format(notes.length),
-            max: count.format(MAX_NOTES_LENGTH),
-          })}
-    </span>
-  );
+  const length = lengthText(notes.length);
 
   const links: Links = {
     resolver,
@@ -420,8 +387,7 @@ export function NotesSection({
     onJump,
     onShowGroup,
     onSelectProfile,
-    onReplace: (start, length, text) =>
-      onChange(notes.slice(0, start) + text + notes.slice(start + length)),
+    onReplace: (start, length, text) => onChange(withReplaced(notes, start, length, text)),
     refocus: (start) =>
       catchLostFocus(
         () => rootRef.current,
@@ -515,7 +481,7 @@ export function NotesSection({
     >
       {/* No help on the syntax (user decision, 2026-10-26): the bar shows what there is. */}
       <p className="text-xs text-muted-foreground">{m.notes_text()}</p>
-      {limit}
+      {length && <span className="text-sm text-muted-foreground">{length}</span>}
       {bar}
       {showTextarea ? (
         <Textarea
@@ -915,94 +881,38 @@ function MentionChip({
       </button>
     );
   }
-  if (status.kind === "off" || status.kind === "elsewhere") {
-    const { entry } = status;
-    return (
-      <NoticeChip
-        mention={mention}
-        refocus={links.refocus}
-        tone="muted"
-        past={past}
-        icon={<CircleSlash />}
-        title={status.kind === "off" ? m.mention_off_title() : m.mention_elsewhere_title()}
-        text={
-          status.kind === "off"
-            ? m.mention_off_text({ label: mention.label })
-            : m.mention_elsewhere_text({ label: mention.label, profile: status.profile })
-        }
-        actions={[
-          status.kind === "off"
-            ? {
-                label: m.details_show_group(),
-                icon: <Layers />,
-                run: () => links.onShowGroup(entry),
-              }
-            : {
-                label: m.mention_switch_profile({ profile: status.profile }),
-                icon: <ArrowRightLeft />,
-                run: () => links.onSelectProfile(status.profile),
-              },
-          keepText,
-        ]}
-      />
-    );
-  }
-  if (!isOne(mention)) {
-    return (
-      <NoticeChip
-        mention={mention}
-        refocus={links.refocus}
-        tone="red"
-        past={past}
-        icon={<CircleAlert />}
-        title={status.classLeft ? m.mention_dates_broken_title() : m.mention_class_broken_title()}
-        text={
-          status.classLeft
-            ? m.mention_dates_broken_text({ label: mention.label })
-            : m.mention_class_broken_text({ label: mention.label })
-        }
-        actions={[
-          ...status.candidates.map(({ entry, text, time }) => ({
-            label: m.mention_relink(),
-            detail: [mentionLabel(entry.subject), time].filter(Boolean).join(" "),
-            icon: <Link2 />,
-            run: () => replace(text),
-          })),
-          keepText,
-        ]}
-      />
-    );
-  }
-  const moved = status.candidates.find(({ entry }) =>
-    namesClass(mention.label, entry.subject),
-  )?.entry;
+  const broken = status.kind === "broken";
   return (
     <NoticeChip
       mention={mention}
       refocus={links.refocus}
-      tone="red"
+      tone={broken ? "red" : "muted"}
       past={past}
-      icon={<CircleAlert />}
-      title={m.mention_broken_title()}
-      text={
-        moved
-          ? m.mention_moved_text({
-              date: dayDateLabel(mention.days[0]),
-              label: mention.label,
-              time: formatTime(moved.meeting.startTime),
-              old: mention.time,
-            })
-          : m.mention_broken_text({ date: dayDateLabel(mention.days[0]) })
-      }
+      icon={broken ? <CircleAlert /> : <CircleSlash />}
+      {...noticeOf(mention, status)}
       actions={[
-        ...[...new Map(status.candidates.map((one) => [one.text, one])).values()].map(
-          ({ entry, text }) => ({
-            label: m.mention_relink(),
-            detail: `${entry.subject.kind.join(", ")}${entry.subject.group ? ` ${groupName(entry.subject.group)}` : ""} ${formatTime(entry.meeting.startTime)}`,
-            icon: <Link2 />,
-            run: () => replace(text),
-          }),
-        ),
+        ...(status.kind === "off"
+          ? [
+              {
+                label: m.details_show_group(),
+                icon: <Layers />,
+                run: () => links.onShowGroup(status.entry),
+              },
+            ]
+          : status.kind === "elsewhere"
+            ? [
+                {
+                  label: m.mention_switch_profile({ profile: status.profile }),
+                  icon: <ArrowRightLeft />,
+                  run: () => links.onSelectProfile(status.profile),
+                },
+              ]
+            : relinksOf(mention, status.candidates).map(({ text, detail }) => ({
+                label: m.mention_relink(),
+                detail,
+                icon: <Link2 />,
+                run: () => replace(text),
+              }))),
         keepText,
       ]}
     />
@@ -1014,31 +924,10 @@ function ChipDate({ mention }: { mention: Extract<NotesPiece, { kind: "mention" 
     return <span className="shrink-0 font-mono">{dayDateLabel(mention.days[0])}</span>;
   const mark = <Repeat aria-label={m.mention_every()} className="size-3 shrink-0" />;
   if (isEvery(mention)) return mark;
-  const { from, until } = mention;
-  const days = [...mention.days].sort();
-  const span =
-    from !== null && until !== null
-      ? from <= until
-        ? [`${dayDateLabel(from)}–${dayDateLabel(until)}`]
-        : [
-            m.mention_until({ date: dayDateLabel(until) }),
-            m.mention_from({ date: dayDateLabel(from) }),
-          ]
-      : from !== null
-        ? [m.mention_from({ date: dayDateLabel(from) })]
-        : until !== null
-          ? [m.mention_until({ date: dayDateLabel(until) })]
-          : [];
-  const day = (date: string) => (days.length > 1 ? shortDate(parseISO(date)) : dayDateLabel(date));
-  const text = [...days.slice(0, 2).map(day), ...(days.length > 2 ? ["…"] : []), ...span].join(
-    ", ",
-  );
   return (
     <>
       {mark}
-      <span className="min-w-0 truncate font-mono">
-        {[text, mention.time].filter(Boolean).join(" ")}
-      </span>
+      <span className="min-w-0 truncate font-mono">{mentionDates(mention)}</span>
     </>
   );
 }
@@ -1184,11 +1073,6 @@ function revealCaret(textarea: HTMLTextAreaElement) {
   const { top, bottom, padding } = caretLine(textarea, shown);
   if (bottom > shown.scrollTop + shown.height) textarea.scrollTop = bottom + padding - shown.height;
   else if (top < shown.scrollTop) textarea.scrollTop = top - padding;
-}
-
-function lineEnd(notes: string, start: number): number {
-  const end = notes.indexOf("\n", start);
-  return end === -1 ? notes.length : end;
 }
 
 // Lines, links and chips carry `data-end`, too, as they show other text than they

@@ -29,7 +29,8 @@ import {
   type Mention,
   type PickerState,
 } from "@/lib/mentions";
-import { dayDateLabel, dayName, kindNames, subjectName, timeRangeLabel } from "@/lib/subjects";
+import { byMonth, captionOf, searchedText, withPicked } from "@/lib/mentionPicker";
+import { dayDateLabel, dayName, timeRangeLabel } from "@/lib/subjects";
 import { useStep } from "@/lib/ohmtools/steps";
 
 // First the classes, then the dates of one, the same on every step. Picking in the
@@ -109,28 +110,12 @@ function PickerBody({
   );
   const [byLabel] = useState(() => datesByLabel(series));
   const parsed = parseMentionQuery(query, today);
-  const haystack = ({ subject, meeting }: Entry) =>
-    [
-      subject.name,
-      subjectName(subject.name, subject.degreeProgram, overrides.degrees),
-      subject.kind.join(" "),
-      kindNames(subject.kind),
-      subject.group ? groupName(subject.group) : "",
-      meeting.location,
-      meeting.professor,
-    ].join(" ");
+  const haystack = (entry: Entry) => searchedText(entry, overrides.degrees);
   const rows = pickerRows(series, parsed, haystack, today);
   const noted = (entry: Entry) => mentions.some((mention) => mentionMatches(mention, entry));
   const isPicked = (entry: Entry) => picked.has(pickKey(entry));
   const pick = (entries: readonly Entry[], on: boolean) =>
-    onState((was) => {
-      const next = new Map(was.picked);
-      for (const entry of entries) {
-        if (on) next.set(pickKey(entry), entry);
-        else next.delete(pickKey(entry));
-      }
-      return { ...was, picked: next };
-    });
+    onState((was) => withPicked(was, entries, on));
   const toggle = (entry: Entry) => pick([entry], !isPicked(entry));
   const insert = () => onPick(pickedTokens([...picked.values()], series).join(" "));
 
@@ -164,18 +149,6 @@ function PickerBody({
     );
   }
 
-  const onDate = rows.every(({ entry }) => entry.meeting.date === parsed.date) ? parsed.date : null;
-  const caption =
-    series.length === 0
-      ? m.mention_empty()
-      : rows.length === 0
-        ? m.mention_none()
-        : onDate !== null
-          ? m.mention_on_date({ count: rows.length, date: dayDateLabel(onDate) })
-          : parsed.week !== null
-            ? m.mention_in_week({ count: rows.length, week: String(parsed.week) })
-            : m.mention_next();
-
   return (
     <>
       <Input
@@ -196,7 +169,7 @@ function PickerBody({
         }}
         className={cn(narrow && "h-11")}
       />
-      <p className="text-xs text-muted-foreground">{caption}</p>
+      <p className="text-xs text-muted-foreground">{captionOf(series, rows, parsed)}</p>
       {rows.length > 0 && (
         <div className="-mx-2 flex flex-col compact:max-h-72 compact:overflow-y-auto">
           {rows.map(({ series: one, entry, exact }, i) => (
@@ -279,7 +252,6 @@ function DatesStep({
   onPickAll: (on: boolean) => void;
 }) {
   const entry = dates[0];
-  const month = new Intl.DateTimeFormat(getLocale(), { month: "short" });
   const day = new Intl.DateTimeFormat(getLocale(), { day: "numeric" });
   const dot = getLocale() === "de" ? "." : "";
   const next = dates.find(({ meeting }) => !isPast(meeting.date!, today));
@@ -290,12 +262,6 @@ function DatesStep({
       dates.map(({ meeting }) => `${dayName(meeting.day)} ${formatTime(meeting.startTime)}`),
     ),
   ];
-  const months: { name: string; dates: Entry[] }[] = [];
-  for (const one of dates) {
-    const name = month.format(parseISO(one.meeting.date!));
-    if (months.at(-1)?.name === name) months.at(-1)!.dates.push(one);
-    else months.push({ name, dates: [one] });
-  }
 
   return (
     <>
@@ -327,7 +293,7 @@ function DatesStep({
         {m.mention_all()}
       </Button>
       <div className="flex flex-col gap-1.5">
-        {months.map(({ name, dates: inMonth }) => (
+        {byMonth(dates).map(({ name, dates: inMonth }) => (
           <div key={name + inMonth[0].meeting.date} className="flex items-center gap-2">
             <span className="w-9 shrink-0 font-mono text-xs text-muted-foreground">{name}</span>
             <div className="grid flex-1 grid-cols-5 gap-1">
