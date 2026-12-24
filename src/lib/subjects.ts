@@ -95,6 +95,8 @@ export function timeRangeLabel(slot: { startTime: Time; endTime: Time }): string
   return `${formatTime(slot.startTime)}–${formatTime(slot.endTime)}`;
 }
 
+// A year typed with two digits is the year 26, a date to the schema: the editor
+// refuses it, and a stored one must not stretch a walk week by week.
 export function isClassDate(date: string): boolean {
   return isIsoDate(date) && date >= "2000" && date < "2100";
 }

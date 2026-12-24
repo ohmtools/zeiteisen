@@ -20,6 +20,8 @@ import { dropCatalogResponses } from "@/lib/catalog";
 import { dayStamp, downloadText } from "@/lib/download";
 import { setLeaving } from "@/lib/refresh";
 
+// The settings pass what the app holds: after a refused write only the app has the
+// change. The error screen has nothing but storage.
 export function downloadBackup(backup: Backup = loadBackup(), now = new Date()): void {
   downloadText(`zeiteisen-${dayStamp(now)}.backup`, JSON.stringify(getBackupFile(backup), null, 2));
 }
@@ -54,6 +56,9 @@ function storedTexts(): Stored | null {
   }
 }
 
+// As raw text, what shrinks before what grows: anything else may need more room
+// than there was. No key goes on the way: another tab would read it as gone and
+// save its defaults over the profiles.
 function putBack(before: Stored): void {
   const changed = before
     .map(([key, text]) => ({ key, text, now: localStorage.getItem(key) }))

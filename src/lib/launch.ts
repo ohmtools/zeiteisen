@@ -17,6 +17,7 @@ export type WorkerLaunch = {
 
 const MAX_ENTRIES = 10;
 
+// In memory only, nothing outlives the page. In the entry chunk: keep it tiny.
 export const launch = {
   visibleAtStart: true,
   worker: null as WorkerLaunch | null,
@@ -53,6 +54,8 @@ function untilNextFrame(done: (ms: number | null) => void): void {
   setTimeout(() => settle(null), 1000);
 }
 
+// Safari reports no `workerStart`, so the worker tells its own side
+// (`public/sw-launch.js`).
 function askWorker(): void {
   try {
     const controller = navigator.serviceWorker?.controller;

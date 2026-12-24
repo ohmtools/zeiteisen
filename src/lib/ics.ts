@@ -37,6 +37,8 @@ export function descriptionOf(subject: Subject, meeting: Meeting): string {
     .join("\n");
 }
 
+// Stable: an export imported again updates its events instead of doubling them. The
+// rest of the subject is left out on purpose, so a changed room updates them, too.
 export function uidOf(
   profileName: string,
   timetableName: string,
@@ -67,6 +69,8 @@ export function eventOf(
   };
 }
 
+// The week view shows a block seminar in the lecture-free weeks, so the file holds
+// it, too.
 export function lectureExportRange(
   timetables: readonly Timetable[],
   lecture: DateRange,
@@ -86,6 +90,7 @@ export function lectureExportRange(
   return { start, end };
 }
 
+// `other` is the university's column "Block / n.V. / Samstag": no weekday, no date.
 export function undatedClasses(timetables: readonly Timetable[]): Subject[] {
   return timetables.flatMap((timetable) =>
     enabledSubjects(timetable)
@@ -96,6 +101,8 @@ export function undatedClasses(timetables: readonly Timetable[]): Subject[] {
 
 export type IcsFile = { filename: string; text: string; count: number };
 
+// One file per profile (user decision). One VEVENT per Termin, as G1 or U2 have no
+// RRULE form, and in UTC, which needs no VTIMEZONE.
 export function icsFile(
   timetables: readonly Timetable[],
   dates: SemesterDates | null,

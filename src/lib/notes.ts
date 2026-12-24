@@ -115,6 +115,7 @@ const LINK = /\b(?:https?:\/\/|www\.)[^\s<>"]+/gi;
 
 const NAMED_LINK = /\[([^[\]\n]+)\]\(((?:https?:\/\/|www\.)(?:[^\s()]|\([^\s()]*\))+)\)/gi;
 
+// Read on every start and keystroke: in linear time only.
 export function notesLines(text: string): NotesLine[] {
   const lines: NotesLine[] = [];
   let start = 0;

@@ -19,6 +19,8 @@ function quotedList(names: readonly string[]): string {
   return list.format(names.map((text) => m.warn_quoted({ text })));
 }
 
+// One line per kind of warning (user decision): a timetable arrives with every
+// group picked, and a line for each of them buried the other warnings.
 export function warningLines(warnings: readonly Warning[]): WarningLine[] {
   const byCode = new Map<Warn, Warning[]>();
   for (const warning of warnings) {

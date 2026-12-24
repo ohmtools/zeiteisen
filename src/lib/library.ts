@@ -13,10 +13,12 @@ export type LibraryRow = {
   hash: SubjectsHash;
   kind: RowKind;
   profileName?: ProfileName;
+  // The target's own copy: not listed, it only blocks rows with the same content.
   held: boolean;
   modified?: CatalogEntry["modified"];
   source: SubjectsSource;
   copy?: TimetableSource;
+  // Shown, to tell two copies of the same content apart.
   selection?: { enabled: number; total: number };
 };
 
@@ -30,6 +32,7 @@ type Input = {
 
 const KIND_ORDER: Record<RowKind, number> = { empty: 0, catalog: 1, profile: 2, upload: 3 };
 
+// One row per source, never merged (user decision).
 export function libraryRows({
   profiles,
   catalog,
@@ -114,6 +117,7 @@ export function folderOf(row: LibraryRow): string {
   return origin.path.split("/").slice(0, -1).join("/");
 }
 
+// A profile never gets the same content twice (user decision).
 export function blockedRows(rows: LibraryRow[], picked: ReadonlySet<string>): Set<string> {
   const blocked = new Set<string>();
   const claimed = new Set<SubjectsHash>();

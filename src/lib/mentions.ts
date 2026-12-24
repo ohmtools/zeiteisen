@@ -27,6 +27,8 @@ import {
   type NotesPiece,
 } from "@/lib/notes";
 
+// In the first load, for the marks in the grid (~5 KB gzip with `notes.ts` and the
+// messages).
 export type MentionTarget = MentionFields;
 
 export { labelParts };
@@ -119,6 +121,7 @@ export function classToken(subject: Subject): string {
   return `@[${mentionLabel(subject)}]`;
 }
 
+// Room, lecturer and end do not count: a change of room keeps the link.
 export function mentionMatches(
   mention: MentionTarget,
   entry: Pick<Entry, "subject" | "meeting">,
@@ -220,6 +223,7 @@ function allOn(timetable: Timetable): Timetable {
   return { ...timetable, subjects: timetable.subjects.withMappedExtra(() => ({ enabled: true })) };
 }
 
+// The grid's own weeks, so days off and the lecture period count as there.
 function dayLookup(dates: SemesterDates | null) {
   const weeks = new Map<string, Entry[]>();
   return (profile: Profile, all: boolean, date: string): Entry[] => {

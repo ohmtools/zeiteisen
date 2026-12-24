@@ -103,12 +103,16 @@ export function frozenIndex(cache: CatalogCache, index: CatalogIndex): CatalogIn
   return kept.length === 0 ? index : { ...index, files: [...kept, ...index.files] };
 }
 
+// The service worker's own copies (`vite.config.ts`): with them an offline start
+// would bring the old index right back.
 export async function dropCatalogResponses(): Promise<void> {
   try {
     await globalThis.caches?.delete("catalog");
   } catch {}
 }
 
+// What the app fetches resolves against this, not against the page: a share link
+// opens on `/s/`.
 export function appRoot(): string {
   return new URL(import.meta.env.BASE_URL, window.location.origin).href;
 }

@@ -14,8 +14,11 @@ import { lectureRange } from "@/lib/primitives/occurrence";
 import type { Day } from "@/lib/primitives/subject";
 import { dayOf, isoDay } from "@/lib/primitives/week";
 
+// A number, so what depends on a week is not computed again on every tick of
+// `useNow`.
 type EpochMs = number;
 
+// Sunday belongs to the week ahead (user decision).
 function weekDate(now: Date): Date {
   return isSunday(now) ? addDays(now, 1) : now;
 }
@@ -28,6 +31,7 @@ export function calendarWeek(now: Date): EpochMs {
   return startOfISOWeek(now).getTime();
 }
 
+// The week inside the lecture period, General otherwise (user decision).
 export function defaultView(dates: SemesterDates | null, today: Date): "general" | "week" {
   const range = lectureRange(dates);
   if (!range) return "general";
@@ -36,6 +40,7 @@ export function defaultView(dates: SemesterDates | null, today: Date): "general"
   return areIntervalsOverlapping(left, range, { inclusive: true }) ? "week" : "general";
 }
 
+// `until` the grid would move on by itself, as a fresh start would.
 export type Picked<T> = { value: T; until: EpochMs };
 
 export function current<T>(picked: Picked<T> | null, now: Date): T | null {
@@ -66,6 +71,7 @@ function isElsewhere(picked: Picked<IsoDay> | null, now: Date): boolean {
   return shownWeek(picked, now) !== openingWeek(now);
 }
 
+// User decision: from then on the phone shows the next day.
 const NEXT_DAY_HOUR = 19;
 
 function phoneDate(now: Date, week: EpochMs): Date {

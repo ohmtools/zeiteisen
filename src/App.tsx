@@ -133,6 +133,9 @@ export default function App() {
   const dates = useSemesterDates(sources);
   const own = useOwnData();
   const [opened] = useState(() => new Date());
+  // They decide the view until the user picks a tab: on a first visit the catalog
+  // brings them after the first render. Later ones never switch it, the user may be
+  // leafing through the weeks.
   const [firstDates, setFirstDates] = useState(dates.dates);
   if (firstDates === null && dates.dates !== null) setFirstDates(dates.dates);
   const [pickedView, setView] = useState<View | null>(null);

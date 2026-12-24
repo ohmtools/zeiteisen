@@ -35,6 +35,8 @@ export type SubjectDraft = {
   note: string;
   type: RepeatType;
   day: Day;
+  // `slot` and `dates` are kept whatever the rhythm: switching it back and forth
+  // loses nothing.
   slot: SlotDraft;
   dates: DatedDraft[];
 };
@@ -200,6 +202,7 @@ const UNIVERSITY_SLOTS = [
   "15:45-17:15",
   "17:30-19:00",
 ];
+// What else the device's timetables use often, double blocks for example.
 const SLOT_MIN_USES = 3;
 const SLOT_LIMIT = 8;
 

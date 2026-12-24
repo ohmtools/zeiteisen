@@ -1,6 +1,8 @@
 import type { CatalogMode } from "@/lib/primitives/catalog";
 import { loadCatalogMode, loadCatalogUrl, type KeyValueStore } from "@/lib/primitives/storage";
 
+// A restore or "Delete data…" has written storage and the reload is on its way: a
+// refresh finishing on the old page would put its dates and cache back over it.
 let leaving = false;
 
 export function setLeaving(next: boolean): void {

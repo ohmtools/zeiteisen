@@ -2,6 +2,7 @@ import { sameName } from "@/lib/primitives/name";
 import type { OwnDegreeFile } from "@/lib/primitives/storage";
 import type { DegreeProgram } from "@/lib/primitives/subject";
 
+// Apart from `degrees.ts`: the settings' check stays out of the first load.
 export function withOwnDegrees(
   held: readonly OwnDegreeFile[],
   added: readonly OwnDegreeFile[],

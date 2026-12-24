@@ -22,6 +22,7 @@ export function dayStamp(now: Date): string {
     .join("-");
 }
 
+// A name stored before there was a rule for names may be no file name.
 export function safeFilename(name: string): string {
   return cleanName(name, "profile");
 }

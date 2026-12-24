@@ -831,12 +831,17 @@ Designentscheidungen"; this file keeps what the code has to hold to.
 
 ## Motion
 
-The app moves where state changes, never for decoration; how it is done is in
-`src/lib/NOTES.md` (`motion.ts`). One easing, `cubic-bezier(0.2, 0, 0, 1)`,
-at half the usual speed (design decision, 2026-10-25): 560 ms coming in,
-400 ms going out, shadcn's popups 200 ms; hover and press feedback stays
-quick. Everything stops under `prefers-reduced-motion` (the design's
-stylesheet).
+The app moves where state changes, never for decoration (ohmtools/design,
+"Motion": one easing, half the usual speed, nothing under
+`prefers-reduced-motion`). Without a library (user: "animate the app", libraries
+allowed; none taken): `motion` and the like cost first load and a component per
+block, of which there are hundreds. Three tools, from the design's `motion.ts`:
+
+- View Transitions (`transition()`, in the design's groups) where the layout
+  changes: the sidebar, a phone's page coming and going, the view tabs.
+- The Web Animations API (`slideIn`, through `useSlideOnChange`) where only
+  something new comes in: week, phone day, category view, week label.
+- Plain CSS for the rest: blocks, tabs, day bar, cells, folds, now-line.
 
 - Week and phone day: the day heads' labels, the columns' contents (never the
   hour lines or borders) and the all-day row slide in from the side the week

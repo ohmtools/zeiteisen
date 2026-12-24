@@ -79,6 +79,8 @@ export function linkHolder(
   return (profileByName(holders, active) ?? holders[0])?.name ?? null;
 }
 
+// The fragment never reaches a server; `/s/` only brings the link preview of a
+// shared timetable (`vite.config.ts`).
 export function shareUrl(query: string): string {
   return `${appRoot()}s/#${query}`;
 }

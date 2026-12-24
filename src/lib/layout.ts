@@ -25,6 +25,7 @@ import {
 export type Entry = {
   key: string;
   timetableName: TimetableName;
+  // Not the `SubjectID`: that is not unique.
   index: number;
   subject: Subject;
   day: Day;
@@ -110,12 +111,14 @@ export function weekEntries(
 export const WEEK_FILTERS = ["all", "even", "odd"] as const;
 export type WeekFilter = (typeof WEEK_FILTERS)[number];
 
+// G and U only (user decision): the four-week rhythms stay and show their code.
 export function weekFilterMatches(repeat: Repeat, filter: WeekFilter): boolean {
   if (filter === "even") return repeat.type !== "U";
   if (filter === "odd") return repeat.type !== "G";
   return true;
 }
 
+// Walks up to a year: only for an empty week.
 export function nextWeekWithEntries(
   timetables: readonly Timetable[],
   dates: SemesterDates | null,
@@ -132,6 +135,7 @@ export function nextWeekWithEntries(
   return null;
 }
 
+// 8 to 19 is a user decision; what lies outside is shown under `other`.
 export const FIRST_HOUR = 8;
 export const LAST_HOUR = 19;
 
@@ -189,6 +193,7 @@ function inList(entry: Entry): boolean {
   return columnOf(entry.day, entry.meeting) === Day.other;
 }
 
+// By date, not by weekday: the next exam comes first (user decision, 2026-12-22).
 function compareListed(a: Entry, b: Entry): number {
   const [first, second] = [a, b].map(({ dates }) => [...dates].sort()[0] ?? "");
   return first.localeCompare(second) || compareMeetings(a.meeting, b.meeting);
@@ -203,6 +208,9 @@ export function byDay(entries: Entry[]): { grid: Record<Day, Placed[]>; list: En
   return { grid, list };
 }
 
+// The hours' height goes by it and must not change from week to week: a weekly
+// class counts, shown or not. A listed date counts in its own week only, or one
+// exam of 30 minutes would stretch the whole semester.
 export function shortestMinutes(timetables: readonly Timetable[], shown: readonly Entry[]): number {
   const weekly = enabledOf(timetables)
     .filter(({ subject }) => subject.repeat.type !== "I")
@@ -232,6 +240,7 @@ export function colourKind(kinds: readonly Kind[]): Kind {
   return KIND_PRIORITY.find((kind) => kinds.includes(kind)) ?? Kind.Lecture;
 }
 
+// User decision: no lane is narrower, the last one collects what does not fit.
 export const MIN_LANE_PX = 48;
 
 export type Shown =

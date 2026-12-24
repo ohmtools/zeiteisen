@@ -11,6 +11,7 @@ import {
 } from "@/lib/primitives/meta";
 import { parseTimetableFile, type TimetableSource } from "@/lib/primitives/timetable";
 
+// zod/mini ships no locale: without one every message reads "Invalid input".
 z.config(getLocale() === "de" ? de() : en());
 
 export type UploadError = { file: string; message: string; details?: string[] };
@@ -124,6 +125,8 @@ export function readDatesFile(file: File) {
   return readJsonFile(file, semesterDatesSchema, m.upload_error_dates_shape());
 }
 
+// No week shows them. The user is told, but the file is loaded: a schema that
+// refuses them would refuse files, stored dates and backups that read today.
 export function backwardEvents(dates: SemesterDates): string[] {
   return limit(
     dates.events

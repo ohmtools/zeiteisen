@@ -10,6 +10,7 @@ export function swipeDirection(dx: number, dy: number): -1 | 0 | 1 {
   return dx < 0 ? 1 : -1;
 }
 
+// A touch whose first move went up or down is a scroll, however it ends.
 export function firstAxis(dx: number, dy: number): "x" | "y" | null {
   if (Math.abs(dx) <= SLOP_PX && Math.abs(dy) <= SLOP_PX) return null;
   return Math.abs(dy) > Math.abs(dx) ? "y" : "x";
