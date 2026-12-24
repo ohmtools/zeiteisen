@@ -315,12 +315,7 @@ export function changedRange(
   return { from, to: before.length - kept, inserted: after.slice(from, after.length - kept) };
 }
 
-export function movedRange(
-  before: string,
-  after: string,
-  range: { from: number; to: number },
-): { from: number; to: number } | null {
-  if (before === after) return range;
+function changedLines(before: string, after: string) {
   let { from, to, inserted } = changedRange(before, after);
   const lineStart = before.slice(0, from).lastIndexOf("\n") + 1;
   const lineHead = before.slice(lineStart, from);
@@ -330,6 +325,16 @@ export function movedRange(
     from -= lineHead.length;
     to -= lineHead.length;
   }
+  return { from, to, wholeLines, linesGone: wholeLines && inserted === "" };
+}
+
+export function movedRange(
+  before: string,
+  after: string,
+  range: { from: number; to: number },
+): { from: number; to: number } | null {
+  if (before === after) return range;
+  const { from, to, wholeLines } = changedLines(before, after);
   if (range.to <= from && !(wholeLines && range.from === to)) return range;
   if (range.from < to) {
     const start = follow(before, after, range.from, "\n");
@@ -348,6 +353,8 @@ export function movedSelection(
 ): { from: number; to: number } {
   const moved = movedRange(before, after, selected);
   if (moved) return moved;
+  const change = changedLines(before, after);
+  if (change.linesGone) return { from: change.from, to: change.from };
   const from = follow(before, after, selected.from, /\s/).at;
   const to = follow(before, after, selected.to, /\s/).at;
   const same = before.slice(selected.from, selected.to) === after.slice(from, to);

@@ -248,11 +248,22 @@ describe("movedSelection", () => {
   });
 
   it("collapses to where the text changed when its own is gone, not to the end", () => {
-    expect(movedSelection("one\ntwo\nthree", "one\nthree", { from: 5, to: 5 })).toEqual({
-      from: 5,
-      to: 5,
-    });
+    expect(movedSelection("one\ntwo", "one", { from: 5, to: 5 })).toEqual({ from: 3, to: 3 });
     expect(movedSelection("one two three", "one 2 three", { from: 4, to: 7 })).toEqual({
+      from: 4,
+      to: 4,
+    });
+  });
+
+  it("goes to the start of the next line when its own is deleted, never into that line", () => {
+    const rest = "@[2026-10-19 09:45 MA3 SU]\nlast";
+    const before = `one\n@[2026-10-19 08:00 MA3 SU]\n${rest}`;
+    for (const at of [4, 12, 18, 30])
+      expect(movedSelection(before, `one\n${rest}`, { from: at, to: at })).toEqual({
+        from: 4,
+        to: 4,
+      });
+    expect(movedSelection("one\ntwo\nthree", "one\nthree", { from: 5, to: 5 })).toEqual({
       from: 4,
       to: 4,
     });
