@@ -33,6 +33,8 @@ export type Entry = {
   dates: string[];
 };
 
+export const keyOf = (entries: readonly Entry[]) => entries.map((entry) => entry.key).join("+");
+
 type Enabled = { timetableName: TimetableName; index: number; subject: Subject };
 
 function enabledOf(timetables: readonly Timetable[]): Enabled[] {
@@ -302,7 +304,7 @@ export function fitDay(placed: readonly Placed[], width: number): Shown[] {
       } else if (group.length > 1) {
         shown.push({
           kind: "collected",
-          key: group.map((entry) => entry.key).join("+"),
+          key: keyOf(group),
           entries: group,
           lane: last,
           lanes: fits,

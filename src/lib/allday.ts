@@ -1,6 +1,9 @@
+import { parseISO } from "date-fns";
+import { getLocale, localized, m } from "@/i18n";
 import type { Day } from "@/lib/primitives/subject";
 import type { GlobalEvent } from "@/lib/primitives/meta";
 import { DAYS } from "@/lib/primitives/week";
+import { dayName } from "@/lib/subjects";
 
 export type AllDaySegment = {
   from: number;
@@ -35,4 +38,24 @@ export function allDaySegments(
     else segments.push({ from: i, to: i, events: here });
   }
   return segments;
+}
+
+export function allDayTitle({ from, to }: AllDaySegment): string {
+  const days = DAYS.slice(from, to + 1).map(dayName);
+  return m.grid_allday_title({ days: days.join(", ") });
+}
+
+function eventRange({ startDate, endDate }: GlobalEvent): string {
+  const format = new Intl.DateTimeFormat(getLocale(), { day: "numeric", month: "numeric" });
+  const start = parseISO(startDate);
+  if (!endDate || endDate === startDate) return format.format(start);
+  return format.formatRange(start, parseISO(endDate));
+}
+
+export function eventNote(event: GlobalEvent): string {
+  return [
+    ...(event.noLectures ? [m.grid_no_lectures_note()] : []),
+    ...(event.description ? [localized(event.description)] : []),
+    eventRange(event),
+  ].join(" · ");
 }
