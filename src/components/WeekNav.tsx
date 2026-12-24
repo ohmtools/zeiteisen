@@ -15,6 +15,7 @@ import { useSlideOnChange } from "@/hooks/useSlideOnChange";
 import { slideIn } from "@/lib/ohmtools/motion";
 import type { Step } from "@/lib/ohmtools/steps";
 
+// By the calendar: on Sunday the week the app opens on reads "Next week".
 function relativeWeekLabel(weekStart: Date, now: Date): string {
   const offset = differenceInCalendarWeeks(weekStart, now, {
     weekStartsOn: 1,
@@ -29,7 +30,8 @@ function weekRangeLabel(weekStart: Date): string {
   return `${shortDate(weekStart)}–${shortDate(addDays(weekStart, 6))}`;
 }
 
-// A two-digit week from and to two-digit days and months.
+// Gives the header's label its width whatever the week, or paging would bring a
+// second header row in some: a two-digit week, from and to two-digit days and months.
 const WIDEST_WEEK = new Date(2026, 11, 21);
 
 function WidestRelativeLabel() {
@@ -141,6 +143,7 @@ export function WeekNav({ value, onChange, onToday, atToday, step, className }: 
       <Button
         variant="ghost"
         size="icon"
+        // The icon alone (user decision).
         aria-label={m.week_today()}
         title={m.week_today()}
         disabled={atToday}
@@ -169,6 +172,7 @@ function WeekPicker({
   now: Date;
   onPick: (weekStart: Date) => void;
 }): ReactNode {
+  // The calendar's (user request): on Sunday the way back to the week ending.
   const thisWeek = calendarWeek(now);
   return (
     <div className="flex flex-col">

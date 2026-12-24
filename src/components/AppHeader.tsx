@@ -7,6 +7,7 @@ import type { Step } from "@/lib/ohmtools/steps";
 
 export type Panel = "groups" | "notes";
 
+// Filled while open, hovered too: dark mode's ghost hover is darker than the fill.
 const ICON =
   "aria-pressed:bg-accent aria-pressed:hover:bg-accent dark:aria-pressed:hover:bg-accent";
 
@@ -84,6 +85,8 @@ export function HeaderActions({
   );
 }
 
+// The logo and the name (user decision, 2026-12-16). On phones, upright or
+// sideways, the name does not fit.
 export function HeaderBrand({
   step,
   profile,
@@ -119,6 +122,9 @@ export function HeaderBrand({
   );
 }
 
+// On every view of the profile (header, groups), never on the notes or the
+// settings. No `aria-pressed`: the name says what a press does, and "Unlock …,
+// pressed" reads as the opposite.
 export function LockButton({ locked, onToggle }: { locked: boolean; onToggle: () => void }) {
   return (
     <Button

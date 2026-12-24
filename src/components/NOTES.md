@@ -1,275 +1,46 @@
 # src/components — notes
 
-Shell layout, grid, group selection, panels. shadcn primitives in `ui/` have
-their own `NOTES.md`. The design lives on the "Zeiteisen Redesign" canvas
-(claude.ai artifact) and in the doc "Zeiteisen-Redesign:
-Designentscheidungen"; this file keeps what the code has to hold to.
+The copies in `ui/` have their own `NOTES.md`. The design lives on the "Zeiteisen
+Redesign" canvas (claude.ai artifact) and in the doc "Zeiteisen-Redesign:
+Designentscheidungen"; here stands what several components have to hold to, the
+rest is a comment at its component.
 
 ## Shell
 
-- **The design's element groups** (ohmtools/design, DESIGN.md "Which group",
-  specs/app-shell.md "Elements by step"; the copies in `ohmtools/`, never edited here): App
-  names the group, the group picks the element per step. `AppShell` (header,
-  content, wide sidebar, the bar at the bottom on phones, pages over
-  everything, toaster, colour scheme), `Views` ("Week | General") and
-  `ViewControls` (week nav or filter, the day bar on phones), `Panel`
-  (groups, notes), `Area` (the settings), `Popup` (menus, popovers,
-  dialogs, questions) and `toast()`. Each step has its own elements: no
-  popups on phones (drawers instead), no drawers from compact on, no sidebar
-  on phones, no pages of their own on wide screens.
-- Full width, no max-width container. **Every step is exactly one viewport
-  tall, the page never scrolls** (user decision): the grid, the panels and
-  the phone pages scroll inside themselves. Every region that scrolls is
-  `relative` (design rule): an absolute child without a positioned ancestor
-  (`sr-only` text) would escape it and make the document taller. The root
-  sets `text-sm`, so text without a size of its own is 14px. Three steps
-  (`useStep()` from `@/lib/ohmtools/steps`, the `compact:` / `wide:` /
-  `short:` variants of the design's stylesheet), the same content in other
-  containers (user decision):
-  - **Narrow** (below 40rem: phones upright, narrow windows): header with the
-    profile and lock, groups, notes, settings; the grid shows one day; at the
-    bottom (within thumb reach, user decision) the view tabs, the week nav
-    (or the week filter) and the two-line day bar, the picked day red. A
-    panel (and the settings) is a page of its own over all that, with a back
-    arrow; the rest is inert under it. The page takes the focus as it opens
-    and gives it back as it closes (the design's `Page`). Esc and the
-    browser's back do what the arrow does, level by level (a drawer
-    or dialog over the page, which runs its Cancel; the category, then the
-    groups; a section, then the settings; the design's `page-history.ts`,
-    its specs/app-shell.md "Back"): one history entry per open level, with
-    the address and `history.state` left as they are. Esc in the notes' text
-    only leaves the text (`preventDefault`). A popup over the grid gets none: back leaves the app
-    (Android's closes a drawer first).
-  - **Compact** (from 40rem, or under 600px height in landscape: a phone
-    turned sideways, iPads upright, small laptops): the whole week, one
-    header row (week nav as "‹ CW 43 [today] ›", range from `md`; what does
-    not fit there goes to a second row: on an iPad upright and on a small
-    phone sideways, 667px, in both languages), panels as a 380px
-    sheet from the right. On `short` screens blocks show code and kinds
-    only, every second hour is labelled, the header is 48px and the details
-    are a sheet from the right. A second header row costs them 48px, so the
-    first is kept tight (the range from 56rem, the profile's name capped at
-    7rem, narrower filter tabs and divider): one holds either view from 770px
-    on.
-  - **Wide** (from 64rem at any height, the design's: large iPads, iPads
-    in landscape also under Safari's tab and favourites bars, desktops and
-    laptops; user decision 2026-12-17, needed 700px of height before; a
-    short wide window is wide and `short:` at once): the week beside a 340px sidebar, **closable** (user
-    decision; was always there). It opens on the notes (user decision
-    2026-12-13; was the groups), elsewhere panels start closed; on a first
-    visit the sidebar opens once the welcome brought a timetable in. Not
-    persisted. **Its width is the user's** (user decision 2026-12-17): they
-    drag its left edge, groups 300–560px, notes 300–640px (`PANEL_WIDTHS`
-    in `App.tsx`; the notes' insert bar needs 300), kept per panel on this
-    device in `tt.width.groups.v1` / `tt.width.notes.v1` (a plain number,
-    written by the design's `Panel`; not in the backup, a device setting).
-  - Panels are groups and notes only. **The settings are an area** (user
-    decision, room for more settings later; was a panel): a dialog on wide
-    screens beside whatever panel is open, a page on phones and compact
-    screens (the design's, 2026-10-25; was a dialog from compact on).
-  - Their open state is the design's (`@/lib/ohmtools/open-state`):
-    `usePanels()` with one panel at a time, `useArea()` for the settings.
-    Both panels share one `Panel` in App whose header and body follow the
-    open one (`shownPanel` keeps the last one while a compact sheet slides
-    out): switching swaps the sheet's content instead of sliding one sheet
-    out and another in. What changes with a panel (the category view, the
-    highlight) goes in `also`, inside the same transition.
-- Header (`HeaderBrand` / `HeaderActions` in `AppShell`, entry chunk): the
-  logo and the app's name as in Faltung (user decision 2026-12-16; the name
-  not on phones, upright or sideways: it does not fit), a divider, the
-  profile menu's trigger (profile name, chevrons; a disabled look-alike
-  until the deferred chunk arrives), lock, a divider, the view tabs "Week |
-  General", the week nav or the filter; right "Groups" (with its label on
-  wide screens), notes, settings, 8px apart. An open panel's button is
-  filled, hovered too (dark mode's ghost hover is darker than the fill). A
-  first visit (one empty, unlocked profile) shows the app's name and
-  settings only, and the grid's place shows the welcome with three ways in
-  (catalog, import, empty timetable); a locked one keeps the header, its
-  lock is the way on. With notes on the device it is no first visit: the
-  header keeps its buttons, the notes would be out of reach (typed on the
-  welcome, from N, it holds until their panel closes). A long profile name truncates on every step
-  (`PROFILE_TRIGGER`, the full one in its `title`): from compact on the
-  shell lets the brand push everything else aside.
-- The panel's header is App's (`Panel` draws it): groups with "+" (add
-  timetables), a category with its title, the timetable as subtitle and a
-  back arrow on every step (`onBack`), notes with upload and download
-  (`NotesActions`, deferred); the lock on phones. The bodies (`GroupTree`,
-  `NotesSection`) are the deferred chunk's.
-- Lock applies to the profile, so its button sits on every view of it (header,
-  groups page), never on notes or settings. Filled while locked; the groups
-  panel then says so with an "Unlock" button (user decision, was no line).
-  The lock's name says what a press does, so it has no `aria-pressed`
-  ("Unlock …, pressed" read as the opposite).
-- `WeekNav` stays one row: ‹ · relative label ("This week", "In 4 weeks";
-  opens the week picker) with "CW 43 · 19.10.–25.10." · today (icon only,
-  user decision: back to this week and the phone's default day, disabled
-  while both are shown, the day on phones only; on Sunday the week ahead,
-  `src/lib/NOTES.md`) · ›. On phones the range shows only where it fits
-  whole. In the header the label is as wide as its widest text
-  (`WIDEST_WEEK`), whatever the week: paging would otherwise give the header a
-  second row in some weeks and move the hours and the arrows.
-  The label stays the calendar's: on Sunday the opening week reads "Next
-  week". The picker is a month with ISO week numbers (`ISOWeek`: react-day-picker
-  numbers an English calendar's the US way), the shown week a band,
-  today red, and "This week" under a divider (user request; the calendar
-  week, so on Sunday the way back to the one ending, on a phone to Sunday's
-  own list); `Popup kind="popover"`, a drawer on phones, and it stays open as
-  the phone is turned: App wraps the nav in the same elements on every step.
-- General view: "All weeks | Even weeks | Odd weeks" takes the week nav's
-  place and height, in the header its width too (one cell holds both, the
-  other view's `invisible`), or a second header row in one view alone would
-  move the hours; on `short` screens "All | Even | Odd" (one header row
-  holds it only with less in each part, the design's rule), below 360px too
-  (German is wider than the bar there). It filters G and U only (user decision): G1, G2, U1 and
-  U2 stay and show their code, SH1/SH2 and listed dates stay in Other.
-- Sections are split by divider lines. One
-  spacing unit (24px, 16px on phones) around every divider — change the
-  paddings together so edges stay aligned. Safe areas pad header, grid,
-  pages, bottom bar and sheets (`viewport-fit=cover` in `index.html`).
-  In the installed iOS app `AppShell` lays a fixed band of the ground over
-  the status bar and the header's top 6px: without one, iOS 26 blurs and
-  darkens the top edge (the design's "No haze over the status bar").
-- Settings (`Settings.tsx`, the design's `Area`; design on the canvas
-  "Zeiteisen Einstellungen"): five sections, the same on every step (user
-  decision). Wide: a dialog of up to 1000×720 (user decision, was 760×560;
-  24px off the screen's edges below that), the sections on the left
-  (240px), the picked one on the right under its title with the close
-  button, scrolling inside; it opens on "General" and keeps the last
-  section while the app runs. Phones and compact screens: a page listing
-  the sections, each row with what is set now (language, own files in use,
-  catalog mode, version), each section a page one level deeper (forward /
-  back transitions, back goes to the list). `useDataControls`' dialogs and
-  file inputs render inside the open section, so their dialogs stand over
-  the settings dialog. A step change keeps the section and them; a section
-  that goes closes them for good.
-  The sections: general (language tabs, the languages named in themselves;
-  a note that light and dark follow the browser), own files (below them,
-  after a divider, "Create with AI…" with a note), catalog (mode tabs
-  "Ignore | Auto-update | Freeze", applied on pick — nothing passes through
-  ignore — with its explanation; under "Source" "Catalog URL…": https, or http on
-  localhost and 127.0.0.1 only, which is what the image's CSP lets through (user
-  decision, 2026-12-22; no `[::1]`, a CSP cannot name it), without query
-  and fragment (the files' paths go behind the address) and without
-  credentials (`fetch` refuses them); an address stored earlier that breaks
-  this stays and shows the field's error), backup
-  ("Save backup", "Load backup…" with what a backup holds; after a divider
-  "Delete data…" in red), about (name, version, GitHub mark, note, "Debug
-  info"). Its dialogs open over the settings dialog. Rows are ghost buttons flush with the text; `useDataControls`
-  (`DataControls.tsx`) holds their state, dialogs (`DataDialogs.tsx`) and
-  hidden inputs. Own files: dates and locations one row each ("Load …"
-  while the catalog's is in use, "Use catalog …" plus a trailing "own file"
-  note while an own file is, disabled while the catalog is ignored; under it
-  then "Load another file…", also while ignored: a catalog without dates or
-  ignored left no other way off the own file, user decision, 2026-12-22); degree
-  programs "Load …" / "Add …" (several `.degree` files, trailing "n own";
-  after picking, a dialog asks each file's name — the `degreeProgram`
-  subjects name, filled in with its file name without `.degree`, stored NFC
-  like every typed name, unique in any case, noting a name that replaces a
-  held file, else one that replaces a catalog file (named, in the catalog's
-  spelling, which the file then takes); cancel loads none) plus "Remove own
-  degree programs…", a dialog listing the files with a remove button each and
-  "Remove all"; removing is immediate, the last one closes it, and the focus
-  goes to the "Load …" row, the one that opened it being gone. "Create with
-  AI…" (always enabled) opens `SkillDialog`, with a download of the shipped
-  `zeiteisen-generator.zip` (root-based `BASE_URL` href, never relative:
-  share links open the app on `/s/`). While any own file is in use a muted
-  line says how they combine with the catalog. Load backup validates first
-  (broken → error toast), then confirms ("Profiles now: N, in the backup: M")
-  with "Save current backup first"; restoring replaces everything but the
-  catalog cache and what belongs to the device (panel widths, language). "Delete data…": the reset for when storage breaks the app;
-  its dialog ticks parts (none at first, `@/lib/reset`, list in
-  `DataParts`, never lower than 12rem: on a landscape phone it had shrunk to
-  nothing, now the dialog scrolls), offers "Save current backup first", removes and reloads.
-- Error screen (`ErrorBoundary`, first chunk): title, text, Reload. Below it
-  `ErrorTools` from the deferred chunk: "Save backup" and "Delete data…",
-  since the settings are out of reach and no toaster runs. If that chunk does
-  not load either, the screen stays with Reload alone.
-- Profile menu (`ProfileMenu`, deferred; `Popup kind="popover"`, a drawer
-  on phones):
-  the profiles with the active one ticked and a lock on locked ones, each
-  row with rename, duplicate and delete (icon buttons without gaps); "New
-  profile", "Import…"; then the active profile's exports. Duplicate copies
-  the active profile (another row's is picked first), unlocked, under a name
-  asked with "Name 2" suggested; it works while locked. A taken name is
-  refused, never suffixed. Delete asks nothing: the toast offers "Undo"
-  (`restoredState`), which also drops the fresh default that deleting the
-  last profile started.
-- Exports (`.ics` | Link | `.profile`) live in the profile menu and work
-  while locked. **Never in the header** (user decision): up there they would
-  imply global state like the dates, which never leave the device. ICS over
-  the lecture period also holds listed dates outside it; classes without a
-  weekday are named in a warning toast (`src/lib/NOTES.md`, `ics.ts`). Link
-  warns first when a timetable is outside the catalog (the receiver needs its
-  file), and always with a catalog URL of one's own (user decision,
-  2026-12-22): the link does not carry the address, so the list then names
-  every timetable; past `MAX_SHARE_LENGTH` it is disabled and the profile file becomes
-  the obvious fallback. ICS without dates asks for the range; Export stays
-  off while a year is half typed (the field reads year 2, then 20, …).
-- Transient feedback is a toast (`toast()` from `@/lib/ohmtools/toast`),
-  never a panel; on phones above the bottom bar (`--bottom-bar`), elsewhere
-  bottom right. The region they appear in, a landmark for screen readers,
-  is named by `app_toasts` (`AppShell`'s `toasterLabel`). Copying the link
-  toasts too (user decision), on top of the button's inline "Copied".
-- An error in a dialog or in the link popup is spoken as it appears
-  (`FieldError`, or a toast) and tied to its field (`brokenField`), read again
-  on the way back to it. In the class editor it is only tied: Save goes to the
-  first broken field, where it is read. Without a field the message is spoken
-  alone: the same class twice (`role="alert"`), or a refused file, whose
-  message is taken away as the next file is picked, or the same one twice
-  would stay silent. In the timetable picker, below everything else there, it
-  scrolls into view.
-- A region that scrolls inside a dialog clips what its children draw
-  outside their box: a field's 3px focus ring was cut off on the left. Such
-  a region with fields in it keeps 4px of room on every side (`-m-1 p-1`,
-  the degree names), the subject editor 16px at the sides (`-mx-4 px-4`): its
-  `Expand` button stands 10px out to the left.
-- The subject editor's row template stands on every step, not `compact:`: on a
-  phone turned upright the style sheet drops it before React moves the form,
-  which then grew to its full height and lost how far it was scrolled.
-- Popups (`Popup`, DESIGN.md "Popups"): on phones every menu, popover,
-  dialog and question is a drawer from the bottom (the content 16px under
-  the swipe handle, buttons 44px, the main one on top); from compact on a
-  menu or popover at its trigger, a centred dialog or question, destructive
-  buttons red next to "Cancel". Leaving without choosing (a swipe down, a
-  press outside, Esc, the close button, over a page the browser's back) runs
-  the popup's Cancel; a dialog without a Cancel does nothing then and shows
-  no swipe handle. On phones
-  the long or multi-step dialogs (subject editor, import, timetable
-  picker) are pages of their own (`page`), over the groups page too, their
-  back arrow and the browser's back run Cancel. A popup leaves with the
-  content it had (`useWhileOpen`), and starts fresh on opening, not on
-  closing. One that shows names takes `wrap-anywhere`; a question has no
-  `className`, its title and text bring it along. A dialog's field focused on
-  opening goes through `initialFocus`:
-  with `autoFocus` the popup takes the field itself for what had the focus
-  before, and closing drops it to the page. The notes' popovers (link, Termin
-  picker) may: they give it back to their button. The dialogs that are pages
-  on phones pass none there: a focused field brings up the keyboard over a
-  form just opened. A button of a dialog still
-  takes presses while the dialog fades out: an action that closes it does
-  nothing then. Over a dialog only another dialog or a question:
-  the export's dates are the device's date fields, the subject editor's
-  multi-date month opens in place (`Expand`). The grid's
-  details are the one exception to `Popup` (one popover for the whole grid,
-  at the pointer, below): `DetailsSheet` with the design's `PhoneDrawer`.
-- **Undo before questions** (the design's): what can be brought back is
-  removed at once and the toast offers "Undo" for 8 s — a profile, a
-  timetable, a class (the timetable as it was, catalog origin included,
-  while nothing changed it since) and notes replaced by an upload. An
-  "Undo" that later changes rule out (a deletion, moved note links, notes
-  typed in since the upload) says so in a toast instead of doing nothing.
-  Questions stay for what cannot be undone: "Delete data…", loading a backup,
-  a catalog timetable turning local.
-- Popups stay mounted: one keeps showing its last content while it closes
-  (`shown`), and every opening starts afresh (`wasOpen`).
-- Own file extensions, JSON inside (user decision, so users tell the files
-  apart): `.timetable`, `.profile`, `.backup`, `.degree`; the pickers accept
-  only their own. Downloads go out as `application/octet-stream` so no browser
-  appends `.json`. Catalog dates / locations and own dates / locations uploads
-  stay `.json`. The `.degree` extension is never shown: a degree program is its
-  bare name everywhere in the UI.
-- `@/lib/ics` is only reached through `import()`, date pickers only through
-  `LazyCalendar` — both stay out of the first load.
+- App names one of the design's groups (`AppShell`, `Views`, `ViewControls`,
+  `Panel`, `Area`, `Popup`, `toast()`), the group picks the element per step. How
+  they behave on every step (pages, back, focus, popups, toasts) is ohmtools/design,
+  `specs/app-shell.md`. The app's own arrangement (user decisions):
+  - Narrow: the grid shows one day; the view tabs, the week nav or the week filter
+    and the day bar stand at the bottom, within thumb reach.
+  - Compact: the whole week, one header row; what does not fit there goes to a
+    second one. On `short` screens that would cost 48px, so the parts are kept tight
+    together (the week nav's range, the profile's name, the filter's tabs, the
+    divider): one row holds either view from 770px on.
+  - Wide: the week beside a sidebar that can be closed. A short wide window is wide
+    and `short:` at once.
+- Popups: a dialog stays mounted, keeps the content it had while it closes
+  (`useWhileOpen`, `shown`) and starts afresh as it opens (`wasOpen`), not as it
+  closes. While it fades out its buttons still take presses: an action that closes
+  it does nothing then. One that shows names takes `wrap-anywhere`; a question has
+  no `className`, its title and text bring it along.
+- A dialog's field focused on opening goes through `initialFocus`
+  (`useInitialFocus`): with `autoFocus` the popup takes the field itself for what
+  had the focus before, and closing drops it to the page. The notes' popovers may:
+  they give it back to their button. Dialogs that are pages on phones (`page`) pass
+  none there: a focused field brings up the keyboard over a form just opened.
+- A dialog about something another tab renames, removes, changes or locks closes, for
+  good and not only hidden: it would come back by itself with the unlock. Two stay
+  open on a locked profile: the update, which then only shows, and the duplicate.
+- **Undo before questions** (the design's rule): a profile, a timetable, a class
+  and notes replaced by an upload are removed at once, and the toast offers "Undo"
+  for 8 s. One that later changes rule out says so in a toast instead of doing
+  nothing. Questions stay for what cannot be undone: "Delete data…", loading a
+  backup, a catalog timetable turning local.
+- Own file extensions with JSON inside (user decision, so users tell the files
+  apart): `.timetable`, `.profile`, `.backup`, `.degree`; the pickers accept only
+  their own. Dates and locations stay `.json`. `.degree` is never shown: a degree
+  program is its bare name everywhere in the UI.
 
 ## Notes
 

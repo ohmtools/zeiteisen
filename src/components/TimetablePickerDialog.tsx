@@ -69,6 +69,7 @@ export function TimetablePickerDialog({
   const [errors, setErrors] = useState<UploadError[]>([]);
   const errorText = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    // It stands below everything else.
     errorText.current?.scrollIntoView({ block: "nearest" });
   }, [errors]);
   const [busy, setBusy] = useState(false);
@@ -140,6 +141,7 @@ export function TimetablePickerDialog({
 
   const upload = async (files: File[]) => {
     const run = session.current;
+    // Else the same message twice in a row would stay silent.
     setErrors([]);
     const result = await readTimetableFiles(files);
     if (run !== session.current) return;

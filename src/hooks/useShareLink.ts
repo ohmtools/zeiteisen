@@ -87,6 +87,7 @@ export function useCopied(): [boolean, (text: string) => void] {
       }
       void navigator.clipboard.writeText(text).then(() => {
         setCopied(true);
+        // On top of the button's own "Copied" (user decision).
         toast.success(m.toast_link_copied());
       }, failed);
     },

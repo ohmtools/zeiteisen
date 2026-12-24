@@ -57,6 +57,8 @@ async function downloadIcs(
   }
 }
 
+// In the profile menu, never in the header (user decision): up there they would
+// imply global state like the dates, which never leave the device.
 export function ExportButtons({ dates, profile, catalog, ownCatalog }: Props) {
   const [copied, copy] = useCopied();
   const share = shareLinkOf(profile);

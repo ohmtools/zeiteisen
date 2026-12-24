@@ -19,6 +19,8 @@ const FILTER_LABEL: Record<WeekFilter, () => string> = {
   odd: m.filter_odd,
 };
 
+// With the long labels a short screen's header takes two rows, and the German ones
+// are wider than the bar below 360px.
 const SHORT_LABEL_QUERY = `${SHORT_QUERY}, (width < 22.5rem)`;
 
 const FILTER_SHORT: Record<WeekFilter, () => string> = {

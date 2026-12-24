@@ -3,6 +3,7 @@ import { m } from "@/i18n";
 import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
 
+// Never relative: a share link opens the app on `/s/`.
 const SKILL_ZIP = import.meta.env.BASE_URL + "zeiteisen-generator.zip";
 
 export function SkillDialog({

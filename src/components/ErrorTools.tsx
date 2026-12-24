@@ -10,6 +10,7 @@ import { resetAndReload, type DataPart } from "@/lib/reset";
 export function ErrorTools() {
   const [deleting, setDeleting] = useState(false);
   const [chosen, setChosen] = useState<DataPart[]>([]);
+  // Shown in the page: no toaster runs here.
   const [refused, setRefused] = useState(false);
 
   return (

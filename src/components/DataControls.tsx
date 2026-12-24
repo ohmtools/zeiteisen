@@ -130,6 +130,7 @@ export function useDataControls({
   const removeDegrees = (names: string[]) => {
     onRemoveDegrees(names);
     if (names.length < ownCount) return;
+    // The row that opened the dialog is gone.
     catchLostFocus(
       () => loadDegrees.current,
       () => loadDegrees.current,
@@ -155,6 +156,8 @@ export function useDataControls({
       ...ownState(datesManual, ignored, m.dates_manual(), m.dates_catalog_again()),
       onSelect: datesManual ? onCatalogDates : () => pickOne(onUploadDates),
     },
+    // Also while the catalog is ignored: then, or without dates in it, there was no
+    // other way off the own file (user decision, 2026-12-22).
     ...(datesManual
       ? [
           {

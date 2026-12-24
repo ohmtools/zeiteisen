@@ -18,6 +18,7 @@ type PickerProps = {
   onChange: (date: string) => void;
 };
 
+// The device's own field: over a dialog no popover opens.
 function DatePicker({ id, label, value, invalid, onChange }: PickerProps) {
   return (
     <Field>
@@ -44,6 +45,7 @@ type Props = {
 export function ExportDialog({ open, onOpenChange, onExport }: Props) {
   const [start, setStart] = useState(() => isoDay(new Date()));
   const [end, setEnd] = useState(() => isoDay(addMonths(new Date(), 4)));
+  // While a year is typed the field reads year 2, then 20.
   const complete = isClassDate(start) && isClassDate(end);
   const invalid = complete && end < start;
 

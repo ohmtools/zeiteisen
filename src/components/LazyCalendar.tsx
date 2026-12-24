@@ -16,6 +16,7 @@ const load = () =>
 
 let Calendar = lazy(load);
 
+// The only way to a calendar: react-day-picker stays out of the first load.
 export function LazyCalendar(props: ComponentProps<typeof LocaleCalendar>) {
   return (
     <ErrorBoundary

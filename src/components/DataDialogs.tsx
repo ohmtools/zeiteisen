@@ -141,6 +141,7 @@ export function DegreeNamesDialog({
         </>
       }
     >
+      {/* 4px of room: the region would cut off a field's focus ring. */}
       <div className="relative -m-1 flex max-h-80 flex-col gap-4 overflow-y-auto p-1">
         {files.map((file, i) => (
           <div key={i} className="flex flex-col gap-2">
@@ -204,6 +205,7 @@ export function DeleteDataDialog({
       title={m.data_delete_title()}
       description={m.data_delete_text()}
       closeLabel={m.panel_close()}
+      // Else the list shrinks to nothing on a landscape phone.
       className="compact:grid-rows-[auto_minmax(12rem,1fr)]"
       footer={
         <>

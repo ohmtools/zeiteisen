@@ -66,7 +66,8 @@ export function ProfileTriggerContent({ name }: { name: string }) {
   );
 }
 
-// Buttons do not shrink by default: a long name would run under the header's.
+// Buttons do not shrink by default: a long name would run under the header's. From
+// compact on it has a cap, the shell lets the brand push everything else aside.
 export const PROFILE_TRIGGER =
   "-ml-2 h-9 min-w-0 shrink gap-2 px-2 text-sm compact:max-w-56 wide:max-w-80 short:max-w-28";
 

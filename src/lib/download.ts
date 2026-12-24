@@ -1,6 +1,8 @@
 import { cleanName } from "@/lib/primitives/name";
 import { getTimetableFile, type Timetable } from "@/lib/primitives/timetable";
 
+// `application/octet-stream`: for JSON some browsers append `.json` to the app's own
+// extensions.
 export function downloadText(
   filename: string,
   text: string,

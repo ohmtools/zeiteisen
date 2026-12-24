@@ -183,6 +183,9 @@ function SubjectEditor({
       closeLabel={m.panel_close()}
       backLabel={m.panel_back()}
       page
+      // The rows without `compact:`: on a phone turned upright the style sheet would
+      // drop them before React moves the form, which then grows to its full height
+      // and loses how far it was scrolled.
       className="wrap-anywhere grid-rows-[auto_minmax(0,1fr)_auto]"
       footer={
         <>
@@ -211,6 +214,8 @@ function SubjectEditor({
       <form
         key={openings}
         ref={form}
+        // With room for what the region would cut off: focus rings, and the button of
+        // `Expand`, which stands 10px out to the left.
         className="relative -mx-4 -my-1 flex min-h-0 flex-col gap-4 overflow-y-auto px-4 py-1"
         onSubmit={(event) => {
           event.preventDefault();
@@ -405,6 +410,8 @@ function describedButton(field: string, broken: boolean) {
   return { id: field, "aria-describedby": broken ? problemId(field) : undefined };
 }
 
+// Not spoken as it appears, unlike `FieldError`: Save goes to the first broken
+// field, where it is read.
 function Problem({
   field,
   className,
@@ -720,6 +727,7 @@ function DatesEditor({
         <CalendarPlus data-icon="inline-start" />
         {dates.length === 0 ? m.subject_add_date() : m.subject_next_date()}
       </Button>
+      {/* In place: over a dialog no popover opens. */}
       <Expand title={m.subject_pick_dates()} icon={<CalendarRange data-icon="inline-start" />}>
         <LazyCalendar
           mode="multiple"

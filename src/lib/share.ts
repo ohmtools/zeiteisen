@@ -85,6 +85,8 @@ export function shareUrl(query: string): string {
   return `${appRoot()}s/#${query}`;
 }
 
+// With a catalog of one's own every one (user decision, 2026-12-22): the link does
+// not carry its address.
 export function timetablesToSend(
   profile: Profile,
   catalog: Catalog,

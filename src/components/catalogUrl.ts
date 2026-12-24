@@ -1,4 +1,5 @@
-// No [::1]: a CSP cannot name an IPv6 address, the browser would block it.
+// `http:` only here (user decision, 2026-12-22), as the image's CSP has it. No
+// [::1]: a CSP cannot name an IPv6 address, the browser would block it.
 export const THIS_COMPUTER = ["localhost", "127.0.0.1"];
 
 export function catalogUrlOf(value: string): string | null {

@@ -87,6 +87,8 @@ import {
 
 type PendingCaret = "end" | number | null;
 
+// The sidebar's width is the user's (user decision, 2026-12-17), kept per panel on
+// this device, not in the backup. The notes' insert bar needs 300.
 const PANEL_WIDTHS = {
   groups: { min: 300, max: 560, initial: 340 },
   notes: { min: 300, max: 640, initial: 340 },
@@ -195,23 +197,32 @@ export default function App() {
   useReloadOnNewLink();
   const timetables = profiles.timetables;
   const hasTimetables = timetables.length > 0;
+  // A first visit: one empty profile, not locked (its lock is the way on), and no
+  // notes, which the welcome's header would put out of reach. Notes typed on the
+  // welcome, after N, end it only once their panel closes.
   const unused = !hasTimetables && !profiles.locked && profiles.profiles.length <= 1;
   const [hadNotes, setHadNotes] = useState(notes !== "");
   const welcome = unused && !hadNotes;
 
+  // The wide sidebar can be closed (user decision) and opens on the notes (user
+  // decision, 2026-12-13), the other steps start without a panel. Not persisted.
   const panels = usePanels<Panel>({
     initial: currentStep() === "wide" && !welcome ? ["notes"] : [],
   });
   const panel = panels.open[0] ?? null;
   if (!hadNotes && notes !== "" && !(unused && panel === "notes")) setHadNotes(true);
+  // Both panels share one `Panel`, so switching swaps a sheet's content instead of
+  // sliding one out and another in. The last one stays while the sheet slides out.
   const [shownPanel, setShownPanel] = useState<Panel>(panel ?? "notes");
   if (panel && panel !== shownPanel) setShownPanel(panel);
+  // The sidebar opens once the welcome has brought a timetable in.
   const [wasWelcome, setWasWelcome] = useState(welcome);
   if (wasWelcome !== welcome) {
     setWasWelcome(welcome);
     if (!unused && panel === null && step === "wide") panels.show("notes", { motion: false });
   }
   const [category, setCategory] = useState<CategoryRef | null>(null);
+  // Here, as `GroupTree` is gone whenever its panel is closed. A reload forgets it.
   const [kept, setKept] = useState<ReadonlyMap<string, Kept>>(new Map());
   const [keptFor, setKeptFor] = useState(profiles.profiles);
   if (keptFor !== profiles.profiles) {
@@ -576,6 +587,8 @@ export default function App() {
     />
   );
   const weekFilter = <WeekFilterSwitch value={filter} onChange={setFilter} />;
+  // From compact on one cell holds both, the other view's `invisible`: a second
+  // header row in one view alone would move the hours.
   // The same elements on every step: built anew, the open week picker would be gone.
   const weekControl = (
     <div className={narrow ? "contents" : "grid items-center *:col-start-1 *:row-start-1"}>

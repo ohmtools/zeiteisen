@@ -32,6 +32,7 @@ function ErrorScreen() {
       </EmptyHeader>
       {/* A plain reload would start the failed version again while a newer one waits. */}
       <Button onClick={reloadNewest}>{m.app_error_reload()}</Button>
+      {/* The settings are out of reach here; without their chunk the reload stays. */}
       <ErrorBoundary fallback={null}>
         <Suspense fallback={null}>
           <ErrorTools />

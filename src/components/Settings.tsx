@@ -29,6 +29,7 @@ function isCatalogMode(value: unknown): value is CatalogMode {
 
 type Section = "general" | "files" | "catalog" | "backup" | "about";
 
+// The same ones on every step (user decision).
 const SECTIONS: readonly { key: Section; icon: LucideIcon; label: () => string }[] = [
   { key: "general", icon: Settings2, label: m.settings_general },
   { key: "files", icon: FolderOpen, label: m.data_section_own },
@@ -65,6 +66,7 @@ export function Settings({ state, ...props }: DataProps & { state: AreaState }) 
     value: value[key],
     content: (
       <>
+        {/* In the open section, so their dialogs stand over the settings' dialog. */}
         <div className="hidden">{controls.elements}</div>
         <DialogPlace onChange={onPlace} />
         <SectionBody section={key} controls={controls} props={props} />
