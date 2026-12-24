@@ -64,7 +64,7 @@ import {
 } from "@/lib/mentions";
 import { isUnused } from "@/lib/profileState";
 import { payloadFromLocation } from "@/lib/share";
-import { type Kept, keptFollowed } from "@/lib/groupToggle";
+import { type Kept, keptFollowed } from "@/lib/kept";
 import {
   categoryHighlight,
   type CategoryRef,

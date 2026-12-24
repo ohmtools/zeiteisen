@@ -9,8 +9,7 @@ import type { Catalog } from "@/lib/primitives/catalog";
 import type { SemesterDates } from "@/lib/primitives/meta";
 import { lectureRange, type DateRange } from "@/lib/primitives/occurrence";
 import type { Profile } from "@/lib/primitives/profile";
-import { downloadCalendar, downloadProfile } from "@/lib/export";
-import { shareLinkOf, timetablesToSend } from "@/lib/share";
+import { downloadCalendar, downloadProfile, shareLinkOf, timetablesToSend } from "@/lib/export";
 
 // Here, not in the component: the React Compiler skips one with an `import()` in it.
 const loadExportDialog = () => import("@/components/ExportDialog");

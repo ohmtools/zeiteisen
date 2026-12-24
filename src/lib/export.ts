@@ -3,10 +3,35 @@ import { downloadText, safeFilename } from "@/lib/download";
 import { toast } from "@/lib/ohmtools/toast";
 import type { SemesterDates } from "@/lib/primitives/meta";
 import type { DateRange } from "@/lib/primitives/occurrence";
-import type { Profile } from "@/lib/primitives/profile";
-import { profileFileText } from "@/lib/share";
+import type { Catalog } from "@/lib/primitives/catalog";
+import { getProfileFile, timetablesOutsideCatalog, type Profile } from "@/lib/primitives/profile";
+import type { Timetable } from "@/lib/primitives/timetable";
+import { encodeShare, MAX_SHARE_LENGTH, shareUrl } from "@/lib/share";
 import { subjectLabel } from "@/lib/subjects";
 import { limit } from "@/lib/upload";
+
+export type ShareLink = { query: string; url: string; tooLong: boolean };
+
+// Hashes every timetable of the profile, too slow for the first render.
+export function shareLinkOf(profile: Profile | undefined): ShareLink | null {
+  if (!profile || profile.timetables.length === 0) return null;
+  const query = encodeShare(profile);
+  return { query, url: shareUrl(query), tooLong: query.length > MAX_SHARE_LENGTH };
+}
+
+// With a catalog of one's own every one (user decision, 2026-12-22): the link does
+// not carry its address.
+export function timetablesToSend(
+  profile: Profile,
+  catalog: Catalog,
+  ownCatalog: boolean,
+): Timetable[] {
+  return ownCatalog ? profile.timetables : timetablesOutsideCatalog(profile, catalog);
+}
+
+export function profileFileText(profile: Profile): string {
+  return JSON.stringify(getProfileFile(profile), null, 2);
+}
 
 export function downloadProfile(profile: Profile): void {
   downloadText(`${safeFilename(profile.name)}.profile`, profileFileText(profile));

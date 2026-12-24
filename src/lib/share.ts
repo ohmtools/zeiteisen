@@ -1,21 +1,14 @@
 import { parseQuery, withQuery } from "ufo";
 import * as z from "zod/mini";
 import { appRoot } from "@/lib/catalog";
-import type { Catalog } from "@/lib/primitives/catalog";
 import {
-  getProfileFile,
   getSharedTimetables,
   isKnownSharedProfile,
   profileByName,
-  timetablesOutsideCatalog,
   type Profile,
   type ProfileName,
 } from "@/lib/primitives/profile";
-import {
-  sharedTimetableSchema,
-  type SharedTimetable,
-  type Timetable,
-} from "@/lib/primitives/timetable";
+import { sharedTimetableSchema, type SharedTimetable } from "@/lib/primitives/timetable";
 
 type ShareEnvelope = { v: 1; timetables: SharedTimetable[] };
 
@@ -93,28 +86,4 @@ export function openedLink(
 // shared timetable (`vite.config.ts`).
 export function shareUrl(query: string): string {
   return `${appRoot()}s/#${query}`;
-}
-
-export type ShareLink = { query: string; url: string; tooLong: boolean };
-
-// Not for App: it hashes every timetable of the profile, too slow for the first
-// render.
-export function shareLinkOf(profile: Profile | undefined): ShareLink | null {
-  if (!profile || profile.timetables.length === 0) return null;
-  const query = encodeShare(profile);
-  return { query, url: shareUrl(query), tooLong: query.length > MAX_SHARE_LENGTH };
-}
-
-// With a catalog of one's own every one (user decision, 2026-12-22): the link does
-// not carry its address.
-export function timetablesToSend(
-  profile: Profile,
-  catalog: Catalog,
-  ownCatalog: boolean,
-): Timetable[] {
-  return ownCatalog ? profile.timetables : timetablesOutsideCatalog(profile, catalog);
-}
-
-export function profileFileText(profile: Profile): string {
-  return JSON.stringify(getProfileFile(profile), null, 2);
 }

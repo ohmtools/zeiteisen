@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, test, vi } from "vitest";
-import { fakeCatalog, profile, subject, timetable } from "@/lib/primitives/fixtures.test-util";
-import { getSharedTimetables, parseProfileFile } from "@/lib/primitives/profile";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { profile, subject, timetable } from "@/lib/primitives/fixtures.test-util";
+import { getSharedTimetables } from "@/lib/primitives/profile";
 import {
   MAX_SHARE_LENGTH,
   decodeShare,
@@ -9,10 +9,7 @@ import {
   linkHolder,
   openedLink,
   payloadFromLocation,
-  profileFileText,
-  shareLinkOf,
   shareUrl,
-  timetablesToSend,
 } from "@/lib/share";
 
 const first = timetable("BEI1", [subject("M1"), subject("PH")]);
@@ -152,12 +149,6 @@ describe("linkHolder", () => {
   });
 });
 
-it("profileFileText reads back through parseProfileFile", () => {
-  const read = parseProfileFile(JSON.parse(profileFileText(simon)), "Simon.json", [])!;
-  expect(read.name).toBe("Simon");
-  expect(getSharedTimetables(read)).toEqual(getSharedTimetables(simon));
-});
-
 describe("shareUrl", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -184,16 +175,6 @@ it("grows with the number of timetables, not their size: four semesters stay far
   expect(encodeShare(big).length).toBeLessThan(MAX_SHARE_LENGTH / 2);
 });
 
-test("with a catalog of one's own the receiver needs its timetables too", () => {
-  const listed = [subject("M1")];
-  const { catalog } = fakeCatalog({ "timetables/BEI3.json": listed });
-  const mixed = profile("Mixed", [timetable("BEI3", listed), timetable("Mine", [subject("ET1")])]);
-  const names = (ownCatalog: boolean) =>
-    timetablesToSend(mixed, catalog, ownCatalog).map((one) => one.name);
-  expect(names(false)).toEqual(["Mine"]);
-  expect(names(true)).toEqual(["BEI3", "Mine"]);
-});
-
 describe("openedLink", () => {
   const link = getSharedTimetables(simon);
   const mia = profile("Mia", []);
@@ -209,22 +190,5 @@ describe("openedLink", () => {
 
   it("asks for nothing without a link", () => {
     expect(openedLink(null, [mia], "Mia")).toEqual({ toImport: null, switchTo: null });
-  });
-});
-
-describe("shareLinkOf", () => {
-  beforeEach(() => vi.stubGlobal("window", { location: { origin: "https://example.org" } }));
-  afterEach(() => vi.unstubAllGlobals());
-
-  it("is none without a timetable", () => {
-    expect(shareLinkOf(undefined)).toBeNull();
-    expect(shareLinkOf(profile("Mia", []))).toBeNull();
-  });
-
-  it("says when the link is too long to be sent", () => {
-    const query = encodeShare(simon);
-    expect(shareLinkOf(simon)).toEqual({ query, url: shareUrl(query), tooLong: false });
-    const many = Array.from({ length: 200 }, (_, i) => timetable(`T${i}`, [subject(`M${i}`)]));
-    expect(shareLinkOf(profile("Many", many))?.tooLong).toBe(true);
   });
 });

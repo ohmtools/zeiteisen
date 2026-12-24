@@ -1,5 +1,6 @@
 import { getLocale, m } from "@/i18n";
-import { keptPrefix, type Kept, type Toggle } from "@/lib/groupToggle";
+import type { Toggle } from "@/lib/groupToggle";
+import { keptPrefix, type Kept } from "@/lib/kept";
 import { groupName, type GroupCategory } from "@/lib/primitives/group";
 import type { ProfileName } from "@/lib/primitives/profile";
 import type { Subject, Subjects } from "@/lib/primitives/subject";

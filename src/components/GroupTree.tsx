@@ -51,11 +51,9 @@ import { downloadTimetable } from "@/lib/download";
 import { catchLostFocus, focusAfterDialog } from "@/lib/focus";
 import {
   categoryState,
-  groupKey,
   toggleCategory,
   toggleGroup,
   usedGroups,
-  type Kept,
   type Toggle,
 } from "@/lib/groupToggle";
 import {
@@ -72,6 +70,7 @@ import {
   withToggled,
   type SubjectRow,
 } from "@/lib/groupTree";
+import { groupKey, type Kept } from "@/lib/kept";
 import type { CategoryRef, Highlight, SubjectRef } from "@/lib/link";
 import { warningLines } from "@/lib/warnings";
 

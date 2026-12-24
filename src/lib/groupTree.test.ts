@@ -13,7 +13,7 @@ import {
   usedAndRest,
   withToggled,
 } from "@/lib/groupTree";
-import { keptPrefix, type Kept } from "@/lib/groupToggle";
+import { keptPrefix, type Kept } from "@/lib/kept";
 import { dated, subject, timetable, weekly } from "@/lib/primitives/fixtures.test-util";
 import type { Group } from "@/lib/primitives/group";
 import type { Subject } from "@/lib/primitives/subject";
