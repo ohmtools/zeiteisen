@@ -31,6 +31,10 @@
   deferred chunk, `components/deferred.ts`, always through `lazyDeferred`, never
   plain `lazy()`. Anything new that is not the shell or the grid goes behind that
   import, and its fallback never shifts the layout.
+- A module of `src/lib/` is in the first load as a whole once App or the grid imports
+  it. What only the deferred chunk needs stands in a module of its own
+  (`groupToggle.ts` beside `kept.ts`, `notesEdit.ts` beside `notes.ts`,
+  `mentionTexts.ts` and `mentionPicker.ts` beside `mentions.ts`).
 - The design's groups load their drawer and dialog code with them (user
   decision, 2026-10-25, 208 -> 238 KB gzip): the first load should not become
   unpleasantly long, but no contortions to keep a container out of it.

@@ -22,6 +22,7 @@ code there and put what concerns more than one place there, not here.
 - `src/lib/primitives/**`, code and `NOTES.md`: edit only with the user's permission, asked every time,
   listing what changes and why. It is the one source for types, schemas, overlap math, hashing, storage
   and catalog: import, never redefine.
+- `src/lib/` is plain TypeScript without React; logic belongs there, with a test. oxlint enforces it.
 - Validate every upload with its zod schemas; reject with a localized error.
 - Timetables are never updated by themselves: updates come from the catalog and are offered per profile.
 - Dates and notes never leave the device, except in its backup.

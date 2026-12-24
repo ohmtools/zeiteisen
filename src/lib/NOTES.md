@@ -8,7 +8,7 @@ re-implements primitive logic.
   name everywhere, unique regardless of case): a typed one with a problem is
   refused at its field (`nameProblemText`); one that arrives untyped (uploads,
   profile files, catalog files, a link's copies) is repaired as it is read and once
-  more in `useProfiles`, as the guard. Names stored before the rule are not
+  more as it is added (`addedState`, `withCleanName`), as the guard. Names stored before the rule are not
   rewritten.
 - The "Debug info" (settings, "About"; `launch.ts` collects, `debug.ts` words it)
   tells what a slow start was, on the user's own device. Small numbers for a launch
