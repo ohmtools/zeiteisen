@@ -40,6 +40,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 import { useStorageSync } from "@/hooks/useStorageSync";
 import { dayStamp, downloadText } from "@/lib/download";
+import { catchLostFocus } from "@/lib/focus";
 import { kindClass } from "@/lib/kinds";
 import {
   EMPTY_PICKER,
@@ -373,6 +374,11 @@ export function NotesSection({
     onSelectProfile,
     onReplace: (start, length, text) =>
       onChange(notes.slice(0, start) + text + notes.slice(start + length)),
+    refocus: (start) =>
+      catchLostFocus(
+        () => rootRef.current,
+        () => viewRef.current?.querySelector<HTMLElement>(`button[data-start="${start}"]`) ?? null,
+      ),
   };
 
   const keepFocus = (event: React.MouseEvent) => event.preventDefault();
@@ -769,6 +775,7 @@ type Links = {
   today: Date;
   onJump: (mention: MentionTarget) => void;
   onReplace: (start: number, length: number, text: string) => void;
+  refocus: (start: number) => void;
 };
 
 // One text node per element: `caretAt` adds the offset in it to `data-start`.
@@ -851,6 +858,7 @@ function MentionChip({
     return (
       <NoticeChip
         mention={mention}
+        refocus={links.refocus}
         tone="muted"
         past={past}
         icon={<CircleSlash />}
@@ -881,6 +889,7 @@ function MentionChip({
     return (
       <NoticeChip
         mention={mention}
+        refocus={links.refocus}
         tone="red"
         past={past}
         icon={<CircleAlert />}
@@ -908,6 +917,7 @@ function MentionChip({
   return (
     <NoticeChip
       mention={mention}
+      refocus={links.refocus}
       tone="red"
       past={past}
       icon={<CircleAlert />}
@@ -977,6 +987,7 @@ const STRUCK = "line-through decoration-[1.5px] *:line-through *:decoration-[1.5
 
 function NoticeChip({
   mention,
+  refocus,
   tone,
   past,
   icon,
@@ -985,6 +996,7 @@ function NoticeChip({
   actions,
 }: {
   mention: Extract<NotesPiece, { kind: "mention" }>;
+  refocus: Links["refocus"];
   tone: "muted" | "red";
   past: boolean;
   icon: ReactNode;
@@ -1051,6 +1063,8 @@ function NoticeChip({
             onClick={() => {
               setOpen(false);
               action.run();
+              // The chip goes with its action: no popup can give the focus back to it.
+              refocus(mention.start);
             }}
           >
             {action.icon}

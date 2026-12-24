@@ -378,7 +378,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
     instead of 12:15" when the class is there at another time) and offers
     "Link again" (the active grid's blocks of that name that day) and "Keep
     as text" (the label), never re-linked by itself.
-    Past dates are struck through in every look, still pressable.
+    Past dates are struck through in every look, still pressable. The focus
+    goes to the chip an action of these popups leaves in its place, without
+    one to the notes.
 - **Links follow their class** (user decision): App watches the profile
   changes that can hit a link (`watched`: editing, a catalog update,
   deleting a class, a timetable or a profile) and after each runs
