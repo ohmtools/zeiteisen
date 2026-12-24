@@ -32,6 +32,8 @@ function Calendar({
     <DayPicker
       showOutsideDays={showOutsideDays}
       className={cn(
+        // No ground of its own: on the glass of a popup it was an opaque square. On a `muted`
+        // ground give it `bg-background`, or its marks for today and a range do not show.
         "p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(8)] group/calendar",
         String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
         String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
@@ -40,6 +42,7 @@ function Calendar({
       captionLayout={captionLayout}
       locale={locale}
       formatters={{
+        // Without a `locale` English like react-day-picker's texts, not the browser's language.
         formatMonthDropdown: (date) =>
           date.toLocaleString(locale?.code ?? "en-US", { month: "short" }),
         ...formatters,
@@ -98,10 +101,12 @@ function Calendar({
             : "[&:first-child[data-selected=true]_button]:rounded-l-(--cell-radius)",
           defaultClassNames.day,
         ),
+        // No strip beside a range of one day: a grey corner showed behind the day.
         range_start: cn(
           "relative isolate z-0 rounded-l-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:right-0 after:w-4 after:bg-muted has-data-[range-end=true]:after:hidden",
           defaultClassNames.range_start,
         ),
+        // Like `today` without shadcn's square corners: grey ones showed behind a chosen today.
         range_middle: defaultClassNames.range_middle,
         range_end: cn(
           "relative isolate z-0 rounded-r-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:left-0 after:w-4 after:bg-muted",
@@ -125,6 +130,7 @@ function Calendar({
   );
 }
 
+// Defined once: in the render, each one of the app built the calendar anew and lost the focus.
 const calendarComponents: Partial<CustomComponents> = {
   Root: ({ className, rootRef, ...props }) => {
     return <div data-slot="calendar" ref={rootRef} className={cn(className)} {...props} />;
@@ -164,6 +170,8 @@ function CalendarDayButton({
 }: React.ComponentProps<typeof DayButton> & { locale?: Partial<Locale> }) {
   const defaultClassNames = getDefaultClassNames();
 
+  // shadcn's Base UI version forgets it on the button: the arrow keys moved the day but not the
+  // focus, and Enter picked the day the focus had stayed on.
   const ref = React.useRef<HTMLButtonElement>(null);
   React.useEffect(() => {
     if (modifiers.focused) ref.current?.focus();
@@ -185,6 +193,8 @@ function CalendarDayButton({
       data-range-end={modifiers.range_end}
       data-range-middle={modifiers.range_middle}
       className={cn(
+        // In dark mode the ghost button's colours under the pointer won over those of a chosen day
+        // and a range.
         "relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 border-0 leading-none font-normal group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-[3px] group-data-[focused=true]/day:ring-ring/50 data-[range-end=true]:rounded-(--cell-radius) data-[range-end=true]:rounded-r-(--cell-radius) data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-muted data-[range-middle=true]:text-foreground data-[range-start=true]:rounded-(--cell-radius) data-[range-start=true]:rounded-l-(--cell-radius) data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground dark:hover:text-foreground dark:data-[range-end=true]:hover:bg-primary dark:data-[range-end=true]:hover:text-primary-foreground dark:data-[range-middle=true]:hover:bg-muted dark:data-[range-start=true]:hover:bg-primary dark:data-[range-start=true]:hover:text-primary-foreground dark:data-[selected-single=true]:hover:bg-primary dark:data-[selected-single=true]:hover:text-primary-foreground [&>span]:text-xs [&>span]:opacity-70",
         defaultClassNames.day,
         className,

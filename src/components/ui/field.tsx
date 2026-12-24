@@ -146,6 +146,8 @@ function FieldSeparator({
       data-content={!!children}
       className={cn(
         "-my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2 relative",
+        // It grows with a text that wraps, which lay on the next field. An app's `min-h-0` lets it
+        // be lower than 20px.
         children && "flex h-auto min-h-5 items-start",
         className,
       )}
@@ -153,8 +155,11 @@ function FieldSeparator({
     >
       {children ? (
         <>
+          {/* A line on each side of the text, not one behind it: what covered that one was an
+              opaque box on the glass. */}
           <Separator className="mt-2.5 flex-1 data-horizontal:w-auto" />
           <span
+            // A text that renders nothing leaves no gap between the lines.
             className="text-muted-foreground px-2 relative block w-fit empty:hidden"
             data-slot="field-separator-content"
           >
@@ -182,6 +187,7 @@ function FieldError({
       return children;
     }
 
+    // One without a message made an empty alert, or a list of a single point beside another one.
     const messages = [...new Set(errors?.map((error) => error?.message).filter(Boolean))];
 
     if (messages.length <= 1) {
