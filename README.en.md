@@ -44,11 +44,11 @@ offline: the app keeps working.
 
 ```text
 catalog/
-  index.json           # generated: npm run catalog -- <dir>
-  locations.json       # building -> name, maps link, site link
-  degrees/*.degree     # subjects of one degree programme (flat, e.g. B-EI.degree)
-  dates.json           # semester dates
-  timetables/**/*.json # timetables offered in the picker
+  index.json                       # generated: npm run catalog -- <dir>
+  locations.json                   # building -> name, maps link, site link
+  degrees/*.degree                 # subjects of one degree programme (flat, e.g. B-EI.degree)
+  dates.json                       # semester dates
+  timetables/**/*.{json,timetable} # timetables offered in the picker
 ```
 
 Re-run `npm run catalog` after every change. Another origin works too

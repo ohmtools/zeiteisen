@@ -17,7 +17,8 @@
   after its file. A timetable's hash is `subjectsHash` of its zod-parsed
   subjects, loaded from `src/lib/primitives/subject.ts` through jiti, so it is
   exactly what the app match and re-check against; every other file get
-  `shortHash` of its parsed JSON. Missing subdirectory, unreadable file, a file
+  `shortHash` of its parsed JSON. Missing subdirectory (normal: a catalog may
+  serve only some kinds), unreadable file, a file
   with another extension, a symlink to a file or a whole directory (never
   followed: `catalog-remote` copies it as a link, and the server refuses a
   target outside its root) and a timetable that fail the schema are skipped

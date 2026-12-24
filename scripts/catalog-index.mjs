@@ -58,8 +58,8 @@ async function filesIn(sub, extensions) {
   let entries;
   try {
     entries = await readdir(path.join(dir, sub), { recursive: true, withFileTypes: true });
-  } catch {
-    // Normal: a catalog may serve only some kinds.
+  } catch (error) {
+    process.stderr.write(`skipped ${sub}: ${error.message}\n`);
     return [];
   }
   const relative = (entry) =>
