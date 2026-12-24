@@ -345,9 +345,11 @@ export function movedSelection(
   return movedRange(before, after, selected) ?? { from, to: from };
 }
 
+const EMAIL = /^[^/?#:]+@[^/?#:]+$/;
+
 export function linkHref(url: string): string | null {
   const typed = url.trim();
-  if (typed === "" || /\s/.test(typed)) return null;
+  if (typed === "" || /\s/.test(typed) || EMAIL.test(typed)) return null;
   const absolute = /^[a-z][a-z\d+.-]*:(?!\d)/i.test(typed) ? typed : `https://${typed}`;
   try {
     const parsed = new URL(absolute);

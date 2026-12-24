@@ -323,7 +323,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   popover at its button like "Termin" (`Popup kind="popover"`, a drawer on
   phones; user request: a centred dialog looked unlike the Termin picker)
   with "Text" (the selection, if any) and "Address" (`https://` added when
-  no scheme is typed; anything but http(s) refused, `linkHref`). "Insert" writes
+  no scheme is typed; anything but http(s) refused, an e-mail address too,
+  `linkHref`). "Insert" writes
   `[text](url)` in place of the selection (the space around it stays, the
   line break a triple click takes along too, and so does the line's `- [ ] `
   or `# `, `linkRange`), or at the caret, spaced like

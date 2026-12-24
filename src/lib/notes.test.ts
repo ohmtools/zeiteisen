@@ -328,6 +328,20 @@ it("linkHref takes a colon before digits for a port, not a scheme", () => {
   expect(linkHref("example.com:8080/x")).toBe("https://example.com:8080/x");
 });
 
+it("linkHref refuses an e-mail address, not every address with an @", () => {
+  expect(linkHref("max@example.org")).toBeNull();
+  expect(linkHref("mailto:max@example.org")).toBeNull();
+  for (const [typed, href] of [
+    ["https://user@example.org/", "https://user@example.org/"],
+    ["https://user@example.org", "https://user@example.org/"],
+    ["user@example.org:8080", "https://user@example.org:8080/"],
+    ["user@example.org/x", "https://user@example.org/x"],
+    ["example.org/@name", "https://example.org/@name"],
+  ]) {
+    expect(linkHref(typed)).toBe(href);
+  }
+});
+
 describe("changedRange", () => {
   const rebuilt = (before: string, after: string) => {
     const { from, to, inserted } = changedRange(before, after);
