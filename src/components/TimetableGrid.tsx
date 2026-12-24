@@ -733,6 +733,7 @@ function AllDayPopover({
       <PopoverTrigger render={trigger}>{children}</PopoverTrigger>
       {inTurn && (
         <PopoverContent
+          aria-label={allDayTitle(segment)}
           align="start"
           className="max-h-(--available-height) w-80 gap-3 overflow-y-auto"
           finalFocus={focusAfter(opening)}
