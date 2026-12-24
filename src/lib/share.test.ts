@@ -6,6 +6,7 @@ import {
   decodeShare,
   decodeShareInput,
   encodeShare,
+  linkHolder,
   payloadFromLocation,
   profileFileText,
   shareUrl,
@@ -130,6 +131,22 @@ describe("payloadFromLocation", () => {
   it("is null without a fragment and for a broken one", () => {
     expect(open("")).toBeNull();
     expect(open("#v=2&t=abc")).toBeNull();
+  });
+});
+
+describe("linkHolder", () => {
+  const other = profile("Other", [timetable("BEI1", [subject("M1")])]);
+  const copy = { ...simon, name: "Copy" };
+  const link = getSharedTimetables(simon);
+
+  it("names the profile that holds just what the link does", () => {
+    expect(linkHolder(link, [other, simon], "Other")).toBe("Simon");
+    expect(linkHolder(link, [other], "Other")).toBeNull();
+  });
+
+  it("stays with the active profile when several hold it", () => {
+    expect(linkHolder(link, [simon, copy], "Copy")).toBe("Copy");
+    expect(linkHolder(link, [other, simon, copy], "Other")).toBe("Simon");
   });
 });
 

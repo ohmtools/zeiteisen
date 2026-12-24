@@ -127,7 +127,11 @@ goes through primitives `storage.ts`.
 - `useOnline` — owns nothing; only explains the catalog, nothing waits on it.
   Read again on `pageshow` (above).
 - `useShareLink` — `useStripSharedUrl` (App) strips the address bar once the
-  import dialog closes: the URL never mirrors state. `useReloadOnNewLink`
+  import dialog closes: the URL never mirrors state. `useOpenedLink` (App)
+  hands the import dialog the link the page was opened with, or switches to
+  the profile that holds it already (`linkHolder`, the active one first),
+  while rendering: the grid never shows the other profile first. Only an
+  opened link hashes the timetables. `useReloadOnNewLink`
   (App): another link opened in the same tab changes the hash alone, which
   loads nothing, so the page reloads to read it. `shareLinkOf` builds the
   link button's URL in `ExportButtons`, not in App: encoding hashes every

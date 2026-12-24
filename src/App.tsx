@@ -31,11 +31,11 @@ import { useOnline } from "@/hooks/useOnline";
 import { useOwnData } from "@/hooks/useOwnData";
 import { useSemesterDates } from "@/hooks/useSemesterDates";
 import { useProfiles, type DeletionToast } from "@/hooks/useProfiles";
-import { useReloadOnNewLink, useStripSharedUrl } from "@/hooks/useShareLink";
+import { useOpenedLink, useReloadOnNewLink, useStripSharedUrl } from "@/hooks/useShareLink";
 import { Catalog, CatalogKind, degreeProgramOf } from "@/lib/primitives/catalog";
 import type { SubjectInformation } from "@/lib/primitives/meta";
 import { uniqueName } from "@/lib/primitives/name";
-import { isKnownSharedProfile, type Profile, type ProfileName } from "@/lib/primitives/profile";
+import type { Profile, ProfileName } from "@/lib/primitives/profile";
 import { MAX_NOTES_LENGTH } from "@/lib/primitives/storage";
 import { Subjects, type Day, type Subject } from "@/lib/primitives/subject";
 import type { TimetableName } from "@/lib/primitives/timetable";
@@ -160,11 +160,9 @@ export default function App() {
   const profiles = useProfiles();
   useInstallHint();
   const { notes, setNotes } = useNotes();
-  const [linkPayload, setLinkPayload] = useState(() => {
-    const link = payloadFromLocation();
-    return link && !isKnownSharedProfile(link, profiles.profiles) ? link : null;
-  });
-  const [importing, setImportingState] = useState(() => linkPayload !== null);
+  const openedLink = useOpenedLink(profiles);
+  const [linkPayload, setLinkPayload] = useState(openedLink);
+  const [importing, setImportingState] = useState(openedLink !== null);
   const [badLink] = useState(
     () => window.location.hash.length > 1 && payloadFromLocation() === null,
   );

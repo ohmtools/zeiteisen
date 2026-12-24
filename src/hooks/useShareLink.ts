@@ -2,8 +2,37 @@ import { useEffect, useState } from "react";
 import { toast } from "@/lib/ohmtools/toast";
 import { m } from "@/i18n";
 import type { Profile } from "@/lib/primitives/profile";
+import type { SharedTimetable } from "@/lib/primitives/timetable";
+import type { useProfiles } from "@/hooks/useProfiles";
 import { appRoot } from "@/lib/catalog";
-import { encodeShare, MAX_SHARE_LENGTH, shareUrl } from "@/lib/share";
+import {
+  encodeShare,
+  linkHolder,
+  MAX_SHARE_LENGTH,
+  payloadFromLocation,
+  shareUrl,
+} from "@/lib/share";
+
+export function useOpenedLink({
+  profiles,
+  activeName,
+  select,
+}: ReturnType<typeof useProfiles>): SharedTimetable[] | null {
+  const [{ toImport, switchTo }] = useState(() => {
+    const link = payloadFromLocation();
+    const holder = link && linkHolder(link, profiles, activeName);
+    return { toImport: holder ? null : link, switchTo: holder === activeName ? null : holder };
+  });
+  const [switched, setSwitched] = useState(false);
+  if (switchTo && !switched) {
+    setSwitched(true);
+    select(switchTo);
+  }
+  useEffect(() => {
+    if (switchTo) toast.info(m.toast_link_known({ name: switchTo }), { id: "known-link" });
+  }, [switchTo]);
+  return toImport;
+}
 
 export function useStripSharedUrl(keepUrl: boolean): void {
   useEffect(() => {

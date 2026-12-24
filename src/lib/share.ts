@@ -5,8 +5,11 @@ import type { Catalog } from "@/lib/primitives/catalog";
 import {
   getProfileFile,
   getSharedTimetables,
+  isKnownSharedProfile,
+  profileByName,
   timetablesOutsideCatalog,
   type Profile,
+  type ProfileName,
 } from "@/lib/primitives/profile";
 import {
   sharedTimetableSchema,
@@ -65,6 +68,15 @@ export function decodeShareInput(input: string): SharedTimetable[] | null {
 
 export function payloadFromLocation(): SharedTimetable[] | null {
   return decodeShareInput(window.location.hash);
+}
+
+export function linkHolder(
+  link: readonly SharedTimetable[],
+  profiles: readonly Profile[],
+  active: ProfileName,
+): ProfileName | null {
+  const holders = profiles.filter((profile) => isKnownSharedProfile(link, [profile]));
+  return (profileByName(holders, active) ?? holders[0])?.name ?? null;
 }
 
 export function shareUrl(query: string): string {

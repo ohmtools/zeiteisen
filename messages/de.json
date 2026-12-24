@@ -337,6 +337,7 @@
   "subject_on_demand_hint": "Findet nur statt, wenn sich genug Studierende anmelden.",
   "import_missing_hint": "Lass dir die fehlenden Dateien von der Person schicken, die dir den Link gegeben hat. Sie lädt sie über den Button neben dem Namen des Stundenplans herunter.",
   "toast_link_copied": "Link kopiert.",
+  "toast_link_known": "Was der Link enthält, hast du schon: zum Profil „{name}“ gewechselt.",
   "locations_manual": "Standorte laden…",
   "locations_catalog_again": "Katalog-Standorte verwenden",
   "degrees_manual": "Studiengänge laden…",

@@ -337,6 +337,7 @@
   "subject_on_demand_hint": "Only takes place if enough students sign up.",
   "import_missing_hint": "Ask whoever sent you the link for the missing timetable files. They can download each one with the button next to the timetable's name.",
   "toast_link_copied": "Link copied.",
+  "toast_link_known": "You already have what this link holds: switched to profile “{name}”.",
   "locations_manual": "Load locations…",
   "locations_catalog_again": "Use catalog locations",
   "degrees_manual": "Load degree programs…",
