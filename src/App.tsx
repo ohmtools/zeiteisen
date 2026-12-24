@@ -377,6 +377,7 @@ export default function App() {
   };
 
   const offerCatalog = online ? catalog : Catalog.empty;
+  const catalogOffline = !online && sources.mode !== "ignore";
   const categoryHighlight = categoryLit(
     category,
     timetables,
@@ -800,9 +801,9 @@ export default function App() {
           <AppDialogs
             profiles={watchedProfiles}
             catalog={offerCatalog}
-            online={online}
+            catalogOffline={catalogOffline}
             catalogSearching={online && catalogSearching}
-            catalogUnreachable={!online || catalogUnreachable}
+            catalogUnreachable={catalogOffline || catalogUnreachable}
             picking={picking}
             onPickingChange={setPicking}
             updating={updating}

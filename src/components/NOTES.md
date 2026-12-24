@@ -772,8 +772,10 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   profile"); the profile's own copies are not listed. Below: "Empty
   timetable", "Upload file…", "Let an AI create it…". Offline, or when the
   user's own catalog URL gives no index: "Catalog unreachable" with "Try
-  again"; never for the built-in catalog, a site may have none. Before the
-  catalog's first answer an empty list says "Loading the catalog…". A new
+  again"; never for the built-in catalog, a site may have none, nor, like the
+  import's offline warning, while the catalog is ignored: going online would
+  bring nothing. Before the catalog's first answer an empty list says "Loading
+  the catalog…". A new
   empty timetable is created only if still checked on confirm. A confirm or
   upload still waiting on a download when the dialog closes is dropped,
   never applied late. When no pick could be downloaded the dialog stays open
