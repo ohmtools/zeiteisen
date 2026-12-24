@@ -18,7 +18,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { cn } from "cn";
-import { getLocale, m } from "@/i18n";
+import { m } from "@/i18n";
 import { toast } from "@/lib/ohmtools/toast";
 import { slideIn } from "@/lib/ohmtools/motion";
 import { useSlideOnChange } from "@/hooks/useSlideOnChange";
@@ -30,10 +30,10 @@ import { GroupRuler } from "@/components/GroupCell";
 import { TimetableDialog } from "@/components/TimetableDialog";
 import type { EditRequest } from "@/components/SubjectEditor";
 import type { Catalog } from "@/lib/primitives/catalog";
-import { groupName, type GroupCategory } from "@/lib/primitives/group";
+import type { GroupCategory } from "@/lib/primitives/group";
 import { sameName } from "@/lib/primitives/name";
 import type { ProfileName } from "@/lib/primitives/profile";
-import type { Subject, Subjects } from "@/lib/primitives/subject";
+import type { Subjects } from "@/lib/primitives/subject";
 import {
   type Timetable,
   type TimetableName,
@@ -41,7 +41,6 @@ import {
 } from "@/lib/primitives/timetable";
 import {
   buildTree,
-  stateOf,
   type CategoryNode,
   type GroupNode,
   type TimetableNode,
@@ -58,10 +57,22 @@ import {
   usedGroups,
   type Kept,
   type Toggle,
-  keptPrefix,
 } from "@/lib/groupToggle";
+import {
+  classLine,
+  focusKey,
+  focusKeysAfterEdit,
+  keptOfTimetable,
+  onlyGroup,
+  partialText,
+  rowProblem,
+  rowsFound,
+  subjectRows,
+  usedAndRest,
+  withToggled,
+  type SubjectRow,
+} from "@/lib/groupTree";
 import type { CategoryRef, Highlight, SubjectRef } from "@/lib/link";
-import { datesByClock, datesLabel, dayName, rhythmShort, slotShort } from "@/lib/subjects";
 import { warningLines } from "@/lib/warnings";
 
 type Props = {
@@ -96,13 +107,6 @@ function saveTimetable(timetable: Timetable) {
   downloadTimetable(timetable);
   toast.success(m.toast_timetable_saved());
 }
-
-// What a button is found by once its section or view was built anew.
-const categoryKey = (name: TimetableName, category: GroupCategory | null) => `${name}\n${category}`;
-const updateKey = (name: TimetableName) => `${name}\nupdate`;
-const addKey = "\nadd";
-const editKey = (index: number) => `edit\n${index}`;
-const subjectKey = (subject: Subject) => `${subject.name}\n${subject.kind.join(", ")}`;
 
 const STATUS_TEXT: Record<CatalogStatus, () => string> = {
   own: m.tree_status_own,
@@ -150,22 +154,10 @@ export function GroupTree({
   flash = null,
 }: Props) {
   const tree = buildTree(timetables);
-  const keptOf = (name: TimetableName) => {
-    const prefix = keptPrefix(profileName, name);
-    return new Map(
-      [...kept]
-        .filter(([key]) => key.startsWith(prefix))
-        .map(([key, value]) => [key.slice(prefix.length), value]),
-    );
-  };
+  const keptOf = (name: TimetableName) => keptOfTimetable(kept, profileName, name);
   const apply = (name: TimetableName, toggle: Toggle) => {
     if (toggle.indexes.length > 0) onSetEnabled(name, toggle.indexes, toggle.enabled);
-    const next = new Map(kept);
-    for (const [key, value] of toggle.kept) {
-      if (value) next.set(keptPrefix(profileName, name) + key, value);
-      else next.delete(keptPrefix(profileName, name) + key);
-    }
-    onKept(next);
+    onKept(withToggled(kept, profileName, name, toggle));
   };
   const highlight = (name: TimetableName) => (indexes: readonly number[] | null) =>
     onHighlight?.(indexes ? { timetableName: name, indexes } : null);
@@ -198,7 +190,9 @@ export function GroupTree({
       () => null,
     );
   const openKey =
-    openNode && openCategory ? categoryKey(openNode.timetable.name, openCategory.category) : null;
+    openNode && openCategory
+      ? focusKey.category(openNode.timetable.name, openCategory.category)
+      : null;
   const lastOpenKey = useRef(openKey);
   const onOpenKey = useEffectEvent((from: string | null) => {
     if (openKey !== null) catchFocus();
@@ -226,14 +220,9 @@ export function GroupTree({
   useEffect(() => {
     if (!dialogOpen) onDialogClosed();
   }, [dialogOpen]);
-  const editClass = ({ name, subjects }: Timetable, index: number) => {
-    const before = subjectKey(subjects.getSubject(index));
-    backTo.current = (now) => {
-      const left = now.find((one) => one.name === name)?.subjects;
-      if (!left || left.length < subjects.length) return [before];
-      return [editKey(index), subjectKey(left.getSubject(index)), before];
-    };
-    onEdit({ name, index });
+  const editClass = (timetable: Timetable, index: number) => {
+    backTo.current = (now) => focusKeysAfterEdit(timetable, index, now);
+    onEdit({ name: timetable.name, index });
   };
 
   if (openNode && openCategory) {
@@ -298,9 +287,9 @@ export function GroupTree({
             <Button
               className="self-start"
               disabled={locked}
-              data-focus-key={addKey}
+              data-focus-key={focusKey.add}
               onClick={() => {
-                backTo.current = () => [addKey];
+                backTo.current = () => [focusKey.add];
                 onAddTimetables();
               }}
             >
@@ -324,12 +313,12 @@ export function GroupTree({
               onToggle={toggleGroupOf(node)}
               onUpdate={() => {
                 const { name } = node.timetable;
-                backTo.current = () => [updateKey(name), name];
+                backTo.current = () => [focusKey.update(name), focusKey.timetable(name)];
                 onUpdate(name);
               }}
               onManage={() => {
                 const { name } = node.timetable;
-                backTo.current = () => [name];
+                backTo.current = () => [focusKey.timetable(name)];
                 setManaging(name);
               }}
               onAdd={() => onEdit({ name: node.timetable.name, index: null })}
@@ -353,7 +342,7 @@ export function GroupTree({
         onRename={(to) => {
           if (!managing) return;
           onRename(managing, to);
-          backTo.current = () => [to, managing];
+          backTo.current = () => [to, managing].map(focusKey.timetable);
         }}
         onRemove={() => {
           if (managing) onRemove(managing);
@@ -419,7 +408,7 @@ function TimetableSection({
               variant="ghost"
               size="icon"
               className="relative"
-              data-focus-key={updateKey(name)}
+              data-focus-key={focusKey.update(name)}
               title={m.tree_update({ name })}
               aria-label={m.tree_update({ name })}
               onClick={onUpdate}
@@ -435,7 +424,7 @@ function TimetableSection({
             <Button
               variant="ghost"
               size="icon"
-              data-focus-key={name}
+              data-focus-key={focusKey.timetable(name)}
               title={m.tree_manage({ name })}
               aria-label={m.tree_manage({ name })}
               onClick={onManage}
@@ -474,7 +463,7 @@ function TimetableSection({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                data-focus-key={categoryKey(name, category.category)}
+                data-focus-key={focusKey.category(name, category.category)}
                 aria-label={
                   category.category === null
                     ? m.tree_pick_ungrouped()
@@ -540,12 +529,8 @@ function PartialHint({
   category: CategoryNode;
   subjects: Subjects<TimetableSubjectExtra>;
 }) {
-  const partial = category.groups
-    .filter((group) => group.group && stateOf(subjects, group.indexes) === "partial")
-    .map((group) => groupName(group.group!));
-  if (partial.length === 0) return null;
-  const list = new Intl.ListFormat(getLocale(), { type: "conjunction" }).format(partial);
-  return <p className="text-xs text-muted-foreground">{m.tree_partial({ groups: list })}</p>;
+  const text = partialText(category, subjects);
+  return text && <p className="text-xs text-muted-foreground">{text}</p>;
 }
 
 function WarningLine({ children }: { children: React.ReactNode }) {
@@ -589,35 +574,6 @@ function CategoryToggle({
   );
 }
 
-type SubjectRow = {
-  key: string;
-  name: string;
-  kinds: string;
-  groups: { group: GroupNode; indexes: number[] }[];
-};
-
-function subjectRows(
-  category: CategoryNode,
-  subjects: Subjects<TimetableSubjectExtra>,
-): SubjectRow[] {
-  const rows = new Map<string, SubjectRow>();
-  for (const group of category.groups) {
-    for (const index of group.indexes) {
-      const subject = subjects.getSubject(index);
-      const kinds = subject.kind.join(", ");
-      const key = subjectKey(subject);
-      const row = rows.get(key) ?? { key, name: subject.name, kinds, groups: [] };
-      const at = row.groups.find((one) => one.group === group);
-      if (at) at.indexes.push(index);
-      else row.groups.push({ group, indexes: [index] });
-      rows.set(key, row);
-    }
-  }
-  return [...rows.values()].sort(
-    (a, b) => a.name.localeCompare(b.name, getLocale()) || a.kinds.localeCompare(b.kinds),
-  );
-}
-
 function CategoryView({
   node,
   category,
@@ -639,11 +595,7 @@ function CategoryView({
   const { subjects } = timetable;
   const id = useId();
   const [query, setQuery] = useState("");
-  const rows = subjectRows(category, subjects).filter((row) =>
-    `${row.name} ${row.kinds}`
-      .toLocaleLowerCase(getLocale())
-      .includes(query.trim().toLocaleLowerCase(getLocale())),
-  );
+  const rows = rowsFound(subjectRows(category, subjects), query);
   const grouped = category.category !== null;
 
   return (
@@ -708,19 +660,12 @@ function SubjectFold({
 }) {
   const [others, setOthers] = useState(false);
   const enabled = (index: number) => subjects.getExtra(index).enabled;
-  const used = row.groups.filter((one) => one.indexes.some(enabled));
-  const rest = row.groups.filter((one) => !one.indexes.some(enabled));
-  const problem = !grouped
-    ? null
-    : used.length > 1
-      ? m.tree_subject_multi()
-      : used.length === 0
-        ? m.tree_subject_none()
-        : null;
-  const only = (group: { indexes: number[] }) => {
-    const off = row.groups.filter((one) => one !== group).flatMap((one) => one.indexes);
+  const { used, rest } = usedAndRest(row, subjects);
+  const problem = grouped ? rowProblem(used) : null;
+  const pickOnly = (group: (typeof used)[number]) => {
+    const { off, on } = onlyGroup(row, group, subjects);
     if (off.length > 0) onSetEnabled(off, false);
-    if (!group.indexes.some(enabled)) onSetEnabled(group.indexes, true);
+    if (on.length > 0) onSetEnabled(on, true);
   };
   const shown = others ? [...used, ...rest] : used.length > 0 ? used : rest;
   const fold = useRef<HTMLDivElement>(null);
@@ -781,7 +726,7 @@ function SubjectFold({
                     {m.subject_group({ group: groupKey(one.group) })}
                   </span>
                   {!locked && row.groups.length > 1 && (
-                    <Button variant="secondary" size="sm" onClick={() => only(one)}>
+                    <Button variant="secondary" size="sm" onClick={() => pickOnly(one)}>
                       {m.tree_only_this()}
                     </Button>
                   )}
@@ -813,7 +758,7 @@ function SubjectFold({
                         variant="ghost"
                         size="icon-sm"
                         className="-mr-2"
-                        data-focus-key={editKey(index)}
+                        data-focus-key={focusKey.edit(index)}
                         title={m.tree_edit_subject({
                           subject: `${row.name} ${classLine(subject)}`,
                         })}
@@ -849,16 +794,4 @@ function SubjectFold({
       </CollapsibleContent>
     </Collapsible>
   );
-}
-
-function classLine(subject: ReturnType<Subjects<TimetableSubjectExtra>["getSubject"]>): string {
-  const { repeat } = subject;
-  if (repeat.type === "I") {
-    return [datesLabel(repeat.dates, slotShort), datesByClock(repeat.dates)[0].location]
-      .filter(Boolean)
-      .join(" · ");
-  }
-  return [`${dayName(repeat.day)} ${slotShort(repeat)}`, rhythmShort(repeat), repeat.location]
-    .filter(Boolean)
-    .join(" · ");
 }
