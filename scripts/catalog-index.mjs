@@ -57,20 +57,19 @@ async function filesIn(sub, extensions) {
   }
   let entries;
   try {
-    entries = await readdir(path.join(dir, sub), { recursive: true, withFileTypes: true });
+    entries = await readdir(path.join(dir, sub), { withFileTypes: true });
   } catch (error) {
     process.stderr.write(`skipped ${sub}: ${error.message}\n`);
     return [];
   }
-  const relative = (entry) =>
-    path.relative(dir, path.join(entry.parentPath, entry.name)).split(path.sep).join("/");
   const files = [];
   for (const entry of entries) {
-    if (entry.isDirectory()) continue;
+    const relative = `${sub}/${entry.name}`;
     const known = extensions.some((extension) => entry.name.endsWith(extension));
-    if (!entry.isFile()) skipLink(relative(entry));
-    else if (known) files.push(relative(entry));
-    else process.stderr.write(`skipped ${relative(entry)}: not ${extensions.join(" or ")}\n`);
+    if (entry.isDirectory()) files.push(...(await filesIn(relative, extensions)));
+    else if (!entry.isFile()) skipLink(relative);
+    else if (known) files.push(relative);
+    else process.stderr.write(`skipped ${relative}: not ${extensions.join(" or ")}\n`);
   }
   return files.sort();
 }

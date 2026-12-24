@@ -18,8 +18,9 @@
   subjects, loaded from `src/lib/primitives/subject.ts` through jiti, so it is
   exactly what the app match and re-check against; every other file get
   `shortHash` of its parsed JSON. Missing subdirectory (normal: a catalog may
-  serve only some kinds), unreadable file, a file
-  with another extension, a symlink to a file or a whole directory (never
+  serve only some kinds), unreadable file or directory at any depth (only
+  itself, everything beside it is indexed), a file with another extension, a
+  symlink to a file or a whole directory (never
   followed: `catalog-remote` copies it as a link, and the server refuses a
   target outside its root) and a timetable that fail the schema are skipped
   with a `skipped …` line on stderr, not fatal. `locations.json`, `dates.json` and the degree files are checked
