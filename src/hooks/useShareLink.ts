@@ -24,6 +24,7 @@ export function useOpenedLink({
     return { toImport: holder ? null : link, switchTo: holder === activeName ? null : holder };
   });
   const [switched, setSwitched] = useState(false);
+  // While rendering: the grid never shows the other profile first.
   if (switchTo && !switched) {
     setSwitched(true);
     select(switchTo);
@@ -42,6 +43,7 @@ export function useStripSharedUrl(keepUrl: boolean): void {
   }, [keepUrl]);
 }
 
+// Another link opened in this tab changes the hash alone, which loads nothing.
 export function useReloadOnNewLink(): void {
   useEffect(() => {
     const onHashChange = () => {
@@ -54,6 +56,8 @@ export function useReloadOnNewLink(): void {
 
 export type ShareLink = { query: string; url: string; tooLong: boolean };
 
+// Not for App: it hashes every timetable of the profile, too slow for the first
+// render.
 export function shareLinkOf(profile: Profile | undefined): ShareLink | null {
   if (!profile || profile.timetables.length === 0) return null;
   const query = encodeShare(profile);

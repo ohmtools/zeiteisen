@@ -51,9 +51,12 @@ type Options = {
   own: { locations: Locations | null; degrees: OwnDegreeFile[] };
 };
 
+// An installed app stays open for days: one read per page load offered
+// timetables long replaced.
 const REFRESH_EVERY = 5 * 60 * 1000;
 const FRESH_FOR = 60 * 1000;
 
+// Fixed ids: another tab and this one's own refresh may bring the same change.
 function announce(news: { locations: boolean; degrees: boolean }) {
   if (news.locations) {
     toast.success(m.toast_catalog_locations_updated(), { id: "catalog-locations" });
@@ -130,6 +133,7 @@ export function useCatalog({ mode, url, sources, onDates, onDropDates, own }: Op
       const raw = cached(next, entry) ?? (await fresh.json(entry.path));
       const dates = isEntryContent(entry, raw) ? parseDates(raw) : null;
       if (stale() || !dates) return;
+      // The user may have loaded dates of their own meanwhile.
       if (datesToInstall(latest.current.sources, fresh, current === "auto") !== entry) return;
       install(dates, entry, { quiet: recorded.dates === null });
     };
@@ -167,6 +171,9 @@ export function useCatalog({ mode, url, sources, onDates, onDropDates, own }: Op
     startRef.current({ restart: true });
   }, [mode, url]);
 
+  // For whoever changes the setting, right before it is written. Never an effect
+  // on `mode` and `url`: a tab following another one's change would drop what the
+  // new catalog has brought already.
   const dropFor = (next: CatalogSetting) => {
     if (!dropsCatalog({ mode, url }, next)) return;
     cancelRef.current();
@@ -180,8 +187,10 @@ export function useCatalog({ mode, url, sources, onDates, onDropDates, own }: Op
   const answered = asked !== null && asked.url === url;
   return {
     catalog,
+    // No answer yet: nothing is called missing that the first read may still bring.
     searching: !ignored && !answered,
     answer: !answered ? "waiting" : asked.ok ? "ok" : "failed",
+    // The user's own URL only: a site without a catalog looks just the same.
     unreachable: !ignored && url !== null && answered && !asked.ok && cache.index === null,
     refresh: () => startRef.current({ force: true }),
     fetchJson,

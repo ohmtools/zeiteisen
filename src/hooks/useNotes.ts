@@ -16,6 +16,7 @@ export function useNotes() {
 
   const setNotes = (next: string) => {
     setNotesState(next);
+    // Without a debounce: a few KB of text.
     const saved = saveNotes(next);
     if (!saved && !refused.current) toast.error(m.notes_error_storage());
     refused.current = !saved;

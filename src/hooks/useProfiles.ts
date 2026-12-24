@@ -43,9 +43,12 @@ import type {
 export type DeletionToast = { describe: (description: string) => void };
 
 export function useProfiles() {
+  // A stored profile that no longer reads is dropped without a word, the next
+  // write overwrites it (user decision, 2026-12-21: no user has such a one).
   const [state, setState] = useState<ProfilesState>(() =>
     initialState(loadProfiles(), loadActive()),
   );
+  // Every change writes all of it: one toast until a write succeeds again.
   const refused = useRef(false);
   const loaded = useRef(state.profiles);
   // Storage holds what another tab wrote already: writing it back would put this
@@ -62,6 +65,7 @@ export function useProfiles() {
       }
       return;
     }
+    // From here on written as ever, also an "Undo" back to the very list taken over.
     takenOver.current = null;
     const saved = saveState(state.profiles, state.active);
     setUnsaved("profiles", !saved);
@@ -94,11 +98,13 @@ export function useProfiles() {
     latest.current = state;
   }, [state]);
 
+  // Never from inside a state updater, which may run twice.
   const undoToast = (
     message: string,
     undo: (state: ProfilesState) => ProfilesState,
   ): DeletionToast => {
     const onClick = () => {
+      // The button is gone after the press either way.
       if (undo(latest.current) === latest.current) toast.error(m.toast_undo_refused());
       else setState(undo);
     };
@@ -107,6 +113,8 @@ export function useProfiles() {
     return { describe: (description) => toast.success(message, { ...options, id, description }) };
   };
 
+  // `false` when another tab took the name meanwhile: the dialog, which checks it
+  // first, stays open.
   const add = (added: Profile): boolean => {
     const profile = { ...added, timetables: withCleanNames(added.timetables) };
     const name = normalizeName(profile.name);

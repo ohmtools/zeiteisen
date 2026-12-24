@@ -25,6 +25,7 @@ export function useCatalogSources() {
   useStorageSync([SOURCES_KEY], () => {
     const next = loadSources();
     if (catalogDatesNews(sources, next, loadCatalogCache().index)) {
+      // The id `useSemesterDates` uses, too: a tab never says it twice.
       toast.success(m.toast_catalog_dates_updated(), { id: "catalog-dates" });
     }
     setSources(next);

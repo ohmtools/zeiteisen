@@ -3,6 +3,8 @@ import { m } from "@/i18n";
 import { loadIosHintShown, saveIosHintShown } from "@/lib/primitives/storage";
 import { toast } from "@/lib/ohmtools/toast";
 
+// Safari deletes script storage after 7 days without a visit unless the app is on
+// the home screen.
 export function useInstallHint() {
   useEffect(() => {
     if (!isIosBrowserTab() || loadIosHintShown()) return;

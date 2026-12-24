@@ -35,6 +35,7 @@ export function useSemesterDates(sources: Sources) {
     setUnsaved(null);
   });
 
+  // The catalog tries again on every refresh: one toast for all of them.
   const refused = useRef(false);
   const apply = (next: SemesterDates | null, byUser: boolean): boolean => {
     setDates(next);
@@ -53,6 +54,8 @@ export function useSemesterDates(sources: Sources) {
 
   return {
     dates,
+    // Own dates the browser refused to store are the user's as long as they show:
+    // the catalog installs nothing over them, and a backup says so.
     manual: unsavedOwn || sources.datesManual,
     sources: unsavedOwn ? { ...sources.sources, datesManual: true } : sources.sources,
 
@@ -71,10 +74,12 @@ export function useSemesterDates(sources: Sources) {
       if (backward.length > 0) {
         toast.warning(m.upload_dates_backward(), { description: backward.join(", ") });
       }
+      // The catalog keeps its hands off until the user asks for its dates again.
       sources.setDatesManual(true);
     },
 
     install: (next: SemesterDates, entry: CatalogEntry, options?: { quiet?: boolean }) => {
+      // Only what storage holds gets a record of where it came from.
       if (!apply(next, false)) {
         setUnsaved("catalog");
         return;
@@ -86,6 +91,7 @@ export function useSemesterDates(sources: Sources) {
     removeCatalogDates: (options?: { quiet?: boolean }) => {
       catalogDrops.current++;
       if (unsaved === "catalog" && (sources.datesManual || sources.sources.dates === null)) {
+        // Never stored: what storage holds shows again, the user's own dates among it.
         setDates(loadDates());
         setUnsaved(null);
         if (!options?.quiet) toast.success(m.toast_catalog_dates_removed());
@@ -108,6 +114,7 @@ export function useSemesterDates(sources: Sources) {
       const entry = (await Catalog.load(fetchJson)).dates;
       const raw = entry ? await fetchJson(entry.path) : undefined;
       const next = entry && isEntryContent(entry, raw) ? parseDates(raw) : null;
+      // Dropped by the user, or a restore is reloading the page, during the download.
       if (catalogDrops.current !== dropsAtStart || droppedElsewhere() || isLeaving()) return;
       if (!entry || !next) {
         toast.error(m.catalog_error_fetch({ file: entry?.path ?? "dates.json" }));

@@ -1,6 +1,8 @@
 import { useState, type RefObject } from "react";
 import { currentStep, useStep } from "@/lib/ohmtools/steps";
 
+// None once the device was turned: the dialog is built anew then, would scroll to
+// its first field and bring up the keyboard.
 export function useInitialFocus<T extends HTMLElement>(
   open: boolean,
   field: RefObject<T | null>,

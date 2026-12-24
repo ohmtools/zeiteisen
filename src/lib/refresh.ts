@@ -58,10 +58,12 @@ export function refreshScheduler({
 
 export type CatalogSetting = { mode: CatalogMode; url: string | null };
 
+// `freeze` is the mode that keeps what the catalog brought (user decision).
 export function dropsCatalog(before: CatalogSetting, after: CatalogSetting): boolean {
   return before.url !== after.url || (after.mode === "ignore" && before.mode !== "ignore");
 }
 
+// Read from storage: another tab's `storage` event may come after the download.
 export function watchStoredSetting(store?: KeyValueStore): () => boolean {
   const read = (): CatalogSetting => ({ mode: loadCatalogMode(store), url: loadCatalogUrl(store) });
   const before = read();

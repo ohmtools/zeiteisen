@@ -6,6 +6,7 @@ export function useNow(every = 60_000): Date {
 
   useEffect(() => {
     const tick = () => setNow(new Date());
+    // A phone app resumed the next morning showed yesterday for up to a minute.
     const onVisible = () => {
       if (document.visibilityState === "visible") tick();
     };

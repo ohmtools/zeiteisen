@@ -65,6 +65,7 @@ export function useOwnData() {
     },
     addDegrees: (files: readonly OwnDegreeFile[]) => {
       if (files.length === 0) return;
+      // To what the app holds, not storage: a file it refused stays until the reload.
       const next = withOwnDegrees(degrees, files);
       setDegrees(next);
       if (!saved("degrees", saveOwnDegrees(next))) return;
