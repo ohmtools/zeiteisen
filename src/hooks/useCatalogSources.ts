@@ -22,15 +22,19 @@ export function useCatalogSources() {
   const [sources, setSources] = useState<CatalogSources>(loadSources);
   const [mode, setModeState] = useState<CatalogMode>(loadCatalogMode);
   const [url, setUrlState] = useState<string | null>(loadCatalogUrl);
-  useStorageSync([SOURCES_KEY, CATALOG_MODE_KEY, CATALOG_URL_KEY], () => {
+  useStorageSync([SOURCES_KEY], () => {
     const next = loadSources();
     if (catalogDatesNews(sources, next, loadCatalogCache().index)) {
       toast.success(m.toast_catalog_dates_updated(), { id: "catalog-dates" });
     }
     setSources(next);
+  });
+  useStorageSync([CATALOG_MODE_KEY], () => {
     setModeState(loadCatalogMode());
-    setUrlState(loadCatalogUrl());
     setUnsaved("catalogMode", false);
+  });
+  useStorageSync([CATALOG_URL_KEY], () => {
+    setUrlState(loadCatalogUrl());
     setUnsaved("catalogUrl", false);
   });
 

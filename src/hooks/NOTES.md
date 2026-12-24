@@ -80,7 +80,9 @@ goes through primitives `storage.ts`.
   another tab installed are toasted here (`catalogDatesNews`), with the id
   of `useSemesterDates`' own toast, so a tab never says it twice. A refused
   write of mode or URL is toasted (`upload_error_storage`, worded for every
-  write), and the URL dialog then says nothing of a saved URL.
+  write), and the URL dialog then says nothing of a saved URL. It stays set
+  here until the reload or until another tab writes that very key (each of the
+  three is synced on its own).
 - `useCatalog` — `tt.catalog.v1`. Its scheduling and the drop-on-switch
   rule are plain code in `@/lib/refresh` (tested there). Renders from cache, refreshes on every page
   load, every 5 minutes while visible, on becoming visible again (unless the
