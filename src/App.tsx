@@ -561,6 +561,7 @@ export default function App() {
     );
   }
 
+  const narrow = step === "narrow";
   const weekNav = (
     <WeekNav
       value={weekStart}
@@ -568,20 +569,21 @@ export default function App() {
       onToday={pickToday}
       atToday={atToday}
       step={step}
-      className={step === "narrow" ? "w-full justify-between" : undefined}
+      className={narrow ? "w-full justify-between" : undefined}
     />
   );
   const weekFilter = <WeekFilterSwitch value={filter} onChange={setFilter} />;
-  const inView = view === "week" ? weekNav : weekFilter;
-  const weekControl =
-    step === "narrow" ? (
-      inView
-    ) : (
-      <div className="grid items-center *:col-start-1 *:row-start-1">
+  // The same elements on every step: built anew, the open week picker would be gone.
+  const weekControl = (
+    <div className={narrow ? "contents" : "grid items-center *:col-start-1 *:row-start-1"}>
+      {(view === "week" || !narrow) && (
         <div className={cn(view !== "week" && "invisible")}>{weekNav}</div>
+      )}
+      {(view !== "week" || !narrow) && (
         <div className={cn(view === "week" && "invisible")}>{weekFilter}</div>
-      </div>
-    );
+      )}
+    </div>
+  );
 
   const profileMenu = (
     <Suspense fallback={<ProfileTriggerFallback name={profiles.activeName} />}>

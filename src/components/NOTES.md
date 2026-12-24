@@ -111,7 +111,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   numbers an English calendar's the US way), the shown week a band,
   today red, and "This week" under a divider (user request; the calendar
   week, so on Sunday the way back to the one ending, on a phone to Sunday's
-  own list); `Popup kind="popover"`, a drawer on phones.
+  own list); `Popup kind="popover"`, a drawer on phones, and it stays open as
+  the phone is turned: App wraps the nav in the same elements on every step.
 - General view: "All weeks | Even weeks | Odd weeks" takes the week nav's
   place and height, in the header its width too (one cell holds both, the
   other view's `invisible`), or a second header row in one view alone would
