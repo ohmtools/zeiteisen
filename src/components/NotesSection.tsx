@@ -41,7 +41,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 import { useStorageSync } from "@/hooks/useStorageSync";
 import { dayStamp, downloadText } from "@/lib/download";
-import { catchLostFocus } from "@/lib/focus";
+import { catchLostFocus, popupOver } from "@/lib/focus";
 import { kindClass } from "@/lib/kinds";
 import {
   EMPTY_PICKER,
@@ -535,9 +535,10 @@ export function NotesSection({
             // The sheet's own Escape heeds no `preventDefault`.
             event.stopPropagation();
             event.currentTarget.blur();
+            const root = rootRef.current;
             // Beside the grid only: a sheet would close, a page keeps it inert.
             if (currentStep() === "wide") onLeave();
-            else rootRef.current?.focus({ preventScroll: true });
+            else if (root) (popupOver(root) ?? root).focus({ preventScroll: true });
           }}
           className="min-h-0 flex-1 resize-none field-sizing-fixed"
         />

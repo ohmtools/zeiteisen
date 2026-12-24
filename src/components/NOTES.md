@@ -509,7 +509,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   the notes panel with the caret at the end (`flushSync` and
   `motion: false`: the text area has to be on screen to take the focus). Escape in the text area goes back to the
   grid on wide screens; in the sheet and on the page the focus stays with the
-  notes and the next Escape closes them, after N onto the grid.
+  notes and the next Escape closes them, after N onto the grid; a class's
+  details open over the sheet get it, and the Escape, first.
 - Download: `zeiteisen-notes-<date>.txt` (localized), `text/plain`.
 - Upload: any `.txt` (`notesFromFile`): UTF-8 only, BOM dropped, CRLF made
   `\n`; not text or over `MAX_NOTES_LENGTH` = a toast, nothing changes. It
@@ -658,8 +659,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   grid. Blocks are `role="button"` divs that do what a trigger did by hand:
   Enter / Space, `aria-expanded`, a press on the open block closes it, on
   another moves it there (a press on a block is no outside press). Pointer
-  opens leave focus where it is, key opens move it in; closing returns it to
-  the block, or to the grid once the block is gone (its class switched off):
+  opens leave focus where it is, key opens move it in, and shown anew on a
+  turned screen the popup takes it, only not from the notes being typed; closing
+  returns it to the block, or to the grid once that is gone (its class switched off):
   on the page the next Tab would start at the top. What took the focus
   meanwhile keeps it (`closingPopupMayMoveFocus`): a dialog, the notes' text pressed
   outside. A press never focuses a block (`preventDefault` on mousedown).

@@ -5,6 +5,13 @@ export function closingPopupMayMoveFocus(popup: HTMLElement | null): boolean {
   return active === null || active === document.body || popup?.contains(active) === true;
 }
 
+// Esc closes what has the focus: the popup over the panel comes before the panel.
+export function popupOver(panel: HTMLElement): HTMLElement | null {
+  const open = document.querySelectorAll<HTMLElement>("[role=dialog]:not([data-closed])");
+  const last = [...open].at(-1);
+  return last && !last.contains(panel) ? last : null;
+}
+
 // Also what lies around the panel: the design focuses its scroller, which names nothing.
 function focusLost(panel: HTMLElement): boolean {
   const active = document.activeElement;

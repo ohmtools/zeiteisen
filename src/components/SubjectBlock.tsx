@@ -64,6 +64,8 @@ const BLOCK_MOTION =
 
 const TAP_MAX_PX = 10;
 
+const isWriting = () => document.activeElement?.matches("textarea") === true;
+
 // `py-1`, the border and the 2px off the hour lines, without the text's lines:
 // keep in step with the block's classes.
 export const BLOCK_PADDING = "0.5rem + 4px";
@@ -450,7 +452,7 @@ export function SubjectPopup({
         side="right"
         sideOffset={8}
         className="relative max-h-(--available-height) w-80 gap-0 overflow-y-auto p-4"
-        initialFocus={() => (turned ? popupRef.current : keyboard)}
+        initialFocus={() => (turned ? !isWriting() && popupRef.current : keyboard)}
         finalFocus={() => {
           if (stay || !closingPopupMayMoveFocus(popupRef.current)) return false;
           const target = finalFocus();
