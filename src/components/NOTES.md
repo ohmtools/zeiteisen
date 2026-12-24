@@ -145,8 +145,10 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   "Ignore | Auto-update | Freeze", applied on pick — nothing passes through
   ignore — with its explanation; under "Source" "Catalog URL…": https, or http on
   localhost and 127.0.0.1 only, which is what the image's CSP lets through (user
-  decision, 2026-12-22; no `[::1]`, a CSP cannot name it); an http address
-  stored earlier stays and shows the field's error), backup
+  decision, 2026-12-22; no `[::1]`, a CSP cannot name it), without query
+  and fragment (the files' paths go behind the address) and without
+  credentials (`fetch` refuses them); an address stored earlier that breaks
+  this stays and shows the field's error), backup
   ("Save backup", "Load backup…" with what a backup holds; after a divider
   "Delete data…" in red), about (name, version, GitHub mark, note, "Debug
   info"). Its dialogs open over the settings dialog. Rows are ghost buttons flush with the text; `useDataControls`

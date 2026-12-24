@@ -7,7 +7,8 @@ export function catalogUrlOf(value: string): string | null {
     const loads =
       url.protocol === "https:" ||
       (url.protocol === "http:" && THIS_COMPUTER.includes(url.hostname));
-    return loads ? url.href : null;
+    const plain = !/[?#]/.test(url.href) && !url.username && !url.password;
+    return loads && plain ? url.href : null;
   } catch {
     return null;
   }

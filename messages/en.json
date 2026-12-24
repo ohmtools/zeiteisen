@@ -385,7 +385,7 @@
   "catalog_url_title": "Catalog URL",
   "catalog_url_text": "Where the app reads the catalog from: the address of a folder holding its index.json. It starts with https:// (http:// only on this computer). A server other than this site's has to allow it with CORS headers. Switching drops the previous catalog's data from this device; your own files stay.",
   "catalog_url_label": "URL",
-  "catalog_url_invalid": "Enter a full address starting with https://. http:// works only for this computer (localhost or 127.0.0.1).",
+  "catalog_url_invalid": "Enter a full address starting with https://, without “?”, “#” or a login. http:// works only for this computer (localhost or 127.0.0.1).",
   "catalog_url_default": "Use default",
   "catalog_url_save": "Save",
   "toast_catalog_url_saved": "Catalog URL saved.",
