@@ -171,6 +171,10 @@ deciding when to ask).
 
 ## 10. Change log
 
+- `handbook_digest.py` keeps a line that starts with `Voraussetzung für`: in a
+  narrow label column `Voraussetzung für die Vergabe von Leistungspunkten`
+  wraps, and the line dropped with its value was often the exam form.
+
 - `parse_studyplan.py`: a header with several `LP` columns is an issue. Only the
   first was read, so modules of later semesters had too few LP or none. Whether
   the columns add up (semesters) or not (variants) stays open: no LP then.
