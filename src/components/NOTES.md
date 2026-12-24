@@ -395,9 +395,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   switching profiles are not watched.
 - **Termin picker** (`MentionPicker`, the design's `Popup` kind popover: at
   the insert bar's "Termin", a drawer on phones). Opened by that button or
-  by an `@` typed at a line start or after a space or bracket
-  (`opensMention`; inside a word, an e-mail address, it stays a character, and
-  so does one that Ctrl+Z or Ctrl+Shift+Z brings back).
+  by an `@` typed at a line start or after a space or bracket, also over
+  marked text (`typesMention`; inside a word, an e-mail address, it stays a
+  character, and so does one that Ctrl+Z or Ctrl+Shift+Z brings back).
   What is searched goes into the picker's own field, never into the note:
   the typed `@` is replaced by the finished link on a pick, kept with the
   caret after it on leaving; opened from the bar, leaving puts the caret

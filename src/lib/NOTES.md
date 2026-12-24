@@ -71,7 +71,7 @@ re-implements primitive logic.
   `src/components/NOTES.md`; never for words; a stray `@[` before a link
   does not take it in), every piece with its offset in the text (links
   their end too); `toggleTask` changes the one box character;
-  `insertLine` / `insertInline` / `opensMention` are the insert bar's and
+  `insertLine` / `insertInline` / `typesMention` are the insert bar's and
   the picker's text edits. `notesFromFile` reads an uploaded notes file
   (UTF-8, line ends, limit).
 - `mentions.ts` — links from the notes to a Termin. A link matches a block

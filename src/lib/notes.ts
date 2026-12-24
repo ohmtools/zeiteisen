@@ -362,6 +362,18 @@ export function opensMention(text: string, at: number): boolean {
   return text[at] === "@" && (at === 0 || /[\s(]/.test(text[at - 1]));
 }
 
+export function typesMention(
+  before: string,
+  after: string,
+  at: number,
+  { inputType, data }: Pick<InputEvent, "inputType" | "data">,
+): boolean {
+  if (!opensMention(after, at)) return false;
+  const overMarked = inputType === "insertText" && data === "@";
+  const added = after.length === before.length + 1 && !inputType?.startsWith("history");
+  return overMarked || added;
+}
+
 export function notesFromFile(
   bytes: BufferSource,
   max: number,

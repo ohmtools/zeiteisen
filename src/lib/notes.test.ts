@@ -12,6 +12,7 @@ import {
   notesLines,
   opensMention,
   toggleTask,
+  typesMention,
 } from "@/lib/notes";
 
 function rebuiltWithCheckedStarts(text: string): string {
@@ -366,6 +367,31 @@ describe("opensMention", () => {
     expect(opensMention("(@", 1)).toBe(true);
     expect(opensMention("name@th.de", 4)).toBe(false);
     expect(opensMention("a b", 1)).toBe(false);
+  });
+});
+
+describe("typesMention", () => {
+  const typed = { inputType: "insertText", data: "@" };
+
+  it("takes an @ typed at the caret or over marked text of any length", () => {
+    expect(typesMention("foo  baz", "foo @ baz", 4, typed)).toBe(true);
+    expect(typesMention("foo b baz", "foo @ baz", 4, typed)).toBe(true);
+    expect(typesMention("foo bar baz", "foo @ baz", 4, typed)).toBe(true);
+    expect(typesMention("foo @bar baz", "foo @ baz", 4, typed)).toBe(true);
+  });
+
+  it("takes an @ a phone's keyboard composes", () => {
+    const composed = { inputType: "insertCompositionText", data: "@" };
+    expect(typesMention("foo ", "foo @", 4, composed)).toBe(true);
+  });
+
+  it("leaves an @ alone that only stays or comes back", () => {
+    const deleted = { inputType: "deleteContentBackward", data: null };
+    const undone = { inputType: "historyRedo", data: null };
+    expect(typesMention("foo @x", "foo @", 4, deleted)).toBe(false);
+    expect(typesMention("foo @bar", "foo @", 4, deleted)).toBe(false);
+    expect(typesMention("foo ", "foo @", 4, undone)).toBe(false);
+    expect(typesMention("foo bar", "foo @", 4, undone)).toBe(false);
   });
 });
 

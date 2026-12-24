@@ -69,8 +69,8 @@ import {
   movedSelection,
   notesFromFile,
   notesLines,
-  opensMention,
   toggleTask,
+  typesMention,
   type NotesPiece,
 } from "@/lib/notes";
 import { currentStep, useStep } from "@/lib/ohmtools/steps";
@@ -476,8 +476,7 @@ export function NotesSection({
             const value = event.target.value;
             const at = event.target.selectionStart - 1;
             onChange(value);
-            const typed = !(event.nativeEvent as InputEvent).inputType?.startsWith("history");
-            if (typed && value.length === notes.length + 1 && opensMention(value, at))
+            if (typesMention(notes, value, at, event.nativeEvent as InputEvent))
               openPicker({ at, replace: 1, notes: value });
           }}
           onFocus={() => setEditing(true)}
