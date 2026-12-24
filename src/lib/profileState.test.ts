@@ -1,12 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { m } from "@/i18n";
 import { profile, subject, timetable } from "@/lib/primitives/fixtures.test-util";
-import { loadProfiles, saveProfiles } from "@/lib/primitives/storage";
+import { loadActive, loadProfiles, PROFILES_KEY, saveProfiles } from "@/lib/primitives/storage";
 import {
   initialState,
   removedState,
   renamedState,
   restoredState,
+  saveState,
   syncedState,
   withTimetableBack,
   withTimetableRestored,
@@ -60,6 +61,37 @@ describe("syncedState (another tab wrote the profiles)", () => {
     const next = syncedState(state("A", a, b), []);
     expect(names(next)).toEqual([m.profile_default()]);
     expect(next.active).toBe(m.profile_default());
+  });
+});
+
+describe("saveState", () => {
+  const nextStart = () => initialState(loadProfiles(), loadActive()).active;
+  const refuseProfiles = () => {
+    const setItem = localStorage.setItem.bind(localStorage);
+    vi.spyOn(localStorage, "setItem").mockImplementation((key, value) => {
+      if (key === PROFILES_KEY) throw new Error("full");
+      setItem(key, value);
+    });
+  };
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
+
+  it("a new or renamed profile that was refused leaves the last stored one for the next start", () => {
+    expect(saveState([a, b], "B")).toBe(true);
+    refuseProfiles();
+    expect(saveState([a, b, profile("B copy", [])], "B copy")).toBe(false);
+    expect(nextStart()).toBe("B");
+    expect(saveState([a, profile("B renamed", [])], "B renamed")).toBe(false);
+    expect(nextStart()).toBe("B");
+  });
+
+  it("switching to a stored profile is kept even while the profiles are refused", () => {
+    saveState([a, b], "B");
+    refuseProfiles();
+    expect(saveState([a, b, profile("C", [])], "A")).toBe(false);
+    expect(nextStart()).toBe("A");
   });
 });
 

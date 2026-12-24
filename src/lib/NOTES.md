@@ -249,7 +249,7 @@ re-implements primitive logic.
   the old dates, sources and cache back over it.
 - `profileState.ts` — `useProfiles`' state moves: load, another tab's write
   (keep this tab's active profile, follow a rename, else the first, else a
-  fresh default), rename, delete, and what "Undo" brings back. A deleted
+  fresh default), save, rename, delete, and what "Undo" brings back. A deleted
   class's compares the timetable by content: another tab's write makes every
   object new, also of timetables it left alone.
 - `degrees.ts` / `ownDegrees.ts` — own degree file names follow the name

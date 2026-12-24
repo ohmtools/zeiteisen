@@ -12,7 +12,9 @@ goes through primitives `storage.ts`.
   last profile starts a fresh default. Toasts fire outside state updaters (an
   updater may run twice). A write carries every timetable (~25 KB each); a
   browser that refuses it gets ONE `upload_error_storage` toast until a write
-  succeeds or another tab's profiles are taken over. Profiles
+  succeeds or another tab's profiles are taken over. The active profile's
+  name is written only if storage holds that profile (`saveState`): after a
+  refused copy the next start opened the first profile. Profiles
   taken over from another tab are not written back, nor this tab's active
   profile with them: that put the idle tab's active profile over the one
   the user had just chosen elsewhere (or a restored backup's), so the next
