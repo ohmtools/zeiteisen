@@ -20,9 +20,18 @@ export async function reloadNewest(): Promise<void> {
 
 const FIELD = "input:not([type=file], [type=checkbox], [aria-hidden=true]), textarea";
 
-const unsaved = new Set<string>();
+type UserData =
+  | "profiles"
+  | "notes"
+  | "dates"
+  | "locations"
+  | "degrees"
+  | "catalogMode"
+  | "catalogUrl";
 
-export function setUnsaved(what: "profiles" | "notes", refused: boolean): void {
+const unsaved = new Set<UserData>();
+
+export function setUnsaved(what: UserData, refused: boolean): void {
   if (refused) unsaved.add(what);
   else unsaved.delete(what);
 }

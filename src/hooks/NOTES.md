@@ -38,6 +38,9 @@ goes through primitives `storage.ts`.
   profile while it exists. A tab that takes a change over does not act on it
   again: what the change brought along (the drop of the old catalog) was
   written by the tab it came from, and arrives the same way.
+- What the user set and the browser refused to store lives in this tab alone:
+  every hook tells `setUnsaved` (`@/lib/reload`), so no reload the user did
+  not ask for takes it away.
 - `useSemesterDates` — `tt.dates.v1`, one dates file at a time. A hand upload
   sets `datesManual`, so the catalog keeps its hands off until the user asks
   for the catalog dates again. A refused dates file is a toast with zod's
