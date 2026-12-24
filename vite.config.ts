@@ -38,6 +38,8 @@ function devCatalog(): Plugin {
   };
 }
 
+// German only, as in `index.html`: a URL has one card, whatever the viewer's
+// language (user decision).
 const SHARE_CARD: Record<string, string> = {
   "og:title": "Stundenplan geteilt · Zeiteisen",
   "og:description": "Öffnen, um die Gruppen anzusehen",
@@ -45,6 +47,9 @@ const SHARE_CARD: Record<string, string> = {
   description: "Öffnen, um die Gruppen anzusehen",
 };
 
+// Share links open on `/s/`, whose link preview says so. One of the shared
+// timetable is impossible: it is in the fragment, which no server or crawler
+// ever sees. The dev server answers `/s/` with `index.html` by itself.
 function shareCard(): Plugin {
   let site = "";
   return {
@@ -97,6 +102,8 @@ export default defineConfig({
       project: "./project.inlang",
       outdir: "./generated/paraglide",
       emitTsDeclarations: true,
+      // `npm run messages` compiles with the default one, the cookie first:
+      // restart a running dev server after it.
       strategy: ["localStorage", "preferredLanguage", "baseLocale"],
     }),
     VitePWA({

@@ -802,6 +802,8 @@ export default function App() {
         </PanelGroup>
 
         <Suspense fallback={null}>
+          {/* Outside the panels: they open without one, the import dialog even
+              before a profile holds anything. */}
           <Settings state={settings} {...dataProps} />
           <AppDialogs
             profiles={watchedProfiles}

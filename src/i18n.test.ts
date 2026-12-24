@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 // Paraglide keeps the language in a cookie or in `localStorage`, depending on
-// what compiled it last (`src/NOTES.md`).
+// what compiled it last (`strategy` in `vite.config.ts`).
 test("a language only detected is not stored, the page follows the browser on every visit", async () => {
   const page = { cookie: "" };
   vi.stubGlobal("window", { location: { href: "http://localhost/" } });

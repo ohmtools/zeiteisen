@@ -2,7 +2,7 @@
 
 - The scripts load the primitives' TypeScript through `jiti`, without the `@/`
   alias and without `npm run messages` first: primitives import only relative
-  paths, zod and ohash. So the schemas, a timetable's `hash` in the catalog
+  paths and npm packages. So the schemas, a timetable's `hash` in the catalog
   index and the rule for names are the app's own code.
 - `npm run catalog-remote` (`package.json`) indexes `./catalog` here and sends it
   by tar over ssh into `$ZEITEISEN_CATALOG_DIR`, the container's catalog volume,

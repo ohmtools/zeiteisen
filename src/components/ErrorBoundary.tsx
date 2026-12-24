@@ -30,6 +30,7 @@ function ErrorScreen() {
         <EmptyTitle>{m.app_error_title()}</EmptyTitle>
         <EmptyDescription>{m.app_error_text()}</EmptyDescription>
       </EmptyHeader>
+      {/* A plain reload would start the failed version again while a newer one waits. */}
       <Button onClick={reloadNewest}>{m.app_error_reload()}</Button>
       <ErrorBoundary fallback={null}>
         <Suspense fallback={null}>

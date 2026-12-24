@@ -4,8 +4,9 @@ COPY package.json package-lock.json ./
 # `prepare` needs the sources and git, which are not here
 RUN npm ci --ignore-scripts
 COPY . .
-# container-start.sh writes the pages with the placeholder into the volume _site/;
-# the build fails if any other file gets it
+# One image for any domain (user decision): container-start.sh fills in SITE_URL on
+# every start and writes the pages into the volume _site/; the build fails if any
+# other file gets the placeholder
 RUN VITE_SITE_URL=__SITE_URL__ npm run build \
     && cd dist \
     && test "$(grep -rl __SITE_URL__ . | sort | tr '\n' ' ')" = "./index.html ./s/index.html " \

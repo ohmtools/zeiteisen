@@ -5,6 +5,7 @@ import { toast } from "@/lib/ohmtools/toast";
 import { watchForNewVersion } from "@/lib/newVersion";
 import { reloadLosesNothing, reloadNewest } from "@/lib/reload";
 
+// The browser looks by itself on a start only, and an app may stay open for days.
 const CHECK_EVERY_MS = 60 * 60_000;
 
 // Once another tab lets the new version in, the files of this one are gone; a

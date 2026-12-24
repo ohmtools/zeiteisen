@@ -34,6 +34,7 @@ export function useOpenedLink({
   return toImport;
 }
 
+// Only once the import dialog is closed: until then a reload keeps the link.
 export function useStripSharedUrl(keepUrl: boolean): void {
   useEffect(() => {
     const root = appRoot();

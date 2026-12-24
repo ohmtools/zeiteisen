@@ -3,6 +3,7 @@ import { addDays, addWeeks, differenceInCalendarWeeks, startOfISOWeek } from "da
 import { CalendarCheck, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "cn";
 import { m } from "@/i18n";
+// Not `Popup`: it brings every kind of popup into the first load, 25 KB gzip.
 import { ResponsivePopover } from "@/components/ohmtools/responsive-popover";
 import { Button } from "@/components/ui/button";
 import { LazyCalendar } from "@/components/LazyCalendar";

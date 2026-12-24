@@ -13,11 +13,13 @@ export { m } from "@paraglide/messages.js";
 export { baseLocale, getLocale, locales } from "@paraglide/runtime.js";
 export type { Locale } from "@paraglide/runtime.js";
 
-// Paraglide would read localStorage again for every message. Every locale
-// change reloads the page, so its first answer holds. Its own `getLocale` also
-// stores what it detected as if it were chosen; the URL plays no part here.
+// Not paraglide's own `getLocale`: it stores what it detected as if it were
+// chosen, which only the tabs in the settings do (user decision, 2026-12-22; one
+// an earlier version stored counts as chosen). The URL plays no part here.
 const resolveLocale = () => getLocaleForUrl("/");
 let pageLocale: Locale | undefined;
+// Paraglide would read localStorage again for every message. Every locale change
+// has to reload the page, so the first answer holds.
 overwriteGetLocale(() => (pageLocale ??= resolveLocale()));
 
 export function localized(value: Localized): string {

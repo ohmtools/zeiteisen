@@ -66,8 +66,9 @@ export function reloadOnceNothingIsLost(wanted: () => boolean): void {
 const RELOADED_KEY = "tt.reloaded";
 const ANSWER_LIMIT_MS = 5000;
 
-// A reload without an answer (offline and no service worker, dead Wi-Fi)
-// leaves the browser's error page in place of the running app.
+// A reload without an answer (offline and no service worker, dead Wi-Fi, which
+// `navigator.onLine` misses) leaves the browser's error page in place of the
+// running app.
 async function pageAnswers(): Promise<boolean> {
   try {
     const signal = AbortSignal.timeout(ANSWER_LIMIT_MS);
