@@ -102,6 +102,14 @@ type LinkFields = { text: string; url: string; checked: boolean };
 
 type Caret = { from?: number; at: number; scrollTop: number | null };
 
+type Shown = {
+  fontSize: string;
+  lineHeight: string;
+  width: number;
+  height: number;
+  scrollTop: number;
+};
+
 export function NotesSection({
   ref,
   notes,
@@ -189,12 +197,14 @@ export function NotesSection({
   });
 
   // Read as the other tab writes: with the new text the browser puts the caret at the end.
-  const overwritten = useRef<{ from: number; to: number; notes: string } | null>(null);
+  const overwritten = useRef<{ from: number; to: number; notes: string; seen: boolean } | null>(
+    null,
+  );
   useStorageSync([NOTES_KEY], () => {
     const textarea = textareaRef.current;
     if (!textarea || document.activeElement !== textarea || loadNotes() === notes) return;
     const { selectionStart: from, selectionEnd: to } = textarea;
-    overwritten.current ??= { from, to, notes };
+    overwritten.current ??= { from, to, notes, seen: caretInSight(textarea, shownIn(textarea)) };
   });
   useLayoutEffect(() => {
     const before = overwritten.current;
@@ -203,7 +213,7 @@ export function NotesSection({
     if (!before || !textarea) return;
     const { from, to } = movedSelection(before.notes, notes, before);
     textarea.setSelectionRange(from, to);
-    revealCaret(textarea);
+    if (before.seen) revealCaret(textarea);
   }, [notes]);
 
   useEffect(() => {
@@ -219,17 +229,30 @@ export function NotesSection({
     return () => cancelAnimationFrame(frame);
   }, [reveal]);
 
-  const keepCaretInSight = useEffectEvent(() => {
-    const textarea = textareaRef.current;
-    if (editing && textarea && textarea.clientHeight > 0) revealCaret(textarea);
+  const keepCaretInSight = useEffectEvent((textarea: HTMLTextAreaElement, before: Shown) => {
+    if (editing && caretInSight(textarea, before)) revealCaret(textarea);
   });
   // The keyboard and a turn of the device leave the text area another size.
   useEffect(() => {
     const textarea = textareaRef.current;
     if (!textarea) return;
-    const observer = new ResizeObserver(() => keepCaretInSight());
+    let shown = shownIn(textarea);
+    const observer = new ResizeObserver(() => {
+      if (textarea.clientHeight === 0) return;
+      keepCaretInSight(textarea, shown);
+      shown = shownIn(textarea);
+    });
     observer.observe(textarea);
-    return () => observer.disconnect();
+    const onScroll = () => {
+      const now = shownIn(textarea);
+      // Else the new size scrolled it, before the observer was told.
+      if (now.width === shown.width && now.height === shown.height) shown = now;
+    };
+    textarea.addEventListener("scroll", onScroll);
+    return () => {
+      observer.disconnect();
+      textarea.removeEventListener("scroll", onScroll);
+    };
   }, [showTextarea]);
 
   // The browser keeps one undo list for the whole page: a popup's field would
@@ -1090,23 +1113,38 @@ function typeOver(textarea: HTMLTextAreaElement, text: string): boolean {
   return document.execCommand("insertText", false, inserted) && textarea.value === text;
 }
 
-// `setSelectionRange` does not scroll in Chromium, and nothing tells where the
-// caret is: a hidden copy with the text up to it is measured.
-function revealCaret(textarea: HTMLTextAreaElement) {
-  const { value, selectionEnd, offsetWidth, clientHeight, scrollTop } = textarea;
+function shownIn(textarea: HTMLTextAreaElement): Shown {
+  const { fontSize, lineHeight } = getComputedStyle(textarea);
+  const { offsetWidth: width, clientHeight: height, scrollTop } = textarea;
+  return { fontSize, lineHeight, width, height, scrollTop };
+}
+
+// Nothing tells where the caret is: a hidden copy with the text up to it is measured.
+function caretLine(textarea: HTMLTextAreaElement, { fontSize, lineHeight, width }: Shown) {
+  const { value, selectionEnd } = textarea;
   const copy = textarea.cloneNode() as HTMLTextAreaElement;
   copy.removeAttribute("aria-label");
-  copy.style.cssText = `position:fixed;visibility:hidden;width:${offsetWidth}px;height:0;min-height:0;overflow-y:scroll`;
+  copy.style.cssText = `position:fixed;visibility:hidden;width:${width}px;height:0;min-height:0;overflow-y:scroll;font-size:${fontSize};line-height:${lineHeight}`;
   const word = /^\S*/.exec(value.slice(selectionEnd))![0];
   copy.value = value.slice(0, selectionEnd) + word;
   textarea.after(copy);
-  const { lineHeight, paddingTop } = getComputedStyle(textarea);
-  const padding = Number.parseFloat(paddingTop);
+  const padding = Number.parseFloat(getComputedStyle(textarea).paddingTop);
   const bottom = copy.scrollHeight - padding;
   copy.remove();
-  const top = bottom - Number.parseFloat(lineHeight);
-  if (bottom > scrollTop + clientHeight) textarea.scrollTop = bottom + padding - clientHeight;
-  else if (top < scrollTop) textarea.scrollTop = top - padding;
+  return { top: bottom - Number.parseFloat(lineHeight), bottom, padding };
+}
+
+function caretInSight(textarea: HTMLTextAreaElement, shown: Shown): boolean {
+  const { top, bottom } = caretLine(textarea, shown);
+  return bottom > shown.scrollTop && top < shown.scrollTop + shown.height;
+}
+
+// `setSelectionRange` does not scroll in Chromium.
+function revealCaret(textarea: HTMLTextAreaElement) {
+  const shown = shownIn(textarea);
+  const { top, bottom, padding } = caretLine(textarea, shown);
+  if (bottom > shown.scrollTop + shown.height) textarea.scrollTop = bottom + padding - shown.height;
+  else if (top < shown.scrollTop) textarea.scrollTop = top - padding;
 }
 
 function lineEnd(notes: string, start: number): number {

@@ -353,7 +353,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   text area gets another size while typed in (the keyboard, a turned phone:
   the panel only restores how far it was scrolled) and when it comes back
   after a popup, scrolled as before: placing the caret scrolls nothing in
-  Chromium.
+  Chromium. Another size or another tab's change moves nothing when the line
+  was out of sight before (`caretInSight`): the user had scrolled away to read.
 - **Links to a Termin** (user request): `@[2026-10-26 09:45 MA3 Ue 2.1]`,
   date, start time and the class in words (user decision, 2026-10-25; was
   date + hash: a hash cannot say what no longer fits). Plain text in
