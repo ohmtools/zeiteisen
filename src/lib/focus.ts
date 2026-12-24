@@ -12,8 +12,7 @@ function focusLost(panel: HTMLElement): boolean {
   return active.closest("[role=dialog], [role=alertdialog]") === null;
 }
 
-// Focuses `target` once what held the focus is gone: a popup keeps it until
-// its exit animation is over.
+// Focuses `target` once what held the focus is gone.
 export function catchLostFocus(panel: () => HTMLElement | null, target: () => HTMLElement | null) {
   const until = performance.now() + 1000;
   const look = () => {
@@ -26,4 +25,10 @@ export function catchLostFocus(panel: () => HTMLElement | null, target: () => HT
     if (performance.now() < until) requestAnimationFrame(look);
   };
   requestAnimationFrame(look);
+}
+
+// A dialog whose opener is gone gives the focus to whatever had it before. A frame later: what a
+// phone's page covers is inert until the shell has rendered without it.
+export function focusAfterDialog(target: () => HTMLElement | null) {
+  requestAnimationFrame(() => target()?.focus());
 }

@@ -49,7 +49,7 @@ import {
 import { Warn, warningsFor } from "@/lib/primitives/warnings";
 import { catalogStatus, type CatalogAnswer, type CatalogStatus } from "@/lib/catalogStatus";
 import { downloadTimetable } from "@/lib/download";
-import { catchLostFocus } from "@/lib/focus";
+import { catchLostFocus, focusAfterDialog } from "@/lib/focus";
 import {
   categoryState,
   groupKey,
@@ -100,6 +100,7 @@ function saveTimetable(timetable: Timetable) {
 
 // What a button is found by once its section or view was built anew.
 const categoryKey = (name: TimetableName, category: GroupCategory | null) => `${name}\n${category}`;
+const updateKey = (name: TimetableName) => `${name}\nupdate`;
 
 const STATUS_TEXT: Record<CatalogStatus, () => string> = {
   own: m.tree_status_own,
@@ -186,16 +187,16 @@ export function GroupTree({
     [...(viewRef.current?.querySelectorAll<HTMLElement>("[data-focus-key]") ?? [])].find(
       (one) => one.dataset.focusKey === key,
     ) ?? null;
-  const refocus = (key: string | null) =>
+  const catchFocus = () =>
     catchLostFocus(
       () => viewRef.current,
-      () => (key === null ? null : button(key)),
+      () => null,
     );
   const openKey =
     openNode && openCategory ? categoryKey(openNode.timetable.name, openCategory.category) : null;
   const lastOpenKey = useRef(openKey);
   const onOpenKey = useEffectEvent((from: string | null) => {
-    if (openKey !== null) refocus(null);
+    if (openKey !== null) catchFocus();
     // "Show in groups" closes the category too, with the focus on its block.
     else if (from !== null && flash === null) (button(from) ?? viewRef.current)?.focus();
   });
@@ -204,12 +205,19 @@ export function GroupTree({
     onOpenKey(lastOpenKey.current);
     lastOpenKey.current = openKey;
   }, [openKey]);
-  const lastUpdating = useRef(updating);
-  const onUpdateClosed = useEffectEvent(refocus);
+
+  // Keys of the buttons for the focus as the open dialog closes, the first one there takes it.
+  const backTo = useRef<string[] | null>(null);
+  const dialogOpen = managing !== null || updating !== null;
+  const onDialogClosed = useEffectEvent(() => {
+    const keys = backTo.current;
+    backTo.current = null;
+    if (!keys) return;
+    focusAfterDialog(() => keys.map(button).find((one) => one !== null) ?? viewRef.current);
+  });
   useEffect(() => {
-    if (updating === null && lastUpdating.current !== null) onUpdateClosed(lastUpdating.current);
-    lastUpdating.current = updating;
-  }, [updating]);
+    if (!dialogOpen) onDialogClosed();
+  }, [dialogOpen]);
 
   if (openNode && openCategory) {
     return (
@@ -259,7 +267,7 @@ export function GroupTree({
               className="self-start"
               onClick={() => {
                 onToggleLock();
-                refocus(null);
+                catchFocus();
               }}
             >
               {m.groups_unlock()}
@@ -288,8 +296,16 @@ export function GroupTree({
               kept={keptOf(node.timetable.name)}
               onApply={(toggle) => apply(node.timetable.name, toggle)}
               onToggle={toggleGroupOf(node)}
-              onUpdate={() => onUpdate(node.timetable.name)}
-              onManage={() => setManaging(node.timetable.name)}
+              onUpdate={() => {
+                const { name } = node.timetable;
+                backTo.current = [updateKey(name), name];
+                onUpdate(name);
+              }}
+              onManage={() => {
+                const { name } = node.timetable;
+                backTo.current = [name];
+                setManaging(name);
+              }}
               onAdd={() => onEdit({ name: node.timetable.name, index: null })}
               onOpenCategory={(one) =>
                 onCategory({ timetableName: node.timetable.name, category: one })
@@ -311,12 +327,10 @@ export function GroupTree({
         onRename={(to) => {
           if (!managing) return;
           onRename(managing, to);
-          refocus(to);
+          backTo.current = [to, managing];
         }}
         onRemove={() => {
-          if (!managing) return;
-          onRemove(managing);
-          refocus(null);
+          if (managing) onRemove(managing);
         }}
       />
     </div>
@@ -378,6 +392,7 @@ function TimetableSection({
               variant="ghost"
               size="icon"
               className="relative"
+              data-focus-key={updateKey(name)}
               title={m.tree_update({ name })}
               aria-label={m.tree_update({ name })}
               onClick={onUpdate}

@@ -213,9 +213,11 @@ re-implements primitive logic.
   older version that wrote it again.
 - `focus.ts` — `closingPopupMayMoveFocus`: a closing popup moves the focus only while it
   holds it or nothing does (`src/components/NOTES.md`, the details).
-  `catchLostFocus`: what had the focus is gone with the action itself (a
-  timetable's pen after a rename, "Unlock"), so no popup can give it back; it
-  waits for a popup's exit animation and leaves a focus that found its way.
+  `catchLostFocus`: what had the focus is gone with the action itself
+  ("Unlock"); it leaves a focus that found its way. `focusAfterDialog`: what
+  opened a dialog may be gone as that closes (a timetable's pen after a
+  rename), and the dialog would then give the focus to whatever had it before;
+  taken during the exit animation, the focus stays.
 - `persist.ts` — `navigator.storage.persist()` once per page load, after the
   first real write (not the load-time rewrite: Firefox prompts).
 - `view.ts` — the app opens on Current week while what is left of the shown
