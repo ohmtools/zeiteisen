@@ -202,9 +202,13 @@ export function NotesSection({
   );
   useStorageSync([NOTES_KEY], () => {
     const textarea = textareaRef.current;
-    if (!textarea || document.activeElement !== textarea || loadNotes() === notes) return;
-    const { selectionStart: from, selectionEnd: to } = textarea;
-    overwritten.current ??= { from, to, notes, seen: caretInSight(textarea, shownIn(textarea)) };
+    if (!textarea || document.activeElement !== textarea) return;
+    // Not `notes`: the next change may come before this has rendered for the last one.
+    const { selectionStart: from, selectionEnd: to, value } = textarea;
+    overwritten.current =
+      loadNotes() === value
+        ? null
+        : { from, to, notes: value, seen: caretInSight(textarea, shownIn(textarea)) };
   });
   useLayoutEffect(() => {
     const before = overwritten.current;
@@ -502,6 +506,7 @@ export function NotesSection({
           onChange={(event) => {
             const value = event.target.value;
             const at = event.target.selectionStart - 1;
+            overwritten.current = null;
             onChange(value);
             if (typesMention(notes, value, at, event.nativeEvent as InputEvent))
               openPicker({ at, replace: 1, notes: value });
