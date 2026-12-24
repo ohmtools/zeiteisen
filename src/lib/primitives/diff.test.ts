@@ -61,6 +61,17 @@ test("an empty note against none is no change", () => {
   });
 });
 
+test("a class listed twice whose empty note went away is no change", () => {
+  const bare = subject("A");
+  const empty = subject("A", { note: "" });
+  expect(diffSubjects([empty, empty], [bare, bare])).toEqual({
+    added: [],
+    removed: [],
+    changed: [],
+    sameCount: 2,
+  });
+});
+
 test("changedFields names what differs", () => {
   const base = subject("A", { repeat: weekly("monday") });
   expect(

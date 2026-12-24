@@ -55,16 +55,17 @@ function byId(subjects: readonly Subject[]): Map<string, Subject[]> {
 }
 
 export function diffSubjects(before: readonly Subject[], after: readonly Subject[]): SubjectsDiff {
+  const keyOf = (subject: Subject) => serialize({ ...subject, note: subject.note || undefined });
   const left = new Map<string, Subject[]>();
   for (const subject of before) {
-    const key = serialize(subject);
+    const key = keyOf(subject);
     left.set(key, [...(left.get(key) ?? []), subject]);
   }
 
   const fresh: Subject[] = [];
   let sameCount = 0;
   for (const subject of after) {
-    const matches = left.get(serialize(subject));
+    const matches = left.get(keyOf(subject));
     if (matches?.length) {
       matches.pop();
       sameCount++;
