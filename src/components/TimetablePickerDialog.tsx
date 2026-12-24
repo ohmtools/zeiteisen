@@ -7,9 +7,11 @@ import { getLocale, m } from "@/i18n";
 import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SkillDialog } from "@/components/SkillDialog";
+import { brokenField, problemId } from "@/components/brokenField";
 import { useWhileOpen } from "@/hooks/useWhileOpen";
 import { useInitialFocus } from "@/hooks/useInitialFocus";
 import type { Catalog } from "@/lib/primitives/catalog";
@@ -127,13 +129,14 @@ export function TimetablePickerDialog({
       profiles.map((profile) => profile.name),
       m.profile_default(),
     );
-  const nameClash = mode === "new-profile" && nameTaken(profiles, normalizeName(nameValue));
-  const nameProblem = mode === "new-profile" ? nameProblemText(normalizeName(nameValue)) : null;
-  const nameInvalid =
-    mode === "new-profile" && (!normalizeName(nameValue) || nameClash || nameProblem !== null);
+  const nameProblem = nameTaken(profiles, normalizeName(nameValue))
+    ? m.profile_name_taken()
+    : nameProblemText(normalizeName(nameValue));
+  const nameInvalid = mode === "new-profile" && (!normalizeName(nameValue) || nameProblem !== null);
 
   const upload = async (files: File[]) => {
     const run = session.current;
+    setErrors([]);
     const result = await readTimetableFiles(files);
     if (run !== session.current) return;
     setErrors(result.errors);
@@ -220,14 +223,13 @@ export function TimetablePickerDialog({
               ref={nameField}
               id="picker-name"
               value={nameValue}
-              aria-invalid={nameClash || nameProblem !== null || undefined}
+              {...brokenField("picker-name", nameProblem !== null)}
               onChange={(event) => setName(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter") void confirm();
               }}
             />
-            {nameClash && <p className="text-sm text-destructive">{m.profile_name_taken()}</p>}
-            {nameProblem && <p className="text-sm text-destructive">{nameProblem}</p>}
+            <FieldError id={problemId("picker-name")}>{nameProblem}</FieldError>
           </div>
         )}
 
@@ -334,20 +336,22 @@ export function TimetablePickerDialog({
             </Button>
           </div>
           {errors.length > 0 && (
-            <ul className="flex flex-col gap-1 text-sm text-destructive">
-              {errors.map((error) => (
-                <li key={error.file + error.message}>
-                  {error.file ? `${error.file}: ${error.message}` : error.message}
-                  {error.details && (
-                    <ul className="list-disc pl-4 break-words">
-                      {error.details.map((detail, i) => (
-                        <li key={i}>{detail}</li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <FieldError>
+              <ul className="flex flex-col gap-1">
+                {errors.map((error) => (
+                  <li key={error.file + error.message}>
+                    {error.file ? `${error.file}: ${error.message}` : error.message}
+                    {error.details && (
+                      <ul className="list-disc pl-4 break-words">
+                        {error.details.map((detail, i) => (
+                          <li key={i}>{detail}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </FieldError>
           )}
         </div>
       </div>

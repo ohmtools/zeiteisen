@@ -11,6 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { brokenField, problemId } from "@/components/brokenField";
 import { LazyCalendar } from "@/components/LazyCalendar";
 import { OverridesContext } from "@/components/OverridesContext";
 import { SuggestInput, type Suggestion } from "@/components/SuggestInput";
@@ -390,12 +391,6 @@ const PROBLEM_TEXT: Record<DraftProblem, () => string> = {
 
 function problemOf(problems: ReadonlySet<DraftProblem>, problem: DraftProblem): string | null {
   return problems.has(problem) ? PROBLEM_TEXT[problem]() : null;
-}
-
-const problemId = (field: string) => `${field}-problem`;
-
-function brokenField(field: string, broken: boolean) {
-  return broken ? { "aria-invalid": true, "aria-describedby": problemId(field) } : {};
 }
 
 // aria-invalid is not for buttons.

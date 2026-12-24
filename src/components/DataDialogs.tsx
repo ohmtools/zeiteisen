@@ -3,8 +3,10 @@ import { Download, Trash2 } from "lucide-react";
 import { m } from "@/i18n";
 import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { brokenField, problemId } from "@/components/brokenField";
 import { useWhileOpen } from "@/hooks/useWhileOpen";
 import type { Backup, OwnDegreeFile } from "@/lib/primitives/storage";
 import { downloadBackup } from "@/lib/backup";
@@ -304,13 +306,15 @@ export function CatalogUrlDialog({
           type="url"
           value={value}
           placeholder={new URL(defaultUrl, appRoot()).href}
-          aria-invalid={invalid || undefined}
+          {...brokenField("catalog-url", invalid)}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !invalid) save(typed);
           }}
         />
-        {invalid && <p className="text-sm text-destructive">{m.catalog_url_invalid()}</p>}
+        {invalid && (
+          <FieldError id={problemId("catalog-url")}>{m.catalog_url_invalid()}</FieldError>
+        )}
       </div>
     </Popup>
   );

@@ -3,8 +3,10 @@ import { Trash2 } from "lucide-react";
 import { m } from "@/i18n";
 import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { brokenField, problemId } from "@/components/brokenField";
 import { useWhileOpen } from "@/hooks/useWhileOpen";
 import { useInitialFocus } from "@/hooks/useInitialFocus";
 import { nameProblemText } from "@/lib/names";
@@ -78,13 +80,13 @@ export function TimetableDialog({
           ref={field}
           id="timetable-name"
           value={draft}
-          aria-invalid={problem !== null || undefined}
+          {...brokenField("timetable-name", problem !== null)}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter") save();
           }}
         />
-        {problem && <p className="text-sm text-destructive">{problem}</p>}
+        <FieldError id={problemId("timetable-name")}>{problem}</FieldError>
       </div>
       <Button
         variant="ghost"
