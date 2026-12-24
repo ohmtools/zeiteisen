@@ -253,6 +253,10 @@ export function NotesSection({
     }
   };
 
+  const stopEditing = () => {
+    if (document.activeElement !== textareaRef.current) setEditing(false);
+  };
+
   useImperativeHandle(ref, () => ({ edit: (at) => startEditing(at ?? notes.length, null) }));
 
   const caret = () => {
@@ -477,7 +481,9 @@ export function NotesSection({
             // Turned: the sidebar is hidden before the text area moves to the next step.
             if (event.currentTarget.offsetParent === null) return;
             scrolledTo.current = event.currentTarget.scrollTop;
-            setEditing(false);
+            // Gone before the focus has arrived elsewhere, the sheet would call it back.
+            if (event.relatedTarget) setTimeout(stopEditing);
+            else stopEditing();
           }}
           onKeyDown={(event) => {
             if (event.key !== "Escape") return;
