@@ -136,6 +136,16 @@ const NAME = "w-[calc(100%+1rem)] shrink-0 font-semibold text-foreground";
 const NOTE_MARK = "h-3 w-4.5 min-w-2.5 text-block-kind";
 const BESIDE_NOTE = "max-w-[calc(100%-0.625rem)] shrink-99";
 
+function nameLine(name: ReactNode, noted: boolean, key?: string) {
+  return (
+    <span key={key} className={cn(NAME, "flex")}>
+      {noted && <span className="w-4.5 min-w-0 shrink-99999" />}
+      <span className={cn("grow", noted ? BESIDE_NOTE : "max-w-full")}>{name}</span>
+      {noted && <StickyNote aria-hidden className={NOTE_MARK} />}
+    </span>
+  );
+}
+
 // From the width of the longest full text on, in either language.
 const UNCLEAR_FITS = { full: "@[5.5rem]:not-sr-only", short: "@[5.5rem]:hidden" };
 const RHYTHM_FITS = { full: "@[4.75rem]:not-sr-only", short: "@[4.75rem]:hidden" };
@@ -257,19 +267,16 @@ export function SubjectBlock({
       )}
       style={place ? placeStyle(place) : undefined}
     >
-      <span className={cn(NAME, "flex")}>
-        {noted && <span className="w-4.5 min-w-0 shrink-99999" />}
-        <span className={cn("grow", noted ? BESIDE_NOTE : "max-w-full")}>
-          {/* The group keeps a line of its own. */}
-          <span
-            className={cn("block overflow-hidden text-ellipsis", place && "line-clamp-(--lines)")}
-            style={place ? ({ "--lines": Math.max(1, rows - 1) } as CSSProperties) : undefined}
-          >
-            {subject.name}
-          </span>
-        </span>
-        {noted && <StickyNote aria-hidden className={NOTE_MARK} />}
-      </span>
+      {nameLine(
+        <span
+          className={cn("block overflow-hidden text-ellipsis", place && "line-clamp-(--lines)")}
+          // The group keeps a line of its own.
+          style={place ? ({ "--lines": Math.max(1, rows - 1) } as CSSProperties) : undefined}
+        >
+          {subject.name}
+        </span>,
+        noted,
+      )}
       {/* Runs into the padding; only the kinds give way. */}
       <span className="flex max-w-[calc(100%+0.75rem)] shrink-0 text-block-kind">
         <span className="truncate">{subject.kind.join(", ")}</span>
@@ -366,12 +373,14 @@ export function CollectedBlock({
       )}
       style={placeStyle(place)}
     >
-      {shown.map((entry) => (
-        <span key={entry.key} className={cn(NAME, "truncate")}>
-          {entry.subject.name}
-        </span>
-      ))}
-      {more > 0 && <span className="font-semibold text-foreground">+{more}</span>}
+      {shown.map((entry, i) =>
+        nameLine(
+          <span className="block truncate">{entry.subject.name}</span>,
+          noted && i === 0,
+          entry.key,
+        ),
+      )}
+      {more > 0 && nameLine(`+${more}`, noted && shown.length === 0)}
       {more === 0 && <span className="max-w-full truncate text-block-kind">{kinds}</span>}
     </div>
   );
@@ -454,9 +463,11 @@ export function SubjectPopup({
 
 export function CollectedList({
   entries,
+  noted,
   onPick,
 }: {
   entries: Entry[];
+  noted?: ReadonlySet<string>;
   onPick: (entry: Entry) => void;
 }) {
   return (
@@ -475,11 +486,20 @@ export function CollectedList({
               className={cn("size-3 shrink-0 rounded-sm border", kindClass(entry.subject.kind))}
             />
             <span className="flex min-w-0 flex-col">
-              <span className="font-semibold">{entry.subject.name}</span>
+              <span className="font-semibold wrap-break-word whitespace-normal">
+                {entry.subject.name}
+              </span>
               <span className="truncate font-mono text-xs text-muted-foreground">
                 {kindsLine(entry)} · {timeRangeLabel(entry.meeting)}
               </span>
             </span>
+            {noted?.has(entry.key) && (
+              <StickyNote
+                role="img"
+                aria-label={m.block_noted()}
+                className="ml-auto text-muted-foreground"
+              />
+            )}
           </Button>
         ))}
       </div>

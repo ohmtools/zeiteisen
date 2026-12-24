@@ -527,7 +527,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   header's `StickyNote`) top right (in a narrow block the code moves left
   for it, a word that does not fit beside it ends in "…"): a dated link in
   the week view only (the general view has no dates), a link to every Termin
-  of a class in both.
+  of a class in both. A collected block carries it once one of its classes is
+  linked, its list at the classes that are.
   App works it out per render for the blocks shown, comparing only those on
   days some link names, all of them once a link names a class or a span.
 

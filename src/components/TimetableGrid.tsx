@@ -240,6 +240,7 @@ export function TimetableGrid({
     content === null ? null : content.kind === "list" ? (
       <CollectedList
         entries={content.entries}
+        noted={noted}
         onPick={(entry) => setPopup((shown) => shown && { ...shown, opened: [entry], open: true })}
       />
     ) : (
