@@ -31,6 +31,9 @@ const storageParts = Object.keys(STORAGE_PARTS) as StoragePart[];
 
 export const dataParts: readonly DataPart[] = [...storageParts, "app"];
 
+// Workbox's name for it, the scope follows.
+const PRECACHE = "workbox-precache";
+
 type RemovableStore = Pick<Storage, "removeItem" | "clear">;
 
 export function deleteData(parts: readonly DataPart[], store?: RemovableStore): boolean {
@@ -49,15 +52,31 @@ export function deleteData(parts: readonly DataPart[], store?: RemovableStore): 
   }
 }
 
-export async function deleteAppFiles(): Promise<void> {
+async function urlsIn(cache: string): Promise<string[]> {
   try {
-    const registrations = (await globalThis.navigator?.serviceWorker?.getRegistrations()) ?? [];
+    return (await (await caches.open(cache)).keys()).map((request) => request.url);
+  } catch {
+    return [];
+  }
+}
+
+export async function deleteAppFiles(): Promise<void> {
+  let registrations: readonly ServiceWorkerRegistration[] = [];
+  try {
+    registrations = (await globalThis.navigator?.serviceWorker?.getRegistrations()) ?? [];
     await Promise.all(registrations.map((registration) => registration.unregister()));
   } catch {}
   try {
     if (!globalThis.caches) return;
     const keys = await caches.keys();
+    const cache = keys.find((key) => key.startsWith(PRECACHE));
+    const urls = cache ? await urlsIn(cache) : [];
     await Promise.all(keys.map((key) => caches.delete(key)));
+    if (urls.length === 0) return;
+    // Another tab keeps the worker alive, and it fills its cache only when installed.
+    for (const { active } of registrations) {
+      active?.postMessage({ type: "zeiteisen:refill", cache, urls });
+    }
   } catch {}
 }
 

@@ -171,6 +171,28 @@ deciding when to ask).
 
 ## 10. Change log
 
+- `handbook_digest.py` keeps a line that starts with `Voraussetzung für`: in a
+  narrow label column `Voraussetzung für die Vergabe von Leistungspunkten`
+  wraps, and the line dropped with its value was often the exam form.
+
+- `parse.py`: an instructor's name broken at its hyphen is one name, not two. As
+  `Lastname Firstname` it leaves a single word on one side of the break only;
+  where it doesn't (`Muster Max-` / `Beispiel Eva`), or the next line starts
+  small, it is joined and an issue. A text layer can hold that hyphen as U+2010,
+  U+2011 or a soft hyphen; the joined name gets a plain `-`.
+
+- `parse.py`: a second title in a box is no instructor. Boxes that share an edge
+  are one outline to it and were read as one class; it now tells them apart by
+  the cells the lines enclose, if each has a title. Without a line between them
+  (one box, touching filled ones) which times and room belong to which is open:
+  one entry per title and an issue. A shared edge in a break isn't read as the
+  nearer row boundary, which is wrong for one of the two classes: the upper one
+  ends with its row, the lower one starts with its own (`INFO`; an issue in a
+  break longer than 15 minutes, where the edge can be a time). A cell without
+  any text beside classes told apart like that is an issue where something dark
+  is printed (its text can be a picture), else `INFO`: classes enclose blank
+  space too.
+
 - `parse_studyplan.py`: a header with several `LP` columns is an issue. Only the
   first was read, so modules of later semesters had too few LP or none. Whether
   the columns add up (semesters) or not (variants) stays open: no LP then.

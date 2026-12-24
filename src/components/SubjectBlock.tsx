@@ -1,4 +1,4 @@
-import { use, useMemo, useRef, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { use, useRef, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import {
   ChevronRight,
   Clock,
@@ -28,7 +28,9 @@ import { plainText, type Mention } from "@/lib/mentions";
 import {
   dateLabel,
   dayName,
+  firstPart,
   kindName,
+  programIn,
   repeatName,
   rhythmShort,
   rhythmShortest,
@@ -63,15 +65,15 @@ const BLOCK_MOTION =
 
 const TAP_MAX_PX = 10;
 
+const isWriting = () => document.activeElement?.matches("textarea") === true;
+
 // `py-1`, the border and the 2px off the hour lines, without the text's lines:
 // keep in step with the block's classes.
 export const BLOCK_PADDING = "0.5rem + 4px";
 
-export type Press = (
-  point: { x: number; y: number },
-  block: HTMLElement,
-  keyboard: boolean,
-) => void;
+export type Point = { x: number; y: number };
+
+export type Press = (point: Point, block: HTMLElement, keyboard: boolean) => void;
 
 function usePress(onPress: Press) {
   const down = useRef<{ x: number; y: number } | null>(null);
@@ -133,6 +135,38 @@ const TWO_LINES_FIT = {
 // Runs into the padding.
 const NAME = "w-[calc(100%+1rem)] shrink-0 font-semibold text-foreground";
 
+// The mark gives up its margins, then a little of its size, before a word is cut.
+const NOTE_MARK = "h-3 w-4.5 min-w-2.5 text-block-kind";
+const BESIDE_NOTE = "max-w-[calc(100%-0.625rem)] shrink-99";
+
+// Only the first line stands beside the mark, the others run on under it.
+const UNDER_NOTE = "w-[calc(100%+0.625rem)]";
+
+// The float's percentage keeps it out of the name's own width; a first word too
+// wide to stand beside it would go under it. The outer span is for Safari: right
+// inside `line-clamp` a float is a box of its own there.
+function wrapUnderNote(name: string, first: string) {
+  return (
+    <span>
+      <span className="float-right h-4 w-[min(100%,0.625rem)]" />
+      <span className="inline-block max-w-[calc(100%-0.625rem)] overflow-hidden align-top text-ellipsis">
+        {first}
+      </span>
+      {name.slice(first.length)}
+    </span>
+  );
+}
+
+function nameLine(name: ReactNode, noted: boolean, key?: string) {
+  return (
+    <span key={key} className={cn(NAME, "flex")}>
+      {noted && <span className="w-4.5 min-w-0 shrink-9999999" />}
+      <span className={cn("grow", noted ? BESIDE_NOTE : "max-w-full")}>{name}</span>
+      {noted && <StickyNote aria-hidden className={NOTE_MARK} />}
+    </span>
+  );
+}
+
 // From the width of the longest full text on, in either language.
 const UNCLEAR_FITS = { full: "@[5.5rem]:not-sr-only", short: "@[5.5rem]:hidden" };
 const RHYTHM_FITS = { full: "@[4.75rem]:not-sr-only", short: "@[4.75rem]:hidden" };
@@ -190,6 +224,9 @@ export function SubjectBlock({
 }: Props) {
   const { subject, meeting, dates } = entry;
   const press = usePress(onPress);
+  // The group keeps a line of its own.
+  const lines = place ? Math.max(1, rows - 1) : Infinity;
+  const first = noted && lines > 1 ? firstPart(subject.name) : null;
   const datesLabel =
     dates.length === 1
       ? dateLabel(dates[0])
@@ -254,24 +291,18 @@ export function SubjectBlock({
       )}
       style={place ? placeStyle(place) : undefined}
     >
-      <span className={cn(NAME, "flex justify-center-safe")}>
-        {noted && <span className="w-4.5 min-w-0 shrink-99999" />}
-        <span className="max-w-full">
-          {/* The group keeps a line of its own. */}
-          <span
-            className={cn("block overflow-hidden text-ellipsis", place && "line-clamp-(--lines)")}
-            style={place ? ({ "--lines": Math.max(1, rows - 1) } as CSSProperties) : undefined}
-          >
-            {subject.name}
-          </span>
-        </span>
-        {noted && <span className="w-4.5 shrink-0" />}
-      </span>
-      {noted && (
-        <StickyNote
-          aria-hidden
-          className="pointer-events-none absolute top-1 right-1 size-3 text-block-kind"
-        />
+      {nameLine(
+        <span
+          className={cn(
+            "block overflow-hidden text-ellipsis",
+            place && "line-clamp-(--lines)",
+            first && UNDER_NOTE,
+          )}
+          style={place ? ({ "--lines": lines } as CSSProperties) : undefined}
+        >
+          {first ? wrapUnderNote(subject.name, first) : subject.name}
+        </span>,
+        noted,
       )}
       {/* Runs into the padding; only the kinds give way. */}
       <span className="flex max-w-[calc(100%+0.75rem)] shrink-0 text-block-kind">
@@ -369,12 +400,14 @@ export function CollectedBlock({
       )}
       style={placeStyle(place)}
     >
-      {shown.map((entry) => (
-        <span key={entry.key} className={cn(NAME, "truncate")}>
-          {entry.subject.name}
-        </span>
-      ))}
-      {more > 0 && <span className="font-semibold text-foreground">+{more}</span>}
+      {shown.map((entry, i) =>
+        nameLine(
+          <span className="block truncate">{entry.subject.name}</span>,
+          noted && i === 0,
+          entry.key,
+        ),
+      )}
+      {more > 0 && nameLine(`+${more}`, noted && shown.length === 0)}
       {more === 0 && <span className="max-w-full truncate text-block-kind">{kinds}</span>}
     </div>
   );
@@ -396,35 +429,33 @@ export type DetailActions = {
 
 type PopupProps = {
   open: boolean;
-  content: Popup;
-  point: { x: number; y: number };
+  label: string;
+  anchor: ComponentProps<typeof PopoverContent>["anchor"];
   block: HTMLElement | null;
   keyboard: boolean;
+  turned: boolean;
   stay?: boolean;
-  fallback: RefObject<HTMLElement | null>;
+  finalFocus: () => HTMLElement | boolean | null;
   onClose: () => void;
   children: ReactNode;
 };
 
 export function SubjectPopup({
   open,
-  content,
-  point,
+  label,
+  anchor,
   block,
   keyboard,
+  turned,
   stay = false,
-  fallback,
+  finalFocus,
   onClose,
   children,
 }: PopupProps) {
   const popupRef = useRef<HTMLDivElement>(null);
-  const anchor = useMemo(
-    () => ({ getBoundingClientRect: () => new DOMRect(point.x, point.y, 0, 0) }),
-    [point],
-  );
   return (
     <Popover
-      open={open && content !== null}
+      open={open}
       onOpenChange={(next, details) => {
         if (next) return;
         const target = details.event?.target;
@@ -440,15 +471,17 @@ export function SubjectPopup({
     >
       <PopoverContent
         ref={popupRef}
+        aria-label={label}
         anchor={anchor}
         align="start"
         side="right"
         sideOffset={8}
         className="relative max-h-(--available-height) w-80 gap-0 overflow-y-auto p-4"
-        initialFocus={keyboard}
+        initialFocus={() => (turned ? !isWriting() && popupRef.current : keyboard)}
         finalFocus={() => {
           if (stay || !closingPopupMayMoveFocus(popupRef.current)) return false;
-          return block?.isConnected ? block : fallback.current;
+          const target = finalFocus();
+          return target === true ? block : target;
         }}
       >
         {children}
@@ -459,9 +492,11 @@ export function SubjectPopup({
 
 export function CollectedList({
   entries,
+  noted,
   onPick,
 }: {
   entries: Entry[];
+  noted?: ReadonlySet<string>;
   onPick: (entry: Entry) => void;
 }) {
   return (
@@ -472,7 +507,7 @@ export function CollectedList({
           <Button
             key={entry.key}
             variant="ghost"
-            className="h-auto justify-start gap-3 px-2 py-1.5 text-left"
+            className="h-auto justify-start gap-3 px-2 py-1.5 text-left wrap-anywhere whitespace-normal"
             onClick={() => onPick(entry)}
           >
             <span
@@ -485,6 +520,13 @@ export function CollectedList({
                 {kindsLine(entry)} · {timeRangeLabel(entry.meeting)}
               </span>
             </span>
+            {noted?.has(entry.key) && (
+              <StickyNote
+                role="img"
+                aria-label={m.block_noted()}
+                className="ml-auto text-muted-foreground"
+              />
+            )}
           </Button>
         ))}
       </div>
@@ -518,7 +560,8 @@ export function SubjectDetails({
   const repeat = repeatName(subject.repeat);
   const overrides = use(OverridesContext);
   const fullName = subjectName(subject.name, subject.degreeProgram, overrides.degrees);
-  const info = subjectInfoOf(subject.name, subject.degreeProgram, overrides.degrees);
+  const program = programIn(overrides.degrees, subject.degreeProgram);
+  const info = subjectInfoOf(subject.name, program, overrides.degrees);
   const links = buildingLinks(meeting.location, overrides.locations);
   const running = !general && runningNow(entry, now);
   const status = [repeat, running ? m.details_running() : null].filter(Boolean).join(" · ");

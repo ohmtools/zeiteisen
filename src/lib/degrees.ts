@@ -17,7 +17,9 @@ export function degreeNames(
   const normalized = typed.map(normalizeName);
   return normalized.map((name, i) => {
     const repeated = normalized.findIndex((other) => sameName(other, name)) !== i;
-    const catalogName = catalog.find((program) => sameName(program, name));
+    const catalogName = catalog.includes(name)
+      ? name
+      : catalog.find((program) => sameName(program, name));
     return {
       name: catalogName ?? name,
       problem: nameProblemText(name) ?? (repeated ? m.degree_name_duplicate() : null),

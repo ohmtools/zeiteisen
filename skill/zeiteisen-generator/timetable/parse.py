@@ -7,7 +7,8 @@ Usage:
 What it does (see instructions.md in this folder for the rules it implements):
   1. Renders the page at 300 dpi (pdftoppm) and finds every outlined box
      (thin rectangular outlines of any saturated colour) and, inside the
-     grid, every box filled with such a colour.
+     grid, every box filled with such a colour. Boxes that share an edge are
+     told apart where each has a title.
   2. Uses boxes labelled with a time range (8:00-9:30, 8.00 - 9.30, ...) as
      the row grid and boxes labelled with a day (German or English, plus a
      Saturday/block column) as day columns.
@@ -15,8 +16,9 @@ What it does (see instructions.md in this folder for the rules it implements):
      after cutting those that run on from one box into the next.
   4. Parses each box (prefix, NAME:KIND:GROUP, brackets, professors, room,
      #bei Bedarf) and converts box edges to times (linear interpolation,
-     rounded to 15 min, gaps snap to the nearer row boundary). A cell that
-     prints dates is only reported (instructions rule 9).
+     rounded to 15 min, gaps snap to the nearer row boundary, for boxes that
+     share an edge to the row the class is in). A cell that prints dates is
+     only reported (instructions rule 9).
   5. Cross-checks: red pixels in a box must match a printed repeat prefix,
      every text inside the grid must lie in a detected box, and no class may
      stand on a later page (only the first is read).
@@ -104,6 +106,9 @@ PRINTED_DATE = re.compile(
     r"|\b\d{1,2}\.\s?(?:\d{1,2}\.\s?(?:\d{4}|\d{2})?(?!\d)"
     r"|(?:Jan|Feb|Mär|Apr|Mai\b|Jun|Jul|Aug|Sep|Okt|Nov|Dez))"
 )
+# an instructor's name whose rest stands on the next line; a text layer can hold its hyphen as
+# U+2010, U+2011 or a soft hyphen
+BROKEN_OFF = re.compile(r"\w[-\u2010\u2011\u00ad]$")
 # "INFO " where this script writes it, not in the cell text a message quotes
 DECIDED = re.compile(r"(?:(?:\w+ )?box@\S+: )?INFO ")
 # characters a file name cannot hold (SKILL.md, "File names")
@@ -131,14 +136,38 @@ def render(pdf, workdir):
     return png, np.array(Image.open(png).convert("RGB")).astype(int)
 
 
+def cells(outline):
+    """The rectangles the lines of an outline enclose, their lines included."""
+    lab, _ = ndimage.label(~outline)
+    height, width = outline.shape
+    out = []
+    for i, sl in enumerate(ndimage.find_objects(lab), 1):
+        y0, y1, x0, x1 = sl[0].start, sl[0].stop, sl[1].start, sl[1].stop
+        enclosed = y0 > 0 and x0 > 0 and y1 < height and x1 < width
+        if enclosed and min(y1 - y0, x1 - x0) >= 30 and (lab[sl] == i).mean() > 0.9:
+            out.append((x0, y0, x1, y1))
+    line = min((min(x0, y0) for x0, y0, _, _ in out), default=0)
+    return [(x0 - line, y0 - line, x1 + line, y1 + line) for x0, y0, x1, y1 in out]
+
+
+def filled_cells(outline):
+    """The cells filled with the colour of the lines around them, which therefore enclose nothing."""
+    holes, _ = ndimage.label(~outline)
+    text = [i for i, sl in enumerate(ndimage.find_objects(holes), 1) if min(outline[sl].shape) < 30]
+    blobs = ndimage.binary_opening(outline | np.isin(holes, text), np.ones((25, 25)))
+    found = ndimage.find_objects(ndimage.label(blobs)[0])
+    return [(x.start, y.start, x.stop, y.stop) for y, x in found if min(outline[y, x].shape) >= 30]
+
+
 def find_boxes(img):
     """Thin rectangular outlines of any saturated colour (or dark lines as fallback),
     and separately what is filled with it. The caller places the solid ones: a
-    logo or a marker is solid too."""
+    logo or a marker is solid too. Boxes that share an edge are one outline: the third
+    value holds the cells of every outline that has several, those filled with its colour last."""
     sat = img.max(axis=2) - img.min(axis=2)
     for mask in (sat > 120, img.max(axis=2) < 90):
         lab, _ = ndimage.label(mask)
-        out, solid = [], []
+        out, solid, shared = [], [], {}
         for i, sl in enumerate(ndimage.find_objects(lab), 1):
             y0, y1, x0, x1 = sl[0].start, sl[0].stop, sl[1].start, sl[1].stop
             h, w = y1 - y0, x1 - x0
@@ -147,11 +176,15 @@ def find_boxes(img):
             filled = (lab[sl] == i).sum()
             if filled < 0.35 * h * w:  # an outline, not a filled blob or text
                 out.append((x0, y0, x1, y1))
+                parts = cells(lab[sl] == i)
+                if len(parts) > 1:
+                    parts += filled_cells(lab[sl] == i)
+                    shared[out[-1]] = [(x0 + a, y0 + b, x0 + c, y0 + d) for a, b, c, d in parts]
             else:
                 solid.append((x0, y0, x1, y1))
         if len(out) >= 10:
-            return sorted(out, key=lambda t: (t[0], t[1])), solid
-    return [], []
+            return sorted(out, key=lambda t: (t[0], t[1])), solid, shared
+    return [], [], {}
 
 
 BOUNDS = {"x0": "xMin", "y0": "yMin", "x1": "xMax", "y1": "yMax"}
@@ -301,6 +334,10 @@ def holds(box, other):
     return inside(dict(zip(("x0", "y0", "x1", "y1"), other)), box)
 
 
+def area(box):
+    return (box[2] - box[0]) * (box[3] - box[1])
+
+
 def to_min(h, m):
     return int(h) * 60 + int(m)
 
@@ -321,6 +358,16 @@ def edge_to_time(y, rows, starts, tol=8):
         v = min(cands)[1]
     v = int(round(v / 15) * 15)
     return {"hour": v // 60, "minute": v % 60}
+
+
+def break_beside(y, rows, starts, tol=8):
+    """For an edge in the break between two rows that is not on the line of the row its class starts
+    or ends with: the height of that line, and the end and start of the rows as minutes."""
+    for (_, bot, _, end), (top, _, start, _) in zip(rows, rows[1:]):
+        line = top if starts else bot
+        if end < start and bot - tol <= y <= top + tol and abs(y - line) > tol:
+            return line, end, start
+    return None
 
 
 def parse_title(src):
@@ -354,9 +401,30 @@ def joined_wraps(line_texts):
     return out
 
 
+def joined_at_hyphen(name, rest):
+    """A name and what follows it on the next line, and whether that surely is one name: of
+    "Lastname Firstname" a break at a hyphen leaves a single word on one side only."""
+    before, after = (
+        len([w for w in part.split() if w[0].isupper()])
+        for part in (name.split(",")[-1], rest.split(",")[0])
+    )
+    return f"{name[:-1]}-{rest}", rest[0].isupper() and (before == 1) != (after == 1)
+
+
+def split_at_titles(line_texts, title):
+    """The lines of each class in a box: one more line that starts with a title starts one more."""
+    out, titles = [[]], 0
+    for ln in line_texts:
+        if title.match(re.sub(r"\[[^\]]*\]", " ", ln).lstrip()):
+            titles += 1
+            if titles > 1:
+                out.append([])
+        out[-1].append(ln)
+    return out
+
+
 def parse_box(line_texts, issues, where, prefixes=PREFIXES, kinds=KINDS, room=ROOM):
-    """line_texts: text-layer lines of one box, top to bottom."""
-    line_texts = joined_wraps(line_texts)
+    """line_texts: text-layer lines of one class, top to bottom."""
     full = " ".join(line_texts)
     on_demand = "bei Bedarf" in full
     brackets = [b.strip() for b in re.findall(r"\[([^\]]*)\]", full)]
@@ -386,7 +454,14 @@ def parse_box(line_texts, issues, where, prefixes=PREFIXES, kinds=KINDS, room=RO
                 )
             if title.endswith(":"):
                 issues.append(f"{where}: title {title!r} ends with ':', the rest may stand on the next line: {full!r}")
-        if toks:
+        if toks and len(profs) > above and BROKEN_OFF.search(profs[-1]):
+            profs[-1], sure = joined_at_hyphen(profs[-1], " ".join(toks))
+            if not sure:
+                issues.append(
+                    f"{where}: {profs[-1]!r} was joined at the hyphen at the end of a line; is it one "
+                    f"whole name, spelled like that? {full!r}"
+                )
+        elif toks:
             profs.append(" ".join(toks))
     if (
         title is None
@@ -398,12 +473,14 @@ def parse_box(line_texts, issues, where, prefixes=PREFIXES, kinds=KINDS, room=RO
             f"{where}: unknown leading marker {profs[0].split()[0]!r} (not in repeat-type enum?)"
         )
     # a placeholder may hold digits ("NN_12"); a cell that prints dates is reported above
-    digits = [p for p in profs[above:] if re.search(r"\d", re.sub(r"\bNN\w*", "", p))]
-    if digits and not dated:
+    odd = [p for p in profs[above:] if re.search(r"[\d:]", re.sub(r"\bNN\w*", "", p))]
+    if odd and not dated:
         issues.append(
-            f"{where}: {digits!r} was read as instructor, but holds digits (a wrapped group, a time or "
-            f"weeks?): {full!r}"
+            f"{where}: {odd!r} was read as instructor, but holds digits or a colon (a second title, a "
+            f"wrapped group, a time or weeks?): {full!r}"
         )
+    if len(profs) > above and BROKEN_OFF.search(profs[-1]):
+        issues.append(f"{where}: {profs[-1]!r} ends with a hyphen, but nothing follows it: {full!r}")
     if title is None:  # bracket-only cell
         own = [b for b in brackets if not PROGRAMME_SUFFIX.match(b)]
         if len(own) == 1:
@@ -489,7 +566,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         png, img = render(args.pdf, tmp)
-        boxes, solid = find_boxes(img)
+        boxes, solid, shared = find_boxes(img)
         lines = text_lines(args.pdf)
         if not boxes:
             print(
@@ -531,12 +608,40 @@ def main():
         if code != printed:
             issues.append(f"INFO code {printed!r} is written {code!r} in the file names")
 
-        class_title = re.compile(r"\S:(?:%s)\b" % "|".join(map(re.escape, kinds)))
+        any_kind = "|".join(map(re.escape, kinds))
+        class_title = re.compile(r"\S:(?:%s)\b" % any_kind)
+        starts_class = re.compile(
+            r"(?:(?:%s)\s+)?[^\s:]+:(?:%s)\b" % ("|".join(map(re.escape, prefixes)), any_kind)
+        )
         for n, text in enumerate(later_pages(args.pdf), 2):
             if class_title.search(text):
                 issues.append(
                     f"page {n} holds classes too, but only page 1 is read; do that page by hand"
                 )
+
+        words = [w for l in lines for w in l["words"]]
+
+        def classes_sharing_edges(box):
+            """The boxes one outline holds, if all its text is in one with a title. Those without any
+            text are reported: a picture of a class, or blank space that the others enclose."""
+            within = [b for b in boxes + solid if area(b) < area(box) and holds(box, b)]
+            own = [w for w in words if inside(w, box) and not any(inside(w, b) for b in within)]
+            titles = [w for w in own if class_title.search(w["text"] or "")]
+            parts = [p for p in shared.get(box, []) if any(inside(t, p) for t in titles)]
+            if len(parts) < 2 or not all(any(inside(w, p) for p in parts) for w in own):
+                return [box]
+            for cell in shared[box]:
+                if cell in parts or any(holds(cell, b) for b in within):
+                    continue
+                x0, y0, x1, y1 = cell
+                has_print = (img[y0 + 8 : y1 - 8, x0 + 8 : x1 - 8].max(axis=2) < 90).any()
+                issues.append(
+                    f"box@x{x0},y{y0}: "
+                    + ("" if has_print else "INFO looks blank: ")
+                    + "no text in the text layer, but it shares its lines with classes; "
+                    "a class may be missing, check the image"
+                )
+            return parts
 
         # Classify boxes: time labels, day headers, subjects
         rows, days, subjects = [], [], []
@@ -555,7 +660,7 @@ def main():
                     f"them are wrong, measure those rows by hand (instructions rule 3)"
                 )
             else:
-                subjects.append((b, txt))
+                subjects += [(part, txt) for part in classes_sharing_edges(b)]
         rows.sort()
         dnames = [d for _, _, d in days]
         if len(rows) < 2 or len(days) < 5 or len(set(dnames)) != len(dnames):
@@ -617,44 +722,72 @@ def main():
                 l["y1"] - l["y0"] > l["x1"] - l["x0"] for l in box_lines
             ):
                 box_lines.sort(key=lambda l: l["x0"])
-            texts = [l["text"] for l in box_lines]
-            parsed = parse_box(
-                texts, issues, f"{col[0]} {where}", prefixes, kinds, room_re
-            )
-            if parsed is None:
+            texts = joined_wraps([l["text"] for l in box_lines])
+            where = f"{col[0]} {where}"
+            classes = split_at_titles(texts, starts_class)
+            if len(classes) > 1:
+                issues.append(
+                    f"{where}: {len(classes)} titles in one box, drafted as one entry each with the times "
+                    f"of the whole box; check the image: {' '.join(texts)!r}"
+                )
+            elif b in shared:
+                issues.append(
+                    f"{where}: lines divide it, but not into boxes with a title each; read as one box, "
+                    f"check the image: {' '.join(texts)!r}"
+                )
+            parsed = [parse_box(c, issues, where, prefixes, kinds, room_re) for c in classes]
+            parsed = [p for p in parsed if p]
+            if not parsed:
                 continue
-            rtype, entry, prof, room, od, brackets = parsed
+            names = ", ".join(entry["name"] for _, entry, *_ in parsed)
+            marked = [rtype for rtype, *_ in parsed if rtype != "A"]
             # repeat markers are red in the reference layout; skip if the outlines themselves are red
             has_red = red[y0 + 6 : y1 - 6, x0 + 6 : x1 - 6].sum() > 50
-            if has_red != (rtype != "A"):
+            if has_red != bool(marked):
                 issues.append(
-                    f"{col[0]} {where}: red pixels={has_red} but prefix={rtype}; check the image"
+                    f"{where}: red pixels={has_red} but prefix={', '.join(marked) or 'A'}; check the image"
                 )
-            start, end = edge_to_time(y0, rows, True), edge_to_time(y1 - border, rows, False)
+            touches = any(b in parts for parts in shared.values())
+            times = []
+            for y, starts in ((y0, True), (y1 - border, False)):
+                # boxes that share an edge cover the break between them: the edge is no time there
+                between = break_beside(y, rows, starts) if touches else None
+                if between:
+                    y, *pause = between
+                    since, until = (f"{t // 60}:{t % 60:02d}" for t in pause)
+                    # on the 15-minute grid only a longer break holds a time of its own
+                    issues.append(
+                        f"{where}: {'INFO ' if pause[1] - pause[0] <= 15 else ''}"
+                        f"{'top' if starts else 'bottom'} edge in the break {since}-{until}, "
+                        f"read as {until if starts else since} ({names}); re-check edges"
+                    )
+                times.append(edge_to_time(y, rows, starts))
+            start, end = times
             dur = to_min(end["hour"], end["minute"]) - to_min(
                 start["hour"], start["minute"]
             )
             if dur <= 0:
                 issues.append(
-                    f"{col[0]} {where}: end {end['hour']}:{end['minute']:02d} is not after "
-                    f"start ({entry['name']}); the app refuses it - re-check edges"
+                    f"{where}: end {end['hour']}:{end['minute']:02d} is not after "
+                    f"start ({names}); the app refuses it - re-check edges"
                 )
             elif dur not in (90, 195):
                 issues.append(
-                    f"{col[0]} {where}: INFO unusual duration {dur} min ({entry['name']}); re-check edges"
+                    f"{where}: INFO unusual duration {dur} min ({names}); re-check edges"
                 )
-            rep = {"type": rtype, "day": col[0]}
-            if prof:
-                rep["professor"] = prof
-            if room:
-                rep["location"] = room
-            rep["startTime"], rep["endTime"] = start, end
-            item = {"repeat": rep, **entry, "onDemand": od}
-            if args.degree_program:
-                item["degreeProgram"] = args.degree_program
-            if brackets:
-                item["note"] = "; ".join(brackets)
-            result.append(item)
+            for rtype, entry, prof, room, od, brackets in parsed:
+                rep = {"type": rtype, "day": col[0]}
+                if prof:
+                    rep["professor"] = prof
+                if room:
+                    rep["location"] = room
+                rep["startTime"], rep["endTime"] = start, end
+                item = {"repeat": rep, **entry, "onDemand": od}
+                if args.degree_program:
+                    item["degreeProgram"] = args.degree_program
+                if brackets:
+                    item["note"] = "; ".join(brackets)
+                result.append(item)
 
         Image.open(png).save(outdir / f"{code}_page.png")
 

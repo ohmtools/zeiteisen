@@ -54,9 +54,9 @@ export function SuggestInput({ value, onValueChange, suggestions, ...props }: Pr
                   value={item}
                   className="flex w-full cursor-default items-baseline gap-2 rounded-sm px-3 py-2 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
                 >
-                  <span className="shrink-0">{item.value}</span>
+                  <span className="min-w-0 wrap-anywhere">{item.value}</span>
                   {item.hint && (
-                    <span className="min-w-0 truncate text-xs text-muted-foreground">
+                    <span className="min-w-0 shrink-99999 truncate text-xs text-muted-foreground">
                       {item.hint}
                     </span>
                   )}

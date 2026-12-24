@@ -37,7 +37,7 @@ X-Permitted-Cross-Domain-Policies = "none"
 # restored from a backup): the server answers 304 to every file that is not
 # newer than the browser's copy.
 [[advanced.headers]]
-source = "/{sw.js,sw-launch.js,catalog/**}"
+source = "/{sw.js,sw-launch.js,sw-refill.js,catalog/**}"
 [advanced.headers.headers]
 Cache-Control = "no-store"
 

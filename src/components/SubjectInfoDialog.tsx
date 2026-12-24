@@ -26,6 +26,7 @@ export function SubjectInfoDialog({
       title={shown ? localized(shown.name) : ""}
       description={shown && `${m.subject_info_code()}: ${shown.code}`}
       closeLabel={m.panel_close()}
+      className="wrap-anywhere"
       footer={
         <Button variant="ghost" onClick={onClose}>
           {m.close()}

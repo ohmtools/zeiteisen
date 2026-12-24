@@ -1,5 +1,6 @@
 import {
   CatalogKind,
+  type Catalog,
   degreeProgramOf,
   httpFetcher,
   type CatalogCache,
@@ -9,7 +10,9 @@ import {
   type FetchJson,
 } from "@/lib/primitives/catalog";
 import { degreeSchema, locationsSchema, type Locations } from "@/lib/primitives/meta";
+import { sameName } from "@/lib/primitives/name";
 import type { OwnDegreeFile } from "@/lib/primitives/storage";
+import type { DegreeProgram } from "@/lib/primitives/subject";
 
 export const DEFAULT_CATALOG_URL =
   (import.meta.env.VITE_CATALOG_URL as string | undefined) ?? "catalog/";
@@ -25,6 +28,13 @@ export function catalogFetcher(url: string | null): FetchJson {
 export function isOwnCatalog(url: string | null): boolean {
   const folder = (href: string) => href.replace(/\/$/, "");
   return url !== null && folder(url) !== folder(defaultCatalogHref());
+}
+
+export function degreePrograms(catalog: Catalog): DegreeProgram[] {
+  return catalog
+    .entries(CatalogKind.Degrees)
+    .map(degreeProgramOf)
+    .filter((program) => program !== null);
 }
 
 export function readableFiles(index: CatalogIndex, fetchJson: FetchJson): FetchJson {
@@ -53,12 +63,13 @@ export function catalogNews(
     const has = after.files[entry.path];
     return had !== undefined && has !== undefined && had.hash !== has.hash;
   };
-  const replaced = new Set(own.degrees.map((file) => file.name));
+  const replaced = (program: DegreeProgram) =>
+    own.degrees.some((file) => sameName(file.name, program));
   return {
     locations: own.locations === null && entries(CatalogKind.Locations).some(changed),
     degrees: entries(CatalogKind.Degrees).some((entry) => {
       const program = degreeProgramOf(entry);
-      return program !== null && !replaced.has(program) && changed(entry);
+      return program !== null && !replaced(program) && changed(entry);
     }),
   };
 }

@@ -8,6 +8,7 @@ vi.mock("@paraglide/runtime.js", async (original) => ({
 }));
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   setLocale.mockClear();
@@ -40,4 +41,29 @@ test("a language the browser refuses to keep does not reload the page, unsaved d
 test("a language the browser keeps is switched to", () => {
   expect(changeLocale("en")).toBe(true);
   expect(setLocale).toHaveBeenCalledWith("en");
+});
+
+test("another tab's language waits until the reload throws nothing away, this one is kept meanwhile", async () => {
+  vi.useFakeTimers();
+  const page = { stored: "en", open: true, reload: vi.fn(), window: new EventTarget() };
+  vi.stubGlobal("window", page.window);
+  vi.stubGlobal("location", { reload: page.reload });
+  vi.stubGlobal("document", {
+    activeElement: null,
+    querySelector: () => (page.open ? {} : null),
+  });
+  vi.doMock("@paraglide/runtime.js", async (original) => ({
+    ...(await original<typeof import("@paraglide/runtime.js")>()),
+    getLocaleForUrl: () => page.stored,
+  }));
+  vi.resetModules();
+  const { followLocaleOfOtherTabs, getLocale } = await import("@/i18n");
+  followLocaleOfOtherTabs();
+  page.stored = "de";
+  page.window.dispatchEvent(Object.assign(new Event("storage"), { key: null }));
+  expect(page.reload).not.toHaveBeenCalled();
+  expect(getLocale()).toBe("en");
+  page.open = false;
+  vi.advanceTimersByTime(1000);
+  expect(page.reload).toHaveBeenCalledOnce();
 });

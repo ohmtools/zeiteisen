@@ -16,7 +16,7 @@ import { toast } from "@/lib/ohmtools/toast";
 export function AppDialogs({
   profiles,
   catalog,
-  online,
+  catalogOffline,
   catalogSearching,
   catalogUnreachable,
   picking,
@@ -36,7 +36,7 @@ export function AppDialogs({
 }: {
   profiles: ReturnType<typeof useProfiles>;
   catalog: Catalog;
-  online: boolean;
+  catalogOffline: boolean;
   catalogSearching: boolean;
   catalogUnreachable: boolean;
   picking: "new-profile" | "add" | null;
@@ -102,7 +102,7 @@ export function AppDialogs({
         }}
         profiles={profiles.profiles}
         catalog={catalog}
-        offline={!online}
+        offline={catalogOffline}
         searching={catalogSearching}
         unreachable={catalogUnreachable}
         target={mode === "add" ? profiles.active : undefined}
@@ -137,7 +137,7 @@ export function AppDialogs({
         }}
         profiles={profiles.profiles}
         catalog={catalog}
-        offline={!online}
+        offline={catalogOffline}
         searching={catalogSearching}
         initial={linkPayload}
         onImport={(profile, unresolved) => {

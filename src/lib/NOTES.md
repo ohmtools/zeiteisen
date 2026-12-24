@@ -55,8 +55,8 @@ re-implements primitive logic.
   otherwise pass as locations). `backwardEvents` names a dates file's events
   that end before they start: no week shows them, the upload warns and loads
   the file all the same (refusing it would refuse files, stored dates and
-  backups that read today). `toastUploadError` = the settings' error
-  toast (zod details capped at 5 +
+  backups that read today). `toastUploadError` = the settings' and the
+  import's error toast (zod details capped at 5 +
   "n more"). Runs `z.config(de() | en())` once: zod/mini ships no locale, so
   messages read "Invalid input" wherever this module was not loaded; the
   primitives' own rules are worded here, by their message (`RULES`). Off the
@@ -71,7 +71,7 @@ re-implements primitive logic.
   `src/components/NOTES.md`; never for words; a stray `@[` before a link
   does not take it in), every piece with its offset in the text (links
   their end too); `toggleTask` changes the one box character;
-  `insertLine` / `insertInline` / `opensMention` are the insert bar's and
+  `insertLine` / `insertInline` / `typesMention` are the insert bar's and
   the picker's text edits. `notesFromFile` reads an uploaded notes file
   (UTF-8, line ends, limit).
 - `mentions.ts` — links from the notes to a Termin. A link matches a block
@@ -133,10 +133,10 @@ re-implements primitive logic.
   on `/s/` the built-in `catalog/` would miss.
   `MAX_SHARE_LENGTH` 1500; four real-size timetables stay far below.
   `decodeShareInput` takes a link out of a message too: from its `#v=` (a
-  hashtag may stand before it) to the next space, whatever base64url
-  never holds cut off its end (punctuation, quotes, `*`, also
-  percent-encoded). An opened link is read the same way: the full stop may
-  have been taken into it.
+  hashtag may stand before it) to the first character no link holds (a
+  space, a quote, the `]` of Markdown's `[link](link)`, also
+  percent-encoded), punctuation cut off its end. An opened link is read the
+  same way: the full stop may have been taken into it.
 - `download.ts` — Blob URL downloads. The URL is revoked after 10s: revoking
   in the same task as `click()` cancels the download in Chromium when several
   files are saved in one go.
@@ -189,7 +189,10 @@ re-implements primitive logic.
   of a broken storage, and sparing keys there is a risk (user decision). The
   caller reloads, like a restore. "Offline app files" (`deleteAppFiles`)
   unregisters the service worker and empties Cache Storage, so that reload
-  fetches every file from the server; the worker precaches again on it.
+  fetches every file from the server; the worker precaches again on it. One
+  another tab uses outlives that and would never be installed again: it is
+  told which files it held and fetches them anew (`public/sw-refill.js`,
+  imported into the generated worker by `vite.config.ts`).
   Everything ticked = a first visit.
   `resetAndReload` is the one way to do it, for the settings' dialog and
   the error screen alike; like a restore, it lets no catalog refresh land
@@ -197,7 +200,12 @@ re-implements primitive logic.
 - `reload.ts` — `reloadNewest`: "Reload" of the update toast and the error
   screen. Lets a waiting new version take over first, also on a page no
   service worker controls (`src/NOTES.md`). `reloadLosesNothing` and
-  `inputAtStake` ask the DOM what a reload nobody asked for would throw away.
+  `inputAtStake` ask the DOM what a reload nobody asked for would throw away;
+  `reloadForMissingPart` is such a reload (`src/NOTES.md`).
+  `reloadOnceNothingIsLost` asks once a second while one waits (another tab's
+  language), never otherwise.
+- `newVersion.ts` — `watchForNewVersion`: tells `UpdatePrompt` of every worker
+  installed after the page's own (`src/NOTES.md`).
 - `retired.ts` — keys no version reads any more, dropped on start
   (`main.tsx`): `tt.notesstrip.v1`, the desktop notes strip's height and
   folding, which the notes panel replaced with nothing to carry over (user
@@ -205,9 +213,12 @@ re-implements primitive logic.
   older version that wrote it again.
 - `focus.ts` — `closingPopupMayMoveFocus`: a closing popup moves the focus only while it
   holds it or nothing does (`src/components/NOTES.md`, the details).
-  `catchLostFocus`: what had the focus is gone with the action itself (a
-  timetable's pen after a rename, "Unlock"), so no popup can give it back; it
-  waits for a popup's exit animation and leaves a focus that found its way.
+  `catchLostFocus`: what had the focus is gone with the action itself
+  ("Unlock"); it leaves a focus that found its way. `focusAfterDialog`: what
+  opened a dialog may be gone as that closes (a timetable's pen after a
+  rename), and the dialog would then give the focus to whatever had it before;
+  taken during the exit animation, the focus stays. Both scroll to it only by
+  keyboard: after a press the list stays where it is.
 - `persist.ts` — `navigator.storage.persist()` once per page load, after the
   first real write (not the load-time rewrite: Firefox prompts).
 - `view.ts` — the app opens on Current week while what is left of the shown
@@ -229,8 +240,9 @@ re-implements primitive logic.
   the phone shows Sunday's own list ("Other"). The phone's day turns to the
   next one at 19:00 (user decision), a day pick holds until the next 19:00,
   Saturday evening's until midnight (the day turns to the Monday ahead then);
-  in a week the user picked, as long as that pick, so the day does not move
-  there with the clock. A week pick takes the day pick along; it is held as
+  in a week the user picked, as long as that pick. Without a day pick such a
+  week keeps the day the clock said as the user went there (`phoneDay`), so
+  the day never moves there with the clock. A week pick takes the day pick along; it is held as
   its Monday's date, so a device changing its time zone stays in that week.
   The shown week is epoch ms, so what depends on it is not recomputed on every tick of
   `useNow`.
@@ -248,12 +260,17 @@ re-implements primitive logic.
   the old dates, sources and cache back over it.
 - `profileState.ts` — `useProfiles`' state moves: load, another tab's write
   (keep this tab's active profile, follow a rename, else the first, else a
-  fresh default), rename, delete, and what "Undo" brings back. A deleted
+  fresh default), save, rename, delete, and what "Undo" brings back. A deleted
   class's compares the timetable by content: another tab's write makes every
   object new, also of timetables it left alone.
 - `degrees.ts` / `ownDegrees.ts` — own degree file names follow the name
   rule: unique in any case; a name matching a catalog file in another case
-  takes its spelling (subjects look it up exactly), so it really replaces it.
+  takes its spelling, so it really replaces it: on upload, and as the lookup
+  tables are built (`inCatalogSpelling`) for one uploaded while the catalog was
+  not there, unless the catalog lists its exact name too; what is stored
+  stays. A subject finds its file in any case, the exact spelling first
+  (`programIn`): without a catalog nothing else would bring an own `b-ei` and a
+  class of `B-EI` together.
   Two modules so the settings' check stays out of the first load.
 - `link.ts` — tree ↔ grid: a group cell's `indexes` meet a block's timetable
   name + index.

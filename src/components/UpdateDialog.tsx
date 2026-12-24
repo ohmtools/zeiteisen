@@ -95,7 +95,7 @@ export function UpdateDialog({ timetable, catalog, locked, onOpenChange, onRepla
       description={entry ? m.update_from_catalog({ file: entry.path }) : ""}
       closeLabel={m.panel_close()}
       // The three German buttons do not fit a dialog's 28rem.
-      className="compact:max-w-[min(32rem,calc(100%-2rem))]"
+      className="wrap-anywhere compact:max-w-[min(32rem,calc(100%-2rem))]"
       footer={
         <>
           <Button variant="ghost" onClick={later}>

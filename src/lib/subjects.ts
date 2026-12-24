@@ -14,6 +14,7 @@ import {
   type Time,
 } from "@/lib/primitives/subject";
 import { getLocale, localized, m } from "@/i18n";
+import { sameName } from "@/lib/primitives/name";
 import { DAYS, dayOf } from "@/lib/primitives/week";
 import {
   degreeTableOf,
@@ -28,8 +29,21 @@ export function subjectName(
   degreeProgram: DegreeProgram | undefined,
   tables: Overrides["degrees"],
 ): string {
-  const table = degreeTableOf(degreeProgram, tables);
+  const table = degreeTableOf(programIn(tables, degreeProgram), tables);
   return table ? nameIn(name, table) : name;
+}
+
+// Up to where a browser may first wrap the name, `null` where it may not.
+export function firstPart(name: string): string | null {
+  return name.match(/^[^\s–-]+(?:[–-]|(?=\s))/)?.[0] ?? null;
+}
+
+export function programIn(
+  tables: Overrides["degrees"],
+  degreeProgram: DegreeProgram | undefined,
+): DegreeProgram | undefined {
+  if (!degreeProgram || degreeProgram in tables) return degreeProgram;
+  return Object.keys(tables).find((program) => sameName(program, degreeProgram));
 }
 
 function nameIn(name: string, table: DegreeTable): string {

@@ -11,7 +11,10 @@ goes through primitives `storage.ts`.
   name (the dialogs check first; this is the guard behind them). Deleting the
   last profile starts a fresh default. Toasts fire outside state updaters (an
   updater may run twice). A write carries every timetable (~25 KB each); a
-  browser that refuses it gets ONE `upload_error_storage` toast. Profiles
+  browser that refuses it gets ONE `upload_error_storage` toast until a write
+  succeeds or another tab's profiles are taken over. The active profile's
+  name is written only if storage holds that profile (`saveState`): after a
+  refused copy the next start opened the first profile. Profiles
   taken over from another tab are not written back, nor this tab's active
   profile with them: that put the idle tab's active profile over the one
   the user had just chosen elsewhere (or a restored backup's), so the next
@@ -26,15 +29,18 @@ goes through primitives `storage.ts`.
   (`useStorageSync`, the `storage` event): otherwise a second open tab's next
   write throws away what the first saved (a restored backup too). All
   settings and data are synced (user decision); the language too, by a reload
-  (`src/NOTES.md`). Only `useInstallHint`'s one-time flag is left out: it is
-  read once, on the page's first render. A page back from the back/forward
-  cache missed those events: `useStorageSync` reads its keys again on
+  as soon as that loses nothing (`src/NOTES.md`). Only `useInstallHint`'s
+  one-time flag is left out: it is read once, on the page's first render. A
+  page back from the back/forward cache missed those events: `useStorageSync` reads its keys again on
   `pageshow` (`persisted`); Chromium delivers them late, on the return, so for
   the language and `useOnline` this is only a safeguard for browsers that drop
   them. Profiles keep this tab's active
   profile while it exists. A tab that takes a change over does not act on it
   again: what the change brought along (the drop of the old catalog) was
   written by the tab it came from, and arrives the same way.
+- What the user set and the browser refused to store lives in this tab alone:
+  every hook tells `setUnsaved` (`@/lib/reload`), so no reload the user did
+  not ask for takes it away.
 - `useSemesterDates` — `tt.dates.v1`, one dates file at a time. A hand upload
   sets `datesManual`, so the catalog keeps its hands off until the user asks
   for the catalog dates again. A refused dates file is a toast with zod's
@@ -59,13 +65,14 @@ goes through primitives `storage.ts`.
   are used INSTEAD of the catalog's ("Use catalog locations" drops the file;
   the catalog's copy stays cached, never shown or toasted meanwhile). Own
   degree files are several files, each REPLACING the catalog file of the
-  same name, never merged (user decision; `useCatalog` builds one
+  same name (in any case), never merged (user decision; `useCatalog` builds one
   table per file, keyed by `degreeProgram`):
   `readDegrees` checks picked files without storing them, `addDegrees`
   stores them under the names the user gave (settings dialog, file name
   without `.degree` filled in); a held name, in any case, is replaced and moves last,
   removing goes by name. Both start from the files the app holds, not from
-  storage: one whose write was refused stays until the reload. Upload toasts
+  storage: one whose write was refused stays until the reload, also while
+  another tab writes the other key (each is synced on its own). Upload toasts
   say the catalog never touches own files.
 - `useCatalogSources` — `tt.sources.v1` (where the dates came from,
   `datesManual`), `tt.catalogmode.v1` (the settings' cycling "Catalog":
@@ -73,7 +80,9 @@ goes through primitives `storage.ts`.
   another tab installed are toasted here (`catalogDatesNews`), with the id
   of `useSemesterDates`' own toast, so a tab never says it twice. A refused
   write of mode or URL is toasted (`upload_error_storage`, worded for every
-  write), and the URL dialog then says nothing of a saved URL.
+  write), and the URL dialog then says nothing of a saved URL. It stays set
+  here until the reload or until another tab writes that very key (each of the
+  three is synced on its own).
 - `useCatalog` — `tt.catalog.v1`. Its scheduling and the drop-on-switch
   rule are plain code in `@/lib/refresh` (tested there). Renders from cache, refreshes on every page
   load, every 5 minutes while visible, on becoming visible again (unless the
@@ -104,7 +113,8 @@ goes through primitives `storage.ts`.
   or renamed since (`frozenIndex`). **Timetables are never
   auto-updated**: the catalog only offers, on the user's click.
 - `useNotes` — `tt.notes.v1`, written on every change (no debounce: a few
-  KB of text). A refused write toasts once until a write succeeds again.
+  KB of text). A refused write toasts once until a write succeeds again or
+  another tab's notes are taken over: nothing unsaved is left here then.
 - `useNow` — owns nothing: the time, every minute and at once when the page
   comes back (`visibilitychange`, `pageshow`): a phone app resumed the next
   morning showed yesterday's day for up to a minute.
@@ -112,10 +122,14 @@ goes through primitives `storage.ts`.
   last one it had. A popup is on screen for its exit animation after the state
   behind it is gone; without this it showed its empty state on the way out
   ("Update for ", "in the backup: 0", the new profile's name as taken).
+- `useInitialFocus` — owns nothing: a dialog's field for `initialFocus`, none
+  once the device was turned: the dialog is then built anew, and would take the
+  focus to its first field, scroll there and bring up the keyboard.
 - `useBlockFocus` — owns nothing: gives the focus back to the grid block whose
   details opened a dialog (editor, "Copy class", module description) once it
   closes, to the block standing for it after a save (another day, a collected
-  block), else to the grid. The popups cannot: what had the focus before them
+  block), else to the grid; where a panel's sheet or page covers that (the
+  screen was turned), to the panel. The popups cannot: what had the focus before them
   was in the details, gone by then, a tap never focuses a block, and a page
   on phones gives nothing back.
 - `useSlideOnChange` — owns nothing: calls back with the direction a number
@@ -124,7 +138,11 @@ goes through primitives `storage.ts`.
 - `useOnline` — owns nothing; only explains the catalog, nothing waits on it.
   Read again on `pageshow` (above).
 - `useShareLink` — `useStripSharedUrl` (App) strips the address bar once the
-  import dialog closes: the URL never mirrors state. `useReloadOnNewLink`
+  import dialog closes: the URL never mirrors state. `useOpenedLink` (App)
+  hands the import dialog the link the page was opened with, or switches to
+  the profile that holds it already (`linkHolder`, the active one first),
+  while rendering: the grid never shows the other profile first. Only an
+  opened link hashes the timetables. `useReloadOnNewLink`
   (App): another link opened in the same tab changes the hash alone, which
   loads nothing, so the page reloads to read it. `shareLinkOf` builds the
   link button's URL in `ExportButtons`, not in App: encoding hashes every

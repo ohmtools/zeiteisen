@@ -3,14 +3,17 @@ import { Download, Trash2 } from "lucide-react";
 import { m } from "@/i18n";
 import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { brokenField, problemId } from "@/components/brokenField";
 import { useWhileOpen } from "@/hooks/useWhileOpen";
 import type { Backup, OwnDegreeFile } from "@/lib/primitives/storage";
 import { downloadBackup } from "@/lib/backup";
 import { resetAndReload, type DataPart } from "@/lib/reset";
 import { catalogUrlOf } from "@/components/catalogUrl";
 import { DataPartsList } from "@/components/DataParts";
+import { useInitialFocus } from "@/hooks/useInitialFocus";
 import { appRoot } from "@/lib/catalog";
 import { degreeNames, type DegreeName } from "@/lib/degrees";
 import { toast } from "@/lib/ohmtools/toast";
@@ -94,6 +97,7 @@ export function DegreeNamesDialog({
   const files = useWhileOpen(open, picked);
   const held = useWhileOpen(open, loaded);
   const field = useRef<HTMLInputElement>(null);
+  const initialFocus = useInitialFocus(open, field);
   const [names, setNames] = useState(() => files.map((file) => file.name));
   const [shown, setShown] = useState(files);
   if (shown !== files) {
@@ -121,10 +125,11 @@ export function DegreeNamesDialog({
         if (!next) onClose();
       }}
       onCancel={onClose}
-      initialFocus={field}
+      initialFocus={initialFocus}
       title={m.degree_names_title()}
       description={m.degree_names_text()}
       closeLabel={m.panel_close()}
+      className="wrap-anywhere"
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
@@ -162,11 +167,7 @@ export function DegreeNamesDialog({
 
 function DegreeNameNote({ id, checked }: { id: string; checked: DegreeName }) {
   if (checked.problem) {
-    return (
-      <p id={id} className="text-sm text-destructive">
-        {checked.problem}
-      </p>
-    );
+    return <FieldError id={id}>{checked.problem}</FieldError>;
   }
   if (!checked.replaces) return null;
   return (
@@ -248,6 +249,7 @@ export function CatalogUrlDialog({
   onSave: (url: string | null) => boolean;
 }) {
   const field = useRef<HTMLInputElement>(null);
+  const initialFocus = useInitialFocus(open, field);
   const [value, setValue] = useState(url ?? "");
   const [wasOpen, setWasOpen] = useState(open);
   if (wasOpen !== open) {
@@ -270,7 +272,7 @@ export function CatalogUrlDialog({
       open={open}
       onOpenChange={onOpenChange}
       onCancel={() => onOpenChange(false)}
-      initialFocus={field}
+      initialFocus={initialFocus}
       title={m.catalog_url_title()}
       description={m.catalog_url_text()}
       closeLabel={m.panel_close()}
@@ -301,13 +303,15 @@ export function CatalogUrlDialog({
           type="url"
           value={value}
           placeholder={new URL(defaultUrl, appRoot()).href}
-          aria-invalid={invalid || undefined}
+          {...brokenField("catalog-url", invalid)}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !invalid) save(typed);
           }}
         />
-        {invalid && <p className="text-sm text-destructive">{m.catalog_url_invalid()}</p>}
+        {invalid && (
+          <FieldError id={problemId("catalog-url")}>{m.catalog_url_invalid()}</FieldError>
+        )}
       </div>
     </Popup>
   );

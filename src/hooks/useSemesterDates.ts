@@ -1,8 +1,9 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useStorageSync } from "@/hooks/useStorageSync";
 import { requestPersistence } from "@/lib/persist";
 import { toast } from "@/lib/ohmtools/toast";
 import { isLeaving, watchStoredSetting } from "@/lib/refresh";
+import { setUnsaved as holdReload } from "@/lib/reload";
 import { loadUpload } from "@/lib/uploader";
 import { m } from "@/i18n";
 import {
@@ -28,6 +29,7 @@ export function useSemesterDates(sources: Sources) {
   const [dates, setDates] = useState<SemesterDates | null>(loadDates);
   const [unsaved, setUnsaved] = useState<"own" | "catalog" | null>(null);
   const unsavedOwn = unsaved === "own";
+  useEffect(() => holdReload("dates", unsavedOwn), [unsavedOwn]);
   useStorageSync([DATES_KEY], () => {
     setDates(loadDates());
     setUnsaved(null);

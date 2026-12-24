@@ -36,20 +36,27 @@
   the files it started with, until ANY tab uses "Reload": the new worker then
   takes over all of them and drops the old files. The other tabs reload by
   themselves only if nothing is lost (`reloadLosesNothing`: no dialog, area
-  or page of the shell open, no field focused, nothing the browser refused to
-  store); otherwise the toast stays, or comes back, and they reload when the
-  user asks (user decision, 2026-12-22). So that a form open there can still
+  or page of the shell open, no field focused, no "Undo" on offer, nothing the
+  browser refused to store); otherwise the toast stays, or comes back, and
+  they reload when the user asks (user decision, 2026-12-22). So that a form open there can still
   be finished, `UpdatePrompt` loads the remaining chunks when it shows the
   toast, while the old worker still has them; a new lazy chunk a form needs
   belongs in that list. "Reload" is `reloadNewest` (`@/lib/reload`), not
   the plugin's `updateServiceWorker`: that one reloads only a page a worker
-  controls, which the very first visit is not. Besides the browser's own check on every start,
-  it asks again when the page becomes visible or stays open, at most once an
-  hour. Should a chunk still go missing (the user cleared the caches, or a
-  tab from before this), `main.tsx` reloads on `vite:preloadError` (at most
-  once a minute, and not while a dialog with a text field is open or a field
-  is focused: the calendar then says so in its place, an upload in a toast),
-  and `ErrorBoundary` around App shows a reload button
+  controls, which the very first visit is not. For the same reason the toast
+  does not wait for the plugin alone (`waiting`: without a controlled page the
+  new worker never waits): `watchForNewVersion` (`@/lib/newVersion`) offers
+  every version found after the page's own, also the next one after a toast
+  wiped away. Besides the browser's own check on every start, it asks again
+  when the page becomes visible or stays open, at most once an hour. Should a chunk still go missing (the user cleared the caches, or a
+  tab from before this) or never come (the first visit goes offline before the
+  worker has the files), `reloadForMissingPart` reloads on `vite:preloadError`
+  (at most once a minute, not while a dialog with a text field is open or a
+  field is focused, and only once a request for the page itself is answered,
+  or the browser's error page would replace the running app; `navigator.onLine`
+  misses dead Wi-Fi). Without a reload the calendar says so in its place, an
+  upload or export in a toast, and the next click asks for the part again.
+  `ErrorBoundary` around App shows a reload button
   instead of a blank page if that is not enough, with backup and "Delete
   data…" from the deferred chunk below it (`components/NOTES.md`). Its
   reload is the same `reloadNewest`, which lets a waiting new version take
@@ -79,8 +86,10 @@
   the import one must work before a profile holds anything. A link opened
   directly is read on the first render; `useStripSharedUrl` strips the URL when the
   import dialog closes (import or cancel), so a reload keeps the link; a link
-  some profile already shares exactly opens no dialog. One that does not
-  read (cut short, from a newer version) is a toast, not silence.
+  some profile already shares exactly opens no dialog: the app switches to
+  that profile and a toast names it; if the active one does, nothing happens.
+  One that does not read (cut short, from a newer version) is a toast, not
+  silence.
 - Toasts only through the design's `@/lib/ohmtools/toast` (sonner's
   `toast`), never `sonner` directly. A toast fired before `AppShell`'s
   toaster subscribed is replayed by sonner, so the state hooks may toast
@@ -107,7 +116,8 @@
   is safe only because every locale change reloads: `changeLocale` (not where the browser
   refuses to store the choice: the reload would bring the old language back
   and take what was never saved along), another tab's switch (`followLocaleOfOtherTabs`, from `main.tsx`, which compares with
-  the same uncached resolver), a restored backup and "Delete data…".
+  the same uncached resolver; it waits, the old language kept, until the reload
+  loses nothing: `reloadOnceNothingIsLost`), a restored backup and "Delete data…".
   Anything new that changes the locale without a reload breaks this.
 - A `{count}` that can be 1 is a plural variant (`declarations`,
   `countPlural=one` / `other`, see `picker_added`), not a second message.

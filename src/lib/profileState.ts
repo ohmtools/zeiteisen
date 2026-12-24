@@ -1,6 +1,7 @@
 import { m } from "@/i18n";
 import { nameTaken, profileByName, type Profile, type ProfileName } from "@/lib/primitives/profile";
 import { normalizeName, sameName, uniqueName } from "@/lib/primitives/name";
+import { loadProfiles, saveActive, saveProfiles } from "@/lib/primitives/storage";
 import { sameSubject, type Subjects } from "@/lib/primitives/subject";
 import type { Timetable, TimetableSubjectExtra } from "@/lib/primitives/timetable";
 
@@ -29,6 +30,12 @@ export function initialState(profiles: Profile[], stored: ProfileName | null): P
 export function syncedState(previous: ProfilesState, profiles: Profile[]): ProfilesState {
   const next = { profiles, active: followActive(previous, profiles) };
   return profileByName(profiles, next.active) ? next : withDefault(next);
+}
+
+export function saveState(profiles: readonly Profile[], active: ProfileName): boolean {
+  const saved = saveProfiles(profiles);
+  if (active && (saved || profileByName(loadProfiles(), active))) saveActive(active);
+  return saved;
 }
 
 export function renamedIn<T extends { name: string }>(

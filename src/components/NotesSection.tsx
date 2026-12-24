@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useEffectEvent,
   useId,
   useImperativeHandle,
   useLayoutEffect,
@@ -29,6 +30,7 @@ import {
 import { parseISO } from "date-fns";
 import { cn } from "cn";
 import { getLocale, m } from "@/i18n";
+import { brokenField, problemId } from "@/components/brokenField";
 import { MentionPicker } from "@/components/MentionPicker";
 import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
@@ -37,7 +39,9 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useKeyboardInset } from "@/hooks/useKeyboardInset";
+import { useStorageSync } from "@/hooks/useStorageSync";
 import { dayStamp, downloadText } from "@/lib/download";
+import { catchLostFocus, popupOver } from "@/lib/focus";
 import { kindClass } from "@/lib/kinds";
 import {
   EMPTY_PICKER,
@@ -63,17 +67,19 @@ import {
   linkHref,
   linkRange,
   movedRange,
+  movedSelection,
   notesFromFile,
   notesLines,
-  opensMention,
   toggleTask,
+  typesMention,
   type NotesPiece,
 } from "@/lib/notes";
+import { reducedMotion } from "@/lib/ohmtools/motion";
 import { currentStep, useStep } from "@/lib/ohmtools/steps";
 import { toast } from "@/lib/ohmtools/toast";
 import type { SemesterDates } from "@/lib/primitives/meta";
 import { formatTime } from "@/lib/primitives/subject";
-import { MAX_NOTES_LENGTH } from "@/lib/primitives/storage";
+import { loadNotes, MAX_NOTES_LENGTH, NOTES_KEY } from "@/lib/primitives/storage";
 import type { Timetable } from "@/lib/primitives/timetable";
 import type { Entry } from "@/lib/layout";
 import { dayDateLabel, shortDate } from "@/lib/subjects";
@@ -96,6 +102,14 @@ type LinkTarget = { from: number; to: number; notes: string } | null;
 type LinkFields = { text: string; url: string; checked: boolean };
 
 type Caret = { from?: number; at: number; scrollTop: number | null };
+
+type Shown = {
+  fontSize: string;
+  lineHeight: string;
+  width: number;
+  height: number;
+  scrollTop: number;
+};
 
 export function NotesSection({
   ref,
@@ -149,6 +163,12 @@ export function NotesSection({
     const moved = movedRange(linking.target.notes, notes, linking.target);
     setLinking({ ...linking, target: moved && { ...moved, notes } });
   }
+  // Only the view has the line to scroll to, and the text area's own blur leaves it too late.
+  const [revealed, setRevealed] = useState(reveal);
+  if (revealed !== reveal) {
+    setRevealed(reveal);
+    if (reveal) setEditing(false);
+  }
   const inserting = (picking?.at ?? linking?.target ?? null) !== null;
   const showTextarea = editing || inserting || notes === "";
   useLayoutEffect(() => {
@@ -183,21 +203,68 @@ export function NotesSection({
     if (caret.scrollTop !== null) revealCaret(textarea);
   });
 
+  // Read as the other tab writes: with the new text the browser puts the caret at the end.
+  const overwritten = useRef<{ from: number; to: number; notes: string; seen: boolean } | null>(
+    null,
+  );
+  useStorageSync([NOTES_KEY], () => {
+    const textarea = textareaRef.current;
+    if (!textarea || document.activeElement !== textarea) return;
+    // Not `notes`: the next change may come before this has rendered for the last one.
+    const { selectionStart: from, selectionEnd: to, value } = textarea;
+    overwritten.current =
+      loadNotes() === value
+        ? null
+        : { from, to, notes: value, seen: caretInSight(textarea, shownIn(textarea)) };
+  });
+  useLayoutEffect(() => {
+    const before = overwritten.current;
+    const textarea = textareaRef.current;
+    overwritten.current = null;
+    if (!before || !textarea) return;
+    const { from, to } = movedSelection(before.notes, notes, before);
+    textarea.setSelectionRange(from, to);
+    if (before.seen) revealCaret(textarea);
+  }, [notes]);
+
   useEffect(() => {
     if (!reveal) return;
-    const frame = requestAnimationFrame(() =>
+    const frame = requestAnimationFrame(() => {
       viewRef.current
         ?.querySelector(`[data-line="${reveal.start}"]`)
-        ?.scrollIntoView({ block: "center", behavior: "smooth" }),
-    );
+        ?.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+      // The view itself would start editing.
+      const root = rootRef.current;
+      if (!root?.contains(document.activeElement)) root?.focus({ preventScroll: true });
+    });
     return () => cancelAnimationFrame(frame);
   }, [reveal]);
 
-  // Setting the selection again scrolls the caret back into view.
+  const keepCaretInSight = useEffectEvent((textarea: HTMLTextAreaElement, before: Shown) => {
+    if (editing && caretInSight(textarea, before)) revealCaret(textarea);
+  });
+  // The keyboard and a turn of the device leave the text area another size.
   useEffect(() => {
     const textarea = textareaRef.current;
-    if (keyboard && textarea && document.activeElement === textarea) revealCaret(textarea);
-  }, [keyboard]);
+    if (!textarea) return;
+    let shown = shownIn(textarea);
+    const observer = new ResizeObserver(() => {
+      if (textarea.clientHeight === 0) return;
+      keepCaretInSight(textarea, shown);
+      shown = shownIn(textarea);
+    });
+    observer.observe(textarea);
+    const onScroll = () => {
+      const now = shownIn(textarea);
+      // Else the new size scrolled it, before the observer was told.
+      if (now.width === shown.width && now.height === shown.height) shown = now;
+    };
+    textarea.addEventListener("scroll", onScroll);
+    return () => {
+      observer.disconnect();
+      textarea.removeEventListener("scroll", onScroll);
+    };
+  }, [showTextarea]);
 
   // The browser keeps one undo list for the whole page: a popup's field would
   // go on into the notes behind it.
@@ -223,6 +290,10 @@ export function NotesSection({
       textarea.setSelectionRange(at, at);
       if (scrollTop === null) textarea.scrollTop = textarea.scrollHeight;
     }
+  };
+
+  const stopEditing = () => {
+    if (document.activeElement !== textareaRef.current) setEditing(false);
   };
 
   useImperativeHandle(ref, () => ({ edit: (at) => startEditing(at ?? notes.length, null) }));
@@ -341,6 +412,11 @@ export function NotesSection({
     onSelectProfile,
     onReplace: (start, length, text) =>
       onChange(notes.slice(0, start) + text + notes.slice(start + length)),
+    refocus: (start) =>
+      catchLostFocus(
+        () => rootRef.current,
+        () => viewRef.current?.querySelector<HTMLElement>(`button[data-start="${start}"]`) ?? null,
+      ),
   };
 
   const keepFocus = (event: React.MouseEvent) => event.preventDefault();
@@ -437,9 +513,9 @@ export function NotesSection({
           onChange={(event) => {
             const value = event.target.value;
             const at = event.target.selectionStart - 1;
+            overwritten.current = null;
             onChange(value);
-            const typed = !(event.nativeEvent as InputEvent).inputType?.startsWith("history");
-            if (typed && value.length === notes.length + 1 && opensMention(value, at))
+            if (typesMention(notes, value, at, event.nativeEvent as InputEvent))
               openPicker({ at, replace: 1, notes: value });
           }}
           onFocus={() => setEditing(true)}
@@ -449,7 +525,9 @@ export function NotesSection({
             // Turned: the sidebar is hidden before the text area moves to the next step.
             if (event.currentTarget.offsetParent === null) return;
             scrolledTo.current = event.currentTarget.scrollTop;
-            setEditing(false);
+            // Gone before the focus has arrived elsewhere, the sheet would call it back.
+            if (event.relatedTarget) setTimeout(stopEditing);
+            else stopEditing();
           }}
           onKeyDown={(event) => {
             if (event.key !== "Escape") return;
@@ -457,9 +535,10 @@ export function NotesSection({
             // The sheet's own Escape heeds no `preventDefault`.
             event.stopPropagation();
             event.currentTarget.blur();
+            const root = rootRef.current;
             // Beside the grid only: a sheet would close, a page keeps it inert.
             if (currentStep() === "wide") onLeave();
-            else rootRef.current?.focus({ preventScroll: true });
+            else if (root) (popupOver(root) ?? root).focus({ preventScroll: true });
           }}
           className="min-h-0 flex-1 resize-none field-sizing-fixed"
         />
@@ -611,6 +690,8 @@ function LinkForm({
           spellCheck={false}
           enterKeyHint="done"
           placeholder="https://…"
+          {...brokenField(`${id}-url`, checked && !valid)}
+          // Without it the browser calls an address without "https://" invalid.
           aria-invalid={checked && !valid}
           className={cn("font-mono", narrow && "h-11")}
           value={url}
@@ -622,7 +703,9 @@ function LinkForm({
             insert();
           }}
         />
-        {checked && !valid && <FieldError>{m.notes_link_invalid()}</FieldError>}
+        {checked && !valid && (
+          <FieldError id={problemId(`${id}-url`)}>{m.notes_link_invalid()}</FieldError>
+        )}
       </Field>
       <Button
         disabled={checked && !valid}
@@ -735,6 +818,7 @@ type Links = {
   today: Date;
   onJump: (mention: MentionTarget) => void;
   onReplace: (start: number, length: number, text: string) => void;
+  refocus: (start: number) => void;
 };
 
 // One text node per element: `caretAt` adds the offset in it to `data-start`.
@@ -817,6 +901,7 @@ function MentionChip({
     return (
       <NoticeChip
         mention={mention}
+        refocus={links.refocus}
         tone="muted"
         past={past}
         icon={<CircleSlash />}
@@ -847,6 +932,7 @@ function MentionChip({
     return (
       <NoticeChip
         mention={mention}
+        refocus={links.refocus}
         tone="red"
         past={past}
         icon={<CircleAlert />}
@@ -874,6 +960,7 @@ function MentionChip({
   return (
     <NoticeChip
       mention={mention}
+      refocus={links.refocus}
       tone="red"
       past={past}
       icon={<CircleAlert />}
@@ -943,6 +1030,7 @@ const STRUCK = "line-through decoration-[1.5px] *:line-through *:decoration-[1.5
 
 function NoticeChip({
   mention,
+  refocus,
   tone,
   past,
   icon,
@@ -951,6 +1039,7 @@ function NoticeChip({
   actions,
 }: {
   mention: Extract<NotesPiece, { kind: "mention" }>;
+  refocus: Links["refocus"];
   tone: "muted" | "red";
   past: boolean;
   icon: ReactNode;
@@ -968,7 +1057,7 @@ function NoticeChip({
       title={title}
       titleHidden
       align="start"
-      className="gap-3 compact:w-80"
+      className="gap-3 wrap-anywhere compact:w-80"
       trigger={
         <button
           type="button"
@@ -1013,16 +1102,20 @@ function NoticeChip({
           <Button
             key={i}
             variant="ghost"
-            className="justify-start gap-2 px-2"
+            className="h-auto min-h-9 justify-start gap-2 px-2 py-1.5 text-left whitespace-normal"
             onClick={() => {
               setOpen(false);
               action.run();
+              // The chip goes with its action: no popup can give the focus back to it.
+              refocus(mention.start);
             }}
           >
             {action.icon}
             {action.label}
             {action.detail && (
-              <span className="font-mono text-xs text-muted-foreground">{action.detail}</span>
+              <span className="shrink-99999 font-mono text-xs text-muted-foreground">
+                {action.detail}
+              </span>
             )}
           </Button>
         ))}
@@ -1039,23 +1132,38 @@ function typeOver(textarea: HTMLTextAreaElement, text: string): boolean {
   return document.execCommand("insertText", false, inserted) && textarea.value === text;
 }
 
-// `setSelectionRange` does not scroll in Chromium, and nothing tells where the
-// caret is: a hidden copy with the text up to it is measured.
-function revealCaret(textarea: HTMLTextAreaElement) {
-  const { value, selectionEnd, offsetWidth, clientHeight, scrollTop } = textarea;
+function shownIn(textarea: HTMLTextAreaElement): Shown {
+  const { fontSize, lineHeight } = getComputedStyle(textarea);
+  const { offsetWidth: width, clientHeight: height, scrollTop } = textarea;
+  return { fontSize, lineHeight, width, height, scrollTop };
+}
+
+// Nothing tells where the caret is: a hidden copy with the text up to it is measured.
+function caretLine(textarea: HTMLTextAreaElement, { fontSize, lineHeight, width }: Shown) {
+  const { value, selectionEnd } = textarea;
   const copy = textarea.cloneNode() as HTMLTextAreaElement;
   copy.removeAttribute("aria-label");
-  copy.style.cssText = `position:fixed;visibility:hidden;width:${offsetWidth}px;height:0;min-height:0;overflow-y:scroll`;
+  copy.style.cssText = `position:fixed;visibility:hidden;width:${width}px;height:0;min-height:0;overflow-y:scroll;font-size:${fontSize};line-height:${lineHeight}`;
   const word = /^\S*/.exec(value.slice(selectionEnd))![0];
   copy.value = value.slice(0, selectionEnd) + word;
   textarea.after(copy);
-  const { lineHeight, paddingTop } = getComputedStyle(textarea);
-  const padding = Number.parseFloat(paddingTop);
+  const padding = Number.parseFloat(getComputedStyle(textarea).paddingTop);
   const bottom = copy.scrollHeight - padding;
   copy.remove();
-  const top = bottom - Number.parseFloat(lineHeight);
-  if (bottom > scrollTop + clientHeight) textarea.scrollTop = bottom + padding - clientHeight;
-  else if (top < scrollTop) textarea.scrollTop = top - padding;
+  return { top: bottom - Number.parseFloat(lineHeight), bottom, padding };
+}
+
+function caretInSight(textarea: HTMLTextAreaElement, shown: Shown): boolean {
+  const { top, bottom } = caretLine(textarea, shown);
+  return bottom > shown.scrollTop && top < shown.scrollTop + shown.height;
+}
+
+// `setSelectionRange` does not scroll in Chromium.
+function revealCaret(textarea: HTMLTextAreaElement) {
+  const shown = shownIn(textarea);
+  const { top, bottom, padding } = caretLine(textarea, shown);
+  if (bottom > shown.scrollTop + shown.height) textarea.scrollTop = bottom + padding - shown.height;
+  else if (top < shown.scrollTop) textarea.scrollTop = top - padding;
 }
 
 function lineEnd(notes: string, start: number): number {

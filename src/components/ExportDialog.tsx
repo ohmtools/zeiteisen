@@ -3,8 +3,9 @@ import { addMonths, parseISO } from "date-fns";
 import { m } from "@/i18n";
 import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
-import { Field, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { brokenField, problemId } from "@/components/brokenField";
 import type { DateRange } from "@/lib/primitives/occurrence";
 import { isoDay } from "@/lib/primitives/week";
 import { isClassDate } from "@/lib/subjects";
@@ -13,10 +14,11 @@ type PickerProps = {
   id: string;
   label: string;
   value: string;
+  invalid: boolean;
   onChange: (date: string) => void;
 };
 
-function DatePicker({ id, label, value, onChange }: PickerProps) {
+function DatePicker({ id, label, value, invalid, onChange }: PickerProps) {
   return (
     <Field>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
@@ -26,6 +28,7 @@ function DatePicker({ id, label, value, onChange }: PickerProps) {
         className="font-mono"
         // As typed: written back in another form, a half-typed date is emptied.
         value={value}
+        {...brokenField("export", invalid)}
         onChange={(event) => onChange(event.target.value)}
       />
     </Field>
@@ -72,9 +75,21 @@ export function ExportDialog({ open, onOpenChange, onExport }: Props) {
       }
     >
       <div className="flex flex-col gap-4">
-        <DatePicker id="export-start" label={m.export_start()} value={start} onChange={setStart} />
-        <DatePicker id="export-end" label={m.export_end()} value={end} onChange={setEnd} />
-        {invalid && <p className="text-sm text-destructive">{m.export_invalid()}</p>}
+        <DatePicker
+          id="export-start"
+          label={m.export_start()}
+          value={start}
+          invalid={invalid}
+          onChange={setStart}
+        />
+        <DatePicker
+          id="export-end"
+          label={m.export_end()}
+          value={end}
+          invalid={invalid}
+          onChange={setEnd}
+        />
+        {invalid && <FieldError id={problemId("export")}>{m.export_invalid()}</FieldError>}
       </div>
     </Popup>
   );

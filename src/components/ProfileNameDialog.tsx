@@ -2,9 +2,12 @@ import { useRef, useState } from "react";
 import { m } from "@/i18n";
 import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { brokenField, problemId } from "@/components/brokenField";
 import { useWhileOpen } from "@/hooks/useWhileOpen";
+import { useInitialFocus } from "@/hooks/useInitialFocus";
 import { nameProblemText } from "@/lib/names";
 import { normalizeName } from "@/lib/primitives/name";
 
@@ -19,6 +22,7 @@ type Props = {
 
 export function ProfileNameDialog({ open, mode, initial, taken, onOpenChange, onSubmit }: Props) {
   const field = useRef<HTMLInputElement>(null);
+  const initialFocus = useInitialFocus(open, field);
   const [name, setName] = useState(initial);
   const [wasOpen, setWasOpen] = useState(open);
   if (wasOpen !== open) {
@@ -28,8 +32,8 @@ export function ProfileNameDialog({ open, mode, initial, taken, onOpenChange, on
 
   const wanted = normalizeName(name);
   const clash = useWhileOpen(open, taken(wanted));
-  const problem = nameProblemText(wanted);
-  const invalid = !wanted || clash || problem !== null;
+  const problem = clash ? m.profile_name_taken() : nameProblemText(wanted);
+  const invalid = !wanted || problem !== null;
 
   const submit = () => {
     if (invalid) return;
@@ -43,7 +47,7 @@ export function ProfileNameDialog({ open, mode, initial, taken, onOpenChange, on
       open={open}
       onOpenChange={onOpenChange}
       onCancel={() => onOpenChange(false)}
-      initialFocus={field}
+      initialFocus={initialFocus}
       title={mode === "rename" ? m.profile_rename() : m.profile_duplicate_title()}
       description={mode === "rename" ? m.profile_rename_text() : m.profile_duplicate_text()}
       closeLabel={m.panel_close()}
@@ -64,14 +68,13 @@ export function ProfileNameDialog({ open, mode, initial, taken, onOpenChange, on
           ref={field}
           id="profile-name"
           value={name}
-          aria-invalid={clash || problem !== null || undefined}
+          {...brokenField("profile-name", problem !== null)}
           onChange={(event) => setName(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter") submit();
           }}
         />
-        {clash && <p className="text-sm text-destructive">{m.profile_name_taken()}</p>}
-        {problem && <p className="text-sm text-destructive">{problem}</p>}
+        <FieldError id={problemId("profile-name")}>{problem}</FieldError>
       </div>
     </Popup>
   );

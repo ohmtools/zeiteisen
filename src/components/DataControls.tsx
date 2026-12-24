@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode, type Ref } from "react";
 import {
   CalendarDays,
   Download,
@@ -25,6 +25,7 @@ import { useWhileOpen } from "@/hooks/useWhileOpen";
 import { DEGREE_EXTENSION, type CatalogMode } from "@/lib/primitives/catalog";
 import type { Backup, OwnDegreeFile } from "@/lib/primitives/storage";
 import { downloadBackup, readBackupFile, restoreBackup } from "@/lib/backup";
+import { catchLostFocus } from "@/lib/focus";
 import { toast } from "@/lib/ohmtools/toast";
 
 export type DataProps = {
@@ -56,6 +57,7 @@ export type DataAction = {
   note?: string;
   disabled?: boolean;
   destructive?: boolean;
+  ref?: Ref<HTMLButtonElement>;
   onSelect: () => void;
 };
 
@@ -124,6 +126,15 @@ export function useDataControls({
   const ownCount = ownDegrees.length;
   // Closed for good, not until the next upload.
   if (removingDegrees && ownCount === 0) setRemovingDegrees(false);
+  const loadDegrees = useRef<HTMLButtonElement>(null);
+  const removeDegrees = (names: string[]) => {
+    onRemoveDegrees(names);
+    if (names.length < ownCount) return;
+    catchLostFocus(
+      () => loadDegrees.current,
+      () => loadDegrees.current,
+    );
+  };
   const ignored = catalogMode === "ignore";
   const anyOwn = datesManual || ownLocations || ownCount > 0;
   const backupInput = useRef<HTMLInputElement>(null);
@@ -182,6 +193,7 @@ export function useDataControls({
           : ownCount === 1
             ? m.data_own_file()
             : m.data_own_files({ count: ownCount }),
+      ref: loadDegrees,
       onSelect: () => pickOwn((files) => void pickDegrees(files), true),
     },
     ...(ownCount > 0
@@ -261,7 +273,7 @@ export function useDataControls({
         open={removingDegrees}
         onOpenChange={setRemovingDegrees}
         files={ownDegrees}
-        onRemove={onRemoveDegrees}
+        onRemove={removeDegrees}
       />
 
       <SkillDialog open={skillOpen} onOpenChange={setSkillOpen} />

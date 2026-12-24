@@ -315,12 +315,7 @@ export function changedRange(
   return { from, to: before.length - kept, inserted: after.slice(from, after.length - kept) };
 }
 
-export function movedRange(
-  before: string,
-  after: string,
-  range: { from: number; to: number },
-): { from: number; to: number } | null {
-  if (before === after) return range;
+function changedLines(before: string, after: string) {
   let { from, to, inserted } = changedRange(before, after);
   const lineStart = before.slice(0, from).lastIndexOf("\n") + 1;
   const lineHead = before.slice(lineStart, from);
@@ -330,15 +325,101 @@ export function movedRange(
     from -= lineHead.length;
     to -= lineHead.length;
   }
+  return { from, to, wholeLines, linesGone: wholeLines && inserted === "" };
+}
+
+export function movedRange(
+  before: string,
+  after: string,
+  range: { from: number; to: number },
+): { from: number; to: number } | null {
+  if (before === after) return range;
+  const { from, to, wholeLines } = changedLines(before, after);
   if (range.to <= from && !(wholeLines && range.from === to)) return range;
-  if (range.from < to) return null;
+  if (range.from < to) {
+    const start = follow(before, after, range.from, "\n");
+    const end = follow(before, after, range.to, "\n");
+    const same = before.slice(range.from, range.to) === after.slice(start.at, end.at);
+    return start.kept && end.kept && same ? { from: start.at, to: end.at } : null;
+  }
   const by = after.length - before.length;
   return { from: range.from + by, to: range.to + by };
 }
 
+export function movedSelection(
+  before: string,
+  after: string,
+  selected: { from: number; to: number },
+): { from: number; to: number } {
+  const moved = movedRange(before, after, selected);
+  if (moved) return moved;
+  const change = changedLines(before, after);
+  if (change.linesGone) return { from: change.from, to: change.from };
+  const from = follow(before, after, selected.from, /\s/).at;
+  const to = follow(before, after, selected.to, /\s/).at;
+  const same = before.slice(selected.from, selected.to) === after.slice(from, to);
+  return { from, to: same ? to : from };
+}
+
+function follow(
+  before: string,
+  after: string,
+  at: number,
+  separator: string | RegExp,
+): { at: number; kept: boolean } {
+  const old = before.split(separator);
+  const now = after.split(separator);
+  let item = 0;
+  let start = 0;
+  while (start + old[item].length < at) start += old[item++].length + 1;
+  const place = placeAfterEdits(old, now, item);
+  if (place === null) return { at: changedRange(before, after).from, kept: false };
+  let moved = 0;
+  for (const { length } of now.slice(0, place)) moved += length + 1;
+  moved = Math.min(moved, after.length);
+  for (let i = start; i < at && before[i] === after[moved]; i++) moved++;
+  return { at: moved, kept: old[item] === now[place] };
+}
+
+const MOST_EDITS = 2000;
+
+// Myers' O(ND) diff, for one item only: its index in `after`, or the one it was taken out at.
+function placeAfterEdits(
+  before: readonly string[],
+  after: readonly string[],
+  item: number,
+): number | null {
+  const middle = MOST_EDITS + 1;
+  const reached = new Int32Array(2 * middle + 1);
+  const places = new Int32Array(reached.length);
+  for (let edits = 0; edits <= MOST_EDITS; edits++) {
+    for (let shift = -edits; shift <= edits; shift += 2) {
+      const path = middle + shift;
+      const adds = shift === -edits || (shift !== edits && reached[path - 1] < reached[path + 1]);
+      const last = adds ? path + 1 : path - 1;
+      let at = reached[last];
+      let place = places[last];
+      if (!adds) {
+        if (at === item) place = at + 1 - shift;
+        at++;
+      }
+      while (at < before.length && before[at] === after[at - shift]) {
+        if (at === item) place = at - shift;
+        at++;
+      }
+      reached[path] = at;
+      places[path] = place;
+      if (at >= before.length && at - shift >= after.length) return place;
+    }
+  }
+  return null;
+}
+
+const EMAIL = /^[^/?#:]+@[^/?#:]+$/;
+
 export function linkHref(url: string): string | null {
   const typed = url.trim();
-  if (typed === "" || /\s/.test(typed)) return null;
+  if (typed === "" || /\s/.test(typed) || EMAIL.test(typed)) return null;
   const absolute = /^[a-z][a-z\d+.-]*:(?!\d)/i.test(typed) ? typed : `https://${typed}`;
   try {
     const parsed = new URL(absolute);
@@ -351,6 +432,18 @@ export function linkHref(url: string): string | null {
 
 export function opensMention(text: string, at: number): boolean {
   return text[at] === "@" && (at === 0 || /[\s(]/.test(text[at - 1]));
+}
+
+export function typesMention(
+  before: string,
+  after: string,
+  at: number,
+  { inputType, data }: Pick<InputEvent, "inputType" | "data">,
+): boolean {
+  if (!opensMention(after, at)) return false;
+  const overMarked = inputType === "insertText" && data === "@";
+  const added = after.length === before.length + 1 && !inputType?.startsWith("history");
+  return overMarked || added;
 }
 
 export function notesFromFile(

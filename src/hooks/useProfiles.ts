@@ -8,6 +8,7 @@ import {
   removedState,
   renamedState,
   restoredState,
+  saveState,
   syncedState,
   withTimetableBack,
   withTimetableRestored,
@@ -30,13 +31,7 @@ import {
   type Profile,
   type ProfileName,
 } from "@/lib/primitives/profile";
-import {
-  loadActive,
-  loadProfiles,
-  PROFILES_KEY,
-  saveActive,
-  saveProfiles,
-} from "@/lib/primitives/storage";
+import { loadActive, loadProfiles, PROFILES_KEY, saveActive } from "@/lib/primitives/storage";
 import type { Subjects } from "@/lib/primitives/subject";
 import type {
   Timetable,
@@ -68,7 +63,7 @@ export function useProfiles() {
       return;
     }
     takenOver.current = null;
-    const saved = saveProfiles(state.profiles);
+    const saved = saveState(state.profiles, state.active);
     setUnsaved("profiles", !saved);
     if (saved) {
       refused.current = false;
@@ -77,13 +72,14 @@ export function useProfiles() {
       refused.current = true;
       toast.error(m.upload_error_storage());
     }
-    if (state.active) saveActive(state.active);
   }, [state.profiles, state.active]);
 
   useStorageSync([PROFILES_KEY], () => {
     const profiles = loadProfiles();
     loaded.current = profiles;
     takenOver.current = { profiles };
+    refused.current = false;
+    setUnsaved("profiles", false);
     setState((previous) => syncedState(previous, profiles));
   });
 

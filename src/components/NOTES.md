@@ -98,6 +98,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
 - Lock applies to the profile, so its button sits on every view of it (header,
   groups page), never on notes or settings. Filled while locked; the groups
   panel then says so with an "Unlock" button (user decision, was no line).
+  The lock's name says what a press does, so it has no `aria-pressed`
+  ("Unlock …, pressed" read as the opposite).
 - `WeekNav` stays one row: ‹ · relative label ("This week", "In 4 weeks";
   opens the week picker) with "CW 43 · 19.10.–25.10." · today (icon only,
   user decision: back to this week and the phone's default day, disabled
@@ -111,7 +113,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   numbers an English calendar's the US way), the shown week a band,
   today red, and "This week" under a divider (user request; the calendar
   week, so on Sunday the way back to the one ending, on a phone to Sunday's
-  own list); `Popup kind="popover"`, a drawer on phones.
+  own list); `Popup kind="popover"`, a drawer on phones, and it stays open as
+  the phone is turned: App wraps the nav in the same elements on every step.
 - General view: "All weeks | Even weeks | Odd weeks" takes the week nav's
   place and height, in the header its width too (one cell holds both, the
   other view's `invisible`), or a second header row in one view alone would
@@ -145,8 +148,10 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   "Ignore | Auto-update | Freeze", applied on pick — nothing passes through
   ignore — with its explanation; under "Source" "Catalog URL…": https, or http on
   localhost and 127.0.0.1 only, which is what the image's CSP lets through (user
-  decision, 2026-12-22; no `[::1]`, a CSP cannot name it); an http address
-  stored earlier stays and shows the field's error), backup
+  decision, 2026-12-22; no `[::1]`, a CSP cannot name it), without query
+  and fragment (the files' paths go behind the address) and without
+  credentials (`fetch` refuses them); an address stored earlier that breaks
+  this stays and shows the field's error), backup
   ("Save backup", "Load backup…" with what a backup holds; after a divider
   "Delete data…" in red), about (name, version, GitHub mark, note, "Debug
   info"). Its dialogs open over the settings dialog. Rows are ghost buttons flush with the text; `useDataControls`
@@ -163,7 +168,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   held file, else one that replaces a catalog file (named, in the catalog's
   spelling, which the file then takes); cancel loads none) plus "Remove own
   degree programs…", a dialog listing the files with a remove button each and
-  "Remove all"; removing is immediate, the last one closes it. "Create with
+  "Remove all"; removing is immediate, the last one closes it, and the focus
+  goes to the "Load …" row, the one that opened it being gone. "Create with
   AI…" (always enabled) opens `SkillDialog`, with a download of the shipped
   `zeiteisen-generator.zip` (root-based `BASE_URL` href, never relative:
   share links open the app on `/s/`). While any own file is in use a muted
@@ -204,11 +210,22 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   bottom right. The region they appear in, a landmark for screen readers,
   is named by `app_toasts` (`AppShell`'s `toasterLabel`). Copying the link
   toasts too (user decision), on top of the button's inline "Copied".
+- An error in a dialog or in the link popup is spoken as it appears
+  (`FieldError`, or a toast) and tied to its field (`brokenField`), read again
+  on the way back to it. In the class editor it is only tied: Save goes to the
+  first broken field, where it is read. Without a field the message is spoken
+  alone: the same class twice (`role="alert"`), or a refused file, whose
+  message is taken away as the next file is picked, or the same one twice
+  would stay silent. In the timetable picker, below everything else there, it
+  scrolls into view.
 - A region that scrolls inside a dialog clips what its children draw
   outside their box: a field's 3px focus ring was cut off on the left. Such
   a region with fields in it keeps 4px of room on every side (`-m-1 p-1`,
   the degree names), the subject editor 16px at the sides (`-mx-4 px-4`): its
   `Expand` button stands 10px out to the left.
+- The subject editor's row template stands on every step, not `compact:`: on a
+  phone turned upright the style sheet drops it before React moves the form,
+  which then grew to its full height and lost how far it was scrolled.
 - Popups (`Popup`, DESIGN.md "Popups"): on phones every menu, popover,
   dialog and question is a drawer from the bottom (the content 16px under
   the swipe handle, buttons 44px, the main one on top); from compact on a
@@ -221,7 +238,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   picker) are pages of their own (`page`), over the groups page too, their
   back arrow and the browser's back run Cancel. A popup leaves with the
   content it had (`useWhileOpen`), and starts fresh on opening, not on
-  closing. A dialog's field focused on opening goes through `initialFocus`:
+  closing. One that shows names takes `wrap-anywhere`; a question has no
+  `className`, its title and text bring it along. A dialog's field focused on
+  opening goes through `initialFocus`:
   with `autoFocus` the popup takes the field itself for what had the focus
   before, and closing drops it to the page. The notes' popovers (link, Termin
   picker) may: they give it back to their button. The dialogs that are pages
@@ -308,13 +327,17 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   browser has one undo list for the whole page, so while the popup is open
   the list ends at the popup's fields (`beforeinput` cancelled).
   Another tab changing the notes meanwhile moves the place along
-  (`movedRange`); is its own text gone, the insert goes to the end, never over
-  foreign text.
+  (`movedRange`), also between several changes at once (a class edited there
+  moves every link to it); is its own text gone, or its line changed on both
+  sides of it, the insert goes to the end, never over foreign text.
+  The caret in the text area moves along too (`movedSelection`), to where the
+  text changed when its own is gone, to the next line's start when its line is.
 - **Link with its own text** (user request, 2026-10-26): "Link" opens a
   popover at its button like "Termin" (`Popup kind="popover"`, a drawer on
   phones; user request: a centred dialog looked unlike the Termin picker)
   with "Text" (the selection, if any) and "Address" (`https://` added when
-  no scheme is typed; anything but http(s) refused, `linkHref`). "Insert" writes
+  no scheme is typed; anything but http(s) refused, an e-mail address too,
+  `linkHref`). "Insert" writes
   `[text](url)` in place of the selection (the space around it stays, the
   line break a triple click takes along too, and so does the line's `- [ ] `
   or `# `, `linkRange`), or at the caret, spaced like
@@ -338,10 +361,12 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   fields and the picker with its picks. The design's `Panel` and `Popup` move
   their content from page to sheet to sidebar, `NotesSection` stays the same
   one; closing the panel drops them.
-- The caret's line is brought into view by hand (`revealCaret`), when the
-  keyboard makes the text area shorter and when the text area comes back
+- The caret's line is brought into view by hand (`revealCaret`), whenever the
+  text area gets another size while typed in (the keyboard, a turned phone:
+  the panel only restores how far it was scrolled) and when it comes back
   after a popup, scrolled as before: placing the caret scrolls nothing in
-  Chromium.
+  Chromium. Another size or another tab's change moves nothing when the line
+  was out of sight before (`caretInSight`): the user had scrolled away to read.
 - **Links to a Termin** (user request): `@[2026-10-26 09:45 MA3 Ue 2.1]`,
   date, start time and the class in words (user decision, 2026-10-25; was
   date + hash: a hash cannot say what no longer fits). Plain text in
@@ -368,7 +393,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
     instead of 12:15" when the class is there at another time) and offers
     "Link again" (the active grid's blocks of that name that day) and "Keep
     as text" (the label), never re-linked by itself.
-    Past dates are struck through in every look, still pressable.
+    Past dates are struck through in every look, still pressable. The focus
+    goes to the chip an action of these popups leaves in its place, without
+    one to the notes.
 - **Links follow their class** (user decision): App watches the profile
   changes that can hit a link (`watched`: editing, a catalog update,
   deleting a class, a timetable or a profile) and after each runs
@@ -383,9 +410,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   switching profiles are not watched.
 - **Termin picker** (`MentionPicker`, the design's `Popup` kind popover: at
   the insert bar's "Termin", a drawer on phones). Opened by that button or
-  by an `@` typed at a line start or after a space or bracket
-  (`opensMention`; inside a word, an e-mail address, it stays a character, and
-  so does one that Ctrl+Z or Ctrl+Shift+Z brings back).
+  by an `@` typed at a line start or after a space or bracket, also over
+  marked text (`typesMention`; inside a word, an e-mail address, it stays a
+  character, and so does one that Ctrl+Z or Ctrl+Shift+Z brings back).
   What is searched goes into the picker's own field, never into the note:
   the typed `@` is replaced by the finished link on a pick, kept with the
   caret after it on leaving; opened from the bar, leaving puts the caret
@@ -394,7 +421,7 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   or unpicks (a box at the row's start; no kind dot beside it, it read as
   a second box), a bar at the bottom says how many and "Insert" writes the
   links, one per class (`pickedTokens`): one Termin as `@[date time
-label]`, several as `@[day day … time? label]` (the time when they share
+  label]`, several as `@[day day … time? label]` (the time when they share
   one; one link per time where the days alone would name a Termin not
   picked), all dates of the class in the picker (more than one) as
   `@[label]`. Enter with nothing picked inserts the first, highlighted row
@@ -487,7 +514,8 @@ label]`, several as `@[day day … time? label]` (the time when they share
   the notes panel with the caret at the end (`flushSync` and
   `motion: false`: the text area has to be on screen to take the focus). Escape in the text area goes back to the
   grid on wide screens; in the sheet and on the page the focus stays with the
-  notes and the next Escape closes them, after N onto the grid.
+  notes and the next Escape closes them, after N onto the grid; a class's
+  details open over the sheet get it, and the Escape, first.
 - Download: `zeiteisen-notes-<date>.txt` (localized), `text/plain`.
 - Upload: any `.txt` (`notesFromFile`): UTF-8 only, BOM dropped, CRLF made
   `\n`; not text or over `MAX_NOTES_LENGTH` = a toast, nothing changes. It
@@ -510,8 +538,11 @@ label]`, several as `@[day day … time? label]` (the time when they share
 
 - A block a link in the notes points at carries the notes' icon (the
   header's `StickyNote`) top right (in a narrow block the code moves left
-  for it): a dated link in the week view only (the general view has no
-  dates), a link to every Termin of a class in both.
+  for it). Only the name's first line stands beside it: a first word that
+  does not fit there ends in "…", the lines below have the whole block. A
+  dated link marks in the week view only (the general view has no dates), a
+  link to every Termin of a class in both. A collected block carries the icon
+  once one of its classes is linked, its list at the classes that are.
   App works it out per render for the blocks shown, comparing only those on
   days some link names, all of them once a link names a class or a span.
 
@@ -609,7 +640,8 @@ label]`, several as `@[day day … time? label]` (the time when they share
   (each line linking to the block, in the general view only links to every
   Termin of its class; the heading above the line under it, the
   block's own link left out of the words; "Go to note" opens the notes
-  scrolled to the line, lit for a moment), "Module description" (only with
+  scrolled to the line, lit for a moment, also out of their text area),
+  "Module description" (only with
   a degree file, opens `SubjectInfoDialog`), note, "on request"; then
   "Mention in the notes" (week view, nothing linking yet: a new task at the
   end with the link, caret after it; not locked, the notes are no part of
@@ -617,20 +649,26 @@ label]`, several as `@[day day … time? label]` (the time when they share
   while locked; editing and copying ask first for a catalog timetable) and
   "Show in groups".
   Both notes actions close the popup without handing the focus back to the
-  block (`stay`): it would take the keys meant for the text area. The dialogs
+  block (`stay`): it would take the keys meant for the text area. "Go to
+  note" puts it on the notes; on their text it would start editing. The dialogs
   opened from here (edit, copy, module description) hold it by the time the
   details are gone, and give it back to the block on closing (`useBlockFocus`).
   The open block gets a light border. A popover on iPad and desktop, opened
-  where the pointer clicked (Enter / Space, or a click with `detail` 0: beside
-  the block); a drawer on phones, a sheet on `short` screens (`DetailsSheet`,
-  deferred). A swipe opens nothing; one that changes the day closes it.
+  where the pointer clicked (Enter / Space, a click with `detail` 0, or once
+  the screen has another size: beside the block); a drawer on phones, a sheet
+  on `short` screens (`DetailsSheet`, deferred). On a turned screen the hours
+  scroll to the block the popover hangs on. A swipe opens nothing; one that
+  changes the day closes it. Turning the screen shows them anew above an open
+  panel, which becomes a sheet or page (the design's `useOpening`, `useInTurn`
+  and `useBack`), the all-day row's popover too.
 - **One popup for the whole grid** (state in `TimetableGrid`), not a Base UI
   popover per block: a root per block was most of the first render of a full
   grid. Blocks are `role="button"` divs that do what a trigger did by hand:
   Enter / Space, `aria-expanded`, a press on the open block closes it, on
   another moves it there (a press on a block is no outside press). Pointer
-  opens leave focus where it is, key opens move it in; closing returns it to
-  the block, or to the grid once the block is gone (its class switched off):
+  opens leave focus where it is, key opens move it in, and shown anew on a
+  turned screen the popup takes it, only not from the notes being typed; closing
+  returns it to the block, or to the grid once that is gone (its class switched off):
   on the page the next Tab would start at the top. What took the focus
   meanwhile keeps it (`closingPopupMayMoveFocus`): a dialog, the notes' text pressed
   outside. A press never focuses a block (`preventDefault` on mousedown).
@@ -692,7 +730,7 @@ label]`, several as `@[day day … time? label]` (the time when they share
   every subject (same name and kinds) as a fold with its used groups as
   badges (amber when it breaks a rule: several groups, or every class off),
   at most half the row wide, wrapping into more lines (twelve of category 12
-  overflowed the panel).
+  overflowed the panel); the name with its kinds behind it wraps in the rest.
   Open: per used group "Only this one" and its classes with a checkbox and a
   pen; "Show other groups · n" adds the rest, each switchable alike. One row
   per entry, never merged (user decision): a class listed twice with
@@ -745,8 +783,12 @@ label]`, several as `@[day day … time? label]` (the time when they share
   scroll respect `prefers-reduced-motion`.
 - The groups panel never loses the focus: a category takes it as it opens and
   hands it to its chevron on the way back (on phones too, from the back
-  arrow); a rename and an update end on the timetable's pen, a removal and
-  "Unlock" on the panel's content.
+  arrow); a rename and an update end on the timetable's pen, a removal, the
+  first timetables added from the empty panel and "Unlock" on the panel's
+  content. In a category an edited class ends on its
+  pen, renamed on its new fold, a deleted one on its subject's fold; without
+  either on the panel's content. A class whose group leaves the fold as it is
+  switched off hands it to "Show other groups".
 - Lock applies to the profile: cells, checkboxes, rename, removal, subject
   edits and update decisions are disabled or hidden; exports and downloads
   keep working.
@@ -762,8 +804,10 @@ label]`, several as `@[day day … time? label]` (the time when they share
   profile"); the profile's own copies are not listed. Below: "Empty
   timetable", "Upload file…", "Let an AI create it…". Offline, or when the
   user's own catalog URL gives no index: "Catalog unreachable" with "Try
-  again"; never for the built-in catalog, a site may have none. Before the
-  catalog's first answer an empty list says "Loading the catalog…". A new
+  again"; never for the built-in catalog, a site may have none, nor, like the
+  import's offline warning, while the catalog is ignored: going online would
+  bring nothing. Before the catalog's first answer an empty list says "Loading
+  the catalog…". A new
   empty timetable is created only if still checked on confirm. A confirm or
   upload still waiting on a download when the dialog closes is dropped,
   never applied late. When no pick could be downloaded the dialog stays open

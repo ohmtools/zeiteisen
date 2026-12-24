@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useStorageSync } from "@/hooks/useStorageSync";
 import { requestPersistence } from "@/lib/persist";
 import { toast } from "@/lib/ohmtools/toast";
+import { setUnsaved } from "@/lib/reload";
 import { loadUpload } from "@/lib/uploader";
 import { withOwnDegrees } from "@/lib/ownDegrees";
 import { m } from "@/i18n";
@@ -20,12 +21,17 @@ import {
 export function useOwnData() {
   const [locations, setLocations] = useState<Locations | null>(loadOwnLocations);
   const [degrees, setDegrees] = useState<OwnDegreeFile[]>(loadOwnDegrees);
-  useStorageSync([LOCATIONS_KEY, DEGREES_KEY], () => {
+  useStorageSync([LOCATIONS_KEY], () => {
     setLocations(loadOwnLocations());
+    setUnsaved("locations", false);
+  });
+  useStorageSync([DEGREES_KEY], () => {
     setDegrees(loadOwnDegrees());
+    setUnsaved("degrees", false);
   });
 
-  const saved = (ok: boolean): boolean => {
+  const saved = (what: "locations" | "degrees", ok: boolean): boolean => {
+    setUnsaved(what, !ok);
     if (!ok) toast.error(m.upload_error_storage());
     return ok;
   };
@@ -41,7 +47,7 @@ export function useOwnData() {
       const result = await readLocationsFile(file);
       if ("error" in result) return toastUploadError(result.error);
       setLocations(result.data);
-      if (!saved(saveOwnLocations(result.data))) return;
+      if (!saved("locations", saveOwnLocations(result.data))) return;
       requestPersistence();
       toast.success(m.upload_locations_loaded(), { description: m.upload_own_no_updates() });
     },
@@ -61,7 +67,7 @@ export function useOwnData() {
       if (files.length === 0) return;
       const next = withOwnDegrees(degrees, files);
       setDegrees(next);
-      if (!saved(saveOwnDegrees(next))) return;
+      if (!saved("degrees", saveOwnDegrees(next))) return;
       requestPersistence();
       toast.success(m.upload_degrees_loaded({ count: files.length }), {
         description: m.upload_degrees_precedence(),
@@ -70,12 +76,13 @@ export function useOwnData() {
 
     switchToCatalogLocations: () => {
       setLocations(null);
-      if (saved(saveOwnLocations(null))) toast.success(m.toast_catalog_locations_again());
+      if (!saved("locations", saveOwnLocations(null))) return;
+      toast.success(m.toast_catalog_locations_again());
     },
     removeDegrees: (names: readonly string[]) => {
       const next = degrees.filter((file) => !names.includes(file.name));
       setDegrees(next);
-      if (!saved(saveOwnDegrees(next))) return;
+      if (!saved("degrees", saveOwnDegrees(next))) return;
       toast.success(
         next.length === 0
           ? m.toast_own_degrees_removed()

@@ -34,7 +34,7 @@ DROP_LABEL = re.compile(
     r"^(\s*)((?:Empfohlene )?Literatur(?:angaben?|hinweise?|verzeichnis|listen?|empfehlung(?:en)?|quellen?)?"
     r"|Literature|Reading list|Kontakt"
     r"|Dozent\S*|Modulverantwort\w*|Kursniveau|Frist des Moduls"
-    r"|Datum der letzten Änderung|Voraussetzung für)(:|\s{2,}|\s*$|\s*\()"
+    r"|Datum der letzten Änderung)(:|\s{2,}|\s*$|\s*\()"
 )
 PAGE_NO = re.compile(
     r"^\s*(-\s*\d+\s*-|\d+\s*(von|of)\s*\d+|Seite\s+\d+(\s*(von|/)\s*\d+)?)\s*$"

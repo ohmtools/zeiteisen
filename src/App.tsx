@@ -31,11 +31,11 @@ import { useOnline } from "@/hooks/useOnline";
 import { useOwnData } from "@/hooks/useOwnData";
 import { useSemesterDates } from "@/hooks/useSemesterDates";
 import { useProfiles, type DeletionToast } from "@/hooks/useProfiles";
-import { useReloadOnNewLink, useStripSharedUrl } from "@/hooks/useShareLink";
-import { Catalog, CatalogKind, degreeProgramOf } from "@/lib/primitives/catalog";
+import { useOpenedLink, useReloadOnNewLink, useStripSharedUrl } from "@/hooks/useShareLink";
+import { Catalog } from "@/lib/primitives/catalog";
 import type { SubjectInformation } from "@/lib/primitives/meta";
 import { uniqueName } from "@/lib/primitives/name";
-import { isKnownSharedProfile, type Profile, type ProfileName } from "@/lib/primitives/profile";
+import type { Profile, ProfileName } from "@/lib/primitives/profile";
 import { MAX_NOTES_LENGTH } from "@/lib/primitives/storage";
 import { Subjects, type Day, type Subject } from "@/lib/primitives/subject";
 import type { TimetableName } from "@/lib/primitives/timetable";
@@ -51,7 +51,7 @@ import {
   weekFilterMatches,
   type WeekFilter,
 } from "@/lib/layout";
-import { DEFAULT_CATALOG_URL, isOwnCatalog } from "@/lib/catalog";
+import { DEFAULT_CATALOG_URL, degreePrograms, isOwnCatalog } from "@/lib/catalog";
 import {
   dayOfDate,
   followMentions,
@@ -62,6 +62,7 @@ import {
   mentionsOfText,
   mentionToken,
   type MentionTarget,
+  onePerLine,
 } from "@/lib/mentions";
 import { insertInline, insertLine } from "@/lib/notes";
 import { payloadFromLocation } from "@/lib/share";
@@ -76,11 +77,12 @@ import {
   current,
   dayPick,
   defaultView,
+  phoneDay,
   shownDay,
   shownWeek,
   weekPick,
-  type IsoDay,
   type Picked,
+  type WeekPick,
 } from "@/lib/view";
 
 type PendingCaret = "end" | number | null;
@@ -103,18 +105,18 @@ export default function App() {
   const now = useNow();
   const step = useStep();
   const short = useMedia(SHORT_QUERY);
-  const [pickedWeek, setPickedWeek] = useState<Picked<IsoDay> | null>(null);
+  const [pickedWeek, setPickedWeek] = useState<WeekPick | null>(null);
   const weekTime = shownWeek(pickedWeek, now);
   // One Date per shown week: a new one on every tick of `now` would build the
   // week's blocks again.
   const weekStart = useMemo(() => new Date(weekTime), [weekTime]);
   const [pickedDay, setPickedDay] = useState<Picked<Day> | null>(null);
-  const day = shownDay(pickedDay, now, weekTime);
+  const day = phoneDay(pickedDay, pickedWeek, now);
   // The clock is read on the click, so the handlers do not change, and
   // re-render the grid, on every tick.
   const pickWeek = (next: Date, nextDay?: Day) => {
     const at = new Date();
-    const week = weekPick(next.getTime(), at);
+    const week = weekPick(next.getTime(), at, pickedWeek);
     setPickedWeek(week);
     const value = nextDay ?? current(pickedDay, at);
     if (value !== null) setPickedDay(dayPick(value, week, at));
@@ -159,11 +161,9 @@ export default function App() {
   const profiles = useProfiles();
   useInstallHint();
   const { notes, setNotes } = useNotes();
-  const [linkPayload, setLinkPayload] = useState(() => {
-    const link = payloadFromLocation();
-    return link && !isKnownSharedProfile(link, profiles.profiles) ? link : null;
-  });
-  const [importing, setImportingState] = useState(() => linkPayload !== null);
+  const openedLink = useOpenedLink(profiles);
+  const [linkPayload, setLinkPayload] = useState(openedLink);
+  const [importing, setImportingState] = useState(openedLink !== null);
   const [badLink] = useState(
     () => window.location.hash.length > 1 && payloadFromLocation() === null,
   );
@@ -378,6 +378,7 @@ export default function App() {
   };
 
   const offerCatalog = online ? catalog : Catalog.empty;
+  const catalogOffline = !online && sources.mode !== "ignore";
   const categoryHighlight = categoryLit(
     category,
     timetables,
@@ -414,10 +415,7 @@ export default function App() {
     onUploadLocations: (file) => void own.uploadLocations(file),
     onCatalogLocations: own.switchToCatalogLocations,
     ownDegrees: own.degrees,
-    catalogDegrees: catalog
-      .entries(CatalogKind.Degrees)
-      .map(degreeProgramOf)
-      .filter((program) => program !== null),
+    catalogDegrees: degreePrograms(catalog),
     onReadDegrees: own.readDegrees,
     onAddDegrees: own.addDegrees,
     onRemoveDegrees: own.removeDegrees,
@@ -470,7 +468,7 @@ export default function App() {
       blockFocus.dialogOpensFromDetails();
       setSubjectInfo(info);
     },
-    mentionsOf: (entry) => mentions.filter((mention) => matches(mention, entry)),
+    mentionsOf: (entry) => onePerLine(mentions.filter((mention) => matches(mention, entry))),
     onOpenNote: openNote,
     onMention: mentionInNotes,
   };
@@ -563,6 +561,7 @@ export default function App() {
     );
   }
 
+  const narrow = step === "narrow";
   const weekNav = (
     <WeekNav
       value={weekStart}
@@ -570,20 +569,21 @@ export default function App() {
       onToday={pickToday}
       atToday={atToday}
       step={step}
-      className={step === "narrow" ? "w-full justify-between" : undefined}
+      className={narrow ? "w-full justify-between" : undefined}
     />
   );
   const weekFilter = <WeekFilterSwitch value={filter} onChange={setFilter} />;
-  const inView = view === "week" ? weekNav : weekFilter;
-  const weekControl =
-    step === "narrow" ? (
-      inView
-    ) : (
-      <div className="grid items-center *:col-start-1 *:row-start-1">
+  // The same elements on every step: built anew, the open week picker would be gone.
+  const weekControl = (
+    <div className={narrow ? "contents" : "grid items-center *:col-start-1 *:row-start-1"}>
+      {(view === "week" || !narrow) && (
         <div className={cn(view !== "week" && "invisible")}>{weekNav}</div>
+      )}
+      {(view !== "week" || !narrow) && (
         <div className={cn(view === "week" && "invisible")}>{weekFilter}</div>
-      </div>
-    );
+      )}
+    </div>
+  );
 
   const profileMenu = (
     <Suspense fallback={<ProfileTriggerFallback name={profiles.activeName} />}>
@@ -661,6 +661,8 @@ export default function App() {
         kept={kept}
         onKept={setKept}
         updating={updating}
+        editing={editing !== null}
+        adding={picking === "add"}
         onUpdate={setUpdating}
         onRename={profiles.renameTimetable}
         onRemove={watchedProfiles.removeTimetable}
@@ -804,9 +806,9 @@ export default function App() {
           <AppDialogs
             profiles={watchedProfiles}
             catalog={offerCatalog}
-            online={online}
+            catalogOffline={catalogOffline}
             catalogSearching={online && catalogSearching}
-            catalogUnreachable={!online || catalogUnreachable}
+            catalogUnreachable={catalogOffline || catalogUnreachable}
             picking={picking}
             onPickingChange={setPicking}
             updating={updating}
@@ -868,7 +870,7 @@ function EmptyState({
   action: React.ReactNode;
 }) {
   return (
-    <div className="flex max-w-xs animate-in flex-col items-center gap-4 rounded-[10px] bg-background/80 p-4 text-center backdrop-blur-sm duration-560 ease-out fade-in-0 zoom-in-95 short:max-w-2xl short:flex-row short:p-2 short:text-left">
+    <div className="flex max-w-xs animate-in flex-col items-center gap-4 rounded-[10px] bg-background/80 p-4 text-center backdrop-blur-sm duration-560 ease-out fade-in-0 wrap-anywhere zoom-in-95 short:max-w-2xl short:flex-row short:p-2 short:text-left">
       <span className="flex size-9 items-center justify-center rounded-md bg-secondary short:hidden">
         <CalendarDays className="size-4" />
       </span>

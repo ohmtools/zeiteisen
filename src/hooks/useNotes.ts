@@ -7,8 +7,12 @@ import { loadNotes, NOTES_KEY, saveNotes } from "@/lib/primitives/storage";
 
 export function useNotes() {
   const [notes, setNotesState] = useState(loadNotes);
-  useStorageSync([NOTES_KEY], () => setNotesState(loadNotes()));
   const refused = useRef(false);
+  useStorageSync([NOTES_KEY], () => {
+    setNotesState(loadNotes());
+    refused.current = false;
+    setUnsaved("notes", false);
+  });
 
   const setNotes = (next: string) => {
     setNotesState(next);

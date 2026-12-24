@@ -25,12 +25,33 @@ test("http only for this computer, the image's CSP blocks it elsewhere", () => {
   expect(catalogUrlOf("http://localhost.plaene.example/")).toBe(null);
 });
 
+test("no query, no fragment: the files' paths would land in it", () => {
+  for (const end of ["?token=1", "#x", "?", "#", "/?token=1"]) {
+    expect(catalogUrlOf("https://example.org/a" + end)).toBe(null);
+  }
+  expect(catalogUrlOf("https://example.org/a%3Fb%23c/")).toBe("https://example.org/a%3Fb%23c/");
+});
+
+test("no credentials, the browser fetches no address with them", () => {
+  expect(catalogUrlOf("https://me:secret@example.org/catalog/")).toBe(null);
+  expect(catalogUrlOf("https://me@example.org/catalog/")).toBe(null);
+  expect(catalogUrlOf("https://:secret@example.org/catalog/")).toBe(null);
+  expect(catalogUrlOf("https://example.org/@me/")).toBe("https://example.org/@me/");
+});
+
 test("the image's CSP lets through exactly what the field takes", () => {
   const sources = /; connect-src ([^;]+);/.exec(serverConfig)?.[1].split(" ");
   expect(sources).toEqual(["'self'", "https:", ...THIS_COMPUTER.map((host) => `http://${host}:*`)]);
 });
 
-test("an http address stored before stays", () => {
-  saveCatalogUrl("http://plaene.example/");
-  expect(loadCatalogUrl()).toBe("http://plaene.example/");
+test("an address stored before stays, also one the field refuses now", () => {
+  for (const url of [
+    "http://plaene.example/",
+    "https://example.org/a/?token=1",
+    "https://me:secret@example.org/a/",
+  ]) {
+    saveCatalogUrl(url);
+    expect(loadCatalogUrl()).toBe(url);
+    expect(catalogUrlOf(url)).toBe(null);
+  }
 });

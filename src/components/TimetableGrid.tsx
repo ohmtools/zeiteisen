@@ -4,6 +4,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type ReactElement,
   type ReactNode,
   type Touch,
   type TouchList,
@@ -18,10 +19,12 @@ import {
   SubjectDetails,
   SubjectPopup,
   type DetailActions,
+  type Point,
   type Popup,
   type Press,
 } from "@/components/SubjectBlock";
 import { lazyDeferred } from "@/components/lazyDeferred";
+import { useTriggerInSight } from "@/components/ohmtools/phone-drawer";
 import { NowLine } from "@/components/NowLine";
 import { useSlideOnChange } from "@/hooks/useSlideOnChange";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -41,6 +44,8 @@ import {
 import { isHighlighted, type Highlight } from "@/lib/link";
 import type { Step } from "@/lib/ohmtools/steps";
 import { reducedMotion, slideIn } from "@/lib/ohmtools/motion";
+import { focusAfter } from "@/lib/ohmtools/page-focus";
+import { useBack, useInTurn, useOpening } from "@/lib/ohmtools/use-back";
 import { firstAxis, swipeDirection, swipeStep } from "@/lib/swipe";
 import { dateOf, dayName as dayLabel, shortDate } from "@/lib/subjects";
 
@@ -67,6 +72,19 @@ const AFTER_EVERY_WEEK = Number.MAX_SAFE_INTEGER / 2;
 function pageOf(week: WeekView | null, narrow: boolean, day: Day): number {
   const base = week ? week.start.getTime() : AFTER_EVERY_WEEK;
   return narrow ? base + DAYS.indexOf(day) : base;
+}
+
+// The pressed point; the block itself once the screen has another size, which moves them apart.
+function anchorAt({ x, y }: Point, block: HTMLElement) {
+  const { innerWidth: width, innerHeight: height } = window;
+  return {
+    contextElement: block,
+    getBoundingClientRect: () => {
+      const resized = window.innerWidth !== width || window.innerHeight !== height;
+      if (resized && block.isConnected) return block.getBoundingClientRect();
+      return new DOMRect(Math.min(x, window.innerWidth), Math.min(y, window.innerHeight), 0, 0);
+    },
+  };
 }
 
 const HOURS = LAST_HOUR - FIRST_HOUR;
@@ -152,7 +170,7 @@ export function TimetableGrid({
   const [popup, setPopup] = useState<{
     opened: Entry[];
     open: boolean;
-    point: { x: number; y: number };
+    anchor: ReturnType<typeof anchorAt>;
     block: HTMLElement;
     keyboard: boolean;
     stay?: boolean;
@@ -176,7 +194,7 @@ export function TimetableGrid({
       setPopup((shown) =>
         shown?.open && keyOf(shown.opened) === keyOf(pressed)
           ? { ...shown, open: false }
-          : { opened: pressed, open: true, point, block, keyboard },
+          : { opened: pressed, open: true, anchor: anchorAt(point, block), block, keyboard },
       );
 
   const { grid, list } = byDay(entries);
@@ -200,6 +218,18 @@ export function TimetableGrid({
   const dimmed = (entry: Entry) => highlight !== null && !isHighlighted(entry, highlight);
   const related = (entry: Entry) => hovered !== null && entry.subject.name === hovered;
   const sheet = narrow || short;
+  // A turned screen shows an open panel anew: the details wait for it, or it would cover them.
+  const detailsOpen = popup?.open === true;
+  const opening = useOpening(detailsOpen);
+  const inTurn = useInTurn(detailsOpen, opening, sheet ? (short ? "sheet" : "drawer") : "popover");
+  useBack(detailsOpen, "popup", () => closePopup(), opening);
+  const title = content?.kind === "list" ? m.grid_collected_title() : m.details_title();
+  const block = popup?.block;
+  useTriggerInSight(detailsOpen && !sheet && inTurn, opening, () => block ?? null);
+  const finalFocus = () => {
+    const next = focusAfter({ ...opening, focusBefore: block ? [block] : [] })?.() ?? true;
+    return next === true && !block?.isConnected ? rootRef.current : next;
+  };
   const [allDay, setAllDay] = useState<{ segment: AllDaySegment; open: boolean } | null>(null);
   // Closed for good, or it would come back by itself with the next resize.
   if (!sheet && allDay?.open) setAllDay({ ...allDay, open: false });
@@ -213,6 +243,7 @@ export function TimetableGrid({
     content === null ? null : content.kind === "list" ? (
       <CollectedList
         entries={content.entries}
+        noted={noted}
         onPick={(entry) => setPopup((shown) => shown && { ...shown, opened: [entry], open: true })}
       />
     ) : (
@@ -267,7 +298,7 @@ export function TimetableGrid({
     <div
       ref={rootRef}
       tabIndex={-1}
-      className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden rounded-r-[10px] border border-l-0 outline-none"
+      className="isolate flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden rounded-r-[10px] border border-l-0 outline-none"
       onTouchStart={(event) => {
         const root = rootRef.current;
         if (onGrid(event.changedTouches, root).length === 0) return;
@@ -456,14 +487,17 @@ export function TimetableGrid({
 
       {sheet ? (
         <Suspense fallback={null}>
-          <DetailsSheet
-            open={popup?.open === true && content !== null}
-            side={short ? "right" : "bottom"}
-            finalFocus={() => (popup?.block.isConnected === false ? rootRef.current : true)}
-            onClose={() => closePopup()}
-          >
-            {details}
-          </DetailsSheet>
+          {inTurn && (
+            <DetailsSheet
+              open={detailsOpen}
+              side={short ? "right" : "bottom"}
+              title={title}
+              finalFocus={finalFocus}
+              onClose={() => closePopup()}
+            >
+              {details}
+            </DetailsSheet>
+          )}
           <DetailsSheet
             open={allDay?.open === true}
             side={short ? "right" : "bottom"}
@@ -474,18 +508,21 @@ export function TimetableGrid({
           </DetailsSheet>
         </Suspense>
       ) : (
-        <SubjectPopup
-          open={popup?.open === true}
-          content={content}
-          point={popup?.point ?? { x: 0, y: 0 }}
-          block={popup?.block ?? null}
-          keyboard={popup?.keyboard ?? false}
-          stay={popup?.stay === true}
-          fallback={rootRef}
-          onClose={closePopup}
-        >
-          {details}
-        </SubjectPopup>
+        inTurn && (
+          <SubjectPopup
+            open={detailsOpen}
+            label={title}
+            anchor={popup?.anchor}
+            block={popup?.block ?? null}
+            keyboard={popup?.keyboard ?? false}
+            turned={opening.turned}
+            stay={popup?.stay === true}
+            finalFocus={finalFocus}
+            onClose={closePopup}
+          >
+            {details}
+          </SubjectPopup>
+        )
       )}
     </div>
   );
@@ -672,13 +709,40 @@ function AllDayChip({
     );
   }
   return (
-    <Popover>
-      <PopoverTrigger render={<button type="button" data-slide={slide} className={className} />}>
-        {label}
-      </PopoverTrigger>
-      <PopoverContent align="start" className="w-80 gap-3">
-        <AllDayList segment={segment} />
-      </PopoverContent>
+    <AllDayPopover
+      segment={segment}
+      trigger={<button type="button" data-slide={slide} className={className} />}
+    >
+      {label}
+    </AllDayPopover>
+  );
+}
+
+function AllDayPopover({
+  segment,
+  trigger,
+  children,
+}: {
+  segment: AllDaySegment;
+  trigger: ReactElement;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const opening = useOpening(open);
+  const inTurn = useInTurn(open, opening, "popover");
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger render={trigger}>{children}</PopoverTrigger>
+      {inTurn && (
+        <PopoverContent
+          aria-label={allDayTitle(segment)}
+          align="start"
+          className="max-h-(--available-height) w-80 gap-3 overflow-y-auto"
+          finalFocus={focusAfter(opening)}
+        >
+          <AllDayList segment={segment} />
+        </PopoverContent>
+      )}
     </Popover>
   );
 }

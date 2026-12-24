@@ -26,11 +26,13 @@ import {
 import {
   catalogFetcher,
   catalogNews,
+  degreePrograms,
   dropCatalogResponses,
   frozenIndex,
   readableFiles,
 } from "@/lib/catalog";
 import type { CatalogAnswer } from "@/lib/catalogStatus";
+import { inCatalogSpelling } from "@/lib/ownDegrees";
 import {
   dropsCatalog,
   refreshScheduler,
@@ -94,7 +96,11 @@ export function useCatalog({ mode, url, sources, onDates, onDropDates, own }: Op
   );
 
   const overrides = useMemo(
-    () => overridesOf(catalog, cache, { locations: own.locations, degrees: own.degrees }),
+    () =>
+      overridesOf(catalog, cache, {
+        locations: own.locations,
+        degrees: inCatalogSpelling(own.degrees, degreePrograms(catalog)),
+      }),
     [cache, catalog, own.locations, own.degrees],
   );
 

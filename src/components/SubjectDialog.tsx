@@ -11,9 +11,11 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { brokenField, problemId } from "@/components/brokenField";
 import { LazyCalendar } from "@/components/LazyCalendar";
 import { OverridesContext } from "@/components/OverridesContext";
 import { SuggestInput, type Suggestion } from "@/components/SuggestInput";
+import { useInitialFocus } from "@/hooks/useInitialFocus";
 import {
   breaksHash,
   isDuplicate,
@@ -33,6 +35,7 @@ import {
   draftOf,
   hasTimes,
   nextDate,
+  orderedKinds,
   slotEnd,
   subjectOfDraft,
   suggestionsFor,
@@ -42,7 +45,14 @@ import {
   type SubjectDraft,
   type Suggestions,
 } from "@/lib/edit";
-import { dayName, isClassDate, kindName, repeatTypeName, subjectName } from "@/lib/subjects";
+import {
+  dayName,
+  isClassDate,
+  kindName,
+  programIn,
+  repeatTypeName,
+  subjectName,
+} from "@/lib/subjects";
 
 export type SubjectTarget = { timetable: Timetable; index: number | null };
 
@@ -123,7 +133,7 @@ function SubjectEditor({
   const quoteProblem = (text: string) =>
     problems.has("quote") && breaksHash(text.trim()) ? m.subject_error_quote() : null;
   const { degrees } = use(OverridesContext);
-  const table = degreeTableOf(draft.degreeProgram || undefined, degrees);
+  const table = degreeTableOf(programIn(degrees, draft.degreeProgram), degrees);
   const suggestions = suggestionsFor(
     library,
     draft,
@@ -141,6 +151,7 @@ function SubjectEditor({
     setDraft((previous) => ({ ...previous, ...patch }));
 
   const nameField = useRef<HTMLInputElement>(null);
+  const initialFocus = useInitialFocus(open, nameField);
   const form = useRef<HTMLFormElement>(null);
   const save = () => {
     if (!subject) {
@@ -166,13 +177,13 @@ function SubjectEditor({
       open={open}
       onOpenChange={onOpenChange}
       onCancel={onClose}
-      initialFocus={narrow ? undefined : nameField}
+      initialFocus={narrow ? undefined : initialFocus}
       title={index === null ? m.subject_add_title() : m.subject_edit_title()}
       description={m.subject_dialog_text({ timetable: timetable.name })}
       closeLabel={m.panel_close()}
       backLabel={m.panel_back()}
       page
-      className="compact:grid-rows-[auto_minmax(0,1fr)_auto]"
+      className="wrap-anywhere grid-rows-[auto_minmax(0,1fr)_auto]"
       footer={
         <>
           {index !== null && (
@@ -251,13 +262,12 @@ function SubjectEditor({
             multiple
             className="flex-wrap"
             value={draft.kinds}
-            // The kinds keep the file's order: it is part of the subject's key.
             onValueChange={(values) =>
               change({
-                kinds: [
-                  ...draft.kinds.filter((kind) => values.includes(kind)),
-                  ...KINDS.filter((kind) => values.includes(kind) && !draft.kinds.includes(kind)),
-                ],
+                kinds: orderedKinds(
+                  KINDS.filter((kind) => values.includes(kind)),
+                  original?.kind,
+                ),
               })
             }
           >
@@ -390,12 +400,6 @@ function problemOf(problems: ReadonlySet<DraftProblem>, problem: DraftProblem): 
   return problems.has(problem) ? PROBLEM_TEXT[problem]() : null;
 }
 
-const problemId = (field: string) => `${field}-problem`;
-
-function brokenField(field: string, broken: boolean) {
-  return broken ? { "aria-invalid": true, "aria-describedby": problemId(field) } : {};
-}
-
 // aria-invalid is not for buttons.
 function describedButton(field: string, broken: boolean) {
   return { id: field, "aria-describedby": broken ? problemId(field) : undefined };
@@ -450,6 +454,7 @@ function Field({
 function Notice({ destructive, children }: { destructive?: boolean; children: React.ReactNode }) {
   return (
     <p
+      role={destructive ? "alert" : undefined}
       className={
         destructive
           ? "flex items-start gap-2 text-xs text-destructive"

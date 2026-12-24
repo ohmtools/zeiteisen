@@ -197,22 +197,25 @@ function Hint({ children }: { children: ReactNode }) {
 function Actions({ actions }: { actions: DataAction[] }) {
   return (
     <div className="-mx-2.5 flex flex-col">
-      {actions.map(({ key, icon: Icon, label, name, note, disabled, destructive, onSelect }) => (
-        <Button
-          key={key}
-          variant="ghost"
-          className={cn("w-full justify-start px-2.5", destructive && "text-destructive")}
-          disabled={disabled}
-          aria-label={name}
-          onClick={onSelect}
-        >
-          <Icon data-icon="inline-start" />
-          <span className="truncate">{label}</span>
-          {note && (
-            <span className="ml-auto pl-4 text-xs font-normal text-muted-foreground">{note}</span>
-          )}
-        </Button>
-      ))}
+      {actions.map(
+        ({ key, icon: Icon, label, name, note, disabled, destructive, ref, onSelect }) => (
+          <Button
+            key={key}
+            ref={ref}
+            variant="ghost"
+            className={cn("w-full justify-start px-2.5", destructive && "text-destructive")}
+            disabled={disabled}
+            aria-label={name}
+            onClick={onSelect}
+          >
+            <Icon data-icon="inline-start" />
+            <span className="truncate">{label}</span>
+            {note && (
+              <span className="ml-auto pl-4 text-xs font-normal text-muted-foreground">{note}</span>
+            )}
+          </Button>
+        ),
+      )}
     </div>
   );
 }

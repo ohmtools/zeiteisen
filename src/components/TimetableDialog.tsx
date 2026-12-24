@@ -3,9 +3,12 @@ import { Trash2 } from "lucide-react";
 import { m } from "@/i18n";
 import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { brokenField, problemId } from "@/components/brokenField";
 import { useWhileOpen } from "@/hooks/useWhileOpen";
+import { useInitialFocus } from "@/hooks/useInitialFocus";
 import { nameProblemText } from "@/lib/names";
 import { normalizeName, sameName } from "@/lib/primitives/name";
 import type { TimetableName } from "@/lib/primitives/timetable";
@@ -32,6 +35,7 @@ export function TimetableDialog({
     if (name !== null) setDraft(name);
   }
   const field = useRef<HTMLInputElement>(null);
+  const initialFocus = useInitialFocus(name !== null && !locked, field);
   const wanted = normalizeName(draft);
   const clash = useWhileOpen(
     name !== null,
@@ -57,7 +61,7 @@ export function TimetableDialog({
       }}
       onCancel={onClose}
       title={m.timetable_manage_title()}
-      initialFocus={field}
+      initialFocus={initialFocus}
       closeLabel={m.panel_close()}
       footer={
         <>
@@ -76,13 +80,13 @@ export function TimetableDialog({
           ref={field}
           id="timetable-name"
           value={draft}
-          aria-invalid={problem !== null || undefined}
+          {...brokenField("timetable-name", problem !== null)}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter") save();
           }}
         />
-        {problem && <p className="text-sm text-destructive">{problem}</p>}
+        <FieldError id={problemId("timetable-name")}>{problem}</FieldError>
       </div>
       <Button
         variant="ghost"

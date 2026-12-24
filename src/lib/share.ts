@@ -5,8 +5,11 @@ import type { Catalog } from "@/lib/primitives/catalog";
 import {
   getProfileFile,
   getSharedTimetables,
+  isKnownSharedProfile,
+  profileByName,
   timetablesOutsideCatalog,
   type Profile,
+  type ProfileName,
 } from "@/lib/primitives/profile";
 import {
   sharedTimetableSchema,
@@ -26,8 +29,8 @@ export const MAX_SHARE_LENGTH = 1500;
 
 const SEPARATOR = ".";
 
-// What base64url never holds; opened links carry it percent-encoded.
-const TRAILING_TEXT = /(?:%(?!2D|5F)[\dA-F]{2}|[^\w-])+$/i;
+// All a link's fragment holds, ending in base64url, which may be percent-encoded.
+const LINK_QUERY = /^(?:[\w.=&-]|%2[DE]|%5F)*(?:[\w-]|%2D|%5F)/i;
 
 export function encodeShare(profile: Profile): string {
   const t = getSharedTimetables(profile).map(({ hash, subjects }) =>
@@ -59,12 +62,21 @@ export function decodeShareInput(input: string): SharedTimetable[] | null {
   if (!text) return null;
   const link = text.indexOf("#v=");
   const at = link < 0 ? text.indexOf("#") : link;
-  const [query] = (at < 0 ? text : text.slice(at + 1)).split(/\s/);
-  return decodeShare(query.replace(TRAILING_TEXT, ""));
+  const query = LINK_QUERY.exec(at < 0 ? text : text.slice(at + 1));
+  return query && decodeShare(query[0]);
 }
 
 export function payloadFromLocation(): SharedTimetable[] | null {
   return decodeShareInput(window.location.hash);
+}
+
+export function linkHolder(
+  link: readonly SharedTimetable[],
+  profiles: readonly Profile[],
+  active: ProfileName,
+): ProfileName | null {
+  const holders = profiles.filter((profile) => isKnownSharedProfile(link, [profile]));
+  return (profileByName(holders, active) ?? holders[0])?.name ?? null;
 }
 
 export function shareUrl(query: string): string {

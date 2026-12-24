@@ -7,9 +7,12 @@ import { m } from "@/i18n";
 import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { brokenField, problemId } from "@/components/brokenField";
 import { useWhileOpen } from "@/hooks/useWhileOpen";
+import { useInitialFocus } from "@/hooks/useInitialFocus";
 import type { Catalog } from "@/lib/primitives/catalog";
 import { uniqueName, normalizeName } from "@/lib/primitives/name";
 import {
@@ -21,7 +24,7 @@ import {
 import { findSubjects, type SubjectsSource } from "@/lib/primitives/subject";
 import type { SharedTimetable, TimetableSource } from "@/lib/primitives/timetable";
 import { decodeShareInput } from "@/lib/share";
-import { readTimetableFiles } from "@/lib/upload";
+import { readTimetableFiles, toastUploadError } from "@/lib/upload";
 import { nameProblemText } from "@/lib/names";
 import { cleanName } from "@/lib/primitives/name";
 
@@ -51,7 +54,7 @@ export function ImportDialog({
 }: Props) {
   const narrow = useStep() === "narrow";
   const [text, setText] = useState("");
-  const [failed, setFailed] = useState(false);
+  const [refused, setRefused] = useState<"link" | "file" | null>(null);
   const [pasted, setPasted] = useState<SharedTimetable[] | null>(null);
   const [name, setName] = useState<string | null>(null);
   const [excluded, setExcluded] = useState<Set<number>>(new Set());
@@ -60,13 +63,14 @@ export function ImportDialog({
   const fileInput = useRef<HTMLInputElement>(null);
   const uploadInput = useRef<HTMLInputElement>(null);
   const field = useRef<HTMLInputElement>(null);
+  const initialFocus = useInitialFocus(open, field);
   const session = useRef(0);
   const [wasOpen, setWasOpen] = useState(open);
   if (wasOpen !== open) {
     setWasOpen(open);
     if (open) {
       setText("");
-      setFailed(false);
+      setRefused(null);
       setPasted(null);
       setName(null);
       setExcluded(new Set());
@@ -84,9 +88,10 @@ export function ImportDialog({
       profiles.map((profile) => profile.name),
       m.profile_default(),
     );
-  const nameClash = nameTaken(profiles, normalizeName(nameValue));
-  const nameProblem = nameProblemText(normalizeName(nameValue));
-  const nameInvalid = !normalizeName(nameValue) || nameClash || nameProblem !== null;
+  const nameProblem = nameTaken(profiles, normalizeName(nameValue))
+    ? m.profile_name_taken()
+    : nameProblemText(normalizeName(nameValue));
+  const nameInvalid = !normalizeName(nameValue) || nameProblem !== null;
 
   const pool: Profile = {
     name: "",
@@ -134,7 +139,7 @@ export function ImportDialog({
 
   const acceptLink = () => {
     const next = decodeShareInput(text);
-    setFailed(next === null);
+    setRefused(next === null ? "link" : null);
     if (!next) return;
     setExcluded(new Set());
     goTo(next);
@@ -142,6 +147,7 @@ export function ImportDialog({
 
   const acceptFile = async (file: File) => {
     const run = session.current;
+    setRefused(null);
     let json: unknown;
     try {
       json = JSON.parse(await file.text());
@@ -154,7 +160,7 @@ export function ImportDialog({
     // taken "Plan A".
     const wanted = profile && cleanName(profile.name.trim(), "");
     if (!profile || !wanted) {
-      setFailed(true);
+      setRefused("file");
       return;
     }
     const name = uniqueName(
@@ -169,7 +175,7 @@ export function ImportDialog({
     const run = session.current;
     const result = await readTimetableFiles(files);
     if (run !== session.current) return;
-    for (const error of result.errors) toast.error(`${error.file}: ${error.message}`);
+    for (const error of result.errors) toastUploadError(error);
     for (const source of result.sources) {
       const hash = source.subjects.hash();
       if (!shared?.some((one) => one.hash === hash)) {
@@ -211,7 +217,7 @@ export function ImportDialog({
         onOpenChange(next);
       }}
       onCancel={close}
-      initialFocus={narrow ? undefined : field}
+      initialFocus={narrow ? undefined : initialFocus}
       title={m.import_title()}
       description={shared ? m.import_review_text() : m.import_text()}
       closeLabel={m.panel_close()}
@@ -253,11 +259,11 @@ export function ImportDialog({
             ref={field}
             id="import-link"
             value={text}
-            aria-invalid={failed || undefined}
+            {...brokenField("import-link", refused === "link")}
             placeholder={m.import_link_placeholder()}
             onChange={(event) => {
               setText(event.target.value);
-              setFailed(false);
+              setRefused(null);
             }}
             onKeyDown={(event) => {
               if (event.key === "Enter") acceptLink();
@@ -283,12 +289,12 @@ export function ImportDialog({
             <FileUp data-icon="inline-start" />
             {m.import_file()}
           </Button>
-          {!failed && detected !== null && (
+          {refused === null && detected !== null && (
             <p className="text-xs text-muted-foreground">
               {m.import_detected({ count: detected.length })}
             </p>
           )}
-          {failed && <p className="text-sm text-destructive">{m.import_error()}</p>}
+          {refused && <FieldError id={problemId("import-link")}>{m.import_error()}</FieldError>}
         </div>
       ) : (
         <div className="flex flex-col gap-4">
@@ -298,14 +304,13 @@ export function ImportDialog({
               ref={field}
               id="import-name"
               value={nameValue}
-              aria-invalid={nameClash || nameProblem !== null || undefined}
+              {...brokenField("import-name", nameProblem !== null)}
               onChange={(event) => setName(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter") void confirm();
               }}
             />
-            {nameClash && <p className="text-sm text-destructive">{m.profile_name_taken()}</p>}
-            {nameProblem && <p className="text-sm text-destructive">{nameProblem}</p>}
+            <FieldError id={problemId("import-name")}>{nameProblem}</FieldError>
           </div>
           <div className="flex flex-col gap-2">
             <p className="text-sm font-medium">{m.import_timetables()}</p>

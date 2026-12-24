@@ -6,6 +6,7 @@ import {
   dayPick,
   defaultView,
   openingWeek,
+  phoneDay,
   shownDay,
   shownWeek,
   weekPick,
@@ -175,5 +176,46 @@ describe("shownWeek / shownDay", () => {
     const pick = dayPick("other", week, now);
     expect(day(pick, time("2025-10-12T23:59"), shownWeek(week, now))).toBe("other");
     expect(day(pick, time("2025-10-13T08:00"))).toBe("monday");
+  });
+});
+
+describe("phoneDay", () => {
+  const midnight = (iso: string) => new Date(`${iso}T00:00:00`).getTime();
+  const time = (iso: string) => new Date(`${iso}:00`);
+
+  it("keeps the day of a week the user went to past 19:00, until the week moves on", () => {
+    const week = weekPick(midnight("2025-10-13"), time("2025-10-08T18:55"));
+    expect(phoneDay(null, week, time("2025-10-08T18:59"))).toBe("wednesday");
+    expect(phoneDay(null, week, time("2025-10-08T19:00"))).toBe("wednesday");
+    expect(phoneDay(null, week, time("2025-10-11T23:59"))).toBe("wednesday");
+    expect(phoneDay(null, week, time("2025-10-12T00:00"))).toBe("monday");
+  });
+
+  it("keeps it from one such week to the next, whatever the clock says meanwhile", () => {
+    const first = weekPick(midnight("2025-10-13"), time("2025-10-10T18:55"));
+    const second = weekPick(midnight("2025-10-20"), time("2025-10-10T19:05"), first);
+    expect(phoneDay(null, second, time("2025-10-10T19:06"))).toBe("friday");
+  });
+
+  it("goes by the clock again back in the week the app opens on", () => {
+    const away = weekPick(midnight("2025-10-13"), time("2025-10-08T18:55"));
+    const back = weekPick(midnight("2025-10-06"), time("2025-10-08T18:57"), away);
+    expect(phoneDay(null, back, time("2025-10-08T18:58"))).toBe("wednesday");
+    expect(phoneDay(null, back, time("2025-10-08T19:00"))).toBe("thursday");
+    const again = weekPick(midnight("2025-10-13"), time("2025-10-08T19:05"), back);
+    expect(phoneDay(null, again, time("2025-10-08T19:05"))).toBe("thursday");
+  });
+
+  it("shows Sunday's own list in the week ending, Monday in the week ahead", () => {
+    const now = time("2025-10-12T18:00");
+    const ending = weekPick(midnight("2025-10-06"), now);
+    expect(phoneDay(null, ending, time("2025-10-12T19:30"))).toBe("other");
+    expect(phoneDay(null, weekPick(midnight("2025-10-13"), now, ending), now)).toBe("monday");
+  });
+
+  it("heeds a picked day before all that", () => {
+    const now = time("2025-10-08T18:55");
+    const week = weekPick(midnight("2025-10-13"), now);
+    expect(phoneDay(dayPick("friday", week, now), week, time("2025-10-08T19:00"))).toBe("friday");
   });
 });

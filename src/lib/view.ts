@@ -44,10 +44,14 @@ export function current<T>(picked: Picked<T> | null, now: Date): T | null {
 
 export type IsoDay = string;
 
-export function weekPick(week: EpochMs, now: Date): Picked<IsoDay> {
+// `since`: when the user left the week the app opens on.
+export type WeekPick = Picked<IsoDay> & { since: EpochMs };
+
+export function weekPick(week: EpochMs, now: Date, before: WeekPick | null = null): WeekPick {
   const opening = openingWeek(now);
   const back = isSunday(now) && week < opening;
   return {
+    since: before && isElsewhere(before, now) ? before.since : now.getTime(),
     value: isoDay(new Date(week)),
     until: back ? opening : addDays(opening, 6).getTime(),
   };
@@ -56,6 +60,10 @@ export function weekPick(week: EpochMs, now: Date): Picked<IsoDay> {
 export function shownWeek(picked: Picked<IsoDay> | null, now: Date): EpochMs {
   const week = current(picked, now);
   return week === null ? openingWeek(now) : parseISO(week).getTime();
+}
+
+function isElsewhere(picked: Picked<IsoDay> | null, now: Date): boolean {
+  return shownWeek(picked, now) !== openingWeek(now);
 }
 
 const NEXT_DAY_HOUR = 19;
@@ -72,10 +80,15 @@ function dayEnd(now: Date): EpochMs {
 }
 
 export function dayPick(value: Day, week: Picked<IsoDay> | null, now: Date): Picked<Day> {
-  const picked = week !== null && shownWeek(week, now) !== openingWeek(now);
-  return { value, until: picked ? week.until : dayEnd(now) };
+  return { value, until: week && isElsewhere(week, now) ? week.until : dayEnd(now) };
 }
 
 export function shownDay(picked: Picked<Day> | null, now: Date, week: EpochMs): Day {
   return current(picked, now) ?? dayOf(phoneDate(now, week));
+}
+
+// The clock moves the day on in the week the app opens on, never in one the user went to.
+export function phoneDay(picked: Picked<Day> | null, week: WeekPick | null, now: Date): Day {
+  const clock = week && isElsewhere(week, now) ? new Date(week.since) : now;
+  return current(picked, now) ?? shownDay(null, clock, shownWeek(week, now));
 }

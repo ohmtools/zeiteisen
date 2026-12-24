@@ -3,6 +3,7 @@ import { useStorageSync } from "@/hooks/useStorageSync";
 import { m } from "@/i18n";
 import { catalogDatesNews } from "@/lib/catalog";
 import { toast } from "@/lib/ohmtools/toast";
+import { setUnsaved } from "@/lib/reload";
 import type { CatalogEntry, CatalogMode, CatalogSources } from "@/lib/primitives/catalog";
 import {
   CATALOG_MODE_KEY,
@@ -21,14 +22,20 @@ export function useCatalogSources() {
   const [sources, setSources] = useState<CatalogSources>(loadSources);
   const [mode, setModeState] = useState<CatalogMode>(loadCatalogMode);
   const [url, setUrlState] = useState<string | null>(loadCatalogUrl);
-  useStorageSync([SOURCES_KEY, CATALOG_MODE_KEY, CATALOG_URL_KEY], () => {
+  useStorageSync([SOURCES_KEY], () => {
     const next = loadSources();
     if (catalogDatesNews(sources, next, loadCatalogCache().index)) {
       toast.success(m.toast_catalog_dates_updated(), { id: "catalog-dates" });
     }
     setSources(next);
+  });
+  useStorageSync([CATALOG_MODE_KEY], () => {
     setModeState(loadCatalogMode());
+    setUnsaved("catalogMode", false);
+  });
+  useStorageSync([CATALOG_URL_KEY], () => {
     setUrlState(loadCatalogUrl());
+    setUnsaved("catalogUrl", false);
   });
 
   const write = (update: (previous: CatalogSources) => CatalogSources) => {
@@ -39,7 +46,8 @@ export function useCatalogSources() {
     });
   };
 
-  const saved = (ok: boolean): boolean => {
+  const saved = (what: "catalogMode" | "catalogUrl", ok: boolean): boolean => {
+    setUnsaved(what, !ok);
     if (!ok) toast.error(m.upload_error_storage(), { id: "storage" });
     return ok;
   };
@@ -50,12 +58,12 @@ export function useCatalogSources() {
     mode,
     setMode: (next: CatalogMode): boolean => {
       setModeState(next);
-      return saved(saveCatalogMode(next));
+      return saved("catalogMode", saveCatalogMode(next));
     },
     url,
     setUrl: (next: string | null): boolean => {
       setUrlState(next);
-      return saved(saveCatalogUrl(next));
+      return saved("catalogUrl", saveCatalogUrl(next));
     },
     markDates: (entry: CatalogEntry) =>
       write((previous) => ({ ...previous, dates: { path: entry.path, hash: entry.hash } })),

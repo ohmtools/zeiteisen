@@ -11,6 +11,7 @@ import {
   mentionResolver,
   mentionsOfText,
   mentionToken,
+  onePerLine,
   parseMentionQuery,
   partsFor,
   pickedTokens,
@@ -152,6 +153,13 @@ describe("mentionResolver", () => {
       "B MA3 Ue",
     ]);
   });
+});
+
+it("a line that links to a class twice is listed once, by its first link", () => {
+  const links = mentionsOfText("@[MA3 Ue 2.1], also @[MA3] @[MA3]\n@[MA3]\n@[MA3]");
+  const lines = onePerLine(links);
+  expect(lines.map((one) => one.line.start)).toEqual([0, 34, 41]);
+  expect(lines[0]).toBe(links[0]);
 });
 
 describe("links to every Termin of a class", () => {

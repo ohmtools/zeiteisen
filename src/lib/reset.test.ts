@@ -91,6 +91,30 @@ describe("resetAndReload", () => {
     expect(isLeaving()).toBe(true);
   });
 
+  it("a worker another tab keeps alive gets the files back: it fills its cache on install only", async () => {
+    const urls = ["https://x/index.html?__WB_REVISION__=1", "https://x/assets/a.js"];
+    const held = new Map([
+      ["catalog", ["https://x/catalog/index.json"]],
+      ["workbox-precache-v2-https://x/", urls],
+    ]);
+    const told: unknown[] = [];
+    const active = {
+      postMessage: (message: unknown) => told.push({ message, left: [...held.keys()] }),
+    };
+    vi.stubGlobal("location", { reload: vi.fn() });
+    vi.stubGlobal("navigator", {
+      serviceWorker: { getRegistrations: async () => [{ active, unregister: async () => true }] },
+    });
+    vi.stubGlobal("caches", {
+      keys: async () => [...held.keys()],
+      open: async (key: string) => ({ keys: async () => held.get(key)?.map((url) => ({ url })) }),
+      delete: async (key: string) => held.delete(key),
+    });
+    await resetAndReload(["app"]);
+    const message = { type: "zeiteisen:refill", cache: "workbox-precache-v2-https://x/", urls };
+    expect(told).toEqual([{ message, left: [] }]);
+  });
+
   it("empties the service worker's catalog copies with the catalog or the settings only", async () => {
     vi.stubGlobal("location", { reload: vi.fn() });
     const drop = vi.fn(async () => true);

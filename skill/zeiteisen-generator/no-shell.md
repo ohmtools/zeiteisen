@@ -59,12 +59,14 @@ adjustments, since you can't render, crop or measure pixels:
    in the text layer (same code, group and room) and take the spelling from
    there. If neither source is clear, ask. In narrow boxes side by side the text
    layer can run two boxes' names into one line (`Mustermann Max Musterfrau
-   Eva`): give each box its own.
+   Eva`): give each box its own. A name broken at its hyphen (`Beispiel-` /
+   `Mustermann Eva`) is one instructor.
 5. **Count check before writing JSON.** In the reference layout every box has
    exactly one room code, so the number of room codes in the text layer
    should equal your number of boxes (compare per room, e.g. three times
    `XY.123` in the text means three boxes with that room). A title can wrap
-   onto two lines (`MOD2-` / `NZ:Ue`); no instructor has digits. Also count titles
+   onto two lines (`MOD2-` / `NZ:Ue`); no instructor has digits or a `:`. A second
+   title is a second class: often two boxes that touch. Also count titles
    per code (`MOD1:SU:2.1` appears twice -> two boxes). Resolve every
    mismatch by looking at the image again; if it stays unresolved, ask.
 6. Prefix check: in the text layer a repeat prefix appears right before its

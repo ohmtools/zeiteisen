@@ -33,7 +33,7 @@ import type { Catalog } from "@/lib/primitives/catalog";
 import { groupName, type GroupCategory } from "@/lib/primitives/group";
 import { sameName } from "@/lib/primitives/name";
 import type { ProfileName } from "@/lib/primitives/profile";
-import type { Subjects } from "@/lib/primitives/subject";
+import type { Subject, Subjects } from "@/lib/primitives/subject";
 import {
   type Timetable,
   type TimetableName,
@@ -49,7 +49,7 @@ import {
 import { Warn, warningsFor } from "@/lib/primitives/warnings";
 import { catalogStatus, type CatalogAnswer, type CatalogStatus } from "@/lib/catalogStatus";
 import { downloadTimetable } from "@/lib/download";
-import { catchLostFocus } from "@/lib/focus";
+import { catchLostFocus, focusAfterDialog } from "@/lib/focus";
 import {
   categoryState,
   groupKey,
@@ -81,6 +81,8 @@ type Props = {
   kept: ReadonlyMap<string, Kept>;
   onKept: (kept: ReadonlyMap<string, Kept>) => void;
   updating: TimetableName | null;
+  editing: boolean;
+  adding: boolean;
   onUpdate: (name: TimetableName) => void;
   onRename: (from: TimetableName, to: string) => void;
   onRemove: (name: TimetableName) => void;
@@ -100,6 +102,10 @@ function saveTimetable(timetable: Timetable) {
 
 // What a button is found by once its section or view was built anew.
 const categoryKey = (name: TimetableName, category: GroupCategory | null) => `${name}\n${category}`;
+const updateKey = (name: TimetableName) => `${name}\nupdate`;
+const addKey = "\nadd";
+const editKey = (index: number) => `edit\n${index}`;
+const subjectKey = (subject: Subject) => `${subject.name}\n${subject.kind.join(", ")}`;
 
 const STATUS_TEXT: Record<CatalogStatus, () => string> = {
   own: m.tree_status_own,
@@ -135,6 +141,8 @@ export function GroupTree({
   kept,
   onKept,
   updating,
+  editing,
+  adding,
   onUpdate,
   onRename,
   onRemove,
@@ -183,19 +191,19 @@ export function GroupTree({
   });
 
   const button = (key: string) =>
-    [...(viewRef.current?.querySelectorAll<HTMLElement>("[data-focus-key]") ?? [])].find(
+    [...(viewRef.current?.querySelectorAll<HTMLElement>("[data-focus-key]:enabled") ?? [])].find(
       (one) => one.dataset.focusKey === key,
     ) ?? null;
-  const refocus = (key: string | null) =>
+  const catchFocus = () =>
     catchLostFocus(
       () => viewRef.current,
-      () => (key === null ? null : button(key)),
+      () => null,
     );
   const openKey =
     openNode && openCategory ? categoryKey(openNode.timetable.name, openCategory.category) : null;
   const lastOpenKey = useRef(openKey);
   const onOpenKey = useEffectEvent((from: string | null) => {
-    if (openKey !== null) refocus(null);
+    if (openKey !== null) catchFocus();
     // "Show in groups" closes the category too, with the focus on its block.
     else if (from !== null && flash === null) (button(from) ?? viewRef.current)?.focus();
   });
@@ -204,12 +212,31 @@ export function GroupTree({
     onOpenKey(lastOpenKey.current);
     lastOpenKey.current = openKey;
   }, [openKey]);
-  const lastUpdating = useRef(updating);
-  const onUpdateClosed = useEffectEvent(refocus);
+
+  // Keys of the buttons for the focus as the open dialog closes, the first one there takes it.
+  const backTo = useRef<((now: Timetable[]) => string[]) | null>(null);
+  const dialogOpen = managing !== null || updating !== null || editing || adding;
+  const onDialogClosed = useEffectEvent(() => {
+    const keys = backTo.current?.(timetables);
+    backTo.current = null;
+    if (!keys) return;
+    focusAfterDialog(
+      () => viewRef.current,
+      () => keys.map(button).find((one) => one !== null) ?? null,
+    );
+  });
   useEffect(() => {
-    if (updating === null && lastUpdating.current !== null) onUpdateClosed(lastUpdating.current);
-    lastUpdating.current = updating;
-  }, [updating]);
+    if (!dialogOpen) onDialogClosed();
+  }, [dialogOpen]);
+  const editClass = ({ name, subjects }: Timetable, index: number) => {
+    const before = subjectKey(subjects.getSubject(index));
+    backTo.current = (now) => {
+      const left = now.find((one) => one.name === name)?.subjects;
+      if (!left || left.length < subjects.length) return [before];
+      return [editKey(index), subjectKey(left.getSubject(index)), before];
+    };
+    onEdit({ name, index });
+  };
 
   if (openNode && openCategory) {
     return (
@@ -232,7 +259,7 @@ export function GroupTree({
           onSetEnabled={(indexes, enabled) =>
             onSetEnabled(openNode.timetable.name, indexes, enabled)
           }
-          onEdit={(index) => onEdit({ name: openNode.timetable.name, index })}
+          onEdit={(index) => editClass(openNode.timetable, index)}
           onHighlight={highlight(openNode.timetable.name)}
         />
       </div>
@@ -259,7 +286,7 @@ export function GroupTree({
               className="self-start"
               onClick={() => {
                 onToggleLock();
-                refocus(null);
+                catchFocus();
               }}
             >
               {m.groups_unlock()}
@@ -269,7 +296,15 @@ export function GroupTree({
         {tree.length === 0 ? (
           <div className="flex flex-col gap-4 py-6">
             <p className="text-sm text-muted-foreground">{m.tree_empty()}</p>
-            <Button className="self-start" disabled={locked} onClick={onAddTimetables}>
+            <Button
+              className="self-start"
+              disabled={locked}
+              data-focus-key={addKey}
+              onClick={() => {
+                backTo.current = () => [addKey];
+                onAddTimetables();
+              }}
+            >
               <Plus data-icon="inline-start" />
               {m.profile_add_timetables()}
             </Button>
@@ -288,8 +323,16 @@ export function GroupTree({
               kept={keptOf(node.timetable.name)}
               onApply={(toggle) => apply(node.timetable.name, toggle)}
               onToggle={toggleGroupOf(node)}
-              onUpdate={() => onUpdate(node.timetable.name)}
-              onManage={() => setManaging(node.timetable.name)}
+              onUpdate={() => {
+                const { name } = node.timetable;
+                backTo.current = () => [updateKey(name), name];
+                onUpdate(name);
+              }}
+              onManage={() => {
+                const { name } = node.timetable;
+                backTo.current = () => [name];
+                setManaging(name);
+              }}
               onAdd={() => onEdit({ name: node.timetable.name, index: null })}
               onOpenCategory={(one) =>
                 onCategory({ timetableName: node.timetable.name, category: one })
@@ -311,12 +354,10 @@ export function GroupTree({
         onRename={(to) => {
           if (!managing) return;
           onRename(managing, to);
-          refocus(to);
+          backTo.current = () => [to, managing];
         }}
         onRemove={() => {
-          if (!managing) return;
-          onRemove(managing);
-          refocus(null);
+          if (managing) onRemove(managing);
         }}
       />
     </div>
@@ -378,6 +419,7 @@ function TimetableSection({
               variant="ghost"
               size="icon"
               className="relative"
+              data-focus-key={updateKey(name)}
               title={m.tree_update({ name })}
               aria-label={m.tree_update({ name })}
               onClick={onUpdate}
@@ -510,7 +552,7 @@ function WarningLine({ children }: { children: React.ReactNode }) {
   return (
     <p className="flex items-start gap-2 text-xs text-warning">
       <AlertTriangle className="size-4 shrink-0" />
-      <span>{children}</span>
+      <span className="wrap-anywhere">{children}</span>
     </p>
   );
 }
@@ -563,7 +605,7 @@ function subjectRows(
     for (const index of group.indexes) {
       const subject = subjects.getSubject(index);
       const kinds = subject.kind.join(", ");
-      const key = `${subject.name}\n${kinds}`;
+      const key = subjectKey(subject);
       const row = rows.get(key) ?? { key, name: subject.name, kinds, groups: [] };
       const at = row.groups.find((one) => one.group === group);
       if (at) at.indexes.push(index);
@@ -681,13 +723,29 @@ function SubjectFold({
     if (!group.indexes.some(enabled)) onSetEnabled(group.indexes, true);
   };
   const shown = others ? [...used, ...rest] : used.length > 0 ? used : rest;
+  const fold = useRef<HTMLDivElement>(null);
+  const othersButton = useRef<HTMLButtonElement>(null);
+  const switchClass = (index: number, on: boolean) => {
+    onSetEnabled([index], on);
+    // A group with nothing on leaves the list, checkbox and all.
+    if (fold.current?.contains(document.activeElement)) {
+      catchLostFocus(
+        () => fold.current,
+        () => othersButton.current,
+      );
+    }
+  };
   return (
-    <Collapsible>
-      <CollapsibleTrigger className="group flex min-h-9 w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
+    // A closing dialog moves the focus on when it finds it in something `data-closed`.
+    <Collapsible ref={fold} data-closed={undefined}>
+      <CollapsibleTrigger
+        data-focus-key={row.key}
+        className="group flex min-h-9 w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+      >
         <ChevronRight className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-data-panel-open:rotate-90" />
-        <span className="leading-6 font-semibold">{row.name}</span>
-        <span className="flex-1 leading-6 whitespace-nowrap text-muted-foreground">
-          {row.kinds}
+        <span className="min-w-0 flex-1 leading-6 wrap-anywhere">
+          <b className="mr-1 font-semibold">{row.name}</b>{" "}
+          <span className="whitespace-nowrap text-muted-foreground">{row.kinds}</span>
         </span>
         {grouped && used.length > 0 && (
           <span className="flex max-w-1/2 flex-wrap justify-end gap-1 py-px">
@@ -736,7 +794,7 @@ function SubjectFold({
                       <Checkbox
                         checked={enabled(index)}
                         disabled={locked}
-                        onCheckedChange={(checked) => onSetEnabled([index], checked === true)}
+                        onCheckedChange={(checked) => switchClass(index, checked === true)}
                       />
                       <span
                         className={cn(
@@ -752,6 +810,7 @@ function SubjectFold({
                         variant="ghost"
                         size="icon-sm"
                         className="-mr-2"
+                        data-focus-key={editKey(index)}
                         title={m.tree_edit_subject({
                           subject: `${row.name} ${classLine(subject)}`,
                         })}
@@ -770,6 +829,7 @@ function SubjectFold({
           ))}
           {grouped && used.length > 0 && rest.length > 0 && (
             <Button
+              ref={othersButton}
               variant="ghost"
               className="-ml-2.5 self-start px-2.5 text-muted-foreground"
               onClick={() => setOthers(!others)}

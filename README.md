@@ -44,11 +44,11 @@ Gerät offline, funktioniert die App trotzdem.
 
 ```text
 catalog/
-  index.json           # generiert: npm run catalog -- <dir>
-  locations.json       # Gebäude -> Name, Link zur Karte, Link zum Standort
-  degrees/*.degree     # Fächer eines Studiengangs (ohne Unterordner, z. B. B-EI.degree)
-  dates.json           # Semestertermine
-  timetables/**/*.json # Stundenpläne, die in der Auswahl angeboten werden
+  index.json                       # generiert: npm run catalog -- <dir>
+  locations.json                   # Gebäude -> Name, Link zur Karte, Link zum Standort
+  degrees/*.degree                 # Fächer eines Studiengangs (ohne Unterordner, z. B. B-EI.degree)
+  dates.json                       # Semestertermine
+  timetables/**/*.{json,timetable} # Stundenpläne, die in der Auswahl angeboten werden
 ```
 
 Nach jeder Änderung `npm run catalog` neu ausführen. Ein anderer Origin geht auch
