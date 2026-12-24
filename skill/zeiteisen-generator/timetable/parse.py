@@ -150,11 +150,20 @@ def cells(outline):
     return [(x0 - line, y0 - line, x1 + line, y1 + line) for x0, y0, x1, y1 in out]
 
 
+def filled_cells(outline):
+    """The cells filled with the colour of the lines around them, which therefore enclose nothing."""
+    holes, _ = ndimage.label(~outline)
+    text = [i for i, sl in enumerate(ndimage.find_objects(holes), 1) if min(outline[sl].shape) < 30]
+    blobs = ndimage.binary_opening(outline | np.isin(holes, text), np.ones((25, 25)))
+    found = ndimage.find_objects(ndimage.label(blobs)[0])
+    return [(x.start, y.start, x.stop, y.stop) for y, x in found if min(outline[y, x].shape) >= 30]
+
+
 def find_boxes(img):
     """Thin rectangular outlines of any saturated colour (or dark lines as fallback),
     and separately what is filled with it. The caller places the solid ones: a
     logo or a marker is solid too. Boxes that share an edge are one outline: the third
-    value holds the cells of every outline that has several."""
+    value holds the cells of every outline that has several, those filled with its colour last."""
     sat = img.max(axis=2) - img.min(axis=2)
     for mask in (sat > 120, img.max(axis=2) < 90):
         lab, _ = ndimage.label(mask)
@@ -169,6 +178,7 @@ def find_boxes(img):
                 out.append((x0, y0, x1, y1))
                 parts = cells(lab[sl] == i)
                 if len(parts) > 1:
+                    parts += filled_cells(lab[sl] == i)
                     shared[out[-1]] = [(x0 + a, y0 + b, x0 + c, y0 + d) for a, b, c, d in parts]
             else:
                 solid.append((x0, y0, x1, y1))
