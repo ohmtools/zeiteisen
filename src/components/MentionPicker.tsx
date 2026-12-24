@@ -209,7 +209,7 @@ function PickerBody({
                 variant="ghost"
                 aria-pressed={isPicked(entry)}
                 className={cn(
-                  "h-auto flex-1 justify-start gap-2.5 px-2 text-left",
+                  "h-auto min-w-0 flex-1 justify-start gap-2.5 px-2 text-left",
                   narrow ? "min-h-13 py-1.5" : "min-h-11 py-1",
                 )}
                 onClick={() => toggle(entry)}
@@ -403,11 +403,14 @@ function PickMark({ on }: { on: boolean }) {
 
 function ClassName({ entry }: { entry: Entry }) {
   return (
-    <span className="truncate">
-      <b className="font-semibold">{entry.subject.name}</b>{" "}
-      <span className="font-normal">{entry.subject.kind.join(", ")}</span>
+    <span className="flex gap-1 whitespace-nowrap">
+      <b className="truncate font-semibold">{entry.subject.name}</b>{" "}
+      <span className="shrink-0 font-normal">{entry.subject.kind.join(", ")}</span>
       {entry.subject.group && (
-        <span className="font-normal text-muted-foreground"> {groupName(entry.subject.group)}</span>
+        <span className="shrink-0 font-normal text-muted-foreground">
+          {" "}
+          {groupName(entry.subject.group)}
+        </span>
       )}
     </span>
   );

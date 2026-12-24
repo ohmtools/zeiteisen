@@ -1045,7 +1045,7 @@ function NoticeChip({
       title={title}
       titleHidden
       align="start"
-      className="gap-3 compact:w-80"
+      className="gap-3 wrap-anywhere compact:w-80"
       trigger={
         <button
           type="button"
@@ -1090,7 +1090,7 @@ function NoticeChip({
           <Button
             key={i}
             variant="ghost"
-            className="justify-start gap-2 px-2"
+            className="h-auto min-h-9 justify-start gap-2 px-2 py-1.5 text-left whitespace-normal"
             onClick={() => {
               setOpen(false);
               action.run();
@@ -1101,7 +1101,9 @@ function NoticeChip({
             {action.icon}
             {action.label}
             {action.detail && (
-              <span className="font-mono text-xs text-muted-foreground">{action.detail}</span>
+              <span className="shrink-99999 font-mono text-xs text-muted-foreground">
+                {action.detail}
+              </span>
             )}
           </Button>
         ))}

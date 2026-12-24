@@ -231,7 +231,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   picker) are pages of their own (`page`), over the groups page too, their
   back arrow and the browser's back run Cancel. A popup leaves with the
   content it had (`useWhileOpen`), and starts fresh on opening, not on
-  closing. A dialog's field focused on opening goes through `initialFocus`:
+  closing. One that shows names takes `wrap-anywhere`; a question has no
+  `className`, its title and text bring it along. A dialog's field focused on
+  opening goes through `initialFocus`:
   with `autoFocus` the popup takes the field itself for what had the focus
   before, and closing drops it to the page. The notes' popovers (link, Termin
   picker) may: they give it back to their button. The dialogs that are pages
@@ -715,7 +717,7 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   every subject (same name and kinds) as a fold with its used groups as
   badges (amber when it breaks a rule: several groups, or every class off),
   at most half the row wide, wrapping into more lines (twelve of category 12
-  overflowed the panel).
+  overflowed the panel); the name with its kinds behind it wraps in the rest.
   Open: per used group "Only this one" and its classes with a checkbox and a
   pen; "Show other groups · n" adds the rest, each switchable alike. One row
   per entry, never merged (user decision): a class listed twice with

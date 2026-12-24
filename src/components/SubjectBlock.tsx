@@ -478,7 +478,7 @@ export function CollectedList({
           <Button
             key={entry.key}
             variant="ghost"
-            className="h-auto justify-start gap-3 px-2 py-1.5 text-left"
+            className="h-auto justify-start gap-3 px-2 py-1.5 text-left wrap-anywhere whitespace-normal"
             onClick={() => onPick(entry)}
           >
             <span

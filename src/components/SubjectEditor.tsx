@@ -99,8 +99,16 @@ export function SubjectEditor({
         onOpenChange={(open) => {
           if (!open) onClose();
         }}
-        title={m.subject_catalog_edit_title({ timetable: asked })}
-        description={m.subject_catalog_edit_text({ timetable: asked, profile: profileName })}
+        title={
+          <span className="wrap-anywhere">
+            {m.subject_catalog_edit_title({ timetable: asked })}
+          </span>
+        }
+        description={
+          <span className="wrap-anywhere">
+            {m.subject_catalog_edit_text({ timetable: asked, profile: profileName })}
+          </span>
+        }
         action={m.subject_catalog_edit_confirm()}
         onAction={() => setTaken(taken && { ...taken, asking: false })}
         cancel={m.cancel()}
@@ -116,8 +124,9 @@ export function SubjectEditor({
         title={m.subject_catalog_add_title({ timetable: asked })}
         description={m.subject_catalog_add_text({ timetable: asked })}
         closeLabel={m.panel_close()}
+        className="wrap-anywhere"
       >
-        <div className="flex flex-col gap-2 *:data-[slot=button]:h-11 compact:*:data-[slot=button]:h-9">
+        <div className="flex flex-col gap-2 *:data-[slot=button]:min-h-11 compact:*:data-[slot=button]:min-h-9">
           <Button
             onClick={() => {
               if (!asking) return;
@@ -134,6 +143,7 @@ export function SubjectEditor({
           </Button>
           <Button
             variant="secondary"
+            className="h-auto py-1.5 whitespace-normal"
             onClick={() => setTaken(taken && { ...taken, asking: false })}
           >
             {m.subject_catalog_add_confirm({ timetable: asked })}

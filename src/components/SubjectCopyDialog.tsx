@@ -71,6 +71,7 @@ export function SubjectCopyDialog({
       title={m.details_copy()}
       description={m.subject_copy_text({ subject: mentionLabel(shown) })}
       closeLabel={m.panel_close()}
+      className="wrap-anywhere"
       footer={
         <Button variant="ghost" onClick={onClose}>
           {m.cancel()}
@@ -121,8 +122,16 @@ export function SubjectCopyDialog({
         kind="question"
         open={open && asking && target !== undefined}
         onOpenChange={setAsking}
-        title={m.subject_catalog_copy_title({ timetable: asked })}
-        description={m.subject_catalog_edit_text({ timetable: asked, profile: profileName })}
+        title={
+          <span className="wrap-anywhere">
+            {m.subject_catalog_copy_title({ timetable: asked })}
+          </span>
+        }
+        description={
+          <span className="wrap-anywhere">
+            {m.subject_catalog_edit_text({ timetable: asked, profile: profileName })}
+          </span>
+        }
         action={m.subject_catalog_copy_confirm()}
         onAction={() => {
           if (target) copyInto(asked, target.subjects);

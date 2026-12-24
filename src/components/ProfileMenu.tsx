@@ -107,7 +107,7 @@ export function ProfileMenu({
         </Button>
       </div>
       <div className="flex flex-col gap-2 border-t pt-3">
-        <span className="text-xs text-muted-foreground">
+        <span className="text-xs wrap-anywhere text-muted-foreground">
           {m.profile_export({ name: activeName })}
         </span>
         <ExportButtons dates={dates} profile={active} catalog={catalog} ownCatalog={ownCatalog} />

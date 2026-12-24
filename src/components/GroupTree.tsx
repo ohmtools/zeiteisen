@@ -541,7 +541,7 @@ function WarningLine({ children }: { children: React.ReactNode }) {
   return (
     <p className="flex items-start gap-2 text-xs text-warning">
       <AlertTriangle className="size-4 shrink-0" />
-      <span>{children}</span>
+      <span className="wrap-anywhere">{children}</span>
     </p>
   );
 }
@@ -732,9 +732,9 @@ function SubjectFold({
         className="group flex min-h-9 w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
       >
         <ChevronRight className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-data-panel-open:rotate-90" />
-        <span className="leading-6 font-semibold">{row.name}</span>
-        <span className="flex-1 leading-6 whitespace-nowrap text-muted-foreground">
-          {row.kinds}
+        <span className="min-w-0 flex-1 leading-6 wrap-anywhere">
+          <b className="mr-1 font-semibold">{row.name}</b>{" "}
+          <span className="whitespace-nowrap text-muted-foreground">{row.kinds}</span>
         </span>
         {grouped && used.length > 0 && (
           <span className="flex max-w-1/2 flex-wrap justify-end gap-1 py-px">

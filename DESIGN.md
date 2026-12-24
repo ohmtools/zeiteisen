@@ -75,7 +75,9 @@ components are its `shadcn/NOTES.md`.
 - Codes and names are never broken inside a word: a name wraps between words,
   and only a word still wider than its block ends in "…" (user decision,
   2026-12-22), so that nothing covers a neighbour. Classes that do not fit
-  side by side are collected ("+n").
+  side by side are collected ("+n"). In a text, a list entry or a wrapping
+  button a word wider than the line breaks instead (`wrap-anywhere`): a "…"
+  would take what follows the name along.
 - A name inside a sentence is quoted in the text itself: English “…”, German
   „…“. Not in titles, button labels or file names.
 

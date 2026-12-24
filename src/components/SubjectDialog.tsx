@@ -183,7 +183,7 @@ function SubjectEditor({
       closeLabel={m.panel_close()}
       backLabel={m.panel_back()}
       page
-      className="compact:grid-rows-[auto_minmax(0,1fr)_auto]"
+      className="wrap-anywhere compact:grid-rows-[auto_minmax(0,1fr)_auto]"
       footer={
         <>
           {index !== null && (
