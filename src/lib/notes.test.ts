@@ -224,6 +224,15 @@ describe("movedRange", () => {
     expect(moved("first words", "first big words here", 0, 11)).toBeNull();
     expect(moved("a @ b", "a b", 2, 3)).toBeNull();
   });
+
+  it("follows its own line between two changes made at once", () => {
+    const [before, after] = ["08:00\nmy words\n\n08:00", "09:45\nmy words\n\n09:45"];
+    expect(moved(before, after, 9, 14)).toBe("09:45\nmy <words>");
+    expect(moved(before, after, 15)).toBe("09:45\nmy words\n<>");
+    expect(moved(before, "09:45\nx\nmy words\n09:45", 9, 14)).toBe("09:45\nx\nmy <words>");
+    expect(moved(before, "09:45\nmy other words\n\n09:45", 9, 14)).toBeNull();
+    expect(moved(before, after, 0, 14)).toBeNull();
+  });
 });
 
 describe("movedSelection", () => {
@@ -247,6 +256,27 @@ describe("movedSelection", () => {
       from: 4,
       to: 4,
     });
+  });
+
+  it("stays at its text between two links that another tab moves at once", () => {
+    const link = (day: number, time: string) => `@[2026-10-${day} ${time} MA3 SU]`;
+    const between = (time: string, own: string) =>
+      `a ${link(19, time)}${own}${link(26, time)} b @[2026-11-02 ${time}`;
+    for (const own of ["\nmy words\n", " my words ", "\n- [ ] my words "]) {
+      const [before, after] = [between("08:00", own), between("9:45", own)];
+      const from = before.indexOf("words");
+      const kept = movedSelection(before, after, { from, to: from + 5 });
+      expect(kept).toEqual({ from: from - 1, to: from + 4 });
+      expect(movedSelection(before, after, { from, to: from })).toEqual({
+        from: from - 1,
+        to: from - 1,
+      });
+    }
+  });
+
+  it("stays in its own link when others move with it", () => {
+    const [before, after] = ["a 08:00\nb 08:00\nc 08:00", "a 09:45\nb 09:45\nc 09:45"];
+    expect(movedSelection(before, after, { from: 12, to: 12 })).toEqual({ from: 11, to: 11 });
   });
 });
 

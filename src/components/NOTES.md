@@ -320,8 +320,9 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   browser has one undo list for the whole page, so while the popup is open
   the list ends at the popup's fields (`beforeinput` cancelled).
   Another tab changing the notes meanwhile moves the place along
-  (`movedRange`); is its own text gone, the insert goes to the end, never over
-  foreign text.
+  (`movedRange`), also between several changes at once (a class edited there
+  moves every link to it); is its own text gone, or its line changed on both
+  sides of it, the insert goes to the end, never over foreign text.
   The caret in the text area moves along too (`movedSelection`), to where the
   text changed when its own is gone.
 - **Link with its own text** (user request, 2026-10-26): "Link" opens a
