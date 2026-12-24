@@ -21,6 +21,10 @@ export function cleanTimetableName(name: string): string {
   return cleanName(name, m.timetable_default_name());
 }
 
+export function withCleanName<T extends { name: string }>(timetable: T): T {
+  return { ...timetable, name: cleanTimetableName(timetable.name) };
+}
+
 export function withCleanNames<T extends { name: string }>(timetables: readonly T[]): T[] {
   const names = uniqueNames(
     [],

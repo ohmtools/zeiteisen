@@ -1,4 +1,5 @@
 import { m } from "@/i18n";
+import { withCleanNames } from "@/lib/names";
 import { nameTaken, profileByName, type Profile, type ProfileName } from "@/lib/primitives/profile";
 import { normalizeName, sameName, uniqueName } from "@/lib/primitives/name";
 import { loadProfiles, saveActive, saveProfiles } from "@/lib/primitives/storage";
@@ -66,12 +67,45 @@ function followActive(previous: ProfilesState, profiles: readonly Profile[]): Pr
   return renamed?.to.name ?? profiles[0]?.name ?? "";
 }
 
+const replaced = (profiles: readonly Profile[], old: Profile, next: Profile) =>
+  profiles.map((one) => (one === old ? next : one));
+
+// Every one of these gives back the very same state where it changes nothing.
+export function changedState(
+  state: ProfilesState,
+  name: ProfileName,
+  change: (profile: Profile) => Profile,
+): ProfilesState {
+  const profile = profileByName(state.profiles, name);
+  if (!profile || profile.locked) return state;
+  const next = change(profile);
+  return next === profile ? state : { ...state, profiles: replaced(state.profiles, profile, next) };
+}
+
+export function selectedState(state: ProfilesState, name: ProfileName): ProfilesState {
+  return profileByName(state.profiles, name) ? { ...state, active: name } : state;
+}
+
+export function addedState(state: ProfilesState, added: Profile): ProfilesState {
+  const name = normalizeName(added.name);
+  if (!name || nameTaken(state.profiles, name)) return state;
+  const profile = { ...added, name, timetables: withCleanNames(added.timetables) };
+  return { active: name, profiles: [...state.profiles, profile] };
+}
+
+export function lockToggledState(state: ProfilesState): ProfilesState {
+  const profile = profileByName(state.profiles, state.active);
+  if (!profile) return state;
+  const next = { ...profile, locked: !profile.locked };
+  return { ...state, profiles: replaced(state.profiles, profile, next) };
+}
+
 export function renamedState(state: ProfilesState, from: ProfileName, to: string): ProfilesState {
   const name = normalizeName(to);
   const profile = profileByName(state.profiles, from);
   if (!profile || profile.locked || !name || nameTaken(state.profiles, name, from)) return state;
   return {
-    profiles: state.profiles.map((one) => (one === profile ? { ...profile, name } : one)),
+    profiles: replaced(state.profiles, profile, { ...profile, name }),
     active: state.active === from ? name : state.active,
   };
 }

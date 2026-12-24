@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { useStorageSync } from "@/hooks/useStorageSync";
-import { cleanTimetableName, withCleanNames } from "@/lib/names";
+import { withCleanName } from "@/lib/names";
 import { requestPersistence } from "@/lib/persist";
 import { setUnsaved } from "@/lib/reload";
 import {
+  addedState,
+  changedState,
   initialState,
+  lockToggledState,
   removedState,
   renamedState,
   restoredState,
   saveState,
+  selectedState,
   syncedState,
   withTimetableBack,
   withTimetableRestored,
@@ -16,12 +20,10 @@ import {
 } from "@/lib/profileState";
 import { toast } from "@/lib/ohmtools/toast";
 import { m } from "@/i18n";
-import { normalizeName } from "@/lib/primitives/name";
 import {
   addTimetables,
   duplicateProfile,
   editSubjects,
-  nameTaken,
   profileByName,
   removeTimetable,
   renameTimetable,
@@ -90,7 +92,7 @@ export function useProfiles() {
   const active = profileByName(state.profiles, state.active);
 
   const update = (change: (profile: Profile) => Profile) =>
-    setState((previous) => withChange(previous, previous.active, change));
+    setState((previous) => changedState(previous, previous.active, change));
 
   // For what waited on a download: its closure still holds the state of the click.
   const latest = useRef(state);
@@ -116,13 +118,8 @@ export function useProfiles() {
   // `false` when another tab took the name meanwhile: the dialog, which checks it
   // first, stays open.
   const add = (added: Profile): boolean => {
-    const profile = { ...added, timetables: withCleanNames(added.timetables) };
-    const name = normalizeName(profile.name);
-    if (!name || nameTaken(latest.current.profiles, name)) return false;
-    setState((previous) => {
-      if (nameTaken(previous.profiles, name)) return previous;
-      return { active: name, profiles: [...previous.profiles, { ...profile, name }] };
-    });
+    if (addedState(latest.current, added) === latest.current) return false;
+    setState((previous) => addedState(previous, added));
     return true;
   };
 
@@ -135,13 +132,10 @@ export function useProfiles() {
 
     setEnabled: (name: TimetableName, indexes: readonly number[], enabled: boolean) =>
       update((profile) => setEnabled(profile, name, indexes, enabled)),
-    select: (name: ProfileName) =>
-      setState((previous) =>
-        profileByName(previous.profiles, name) ? { ...previous, active: name } : previous,
-      ),
+    select: (name: ProfileName) => setState((previous) => selectedState(previous, name)),
 
     addProfile: (name: ProfileName, sources: readonly TimetableSource[]) =>
-      add(addTimetables({ name, locked: false, timetables: [] }, cleanSources(sources))),
+      add(addTimetables({ name, locked: false, timetables: [] }, sources.map(withCleanName))),
     addProfileObject: (profile: Profile) => add(profile),
     duplicate: (source: ProfileName, name: ProfileName) => {
       const profile = profileByName(state.profiles, source);
@@ -150,7 +144,7 @@ export function useProfiles() {
     addTimetables: (sources: readonly TimetableSource[]): boolean => {
       const { profiles, active: name } = latest.current;
       if (profileByName(profiles, name)?.locked !== false) return false;
-      update((profile) => addTimetables(profile, cleanSources(sources)));
+      update((profile) => addTimetables(profile, sources.map(withCleanName)));
       return true;
     },
     removeTimetable: (name: TimetableName) => {
@@ -159,7 +153,7 @@ export function useProfiles() {
       const index = active.timetables.indexOf(removed);
       update((profile) => removeTimetable(profile, name));
       return undoToast(m.toast_timetable_removed({ name }), (current) =>
-        withChange(current, active.name, (profile) => withTimetableBack(profile, removed, index)),
+        changedState(current, active.name, (profile) => withTimetableBack(profile, removed, index)),
       );
     },
     removeSubject: (name: TimetableName, index: number) => {
@@ -168,7 +162,7 @@ export function useProfiles() {
       const after = before.subjects.withRemoved(index);
       update((profile) => editSubjects(profile, name, after));
       return undoToast(m.toast_subject_removed({ timetable: name }), (current) =>
-        withChange(current, active.name, (profile) =>
+        changedState(current, active.name, (profile) =>
           withTimetableRestored(profile, before, after),
         ),
       );
@@ -191,34 +185,6 @@ export function useProfiles() {
         restoredState(current, before, after, name),
       );
     },
-    toggleLock: () =>
-      setState((previous) => {
-        const profile = profileByName(previous.profiles, previous.active);
-        if (!profile) return previous;
-        return {
-          ...previous,
-          profiles: replace(previous.profiles, profile, { ...profile, locked: !profile.locked }),
-        };
-      }),
+    toggleLock: () => setState(lockToggledState),
   };
-}
-
-function cleanSources(sources: readonly TimetableSource[]): TimetableSource[] {
-  return sources.map((source) => ({ ...source, name: cleanTimetableName(source.name) }));
-}
-
-function withChange(
-  state: ProfilesState,
-  name: ProfileName,
-  change: (profile: Profile) => Profile,
-): ProfilesState {
-  const profile = profileByName(state.profiles, name);
-  if (!profile || profile.locked) return state;
-  const next = change(profile);
-  if (next === profile) return state;
-  return { ...state, profiles: replace(state.profiles, profile, next) };
-}
-
-function replace(profiles: Profile[], old: Profile, next: Profile): Profile[] {
-  return profiles.map((one) => (one === old ? next : one));
 }
