@@ -82,9 +82,11 @@ test.describe("with a catalog", () => {
     await expect(app.dialog.getByText("Klausur, 90 Minuten")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(app.dialog).toHaveCount(0);
+    await expect(app.block("MA3 SU")).toBeFocused();
 
     await app.block("PHY SU").press("Enter");
     await expect(app.dialog.getByText(m.details_running())).toBeVisible();
+    await expect(app.button(m.details_mention())).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(app.dialog).toHaveCount(0);
     await expect(app.block("PHY SU")).toBeFocused();
