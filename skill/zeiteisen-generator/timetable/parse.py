@@ -106,6 +106,9 @@ PRINTED_DATE = re.compile(
     r"|\b\d{1,2}\.\s?(?:\d{1,2}\.\s?(?:\d{4}|\d{2})?(?!\d)"
     r"|(?:Jan|Feb|Mär|Apr|Mai\b|Jun|Jul|Aug|Sep|Okt|Nov|Dez))"
 )
+# an instructor's name whose rest stands on the next line; a text layer can hold its hyphen as
+# U+2010, U+2011 or a soft hyphen
+BROKEN_OFF = re.compile(r"\w[-\u2010\u2011\u00ad]$")
 # "INFO " where this script writes it, not in the cell text a message quotes
 DECIDED = re.compile(r"(?:(?:\w+ )?box@\S+: )?INFO ")
 # characters a file name cannot hold (SKILL.md, "File names")
@@ -388,6 +391,16 @@ def joined_wraps(line_texts):
     return out
 
 
+def joined_at_hyphen(name, rest):
+    """A name and what follows it on the next line, and whether that surely is one name: of
+    "Lastname Firstname" a break at a hyphen leaves a single word on one side only."""
+    before, after = (
+        len([w for w in part.split() if w[0].isupper()])
+        for part in (name.split(",")[-1], rest.split(",")[0])
+    )
+    return f"{name[:-1]}-{rest}", rest[0].isupper() and (before == 1) != (after == 1)
+
+
 def split_at_titles(line_texts, title):
     """The lines of each class in a box: one more line that starts with a title starts one more."""
     out, titles = [[]], 0
@@ -431,7 +444,14 @@ def parse_box(line_texts, issues, where, prefixes=PREFIXES, kinds=KINDS, room=RO
                 )
             if title.endswith(":"):
                 issues.append(f"{where}: title {title!r} ends with ':', the rest may stand on the next line: {full!r}")
-        if toks:
+        if toks and len(profs) > above and BROKEN_OFF.search(profs[-1]):
+            profs[-1], sure = joined_at_hyphen(profs[-1], " ".join(toks))
+            if not sure:
+                issues.append(
+                    f"{where}: {profs[-1]!r} was joined at the hyphen at the end of a line; is it one "
+                    f"whole name, spelled like that? {full!r}"
+                )
+        elif toks:
             profs.append(" ".join(toks))
     if (
         title is None
@@ -449,6 +469,8 @@ def parse_box(line_texts, issues, where, prefixes=PREFIXES, kinds=KINDS, room=RO
             f"{where}: {odd!r} was read as instructor, but holds digits or a colon (a second title, a "
             f"wrapped group, a time or weeks?): {full!r}"
         )
+    if len(profs) > above and BROKEN_OFF.search(profs[-1]):
+        issues.append(f"{where}: {profs[-1]!r} ends with a hyphen, but nothing follows it: {full!r}")
     if title is None:  # bracket-only cell
         own = [b for b in brackets if not PROGRAMME_SUFFIX.match(b)]
         if len(own) == 1:

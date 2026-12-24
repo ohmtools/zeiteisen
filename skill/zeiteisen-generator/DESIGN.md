@@ -174,6 +174,13 @@ deciding when to ask).
 - `handbook_digest.py` keeps a line that starts with `Voraussetzung für`: in a
   narrow label column `Voraussetzung für die Vergabe von Leistungspunkten`
   wraps, and the line dropped with its value was often the exam form.
+
+- `parse.py`: an instructor's name broken at its hyphen is one name, not two. As
+  `Lastname Firstname` it leaves a single word on one side of the break only;
+  where it doesn't (`Muster Max-` / `Beispiel Eva`), or the next line starts
+  small, it is joined and an issue. A text layer can hold that hyphen as U+2010,
+  U+2011 or a soft hyphen; the joined name gets a plain `-`.
+
 - `parse.py`: a second title in a box is no instructor. Boxes that share an edge
   are one outline to it and were read as one class; it now tells them apart by
   the cells the lines enclose, if each has a title. Without a line between them
