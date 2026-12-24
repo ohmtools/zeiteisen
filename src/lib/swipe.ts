@@ -16,6 +16,8 @@ export function firstAxis(dx: number, dy: number): "x" | "y" | null {
   return Math.abs(dy) > Math.abs(dx) ? "y" : "x";
 }
 
+// Past "Other" to the next week's Monday, before Monday to the last week's "Other"
+// (user request).
 export function swipeStep(
   day: Day,
   direction: -1 | 1,

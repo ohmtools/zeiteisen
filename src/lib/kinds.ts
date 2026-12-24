@@ -11,6 +11,7 @@ export const KIND_CLASS: Record<Kind, string> = {
   WF: "bg-kind-wf border-kind-wf-border",
 };
 
+// By kind alone, never by timetable (user decision).
 export function kindClass(kinds: readonly Kind[]): string {
   return KIND_CLASS[colourKind(kinds)];
 }

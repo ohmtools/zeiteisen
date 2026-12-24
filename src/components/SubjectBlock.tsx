@@ -60,6 +60,7 @@ function placeStyle(place: NonNullable<BlockPlace>): CSSProperties {
 
 const BLOCK_SELECTOR = "[data-subject-block]";
 
+// CSS only: what a block costs multiplies by hundreds.
 const BLOCK_MOTION =
   "animate-in fade-in-0 zoom-in-95 animation-duration-400 duration-200 ease-out transition-[opacity,box-shadow,scale,filter] hover:brightness-[0.97] active:scale-[0.97] dark:hover:brightness-125";
 
@@ -125,7 +126,8 @@ function kindsLine(entry: Entry): string {
 const EXTRA_LINE =
   "@container flex h-4 w-[calc(100%+1rem)] shrink-0 flex-wrap justify-center gap-x-2 overflow-hidden whitespace-nowrap";
 
-// 0.97: at the hour floor the lines fit to the pixel.
+// How many lines are left under the group only the browser knows: a `size` container
+// asks it, no block is measured. 0.97: at the hour floor the lines fit to the pixel.
 const ONE_LINE_FITS = "opacity-0 [@container(min-height:0.97rem)]:opacity-100";
 const TWO_LINES_FIT = {
   apart: "hidden [@container(min-height:1.97rem)]:contents",
@@ -171,6 +173,7 @@ function nameLine(name: ReactNode, noted: boolean, key?: string) {
 const UNCLEAR_FITS = { full: "@[5.5rem]:not-sr-only", short: "@[5.5rem]:hidden" };
 const RHYTHM_FITS = { full: "@[4.75rem]:not-sr-only", short: "@[4.75rem]:hidden" };
 
+// Never cut: a block too narrow says it in one word.
 function Abbreviated({
   full,
   short,
@@ -262,6 +265,7 @@ export function SubjectBlock({
     <span className="font-mono whitespace-nowrap text-block-room">{meeting.location}</span>
   );
   const extraLine = extra && <span className={EXTRA_LINE}>{extra}</span>;
+  // Its timetable, too: nothing visible names it.
   const spoken = [
     place === null ? null : (datesLabel ?? dayName(meeting.day)),
     place === null ? null : timeRangeLabel(meeting),
@@ -277,8 +281,9 @@ export function SubjectBlock({
       data-subject-block={subject.name}
       aria-expanded={expanded}
       data-flash={flashing ? "" : undefined}
-      // `clip`, not `hidden`, which would turn `overflow-x: visible` into
-      // `auto`.
+      // Every line is centred and the room never cut (user decisions): a wider one runs
+      // out evenly on both sides. `clip`, not `hidden`, which would turn
+      // `overflow-x: visible` into `auto`.
       className={cn(
         "flex cursor-pointer flex-col items-center overflow-x-visible overflow-y-clip rounded-sm border px-2 py-1 text-center text-xs leading-4 outline-none focus-visible:ring-2 focus-visible:ring-ring",
         BLOCK_MOTION,
@@ -314,6 +319,7 @@ export function SubjectBlock({
       {place === null && (
         <>
           {!brief && unclear && extraLine}
+          {/* Never cut, they say when: a line each where one does not hold both. */}
           {!brief && when && (
             <span className="flex shrink-0 flex-wrap justify-center gap-x-2 font-mono text-block-room">
               {when.map((part) => (
@@ -327,6 +333,8 @@ export function SubjectBlock({
           {!brief && !unclear && extraLine}
         </>
       )}
+      {/* What name and group leave: a line each for room and rhythm, else one for both,
+          where the room goes if it does not fit. */}
       {place && !brief && (room || extra) && (
         <span className="flex min-h-0 w-full flex-1 flex-col items-center [container-type:size]">
           {room && extra ? (
@@ -477,6 +485,8 @@ export function SubjectPopup({
         side="right"
         sideOffset={8}
         className="relative max-h-(--available-height) w-80 gap-0 overflow-y-auto p-4"
+        // Opened by a pointer it leaves the focus where it is. Shown anew on a turned
+        // screen it takes it, only not from the notes being typed.
         initialFocus={() => (turned ? !isWriting() && popupRef.current : keyboard)}
         finalFocus={() => {
           if (stay || !closingPopupMayMoveFocus(popupRef.current)) return false;
@@ -542,6 +552,7 @@ function runningNow({ meeting }: Entry, now: Date): boolean {
 
 const LINK = "underline underline-offset-4 hover:text-foreground";
 
+// Names no timetable (user decision).
 export function SubjectDetails({
   entry,
   general,
@@ -563,8 +574,10 @@ export function SubjectDetails({
   const program = programIn(overrides.degrees, subject.degreeProgram);
   const info = subjectInfoOf(subject.name, program, overrides.degrees);
   const links = buildingLinks(meeting.location, overrides.locations);
+  // General does not say whether it meets this week.
   const running = !general && runningNow(entry, now);
   const status = [repeat, running ? m.details_running() : null].filter(Boolean).join(" · ");
+  // `stay`: back on the block the focus would take the keys meant for the notes.
   const act =
     (run: () => void, stay = false) =>
     () => {
@@ -572,6 +585,7 @@ export function SubjectDetails({
       run();
     };
   const mentions = actions.mentionsOf?.(entry) ?? [];
+  // On a locked profile, too: the notes are no part of it.
   const canMention = meeting.date !== null && !general && actions.onMention !== undefined;
 
   return (

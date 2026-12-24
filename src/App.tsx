@@ -396,6 +396,7 @@ export default function App() {
   };
 
   const offerCatalog = online ? catalog : Catalog.empty;
+  // Going online would bring nothing while the catalog is ignored.
   const catalogOffline = !online && sources.mode !== "ignore";
   const categoryHighlight = categoryLit(
     category,
@@ -526,6 +527,8 @@ export default function App() {
         nonce: blockFlash.nonce,
       }
     : null;
+  // Only blocks on days some link names are compared, all of them once a link names a
+  // class or a span.
   const spans = (mention: Mention) => mention.from !== null || mention.until !== null;
   const mentionedDates = new Set(mentions.filter((one) => !spans(one)).flatMap((one) => one.days));
   const anyClass = mentions.some((mention) => isEvery(mention) || spans(mention));
@@ -885,6 +888,7 @@ function categoryLit(
   };
 }
 
+// One row on short screens: the grid has room for about 100px there.
 function EmptyState({
   title,
   text,

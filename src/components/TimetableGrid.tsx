@@ -56,7 +56,8 @@ export type WeekView = WeekEvents & {
   start: Date;
 };
 
-// React passes on the touches in its portals (the details' drawer) too.
+// React passes on the touches in its portals (the details' drawer), too, and a thumb
+// resting on the bar below must not block a swipe.
 function onGrid(list: TouchList, root: HTMLElement | null): Touch[] {
   return Array.from(list).filter((touch) => root?.contains(touch.target as Node) ?? false);
 }
@@ -67,6 +68,7 @@ function blockNameAt(target: EventTarget): string | null {
   return block?.dataset.subjectBlock || null;
 }
 
+// The general view's tab comes second, so it slides in as after every week.
 const AFTER_EVERY_WEEK = Number.MAX_SAFE_INTEGER / 2;
 
 function pageOf(week: WeekView | null, narrow: boolean, day: Day): number {
@@ -133,6 +135,7 @@ export function TimetableGrid({
     sideways: boolean;
   } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  // Labels and contents only, never the hour lines, one column after the other.
   useSlideOnChange(pageOf(week, narrow, selectedDay), (direction) => {
     for (const element of rootRef.current?.querySelectorAll<HTMLElement>("[data-slide]") ?? []) {
       slideIn(element, direction, { delay: Number(element.dataset.slide) * 24 });
@@ -148,6 +151,8 @@ export function TimetableGrid({
     );
     return () => cancelAnimationFrame(frame);
   }, [flashNonce]);
+  // Every block of the same name gets a faint ring, nothing is dimmed (user decision).
+  // Heard on the grid: a block that goes under a resting mouse sends no "leave".
   const [hovered, setHovered] = useState<string | null>(null);
   // The grid itself, not its scroll box: under the hour floor it is taller.
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -166,7 +171,9 @@ export function TimetableGrid({
     return () => observer.disconnect();
   }, []);
 
-  // `open` turns false first: the content stays for the closing animation.
+  // One popup for the whole grid: a Base UI root per block was most of the first
+  // render of a full one. `open` turns false first, the content stays for the closing
+  // animation.
   const [popup, setPopup] = useState<{
     opened: Entry[];
     open: boolean;
@@ -211,6 +218,8 @@ export function TimetableGrid({
     : (size.width - 56) / 6;
   const hourPx = size.height / HOURS;
   const unclear = (entry: Entry) => week !== null && isUnclearRepeat(entry.subject.repeat);
+  // Three lines of the shortest class stay whole, two on short screens. A fourth, which
+  // one view alone has, does not count, or the hours would move between the views.
   const hourFloor = `max(1.5rem, (${brief ? 2 : 3} * 1rem + ${BLOCK_PADDING}) * ${60 / shortest})`;
   // 0.01: at the hour floor the lines fit to the pixel.
   const rowsOf = (minutes: number) =>
@@ -226,6 +235,7 @@ export function TimetableGrid({
   const title = content?.kind === "list" ? m.grid_collected_title() : m.details_title();
   const block = popup?.block;
   useTriggerInSight(detailsOpen && !sheet && inTurn, opening, () => block ?? null);
+  // Never the page, where the next Tab would start at the top.
   const finalFocus = () => {
     const next = focusAfter({ ...opening, focusBefore: block?.isConnected ? [block] : [] })();
     return next === true && !block?.isConnected ? rootRef.current : next;
@@ -327,7 +337,7 @@ export function TimetableGrid({
       }}
       onPointerLeave={() => setHovered(null)}
       onPointerDown={(event) => {
-        // A finger is already down: this pen sends touch events too.
+        // On Windows a pen sends no touch events; one that does has a touch down already.
         if (event.pointerType !== "pen" || typeof swipeStart.current?.id === "number") return;
         if (!rootRef.current?.contains(event.target as Node)) return;
         swipeStart.current = { id: "pen", x: event.clientX, y: event.clientY, sideways: false };
@@ -393,6 +403,7 @@ export function TimetableGrid({
           {columns.map((day, i) => (
             <div key={day} className="relative border-l border-t-0" style={HOUR_LINES}>
               <div data-slide={i} className="absolute inset-0">
+                {/* Listed dates still meet, above it. */}
                 {week?.noLectures.has(day) && (
                   <div className="absolute inset-0 z-[1] flex justify-center bg-surface pt-6 text-xs text-muted-foreground">
                     {m.grid_no_lectures()}
@@ -443,6 +454,7 @@ export function TimetableGrid({
           ))}
 
           {showOther && (
+            // Out of the row's flow: a long list never stretches the hours.
             <div className="relative -mt-3 -mb-2">
               <div
                 className={cn(
@@ -479,6 +491,7 @@ export function TimetableGrid({
         </div>
 
         {overlay && (
+          // Lets swipes through.
           <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center p-6 short:p-2">
             <div className="pointer-events-auto">{overlay}</div>
           </div>
@@ -661,6 +674,7 @@ function allDayTitle(segment: AllDaySegment): string {
   return m.grid_allday_title({ days });
 }
 
+// The title alone (user decision): dates and note are in its list.
 function AllDayChip({
   segment,
   prefix,
@@ -696,6 +710,7 @@ function AllDayChip({
       )}
     </>
   );
+  // In the details' drawer or sheet, like a block (user request).
   if (onOpen) {
     return (
       <button
