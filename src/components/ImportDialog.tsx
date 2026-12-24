@@ -22,7 +22,7 @@ import {
 import { findSubjects, type SubjectsSource } from "@/lib/primitives/subject";
 import type { SharedTimetable, TimetableSource } from "@/lib/primitives/timetable";
 import { decodeShareInput } from "@/lib/share";
-import { readTimetableFiles } from "@/lib/upload";
+import { readTimetableFiles, toastUploadError } from "@/lib/upload";
 import { nameProblemText } from "@/lib/names";
 import { cleanName } from "@/lib/primitives/name";
 
@@ -171,7 +171,7 @@ export function ImportDialog({
     const run = session.current;
     const result = await readTimetableFiles(files);
     if (run !== session.current) return;
-    for (const error of result.errors) toast.error(`${error.file}: ${error.message}`);
+    for (const error of result.errors) toastUploadError(error);
     for (const source of result.sources) {
       const hash = source.subjects.hash();
       if (!shared?.some((one) => one.hash === hash)) {

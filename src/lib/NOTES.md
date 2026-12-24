@@ -55,8 +55,8 @@ re-implements primitive logic.
   otherwise pass as locations). `backwardEvents` names a dates file's events
   that end before they start: no week shows them, the upload warns and loads
   the file all the same (refusing it would refuse files, stored dates and
-  backups that read today). `toastUploadError` = the settings' error
-  toast (zod details capped at 5 +
+  backups that read today). `toastUploadError` = the settings' and the
+  import's error toast (zod details capped at 5 +
   "n more"). Runs `z.config(de() | en())` once: zod/mini ships no locale, so
   messages read "Invalid input" wherever this module was not loaded; the
   primitives' own rules are worded here, by their message (`RULES`). Off the
