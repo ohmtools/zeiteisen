@@ -197,6 +197,10 @@ export function mentionsIn(lines: readonly NotesLine[]): Mention[] {
   return found;
 }
 
+export function onePerLine(mentions: readonly Mention[]): Mention[] {
+  return mentions.filter(({ line }, i) => line !== mentions[i - 1]?.line);
+}
+
 export function plainText(pieces: readonly NotesPiece[], skip?: number): string {
   return pieces
     .map((piece) =>

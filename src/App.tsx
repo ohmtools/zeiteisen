@@ -62,6 +62,7 @@ import {
   mentionsOfText,
   mentionToken,
   type MentionTarget,
+  onePerLine,
 } from "@/lib/mentions";
 import { insertInline, insertLine } from "@/lib/notes";
 import { payloadFromLocation } from "@/lib/share";
@@ -467,7 +468,7 @@ export default function App() {
       blockFocus.dialogOpensFromDetails();
       setSubjectInfo(info);
     },
-    mentionsOf: (entry) => mentions.filter((mention) => matches(mention, entry)),
+    mentionsOf: (entry) => onePerLine(mentions.filter((mention) => matches(mention, entry))),
     onOpenNote: openNote,
     onMention: mentionInNotes,
   };
