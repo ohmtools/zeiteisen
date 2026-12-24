@@ -16,6 +16,9 @@ function beginsIn(year: number): Date[] {
   return [new Date(year, 2, 15), new Date(year, 9, 1)];
 }
 
+// The university's own count (user decision): a week belongs to the semester of the last 01.10. or
+// 15.03. on or before its Sunday, whatever the dates file says. The UI shows the cycle code, never
+// this number.
 export function semesterBegin(weekStart: Date): Date {
   const sunday = addDays(startOfISOWeek(weekStart), 6);
   const past = [sunday.getFullYear() - 1, sunday.getFullYear()]
@@ -29,6 +32,7 @@ export function semesterWeek(weekStart: Date): number {
   return differenceInCalendarWeeks(weekStart, startOfISOWeek(begin), { weekStartsOn: 1 }) + 1;
 }
 
+// What G and U go by (user decision), not the university's count.
 export function isoWeek(weekStart: Date): number {
   return getISOWeek(weekStart);
 }
@@ -150,6 +154,7 @@ export function generalColumn(repeat: Repeat): Day {
   return repeat.day;
 }
 
+// The one filter for the week view and the export.
 export function meetingsInWeek(repeat: Repeat, weekStart: Date, events: WeekEvents): Meeting[] {
   if (repeat.type === "I") {
     const first = isoDay(weekStart);

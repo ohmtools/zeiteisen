@@ -13,6 +13,8 @@ export function groupName(g: Group): GroupName {
   return g.category + "." + g.index;
 }
 
+// Two digits, as the university writes them; without a migration (user decision). The tree draws
+// every group of a category, and one from a typo ("50000000.1") hung it on every start.
 export const MAX_CATEGORY = 99;
 
 export function parseGroupName(name: GroupName): Group | null {

@@ -153,6 +153,8 @@ export async function resolveSharedProfile(
   const unresolved: SharedTimetable[] = [];
 
   for (const t of shared) {
+    // It takes the name of its first source, a copy on the device before the catalog. No other is
+    // tried.
     const [first] = findSubjects(t.hash, profiles, catalog);
     const base = first ? await loadSource(first) : null;
     if (!base) {

@@ -73,6 +73,7 @@ export type ClassNode = {
   indexes: number[];
 };
 
+// Unused, stays (user decision), like the unused methods of Subjects.
 export function classesOf<T extends object>(
   subjects: Subjects<T>,
   indexes: readonly number[],

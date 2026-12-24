@@ -75,6 +75,7 @@ export const semesterDatesSchema: z.ZodMiniType<SemesterDates> = z
     events: z._default(z.array(globalEventSchema), []),
   })
   .check(
+    // Inverted, the week view would hide every weekly class while the export read it as no dates.
     z.refine((dates) => dates.lectureStart <= dates.lectureEnd, {
       message: "lectureEnd must not be before lectureStart",
       path: ["lectureEnd"],

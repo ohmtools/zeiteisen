@@ -82,6 +82,8 @@ export function diffSubjects(before: readonly Subject[], after: readonly Subject
   for (const subject of fresh) {
     const id = getSubjectID(subject);
     const was = goneById.get(id);
+    // Only where the ID is unique on both sides (user decision): it names a class, and a file may
+    // list one twice.
     if (freshById.get(id)?.length !== 1 || was?.length !== 1) continue;
     paired.add(subject).add(was[0]);
     const fields = changedFields(was[0], subject);

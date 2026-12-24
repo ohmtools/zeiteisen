@@ -1,3 +1,5 @@
+// Names become file names (.profile, .timetable, .ics) and have to be valid on Windows, Linux,
+// Android and iOS (user decision). Windows and FAT set the rule.
 // oxlint-disable-next-line no-control-regex
 const FORBIDDEN = /[<>:"/\\|?*\u0000-\u001f\u007f]/u;
 // oxlint-disable-next-line no-control-regex
@@ -5,8 +7,10 @@ const FORBIDDEN_RUNS = /[<>:"/\\|?*\u0000-\u001f\u007f]+/gu;
 
 export const FORBIDDEN_CHARS = '< > : " / \\ | ? *';
 
+// CONIN$ and CONOUT$ were added later, without a migration (user decision).
 const RESERVED = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]|conin\$|conout\$)$/iu;
 
+// The 255 bytes of a file name, less ".timetable".
 export const MAX_NAME_BYTES = 245;
 
 export type NameProblem = "empty" | "chars" | "end" | "reserved" | "long";

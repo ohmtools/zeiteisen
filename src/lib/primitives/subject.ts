@@ -34,6 +34,8 @@ export type Slot = {
 
 export type DatedSlot = Slot & { date: string };
 
+// Codes are bare strings, without named constants (user decision). The university's N is I with one
+// date.
 export type Repeat =
   | { type: "I"; dates: DatedSlot[] }
   | ({ type: WeeklyRepeatType; day: Day } & Slot);
@@ -108,6 +110,7 @@ export type Subject = {
 
 export type SubjectKey = string;
 
+// Not unique (BEI3 lists ELK1:SU:2.1 twice): a subject is addressed by its index.
 export type SubjectID = string;
 
 export function getSubjectKey(s: Subject): SubjectKey {
@@ -133,6 +136,7 @@ export function isDuplicate<T extends object>(
 
 export type SubjectsHash = string;
 
+// Enough for a device, which holds at most a few hundred subjects.
 export const HASH_LENGTH = 8;
 
 export function shortHash(value: unknown): string {
@@ -374,6 +378,7 @@ export class Subjects<T extends object> {
     return this.#permute(order);
   }
 
+  // Computed on every call, without a cache (user decision): the app keeps it off the startup path.
   hash(): SubjectsHash {
     return shortHash(this.toCanonical().toSubjects());
   }
@@ -400,6 +405,9 @@ const timeSchema = z.object({
   minute: z.int().check(z.minimum(0), z.maximum(59)),
 });
 
+// serialize writes a text as '…' without escaping: an apostrophe before , ] or } passes for its end
+// (X',note:'n). Refused without a migration, never seen in real data (user decision); another hash
+// would break every link, catalog and refusal. A regex, so the JSON schema keeps the rule.
 const HASH_SAFE = /^(?:[^']|'(?![,\]}]))*$/;
 
 export function breaksHash(text: string): boolean {

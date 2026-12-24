@@ -42,6 +42,8 @@ export type CatalogEntry = {
 };
 
 export type CatalogIndex = {
+  // Installed clients take any other version for a missing catalog: raising it is a breaking
+  // change.
   version: 1;
   generated?: string;
   files: CatalogEntry[];
@@ -82,6 +84,7 @@ export function isEntryContent(entry: CatalogEntry, data: unknown): boolean {
 
 export type FetchJson = (path: string) => Promise<unknown>;
 
+// A stalled connection must not hold up the one running refresh or a dialog's download.
 export const FETCH_TIMEOUT_MS = 15_000;
 
 export function httpFetcher(baseUrl = "catalog/", timeoutMs = FETCH_TIMEOUT_MS): FetchJson {
@@ -112,6 +115,7 @@ export function originOf(entry: CatalogEntry): SubjectsOrigin {
   return { kind: "catalog", path: entry.path.slice(TIMETABLES_DIR.length) };
 }
 
+// degrees/ is flat (user decision): a subject names its file by the bare name.
 export function degreeProgramOf(entry: CatalogEntry): DegreeProgram | null {
   const { path } = entry;
   if (!path.startsWith(DEGREES_DIR) || !path.endsWith(DEGREE_EXTENSION)) return null;
@@ -202,6 +206,7 @@ export async function refreshCache(
 
   const small = catalog.index.files.filter((entry) => entry.kind !== CatalogKind.Timetables);
   const current = small.map((entry) => cached(cache, entry, !refresh) !== undefined);
+  // At once, so a stall costs one timeout, not one per file.
   const downloads = await Promise.all(
     small.map((entry, i) => (current[i] ? Promise.resolve(undefined) : catalog.json(entry.path))),
   );
@@ -240,6 +245,8 @@ export function parseDates(payload: unknown): SemesterDates | null {
   return parsed.success ? parsed.data : null;
 }
 
+// ignore: nothing is read and nothing of the catalog used. freeze: the index is read, the files
+// stay.
 export type CatalogMode = "ignore" | "auto" | "freeze";
 
 export const catalogModeSchema: z.ZodMiniType<CatalogMode> = z.enum(["ignore", "auto", "freeze"]);

@@ -36,14 +36,10 @@
   unpleasantly long, but no contortions to keep a container out of it.
 - Check it after touching anything App or `main.tsx` import statically:
   `vite build`, then add up the scripts, `modulepreload`s and stylesheet
-  `dist/index.html` names (gzip). `week.ts` writes ISO days by hand (`isoDay`)
-  because date-fns' `format` alone brought ~4 KB gzip of formatter and locale
-  into it.
+  `dist/index.html` names (gzip).
 - The first render's CPU time matters as much (measured with a populated profile
   at 6x CPU throttle; a phone is that slow). Nothing App or the grid renders at
-  startup may hash timetables: `Subjects.hash()` is an ohash over every subject,
-  and there is no hash cache, here or in primitives (user decision: keep hashing
-  off the startup path instead). What one block costs multiplies by hundreds. The
+  startup may hash timetables. What one block costs multiplies by hundreds. The
   debug info (settings) shows these timings on a real device.
 - "Now" is `useNow()`, never `new Date()` in render: the React Compiler caches
   that forever. No function called during render may be named `use…` unless it is

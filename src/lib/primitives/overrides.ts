@@ -13,6 +13,8 @@ import type { DegreeProgram } from "./subject";
 
 export type DegreeTable = Record<string, SubjectInformation>;
 
+// Always handed on as an argument, never module state: the React Compiler caches a lookup by its
+// arguments, and a table it could not see left old names and links on screen.
 export type Overrides = {
   locations: Record<string, CatalogLocation>;
   degrees: Record<DegreeProgram, DegreeTable>;
@@ -26,6 +28,7 @@ export function overridesOf(
   own: { locations: Locations | null; degrees: readonly OwnDegreeFile[] },
 ): Overrides {
   const [locationsEntry] = catalog.entries(CatalogKind.Locations);
+  // Stale copies included (true): an older one beats no names and no links.
   const locations = own.locations
     ? parseLocations(own.locations)
     : locationsEntry

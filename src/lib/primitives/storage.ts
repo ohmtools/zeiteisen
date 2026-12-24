@@ -26,6 +26,7 @@ export const SOURCES_KEY = "tt.sources.v1";
 export const CATALOG_MODE_KEY = "tt.catalogmode.v1";
 export const CATALOG_URL_KEY = "tt.catalogurl.v1";
 export const NOTES_KEY = "tt.notes.v1";
+// Retired: dropped on start (@/lib/retired) and listed in "Delete data…".
 export const NOTES_STRIP_KEY = "tt.notesstrip.v1";
 
 export type KeyValueStore = Pick<Storage, "getItem" | "setItem">;
@@ -199,6 +200,7 @@ export function saveCatalogUrl(url: string | null, store = defaultStore()): bool
   return writeJson(CATALOG_URL_KEY, url, store);
 }
 
+// What the app lets the user type (user decision), reading never checks it.
 export const MAX_NOTES_LENGTH = 1_000_000;
 
 export function loadNotes(store = defaultStore()): string {
@@ -229,6 +231,8 @@ export function saveIosHintShown(store = defaultStore()): boolean {
   }
 }
 
+// Everything but the catalog cache, which the catalog hands out again, and what belongs to this
+// device: panel widths, iOS hint, language.
 export type Backup = {
   profiles: Profile[];
   active: ProfileName | null;

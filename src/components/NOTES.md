@@ -103,9 +103,7 @@ rest is a comment at its component.
 - Any change of a class turns a catalog timetable local, without further updates. So
   editing, adding and copying into one ask first (`SubjectEditor`,
   `SubjectCopyDialog`); a local one is never asked about.
-- An update is offered, never applied by itself. A class it changed arrives switched
-  on, also one the user had switched off (user decision, 2026-12-21): what changes at
-  the start of a semester has to be seen, it may mean changing groups.
+- An update is offered, never applied by itself.
 
 ## Motion
 

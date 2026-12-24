@@ -43,6 +43,7 @@ export function setSubjectsEnabled(
   return { ...timetable, subjects };
 }
 
+// Edited content is the user's own: the catalog has no more updates for it.
 export function withEditedSubjects(
   timetable: Timetable,
   subjects: Subjects<TimetableSubjectExtra>,
@@ -66,6 +67,7 @@ export type TimetableFileResult =
   | { error: "content"; issues: z.core.$ZodError }
   | { error: "name" };
 
+// local, even when its content is in the catalog, too.
 export function parseTimetableFile(json: unknown, fileName: string): TimetableFileResult {
   const parsed = subjectsFileSchema.safeParse(json);
   if (!parsed.success) return { error: "content", issues: parsed.error };
@@ -92,6 +94,9 @@ export function timetableHasUpdate(timetable: Timetable, catalog: Catalog): bool
   return catalogUpdate(timetable, catalog) !== null;
 }
 
+// A class the update changed arrives switched on, also one the user had switched off (user
+// decision, 2026-12-21): what changes at the start of a semester has to be seen, it may mean
+// changing groups.
 export async function update(timetable: Timetable, catalog: Catalog): Promise<Timetable | null> {
   const entry = catalogUpdate(timetable, catalog);
   if (!entry) return null;
@@ -103,6 +108,7 @@ export async function update(timetable: Timetable, catalog: Catalog): Promise<Ti
   };
 }
 
+// For good; a later, different version is offered again.
 export function rejectUpdate(timetable: Timetable, catalog: Catalog): Timetable {
   const entry = catalogUpdate(timetable, catalog);
   if (!entry) return timetable;
@@ -142,6 +148,7 @@ export function getSharedSubjects<T extends TimetableSubjectExtra>(
   return boolArrayToBase64Url(encoded);
 }
 
+// No name, no version, no compression: the envelope with v: 1 is the app's (src/lib/share.ts).
 export type SharedTimetable = {
   hash: SubjectsHash;
   subjects?: SharedTimetableSubjects;
