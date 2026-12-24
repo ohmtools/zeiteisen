@@ -118,9 +118,10 @@ the boxes you see.
 
 ## Output shape
 
-The file's top level is a JSON array with one object per visual box. There is
-no wrapper object and no timetable name or semester inside the file. Each
-entry looks like this:
+The file's top level is a JSON array with one object per class: one per visual
+box, or one per title where a box holds several (rule 4). There is no wrapper
+object and no timetable name or semester inside the file. Each entry looks like
+this:
 
 ```text
 {
@@ -324,6 +325,6 @@ a first line that doesn't fit the cell format, a header without
 `Winter`/`Sommer`/`Summer`, or any layout feature you cannot map to the
 schema.
 
-Return one array entry per visual box. Do not deduplicate: the same course
-can legitimately appear several times (e.g. `MOD1:SU:2.1` on Tuesday at
-`11:30` and at `14:00`).
+Return one array entry per visual box, or one per title where a box holds
+several (rule 4). Do not deduplicate: the same course can legitimately appear
+several times (e.g. `MOD1:SU:2.1` on Tuesday at `11:30` and at `14:00`).
