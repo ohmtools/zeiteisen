@@ -629,7 +629,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   while locked; editing and copying ask first for a catalog timetable) and
   "Show in groups".
   Both notes actions close the popup without handing the focus back to the
-  block (`stay`): it would take the keys meant for the text area. The dialogs
+  block (`stay`): it would take the keys meant for the text area. "Go to
+  note" puts it on the notes; on their text it would start editing. The dialogs
   opened from here (edit, copy, module description) hold it by the time the
   details are gone, and give it back to the block on closing (`useBlockFocus`).
   The open block gets a light border. A popover on iPad and desktop, opened

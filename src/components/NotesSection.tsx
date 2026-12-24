@@ -207,11 +207,14 @@ export function NotesSection({
 
   useEffect(() => {
     if (!reveal) return;
-    const frame = requestAnimationFrame(() =>
+    const frame = requestAnimationFrame(() => {
       viewRef.current
         ?.querySelector(`[data-line="${reveal.start}"]`)
-        ?.scrollIntoView({ block: "center", behavior: "smooth" }),
-    );
+        ?.scrollIntoView({ block: "center", behavior: "smooth" });
+      // The view itself would start editing.
+      const root = rootRef.current;
+      if (!root?.contains(document.activeElement)) root?.focus({ preventScroll: true });
+    });
     return () => cancelAnimationFrame(frame);
   }, [reveal]);
 
