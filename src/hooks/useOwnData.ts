@@ -20,10 +20,8 @@ import {
 export function useOwnData() {
   const [locations, setLocations] = useState<Locations | null>(loadOwnLocations);
   const [degrees, setDegrees] = useState<OwnDegreeFile[]>(loadOwnDegrees);
-  useStorageSync([LOCATIONS_KEY, DEGREES_KEY], () => {
-    setLocations(loadOwnLocations());
-    setDegrees(loadOwnDegrees());
-  });
+  useStorageSync([LOCATIONS_KEY], () => setLocations(loadOwnLocations()));
+  useStorageSync([DEGREES_KEY], () => setDegrees(loadOwnDegrees()));
 
   const saved = (ok: boolean): boolean => {
     if (!ok) toast.error(m.upload_error_storage());
