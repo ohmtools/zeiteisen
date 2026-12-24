@@ -650,7 +650,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   The open block gets a light border. A popover on iPad and desktop, opened
   where the pointer clicked (Enter / Space, a click with `detail` 0, or once
   the screen has another size: beside the block); a drawer on phones, a sheet
-  on `short` screens (`DetailsSheet`, deferred). A swipe opens nothing; one that
+  on `short` screens (`DetailsSheet`, deferred). On a turned screen the hours
+  scroll to the block the popover hangs on. A swipe opens nothing; one that
   changes the day closes it. Turning the screen shows them anew above an open
   panel, which becomes a sheet or page (the design's `useOpening`, `useInTurn`
   and `useBack`), the all-day row's popover too.

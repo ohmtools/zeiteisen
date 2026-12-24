@@ -24,6 +24,7 @@ import {
   type Press,
 } from "@/components/SubjectBlock";
 import { lazyDeferred } from "@/components/lazyDeferred";
+import { useTriggerInSight } from "@/components/ohmtools/phone-drawer";
 import { NowLine } from "@/components/NowLine";
 import { useSlideOnChange } from "@/hooks/useSlideOnChange";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -224,6 +225,7 @@ export function TimetableGrid({
   useBack(detailsOpen, "popup", () => closePopup(), opening);
   const title = content?.kind === "list" ? m.grid_collected_title() : m.details_title();
   const block = popup?.block;
+  useTriggerInSight(detailsOpen && !sheet && inTurn, opening, () => block ?? null);
   const finalFocus = () => {
     const next = focusAfter({ ...opening, focusBefore: block ? [block] : [] })?.() ?? true;
     return next === true && !block?.isConnected ? rootRef.current : next;
