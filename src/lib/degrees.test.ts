@@ -34,6 +34,10 @@ describe("degreeNames", () => {
     expect(catalog).toMatchObject({ name: "B-EI", replaces: "catalog" });
   });
 
+  it("keeps a name the catalog lists exactly, also where it lists another case of it", () => {
+    expect(degreeNames(["b-ei"], [], ["B-EI", "b-ei"])[0].name).toBe("b-ei");
+  });
+
   it("refuses a name repeated in any case, and names that are no file names", () => {
     const [first, again, bad] = degreeNames(["B-EI", "b-ei", "a/b"], [], []);
     expect(first.problem).toBeNull();
