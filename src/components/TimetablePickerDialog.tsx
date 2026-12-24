@@ -182,6 +182,8 @@ export function TimetablePickerDialog({
       else toast.error(m.catalog_error_fetch({ file: fileOf(row) }));
     }
     setBusy(false);
+    // Nothing could be downloaded: no empty profile instead. Nothing picked at all may
+    // start one.
     if (sources.length === 0 && (mode === "add" || names.size > 0)) return;
     if (onConfirm(normalizeName(nameValue), sources)) close();
   };

@@ -10,6 +10,8 @@ import { compareNames } from "@/lib/primitives/name";
 import { Subjects, type Subject } from "@/lib/primitives/subject";
 import type { Timetable, TimetableName, TimetableSubjectExtra } from "@/lib/primitives/timetable";
 
+// Into any timetable, the class's own, too (user decision): the copy is there to be
+// edited next. The toast offers that, two identical blocks cannot be told apart.
 export function SubjectCopyDialog({
   subject,
   timetables,

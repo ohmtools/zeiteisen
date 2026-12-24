@@ -194,6 +194,7 @@ export function GroupTree({
     [...(viewRef.current?.querySelectorAll<HTMLElement>("[data-focus-key]:enabled") ?? [])].find(
       (one) => one.dataset.focusKey === key,
     ) ?? null;
+  // What had the focus may go with the action: it stays in the panel.
   const catchFocus = () =>
     catchLostFocus(
       () => viewRef.current,
@@ -275,6 +276,7 @@ export function GroupTree({
       className="flex flex-col outline-none"
     >
       <div className="flex flex-col divide-y">
+        {/* Says so and unlocks (user decision). */}
         {locked && (
           <div className="flex flex-col gap-3 pt-2 pb-6">
             <p className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -408,6 +410,7 @@ function TimetableSection({
       <div className="flex items-start gap-2">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <h3 className="truncate text-sm font-semibold">{name}</h3>
+          {/* One line on where it comes from (user decision). */}
           <span className="flex items-center gap-1 text-xs text-muted-foreground">
             <StatusIcon className="size-3 shrink-0" />
             <span className="truncate">{STATUS_TEXT[status]()}</span>
@@ -748,6 +751,7 @@ function SubjectFold({
           <span className="whitespace-nowrap text-muted-foreground">{row.kinds}</span>
         </span>
         {grouped && used.length > 0 && (
+          // Twelve groups of category 12 on one line overflowed the panel.
           <span className="flex max-w-1/2 flex-wrap justify-end gap-1 py-px">
             {used.map(({ group }) => (
               <span
@@ -786,6 +790,8 @@ function SubjectFold({
                   )}
                 </div>
               )}
+              {/* One row per entry, never merged (user decision): the time tells a class
+                  listed twice apart. */}
               {one.indexes.map((index) => {
                 const subject = subjects.getSubject(index);
                 return (

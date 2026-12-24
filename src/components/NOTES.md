@@ -10,15 +10,16 @@ rest is a comment at its component.
 - App names one of the design's groups (`AppShell`, `Views`, `ViewControls`,
   `Panel`, `Area`, `Popup`, `toast()`), the group picks the element per step. How
   they behave on every step (pages, back, focus, popups, toasts) is ohmtools/design,
-  `specs/app-shell.md`. The app's own arrangement (user decisions):
+  `specs/app-shell.md`. The app's own arrangement (user decisions), one viewport tall
+  on every step, the page never scrolls:
   - Narrow: the grid shows one day; the view tabs, the week nav or the week filter
     and the day bar stand at the bottom, within thumb reach.
   - Compact: the whole week, one header row; what does not fit there goes to a
     second one. On `short` screens that would cost 48px, so the parts are kept tight
     together (the week nav's range, the profile's name, the filter's tabs, the
     divider): one row holds either view from 770px on.
-  - Wide: the week beside a sidebar that can be closed. A short wide window is wide
-    and `short:` at once.
+  - Wide: the week beside a sidebar that can be closed; the settings a dialog of up to
+    1000×720. A short wide window is wide and `short:` at once.
 - Popups: a dialog stays mounted, keeps the content it had while it closes
   (`useWhileOpen`, `shown`) and starts afresh as it opens (`wasOpen`), not as it
   closes. While it fades out its buttons still take presses: an action that closes
@@ -94,140 +95,17 @@ rest is a comment at its component.
   sheet) are the one exception to the design's `Popup`. `useBlockFocus` and
   `closingPopupMayMoveFocus` say where the focus goes from them.
 
-## Group selection
+## Profiles, timetables, classes
 
-- A panel (`GroupTree`). Overview: one section per timetable (numeric name
-  order): name with update (red dot: an update waits; opens `UpdateDialog`),
-  pen (`TimetableDialog`: name and "Remove timetable", at once with "Undo"
-  in the toast) and
-  download; under it one status line (user decision): "Own timetable · no
-  updates", "From the catalog · current / outdated / loading / catalog unreachable /
-  catalog ignored" (a refused update counts as current), "No longer in the
-  catalog" (only once the catalog itself has answered without the file). Then "Classes
-  without a group" (one cell "All classes") if there are any, a ruler per
-  category (ascending), "partly picked" under a ruler with dashed cells,
-  "No group picked yet" right under its category, the other warnings (one
-  amber line per kind, user decision, `@/lib/warnings`), "Add subject".
-  Header: "+" adds timetables (`TimetablePickerDialog`).
-- **A category row is a ruler, never a wrapped list.** Group `n.i` owns slice
-  `[(i-1)/n, i/n]` of the row, exactly as `isOverlapping` reads it, so rows
-  line up and show which combinations work. n equal grid columns, nothing
-  else; what gives way is the label (`--cell-font` scales with the slice).
-  Check categories 1, 2, 3, 6, 12 stacked at 1440 and 360px after touching it.
-- A group cell is an on/off switch that keeps the manual pick (user
-  decision): on (filled like a picked tab), off (plain), partly on (dashed).
-  Switching off a partial group remembers its picked classes, switching it on
-  brings them back (all classes when nothing is remembered or the subjects
-  moved). Several groups on at once are fine. Session memory only, per profile
-  and timetable, in App (`@/lib/groupToggle`): `GroupTree` is gone whenever its
-  panel is closed; it moves along with a rename, a reload forgets it, and so
-  does switching one of the group's classes on by itself.
-- With two or more used groups a tri-state icon next to the category's name
-  switches all of them: every group on → all off, each remembering a partial
-  pick; otherwise the groups that are off come back on with their pick.
-  Disabled while locked.
-- Category view (the chevron at the category): the same ruler, a search,
-  every subject (same name and kinds) as a fold with its used groups as
-  badges (amber when it breaks a rule: several groups, or every class off),
-  at most half the row wide, wrapping into more lines (twelve of category 12
-  overflowed the panel); the name with its kinds behind it wraps in the rest.
-  Open: per used group "Only this one" and its classes with a checkbox and a
-  pen; "Show other groups · n" adds the rest, each switchable alike. One row
-  per entry, never merged (user decision): a class listed twice with
-  different slots is two rows, told apart by the time (of several dates the
-  first's: "3 dates from Wed, 21.10. 08:00") and the rhythm; a line too long
-  for the panel wraps.
-- Any subject change turns a catalog timetable local (no more updates), so
-  for one the user is asked first, on "Add subject", the pen or the block's
-  "Edit class", before the editor opens (user decision: never after the
-  changes are made). Adding suggests a new empty timetable instead (user
-  decision), "Add to BEI3 anyway" is the other way; a local timetable is
-  never asked about. `SubjectEditor` (in `AppDialogs`) holds the request,
-  the question and the editor, read against the current timetables: what it
-  is about renamed, removed or changed in another tab, it closes, as
-  `TimetableDialog`, `UpdateDialog` and a profile's rename and duplicate do.
-  That tab locking the profile closes them too, and the copy dialog, but for
-  the update (it only shows then) and the duplicate. "Add timetables" closes
-  when its profile is renamed, removed or locked there: it would add to the
-  next one. For good, never only hidden: they came back by themselves with
-  the unlock.
-- **Copy class** (user request, `SubjectCopyDialog`, from a block's
-  details): a dialog lists the active profile's timetables, a press on one
-  copies the whole class there (every date of it, switched on), and the
-  toast offers "Edit" for the copy: identical blocks cannot be told apart.
-  A catalog timetable asks first, in the editor's words; Cancel goes back
-  to the list. Every timetable can be picked, the class's own too (user
-  decision: the copy is there to be edited next), so a timetable may hold a
-  class twice. Below the list "To a new timetable".
-- Subject editor: every opening starts from the stored subject (the
-  editor stays mounted while closed, and the same timetable and index may
-  name another class by now, or none: "Add" again); like the link popup,
-  only its fields are keyed per opening. A text with an apostrophe right
-  before `,`, `]` or `}` (`breaksHash`) is refused at its own field, a date
-  without its full year (`isClassDate`) too. A refused press on Save scrolls
-  to the first broken field and focuses it: the form is longer than the
-  screen, and the messages stand at the fields, tied to them for screen
-  readers. Kinds and dates have no field: the first kind and "Add date" take
-  the focus. Save stays off while the form
-  gives the subject back as stored or merely trimmed (a file's trailing
-  space is no change that should end catalog updates).
-- Subject editor: an optional "Degree program" select (None + every degree
-  file on the device, by its bare name, after the name because it decides the
-  name hints). The draft's own value stays listed even when its file is not
-  on the device, so an edit never drops it silently.
-- `SuggestInput` counts as open only while a suggestion fits: Base UI hides
-  the rest of the form from screen readers as long as the list is open.
-- Screen readers: each category ruler is a `group` labelled by its category
-  line; a cell with some of its classes picked is `aria-pressed="mixed"`. The
-  icon buttons name their timetable ("Download BEI3"). The jump's flash and
-  scroll respect `prefers-reduced-motion`.
-- The groups panel never loses the focus: a category takes it as it opens and
-  hands it to its chevron on the way back (on phones too, from the back
-  arrow); a rename and an update end on the timetable's pen, a removal, the
-  first timetables added from the empty panel and "Unlock" on the panel's
-  content. In a category an edited class ends on its
-  pen, renamed on its new fold, a deleted one on its subject's fold; without
-  either on the panel's content. A class whose group leaves the fold as it is
-  switched off hands it to "Show other groups".
-- Lock applies to the profile: cells, checkboxes, rename, removal, subject
-  edits and update decisions are disabled or hidden; exports and downloads
-  keep working.
-
-## Profiles and timetables in
-
-- `TimetablePickerDialog` is the ONLY way a timetable enters a profile (new
-  profile or add), one row per source (see `src/lib/NOTES.md`): a search,
-  then new rows (uploads, empties; never searched away: nothing would seem to
-  happen), the catalog by folder ("Catalog · B-EI",
-  its top level first) with its change date, then "From other profiles" ("Copy from “X” · 14 of 40
-  picked"). Content the profile holds already is greyed out ("Already in the
-  profile"); the profile's own copies are not listed. Below: "Empty
-  timetable", "Upload file…", "Let an AI create it…". Offline, or when the
-  user's own catalog URL gives no index: "Catalog unreachable" with "Try
-  again"; never for the built-in catalog, a site may have none, nor, like the
-  import's offline warning, while the catalog is ignored: going online would
-  bring nothing. Before the catalog's first answer an empty list says "Loading
-  the catalog…". A new
-  empty timetable is created only if still checked on confirm. A confirm or
-  upload still waiting on a download when the dialog closes is dropped,
-  never applied late. When no pick could be downloaded the dialog stays open
-  with its picks: no empty profile instead (nothing picked at all may start
-  one). Enter in the name confirms, as in every other name field.
-- Opening the picker or the import asks the catalog again: the page may have
-  read the index hours ago.
-- `ImportDialog` always creates a NEW profile: a profile file imports at once;
-  a link asks for the name and shows per timetable where its content is found
-  (a local copy, the catalog, or missing — upload it right there, a file
-  the link does not name says so; "Loading
-  the catalog…" until the catalog has answered; with a timetable still
-  looked for, "Import" waits for that answer: it would be left out). When no timetable could be
-  fetched nothing is created and the link stays for another try.
-- `UpdateDialog`: "New", "Changed" (old → new per field: a class whose
-  `SubjectID` pairs up uniquely, `diffSubjects`) and "Dropped", then "Later",
-  "Reject" (never offered again for that version) and "Apply". Never applied
-  by itself. A class the update changed arrives switched on, also one the
-  user had switched off (user decision, 2026-12-21): what changes at the start
-  of a semester has to be seen, it may mean changing groups.
+- The lock is the profile's: what changes it (cells, checkboxes, rename, removal,
+  classes, the decision on an update) is disabled or hidden on every view. Exports,
+  downloads and duplicating keep working.
+- Any change of a class turns a catalog timetable local, without further updates. So
+  editing, adding and copying into one ask first (`SubjectEditor`,
+  `SubjectCopyDialog`); a local one is never asked about.
+- An update is offered, never applied by itself. A class it changed arrives switched
+  on, also one the user had switched off (user decision, 2026-12-21): what changes at
+  the start of a semester has to be seen, it may mean changing groups.
 
 ## Motion
 
@@ -242,26 +120,6 @@ block, of which there are hundreds. Three tools, from the design's `motion.ts`:
 - The Web Animations API (`slideIn`, through `useSlideOnChange`) where only
   something new comes in: week, phone day, category view, week label.
 - Plain CSS for the rest: blocks, tabs, day bar, cells, folds, now-line.
-
-- Week and phone day: the day heads' labels, the columns' contents (never the
-  hour lines or borders) and the all-day row slide in from the side the week
-  moved to (the general view counts as after every week: second tab), one
-  column 24ms after the other. The week nav's label slides with them.
-- Blocks fade and zoom in when they mount (a group switched on, another filter,
-  a collected block split up, the first paint); dimming and the related ring
-  ease; hover lifts the colour a little, a press shrinks it a little. CSS only:
-  a block's cost multiplies by hundreds.
-- Tabs: one indicator glides to the picked tab (`ui/tabs.tsx`); the phones'
-  day bar: the red pill glides from day to day (each date eases to its own
-  colour, never inheriting the button's mid-fade grey).
-- Wide sidebar: slides in and out from the right, the grid takes its new
-  width at once (a crossfade of the two widths showed every block twice).
-  Phones: a panel's page comes in from the right, back goes the other way.
-- Groups: the category view slides in from the right and back from the left;
-  a subject's fold opens by its height; cells ease between on, off and
-  partial and give a little under a press.
-- The now-line's dot pulses slowly and the line glides on with the minute.
-  Welcome and empty-grid cards rise in.
 
 ## Checking
 

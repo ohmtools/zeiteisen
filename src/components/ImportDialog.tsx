@@ -110,6 +110,7 @@ export function ImportDialog({
   const included = (i: number) => found[i] !== null && !excluded.has(i);
   const anyIncluded = found.some((_, i) => included(i));
   const missing = found.some((row) => row === null);
+  // The catalog may still have it, an import now would leave it out.
   const waiting = missing && searching;
 
   const warned = useRef<SharedTimetable[] | null>(null);
@@ -147,6 +148,7 @@ export function ImportDialog({
 
   const acceptFile = async (file: File) => {
     const run = session.current;
+    // Else the same message twice in a row would stay silent.
     setRefused(null);
     let json: unknown;
     try {

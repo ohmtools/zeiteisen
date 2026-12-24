@@ -107,6 +107,7 @@ function SubjectEditor({
   const [draft, setDraft] = useState<SubjectDraft>(() => draftOf(original ?? undefined));
   const [tried, setTried] = useState(false);
   const id = useId();
+  // It stays mounted while closed, and its index may name another class by now.
   const [wasOpen, setWasOpen] = useState(open);
   const [openings, setOpenings] = useState(0);
   if (wasOpen !== open) {
@@ -120,6 +121,8 @@ function SubjectEditor({
 
   const result = subjectOfDraft(draft);
   const subject = "subject" in result ? result.subject : null;
+  // Merely trimmed is unchanged, too: a file's trailing space should not end the
+  // catalog's updates.
   const reread = subjectOfDraft(draftOf(original ?? undefined));
   const trimmed = original !== null && "subject" in reread ? reread.subject : null;
   const unchanged =
@@ -139,6 +142,7 @@ function SubjectEditor({
     draft,
     Object.values(table ?? {}).map((info) => info.code),
   );
+  // The draft's own stays listed without its file, so an edit never drops it silently.
   const programs = [
     ...new Set([...Object.keys(degrees), draft.degreeProgram].filter(Boolean)),
   ].sort((a, b) => a.localeCompare(b));
@@ -153,6 +157,7 @@ function SubjectEditor({
   const nameField = useRef<HTMLInputElement>(null);
   const initialFocus = useInitialFocus(open, nameField);
   const form = useRef<HTMLFormElement>(null);
+  // The form is longer than the screen: a refused press goes to the first problem.
   const save = () => {
     if (!subject) {
       flushSync(() => setTried(true));
@@ -405,7 +410,8 @@ function problemOf(problems: ReadonlySet<DraftProblem>, problem: DraftProblem): 
   return problems.has(problem) ? PROBLEM_TEXT[problem]() : null;
 }
 
-// aria-invalid is not for buttons.
+// Kinds and dates have no field: the first kind and "Add date" stand in. aria-invalid
+// is not for buttons.
 function describedButton(field: string, broken: boolean) {
   return { id: field, "aria-describedby": broken ? problemId(field) : undefined };
 }

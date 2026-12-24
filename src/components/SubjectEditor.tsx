@@ -50,6 +50,8 @@ export function SubjectEditor({
               request.index === null
                 ? null
                 : (request.subject ?? timetable.subjects.getSubject(request.index)),
+            // An edit ends the catalog's updates: asked before the editor opens,
+            // never after the changes are made (user decision).
             asking: timetable.origin.kind === "catalog",
           }
         : null,
@@ -116,6 +118,7 @@ export function SubjectEditor({
 
       <Popup
         kind="dialog"
+        // Suggests a new timetable instead (user decision).
         open={asking && adding}
         onOpenChange={(open) => {
           if (!open) onClose();

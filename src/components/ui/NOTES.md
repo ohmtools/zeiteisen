@@ -12,7 +12,8 @@ For the app's own components that use them:
   Composition is `render={<Button />}`, not `asChild`. `Tabs` and `ToggleGroup`
   values are `unknown` / `string[]`: narrow them with a type guard (see
   `ViewSwitch.tsx`), no casts.
-- Buttons are ghost unless they are the main action (user decision).
+- Buttons are ghost unless they are the main action (user decision). No uppercase text
+  (user decision), also in a component added from shadcn.
 - Wide content in a grid of one column needs `minmax(0,1fr)` (`grid-cols-1`), or it
   widens the page on a phone.
 - `.oxlintrc.json` leaves `ohmtools/` out and turns off

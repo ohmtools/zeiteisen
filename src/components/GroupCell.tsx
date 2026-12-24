@@ -72,7 +72,8 @@ export function GroupCell({
 }
 
 // n equal columns and nothing else (no gap, margin or scroll container): each
-// cell covers exactly the slice `isOverlapping` computes.
+// cell covers exactly the slice `isOverlapping` computes. After a change look at
+// categories 1, 2, 3, 6 and 12 stacked, at 360 and 1440 px.
 export function GroupRuler({
   category,
   subjects,

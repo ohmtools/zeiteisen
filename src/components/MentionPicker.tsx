@@ -32,8 +32,8 @@ import {
 import { dayDateLabel, dayName, kindNames, subjectName, timeRangeLabel } from "@/lib/subjects";
 import { useStep } from "@/lib/ohmtools/steps";
 
-// Classes first, then one's dates, the same on every step. Picking in the timetable
-// itself was too much (user decisions).
+// First the classes, then the dates of one, the same on every step. Picking in the
+// timetable itself was too much (user decisions).
 export function MentionPicker({
   trigger,
   open,

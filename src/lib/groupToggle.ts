@@ -93,6 +93,8 @@ function restored(subjects: Items, group: GroupNode, kept: Kept | undefined): nu
   return still.length > 0 ? still : group.indexes;
 }
 
+// An on/off switch that keeps the manual pick (user decision): off remembers a
+// partial group's classes, on brings them back.
 export function toggleGroup(subjects: Items, group: GroupNode, kept: Kept | undefined): Toggle {
   if (stateOf(subjects, group.indexes) === "none") {
     return {
