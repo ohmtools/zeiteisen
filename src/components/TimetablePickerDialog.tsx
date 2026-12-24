@@ -3,7 +3,7 @@ import { FilePlus, RefreshCw, Search, Sparkles, Upload, WifiOff } from "lucide-r
 import { useStep } from "@/lib/ohmtools/steps";
 import { toast } from "@/lib/ohmtools/toast";
 import { cn } from "cn";
-import { getLocale, m } from "@/i18n";
+import { m } from "@/i18n";
 import { Popup } from "@/components/ohmtools/popup";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -15,22 +15,26 @@ import { brokenField, problemId } from "@/lib/brokenField";
 import { useWhileOpen } from "@/hooks/useWhileOpen";
 import { useInitialFocus } from "@/hooks/useInitialFocus";
 import type { Catalog } from "@/lib/primitives/catalog";
-import { compareNames, uniqueName, normalizeName } from "@/lib/primitives/name";
-import { nameTaken, type Profile } from "@/lib/primitives/profile";
+import type { Profile } from "@/lib/primitives/profile";
 import { Subjects } from "@/lib/primitives/subject";
 import type { TimetableSource } from "@/lib/primitives/timetable";
 import {
   blockedRows,
+  emptyKey,
+  fileOf,
   finalNames,
-  folderOf,
   libraryRows,
   loadRow,
-  matchesSearch,
+  sectionsOf,
+  statusOf,
+  uploadKey,
+  withPicked,
   type LibraryRow,
 } from "@/lib/library";
+import { checkProfileName } from "@/lib/profileNames";
+import { freeProfileName } from "@/lib/profileState";
 import { readTimetableFiles, type UploadError } from "@/lib/upload";
 import { DURATION_OUT } from "@/lib/ohmtools/motion";
-import { nameProblemText } from "@/lib/names";
 
 type Props = {
   open: boolean;
@@ -128,16 +132,9 @@ export function TimetablePickerDialog({
   const names = finalNames(rows, chosen, held);
   const heldHashes = new Set(rows.filter((row) => row.held).map((row) => row.hash));
 
-  const nameValue =
-    name ??
-    uniqueName(
-      profiles.map((profile) => profile.name),
-      m.profile_default(),
-    );
-  const nameProblem = nameTaken(profiles, normalizeName(nameValue))
-    ? m.profile_name_taken()
-    : nameProblemText(normalizeName(nameValue));
-  const nameInvalid = mode === "new-profile" && (!normalizeName(nameValue) || nameProblem !== null);
+  const nameValue = name ?? freeProfileName(profiles);
+  const checkedName = checkProfileName(nameValue, profiles);
+  const nameInvalid = mode === "new-profile" && !checkedName.valid;
 
   const upload = async (files: File[]) => {
     const run = session.current;
@@ -150,12 +147,8 @@ export function TimetablePickerDialog({
     const all = [...uploaded, ...result.sources];
     setUploaded(all);
     const fresh = libraryRows({ profiles, catalog, uploaded: all, empties, target });
-    const next = new Set(chosen);
-    for (let i = uploaded.length; i < all.length; i++) {
-      const key = "u:" + i;
-      if (!blockedRows(fresh, next).has(key)) next.add(key);
-    }
-    setPicked(next);
+    const added = result.sources.map((_, i) => uploadKey(uploaded.length + i));
+    setPicked(withPicked(fresh, chosen, added));
   };
 
   const addEmpty = () => {
@@ -164,7 +157,7 @@ export function TimetablePickerDialog({
       origin: { kind: "local" },
       subjects: Subjects.empty(),
     };
-    setPicked(new Set([...chosen, "e:" + empties.length]));
+    setPicked(new Set([...chosen, emptyKey(empties.length)]));
     setEmpties([...empties, empty]);
   };
 
@@ -185,7 +178,7 @@ export function TimetablePickerDialog({
     // Nothing could be downloaded: no empty profile instead. Nothing picked at all may
     // start one.
     if (sources.length === 0 && (mode === "add" || names.size > 0)) return;
-    if (onConfirm(normalizeName(nameValue), sources)) close();
+    if (onConfirm(checkedName.name, sources)) close();
   };
 
   const close = () => {
@@ -231,13 +224,13 @@ export function TimetablePickerDialog({
               ref={nameField}
               id="picker-name"
               value={nameValue}
-              {...brokenField("picker-name", nameProblem !== null)}
+              {...brokenField("picker-name", checkedName.problem !== null)}
               onChange={(event) => setName(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter") void confirm();
               }}
             />
-            <FieldError id={problemId("picker-name")}>{nameProblem}</FieldError>
+            <FieldError id={problemId("picker-name")}>{checkedName.problem}</FieldError>
           </div>
         )}
 
@@ -369,33 +362,6 @@ export function TimetablePickerDialog({
   );
 }
 
-type Section = { key: string; title: string | null; rows: LibraryRow[] };
-
-function sectionsOf(rows: readonly LibraryRow[], query: string): Section[] {
-  const sections = new Map<string, Section>();
-  const add = (key: string, title: string | null, row: LibraryRow) => {
-    const section = sections.get(key) ?? { key, title, rows: [] };
-    section.rows.push(row);
-    sections.set(key, section);
-  };
-  for (const row of rows) {
-    if (row.held || !matchesSearch(row, query, getLocale())) continue;
-    if (row.kind === "catalog") {
-      const folder = folderOf(row);
-      add(
-        `c:${folder}`,
-        folder ? m.picker_catalog_folder({ folder }) : m.picker_source_catalog(),
-        row,
-      );
-    } else if (row.kind === "profile") add("p", m.picker_other_profiles(), row);
-    else add("new", null, row);
-  }
-  const order = (key: string) => (key === "new" ? 0 : key === "p" ? 2 : 1);
-  return [...sections.values()].sort(
-    (a, b) => order(a.key) - order(b.key) || compareNames(a.key, b.key),
-  );
-}
-
 // The status goes under the name: beside it, German does not fit at 360px.
 function PickerRow({
   row,
@@ -428,36 +394,9 @@ function PickerRow({
           {row.name}
         </Label>
         <span className="text-xs text-muted-foreground">
-          {inProfile
-            ? m.picker_in_profile()
-            : [
-                sourceLabel(row),
-                row.selection ? m.picker_selection(row.selection) : null,
-                row.modified ? m.picker_modified({ date: dateLabel(row.modified) }) : null,
-                addedAs !== undefined && addedAs !== row.name
-                  ? m.picker_added_as({ name: addedAs })
-                  : null,
-              ]
-                .filter((part) => part !== null)
-                .join(" · ")}
+          {inProfile ? m.picker_in_profile() : statusOf(row, addedAs)}
         </span>
       </div>
     </li>
   );
-}
-
-function sourceLabel(row: LibraryRow): string {
-  if (row.kind === "catalog") return m.picker_source_catalog();
-  if (row.kind === "upload") return m.picker_source_upload();
-  if (row.kind === "empty") return m.picker_source_empty();
-  return m.picker_source_profile({ name: row.profileName ?? "" });
-}
-
-function dateLabel(iso: string): string {
-  return new Intl.DateTimeFormat(getLocale(), { dateStyle: "medium" }).format(new Date(iso));
-}
-
-function fileOf(row: LibraryRow): string {
-  const { origin } = row.source;
-  return origin.kind === "catalog" ? origin.path : row.name;
 }

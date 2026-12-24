@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
+import { getLocale, m } from "@/i18n";
 import { fakeCatalog, profile, subject, timetable } from "@/lib/primitives/fixtures.test-util";
 import {
   blockedRows,
+  emptyKey,
+  fileOf,
   finalNames,
-  folderOf,
   libraryRows,
   loadRow,
-  matchesSearch,
+  sectionsOf,
+  statusOf,
+  uploadKey,
+  withPicked,
   type LibraryRow,
 } from "@/lib/library";
 
@@ -74,26 +79,6 @@ describe("libraryRows, one row per source", () => {
     const [row] = libraryRows({ profiles: [], catalog, uploaded: [] });
     expect(fetched).toEqual([]);
     expect(await row.source.load()).toEqual(bei3);
-  });
-});
-
-describe("folderOf", () => {
-  it("names a catalog row's folder below timetables/, and no other row's", () => {
-    const { catalog } = fakeCatalog({
-      "timetables/AWPF.json": other,
-      "timetables/B-EI/BEI3.json": bei3,
-      "timetables/ws26/B-EI/BEI1.json": [subject("M2")],
-    });
-    const anna = profile("Anna", [
-      timetable("Copy", bei3, { origin: { kind: "catalog", path: "B-EI/BEI3.json" } }),
-    ]);
-    const rows = libraryRows({ profiles: [anna], catalog, uploaded: [] });
-    expect(Object.fromEntries(rows.map((row) => [row.name, folderOf(row)]))).toEqual({
-      AWPF: "",
-      BEI1: "ws26/B-EI",
-      BEI3: "B-EI",
-      Copy: "",
-    });
   });
 });
 
@@ -202,14 +187,92 @@ it("finalNames repairs a name that is no valid file name", () => {
   expect(finalNames(rows, new Set(["u:0"]), ["a-b"]).get("u:0")).toBe("a-b 2");
 });
 
-it("a search keeps what was just added in the dialog in sight", () => {
-  const rows = libraryRows({
-    profiles: [profile("Anna", [timetable("BWL1", bei3)])],
-    catalog: fakeCatalog({ "timetables/BEI3.json": other }).catalog,
-    uploaded: [timetable("Mine", bei3)],
-    empties: [timetable("New timetable", [])],
+describe("the picker's sections", () => {
+  const { catalog } = fakeCatalog({
+    "timetables/EI/BEI3.json": bei3,
+    "timetables/EI/BEI5.json": other,
+    "timetables/ws26/ME/BME3.json": [subject("TM")],
+    "timetables/Free.json": [subject("FR")],
   });
-  const found = (query: string) => keysOf(rows.filter((row) => matchesSearch(row, query, "en")));
-  expect(found(" bwl ")).toEqual(["e:0", 'p:["Anna","BWL1"]', "u:0"]);
-  expect(found("")).toHaveLength(4);
+  const origin = { kind: "catalog", path: "EI/BEI3.json" } as const;
+  const anna = profile("Anna", [timetable("BEI3", bei3, { origin })]);
+  const ben = profile("Ben", [timetable("Own", other)]);
+  const rows = libraryRows({
+    profiles: [anna, ben],
+    catalog,
+    uploaded: [timetable("Upload", [subject("UP")])],
+    empties: [timetable("New", [])],
+    target: ben,
+  });
+  const listed = (query: string) =>
+    sectionsOf(rows, query).map(({ title, rows }) => [title, ...rows.map((row) => row.name)]);
+
+  it("are what was added, the catalog by folder, then the other profiles", () => {
+    expect(listed("")).toEqual([
+      [null, "New", "Upload"],
+      [m.picker_source_catalog(), "Free"],
+      [m.picker_catalog_folder({ folder: "EI" }), "BEI3", "BEI5"],
+      [m.picker_catalog_folder({ folder: "ws26/ME" }), "BME3"],
+      [m.picker_other_profiles(), "BEI3"],
+    ]);
+  });
+
+  it("keep what was just added in sight, whatever is searched", () => {
+    expect(listed(" bei3 ")).toEqual([
+      [null, "New", "Upload"],
+      [m.picker_catalog_folder({ folder: "EI" }), "BEI3"],
+      [m.picker_other_profiles(), "BEI3"],
+    ]);
+  });
+});
+
+describe("a row's status", () => {
+  const modified = "2026-10-01T12:00:00Z";
+  const { catalog } = fakeCatalog({ "timetables/EI/BEI3.json": bei3 });
+  const row = (key: string) => {
+    const half = timetable("BEI3", bei3);
+    half.subjects = half.subjects.with(1, { enabled: false });
+    const rows = libraryRows({
+      profiles: [profile("Anna", [half])],
+      catalog,
+      uploaded: [timetable("BEI3", bei3)],
+      empties: [timetable("New", [])],
+    });
+    return rows.find((one) => one.key.startsWith(key))!;
+  };
+
+  it("says where it comes from, how much is picked and when it changed", () => {
+    const date = new Intl.DateTimeFormat(getLocale(), { dateStyle: "medium" });
+    expect(statusOf(row("p:"), undefined)).toBe(
+      `${m.picker_source_profile({ name: "Anna" })} · ${m.picker_selection({ enabled: 1, total: 2 })}`,
+    );
+    expect(statusOf({ ...row("c:"), modified }, undefined)).toBe(
+      `${m.picker_source_catalog()} · ${m.picker_modified({ date: date.format(new Date(modified)) })}`,
+    );
+    expect(statusOf(row("e:"), "New")).toBe(m.picker_source_empty());
+  });
+
+  it("says the name it gets only where that is another one", () => {
+    expect(statusOf(row("u:"), "BEI3")).toBe(m.picker_source_upload());
+    expect(statusOf(row("u:"), "BEI3 2")).toBe(
+      `${m.picker_source_upload()} · ${m.picker_added_as({ name: "BEI3 2" })}`,
+    );
+  });
+
+  it("names the catalog's file, else the row", () => {
+    expect(fileOf(row("c:"))).toBe("EI/BEI3.json");
+    expect(fileOf(row("u:"))).toBe("BEI3");
+  });
+});
+
+it("fresh uploads are ticked, except one with the content of another", () => {
+  const uploaded = [timetable("A", bei3), timetable("B", other), timetable("C", other)];
+  const rows = libraryRows({
+    profiles: [],
+    catalog: fakeCatalog({}).catalog,
+    uploaded,
+    empties: [timetable("New", [])],
+  });
+  const picked = withPicked(rows, new Set([emptyKey(0)]), [1, 2].map(uploadKey));
+  expect([...picked]).toEqual([emptyKey(0), uploadKey(1)]);
 });

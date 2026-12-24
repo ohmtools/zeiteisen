@@ -14,12 +14,16 @@ export function isUnused(profiles: readonly Profile[]): boolean {
   );
 }
 
+export function freeProfileName(profiles: readonly Profile[]): ProfileName {
+  return uniqueName(
+    profiles.map((one) => one.name),
+    m.profile_default(),
+  );
+}
+
 export function withDefault(state: ProfilesState): ProfilesState {
   const profile: Profile = {
-    name: uniqueName(
-      state.profiles.map((one) => one.name),
-      m.profile_default(),
-    ),
+    name: freeProfileName(state.profiles),
     locked: false,
     timetables: [],
   };

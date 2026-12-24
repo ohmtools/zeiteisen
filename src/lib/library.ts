@@ -1,3 +1,4 @@
+import { getLocale, m } from "@/i18n";
 import { timetableNameOf, type Catalog, type CatalogEntry } from "@/lib/primitives/catalog";
 import { cleanTimetableName } from "@/lib/names";
 import { compareNames, uniqueNames } from "@/lib/primitives/name";
@@ -29,6 +30,9 @@ type Input = {
   empties?: readonly TimetableSource[];
   target?: Profile;
 };
+
+export const uploadKey = (index: number) => "u:" + index;
+export const emptyKey = (index: number) => "e:" + index;
 
 const KIND_ORDER: Record<RowKind, number> = { empty: 0, catalog: 1, profile: 2, upload: 3 };
 
@@ -77,7 +81,7 @@ export function libraryRows({
 
   uploaded.forEach((timetable, i) => {
     rows.push({
-      key: "u:" + i,
+      key: uploadKey(i),
       name: timetable.name,
       hash: timetable.subjects.hash(),
       kind: "upload",
@@ -87,7 +91,7 @@ export function libraryRows({
   });
 
   const fresh = empties.map((timetable, i): LibraryRow => ({
-    key: "e:" + i,
+    key: emptyKey(i),
     name: timetable.name,
     hash: "e:" + i,
     kind: "empty",
@@ -105,16 +109,77 @@ export function libraryRows({
 }
 
 // What was added in the dialog itself stays in sight, whatever is searched.
-export function matchesSearch(row: LibraryRow, query: string, locale: string): boolean {
+function matchesSearch(row: LibraryRow, query: string): boolean {
   if (row.kind === "empty" || row.kind === "upload") return true;
-  const lower = (text: string) => text.toLocaleLowerCase(locale);
+  const lower = (text: string) => text.toLocaleLowerCase(getLocale());
   return lower(row.name).includes(lower(query.trim()));
 }
 
-export function folderOf(row: LibraryRow): string {
+function folderOf(row: LibraryRow): string {
   const { origin } = row.source;
   if (row.kind !== "catalog" || origin.kind !== "catalog") return "";
   return origin.path.split("/").slice(0, -1).join("/");
+}
+
+export type Section = { key: string; title: string | null; rows: LibraryRow[] };
+
+function sectionOf(row: LibraryRow): Omit<Section, "rows"> & { place: number } {
+  if (row.kind === "profile") return { key: "p", title: m.picker_other_profiles(), place: 2 };
+  if (row.kind !== "catalog") return { key: "new", title: null, place: 0 };
+  const folder = folderOf(row);
+  return {
+    key: `c:${folder}`,
+    title: folder ? m.picker_catalog_folder({ folder }) : m.picker_source_catalog(),
+    place: 1,
+  };
+}
+
+// What was added in the dialog, the catalog folder by folder, the other profiles.
+export function sectionsOf(rows: readonly LibraryRow[], query: string): Section[] {
+  const sections = new Map<string, Section & { place: number }>();
+  for (const row of rows) {
+    if (row.held || !matchesSearch(row, query)) continue;
+    const own = sectionOf(row);
+    const section = sections.get(own.key) ?? { ...own, rows: [] };
+    section.rows.push(row);
+    sections.set(own.key, section);
+  }
+  return [...sections.values()].sort((a, b) => a.place - b.place || compareNames(a.key, b.key));
+}
+
+function sourceLabel(row: LibraryRow): string {
+  if (row.kind === "catalog") return m.picker_source_catalog();
+  if (row.kind === "upload") return m.picker_source_upload();
+  if (row.kind === "empty") return m.picker_source_empty();
+  return m.picker_source_profile({ name: row.profileName ?? "" });
+}
+
+export function statusOf(row: LibraryRow, addedAs: string | undefined): string {
+  const date = new Intl.DateTimeFormat(getLocale(), { dateStyle: "medium" });
+  return [
+    sourceLabel(row),
+    row.selection ? m.picker_selection(row.selection) : null,
+    row.modified ? m.picker_modified({ date: date.format(new Date(row.modified)) }) : null,
+    addedAs !== undefined && addedAs !== row.name ? m.picker_added_as({ name: addedAs }) : null,
+  ]
+    .filter((part) => part !== null)
+    .join(" · ");
+}
+
+// Named in the error when it cannot be downloaded.
+export function fileOf({ source, name }: LibraryRow): string {
+  return source.origin.kind === "catalog" ? source.origin.path : name;
+}
+
+// Fresh uploads are ticked, except one whose content is picked already.
+export function withPicked(
+  rows: LibraryRow[],
+  picked: ReadonlySet<string>,
+  keys: readonly string[],
+): Set<string> {
+  const next = new Set(picked);
+  for (const key of keys) if (!blockedRows(rows, next).has(key)) next.add(key);
+  return next;
 }
 
 // A profile never gets the same content twice (user decision).

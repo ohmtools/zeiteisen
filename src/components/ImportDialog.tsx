@@ -14,19 +14,13 @@ import { brokenField, problemId } from "@/lib/brokenField";
 import { useWhileOpen } from "@/hooks/useWhileOpen";
 import { useInitialFocus } from "@/hooks/useInitialFocus";
 import type { Catalog } from "@/lib/primitives/catalog";
-import { uniqueName, normalizeName } from "@/lib/primitives/name";
-import {
-  nameTaken,
-  parseProfileFile,
-  resolveSharedProfile,
-  type Profile,
-} from "@/lib/primitives/profile";
-import { findSubjects, type SubjectsSource } from "@/lib/primitives/subject";
+import { findShared, holdersOf, notInLink, profileOfFile, type Found } from "@/lib/importLink";
+import { resolveSharedProfile, type Profile } from "@/lib/primitives/profile";
+import { checkProfileName } from "@/lib/profileNames";
+import { freeProfileName } from "@/lib/profileState";
 import type { SharedTimetable, TimetableSource } from "@/lib/primitives/timetable";
 import { decodeShareInput } from "@/lib/share";
 import { readTimetableFiles, toastUploadError } from "@/lib/upload";
-import { nameProblemText } from "@/lib/names";
-import { cleanName } from "@/lib/primitives/name";
 
 type Props = {
   open: boolean;
@@ -39,8 +33,6 @@ type Props = {
   // `false`: refused (name taken in another tab), the dialog stays open.
   onImport: (profile: Profile, unresolved: number) => boolean;
 };
-
-type Found = { source: SubjectsSource; local: boolean } | null;
 
 export function ImportDialog({
   open,
@@ -82,31 +74,11 @@ export function ImportDialog({
   const link = useWhileOpen(open, initial ?? null);
 
   const shared = pasted ?? link;
-  const nameValue =
-    name ??
-    uniqueName(
-      profiles.map((profile) => profile.name),
-      m.profile_default(),
-    );
-  const nameProblem = nameTaken(profiles, normalizeName(nameValue))
-    ? m.profile_name_taken()
-    : nameProblemText(normalizeName(nameValue));
-  const nameInvalid = !normalizeName(nameValue) || nameProblem !== null;
+  const nameValue = name ?? freeProfileName(profiles);
+  const checkedName = checkProfileName(nameValue, profiles);
 
-  const pool: Profile = {
-    name: "",
-    locked: false,
-    timetables: uploaded.map((source) => ({ ...source, rejected: [] })),
-  };
-  const holders = [...profiles, pool];
-  const found: Found[] = (shared ?? []).map(({ hash }) => {
-    const [source] = findSubjects(hash, holders, catalog);
-    if (!source) return null;
-    const local = holders.some((holder) =>
-      holder.timetables.some((timetable) => timetable.subjects.hash() === hash),
-    );
-    return { source, local };
-  });
+  const holders = holdersOf(profiles, uploaded);
+  const found = findShared(shared ?? [], holders, catalog);
   const included = (i: number) => found[i] !== null && !excluded.has(i);
   const anyIncluded = found.some((_, i) => included(i));
   const missing = found.some((row) => row === null);
@@ -157,19 +129,12 @@ export function ImportDialog({
       json = undefined;
     }
     if (run !== session.current) return;
-    const profile = parseProfileFile(json, file.name, profiles);
-    // Trimmed before it is made unique: "Plan A .profile" must not land on a
-    // taken "Plan A".
-    const wanted = profile && cleanName(profile.name.trim(), "");
-    if (!profile || !wanted) {
+    const profile = profileOfFile(json, file.name, profiles);
+    if (!profile) {
       setRefused("file");
       return;
     }
-    const name = uniqueName(
-      profiles.map((one) => one.name),
-      wanted,
-    );
-    if (onImport({ ...profile, name }, 0)) close();
+    if (onImport(profile, 0)) close();
     else toast.error(m.profile_name_taken());
   };
 
@@ -178,25 +143,20 @@ export function ImportDialog({
     const result = await readTimetableFiles(files);
     if (run !== session.current) return;
     for (const error of result.errors) toastUploadError(error);
-    for (const source of result.sources) {
-      const hash = source.subjects.hash();
-      if (!shared?.some((one) => one.hash === hash)) {
-        toast.error(m.import_not_in_link({ name: source.name }), {
-          description: m.import_not_in_link_hint(),
-        });
-      }
+    for (const { name } of notInLink(result.sources, shared ?? [])) {
+      toast.error(m.import_not_in_link({ name }), { description: m.import_not_in_link_hint() });
     }
     if (result.sources.length > 0) setUploaded((previous) => [...previous, ...result.sources]);
   };
 
   const confirm = async () => {
-    if (!open || busy || !shared || nameInvalid || waiting || !anyIncluded) return;
+    if (!open || busy || !shared || !checkedName.valid || waiting || !anyIncluded) return;
     const run = session.current;
     setBusy(true);
     const picked = shared.filter((_, i) => included(i));
     const { profile, unresolved } = await resolveSharedProfile(
       picked,
-      normalizeName(nameValue),
+      checkedName.name,
       holders,
       catalog,
     );
@@ -245,7 +205,7 @@ export function ImportDialog({
             </Button>
           ) : (
             <Button
-              disabled={busy || waiting || !anyIncluded || nameInvalid}
+              disabled={busy || waiting || !anyIncluded || !checkedName.valid}
               onClick={() => void confirm()}
             >
               {m.import_confirm()}
@@ -306,13 +266,13 @@ export function ImportDialog({
               ref={field}
               id="import-name"
               value={nameValue}
-              {...brokenField("import-name", nameProblem !== null)}
+              {...brokenField("import-name", checkedName.problem !== null)}
               onChange={(event) => setName(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter") void confirm();
               }}
             />
-            <FieldError id={problemId("import-name")}>{nameProblem}</FieldError>
+            <FieldError id={problemId("import-name")}>{checkedName.problem}</FieldError>
           </div>
           <div className="flex flex-col gap-2">
             <p className="text-sm font-medium">{m.import_timetables()}</p>
