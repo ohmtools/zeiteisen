@@ -21,7 +21,7 @@ export function useBlockFocus(grid: RefObject<HTMLElement | null>, open: boolean
     // The grid is inert until the shell has rendered without the phones' page.
     const frame = requestAnimationFrame(() => {
       if (grid.current?.closest("[aria-hidden=true], [inert]")) {
-        const inPanel = focusAfter({ turned: true, focusBefore: [] })?.();
+        const inPanel = focusAfter({ turned: true, focusBefore: [] })();
         if (inPanel instanceof HTMLElement) inPanel.focus({ preventScroll: true });
         return;
       }

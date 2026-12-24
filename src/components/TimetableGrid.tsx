@@ -227,7 +227,7 @@ export function TimetableGrid({
   const block = popup?.block;
   useTriggerInSight(detailsOpen && !sheet && inTurn, opening, () => block ?? null);
   const finalFocus = () => {
-    const next = focusAfter({ ...opening, focusBefore: block ? [block] : [] })?.() ?? true;
+    const next = focusAfter({ ...opening, focusBefore: block?.isConnected ? [block] : [] })();
     return next === true && !block?.isConnected ? rootRef.current : next;
   };
   const [allDay, setAllDay] = useState<{ segment: AllDaySegment; open: boolean } | null>(null);

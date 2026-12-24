@@ -65,7 +65,7 @@ components are its `shadcn/NOTES.md`.
   | Heading of a page, panel or section | 16px (`text-base`) | semibold (dialog and sheet titles: base-vega's medium) |
   | Controls, lists, tabs, menu items, body text | 14px (`text-sm`) | medium for controls, normal for text |
   | Blocks in a grid, times, hints, captions, badges | 12px (`text-xs`) | normal or medium |
-  | Input, text area | 16px on phones (keeps iOS from zooming in), 14px from 768px (`text-base md:text-sm`) | normal |
+  | Input, text area | 16px on phones, also turned sideways (keeps iOS from zooming in), else 14px (`text-base md:text-sm short:pointer-coarse:text-base`) | normal |
 
 - An app sets `text-sm` on its root, so text without a size of its own is
   14px, never the browser's 16px (faltung's pages fell back to 16px and read

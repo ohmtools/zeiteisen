@@ -88,7 +88,7 @@ const SHOW_COUNT_FROM = MAX_NOTES_LENGTH * 0.9;
 
 // The text area's box and type: switching between the two moves no line.
 const VIEW =
-  "relative min-h-0 flex-1 cursor-text overflow-y-auto rounded-lg border border-transparent px-2.5 py-2 text-base whitespace-pre-wrap wrap-break-word outline-none md:text-sm";
+  "relative min-h-0 flex-1 cursor-text overflow-y-auto rounded-lg border border-transparent px-2.5 py-2 text-base whitespace-pre-wrap wrap-break-word outline-none md:text-sm short:pointer-coarse:text-base";
 
 export type NotesHandle = {
   edit: (at?: number) => void;
