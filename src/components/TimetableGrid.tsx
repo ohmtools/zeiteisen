@@ -507,6 +507,7 @@ export function TimetableGrid({
         inTurn && (
           <SubjectPopup
             open={detailsOpen}
+            label={content?.kind === "list" ? m.grid_collected_title() : m.details_title()}
             anchor={popup?.anchor}
             block={popup?.block ?? null}
             keyboard={popup?.keyboard ?? false}

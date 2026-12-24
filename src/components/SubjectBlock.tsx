@@ -402,6 +402,7 @@ export type DetailActions = {
 
 type PopupProps = {
   open: boolean;
+  label: string;
   anchor: ComponentProps<typeof PopoverContent>["anchor"];
   block: HTMLElement | null;
   keyboard: boolean;
@@ -414,6 +415,7 @@ type PopupProps = {
 
 export function SubjectPopup({
   open,
+  label,
   anchor,
   block,
   keyboard,
@@ -442,7 +444,7 @@ export function SubjectPopup({
     >
       <PopoverContent
         ref={popupRef}
-        aria-label={content?.kind === "list" ? m.grid_collected_title() : m.details_title()}
+        aria-label={label}
         anchor={anchor}
         align="start"
         side="right"
