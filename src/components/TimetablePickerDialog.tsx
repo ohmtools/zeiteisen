@@ -67,6 +67,10 @@ export function TimetablePickerDialog({
   const [empties, setEmpties] = useState<TimetableSource[]>([]);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [errors, setErrors] = useState<UploadError[]>([]);
+  const errorText = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    errorText.current?.scrollIntoView({ block: "nearest" });
+  }, [errors]);
   const [busy, setBusy] = useState(false);
   const [skillOpen, setSkillOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -336,7 +340,7 @@ export function TimetablePickerDialog({
             </Button>
           </div>
           {errors.length > 0 && (
-            <FieldError>
+            <FieldError ref={errorText}>
               <ul className="flex flex-col gap-1">
                 {errors.map((error) => (
                   <li key={error.file + error.message}>

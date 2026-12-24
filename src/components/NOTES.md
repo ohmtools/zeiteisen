@@ -215,7 +215,8 @@ Designentscheidungen"; this file keeps what the code has to hold to.
   on the way back to it. In the class editor it is only tied: Save goes to the
   first broken field, where it is read. A refused file has no field: the
   message alone, taken away as the next file is picked, or the same one twice
-  would stay silent.
+  would stay silent. In the timetable picker, below everything else there, it
+  scrolls into view.
 - A region that scrolls inside a dialog clips what its children draw
   outside their box: a field's 3px focus ring was cut off on the left. Such
   a region with fields in it keeps 4px of room on every side (`-m-1 p-1`,
