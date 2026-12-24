@@ -441,6 +441,7 @@ export function SubjectPopup({
     >
       <PopoverContent
         ref={popupRef}
+        aria-label={content?.kind === "list" ? m.grid_collected_title() : m.details_title()}
         anchor={anchor}
         align="start"
         side="right"
