@@ -10,7 +10,13 @@ import {
   offeredWords,
   typedAt,
 } from "~/lib/notes/insert";
-import { changeBetween, isQuick, moved, type Range } from "~/lib/notes/moves";
+import {
+  changeBetween,
+  isQuick,
+  joined,
+  moved,
+  type Range,
+} from "~/lib/notes/moves";
 import { useApp } from "~/state/app";
 import { useLater } from "~/state/later";
 import { isCaretIn, markedIn, showCaret, showCaretAt, sightOf } from "./caret";
@@ -211,7 +217,9 @@ export function createWriter() {
         const before = known;
         const after = area.value;
         known = after;
-        notes.change(() => after);
+        notes.change((now) =>
+          now === before ? after : joined(before, after, now),
+        );
         const { from: caret } = markedIn(area);
         if (isInText() && asksForClass(event, before, after, caret))
           openPopup("notesClass", typedAt(after, caret - 1));

@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 
 import { reference } from "../../../test/reference";
-import { changeBetween, isQuick, type Moved, moved } from "./moves";
+import { changeBetween, isQuick, joined, type Moved, moved } from "./moves";
 
 const { cases } = reference<
   { before: string; after: string; from: number; to: number },
@@ -55,4 +55,24 @@ it("never leaves the text", () => {
               before.slice(from, to),
             );
         }
+});
+
+it("what two tabs have typed is all there", () => {
+  expect(joined("eins\nzwei", "eins\nzwXei", "null\neins\nzwei")).toBe(
+    "null\neins\nzwXei",
+  );
+  expect(joined("eins\nzwei", "eins", "eins\nzwei\ndrei")).toBe("eins\ndrei");
+  // What was deleted here is something else there.
+  expect(joined("eins", "", "keins")).toBe("keins");
+  for (const before of texts)
+    for (const now of texts) {
+      expect(joined(before, before, now)).toBe(now);
+      expect(joined(before, now, before)).toBe(now);
+      for (let at = 0; at <= before.length; at++) {
+        const typed = `${before.slice(0, at)}X${before.slice(at)}`;
+        const all = joined(before, typed, now);
+        expect(all.replace("X", "")).toBe(now);
+        expect(all).toHaveLength(now.length + 1);
+      }
+    }
 });

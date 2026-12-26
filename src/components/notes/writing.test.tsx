@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import { frames, onWednesday } from "~/components/testing";
+import { NOTES } from "~/lib/storage";
 import {
   area,
   face,
@@ -144,6 +145,15 @@ describe("another tab writes", () => {
     await expect
       .poll(stored)
       .toBe("und\neins\nsiehe [Plan](https://a.de/), bitte\ndreivier\nfünf");
+  });
+
+  it("a moment ago, of which nobody has told yet: what is typed here goes into it", async () => {
+    const notes = await openNotes("eins\nzwei");
+    writeAt(notes, 7);
+    localStorage.setItem(NOTES.key, NOTES.write("null\neins\nzwei\ndrei"));
+    await userEvent.keyboard("XY");
+    expect(stored()).toBe("null\neins\nzwXYei\ndrei");
+    expect(area().value).toBe("null\neins\nzwXYei\ndrei");
   });
 
   it("while somebody has scrolled away from the caret to read", async () => {

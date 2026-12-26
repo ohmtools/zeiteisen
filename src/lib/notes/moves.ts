@@ -142,3 +142,11 @@ export function moved(before: string, after: string, marked: Range): Moved {
     selection: { from: start, to: again < 0 ? start : start + text.length },
   };
 }
+
+/** What was typed into `before`, in the text that another tab has made of it meanwhile */
+export function joined(before: string, typed: string, now: string) {
+  const { from, to, text } = changeBetween(before, typed);
+  const { popup, selection } = moved(before, now, { from, to });
+  const at = popup ?? { from: selection.from, to: selection.from };
+  return now.slice(0, at.from) + text + now.slice(at.to);
+}
