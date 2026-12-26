@@ -476,6 +476,19 @@ describe("a change of the setting", () => {
     expect(server.asked).toEqual([]);
   });
 
+  it("back to a catalog that was ignored: it is searched as at the first time", async () => {
+    const { catalog } = await visited();
+    catalog.change({ mode: "ignore" });
+    await settled();
+    server.hold("index.json");
+    catalog.change({ mode: "auto" });
+    await settled();
+    expect(catalog.isSearching()).toBe(true);
+    await server.letGo();
+    expect(catalog.isSearching()).toBe(false);
+    expect(stored()).toEqual(FROM_NEWER);
+  });
+
   it("by another tab is followed and writes nothing here", async () => {
     const { catalog, dates } = await visited();
     const events = [
@@ -697,8 +710,10 @@ describe("a timetable", () => {
     expect(standOf("gone")).toBeUndefined();
     await readAgain();
     expect(standOf("BEI3")).toEqual({ standing: "update", update: offered() });
+    const network = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     comes("offline");
     expect(standOf("BEI3")?.standing).toBe("unreachable");
+    network.mockRestore();
     const { [PATH]: _, ...without } = NEWER_FILES;
     server.serve(without);
     await readAgain();
