@@ -170,10 +170,13 @@ self.addEventListener("fetch", (event) => {
   const { origin, pathname } = new URL(request.url);
   if (request.method !== "GET") return;
   if (pathname.includes("/catalog/")) return event.respondWith(catalog(event));
-  if (origin !== self.location.origin) return;
-  if (files.has(pathname) || pathname.includes("/assets/"))
+  const isHere = origin === self.location.origin;
+  if (isHere && (files.has(pathname) || pathname.includes("/assets/")))
     return event.respondWith(file(request));
-  if (request.mode === "navigate") event.respondWith(page(event));
+  if (request.mode === "navigate") return event.respondWith(page(event));
+  // A catalog of the user's own, at whatever address: the app itself asks for nothing else like this.
+  if (!request.destination && request.cache === "no-cache")
+    event.respondWith(catalog(event));
 });
 
 self.addEventListener("message", (event) => {

@@ -204,37 +204,47 @@ test("the address of a catalog file opens the file, not the app", async ({
   expect(await answer!.json()).toMatchObject({ version: 1 });
 });
 
-test("a timetable of the catalog that was read before can be added without a network", async ({
-  app,
-  page,
-  baseURL,
-}) => {
-  await using site = await Site.start(baseURL!);
-  site.catalog = null;
-  await visited(site, page);
-  site.catalog = served(CATALOG);
-  // The catalog is kept for later once the page belongs to the worker.
-  await page.reload();
-  await showsPlan(app);
-  const pick = async () => {
-    await app.button("Gruppen").click();
-    await app.button("Stundenpläne hinzufügen").first().click();
-    await app.dialog.getByRole("checkbox", { name: "BEI5" }).click();
-  };
-  await pick();
-  await app.button("Hinzufügen", app.dialog).click();
-  await expect(page.getByRole("heading", { name: "BEI5" })).toBeVisible();
-  await page.evaluate(
-    (profiles) => localStorage.setItem("tt.profiles.v1", profiles),
-    JSON.stringify(PLAN.profiles),
-  );
-  site.isDown = true;
-  await page.goto(site.url);
-  await showsPlan(app);
-  await pick();
-  await app.button("Hinzufügen", app.dialog).click();
-  await expect(page.getByRole("heading", { name: "BEI5" })).toBeVisible();
-});
+for (const [what, isOwn, isElsewhere] of [
+  ["the catalog", false, false],
+  ["a catalog of one's own, in whatever folder,", true, false],
+  ["a catalog of one's own on another server", true, true],
+] as const)
+  test(`a timetable of ${what} that was read before can be added without a network`, async ({
+    app,
+    page,
+    baseURL,
+  }) => {
+    await using site = await Site.start(baseURL!);
+    await using elsewhere = await Site.start(baseURL!);
+    elsewhere.headers = { "access-control-allow-origin": "*" };
+    const server = isElsewhere ? elsewhere : site;
+    if (isOwn) server.catalogFolder = "/plaene/";
+    const catalogUrl = isOwn ? `${server.url}plaene/` : undefined;
+    server.catalog = null;
+    await visited(site, page, { ...PLAN, catalogUrl });
+    server.catalog = served(CATALOG);
+    // The catalog is kept for later once the page belongs to the worker.
+    await page.reload();
+    await showsPlan(app);
+    const pick = async () => {
+      await app.button("Gruppen").click();
+      await app.button("Stundenpläne hinzufügen").first().click();
+      await app.dialog.getByRole("checkbox", { name: "BEI5" }).click();
+    };
+    await pick();
+    await app.button("Hinzufügen", app.dialog).click();
+    await expect(page.getByRole("heading", { name: "BEI5" })).toBeVisible();
+    await page.evaluate(
+      (profiles) => localStorage.setItem("tt.profiles.v1", profiles),
+      JSON.stringify(PLAN.profiles),
+    );
+    site.isDown = elsewhere.isDown = true;
+    await page.goto(site.url);
+    await showsPlan(app);
+    await pick();
+    await app.button("Hinzufügen", app.dialog).click();
+    await expect(page.getByRole("heading", { name: "BEI5" })).toBeVisible();
+  });
 
 test("the debug info has a line for each of the last starts", async ({
   app,
