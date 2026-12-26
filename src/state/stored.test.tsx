@@ -54,6 +54,14 @@ function elsewhere(key: string, text: string | null) {
 
 const add = (item: string) => (items: string[]) => [...items, item];
 
+test("the latest is what is stored, also before this tab hears of it", () => {
+  const { value, latest } = stored("a");
+  setItem.call(localStorage, "a", "1");
+  expect(latest()).toEqual(["1"]);
+  flush();
+  expect(value()).toEqual(["1"]);
+});
+
 test("what was only read is not written back", () => {
   setItem.call(localStorage, "a", "1,,2");
   const { value, change } = stored("a");

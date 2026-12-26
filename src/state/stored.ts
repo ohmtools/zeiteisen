@@ -14,6 +14,8 @@ export interface Step {
 
 export interface Stored<T> {
   value: Accessor<T>;
+  /** What is stored right now, also what this tab was not told of yet. Not for what is shown: follow `value` */
+  latest: () => T;
   /**
    * Works on what is stored now; who returns the same changes nothing. `false`: the browser refused. Then
    * the change holds in this tab, until a write works or another tab stores the same key.
@@ -127,6 +129,10 @@ export function createStored<T>(
   };
   return {
     value,
+    latest: () => {
+      look();
+      return now;
+    },
     change: (next) => changeTogether(step(next)),
     step,
     isRefused: () => unstored().some((texts) => key in texts),
