@@ -17,6 +17,8 @@ import { createMotion } from "./motion";
 import { Rows, TRACKS } from "./rows";
 import { blockAt } from "./shown-blocks";
 import { swiped } from "./touches";
+// Of what the grid opens, but alone it would be one more file to load.
+import "./sheet.css";
 
 /** In minutes: 08:00 to 19:00 */
 const FULL_HOURS = Array.from({ length: 12 }, (_, i) => SPAN.start + i * 60);

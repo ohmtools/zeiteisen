@@ -10,7 +10,6 @@ import { focusQuietly } from "~/lib/ohmtools/last-used";
 import { QUERIES } from "~/lib/ohmtools/steps";
 import { cn } from "~/lib/utils";
 import { useApp } from "~/state/app";
-import "./sheet.css";
 
 const OPENERS = "[data-block], [data-chip]";
 /** They open, close and go on by themselves, with one press. */
