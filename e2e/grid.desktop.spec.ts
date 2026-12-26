@@ -190,12 +190,7 @@ test("several classes in one block come as a list, a press leads to the details"
 test("a list picked from by the keyboard keeps the focus in the popup", async ({
   app,
   page,
-  browserName,
 }) => {
-  test.fail(
-    !!process.env.OLD && browserName !== "chromium",
-    "the pressed entry goes, and its focus with it",
-  );
   await page.setViewportSize({ width: 1200, height: 800 });
   await app.open({ profiles: plan(CROWDED) });
   await app.block("Mehrere").press("Enter");

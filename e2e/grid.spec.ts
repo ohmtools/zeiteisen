@@ -73,15 +73,7 @@ test("a press shows the details, Esc closes them", async ({ app, page }) => {
   await expect(details(app)).toHaveCount(0);
 });
 
-test("a press outside closes the details", async ({
-  app,
-  page,
-  browserName,
-}) => {
-  test.skip(
-    !!process.env.OLD && app.phone && browserName === "firefox",
-    "the old drawer mostly ignores it there",
-  );
+test("a press outside closes the details", async ({ app, page }) => {
   await app.open({ profiles: PLAN_A });
   await app.showDay("Mi");
   await app.press(app.block("PHY SU"));

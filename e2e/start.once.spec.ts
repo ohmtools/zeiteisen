@@ -367,7 +367,6 @@ test("a start writes nothing that it only read: another tab may have changed it 
   app,
   page,
 }) => {
-  test.fail(!!process.env.OLD, "profiles are written back at each start");
   await page.addInitScript(() => {
     const written: string[] = ((window as { written?: string[] }).written = []);
     const { setItem } = Storage.prototype;

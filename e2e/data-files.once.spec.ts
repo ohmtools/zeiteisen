@@ -413,7 +413,6 @@ test.describe("degree programs", () => {
     app,
     page,
   }) => {
-    test.fail(!!process.env.OLD, "it goes to the list of sections");
     await openFiles(app, {
       raw: {
         "tt.degrees.v1": JSON.stringify([{ name: "B-X", data: DEGREE }]),
@@ -506,10 +505,6 @@ test.describe("a browser that refuses to store", () => {
     app,
     page,
   }) => {
-    test.fail(
-      !!process.env.OLD,
-      "it stores them without: the catalog replaces them after a reload",
-    );
     await openFiles(app);
     await catalogRead(app);
     await refuse(page, { write: ["tt.sources.v1"] });

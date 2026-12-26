@@ -417,7 +417,6 @@ test("a press in the details counts before the part it needs has loaded", async 
   app,
   page,
 }) => {
-  test.fail(!!process.env.OLD, "the press is lost");
   const first = await (await page.request.get("/")).text();
   let release = () => {};
   const released = new Promise<void>((done) => (release = done));

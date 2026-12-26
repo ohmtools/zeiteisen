@@ -79,7 +79,6 @@ test.describe("the classes of a group stand out in the grid", () => {
 test("choosing another profile with its category open leaves the focus at the profiles' button", async ({
   app,
 }) => {
-  test.fail(!!process.env.OLD, "the panel took the focus");
   await app.open({
     profiles: [profile("Plan A", [bme1()]), profile("Plan B", [BEI3])],
   });

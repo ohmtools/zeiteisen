@@ -128,7 +128,6 @@ test.describe("a part that cannot be loaded", () => {
     page,
     baseURL,
   }) => {
-    test.fail(!!process.env.OLD, "an error page takes the place of the week");
     await using site = await Site.start(baseURL!);
     const isLate = await lateParts(site);
     site.isMissing = isLate;

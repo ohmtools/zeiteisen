@@ -181,7 +181,6 @@ test.describe("an empty week", () => {
   });
 
   test("finds classes more than a year ahead", async ({ app }) => {
-    test.fail(!!process.env.OLD, "it looked 52 weeks ahead");
     const later = subject("EXA", { repeat: dated(["2027-12-01"]) });
     await app.open({
       profiles: [profile("Plan A", [timetable("T", [later])])],
@@ -280,7 +279,6 @@ test.describe("the calendar file", () => {
   });
 
   test("no line of it is longer than 75 bytes", async ({ app }) => {
-    test.fail(!!process.env.OLD, "it folded after 75 characters");
     const long = subject("Übung zu Größenänderungen ".repeat(6).trim(), {
       repeat: dated(
         ["2026-10-24"],

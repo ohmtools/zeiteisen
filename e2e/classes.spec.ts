@@ -137,10 +137,6 @@ test("suggestions hide nothing of the form from screen readers", async ({
   await expect(editor.save).toBeVisible();
   await editor.field("Fach").fill("M");
   await expect(editor.suggestions.first()).toBeVisible();
-  test.fail(
-    !!process.env.OLD,
-    "an open list hides everything else, also the button that saves",
-  );
   await expect(editor.save).toBeVisible();
 });
 
@@ -172,7 +168,6 @@ test("removing dates leaves the focus among the dates", async ({
     "2026-10-28",
   );
   await expect(remove.first()).toBeFocused();
-  test.fail(!!process.env.OLD, "the focus is lost with the last date");
   await press(1);
   await expect(remove).toHaveCount(1);
   await expect(remove).toBeFocused();

@@ -284,10 +284,6 @@ test.describe("what was partly picked", () => {
   test("comes back as it was after a class in front was removed", async ({
     app,
   }) => {
-    test.fail(
-      !!process.env.OLD,
-      "it remembered positions in the list, which move with a removed class",
-    );
     await open(app, [bme1([0, 1, 4, 6])]);
     await app.button("2.1").click();
     await expectOn(app, [0, 6]);
@@ -454,7 +450,6 @@ test.describe("the view of a category", () => {
     app,
     page,
   }) => {
-    test.fail(!!process.env.OLD, "it came back with the profile");
     await app.open({
       profiles: [profile("Plan A", [bme1()]), profile("Plan B", [BEI3])],
     });

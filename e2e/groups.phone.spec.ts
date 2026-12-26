@@ -68,7 +68,6 @@ test("the profiles come in a drawer at the bottom; a tap beside it closes it", a
 });
 
 test("the drawer has one heading", async ({ app }) => {
-  test.fail(!!process.env.OLD, "a hidden and a visible one, read out twice");
   await openProfiles(app, "Plan A");
   await expect(
     app.dialog.getByRole("heading", { name: "Profile" }),

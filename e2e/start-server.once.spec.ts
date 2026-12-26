@@ -105,10 +105,6 @@ test("nobody else frames the app, reads its addresses or runs scripts in it", ()
 });
 
 test("no header asks for processes of its own, which a cold start on an iPhone would wait for", () => {
-  test.fail(
-    !!process.env.OLD,
-    "Cross-Origin-Opener-Policy and Cross-Origin-Embedder-Policy are sent",
-  );
   expect(Object.keys(headersOf("/"))).not.toContain(
     "Cross-Origin-Embedder-Policy",
   );

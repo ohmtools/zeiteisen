@@ -4,8 +4,7 @@ import {
   type ViewportSize,
 } from "@playwright/test";
 
-// OLD=1: the same tests against the React version, which shows that they describe it.
-const PORT = Number(process.env.PORT ?? (process.env.OLD ? 4403 : 4173));
+const PORT = Number(process.env.PORT ?? 4173);
 const DESKTOP: ViewportSize = { width: 1440, height: 900 };
 const PHONE: ViewportSize = { width: 390, height: 844 };
 
@@ -39,13 +38,11 @@ export default defineConfig({
     // Else every test fetches the whole app a second time, for offline use
     serviceWorkers: "block",
   },
-  webServer: process.env.OLD
-    ? undefined
-    : {
-        command: `bun run serve --host 127.0.0.1 --port ${PORT} --strictPort`,
-        url: `http://127.0.0.1:${PORT}`,
-        reuseExistingServer: !process.env.CI,
-      },
+  webServer: {
+    command: `bun run serve --host 127.0.0.1 --port ${PORT} --strictPort`,
+    url: `http://127.0.0.1:${PORT}`,
+    reuseExistingServer: !process.env.CI,
+  },
   projects: [
     {
       name: "once",

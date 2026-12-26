@@ -53,7 +53,6 @@ test.describe("the key N", () => {
     notes,
     page,
   }) => {
-    test.fail(!!process.env.OLD, "It began to write behind the details.");
     await notes.open("a");
     await app.block("PHY SU").click();
     await expect(app.dialog).toBeVisible();

@@ -68,7 +68,6 @@ test("a language the browser refuses to store holds in this tab, which says so",
   app,
   page,
 }) => {
-  test.skip(!!process.env.OLD, "it refuses the language, too");
   await app.open({ profiles: [PLAN_A] });
   await app.button("Einstellungen").click();
   await refuse(page, { write: ["*"] });

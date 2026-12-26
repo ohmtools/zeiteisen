@@ -112,10 +112,6 @@ test("a browser that refuses to delete is named, and all of it stays", async ({
   app,
   page,
 }) => {
-  test.fail(
-    !!process.env.OLD,
-    "what stands before the refused key is gone already",
-  );
   await app.open(STORED);
   await choose(app, "Profile", "Notizen");
   const before = await storage(page);

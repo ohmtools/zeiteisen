@@ -148,7 +148,6 @@ test.describe("a phone turned sideways", () => {
 
 test.describe("where the hours do not all fit, today's open", () => {
   test.use({ viewport: TURNED });
-  test.skip(!!process.env.OLD, "the old ones open at the top");
 
   const classAt = (name: string, times: string) =>
     subject(name, { repeat: weekly("wednesday", "A", times) });
