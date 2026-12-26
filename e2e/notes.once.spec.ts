@@ -185,8 +185,11 @@ test("a storage that refuses is reported once, until it takes the notes again", 
     };
   });
   await notes.write(" neu");
+  // Orchestrator, 2026-12-26: one message for all that is stored
   const refused = app.toasts.getByText(
-    "Dein Browser hat das Speichern der Notizen abgelehnt; die Änderung ist nach dem Neuladen weg.",
+    process.env.OLD
+      ? "Dein Browser hat das Speichern der Notizen abgelehnt; die Änderung ist nach dem Neuladen weg."
+      : "Dein Browser hat das Speichern abgelehnt; die Änderung ist nach dem Neuladen weg.",
   );
   await expect(refused).toHaveCount(1);
   await expect(notes.text).toHaveValue("alt neu");
@@ -387,15 +390,17 @@ test.describe("links to a class", () => {
     await expect(notes.chip("MA3 Ue Di 27.10.")).toBeFocused();
   });
 
-  test("that lead nowhere can become text, without their date", async ({
+  // user, 2026-12-26
+  test("that lead nowhere can become text, which keeps their date", async ({
     app,
     notes,
     page,
   }) => {
+    test.fail(!!process.env.OLD, "Only the label stayed.");
     await notes.open("Blatt @[2026-10-27 10:00 XYZ Ue 2.1]!");
     await notes.chip("XYZ Ue 2.1 Di 27.10.").click();
     await app.button("Als Text behalten", page.getByRole("dialog")).click();
-    await notes.expectStored("Blatt XYZ Ue 2.1!");
+    await notes.expectStored("Blatt XYZ Ue 2.1, Di 27.10. 10:00!");
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(app.page.locator(":focus")).toHaveCount(1);
   });
@@ -460,8 +465,9 @@ test.describe("links follow their class", () => {
     app,
     notes,
   }) => {
+    // user, 2026-12-26: a link to several days follows, but only if the class is held on all of them.
     await notes.open(
-      `${CLASS} @[2026-10-27 2026-11-10 10:00 MA3 Ue 2.1]\n${CLASS}`,
+      `${CLASS} @[2026-10-27 2026-10-28 10:00 MA3 Ue 2.1]\n${CLASS}`,
     );
     await edit(notes);
     await expect(

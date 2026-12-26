@@ -1,13 +1,11 @@
 import type { Say } from "./say";
 import { MOST } from "./insert";
+import { withoutReturns } from "./returns";
 
 /** From here on the panel says how long the notes are. */
 const LONG = 900_000;
 
 export type ReadFile = { text: string } | { refused: "encoding" | "length" };
-
-/** Line ends of Windows and old Macs would put every place behind them one off. */
-export const withoutReturns = (text: string) => text.replace(/\r\n?/g, "\n");
 
 /** [format] A text file in UTF-8 */
 export function readTextFile(bytes: BufferSource, most = MOST): ReadFile {

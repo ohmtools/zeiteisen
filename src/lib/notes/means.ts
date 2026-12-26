@@ -51,6 +51,16 @@ export function namesDate(
     : isAfter || isBefore;
 }
 
+/** Whether it names this date of a class by its day */
+export const namesDayOf = (
+  link: ClassLink,
+  lesson: Lesson,
+  { day, start }: { day: Day; start: number },
+) =>
+  link.days.includes(day) &&
+  (!link.time || link.time === clockText(start)) &&
+  !!labelFor(link, lesson);
+
 /** Once its last day is over; every date and an open end never are. */
 export function isPast({ days, since, until }: ClassLink, today: Day) {
   if (since && (!until || until < since)) return false;

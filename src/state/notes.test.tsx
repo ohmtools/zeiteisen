@@ -5,12 +5,14 @@ import type { Moment } from "~/lib/days";
 import type { Lesson } from "~/lib/model/lesson";
 import type { Profile } from "~/lib/model/profile";
 import type { Semester } from "~/lib/model/semester";
+import { withoutReturns } from "~/lib/notes/returns";
 import { toast } from "~/lib/ohmtools/toasts";
 import { NOTES } from "~/lib/storage";
 
 import { chooseLanguage } from "./language";
 import { createNotes } from "./notes";
 import { createPlan } from "./plan";
+import { createStored } from "./stored";
 
 vi.mock("~/lib/ohmtools/toasts", () => ({
   toast: Object.assign(vi.fn(), {
@@ -92,6 +94,10 @@ function start(text = "") {
     const notes = createNotes({
       now,
       dates: { value: semester },
+      notes: createStored({
+        ...NOTES,
+        read: (text) => withoutReturns(NOTES.read(text)),
+      }),
       profiles: { open, all: () => [open()] } as never,
       plan,
       open: {
@@ -177,10 +183,12 @@ it("a class can be mentioned once, in the week and with a date", () => {
   const app = start("Anfang");
   const { notes, plan, panel } = app;
   const meeting = meetingOf(app);
+  const answer = vi.fn();
+  notes.answerWith(answer);
   expect(notes.canMention(meeting)).toBe(true);
   notes.mention(meeting);
   expect(panel()).toBe(true);
-  expect(notes.wish()).toEqual({
+  expect(answer).toHaveBeenCalledWith({
     kind: "insert",
     edit: { from: 6, to: 6, text: `\n- [ ] ${LINK} `, caret: 40 },
   });

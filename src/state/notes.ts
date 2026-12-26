@@ -1,28 +1,25 @@
-import {
-  type Accessor,
-  createMemo,
-  createSignal,
-  flush,
-  onCleanup,
-  untrack,
-} from "solid-js";
+import { type Accessor, createMemo, flush, onCleanup, untrack } from "solid-js";
 
 import { type Day, type Moment, mondayOf } from "~/lib/days";
 import type { Meeting } from "~/lib/grid/grid";
 import type { Profile } from "~/lib/model/profile";
 import type { Semester } from "~/lib/model/semester";
 import { createDates } from "~/lib/notes/dates";
-import { withoutReturns } from "~/lib/notes/file";
 import { follow } from "~/lib/notes/follow";
-import { type Edit, hasRoom, insertMention, MOST } from "~/lib/notes/insert";
+import {
+  type Edit,
+  edited,
+  hasRoom,
+  insertMention,
+  MOST,
+} from "~/lib/notes/insert";
 import { type Lead, leadOf } from "~/lib/notes/leads";
 import { type ClassLink, labelOf, writtenLink } from "~/lib/notes/link";
 import { isMeant, isOnScreen, meansAny, mentionsOf } from "~/lib/notes/marks";
-import { classLinksIn, type Line, linesOf } from "~/lib/notes/read";
+import { classLinksIn, type Line, linesOf, startsOf } from "~/lib/notes/read";
 import type { Say } from "~/lib/notes/say";
 import { currentStep } from "~/lib/ohmtools/steps";
 import { toast } from "~/lib/ohmtools/toasts";
-import { NOTES } from "~/lib/storage";
 import groups from "~/lib/texts/groups.json";
 import notes from "~/lib/texts/notes.json";
 import time from "~/lib/texts/time.json";
@@ -34,7 +31,7 @@ import { language, textsOf } from "./language";
 import type { Open } from "./open";
 import type { Plan } from "./plan";
 import type { Profiles } from "./profiles";
-import { createStored, type Stored } from "./stored";
+import type { Stored } from "./stored";
 
 const text = textsOf(notes);
 const undoText = textsOf(groups);
@@ -49,7 +46,7 @@ export const written = (count: number) => count.toLocaleString(language());
 const LONG = 8000;
 const PULSE = 1600;
 
-/** What the text shall do as soon as it is on the screen */
+/** What the text shall do */
 export type Wish =
   /** The caret at the end */
   | { kind: "write" }
@@ -60,6 +57,7 @@ export type Wish =
 export interface Shared {
   now: Accessor<Moment>;
   dates: Pick<Stored<Semester | null>, "value">;
+  notes: Stored<string>;
   profiles: Pick<Profiles, "all" | "open">;
   plan: Pick<Plan, "view" | "column" | "grid" | "goTo">;
   open: Pick<Open, "panels">;
@@ -67,11 +65,7 @@ export interface Shared {
 }
 
 export function createNotes(app: Shared) {
-  const { profiles, plan, open } = app;
-  const stored = createStored({
-    ...NOTES,
-    read: (stored) => withoutReturns(NOTES.read(stored)),
-  });
+  const { notes: stored, profiles, plan, open } = app;
   const lines = createMemo<Line[]>((before) => linesOf(stored.value(), before));
   const links = createMemo(() => classLinksIn(lines()));
 
@@ -89,11 +83,11 @@ export function createNotes(app: Shared) {
     };
   });
 
-  const [wish, setWish] = createSignal<Wish>();
+  let answer: ((wish: Wish) => void) | undefined;
   const ask = (wish: Wish) => {
-    setWish(wish);
     open.panels.show("notes", { still: true });
     flush();
+    answer?.(wish);
   };
 
   const change = (next: (now: string) => string) => stored.change(next);
@@ -128,13 +122,31 @@ export function createNotes(app: Shared) {
     today,
     dates,
     change,
+    /** Of the line at this place, unless another tab has written there in between */
+    changeLine: (place: number, line: Line, next: (text: string) => string) =>
+      stored.change((now) => {
+        const all = linesOf(now, lines());
+        if (all[place] !== line) return now;
+        const start = startsOf(all)[place];
+        const { length } = line.text;
+        return edited(now, {
+          from: start,
+          to: start + length,
+          text: next(line.text),
+        });
+      }),
     /** Where a link leads */
     leadOf: (link: ClassLink) => leads()(link),
 
-    /** What the text has to do next, `undefined` once it is done */
-    wish,
+    /** Opens the panel for it. */
     ask,
-    granted: () => void setWish(undefined),
+    /** The text on the screen answers what is asked, until it goes. */
+    answerWith(next: (wish: Wish) => void) {
+      answer = next;
+      return () => {
+        if (answer === next) answer = undefined;
+      };
+    },
 
     isFitting,
 

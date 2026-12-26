@@ -1,0 +1,112 @@
+import { CircleSlash, Repeat, Unlink } from "@lucide/solid";
+import { createMemo, Show } from "solid-js";
+
+import { KIND_COLOURS } from "~/components/grid/kind-colours";
+import { colourOf } from "~/lib/grid/texts";
+import type { ClassPiece, Line } from "~/lib/notes/read";
+import { chipOf, noticeOf } from "~/lib/notes/say";
+import notes from "~/lib/texts/notes.json";
+import { useApp } from "~/state/app";
+import { textsOf } from "~/state/language";
+import { useLater } from "~/state/later";
+import { say } from "~/state/notes";
+import type { Spot } from "./pressed";
+
+const text = textsOf(notes);
+
+const LOOKS = {
+  off: "border-dashed border-muted-foreground/50 text-muted-foreground",
+  elsewhere: "border-dashed border-muted-foreground/50 text-muted-foreground",
+  gone: "border-dashed border-red bg-red/10 text-destructive",
+};
+
+/** A link to a class in the reading view */
+export function ClassChip(props: { line: Line; piece: ClassPiece; at: Spot }) {
+  const { open } = useApp();
+  const { notes } = useLater();
+  const link = () => props.piece.link;
+  const lead = createMemo(() => notes.leadOf(link()));
+  const chip = createMemo(() => chipOf(link(), lead(), notes.today(), say));
+
+  const isFound = () => lead().kind === "found";
+  const title = () => {
+    const now = lead();
+    if (now.kind !== "found") return noticeOf(link(), now, say).title;
+    return text(chip().isRepeated ? "showNextDate" : "showClass");
+  };
+  const look = () => {
+    const now = lead();
+    if (now.kind !== "found") return LOOKS[now.kind];
+    const { kinds } = chip();
+    return kinds.length
+      ? KIND_COLOURS[colourOf(kinds)]
+      : "border-transparent bg-secondary text-secondary-foreground";
+  };
+  const struck = () => ({ "line-through": chip().isPast });
+
+  return (
+    <button
+      type="button"
+      data-piece=""
+      tabindex={-1}
+      aria-label={[
+        chip().name,
+        chip().kinds.join(", "),
+        chip().group,
+        chip().isRepeated && text("everyDate"),
+        chip().dates,
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      title={title()}
+      onClick={(event) => {
+        const now = lead();
+        if (now.kind === "found") notes.show(link(), now);
+        else
+          open.show({
+            kind: "notesNotice",
+            line: props.line,
+            piece: props.piece,
+            at: props.at,
+            anchor: event.currentTarget,
+          });
+      }}
+      class={[
+        "mt-0.5 inline-flex h-5 max-w-full items-center gap-1 rounded-sm border px-1.5 align-top text-xs leading-none select-none hover:brightness-97 md:mt-px md:h-[18px] dark:hover:brightness-125",
+        look(),
+      ]}
+    >
+      <Show when={!isFound()}>
+        <Show
+          when={lead().kind === "gone"}
+          fallback={<CircleSlash class="size-3 shrink-0" />}
+        >
+          <Unlink class="size-3 shrink-0" />
+        </Show>
+      </Show>
+      <span class={["min-w-0 truncate py-px font-semibold", struck()]}>
+        {chip().name}
+      </span>
+      <Show when={chip().kinds.length > 0}>
+        <span class="shrink-0 text-block-kind">{chip().kinds.join(", ")}</span>
+      </Show>
+      <Show when={chip().group}>
+        <span class="shrink-0 font-mono">{chip().group}</span>
+      </Show>
+      <Show when={isFound() && chip().isRepeated}>
+        <Repeat class="size-3 shrink-0" />
+      </Show>
+      <Show when={chip().dates}>
+        <span
+          class={[
+            "font-mono",
+            chip().isRepeated ? "min-w-0 truncate" : "shrink-0",
+            struck(),
+          ]}
+        >
+          {chip().dates}
+        </span>
+      </Show>
+    </button>
+  );
+}

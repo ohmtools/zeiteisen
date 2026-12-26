@@ -1,0 +1,103 @@
+import type { JSX } from "@solidjs/web";
+import { flush, For, Show } from "solid-js";
+
+import type { PopupProps } from "~/components/late-popup";
+import { PopupPopover } from "~/components/ohmtools/popup-popover";
+import { Button } from "~/components/ui/button";
+import { edited } from "~/lib/notes/insert";
+import type { Lead } from "~/lib/notes/leads";
+import { noticeOf, textInstead } from "~/lib/notes/say";
+import { focusQuietly } from "~/lib/ohmtools/last-used";
+import notes from "~/lib/texts/notes.json";
+import { useApp } from "~/state/app";
+import { textsOf } from "~/state/language";
+import { useLater } from "~/state/later";
+import { say } from "~/state/notes";
+import { pieceAt } from "./pressed";
+
+const text = textsOf(notes);
+
+/** What to do about a link that leads nowhere here */
+export function NoticePopover(props: PopupProps<"notesNotice">) {
+  const { open, profiles } = useApp();
+  const { notes, picks } = useLater();
+  const { line, piece, at, anchor } = props.popup;
+  const { link, from, to } = piece;
+  const view = anchor.closest<HTMLElement>("[role=textbox]")!;
+  // It stays what it was about, also while it closes.
+  const lead = notes.leadOf(link) as Exclude<Lead, { kind: "found" }>;
+  const notice = noticeOf(link, lead, say);
+
+  /** The focus goes to the link that stands there then, else to the notes. */
+  const answer = (act: () => void) => () => {
+    act();
+    open.hide();
+    flush();
+    focusQuietly(pieceAt(view, at) ?? view);
+  };
+  const replaceBy = (next: string) =>
+    answer(() =>
+      notes.changeLine(at.line, line, (now) =>
+        edited(now, { from, to, text: next }),
+      ),
+    );
+
+  const showInGroups = ({ held }: Extract<Lead, { kind: "off" }>) => {
+    open.hide();
+    flush();
+    picks.show({ timetable: held.timetable, group: held.lesson.group });
+  };
+  return (
+    <PopupPopover
+      title={notice.title}
+      open={props.isOpen}
+      onOpenChange={(isOpen) => !isOpen && open.hide()}
+      anchor={anchor}
+      class="gap-3 wrap-anywhere compact:w-80"
+    >
+      <div class="flex flex-col gap-1">
+        <p aria-hidden="true" class="font-medium narrow:hidden">
+          {notice.title}
+        </p>
+        <p class="text-muted-foreground">{notice.text}</p>
+      </div>
+      <div class="flex flex-col gap-2">
+        <Show when={lead.kind === "off" && lead}>
+          {(off) => (
+            <Action onClick={() => showInGroups(off())}>
+              {text("showInGroups")}
+            </Action>
+          )}
+        </Show>
+        <Show when={lead.kind === "elsewhere" && lead}>
+          {(other) => (
+            <Action onClick={answer(() => profiles.choose(other().profile))}>
+              {text("switchProfile", { profile: other().profile })}
+            </Action>
+          )}
+        </Show>
+        <For each={lead.kind === "gone" ? lead.instead : []}>
+          {({ link, detail }) => (
+            <Action onClick={replaceBy(link)}>
+              <span>{text("linkAgain")}</span>
+              <span class="font-mono text-xs">{detail}</span>
+            </Action>
+          )}
+        </For>
+        <Action onClick={replaceBy(textInstead(link, say))}>
+          {text("keepAsText")}
+        </Action>
+      </div>
+    </PopupPopover>
+  );
+}
+
+const Action = (props: { onClick: () => void; children: JSX.Element }) => (
+  <Button
+    variant="outline"
+    onClick={props.onClick}
+    class="justify-between gap-3 text-left narrow:min-h-11"
+  >
+    {props.children}
+  </Button>
+);

@@ -17,8 +17,10 @@ const edit = (range: Range, text: string): Edit => ({
   caret: range.from + text.length,
 });
 
-export const edited = (text: string, { from, to, text: put }: Edit) =>
-  text.slice(0, from) + put + text.slice(to);
+export const edited = (
+  text: string,
+  { from, to, text: put }: Omit<Edit, "caret">,
+) => text.slice(0, from) + put + text.slice(to);
 
 /** Whether the notes may get so long */
 export const hasRoom = (text: string, { from, to, text: put }: Edit) =>

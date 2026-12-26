@@ -35,18 +35,6 @@
     "de": "Notizen durch {{ file }} ersetzt.",
     "en": "Notes replaced by {{ file }}."
   },
-  "undo": {
-    "de": "Rückgängig",
-    "en": "Undo"
-  },
-  "undoRefused": {
-    "de": "Lässt sich nicht mehr rückgängig machen: Inzwischen wurde etwas geändert.",
-    "en": "Cannot be undone any more: something was changed since."
-  },
-  "savingRefused": {
-    "de": "Dein Browser hat das Speichern der Notizen abgelehnt; die Änderung ist nach dem Neuladen weg.",
-    "en": "Your browser refused to save the notes; the change will be gone after a reload."
-  },
   "task": {
     "de": "Aufgabe: {{ text }}",
     "en": "Task: {{ text }}"
@@ -146,10 +134,6 @@
   "noClasses": {
     "de": "Im Stundenplan sind noch keine Termine.",
     "en": "The timetable has no classes yet."
-  },
-  "addDateHint": {
-    "de": "Datum dazutippen, z. B. „ma3 9.11“",
-    "en": "Add a date, e.g. “ma3 9.11”"
   },
   "moreDates": {
     "de": "Weitere Termine",
@@ -294,10 +278,6 @@
   "mentionInNotes": {
     "de": "In den Notizen erwähnen",
     "en": "Mention in the notes"
-  },
-  "mentionedInNotes": {
-    "de": "In den Notizen erwähnt",
-    "en": "Mentioned in the notes"
   },
   "linksMoved": {
     "de": {
