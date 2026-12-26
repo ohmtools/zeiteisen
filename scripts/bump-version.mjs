@@ -10,6 +10,7 @@ function git(args, { input, env } = {}) {
     input,
     env: { ...process.env, ...env },
     stdio: ["pipe", "pipe", "ignore"],
+    maxBuffer: 2 ** 26,
   }).trimEnd();
 }
 
@@ -75,10 +76,41 @@ function setStaged(version, index) {
   );
 }
 
+const patchOf = (version) =>
+  /^(\d+)\.(\d+)\.(\d+)$/
+    .exec(version ?? "")
+    ?.slice(1)
+    .map(Number);
+
+const isLater = (one, other) => {
+  const at = one.findIndex((number, i) => number !== other[i]);
+  return at >= 0 && one[at] > other[at];
+};
+
+/** The highest version up to a commit: a revert takes the one of its commit back, which is given out all the same. */
+function highest(base) {
+  const log = ["log", "--format=", "-p", "-U0", base, "--", FILE];
+  const given = (tryGit(log) ?? "").matchAll(/^\+ {2}"version": "([^"]+)"/gm);
+  return [...given]
+    .map(([, version]) => patchOf(version))
+    .filter(Boolean)
+    .reduce((high, one) => (isLater(one, high) ? one : high), [0, 0, 0]);
+}
+
 if (process.env.SKIP_VERSION_BUMP) process.exit(0);
 
+const args = gitCommitArgs();
+const isAmend = args.includes("--amend");
+// Git looks only after the hook whether there is anything to commit.
+const isRefused =
+  !isAmend &&
+  !args.includes("--allow-empty") &&
+  tryGit(["rev-parse", "-q", "--verify", "MERGE_HEAD"]) === null &&
+  tryGit(["diff", "--cached", "--quiet", "HEAD"]) !== null;
+if (isRefused) process.exit(0);
+
 // Compared with HEAD, every amend would raise the version again.
-const base = gitCommitArgs().includes("--amend") ? "HEAD~1" : "HEAD";
+const base = isAmend ? "HEAD~1" : "HEAD";
 const before = tryGit(["show", `${base}:${FILE}`]);
 const isFirstCommit = before === null;
 if (isFirstCommit) process.exit(0);
@@ -87,14 +119,16 @@ const old = versionOf(before);
 const staged = versionOf(git(["show", `:${FILE}`]));
 let target = staged;
 if (staged === old) {
-  const parts = /^(\d+)\.(\d+)\.(\d+)$/.exec(old ?? "");
+  const parts = patchOf(old);
   if (!parts) {
     console.warn(
       `bump-version: "${old}" is not major.minor.patch, left alone.`,
     );
     process.exit(0);
   }
-  target = `${parts[1]}.${parts[2]}.${Number(parts[3]) + 1}`;
+  const last = highest(base);
+  const [major, minor, patch] = isLater(last, parts) ? last : parts;
+  target = `${major}.${minor}.${patch + 1}`;
 }
 
 if (target !== staged) {
