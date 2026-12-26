@@ -126,14 +126,14 @@ export function webLink(address: string, words: string) {
 
 /** Whether an `@` was typed that asks for a class: at the start of a line, behind a space or `(` */
 export function asksForClass(
-  { inputType }: Pick<InputEvent, "inputType">,
+  { inputType }: { inputType?: string },
   before: string,
   after: string,
   caret: number,
 ) {
   const start = after.slice(0, caret - 1);
   return (
-    inputType.startsWith("insert") &&
+    !!inputType?.startsWith("insert") &&
     after[caret - 1] === "@" &&
     /(^|[\s(])$/.test(start.slice(-1)) &&
     // Pasted with more in front of it, it asks for nothing.

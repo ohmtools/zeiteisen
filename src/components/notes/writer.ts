@@ -71,13 +71,13 @@ export function createWriter() {
    * steps would undo in other places of the text.
    */
   function take(text: string, then: () => void) {
-    if (canUndo && !isTakenAsEdit(text)) {
-      inNewArea = then;
-      setEdition((number) => number + 1);
-      return;
-    }
+    if (canUndo && !isTakenAsEdit(text)) return renew(then);
     if (!canUndo) area.value = text;
     then();
+  }
+  function renew(then: () => void) {
+    inNewArea = then;
+    setEdition((number) => number + 1);
   }
 
   /** What is marked stays with its words. */
@@ -97,9 +97,9 @@ export function createWriter() {
   createEffect(
     () => (edition(), isWriting() ? notes.text() : undefined),
     (text) => {
-      if (text === undefined) return;
       const then = inNewArea;
       inNewArea = undefined;
+      if (text === undefined) return;
       if (area.value === text) then?.();
       else take(text, then ?? stay(text));
     },
@@ -199,7 +199,7 @@ export function createWriter() {
       onBeforeInput(event: InputEvent) {
         if (!isInText()) event.preventDefault();
       },
-      onInput(event: InputEvent) {
+      onInput(event: Event & { inputType?: string }) {
         canUndo = true;
         if (isTaking || !isWriting()) return;
         const before = known;
@@ -209,6 +209,8 @@ export function createWriter() {
         const { from: caret } = markedIn(area);
         if (isInText() && asksForClass(event, before, after, caret))
           openPopup("notesClass", typedAt(after, caret - 1));
+        // Not typed: an extension of the browser has set the `value`.
+        if (!event.isTrusted) renew(stay(after));
       },
     },
   };

@@ -121,6 +121,10 @@ describe("an @ asks for a class", () => {
     const { before, after, caret } = given;
     expect(asksForClass(given, before, after, caret)).toBe(expected);
   });
+
+  it("not where an extension of the browser wrote it, whose event says nothing of it", () => {
+    expect(asksForClass({}, "", "@", 1)).toBe(false);
+  });
 });
 
 it("a mention is a task of its own at the end, with the caret behind the link", () => {

@@ -155,6 +155,29 @@ it.each([
   await expect.element(field).toHaveFocus();
 });
 
+it.each([
+  { event: new Event("input", { bubbles: true }) },
+  { event: new InputEvent("input", { bubbles: true }) },
+])(
+  "an extension of the browser corrects a word, and undo writes nothing else: $event.constructor.name",
+  async ({ event }) => {
+    const notes = await openNotes("");
+    writeAt(notes, 0);
+    await userEvent.keyboard("eins zwo drei");
+    area().value = "eins zwei drei";
+    area().setSelectionRange(9, 9);
+    area().dispatchEvent(event);
+    flush();
+    expect(stored()).toBe("eins zwei drei");
+    expect(area()).toHaveFocus();
+    expect(area().selectionEnd).toBe(9);
+    for (const key of ["z", "z", "{Shift>}z{/Shift}", "{Shift>}z{/Shift}"]) {
+      await userEvent.keyboard(`{Control>}${key}{/Control}`);
+      expect(stored()).toBe("eins zwei drei");
+    }
+  },
+);
+
 it("another window takes the focus, and the text stays as it is written", async () => {
   const notes = await openNotes("eins");
   writeAt(notes, 2);
