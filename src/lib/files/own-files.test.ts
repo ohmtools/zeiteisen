@@ -4,6 +4,7 @@ import { reference } from "../../../test/reference";
 import type { Both } from "~/lib/language";
 import { storedModules } from "~/lib/model/degree-programs";
 import { storedLesson } from "~/lib/model/lesson";
+import { lesson } from "~/lib/model/testing";
 import { storedLocations } from "~/lib/model/locations";
 import { sayModel } from "~/lib/testing";
 import {
@@ -213,4 +214,10 @@ describe("a problem is told in words", () => {
       messageOfRefusal("a", modules.refusal, sayModel.en).details,
     ).toContain("subjects[0].sws.lecture: must be of type number · ");
   });
+});
+
+it("a timetable with an endless text is judged, too", () => {
+  const long = lesson("MA3", { note: "x".repeat(10_000_000) });
+  const text = JSON.stringify([storedLesson(long)]);
+  expect(() => readTimetable("Lang.timetable", text, "")).not.toThrow();
 });

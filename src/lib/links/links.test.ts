@@ -156,3 +156,6 @@ it.each(
     ),
   ).toEqual(expected);
 });
+
+it("a pasted text of any length is judged, too", () =>
+  expect(readLink("x".repeat(20_000_000))).toBeUndefined());
