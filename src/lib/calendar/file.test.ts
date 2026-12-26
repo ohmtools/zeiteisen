@@ -4,8 +4,15 @@ import { reference } from "../../../test/reference";
 import type { Day } from "~/lib/days";
 import type { Profile } from "~/lib/model/profile";
 import type { Semester } from "~/lib/model/semester";
-import { profileIn } from "~/lib/model/stored.testing";
-import { inEveryZone, say, timetablesOf } from "~/lib/time/testing";
+import {
+  lesson,
+  profile,
+  timetable,
+  timetablesIn,
+  whenIn,
+} from "~/lib/model/testing";
+import { sayTime } from "~/lib/testing";
+import { inEveryZone } from "~/lib/time/testing";
 import { entriesOf, undatedIn, undatedText } from "./entries";
 import { calendarFile } from "./file";
 import { type Period, periodOf } from "./period";
@@ -57,53 +64,24 @@ function eventsOf(text: string): Event[] {
   return events;
 }
 
-/** One class each Monday, but for what the test says */
-const profileWith = (lesson: object = {}, name = "Plan A") =>
-  profileIn({
-    name,
-    timetables: [
-      {
-        name: "BEI3",
-        origin: { kind: "local" },
-        subjects: {
-          subjects: [
-            {
-              name: "MA3",
-              kind: ["SU"],
-              repeat: {
-                type: "A",
-                day: "monday",
-                startTime: { hour: 8, minute: 0 },
-                endTime: { hour: 9, minute: 30 },
-              },
-              ...lesson,
-            },
-          ],
-          extra: [{ enabled: true }],
-        },
-      },
-    ],
-  });
+const planWith = (one = lesson("MA3"), name = "Plan A") =>
+  profile(name, [timetable("BEI3", [one])]);
 const OCTOBER = { from: "2026-10-01", to: "2026-10-31" };
 
 const textOf = async (profile: Profile, period: Period = OCTOBER) =>
-  (await calendarFile(profile, null, period, say.de))!.text;
+  (await calendarFile(profile, null, period, sayTime.de))!.text;
 
 afterEach(() => void vi.useRealTimers());
 
 inEveryZone(() => {
   it.each(cases)("$name", async ({ name, given, expected }) => {
     const { semester } = given;
-    const profile = {
-      name: given.profile,
-      isLocked: false,
-      timetables: timetablesOf(given.timetables),
-    };
-    const period = given.span ?? periodOf(semester!, profile.timetables);
+    const plan = profile(given.profile, timetablesIn(given.timetables));
+    const period = given.span ?? periodOf(semester!, plan.timetables);
     expect(period).toEqual(expected.span);
-    expect(undatedIn(profile.timetables)).toEqual(expected.undated);
+    expect(undatedIn(plan.timetables)).toEqual(expected.undated);
 
-    const file = await calendarFile(profile, semester, period, say.de);
+    const file = await calendarFile(plan, semester, period, sayTime.de);
     if (!expected.file) return void expect(file).toBeNull();
     const { events } = expected.file;
     expect(file).toMatchObject({
@@ -119,16 +97,12 @@ inEveryZone(() => {
   it.each(cases.filter(({ expected }) => expected.descriptionsInEnglish))(
     "$name, in English",
     async ({ given, expected }) => {
-      const profile = {
-        name: given.profile,
-        isLocked: false,
-        timetables: timetablesOf(given.timetables),
-      };
+      const plan = profile(given.profile, timetablesIn(given.timetables));
       const file = await calendarFile(
-        profile,
+        plan,
         given.semester,
         expected.span,
-        say.en,
+        sayTime.en,
       );
       expect(eventsOf(file!.text).map((event) => event.description)).toEqual(
         expected.descriptionsInEnglish,
@@ -139,10 +113,10 @@ inEveryZone(() => {
   it.each(rhythms)("$name", ({ given, expected }) => {
     const { semester, repeat, from, to } = given;
     const entries = entriesOf(
-      profileWith({ repeat }),
+      planWith(lesson("MA3", { when: whenIn(repeat) })),
       semester,
       { from, to },
-      say.de,
+      sayTime.de,
     );
     expect(
       Array.from(entries, ({ start }) =>
@@ -155,7 +129,7 @@ inEveryZone(() => {
 describe("the text of the file", () => {
   it("has a head and ends every line as the standard asks", async () => {
     vi.useFakeTimers({ now: new Date("2026-10-21T10:00:30.500+02:00") });
-    const text = await textOf(profileWith());
+    const text = await textOf(planWith());
     expect(text.split("\r\n").slice(0, 12)).toEqual([
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
@@ -178,7 +152,7 @@ describe("the text of the file", () => {
     "has lines of at most 75 bytes: %s",
     async (sign) => {
       const name = `x${sign.repeat(90)}`;
-      const text = await textOf(profileWith({ name }, name));
+      const text = await textOf(planWith(lesson(name), name));
       const lines = text.split("\r\n");
       const longest = Math.max(...lines.map((line) => Buffer.byteLength(line)));
       expect(longest).toBeLessThanOrEqual(75);
@@ -191,16 +165,12 @@ describe("the text of the file", () => {
 });
 
 it("names the entries alike in every export and differently within one", async () => {
-  const [timetable] = profileWith().timetables;
-  const profile = {
-    ...profileWith(),
-    timetables: [
-      { ...timetable, entries: Array(3).fill(timetable.entries[0]) },
-      timetable,
-    ],
-  };
-  const uids = async () =>
-    eventsOf(await textOf(profile)).map(({ uid }) => uid);
+  const MA3 = lesson("MA3");
+  const plan = profile("Plan A", [
+    timetable("BEI3", [MA3, MA3, MA3]),
+    timetable("BEI3", [MA3]),
+  ]);
+  const uids = async () => eventsOf(await textOf(plan)).map(({ uid }) => uid);
   const names = await uids();
   expect(names).toHaveLength(16);
   expect(new Set(names).size).toBe(16);
@@ -208,20 +178,14 @@ it("names the entries alike in every export and differently within one", async (
 });
 
 it("lets the page answer while it writes a lot", async () => {
-  const [timetable] = profileWith().timetables;
-  const profile = {
-    ...profileWith(),
-    timetables: [
-      { ...timetable, entries: Array(100).fill(timetable.entries[0]) },
-    ],
-  };
+  const lessons = Array.from({ length: 100 }, () => lesson("MA3"));
   let answers = 0;
   const pressing = setInterval(() => answers++);
   const file = await calendarFile(
-    profile,
+    profile("Plan A", [timetable("BEI3", lessons)]),
     null,
     { from: "2026-01-01", to: "2030-12-31" },
-    say.de,
+    sayTime.de,
   );
   clearInterval(pressing);
   // 261 Mondays
@@ -231,16 +195,16 @@ it("lets the page answer while it writes a lot", async () => {
 
 it("comes to an end with the last days there are", async () => {
   const period = { from: "9999-12-01", to: "9999-12-31" };
-  expect(eventsOf(await textOf(profileWith(), period))).toHaveLength(4);
+  expect(eventsOf(await textOf(planWith(), period))).toHaveLength(4);
 });
 
 it("names at most five classes that are not in the file", () => {
   const titles = ["A (SU)", "B (SU)", "C (SU)", "D (SU)", "E (SU)"];
-  expect(undatedText(titles, say.de)).toBe(titles.join(", "));
-  expect(undatedText([...titles, "F (SU)", "G (SU)"], say.de)).toBe(
+  expect(undatedText(titles, sayTime.de)).toBe(titles.join(", "));
+  expect(undatedText([...titles, "F (SU)", "G (SU)"], sayTime.de)).toBe(
     `${titles.join(", ")}, … 2 weitere`,
   );
-  expect(undatedText([...titles, "F (SU)"], say.en)).toBe(
+  expect(undatedText([...titles, "F (SU)"], sayTime.en)).toBe(
     `${titles.join(", ")}, … 1 more`,
   );
 });

@@ -1,22 +1,13 @@
 import { expect, it } from "vitest";
 
 import type { Group } from "~/lib/model/groups";
-import { lessonIn } from "~/lib/model/stored.testing";
+import { lesson, timetable } from "~/lib/model/testing";
 import { isPartOf, isStillThere } from "./places";
 
-const lessonOf = (group?: Group) =>
-  lessonIn({
-    repeat: {
-      type: "A",
-      day: "monday",
-      startTime: { hour: 8, minute: 0 },
-      endTime: { hour: 9, minute: 30 },
-    },
-    name: "MA3",
-    kind: ["Ue"],
-    ...(group && { group }),
-  });
-const inA = (group?: Group) => ({ timetable: "A", lesson: lessonOf(group) });
+const inA = (group?: Group) => ({
+  timetable: "A",
+  lesson: lesson("MA3", { group }),
+});
 const first = { category: 2, index: 1 };
 const second = { category: 2, index: 2 };
 
@@ -39,14 +30,7 @@ it("a category holds the classes of all its groups", () => {
 });
 
 it("a category is gone with its last class or its timetable", () => {
-  const timetables = [
-    {
-      name: "A",
-      origin: { kind: "local" as const },
-      rejected: [],
-      entries: [{ lesson: lessonOf(first), isOn: false }],
-    },
-  ];
+  const timetables = [timetable("A", [lesson("MA3", { group: first })])];
   expect(isStillThere({ timetable: "A", size: 2 }, timetables)).toBe(true);
   expect(isStillThere({ timetable: "A", size: null }, timetables)).toBe(false);
   expect(isStillThere({ timetable: "B", size: 2 }, timetables)).toBe(false);

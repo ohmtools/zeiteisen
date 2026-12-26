@@ -3,37 +3,14 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
 import type { Group } from "~/lib/model/groups";
-import { lessonIn } from "~/lib/model/stored.testing";
-import type { Profile } from "~/lib/model/profile";
+import { lesson, profile, timetable } from "~/lib/model/testing";
 
 import type { Some } from "./app";
 import { createPicks } from "./picks";
 
-const lessonOf = (group?: Group) =>
-  lessonIn({
-    repeat: {
-      type: "A",
-      day: "monday",
-      startTime: { hour: 8, minute: 0 },
-      endTime: { hour: 9, minute: 30 },
-    },
-    name: "MA3",
-    kind: ["Ue"],
-    ...(group && { group }),
-  });
 const FIRST = { category: 2, index: 1 };
-const profileWith = (timetable: string, group?: Group): Profile => ({
-  name: "Plan A",
-  isLocked: false,
-  timetables: [
-    {
-      name: timetable,
-      origin: { kind: "local" },
-      rejected: [],
-      entries: [{ lesson: lessonOf(group), isOn: true }],
-    },
-  ],
-});
+const profileWith = (name: string, group?: Group) =>
+  profile("Plan A", [timetable(name, [lesson("MA3", { group })])]);
 
 let dispose = () => {};
 beforeEach(async () => {
@@ -64,9 +41,9 @@ function start() {
   const dimmed = () => {
     flush();
     return [
-      { timetable: "A", lesson: lessonOf(FIRST) },
-      { timetable: "A", lesson: lessonOf({ category: 2, index: 2 }) },
-      { timetable: "B", lesson: lessonOf(FIRST) },
+      { timetable: "A", lesson: lesson("MA3", { group: FIRST }) },
+      { timetable: "A", lesson: lesson("MA3", { group: "2.2" }) },
+      { timetable: "B", lesson: lesson("MA3", { group: FIRST }) },
     ].map((one) => some?.(one as Parameters<Some>[0]) ?? false);
   };
   return { picks, setProfile, setOpen, dimmed };

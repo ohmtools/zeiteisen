@@ -2,7 +2,7 @@ import { flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
-import { lesson } from "~/lib/grid/testing";
+import { lesson } from "~/lib/model/testing";
 import { captureArtifact } from "../../../test/capture";
 import { focusLesson } from "./focus";
 import { shownBlocks } from "./shown-blocks";

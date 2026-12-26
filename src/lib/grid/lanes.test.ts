@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { reference } from "../../../test/reference";
 import { blocksOf } from "./lanes";
-import { clock, minutesOf } from "~/lib/time/testing";
+import { clockText } from "~/lib/time/labels";
+import { minutesOf } from "~/lib/time/testing";
 
 type Class = [name: string, from: string, to: string];
 
@@ -27,8 +28,8 @@ describe("side by side", () => {
                 classes: meetings.map(({ name }) => name),
                 lane,
                 lanes,
-                from: clock(start),
-                to: clock(end),
+                from: clockText(start),
+                to: clockText(end),
               }
             : { class: meetings[0].name, lane, lanes },
       ),

@@ -5,7 +5,8 @@ import type { Day } from "~/lib/days";
 import { type Column, COLUMNS } from "~/lib/model/lesson";
 import type { Semester } from "~/lib/model/semester";
 import type { View } from "~/lib/time/opening";
-import { clock, timetablesOf } from "~/lib/time/testing";
+import { timetablesIn } from "~/lib/model/testing";
+import { clockText } from "~/lib/time/labels";
 import { type Filter, gridOf } from "./grid";
 import { blocksOf } from "./lanes";
 
@@ -40,7 +41,7 @@ const WIDE = 10_000;
 describe("which class stands where", () => {
   it.each(cases)("$name", ({ given, expected }) => {
     const { columns, shortest } = gridOf(
-      timetablesOf(given.timetables),
+      timetablesIn(given.timetables),
       given.view === "week"
         ? {
             view: "week",
@@ -61,8 +62,8 @@ describe("which class stands where", () => {
           ...stands(meeting),
           lane,
           lanes,
-          from: clock(start),
-          to: clock(end),
+          from: clockText(start),
+          to: clockText(end),
         }),
       ),
     ]);

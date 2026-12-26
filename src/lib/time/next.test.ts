@@ -5,7 +5,8 @@ import type { Day } from "~/lib/days";
 import type { Column } from "~/lib/model/lesson";
 import type { Semester } from "~/lib/model/semester";
 import { nextAfter, nextTexts } from "./next";
-import { say, timetablesOf } from "./testing";
+import { timetablesIn } from "~/lib/model/testing";
+import { sayTime } from "~/lib/testing";
 
 type Texts = { text: string; button: string };
 
@@ -21,14 +22,14 @@ it.each(
     } | null
   >("time-next").cases,
 )("$name", ({ given: { timetables, semester, monday }, expected }) => {
-  const next = nextAfter(monday, timetablesOf(timetables), semester);
+  const next = nextAfter(monday, timetablesIn(timetables), semester);
   expect(
     next && {
       monday: next.week,
       column: next.column,
       date: next.day,
-      de: nextTexts(next, say.de),
-      en: nextTexts(next, say.en),
+      de: nextTexts(next, sayTime.de),
+      en: nextTexts(next, sayTime.en),
     },
   ).toEqual(expected);
 });
@@ -44,7 +45,7 @@ it("finds a class on the last day there is", () => {
     kind: ["SU"],
     repeat: { type: "I", dates: [{ date: day, ...time }] },
   };
-  const timetables = timetablesOf([
+  const timetables = timetablesIn([
     {
       name: "T",
       origin: { kind: "local" },

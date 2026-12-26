@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { reference } from "../../../test/reference";
 import type { Both } from "~/lib/language";
 import type { DegreeProgram } from "~/lib/model/degree-programs";
-import { say } from "~/lib/model/saying.testing";
+import { sayModel } from "~/lib/testing";
 import {
   degreeProgramNameIn,
   degreeProgramNames,
@@ -19,7 +19,7 @@ describe("the names typed for degree programs", () => {
   )("$name", ({ given: { typed, held, catalog }, expected }) => {
     for (const language of ["de", "en"] as const)
       expect(
-        degreeProgramNames(typed, { own: held, catalog }, say[language]),
+        degreeProgramNames(typed, { own: held, catalog }, sayModel[language]),
       ).toStrictEqual(
         expected.map(({ problem, ...rest }) => ({
           ...rest,

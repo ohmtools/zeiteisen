@@ -4,8 +4,9 @@ import { reference } from "../../../test/reference";
 import type { Day } from "~/lib/days";
 import { type Column, WEEKLY_RHYTHMS } from "~/lib/model/lesson";
 import type { Semester } from "~/lib/model/semester";
+import { whenIn } from "~/lib/model/testing";
+import { clockText } from "./labels";
 import { type Occurrence, occurrencesIn, weekOf } from "./occurrences";
-import { clock, whenOf } from "./testing";
 
 type Time = { hour: number; minute: number };
 const minutesOf = ({ hour, minute }: Time) => hour * 60 + minute;
@@ -38,12 +39,14 @@ describe("what meets in one week", () => {
   // Dates are put in order when they are read.
   const inOrder = (found: Occurrence[]) =>
     found.toSorted((a, b) =>
-      `${a.day}${clock(a.start)}` < `${b.day}${clock(b.start)}` ? -1 : 1,
+      `${a.day}${clockText(a.start)}` < `${b.day}${clockText(b.start)}`
+        ? -1
+        : 1,
     );
 
   it.each(cases)("$name", ({ given: { repeat, semester, monday }, expected }) =>
     expect(
-      inOrder(occurrencesIn(weekOf(monday, semester), whenOf(repeat))),
+      inOrder(occurrencesIn(weekOf(monday, semester), whenIn(repeat))),
     ).toEqual(
       inOrder(
         expected.map(

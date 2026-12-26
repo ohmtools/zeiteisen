@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { momentAt, say } from "~/lib/time/testing";
+import { sayTime } from "~/lib/testing";
+import { momentAt } from "~/lib/time/testing";
 import { nameInFull, rhythmOf, whenOf } from "./details";
 import { gridOf, type Shown } from "./grid";
-import { lesson, timetable } from "./testing";
+import { lesson, timetable } from "~/lib/model/testing";
 
 const WEEK: Shown = { view: "week", week: "2026-10-19", semester: null };
 const GENERAL: Shown = { view: "general", filter: "all" };
@@ -44,17 +45,17 @@ describe("when it is", () => {
   });
 
   it("names the date in its week, in the general view all of them", () => {
-    expect(whenOf(meetingOf(dated, WEEK), say.de)).toBe(
+    expect(whenOf(meetingOf(dated, WEEK), sayTime.de)).toBe(
       "Do., 22.10. 10:00–12:00",
     );
-    expect(whenOf(meetingOf(dated, GENERAL), say.de)).toBe(
+    expect(whenOf(meetingOf(dated, GENERAL), sayTime.de)).toBe(
       "Do., 22.10., Do., 29.10. 10:00–12:00",
     );
   });
 
   it("names the day of a weekly class, also of one that stands under “Sonstige”", () => {
     const early = lesson("MA3", { column: "tuesday", times: "07:00-08:30" });
-    expect(whenOf(meetingOf(early, WEEK), say.de)).toBe("Di 07:00–08:30");
+    expect(whenOf(meetingOf(early, WEEK), sayTime.de)).toBe("Di 07:00–08:30");
   });
 });
 
@@ -68,6 +69,6 @@ describe("in which weeks, and whether just now", () => {
     [lesson("MA3", { column: "wednesday" }), WEEK, now, "läuft gerade"],
     [lesson("MA3"), WEEK, now, ""],
   ] as const)("case %#", (one, shown, now, expected) => {
-    expect(rhythmOf(meetingOf(one, shown), now, say.de)).toBe(expected);
+    expect(rhythmOf(meetingOf(one, shown), now, sayTime.de)).toBe(expected);
   });
 });

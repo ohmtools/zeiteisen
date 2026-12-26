@@ -11,7 +11,7 @@ import {
   storedProfile,
   type Timetable,
 } from "~/lib/model/profile";
-import { profilesIn } from "~/lib/model/stored.testing";
+import { profilesIn } from "~/lib/model/testing";
 import {
   adopted,
   changed,

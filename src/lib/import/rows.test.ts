@@ -3,30 +3,15 @@ import { expect, it } from "vitest";
 import { indexOfTimetables } from "~/lib/catalog/testing";
 import { findingIn } from "~/lib/links/importing";
 import { hashOf } from "~/lib/model/hash";
-import { lessonIn } from "~/lib/model/stored.testing";
+import { lesson } from "~/lib/model/testing";
 import { belongsTo, canImport, rowsOf } from "./rows";
 
-const lessons = (name: string) => [
-  lessonIn({
-    repeat: {
-      type: "A",
-      day: "monday",
-      professor: "",
-      location: "",
-      startTime: { hour: 8, minute: 0 },
-      endTime: { hour: 9, minute: 30 },
-    },
-    name,
-    kind: ["SU"],
-    onDemand: false,
-  }),
-];
 const [here, offered, lost] = ["MA3", "PHY", "LOS"].map((name) => ({
-  hash: hashOf(lessons(name)),
+  hash: hashOf([lesson(name)]),
 }));
 const find = findingIn(
   [],
-  [{ name: "Meiner", lessons: lessons("MA3") }],
+  [{ name: "Meiner", lessons: [lesson("MA3")] }],
   indexOfTimetables({ "timetables/EI/BEI5.timetable": offered.hash }),
 );
 const none = new Set<number>();
@@ -68,6 +53,6 @@ it("needs one that is wanted", () => {
 });
 
 it("knows which files belong to the link", () => {
-  expect(belongsTo([here, lost], lessons("LOS"))).toBe(true);
-  expect(belongsTo([here, lost], lessons("PHY"))).toBe(false);
+  expect(belongsTo([here, lost], [lesson("LOS")])).toBe(true);
+  expect(belongsTo([here, lost], [lesson("PHY")])).toBe(false);
 });

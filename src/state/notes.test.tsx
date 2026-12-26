@@ -5,6 +5,7 @@ import type { Moment } from "~/lib/days";
 import type { Lesson } from "~/lib/model/lesson";
 import type { Profile } from "~/lib/model/profile";
 import type { Semester } from "~/lib/model/semester";
+import { lesson, profile, SEMESTER, timetable } from "~/lib/model/testing";
 import { withoutReturns } from "~/lib/notes/returns";
 import { toast } from "~/lib/ohmtools/toasts";
 import { NOTES } from "~/lib/storage";
@@ -22,42 +23,13 @@ vi.mock("~/lib/ohmtools/toasts", () => ({
   }),
 }));
 
-const SEMESTER: Semester = {
-  year: 2026,
-  lectureStart: "2026-10-01",
-  lectureEnd: "2027-01-22",
-  events: [],
-};
 const NOW: Moment = { day: "2026-10-21", minutes: 540 };
 
-const lesson = (name: string, start: number): Lesson => ({
-  name,
-  kinds: ["SU"],
-  isOnDemand: false,
-  when: {
-    rhythm: "A",
-    column: "monday",
-    start,
-    end: start + 90,
-    room: "",
-    lecturer: "",
-  },
-});
-const profile = (...lessons: Lesson[]): Profile => ({
-  name: "Plan A",
-  isLocked: false,
-  timetables: [
-    {
-      name: "BEI3",
-      origin: { kind: "local" },
-      rejected: [],
-      entries: lessons.map((lesson) => ({ lesson, isOn: true })),
-    },
-  ],
-});
+const planOf = (...lessons: Lesson[]) =>
+  profile("Plan A", [timetable("BEI3", lessons)]);
 
-const EARLY = profile(lesson("MA3", 480));
-const LATE = profile(lesson("MA3", 600));
+const EARLY = planOf(lesson("MA3"));
+const LATE = planOf(lesson("MA3", { times: "10:00-11:30" }));
 const LINK = "@[2026-10-26 08:00 MA3 SU]";
 
 let dispose = () => {};
@@ -167,7 +139,7 @@ it("an undo of the links goes over nothing that was written since", () => {
 
 it("a class that is deleted is said by who deletes it, one that an edit loses by the notes", () => {
   const { notes, edit } = start(`${LINK} @[MA3]`);
-  const before = edit(profile());
+  const before = edit(planOf());
   expect(notes.lostSince(before)).toBe(
     "2 Links in den Notizen zeigen jetzt ins Leere.",
   );
@@ -231,6 +203,6 @@ it("where a link leads is asked again on another day, with other classes", () =>
   setNow({ day: "2026-10-27", minutes: 0 });
   flush();
   expect(day()).toBe("2026-11-02");
-  edit(profile());
+  edit(planOf());
   expect(day()).toBe("gone");
 });

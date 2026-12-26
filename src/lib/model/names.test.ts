@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { reference } from "../../../test/reference";
 import { type NameProblem, sameName, typedName, wrongWith } from "./names";
 import { allNumbered, byName, messageOf, nameInFile, repaired } from "./naming";
-import { say } from "./saying.testing";
+import { sayModel } from "~/lib/testing";
 
 const PROBLEMS: Record<string, NameProblem> = {
   empty: "empty",
@@ -31,8 +31,8 @@ describe("a name", () => {
     expect(wrongWith(given)).toBe(
       problem === null ? undefined : PROBLEMS[problem],
     );
-    expect(messageOf(given, say.de)).toBe(message?.de);
-    expect(messageOf(given, say.en)).toBe(message?.en);
+    expect(messageOf(given, sayModel.de)).toBe(message?.de);
+    expect(messageOf(given, sayModel.en)).toBe(message?.en);
     expect(repaired(given) || "Neuer Stundenplan").toBe(timetable.de);
     expect(repaired(given) || "New timetable").toBe(timetable.en);
     expect(repaired(given) || "profile").toBe(download);

@@ -1,7 +1,7 @@
 import { flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 
-import { lesson } from "~/lib/grid/testing";
+import { lesson } from "~/lib/model/testing";
 import {
   block,
   expectWhole,

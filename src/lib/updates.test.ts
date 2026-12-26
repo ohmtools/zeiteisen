@@ -5,7 +5,7 @@ import { indexOfTimetables } from "./catalog/testing";
 import { lessonsIn } from "./catalog/timetables";
 import { hashOf } from "./model/hash";
 import { storedTimetable, type Timetable } from "./model/profile";
-import { profileIn } from "./model/stored.testing";
+import { timetablesIn } from "./model/testing";
 import { refusing, updated, updateFor } from "./updates";
 
 interface Given {
@@ -18,8 +18,6 @@ interface Expected {
   refused?: unknown;
 }
 
-const timetableIn = (stored: unknown) =>
-  profileIn({ name: "P", timetables: [stored] }).timetables[0];
 /** As JSON, which leaves out what is `undefined` */
 const stored = (timetable: Timetable | undefined) =>
   timetable ? JSON.parse(JSON.stringify(storedTimetable(timetable))) : null;
@@ -27,7 +25,7 @@ const stored = (timetable: Timetable | undefined) =>
 it.each(reference<Given, Expected>("model-updates").cases)(
   "$name",
   ({ given: { catalog, ...given }, expected }) => {
-    const timetable = timetableIn(given.timetable);
+    const [timetable] = timetablesIn([given.timetable]);
     const hash = hashOf(timetable.entries.map(({ lesson }) => lesson));
     const index =
       catalog && indexOfTimetables({ [catalog.path]: catalog.listed });

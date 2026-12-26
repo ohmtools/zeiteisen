@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-import { lesson } from "~/lib/grid/testing";
+import { lesson } from "~/lib/model/testing";
 import { minutesOf } from "~/lib/time/testing";
 import { namesDayOf } from "./means";
 import { classLinksIn, linesOf } from "./read";

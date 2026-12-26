@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { pressed } from "~/lib/groups/picks";
 import type { Profile } from "~/lib/model/profile";
-import { lessonIn } from "~/lib/model/stored.testing";
+import { lesson, profile, timetable } from "~/lib/model/testing";
 import { openIn, withEntries } from "~/lib/profiles/held";
 import {
   copied,
@@ -17,33 +17,17 @@ import { ACTIVE, PROFILES } from "~/lib/storage";
 import { createProfiles, type Profiles } from "./profiles";
 import { isRefusing } from "./stored";
 
-const lesson = (name: string) =>
-  lessonIn({
-    repeat: {
-      type: "A",
-      day: "monday",
-      startTime: { hour: 8, minute: 0 },
-      endTime: { hour: 9, minute: 30 },
-    },
-    name,
-    kind: ["Ue"],
-    group: { category: 2, index: 1 },
-  });
-const profile = (name: string): Profile => ({
-  name,
-  isLocked: false,
-  timetables: [
-    {
-      name: "T1",
-      origin: { kind: "local" },
-      rejected: [],
+const planOf = (name: string): Profile => {
+  const [on, off] = ["MA3", "TM"].map((name) => lesson(name, { group: "2.1" }));
+  return profile(name, [
+    timetable("T1", [], {
       entries: [
-        { lesson: lesson("MA3"), isOn: true },
-        { lesson: lesson("TM"), isOn: false },
+        { lesson: on, isOn: true },
+        { lesson: off, isOn: false },
       ],
-    },
-  ],
-});
+    }),
+  ]);
+};
 
 const store = (profiles: Profile[], open?: string) => {
   localStorage.setItem(PROFILES.key, PROFILES.write(profiles));
@@ -86,9 +70,9 @@ afterEach(() => {
 });
 
 it("opens the stored one, else the first", () => {
-  store([profile("A"), profile("B")], "B");
+  store([planOf("A"), planOf("B")], "B");
   expect(start().open().name).toBe("B");
-  store([profile("A"), profile("B")], "gone");
+  store([planOf("A"), planOf("B")], "gone");
   expect(start().open().name).toBe("A");
 });
 
@@ -96,7 +80,7 @@ it("a new device gets an empty profile, stored at once", () => {
   const profiles = start();
   const [{ name }] = profiles.all();
   expect(stored()).toMatchObject({ names: [name], open: name });
-  profiles.apply(created(profile("A")));
+  profiles.apply(created(planOf("A")));
   expect(shown(profiles)).toEqual({ names: [name, "A"], open: "A" });
   expect(stored()).toMatchObject({ names: [name, "A"], open: "A" });
 });
@@ -107,7 +91,7 @@ it("what cannot be read is not written over before the first change", () => {
   const [{ name }] = profiles.all();
   profiles.choose(name);
   expect(localStorage.getItem(PROFILES.key)).toBe("{");
-  profiles.change((one) => ({ ...one, timetables: profile("A").timetables }));
+  profiles.change((one) => ({ ...one, timetables: planOf("A").timetables }));
   expect(stored().names).toEqual([name]);
 });
 
@@ -120,7 +104,7 @@ it("a storage that refuses is no news at the start", () => {
 });
 
 it("does several things in one press, each on what the one before made", () => {
-  store([profile("A"), profile("B")], "B");
+  store([planOf("A"), planOf("B")], "B");
   const profiles = start();
   profiles.apply(renamed("B", "C"));
   profiles.toggleLock();
@@ -137,7 +121,7 @@ it("does several things in one press, each on what the one before made", () => {
 });
 
 it("opening another one writes no profile", () => {
-  store([profile("A"), profile("B")]);
+  store([planOf("A"), planOf("B")]);
   const profiles = start();
   const write = vi.spyOn(Storage.prototype, "setItem");
   profiles.choose("B");
@@ -145,7 +129,7 @@ it("opening another one writes no profile", () => {
 });
 
 it("another tab's profiles arrive, what is remembered of a group stays", () => {
-  store([profile("A"), profile("B")], "A");
+  store([planOf("A"), planOf("B")], "A");
   const profiles = start();
   profiles.change(press);
   flush();
@@ -162,11 +146,11 @@ it("another tab's profiles arrive, what is remembered of a group stays", () => {
 });
 
 it("undoes a deletion in what another tab has stored since", () => {
-  store([profile("A"), profile("B")], "B");
+  store([planOf("A"), planOf("B")], "B");
   const profiles = start();
   const done = profiles.apply(deleted("B", "Profile"));
   if (!done) throw new Error("not deleted");
-  asAnotherTab([profile("A"), profile("C")]);
+  asAnotherTab([planOf("A"), planOf("C")]);
   const undo = () => profiles.apply(undeleted("B", done.before, done.after));
   expect(undo()).toBeDefined();
   expect(shown(profiles)).toEqual({ names: ["A", "B", "C"], open: "B" });
@@ -178,7 +162,7 @@ it("undoes a deletion in what another tab has stored since", () => {
 it.each([PROFILES.key, ACTIVE.key])(
   "whatever is done, the stored name is that of a stored profile: %s refused",
   (refused) => {
-    store([profile("A"), profile("B")], "B");
+    store([planOf("A"), planOf("B")], "B");
     const profiles = start();
     const steps = [
       () => profiles.apply(copied("B", "B 2")),

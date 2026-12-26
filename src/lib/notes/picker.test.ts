@@ -28,7 +28,7 @@ import {
   search,
 } from "./picker";
 import { classLinksIn, linesOf } from "./read";
-import { placeName, planOf, sayingIn, SEMESTER } from "./testing";
+import { placeName, planOf, say, SEMESTER } from "./testing";
 
 interface Given {
   plan: string;
@@ -80,9 +80,7 @@ describe("a search", () => {
       const offers = offersIn(language, given);
       const found = search(offers, given.query, given.today);
       expect(found.rows.map(said)).toEqual(expected);
-      expect(captionOf(found, offers, sayingIn(language))).toBe(
-        caption[language],
-      );
+      expect(captionOf(found, offers, say[language])).toBe(caption[language]);
     }
   });
 

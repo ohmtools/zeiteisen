@@ -1,11 +1,6 @@
 import { afterAll, beforeAll, describe } from "vitest";
 
 import type { Moment } from "~/lib/days";
-import { textIn } from "~/lib/language";
-import { lessonIn, profileIn } from "~/lib/model/stored.testing";
-import texts from "~/lib/texts/time.json";
-import lateTexts from "~/lib/texts/time-late.json";
-import type { SayLate } from "./say";
 
 /** In Santiago summer time begins at midnight, Apia is 13 hours ahead. */
 const ZONES = [
@@ -41,23 +36,3 @@ export const minutesOf = (clock: string) => {
   const [hours, minutes] = clock.split(":").map(Number);
   return hours * 60 + minutes;
 };
-
-/** 570 is "09:30". */
-export const clock = (minutes: number) =>
-  [Math.floor(minutes / 60), minutes % 60]
-    .map((part) => String(part).padStart(2, "0"))
-    .join(":");
-
-/** When a class meets, from its stored form */
-export const whenOf = (repeat: unknown) =>
-  lessonIn({ repeat, name: "A", kind: ["SU"] }).when;
-
-export const timetablesOf = (stored: unknown) =>
-  profileIn({ name: "Plan A", timetables: stored }).timetables;
-
-const sayIn =
-  (language: "de" | "en"): SayLate =>
-  (key, values) =>
-    textIn(language, { ...texts, ...lateTexts }[key], values);
-
-export const say = { de: sayIn("de"), en: sayIn("en") };

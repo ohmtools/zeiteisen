@@ -4,7 +4,7 @@ import type { Lesson } from "~/lib/model/lesson";
 import type { Timetable } from "~/lib/model/profile";
 import { gridOf } from "./grid";
 import { type OpenDetails, type Page, stillOpen } from "./opened";
-import { lesson, timetable } from "./testing";
+import { lesson, timetable } from "~/lib/model/testing";
 
 const PAGE: Page = { view: "week", week: "2026-10-19" };
 

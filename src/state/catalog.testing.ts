@@ -2,7 +2,7 @@ import { createRoot, flush } from "solid-js";
 import { vi } from "vitest";
 
 import { hashOf, hashOfRaw } from "~/lib/model/hash";
-import { lessonsIn } from "~/lib/model/stored.testing";
+import { lessonsIn } from "~/lib/model/testing";
 import type { Timetable } from "~/lib/model/profile";
 import type { Semester } from "~/lib/model/semester";
 import { DATES, type Form, NOTES } from "~/lib/storage";

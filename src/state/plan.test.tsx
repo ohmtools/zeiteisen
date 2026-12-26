@@ -2,41 +2,16 @@ import { createEffect, createRoot, createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Moment } from "~/lib/days";
-import type { Lesson } from "~/lib/model/lesson";
-import type { Timetable } from "~/lib/model/profile";
 import type { Semester } from "~/lib/model/semester";
+import { lesson, SEMESTER, timetable } from "~/lib/model/testing";
 import { createPlan } from "./plan";
 
-const SEMESTER: Semester = {
-  year: 2026,
-  lectureStart: "2026-10-01",
-  lectureEnd: "2027-01-22",
-  events: [],
-};
-
-const lesson = (name: string, rhythm: "A" | "G" | "U"): Lesson => ({
-  name,
-  kinds: ["SU"],
-  isOnDemand: false,
-  when: {
-    rhythm,
-    column: "monday",
-    start: 480,
-    end: 570,
-    room: "",
-    lecturer: "",
-  },
-});
-
-const TIMETABLES: Timetable[] = [
-  {
-    name: "BEI3",
-    origin: { kind: "local" },
-    rejected: [],
-    entries: [lesson("MA3", "A"), lesson("ODD", "U"), lesson("EVEN", "G")].map(
-      (lesson) => ({ lesson, isOn: true }),
-    ),
-  },
+const TIMETABLES = [
+  timetable("BEI3", [
+    lesson("MA3"),
+    lesson("ODD", { rhythm: "U" }),
+    lesson("EVEN", { rhythm: "G" }),
+  ]),
 ];
 
 let dispose = () => {};

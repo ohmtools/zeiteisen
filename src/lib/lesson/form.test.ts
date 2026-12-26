@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { reference } from "../../../test/reference";
 import type { Kind, Lesson } from "~/lib/model/lesson";
 import { storedLesson } from "~/lib/model/lesson";
-import { lessonIn, lessonsIn } from "~/lib/model/stored.testing";
+import { lessonIn, lessonsIn } from "~/lib/model/testing";
 import {
   checked,
   formOf,

@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import type { Timetable } from "~/lib/model/profile";
 import { emptyBecause } from "./empty";
 import { type Filter, gridOf } from "./grid";
-import { lesson, timetable } from "./testing";
+import { lesson, timetable } from "~/lib/model/testing";
 
 const inWeek = (...timetables: Timetable[]) =>
   emptyBecause(

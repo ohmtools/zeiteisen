@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { reference } from "../../../test/reference";
 import type { Kind } from "~/lib/model/lesson";
-import { profileIn } from "~/lib/model/stored.testing";
+import { timetablesIn } from "~/lib/model/testing";
 import { suggested } from "./suggested";
 import {
   endAfter,
@@ -19,11 +19,7 @@ describe("what the fields suggest", () => {
     Record<"names" | "groups" | "lecturers" | "rooms" | "times", string[]>
   >("classes-suggestions");
   it.each(cases)("$name", ({ given, expected }) => {
-    const { timetables } = profileIn({
-      name: "Plan A",
-      timetables: given.timetables,
-    });
-    const lessons = lessonsIn(timetables);
+    const lessons = lessonsIn(timetablesIn(given.timetables));
     const names = offersFor("name", lessons, given, "de");
     expect({
       names: [...names, ...otherCodes(given.codes, names, "de")],

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { reference } from "../../../test/reference";
 import { storedProfile } from "~/lib/model/profile";
-import { profileIn } from "~/lib/model/stored.testing";
+import { profileIn } from "~/lib/model/testing";
 import { PROFILES } from "~/lib/storage";
 import { readTimetable } from "./own-files";
 import { readProfile } from "./profile";

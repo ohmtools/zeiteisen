@@ -5,7 +5,7 @@ import type { Both } from "~/lib/language";
 import { storedModules } from "~/lib/model/degree-programs";
 import { storedLesson } from "~/lib/model/lesson";
 import { storedLocations } from "~/lib/model/locations";
-import { say } from "~/lib/model/saying.testing";
+import { sayModel } from "~/lib/testing";
 import {
   backwardEvents,
   readLocations,
@@ -30,7 +30,11 @@ type Refused = {
 function expectRefusal(file: string, refusal: Refusal, { refused }: Refused) {
   const problems = refused.problems ?? [];
   for (const language of ["de", "en"] as const) {
-    const { text, details } = messageOfRefusal(file, refusal, say[language]);
+    const { text, details } = messageOfRefusal(
+      file,
+      refusal,
+      sayModel[language],
+    );
     expect(text).toBe(`${file}: ${refused[language]}`);
     const lines = details ? details.split(" · ") : [];
     expect(lines).toHaveLength(problems.length);
@@ -81,7 +85,7 @@ describe("semester dates", () => {
   )("$name", ({ given, expected }) =>
     check(given, readSemester(given.text), expected, (semester) => {
       const [de, en] = (["de", "en"] as const).map((language) =>
-        backwardEvents(semester, language, say[language]),
+        backwardEvents(semester, language, sayModel[language]),
       );
       return { data: semester, ...(de.length && { backward: { de, en } }) };
     }),
@@ -192,8 +196,8 @@ describe("a problem is told in words", () => {
     const reading = readTimetable("a.timetable", text, "");
     if ("value" in reading) throw new Error("It was taken.");
     const { refusal } = reading;
-    expect(messageOfRefusal("a", refusal, say.de).details).toBe(de);
-    expect(messageOfRefusal("a", refusal, say.en).details).toBe(en);
+    expect(messageOfRefusal("a", refusal, sayModel.de).details).toBe(de);
+    expect(messageOfRefusal("a", refusal, sayModel.en).details).toBe(en);
   });
 
   it("an address and a number", () => {
@@ -202,11 +206,11 @@ describe("a problem is told in words", () => {
     );
     const modules = readModules('{"subjects":[{"sws":{"lecture":"4"}}]}');
     if ("value" in location || "value" in modules) throw new Error("Taken.");
-    expect(messageOfRefusal("a", location.refusal, say.de).details).toBe(
+    expect(messageOfRefusal("a", location.refusal, sayModel.de).details).toBe(
       "locations[0].siteUrl: muss eine Adresse mit http:// oder https:// sein",
     );
-    expect(messageOfRefusal("a", modules.refusal, say.en).details).toContain(
-      "subjects[0].sws.lecture: must be of type number · ",
-    );
+    expect(
+      messageOfRefusal("a", modules.refusal, sayModel.en).details,
+    ).toContain("subjects[0].sws.lecture: must be of type number · ");
   });
 });

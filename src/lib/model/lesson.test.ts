@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { reference } from "../../../test/reference";
 import { sameLesson } from "./lesson";
-import { lessonIn } from "./stored.testing";
+import { lessonIn } from "./testing";
 
 describe("the same lesson", () => {
   it.each(reference<[unknown, unknown], boolean>("model-same-class").cases)(

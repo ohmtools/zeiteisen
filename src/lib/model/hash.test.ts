@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { reference } from "../../../test/reference";
 import { hashOf, hashOfRaw, inOrder } from "./hash";
 import { type Lesson, storedLesson } from "./lesson";
-import { lessonsIn } from "./stored.testing";
+import { lessonsIn } from "./testing";
 
 describe("the text of a value and its hash", () => {
   it.each(

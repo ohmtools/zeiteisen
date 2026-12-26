@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, vi } from "vitest";
 import { page } from "vitest/browser";
 
 import { AppShell } from "~/components/ohmtools/app-shell";
-import { timetable } from "~/lib/grid/testing";
+import { timetable } from "~/lib/model/testing";
 import type { Lesson } from "~/lib/model/lesson";
 import type { SemesterEvent } from "~/lib/model/semester";
 import { emptyProfile } from "~/lib/profiles/held";

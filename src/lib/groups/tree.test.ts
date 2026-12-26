@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { reference } from "../../../test/reference";
 import { writtenGroup } from "~/lib/model/groups";
 import { byName } from "~/lib/model/naming";
-import { profileIn } from "~/lib/model/stored.testing";
+import { profileIn } from "~/lib/model/testing";
 import {
   isNothingOn,
   partlyOn,

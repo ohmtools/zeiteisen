@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { reference } from "../../../test/reference";
 import type { Lesson } from "~/lib/model/lesson";
 import type { Profile } from "~/lib/model/profile";
-import { profilesIn } from "~/lib/model/stored.testing";
+import { profilesIn } from "~/lib/model/testing";
 import { createDates } from "./dates";
 import { type Followed, follow } from "./follow";
 import { SEMESTER } from "./testing";

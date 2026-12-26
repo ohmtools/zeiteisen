@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { reference } from "../../../test/reference";
-import { profileIn } from "~/lib/model/stored.testing";
-import { say } from "./saying.testing";
+import { timetablesIn } from "~/lib/model/testing";
+import { sayGroups } from "~/lib/testing";
 import { warningsOf } from "./warnings";
 
 describe("what the panel warns of", () => {
@@ -11,13 +11,10 @@ describe("what the panel warns of", () => {
       "groups-warnings",
     ).cases,
   )("$name", ({ given, expected }) => {
-    const [timetable] = profileIn({
-      name: "P",
-      timetables: [given.timetable],
-    }).timetables;
+    const [timetable] = timetablesIn([given.timetable]);
     expect({
-      de: warningsOf(timetable, say.de, "de"),
-      en: warningsOf(timetable, say.en, "en"),
+      de: warningsOf(timetable, sayGroups.de, "de"),
+      en: warningsOf(timetable, sayGroups.en, "en"),
     }).toEqual(expected);
   });
 });

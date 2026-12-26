@@ -6,7 +6,7 @@ import { page } from "vitest/browser";
 import { AppShell } from "~/components/ohmtools/app-shell";
 // They come late in the app; here not within the time of a test.
 import "~/components/ohmtools/popup-popover-parts";
-import { lesson, timetable } from "~/lib/grid/testing";
+import { lesson, timetable } from "~/lib/model/testing";
 import type { Profile } from "~/lib/model/profile";
 import { emptyProfile } from "~/lib/profiles/held";
 import { CATALOG_MODE, DATES, NOTES, PROFILES } from "~/lib/storage";

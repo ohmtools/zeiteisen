@@ -5,7 +5,7 @@ import type { Catalog, Sources } from "~/lib/model/catalog";
 import { hashOfRaw } from "~/lib/model/hash";
 import type { Timetable } from "~/lib/model/profile";
 import type { Semester } from "~/lib/model/semester";
-import { lessonsIn } from "~/lib/model/stored.testing";
+import { lessonsIn } from "~/lib/model/testing";
 import {
   CATALOG,
   CATALOG_MODE,

@@ -2,7 +2,7 @@ import { flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 
-import { lesson } from "~/lib/grid/testing";
+import { lesson } from "~/lib/model/testing";
 import { DATES } from "~/lib/storage";
 import { block, onWednesday, openWhole } from "./testing";
 

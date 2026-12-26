@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { reference } from "../../../test/reference";
 import type { Day } from "~/lib/days";
 import { type Column, COLUMNS, type Kind } from "~/lib/model/lesson";
-import { say, timetablesOf } from "~/lib/time/testing";
+import { timetablesIn } from "~/lib/model/testing";
+import { sayTime } from "~/lib/testing";
 import { gridOf } from "./grid";
 import { blocksOf } from "./lanes";
 import {
@@ -31,7 +32,7 @@ describe("what a block says", () => {
     >("time-block-texts").cases,
   )("$name", ({ given: { timetables, view, monday }, expected }) => {
     const { columns } = gridOf(
-      timetablesOf(timetables),
+      timetablesIn(timetables),
       view === "week"
         ? { view, week: monday, semester: null }
         : { view, filter: "all" },
@@ -42,10 +43,10 @@ describe("what a block says", () => {
         column: meeting.column,
         kinds: kindsText(meeting.lesson),
         ...(meeting.column === "other" && {
-          lines: linesUnderOther(meeting, say[language]),
+          lines: linesUnderOther(meeting, sayTime[language]),
         }),
-        hidden: hiddenText(meeting, say[language], false),
-        hiddenWithNote: hiddenText(meeting, say[language], true),
+        hidden: hiddenText(meeting, sayTime[language], false),
+        hiddenWithNote: hiddenText(meeting, sayTime[language], true),
       }).toEqual(expected[language]);
   });
 });
@@ -74,7 +75,7 @@ it("reads out what a collected block holds", () => {
     kind: ["SU"],
   });
   const { columns } = gridOf(
-    timetablesOf([
+    timetablesIn([
       {
         name: "BEI3",
         origin: { kind: "local" },
@@ -87,10 +88,10 @@ it("reads out what a collected block holds", () => {
     { view: "general", filter: "all" },
   );
   const [block] = blocksOf(columns.monday, 48);
-  expect(collectedText(block, say.de)).toBe(
+  expect(collectedText(block, sayTime.de)).toBe(
     "Mehrere Termine, Mo, 08:00–11:00: MA3, PHY",
   );
-  expect(collectedText(block, say.en)).toBe(
+  expect(collectedText(block, sayTime.en)).toBe(
     "Several classes, Mon, 08:00–11:00: MA3, PHY",
   );
 });

@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { reference } from "../../../test/reference";
 import { indexOf } from "~/lib/catalog/testing";
-import { say } from "~/lib/groups/saying.testing";
+import { sayGroups } from "~/lib/testing";
 import { hashOf } from "~/lib/model/hash";
-import { lessonsIn, profilesIn } from "~/lib/model/stored.testing";
+import { lessonsIn, profilesIn } from "~/lib/model/testing";
 import {
   type Added,
   choicesOf,
@@ -47,7 +47,7 @@ const idOf = (picked: string) => {
 
 function shown(given: Given, language: "de" | "en"): Shown {
   const { catalog = {}, uploaded = [], empty = 0, search = "" } = given;
-  const nameless = say[language]("newTimetableName");
+  const nameless = sayGroups[language]("newTimetableName");
   const profiles = profilesIn(given.profiles ?? []);
   const into = profiles.find(({ name }) => name === given.into);
   const added: Added[] = [
@@ -88,24 +88,25 @@ function shown(given: Given, language: "de" | "en"): Shown {
   const taken = into?.timetables.map(({ name }) => name) ?? [];
   const adds = namesOf(picked, taken, nameless);
   return {
-    sections: sectionsOf(found(picking.choices, search), say[language]).map(
-      ({ heading = null, choices }) => ({
-        title: heading,
-        rows: choices.map((choice) => ({
-          name: choice.name,
-          status: statusOf(
-            choice,
-            {
-              isHeld: isHeld(choice, picking),
-              name: adds[picked.indexOf(choice)],
-            },
-            say[language],
-            language,
-          ),
-          ...(isBlocked(choice, picking) && { blocked: true }),
-        })),
-      }),
-    ),
+    sections: sectionsOf(
+      found(picking.choices, search),
+      sayGroups[language],
+    ).map(({ heading = null, choices }) => ({
+      title: heading,
+      rows: choices.map((choice) => ({
+        name: choice.name,
+        status: statusOf(
+          choice,
+          {
+            isHeld: isHeld(choice, picking),
+            name: adds[picked.indexOf(choice)],
+          },
+          sayGroups[language],
+          language,
+        ),
+        ...(isBlocked(choice, picking) && { blocked: true }),
+      })),
+    })),
     adds,
   };
 }

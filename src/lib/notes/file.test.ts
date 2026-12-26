@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { reference } from "../../../test/reference";
 import type { Language } from "~/lib/ohmtools/language";
 import { lengthText, type ReadFile, readTextFile } from "./file";
-import { sayingIn } from "./testing";
+import { say } from "./testing";
 
 const { cases, length } = reference<{ base64: string; max: number }, ReadFile>(
   "notes-file",
@@ -21,7 +21,7 @@ describe("the length", () => {
   it.each(Object.entries(said))("%s", (count, expected) => {
     for (const language of ["de", "en"] as const)
       expect(
-        lengthText(Number(count), sayingIn(language).notes, (count) =>
+        lengthText(Number(count), say[language].notes, (count) =>
           count.toLocaleString(language),
         ),
       ).toBe(expected?.[language] ?? null);

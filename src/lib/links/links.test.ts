@@ -3,14 +3,15 @@ import { describe, expect, it } from "vitest";
 import { reference } from "../../../test/reference";
 import { indexOfTimetables } from "~/lib/catalog/testing";
 import { lessonsIn as lessonsOfFile } from "~/lib/catalog/timetables";
-import type { Lesson } from "~/lib/model/lesson";
 import { type Profile, storedTimetable } from "~/lib/model/profile";
 import {
-  lessonIn,
+  lesson,
   lessonsIn,
+  profile,
   profileIn,
   profilesIn,
-} from "~/lib/model/stored.testing";
+  timetable,
+} from "~/lib/model/testing";
 import { findingIn, imported } from "./importing";
 import { profileOf } from "./known";
 import { type Linked, linkedOf } from "./linked";
@@ -19,18 +20,6 @@ import { filesFor } from "./sending";
 import { isTooLong, linkOf } from "./writing";
 
 const ROOT = "https://plan.example.org/";
-
-const lessonNamed = (name: string): Lesson =>
-  lessonIn({
-    repeat: {
-      type: "A",
-      day: "monday",
-      startTime: { hour: 8, minute: 0 },
-      endTime: { hour: 9, minute: 30 },
-    },
-    name,
-    kind: ["SU"],
-  });
 
 const letter = (number: number) => String.fromCharCode(65 + number);
 
@@ -50,7 +39,7 @@ describe("a link that is written", () => {
     ).cases,
   )("the bits of $name", ({ given: { classes, off }, expected }) => {
     const entries = Array.from({ length: classes }, (_, i) => ({
-      lesson: lessonNamed(letter(Math.floor(i / 26)) + letter(i % 26)),
+      lesson: lesson(letter(Math.floor(i / 26)) + letter(i % 26)),
       isOn: !off.includes(i),
     }));
     expect(linkedOf(entries).bits ?? null).toBe(expected);
@@ -58,18 +47,10 @@ describe("a link that is written", () => {
 
   it("is too long from 137 timetables on", () => {
     const linkWith = (count: number) => {
-      const timetable = {
-        name: "T",
-        origin: { kind: "local" },
-        rejected: [],
-        entries: [{ lesson: lessonNamed("A"), isOn: true }],
-      } as const;
-      const timetables = Array.from({ length: count }, () => ({
-        ...timetable,
-        rejected: [],
-        entries: [...timetable.entries],
-      }));
-      return linkOf({ name: "P", isLocked: false, timetables }, ROOT)!;
+      const timetables = Array.from({ length: count }, () =>
+        timetable("T", [lesson("A")]),
+      );
+      return linkOf(profile("P", timetables), ROOT)!;
     };
     const lengthOf = (link: string) => link.split("#")[1].length;
     expect([136, 137].map(linkWith).map(lengthOf)).toEqual([1499, 1510]);

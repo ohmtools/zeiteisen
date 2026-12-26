@@ -2,7 +2,7 @@ import { cleanup } from "@solidjs/testing-library";
 import { expect, it } from "vitest";
 import { page } from "vitest/browser";
 
-import { lesson } from "~/lib/grid/testing";
+import { lesson } from "~/lib/model/testing";
 import { block, onWednesday, open } from "./testing";
 
 onWednesday();

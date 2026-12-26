@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { reference } from "../../../test/reference";
-import { say as sayGroups } from "~/lib/groups/saying.testing";
-import { say } from "~/lib/model/saying.testing";
+import { sayGroups, sayModel } from "~/lib/testing";
 import { judged } from "./names";
 
 interface Expected {
@@ -19,7 +18,7 @@ describe("the name of a new profile", () => {
     ({ given: { typed }, expected }) => {
       for (const language of ["de", "en"] as const)
         expect(
-          judged(typed, others, say[language], {
+          judged(typed, others, sayModel[language], {
             taken: sayGroups[language]("profileNameTaken"),
           }),
         ).toEqual({
@@ -32,7 +31,7 @@ describe("the name of a new profile", () => {
 });
 
 it("without a name a timetable says so", () =>
-  expect(judged(" ", [], say.de, { taken: "", empty: "Leer" })).toEqual({
+  expect(judged(" ", [], sayModel.de, { taken: "", empty: "Leer" })).toEqual({
     name: "",
     isUsable: false,
     message: "Leer",
