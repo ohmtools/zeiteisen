@@ -1,6 +1,6 @@
 import { createRoot, createSignal } from "solid-js";
 
-import { toast } from "~/lib/ohmtools/toasts";
+import { untilLoaded } from "~/lib/ohmtools/late";
 import { watchParts } from "~/lib/start/missing-parts";
 import start from "~/lib/texts/start.json";
 
@@ -18,12 +18,16 @@ export { missed };
 /** What was opened closes only then: another part may be the one missed, while this one is still on its way. */
 export const GRACE = 500;
 
+// What shows them is late, too: until it is there, no toast could be seen.
+let toasts: Promise<typeof import("~/lib/ohmtools/toasts")> | undefined;
+
 /** Once at a time, however often it is said, and not before what was opened has closed: a press asks again then. */
 export const sayMissed = (after = GRACE) =>
-  void setTimeout(
-    () => void toast.error(text("partNotLoaded"), { id: "missed" }),
-    after,
-  );
+  void setTimeout(async () => {
+    toasts ??= untilLoaded(() => import("~/lib/ohmtools/toasts"));
+    const { toast } = await toasts;
+    toast.error(text("partNotLoaded"), { id: "missed" });
+  }, after);
 
 watchParts({
   onMissed: (miss) => void setMissed(miss),

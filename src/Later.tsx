@@ -14,6 +14,7 @@ import { afterStart } from "~/components/start/after-start";
 import { Settings } from "~/components/settings/settings";
 // The welcome's third button asks for it: so it is there with the press.
 import "~/components/welcome/empty-timetable";
+import "~/state/undo-holds-rest";
 import { useApp } from "~/state/app";
 import { createLater, LaterContext } from "~/state/later";
 

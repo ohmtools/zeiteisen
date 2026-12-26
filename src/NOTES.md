@@ -30,6 +30,9 @@ So, in everything that `App.tsx` reaches without `import()`:
 - Nothing of `components/ui/` and no `~/lib/utils`: the UI SDK, cva and
   tailwind-merge weigh 13 to 40 kB. `components/first/` has buttons and icons
   in the same look; tests compare them with the design's.
+- No `~/lib/ohmtools/toasts`: with UI SDK behind it, it weighs 4 kB, and what
+  shows a toast is late anyway. `state/missed.ts` asks for it when it has
+  something to say, `state/undo-holds-rest.ts` comes with `Later.tsx`.
 - No icon of `@lucide/solid`: 7 kB for ten of them, and several signals each.
 - No `Temporal.…` at the top of a module: in browsers without it, it would run
   before the polyfill. `head-script.ts` says what goes once all have it.
