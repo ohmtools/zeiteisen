@@ -25,7 +25,7 @@ export function CategoryRow(props: { timetable: string; category: Category }) {
   return (
     <div class="flex flex-col gap-2">
       <div class="flex min-h-8 items-center gap-1">
-        <span class="min-w-0 flex-1 truncate text-sm font-medium">
+        <span class="min-w-0 flex-1 text-sm font-medium">
           {nameOf(props.category)}
         </span>
         <Show when={props.category.size !== null && share()}>

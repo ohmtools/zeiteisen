@@ -1,5 +1,5 @@
 import { flush } from "solid-js";
-import { beforeEach, expect, it } from "vitest";
+import { beforeEach, expect, it, onTestFinished } from "vitest";
 import { page } from "vitest/browser";
 
 import { closePopup } from "~/components/closing";
@@ -133,4 +133,22 @@ it("a subject with groups in two categories: each view says so and offers “Nur
   await button("Nur diese").click();
   await expect.element(button("X SU 2.1")).toBeVisible();
   await expect.element(hint).not.toBeInTheDocument();
+});
+
+it("with large text the panel's own words wrap and are never cut", async () => {
+  await page.viewport(360, 800);
+  document.documentElement.style.fontSize = "32px";
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty("font-size");
+  });
+  start(FILLED);
+  for (const words of [
+    "Eigener Stundenplan · keine Updates",
+    "Termine ohne Gruppe",
+  ]) {
+    const line = page.getByText(words, { exact: true });
+    await expect.element(line).toBeVisible();
+    const { scrollWidth, clientWidth } = line.element();
+    expect(scrollWidth, words).toBeLessThanOrEqual(clientWidth);
+  }
 });

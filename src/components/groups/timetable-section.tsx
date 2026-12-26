@@ -59,9 +59,9 @@ export function TimetableSection(props: { timetable: Timetable }) {
       <div class="flex items-start gap-1">
         <div class="min-w-0 flex-1">
           <h3 class="truncate text-sm font-semibold">{name()}</h3>
-          <p class="flex items-center gap-1 text-xs text-muted-foreground">
-            <Dynamic component={status().icon} class="size-3 shrink-0" />
-            <span class="truncate">{text(status().says)}</span>
+          <p class="flex gap-1 text-xs text-muted-foreground">
+            <Dynamic component={status().icon} class="mt-0.5 size-3 shrink-0" />
+            <span class="min-w-0">{text(status().says)}</span>
           </p>
         </div>
         <Show when={!isLocked()}>
