@@ -7,7 +7,7 @@ const page = (script: string) =>
   new Response(`<script type="module" src="${script}"></script>`);
 
 let isAtRest = true;
-const onMissed = vi.fn<(isAskedFor: boolean) => void>();
+const onMissed = vi.fn<Parameters<typeof watchParts>[0]["onMissed"]>();
 const reload = vi.fn();
 const ask = vi.fn<typeof fetch>();
 let stored: Record<string, string>;
@@ -39,8 +39,9 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-const miss = async () => {
-  dispatchEvent(new Event("vite:preloadError"));
+const miss = async (part = "/b.js") => {
+  const payload = new TypeError(`no ${part}`);
+  dispatchEvent(Object.assign(new Event("vite:preloadError"), { payload }));
   await vi.advanceTimersByTimeAsync(0);
 };
 
@@ -86,10 +87,17 @@ test("not without a memory of the last time: it might go on for ever", async () 
   expect(reload).not.toHaveBeenCalled();
 });
 
-test("it is said that a part was asked for, once for each press", async () => {
-  await miss();
+test("it is said whether a press may have asked for the part, and whether it was missed before", async () => {
+  await miss("/tip.js");
   dispatchEvent(new Event("pointerdown"));
-  await miss();
-  await miss();
-  expect(onMissed.mock.calls).toEqual([[false], [true], [false]]);
+  await miss("/tip.js");
+  await miss("/tip.js");
+  dispatchEvent(new Event("keydown"));
+  await miss("/calendar.js");
+  expect(onMissed.mock.calls).toEqual([
+    [{ isPressed: false, isNew: true }],
+    [{ isPressed: true, isNew: false }],
+    [{ isPressed: false, isNew: false }],
+    [{ isPressed: true, isNew: true }],
+  ]);
 });

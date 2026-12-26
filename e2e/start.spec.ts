@@ -182,6 +182,27 @@ test.describe("a part that cannot be loaded", () => {
     await app.press(app.button(/KW 43/));
     await expect(page.getByRole("grid")).toBeVisible();
   });
+
+  test("that nobody asked for is not spoken of, however often one presses elsewhere", async ({
+    app,
+    page,
+    baseURL,
+  }) => {
+    test.skip(app.phone, "it has no tooltips");
+    await using site = await Site.start(baseURL!);
+    const isTip = (path: string) => path.startsWith("/assets/icon-button-tip-");
+    site.isMissing = isTip;
+    await start(site, page);
+    await showsDay(app);
+    await expect(app.notes).toBeVisible();
+    const tries = () => site.requests.filter(isTip).length;
+    for (let press = 0; press < 2; press++) {
+      const before = tries();
+      await app.grid.click({ position: { x: 2, y: 2 } });
+      await expect.poll(tries, { timeout: 10_000 }).toBeGreaterThan(before + 1);
+    }
+    await expect(app.toasts.getByRole("listitem")).toHaveCount(0);
+  });
 });
 
 test.describe("a dark device", () => {

@@ -2,7 +2,7 @@ import { Dynamic } from "@solidjs/web";
 import { type Component, createEffect, Show } from "solid-js";
 
 import { useApp } from "~/state/app";
-import { missed } from "~/state/missed";
+import { missed, sayMissed } from "~/state/missed";
 import type { PopupKind, PopupOf } from "~/state/open";
 
 /** `isOpen`: false while it moves out. It still shows what it showed, and a second press does nothing. */
@@ -11,14 +11,15 @@ export interface PopupProps<Kind extends PopupKind> {
   isOpen: boolean;
 }
 
-/** Closes what was asked for and did not load. */
+/** Closes what was asked for and did not load, and says so: the next press asks again, and nothing opens long after it. */
 export function hideMissed(isMissing: () => boolean) {
   const { hide } = useApp().open;
-  // `App` says so. The next press asks again, and nothing opens long after it.
   createEffect(
     () => ({ missed: missed(), isMissing: isMissing() }),
     (now, before) => {
-      if (before && now.missed !== before.missed && now.isMissing) hide();
+      if (!before || now.missed === before.missed || !now.isMissing) return;
+      sayMissed();
+      hide();
     },
   );
 }

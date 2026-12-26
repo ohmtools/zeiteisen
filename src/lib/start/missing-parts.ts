@@ -37,18 +37,21 @@ function mayReload() {
  * file any more, only the page brings what is missing: it is loaded anew if nothing is lost by it.
  */
 export function watchParts(options: {
-  /** A part did not come; `isAskedFor`: for the first time since a press */
-  onMissed: (isAskedFor: boolean) => void;
+  /** A part did not come. `isPressed`: for the first time since a press */
+  onMissed: (miss: { isPressed: boolean; isNew: boolean }) => void;
   isAtRest: () => boolean;
 }) {
   const { onMissed, isAtRest } = options;
+  /** By what the browser says of them; WebKit says the same of all. */
+  const known = new Set<string>();
   let isPressed = false;
   let isAsking = false;
   for (const press of ["pointerdown", "keydown"])
     addEventListener(press, () => (isPressed = true), { capture: true });
 
-  addEventListener("vite:preloadError", async () => {
-    onMissed(isPressed);
+  addEventListener("vite:preloadError", async ({ payload: { message } }) => {
+    onMissed({ isPressed, isNew: !known.has(message) });
+    known.add(message);
     isPressed = false;
     if (isAsking || !isAtRest()) return;
     isAsking = true;

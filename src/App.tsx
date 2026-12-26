@@ -1,5 +1,5 @@
 import { Dynamic } from "@solidjs/web";
-import { createEffect, Errored, onSettled, Show } from "solid-js";
+import { createEffect, Errored, onSettled, Show, untrack } from "solid-js";
 
 import { Bar } from "~/components/grid/bar";
 import { Grid } from "~/components/grid/grid";
@@ -21,19 +21,16 @@ import { readText, storeText } from "~/lib/device";
 import { followColorScheme } from "~/lib/ohmtools/color-scheme";
 import { late } from "~/lib/ohmtools/late";
 import { createStep } from "~/lib/ohmtools/steps";
-import { toast } from "~/lib/ohmtools/toasts";
 import { mark } from "~/lib/start/marks";
 import { RETIRED_KEY } from "~/lib/storage";
 import header from "~/lib/texts/header.json";
-import start from "~/lib/texts/start.json";
 import { AppContext, createApp } from "~/state/app";
 import { language, textsOf } from "~/state/language";
-import { missed } from "~/state/missed";
+import { missed, sayMissed } from "~/state/missed";
 
 import "./App.css";
 
 const text = textsOf(header);
-const sayStart = textsOf(start);
 const later = late(() => import("./Later"));
 
 mark("ran");
@@ -49,12 +46,6 @@ export default function App() {
     document.title = text("appName");
     requestAnimationFrame(() => mark("drawn"));
   });
-  createEffect(
-    () => ({ missed: missed(), message: sayStart("partNotLoaded") }),
-    ({ missed, message }, before) => {
-      if (missed?.isAskedFor && missed !== before?.missed) toast.error(message);
-    },
-  );
   return (
     <Errored
       fallback={(error) => {
@@ -73,6 +64,10 @@ function Frame() {
   const step = createStep();
   const isLinkRead = followLinks(app);
   keepEarlyKey(app);
+  createEffect(missed, (miss) => {
+    // Of the first load a press may ask for anything as long as nothing else is there. The popups speak for themselves.
+    if (miss?.isPressed && (miss.isNew || !untrack(app.later))) sayMissed();
+  });
   return (
     <AppContext value={app}>
       <Show when={isLinkRead()}>
