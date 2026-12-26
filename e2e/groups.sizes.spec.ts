@@ -44,7 +44,8 @@ const openGroups = async (app: App) => {
 /** Nothing in there reaches over its right edge */
 const expectNothingSticksOut = async (within: Locator) => {
   const out = await within.evaluate((one) => {
-    const right = one.getBoundingClientRect().right;
+    // The header is `display: contents`, it has no box.
+    const right = one.getBoundingClientRect().right || innerWidth;
     return [...one.querySelectorAll("button, span, p, h2, h3, input")]
       .filter((part) => part.getBoundingClientRect().right > right + 1)
       .map((part) => part.textContent?.slice(0, 40));
