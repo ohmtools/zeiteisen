@@ -2,7 +2,7 @@ import { type Accessor, createRoot, createSignal, onCleanup } from "solid-js";
 
 import { onOtherText, onReplaced, readText, storeTogether } from "~/lib/device";
 import { shared } from "~/lib/shared";
-import type { Form } from "~/lib/storage-first";
+import { CATALOG_KEY, type Form } from "~/lib/storage-first";
 
 /** One of several changes that are stored together or not at all */
 export interface Step {
@@ -38,15 +38,19 @@ const without = (key: string, texts: Texts): Texts =>
   Object.fromEntries(Object.entries(texts).filter(([one]) => one !== key));
 const isHeld = (key: string) => held.some((texts) => key in texts);
 
+/** Whether a reload would lose any of it: the catalog's files are a copy, and come again. */
+const isLoss = (texts: Texts) =>
+  Object.keys(texts).some((key) => key !== CATALOG_KEY);
+
 /** Something is in this tab only: it must not be loaded anew by itself. */
-export const hasUnstored = () => unstored().length > 0;
+export const hasUnstored = () => unstored().some(isLoss);
 
 /** What this tab has under a key, stored or not */
 export const heldText = (key: string): string | null =>
   held.find((texts) => key in texts)?.[key] ?? readText(key);
 
 const [isRefusing, setRefusing] = createRoot(() => createSignal(false));
-/** The last write was refused. It is said once, each time this begins. */
+/** The last write was refused, and a reload would lose it. It is said once, each time this begins. */
 export { isRefusing };
 
 /** After the person's first own change, not at the start: Firefox asks. */
@@ -75,7 +79,9 @@ export function changeTogether(...steps: Step[]): boolean {
       : [...others, texts],
   );
   for (const { settle } of changes) settle(isStored);
-  setRefusing(!isStored);
+  setRefusing((before) =>
+    isLoss(texts) ? !isStored : before && held.some(isLoss),
+  );
   if (isStored) askToKeep();
   return isStored;
 }

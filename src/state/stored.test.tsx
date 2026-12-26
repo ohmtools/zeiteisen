@@ -1,7 +1,8 @@
 import { createRoot, flush } from "solid-js";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-import type { Form } from "~/lib/storage";
+import type { Catalog } from "~/lib/model/catalog";
+import { CATALOG, type Form } from "~/lib/storage";
 
 import {
   changeTogether,
@@ -135,6 +136,37 @@ test("a refused change holds here, later ones build on it, and the first that wo
   expect(isRefused()).toBe(false);
   expect(isRefusing()).toBe(false);
   expect(hasUnstored()).toBe(false);
+});
+
+test("the catalog's copy may be refused without a word: the next start loads it again", () => {
+  const files = (count: number): Catalog => ({
+    index: null,
+    files: { "dates.json": { hash: `${count}`, data: count } },
+  });
+  const copy = createRoot(() => createStored(CATALOG));
+  const own = stored("a");
+  full = [CATALOG.key];
+  expect(copy.change(() => files(1))).toBe(false);
+  flush();
+  expect(copy.value()).toEqual(files(1));
+  expect(copy.isRefused()).toBe(true);
+  expect(isRefusing()).toBe(false);
+  expect(hasUnstored()).toBe(false);
+
+  full = [CATALOG.key, "a"];
+  own.change(add("1"));
+  flush();
+  expect(isRefusing(), "a change of the person's").toBe(true);
+  expect(hasUnstored()).toBe(true);
+  copy.change(() => files(2));
+  flush();
+  expect(isRefusing(), "said once").toBe(true);
+
+  full = ["b"];
+  copy.change(() => files(3));
+  flush();
+  expect(localStorage.getItem("a")).toBe("1");
+  expect(isRefusing()).toBe(false);
 });
 
 test("a write of something else brings the refused change along", () => {
