@@ -165,7 +165,9 @@ export function LessonFields(props: { form: Form }) {
               change({ isOnDemand: checked === true })
             }
           />
-          <FieldLabel class="font-normal">{text("onRequest")}</FieldLabel>
+          <FieldLabel class="leading-5 font-normal">
+            {text("onRequest")}
+          </FieldLabel>
         </div>
         <FieldDescription class="pl-6 text-xs">
           {text("onRequestHint")}

@@ -110,7 +110,7 @@ export function DateList(props: { form: Form; offers: Offers }) {
               props.form.change({ dates: withDays(props.form.fields(), days) })
             }
             defaultMonth={daysOf(dates()).at(-1)?.slice(0, 7)}
-            class="p-0 text-center"
+            class="p-0"
           />
         </div>
       </Expand>

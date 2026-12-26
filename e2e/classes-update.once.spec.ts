@@ -259,7 +259,8 @@ test.describe("in English", () => {
       "Later",
       "Reject",
       "Apply",
-      "Close",
+      "",
     ]);
+    await expect(box.getByRole("button").last()).toHaveAccessibleName("Close");
   });
 });

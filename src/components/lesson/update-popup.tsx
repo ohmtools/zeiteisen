@@ -68,7 +68,7 @@ function UpdateDialog(props: { popup: PopupOf<"update">; isOpen: boolean }) {
   );
   const timetable = () => profile() && timetableIn(profile()!, about.timetable);
 
-  /** `undefined`: another tab has taken or refused it. The index read again brings the same one. */
+  /** `undefined`: another tab has taken or refused it, so its button is gone. The index read again brings the same one. */
   const file = createMemo<CatalogFile | undefined>(
     (before) => {
       const now = timetable();
@@ -84,7 +84,10 @@ function UpdateDialog(props: { popup: PopupOf<"update">; isOpen: boolean }) {
     (now) => {
       if (!now) return;
       const { file } = now;
-      if (!file) return open.hide();
+      if (!file) {
+        open.hide();
+        return queueMicrotask(() => onStored?.());
+      }
       let isAwaited = true;
       void catalog.lessonsOf(file).then((lessons) => {
         if (!isAwaited) return;

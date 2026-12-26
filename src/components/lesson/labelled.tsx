@@ -19,7 +19,7 @@ export const Labelled = (props: {
     invalid={props.isInvalid ?? props.problem !== undefined}
     class={cn("min-w-0 gap-1", props.class)}
   >
-    <FieldLabel class="font-normal text-muted-foreground">
+    <FieldLabel class="leading-5 font-normal text-muted-foreground">
       {props.label}
     </FieldLabel>
     {props.children}
@@ -47,7 +47,7 @@ export function LabelledSelect(
   const id = createUniqueId();
   return (
     <div class={cn("flex min-w-0 flex-col gap-1", props.class)}>
-      <Label for={id} class="leading-snug font-normal text-muted-foreground">
+      <Label for={id} class="leading-5 font-normal text-muted-foreground">
         {props.label}
       </Label>
       <PopupSelect

@@ -1,4 +1,4 @@
-import { expect, test as base } from "./app";
+import { expect, test as base, type App } from "./app";
 import {
   Editor,
   FROM_CATALOG,
@@ -15,6 +15,7 @@ import {
   timetable,
   weekly,
 } from "./data";
+import { panel } from "./groups";
 
 const test = base.extend<{ editor: Editor }>({
   editor: async ({ app }, provide) => provide(new Editor(app)),
@@ -27,7 +28,8 @@ const widerThanItself = (editor: Editor) =>
     () =>
       [
         ...document.querySelectorAll(
-          "[role=dialog], [role=alertdialog], button",
+          // A checkbox is wider than it looks, for fingers.
+          "[role=dialog], [role=alertdialog], button:not([role=checkbox])",
         ),
       ].filter(
         (one) =>
@@ -259,6 +261,57 @@ test("closed, the form gives the focus back to where it was opened", async ({
   await app.press(app.button("Abbrechen"));
   await expect(app.dialog).toHaveCount(0);
   await expect(block).toBeFocused();
+});
+
+test.describe("closed, the dialog of an update gives the focus back", () => {
+  const OLD = timetable("BEI3", BEI3.subjects.subjects.slice(1), {
+    origin: FROM_CATALOG,
+  });
+  test.use({ catalog: CATALOG });
+
+  const offer = (app: App) =>
+    app.button("Aktualisierung für BEI3 verfügbar", panel(app));
+  const update = (app: App) =>
+    app.page.getByRole("dialog", { name: "Update für BEI3" });
+  const pencil = (app: App) =>
+    app.button("BEI3 umbenennen oder entfernen", panel(app));
+  const openUpdate = async (app: App) => {
+    await app.press(offer(app));
+    await expect(app.button("Übernehmen", update(app))).toBeEnabled();
+  };
+  test.beforeEach(async ({ app }) => {
+    await app.open({ profiles: [profile("Plan A", [OLD])] });
+    await app.openPanel("Gruppen");
+    await openUpdate(app);
+  });
+
+  test("put off, to its button", async ({ app }) => {
+    await app.press(app.button("Später"));
+    await expect(update(app)).toHaveCount(0);
+    await expect(offer(app)).toBeFocused();
+  });
+
+  for (const answer of ["Übernehmen", "Ablehnen"])
+    test(`${answer}: the button goes, so to the pencil`, async ({ app }) => {
+      await app.press(app.button(answer));
+      await expect(update(app)).toHaveCount(0);
+      await expect(offer(app)).toHaveCount(0);
+      await expect(pencil(app)).toBeFocused();
+    });
+
+  test("taken over in another tab, to the pencil, too", async ({
+    app,
+    context,
+  }) => {
+    const other = app.inTab(await context.newPage());
+    await other.page.goto("/");
+    await other.openPanel("Gruppen");
+    await openUpdate(other);
+    await other.press(other.button("Übernehmen"));
+    await expect(update(app)).toHaveCount(0);
+    await app.page.bringToFront();
+    await expect(pencil(app)).toBeFocused();
+  });
 });
 
 test.describe("questions about a catalog timetable", () => {
