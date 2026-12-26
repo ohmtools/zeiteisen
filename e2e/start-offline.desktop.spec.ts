@@ -1,0 +1,141 @@
+import type { Page } from "@playwright/test";
+
+import { expect, test, WITHOUT_MOTION, type App } from "./app";
+import {
+  BEI3,
+  CATALOG,
+  profile,
+  served,
+  SUBJECTS,
+  timetable,
+  type Stored,
+} from "./data";
+import { linkTo } from "./data-tools";
+import { isKept, NO_ANSWER, Site } from "./start";
+import { exportCalendar } from "./time";
+
+test.use({
+  ...WITHOUT_MOTION,
+  serviceWorkers: "allow",
+  expectedErrors: NO_ANSWER,
+});
+
+const WAHL = [{ ...SUBJECTS[3], name: "WAHL" }];
+const PLAN: Stored = {
+  profiles: [
+    profile("Plan A", [BEI3]),
+    profile("Plan B", [timetable("Wahlfach", WAHL)]),
+  ],
+  active: "Plan A",
+  notes: "Blatt 3",
+};
+
+/** One visit, no more */
+async function visited(site: Site, page: Page) {
+  await site.remember(page.context(), PLAN);
+  await page.goto(site.url);
+  await isKept(page);
+}
+
+const showsPlan = (app: App) => expect(app.block("PHY SU")).toBeVisible();
+
+test("one visit is enough: afterwards the app starts without a network, with all that belongs to it", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await visited(site, page);
+  site.isDown = true;
+  await page.reload();
+  await showsPlan(app);
+  await expect(page.getByText("Blatt 3")).toBeVisible();
+
+  await app.button("Gruppen").click();
+  await expect(page.getByRole("heading", { name: "BEI3" })).toBeVisible();
+  await app.button("Fach hinzufügen").click();
+  await expect(app.dialog.getByRole("textbox").first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await app.button(/KW 43/).click();
+  await expect(page.getByRole("grid")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await app.openSettings("Sicherung");
+  const backup = await app.download(app.button("Sicherung speichern"));
+  expect(JSON.parse(backup.text)).toMatchObject({ notes: "Blatt 3" });
+  await page.keyboard.press("Escape");
+  const calendar = await exportCalendar(app, "Plan A");
+  expect(calendar.text).toMatch(/^BEGIN:VCALENDAR/);
+});
+
+test("a server that never answers does not keep the app from starting", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await visited(site, page);
+  site.hold(() => true);
+  await page.goto(site.url, { waitUntil: "commit" });
+  await showsPlan(app);
+  await expect(
+    app.button("Plan A: Profil wechseln und exportieren"),
+  ).toBeEnabled();
+  site.release();
+});
+
+test("a link is opened without a network, whatever a messenger puts into its address", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await visited(site, page);
+  site.isDown = true;
+  await page.goto(`${site.url}s/?utm_source=chat${new URL(linkTo(WAHL)).hash}`);
+  await expect(
+    app.button("Plan B: Profil wechseln und exportieren"),
+  ).toBeVisible();
+  await expect(page).toHaveURL(site.url);
+});
+
+test("the address of a catalog file opens the file, not the app", async ({
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await visited(site, page);
+  const answer = await page.goto(`${site.url}catalog/index.json`);
+  expect(await answer!.json()).toMatchObject({ version: 1 });
+});
+
+test("a timetable of the catalog that was read before can be added without a network", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  site.catalog = null;
+  await visited(site, page);
+  site.catalog = served(CATALOG);
+  // The catalog is kept for later once the page belongs to the worker.
+  await page.reload();
+  await showsPlan(app);
+  const pick = async () => {
+    await app.button("Gruppen").click();
+    await app.button("Stundenpläne hinzufügen").first().click();
+    await app.dialog.getByRole("checkbox", { name: "BEI5" }).click();
+  };
+  await pick();
+  await app.button("Hinzufügen", app.dialog).click();
+  await expect(page.getByRole("heading", { name: "BEI5" })).toBeVisible();
+  await page.evaluate(
+    (profiles) => localStorage.setItem("tt.profiles.v1", profiles),
+    JSON.stringify(PLAN.profiles),
+  );
+  site.isDown = true;
+  await page.goto(site.url);
+  await showsPlan(app);
+  await pick();
+  await app.button("Hinzufügen", app.dialog).click();
+  await expect(page.getByRole("heading", { name: "BEI5" })).toBeVisible();
+});

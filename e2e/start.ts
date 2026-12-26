@@ -163,8 +163,9 @@ export class Site {
     };
   }
 
-  /** The storage of a browser that was here before */
+  /** The storage of a browser that was here before. From now on the catalog comes from here, too, not from the fixture. */
   async remember(context: BrowserContext, stored: Stored) {
+    await context.unroute("**/catalog/**");
     await context.setStorageState({
       cookies: [],
       origins: [{ origin: this.origin, localStorage: storedEntries(stored) }],
@@ -191,7 +192,7 @@ export const lookForUpdate = (page: Page) =>
 
 /** What browsers write to the console about a server that does not answer */
 export const NO_ANSWER =
-  /interactive-widget|ERR_|Failed to load resource|Load failed|NetworkError|network connection was lost|Could not connect|due to access control checks|service worker/i;
+  /interactive-widget|ERR_|Failed to load resource|Load failed|NetworkError|network connection was lost|Could not connect|due to access control checks|service worker|module script|dynamically imported module|FetchEvent|Fetch API cannot load/i;
 
 /** All that lies in the storage of the browser */
 export const storage = (page: Page) =>

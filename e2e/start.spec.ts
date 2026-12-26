@@ -1,0 +1,193 @@
+import type { Page } from "@playwright/test";
+
+import { expect, test, WITHOUT_MOTION, type App } from "./app";
+import { BEI3, profile, type Stored } from "./data";
+import { NO_ANSWER, Site } from "./start";
+
+// The first picture has to come from the page and the few files that it names, all else after it.
+
+test.use(WITHOUT_MOTION);
+
+const PLAN: Stored = {
+  profiles: [profile("Plan A", [BEI3])],
+  notes: "Blatt 3",
+};
+
+/** The parts of the app that come later: every file of it that the page itself does not name */
+async function lateParts(site: Site) {
+  const html = await (await fetch(site.url)).text();
+  return (path: string) => path.startsWith("/assets/") && !html.includes(path);
+}
+
+const start = async (site: Site, page: Page) => {
+  site.requests.length = 0;
+  await site.remember(page.context(), PLAN);
+  // Files that are held back keep WebKit from calling it loaded.
+  await page.goto(site.url, { waitUntil: "commit" });
+};
+
+const showsDay = async (app: App) => {
+  await expect(app.block("PHY SU")).toBeVisible();
+  await expect(
+    app.grid.getByText("08", { exact: false }).first(),
+  ).toBeVisible();
+  await expect(app.button("Zu heute springen")).toBeVisible();
+};
+
+const fontsAreThere = (page: Page) =>
+  page.evaluate(async () => void (await document.fonts.ready));
+
+test("the first picture has the day's classes while all that the page does not name is on its way, fonts and catalog too", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  const isLate = await lateParts(site);
+  site.hold((path) => isLate(path) || path.startsWith("/catalog/"));
+  await start(site, page);
+  await showsDay(app);
+  await expect(app.button("Einstellungen")).toBeVisible();
+  site.release();
+});
+
+test("nothing of the first picture moves when the rest arrives", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  const isLate = await lateParts(site);
+  site.hold(
+    (path) =>
+      (isLate(path) && !path.endsWith(".woff2")) ||
+      path.startsWith("/catalog/"),
+  );
+  await start(site, page);
+  await showsDay(app);
+  await fontsAreThere(page);
+  const places = async () => {
+    const parts = {
+      class: app.block("PHY SU"),
+      grid: app.grid,
+      week: app.button("Zu heute springen"),
+      groups: app.button("Gruppen"),
+      settings: app.button("Einstellungen"),
+    };
+    return Object.fromEntries(
+      await Promise.all(
+        Object.entries(parts).map(async ([name, part]) => [
+          name,
+          await part.boundingBox(),
+        ]),
+      ),
+    );
+  };
+  const before = await places();
+  site.release();
+  await expect(
+    app.button("Plan A: Profil wechseln und exportieren"),
+  ).toBeEnabled();
+  if (!app.phone) await expect(app.page.getByText("Blatt 3")).toBeVisible();
+  await fontsAreThere(page);
+  expect(await places()).toEqual(before);
+});
+
+test("a press that comes before the rest is not lost", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  site.hold(await lateParts(site));
+  await start(site, page);
+  await showsDay(app);
+  await app.press(app.button("Gruppen"));
+  site.release();
+  await expect(page.getByRole("heading", { name: "BEI3" })).toBeVisible();
+});
+
+test.describe("a part that cannot be loaded", () => {
+  // Firefox names an error that is logged so.
+  test.use({ expectedErrors: new RegExp(`${NO_ANSWER.source}|JSHandle`, "i") });
+
+  test("leaves the week standing, and comes as soon as it can", async ({
+    app,
+    page,
+    baseURL,
+  }) => {
+    test.fail(!!process.env.OLD, "an error page takes the place of the week");
+    await using site = await Site.start(baseURL!);
+    const isLate = await lateParts(site);
+    site.isMissing = isLate;
+    await start(site, page);
+    await showsDay(app);
+    // Some browsers ask twice at once, for the preload and for the import.
+    await expect
+      .poll(() => site.requests.filter(isLate).length, {
+        message: "it is asked for again",
+        timeout: 15_000,
+      })
+      .toBeGreaterThan(2 * new Set(site.requests.filter(isLate)).size);
+    await showsDay(app);
+    await app.press(app.button("Gruppen"));
+    site.isMissing = () => false;
+    await expect(page.getByRole("heading", { name: "BEI3" })).toBeVisible();
+  });
+
+  test("on a press says so in its place, and comes with the next press once there is a network", async ({
+    app,
+    page,
+    baseURL,
+  }) => {
+    await using site = await Site.start(baseURL!);
+    await start(site, page);
+    await showsDay(app);
+    await expect(
+      app.button("Plan A: Profil wechseln und exportieren"),
+    ).toBeEnabled();
+    site.isDown = true;
+    await app.press(app.button(/KW 43/));
+    await expect(
+      page.getByText(
+        "Ein Teil der App konnte nicht geladen werden. Vielleicht bist du offline, oder es gibt eine neue Version. Deine Daten sind auf diesem Gerät sicher.",
+      ),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    // Nor does the browser's error page take the place of the app.
+    await showsDay(app);
+    site.isDown = false;
+    await app.press(app.button(/KW 43/));
+    await expect(page.getByRole("grid")).toBeVisible();
+  });
+});
+
+test.describe("a dark device", () => {
+  test.use({ colorScheme: "dark" });
+
+  test("sees no white before the app runs", async ({ page, baseURL }) => {
+    await using site = await Site.start(baseURL!);
+    site.hold((path) => /^\/assets\/.*\.js$/.test(path));
+    await site.remember(page.context(), PLAN);
+    await page.goto(site.url, { waitUntil: "commit" });
+    // Of the page or, where it has none, of the empty canvas
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          if (!document.body) return 255;
+          const pen = document.createElement("canvas").getContext("2d")!;
+          pen.fillStyle = matchMedia("(prefers-color-scheme: dark)").matches
+            ? "black"
+            : "white";
+          pen.fillRect(0, 0, 1, 1);
+          for (const part of [document.documentElement, document.body]) {
+            pen.fillStyle = getComputedStyle(part).backgroundColor;
+            pen.fillRect(0, 0, 1, 1);
+          }
+          return Math.max(...pen.getImageData(0, 0, 1, 1).data.slice(0, 3));
+        }),
+      )
+      .toBeLessThan(32);
+    site.release();
+  });
+});

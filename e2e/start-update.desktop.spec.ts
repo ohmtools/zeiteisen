@@ -1,0 +1,192 @@
+import type { Page } from "@playwright/test";
+
+import { expect, test, WITHOUT_MOTION, type App } from "./app";
+import { BEI3, profile, type Stored } from "./data";
+import { refuse } from "./data-tools";
+import { isKept, lookForUpdate, NO_ANSWER, Site } from "./start";
+import { comeBackAt } from "./time";
+
+// How a new version comes; with two real builds in `start-upgrade`.
+
+test.use({
+  ...WITHOUT_MOTION,
+  serviceWorkers: "allow",
+  expectedErrors: NO_ANSWER,
+});
+
+const UPDATE = "Eine neue Version ist verfügbar.";
+const PLAN: Stored = {
+  profiles: [profile("Plan A", [BEI3])],
+  active: "Plan A",
+};
+
+const offer = (app: App) => app.toasts.getByText(UPDATE, { exact: true });
+const accept = (app: App) => app.button("Neu laden", app.toasts).click();
+const showsPlan = (app: App) => expect(app.block("PHY SU")).toBeVisible();
+
+/** Something that a page loses by being loaded again */
+const mark = (page: Page) =>
+  page.evaluate(() => void ((window as { mark?: true }).mark = true));
+const isMarked = (page: Page) =>
+  page
+    .evaluate(() => (window as { mark?: true }).mark === true)
+    // It is being loaded.
+    .catch(() => false);
+
+let version = 0;
+function publish(site: Site) {
+  version += 1;
+  const change = `\n// Version ${version}`;
+  site.added = (path) => (path === "/sw.js" ? change : "");
+}
+
+/** The app is on the device and runs from there. */
+async function installed(site: Site, page: Page) {
+  await site.remember(page.context(), PLAN);
+  await page.goto(site.url);
+  await isKept(page);
+  await page.reload();
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+}
+
+test("a new version waits until it is wanted, then the page is the new one", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await installed(site, page);
+  await showsPlan(app);
+  await mark(page);
+  publish(site);
+  await lookForUpdate(page);
+  await expect(offer(app)).toBeVisible();
+  await app.button("Nächste Woche").click();
+  await expect(app.button(/KW 44/)).toBeVisible();
+  expect(await isMarked(page), "nothing reloads by itself").toBe(true);
+  await accept(app);
+  await expect.poll(() => isMarked(page)).toBe(false);
+  await showsPlan(app);
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const { active, waiting } = await navigator.serviceWorker.ready;
+        return { active: active?.state, waiting: waiting?.state };
+      }),
+    )
+    .toEqual({ active: "activated", waiting: undefined });
+  await expect(offer(app)).toHaveCount(0);
+});
+
+test("a new version is offered on the very first visit, too", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await page.goto(site.url);
+  await isKept(page);
+  await expect(offer(app), "the first one is no new one").toHaveCount(0);
+  await mark(page);
+  publish(site);
+  await lookForUpdate(page);
+  await expect(offer(app)).toBeVisible();
+  await accept(app);
+  await expect.poll(() => isMarked(page)).toBe(false);
+  await expect(app.button("Leeren Stundenplan anlegen")).toBeVisible();
+});
+
+test("an app left open asks for a new version once an hour, when it is looked at", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await installed(site, page);
+  await showsPlan(app);
+  await expect(app.button("Einstellungen")).toBeEnabled();
+  await lookForUpdate(page);
+  const asked = () => site.requests.filter((path) => path === "/sw.js").length;
+  const before = asked();
+  await comeBackAt(app, "2026-10-21T10:50:00+02:00");
+  await comeBackAt(app, "2026-10-21T11:05:00+02:00");
+  await expect.poll(asked).toBe(before + 1);
+  await comeBackAt(app, "2026-10-21T11:55:00+02:00");
+  publish(site);
+  await comeBackAt(app, "2026-10-21T12:10:00+02:00");
+  await expect(offer(app)).toBeVisible();
+  expect(asked()).toBe(before + 2);
+});
+
+test.describe("a second tab", () => {
+  async function secondTab(site: Site, page: Page, app: App) {
+    await installed(site, page);
+    await showsPlan(app);
+    const other = app.inTab(await page.context().newPage());
+    await other.page.goto(site.url);
+    await showsPlan(other);
+    await expect(other.button("Einstellungen")).toBeEnabled();
+    await mark(other.page);
+    return other;
+  }
+  async function update(site: Site, app: App) {
+    await app.page.bringToFront();
+    await mark(app.page);
+    publish(site);
+    await lookForUpdate(app.page);
+    await expect(offer(app)).toBeVisible();
+    await accept(app);
+    await expect.poll(() => isMarked(app.page)).toBe(false);
+    await showsPlan(app);
+  }
+
+  test("goes along where nothing is lost", async ({ app, page, baseURL }) => {
+    await using site = await Site.start(baseURL!);
+    const other = await secondTab(site, page, app);
+    await update(site, app);
+    await expect.poll(() => isMarked(other.page)).toBe(false);
+    await showsPlan(other);
+  });
+
+  test("keeps what is being typed, and offers the new version there", async ({
+    app,
+    page,
+    baseURL,
+  }) => {
+    await using site = await Site.start(baseURL!);
+    const other = await secondTab(site, page, app);
+    await other.button("Plan A: Profil wechseln und exportieren").click();
+    await other.button("„Plan A“ umbenennen", other.dialog).click();
+    const name = other.dialog.getByRole("textbox");
+    await name.fill("Drittes Semester");
+    await update(site, app);
+    await expect(offer(other)).toBeVisible();
+    await expect(name).toHaveValue("Drittes Semester");
+    await name.press("Enter");
+    await expect(
+      app.button("Drittes Semester: Profil wechseln und exportieren"),
+    ).toBeVisible();
+    expect(await isMarked(other.page)).toBe(true);
+    await accept(other);
+    await expect.poll(() => isMarked(other.page)).toBe(false);
+  });
+
+  test("keeps a change that the browser refused to store", async ({
+    app,
+    page,
+    baseURL,
+  }) => {
+    await using site = await Site.start(baseURL!);
+    const other = await secondTab(site, page, app);
+    await refuse(other.page, { write: ["*"] });
+    await other.button("Profil gegen Änderungen sperren").click();
+    await update(site, app);
+    await expect(offer(other)).toBeVisible();
+    await expect(
+      other.button("Profil für Änderungen entsperren"),
+    ).toBeVisible();
+    expect(await isMarked(other.page)).toBe(true);
+  });
+});
