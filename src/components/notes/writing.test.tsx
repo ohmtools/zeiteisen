@@ -8,6 +8,7 @@ import {
   face,
   openNotes,
   stored,
+  withLetters,
   writeAt,
   writeInAnotherTab,
 } from "./testing";
@@ -220,17 +221,25 @@ describe("somebody is led to a line", () => {
   });
 });
 
-it.each([[360, 740], PHONE_ON_ITS_SIDE, TABLET, [1440, 900]] as const)(
-  "at %i × %i the bar has four columns of one width that hold their words",
-  async (...size) => {
-    await openNotes("", { size });
+it.each([
+  [360, 740, 16, 1],
+  [...PHONE_ON_ITS_SIDE, 16, 1],
+  [...TABLET, 16, 1],
+  [1440, 900, 16, 1],
+  [1440, 900, 24, 2],
+  [390, 844, 32, 2],
+])(
+  "at %i × %i with letters of %i px the bar has its buttons in %i rows, of one width that holds their words",
+  async (width, height, letters, rows) => {
+    withLetters(letters);
+    await openNotes("", { size: [width, height] });
     const buttons = page
       .getByRole("toolbar", { name: "Einfügen" })
       .getByRole("button")
       .elements();
     const boxes = buttons.map((one) => one.getBoundingClientRect());
     expect(new Set(boxes.map(({ width }) => Math.round(width))).size).toBe(1);
-    expect(new Set(boxes.map(({ top }) => top)).size).toBe(1);
+    expect(new Set(boxes.map(({ top }) => top)).size).toBe(rows);
     buttons.forEach((one, i) => {
       const words = document.createRange();
       words.selectNodeContents(one);

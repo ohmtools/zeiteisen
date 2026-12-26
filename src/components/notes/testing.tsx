@@ -1,5 +1,5 @@
 import { flush } from "solid-js";
-import { expect } from "vitest";
+import { expect, onTestFinished } from "vitest";
 import { page } from "vitest/browser";
 
 import "~/components/late-parts.testing";
@@ -52,6 +52,13 @@ export const stored = () => NOTES.read(localStorage.getItem(NOTES.key));
 export function writeInAnotherTab(text: string) {
   localStorage.setItem(NOTES.key, NOTES.write(text));
   dispatchEvent(new StorageEvent("storage", { key: NOTES.key }));
+}
+
+/** Somebody has set larger letters in the browser. */
+export function withLetters(size: number) {
+  const { style } = document.documentElement;
+  style.fontSize = `${size}px`;
+  onTestFinished(() => void (style.fontSize = ""));
 }
 
 /** The text is being written, with this place marked. */

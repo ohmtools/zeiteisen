@@ -24,35 +24,40 @@ export const InsertBar = (props: { writer: Writer }) => (
       if (!currentTarget.contains(relatedTarget as Node | null))
         props.writer.forgetPlace();
     }}
-    class="grid shrink-0 grid-cols-4 gap-1 narrow:order-last narrow:-mx-4 narrow:border-t narrow:px-4 narrow:pt-2"
+    class="@container shrink-0 narrow:order-last narrow:-mx-4 narrow:border-t narrow:px-4 narrow:pt-2"
   >
-    <BarButton
-      icon={SquareCheck}
-      onClick={() => props.writer.startLine("task")}
-    >
-      {text("insertTask")}
-    </BarButton>
-    <BarButton icon={Heading} onClick={() => props.writer.startLine("heading")}>
-      {text("insertHeading")}
-    </BarButton>
-    <BarPopup
-      writer={props.writer}
-      kind="notesLink"
-      icon={Link}
-      name={text("insertLink")}
-      title={text("linkTitle")}
-    >
-      <Dynamic component={popups()?.LinkFields} writer={props.writer} />
-    </BarPopup>
-    <BarPopup
-      writer={props.writer}
-      kind="notesClass"
-      icon={AtSign}
-      name={text("insertClass")}
-      title={text("pickerTitle")}
-    >
-      <Dynamic component={popups()?.ClassPicker} writer={props.writer} />
-    </BarPopup>
+    <div class="grid grid-cols-2 gap-1 @min-[15.75rem]:grid-cols-4">
+      <BarButton
+        icon={SquareCheck}
+        onClick={() => props.writer.startLine("task")}
+      >
+        {text("insertTask")}
+      </BarButton>
+      <BarButton
+        icon={Heading}
+        onClick={() => props.writer.startLine("heading")}
+      >
+        {text("insertHeading")}
+      </BarButton>
+      <BarPopup
+        writer={props.writer}
+        kind="notesLink"
+        icon={Link}
+        name={text("insertLink")}
+        title={text("linkTitle")}
+      >
+        <Dynamic component={popups()?.LinkFields} writer={props.writer} />
+      </BarPopup>
+      <BarPopup
+        writer={props.writer}
+        kind="notesClass"
+        icon={AtSign}
+        name={text("insertClass")}
+        title={text("pickerTitle")}
+      >
+        <Dynamic component={popups()?.ClassPicker} writer={props.writer} />
+      </BarPopup>
+    </div>
   </div>
 );
 
