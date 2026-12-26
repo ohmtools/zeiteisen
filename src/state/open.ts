@@ -6,8 +6,7 @@ import { createArea, createPanels } from "~/lib/ohmtools/open-state";
 import { currentStep } from "~/lib/ohmtools/steps";
 
 export type PanelName = "groups" | "notes";
-export type SettingsSection =
-  "general" | "ownFiles" | "catalog" | "backup" | "about";
+export type SettingsSection = "general" | "ownFiles" | "catalog" | "backup" | "about";
 
 /**
  * Every popup and dialog of the app, one at a time; its owner adds it here and shows it in `Later.tsx`.
@@ -17,13 +16,24 @@ export type Popup = { about?: About } & (
   | { kind: "profiles"; anchor: Element }
   | { kind: "picker" }
   | { kind: "import"; link?: string }
-  /** The form: for a new class or, with `entry`, for one there is. It asks first by itself. */
-  | { kind: "lesson"; about: AboutLesson; isAgreed?: boolean }
+  /**
+   * The form: for a new class or, with `entry`, for one there is. It asks first by itself. `onStored` puts
+   * the focus where the stored class is now, or where a deleted one was; without it, back to the opener.
+   */
+  | {
+      kind: "lesson";
+      about: About & { timetable: string; isChange: true };
+      isAgreed?: boolean;
+      onStored?: (lesson?: { timetable: string; place: number }) => void;
+    }
   | { kind: "copy"; about: Required<About> }
-  /** What the catalog has for this timetable: it stays while the profile is locked. */
-  | { kind: "update"; about: About & { timetable: string } }
+  /** What the catalog has for this timetable. `onStored`: the focus, as the button of the update is gone */
+  | {
+      kind: "update";
+      about: About & { timetable: string };
+      onStored?: () => void;
+    }
 );
-type AboutLesson = About & { timetable: string; isChange: true };
 export type PopupKind = Popup["kind"];
 export type PopupOf<Kind extends PopupKind> = Extract<Popup, { kind: Kind }>;
 
@@ -36,9 +46,7 @@ export function createOpen(options: { profiles: Accessor<Profile[]> }) {
   const [popup, setPopup] = createSignal<Popup | undefined>((shown) => {
     // Read in any case: what is opened later has to follow them, too.
     const profiles = options.profiles();
-    return shown?.about && !isStillThere(shown.about, profiles)
-      ? undefined
-      : shown;
+    return shown?.about && !isStillThere(shown.about, profiles) ? undefined : shown;
   });
 
   return {
