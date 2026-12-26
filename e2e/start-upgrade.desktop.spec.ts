@@ -112,7 +112,6 @@ const showsPlan = async (app: App) => {
 
 /** Takes what is offered */
 async function update(app: App) {
-  const { page } = app;
   await expect(app.toasts.getByText(UPDATE, { exact: true })).toBeVisible();
   await app.press(app.button("Neu laden", app.toasts));
 }
