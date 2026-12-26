@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
 import { frames, onWednesday } from "~/components/testing";
-import { lesson } from "~/lib/model/testing";
+import { lesson, profile, timetable } from "~/lib/model/testing";
 import { captureArtifact } from "../../../test/capture";
 import { focusLesson } from "./focus";
 import { shownBlocks } from "./shown-blocks";
@@ -218,6 +218,19 @@ describe("a phone's “Sonstige” begins at its beginning", () => {
     app.plan.setFilter("even");
     flush();
     expect(scroller().scrollTop).toBe(0);
+  });
+
+  it("in another profile, too: its only class is in sight", async () => {
+    const { app, goTo } = await openLate();
+    goTo({ column: "other" });
+    scroller().scrollTop = 1000;
+    const few = [SHORT, lesson("BLOCK", { column: "other" })];
+    app.profiles.apply(({ profiles }) => ({
+      profiles: [...profiles, profile("Plan B", [timetable("A", few)])],
+      open: "Plan B",
+    }));
+    flush();
+    expect(await shareOf(block("BLOCK"))).toBeGreaterThan(0.99);
   });
 });
 

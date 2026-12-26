@@ -72,7 +72,9 @@ export function Grid() {
   }
   /** A phone's "Sonstige" is no part of the hours: from its beginning on, and they stand where they were after it. */
   const list = createMemo(
-    () => !hasHours() && plan.view() + plan.week() + plan.filter(),
+    () =>
+      !hasHours() &&
+      plan.view() + plan.week() + plan.filter() + profiles.open().name,
   );
   let kept = 0;
   // Before every other effect: one of them scrolls to the class that a link of the notes means.
