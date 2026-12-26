@@ -1,5 +1,5 @@
 import { writtenGroup } from "~/lib/model/groups";
-import type { Kind, Lesson, Rhythm } from "~/lib/model/lesson";
+import type { Column, Kind, Lesson, Rhythm } from "~/lib/model/lesson";
 import { columnText, dateWithWeekday, timesText } from "~/lib/time/labels";
 import type { SayTime } from "~/lib/time/say";
 import type { Meeting } from "./grid";
@@ -74,4 +74,10 @@ export const collectedText = (
   say("collectedClasses", {
     when: `${columnText(meetings[0].column, say)}, ${timesText(times)}`,
     subjects: meetings.map(({ lesson }) => lesson.name).join(", "),
+  });
+
+/** "Ganztägig: Do, Fr" */
+export const allDayTitle = (columns: Column[], say: SayTime) =>
+  say("allDayTitle", {
+    days: columns.map((column) => columnText(column, say)).join(", "),
   });

@@ -1,4 +1,140 @@
-/** Stand-in until *grid* writes it: the hours, the days and what stands in them */
-export const Grid = () => (
-  <div class="m-4 min-h-0 flex-1 rounded-r-[10px] border border-l-0 compact:m-6 short:my-3" />
-);
+import { createResizeObserver } from "@solid-primitives/resize-observer";
+import { createMemo, createSignal, For, Show } from "solid-js";
+
+import { addDays } from "~/lib/days";
+import { emptyBecause } from "~/lib/grid/empty";
+import { HOURS as SPAN } from "~/lib/grid/places";
+import type { Column } from "~/lib/model/lesson";
+import { type Direction, stepFrom } from "~/lib/swipes";
+import { clockText } from "~/lib/time/labels";
+import { openingMinute } from "~/lib/time/opening";
+import { createStep } from "~/lib/ohmtools/steps";
+import { useApp } from "~/state/app";
+import { DayColumn, HOURS, OtherColumn } from "./column";
+import { EmptyCard } from "./empty-card";
+import { createGrid, GridContext, useGrid } from "./grid-context";
+import { createMotion } from "./motion";
+import { Rows, TRACKS } from "./rows";
+import { blockAt } from "./shown-blocks";
+import { swiped } from "./touches";
+
+/** In minutes: 08:00 to 19:00 */
+const FULL_HOURS = Array.from({ length: 12 }, (_, i) => SPAN.start + i * 60);
+const shareOf = (minute: number) =>
+  (minute - SPAN.start) / (SPAN.end - SPAN.start);
+
+export function Grid() {
+  const { plan, now, profiles } = useApp();
+  const step = createStep();
+  const grid = createGrid();
+  const { columns, hasHours } = grid;
+  const [frame, setFrame] = createSignal<HTMLElement>();
+  const [track, setTrack] = createSignal<HTMLElement>();
+  let scroller!: HTMLDivElement;
+
+  /** Where the hours do not all fit it opens at the class that runs or comes next. */
+  function open(height: number) {
+    const today = plan.today();
+    if (!today || !columns().includes(today)) return;
+    const minute = openingMinute(plan.grid().columns[today], now().minutes);
+    if (minute !== null) scroller.scrollTop = shareOf(minute) * height;
+  }
+  // It speaks for the first time once the empty grid is laid out, before that is painted.
+  createResizeObserver(track, ({ width, height }) => {
+    if (!grid.size()) open(height);
+    grid.measure({ width, height });
+  });
+
+  function go(direction: Direction) {
+    const view = plan.view();
+    const place = { column: plan.column(), week: plan.week() };
+    const days = direction === "next" ? 7 : -7;
+    if (step() === "narrow") plan.goTo(stepFrom(place, direction, view) ?? {});
+    else if (step() === "compact" && view === "week")
+      plan.goTo({ week: addDays(place.week, days) });
+  }
+  createMotion(frame, grid);
+
+  const empty = createMemo(() =>
+    emptyBecause(profiles.open(), { view: plan.view(), grid: plan.grid() }),
+  );
+
+  return (
+    <GridContext value={grid}>
+      <div class="flex min-h-0 flex-1 py-4 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] compact:py-6 compact:pr-[max(1.5rem,env(safe-area-inset-right))] compact:pl-[max(1.5rem,env(safe-area-inset-left))] short:py-3">
+        <div
+          ref={[setFrame, swiped(go)]}
+          data-grid=""
+          tabindex={-1}
+          onPointerDown={grid.pressBegins}
+          onPointerOver={({ pointerType, target }) =>
+            grid.hover(pointerType === "mouse" ? blockAt(target) : undefined)
+          }
+          onPointerLeave={() => grid.hover()}
+          style={{ "--days": columns().length }}
+          class={[
+            "relative isolate min-w-0 flex-1 touch-pan-y touch-pinch-zoom overflow-clip rounded-r-lg border-y border-r outline-none [--rows:2rem] compact:[--labels:3.5rem] compact:[--rows:4.75rem]",
+            hasHours() ? "[--labels:3rem]" : "[--labels:0rem]",
+          ]}
+        >
+          <div
+            ref={scroller}
+            class="h-full scroll-pt-(--rows) overflow-x-hidden overflow-y-auto overscroll-none [container-type:size]"
+          >
+            <Rows />
+            <div
+              style={{
+                "--hours": `max(100cqh - var(--rows) - 1.25rem, ${11 * grid.leastHour()}px)`,
+              }}
+              class={[TRACKS, "relative min-h-[calc(var(--hours)+1.25rem)]"]}
+            >
+              <div
+                ref={setTrack}
+                aria-hidden="true"
+                class={[HOURS, "right-0 left-(--labels)"]}
+              >
+                <Show when={hasHours()}>
+                  <For each={FULL_HOURS}>{(hour) => <Hour hour={hour} />}</For>
+                </Show>
+              </div>
+              <div />
+              <For each={columns()}>
+                {(column: Column) =>
+                  column === "other" ? (
+                    <OtherColumn isEmptySaid={empty() !== null} />
+                  ) : (
+                    <DayColumn column={column} />
+                  )
+                }
+              </For>
+            </div>
+          </div>
+          <Show when={empty()}>
+            {(reason) => <EmptyCard because={reason()} />}
+          </Show>
+        </div>
+      </div>
+    </GridContext>
+  );
+}
+
+function Hour(props: { hour: number }) {
+  const { isShort } = useGrid();
+  return (
+    <div
+      style={{ top: `${shareOf(props.hour) * 100}%` }}
+      class="absolute inset-x-0 h-px bg-grid"
+    >
+      <Show when={!isShort() || (props.hour / 60) % 2 === 0}>
+        <span
+          class={[
+            "absolute right-full mr-2 font-mono text-xs text-hour",
+            props.hour === SPAN.end ? "-translate-y-full" : "-translate-y-1/2",
+          ]}
+        >
+          {clockText(props.hour)}
+        </span>
+      </Show>
+    </div>
+  );
+}
