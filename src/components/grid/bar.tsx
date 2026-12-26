@@ -1,4 +1,4 @@
-import { createEffect, createMemo, For, Show } from "solid-js";
+import { createEffect, createMemo, Show } from "solid-js";
 
 import { FirstButton, FirstIconButton } from "~/components/first/buttons";
 import {
@@ -192,25 +192,21 @@ function WeekButton() {
         <span ref={label} class="min-w-0">
           <WeekLabel week={week()} today={today()} />
         </span>
-        <For each={WIDEST}>
-          {(week) => (
-            <span class="invisible h-0 narrow:hidden">
-              <WeekLabel week={week} today={WIDEST[0]} />
-            </span>
-          )}
-        </For>
+        <span class="invisible h-0 narrow:hidden">
+          <WeekLabel {...WIDEST} />
+        </span>
       </span>
     </FirstButton>
   );
 }
 
-/** One of them has the longest label: the header is as wide in every week, and the hours keep their place. */
-const WIDEST = ["2026-12-21", "2026-12-28", "2027-05-10", "2026-08-03"];
+/** "Vor 100 Wochen KW 42 · 12.10.–18.10.": the header is as wide in every week, and the hours keep their place. */
+const WIDEST = { week: "2026-10-12", today: "2028-09-11" };
 
 /** Its range of dates shows whole or not at all: half of it would read as another one. */
 const WeekLabel = (props: { week: Day; today: Day }) => (
   <span class="flex h-5 flex-wrap items-center justify-center gap-x-1 overflow-hidden compact:gap-x-1.5 whitespace-nowrap">
-    <span class="hidden narrow:inline wide:inline">
+    <span class="hidden tabular-nums narrow:inline wide:inline">
       {relativeWeek(props.week, props.today, sayTime)}
     </span>
     <span class="font-mono text-xs narrow:font-normal narrow:text-muted-foreground wide:font-normal wide:text-muted-foreground">
