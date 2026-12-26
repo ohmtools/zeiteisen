@@ -1,0 +1,608 @@
+{
+  "general": {
+    "de": "Allgemein",
+    "en": "General"
+  },
+  "ownFiles": {
+    "de": "Eigene Dateien",
+    "en": "Own files"
+  },
+  "catalog": {
+    "de": "Katalog",
+    "en": "Catalog"
+  },
+  "backup": {
+    "de": "Sicherung",
+    "en": "Backup"
+  },
+  "about": {
+    "de": "Über",
+    "en": "About"
+  },
+  "close": {
+    "de": "Schließen",
+    "en": "Close"
+  },
+  "language": {
+    "de": "Sprache",
+    "en": "Language"
+  },
+  "colourSchemeHint": {
+    "de": "Hell und dunkel folgen dem Browser.",
+    "en": "Light and dark follow the browser."
+  },
+  "dataStaysHere": {
+    "de": "Deine Daten bleiben in diesem Browser.",
+    "en": "Your data stays in this browser."
+  },
+  "sourceCode": {
+    "de": "Quellcode auf GitHub",
+    "en": "Source code on GitHub"
+  },
+  "loadDates": {
+    "de": "Termine laden…",
+    "en": "Load dates…"
+  },
+  "useCatalogDates": {
+    "de": "Katalog-Termine verwenden",
+    "en": "Use catalog dates"
+  },
+  "loadAnotherFile": {
+    "de": "Andere Datei laden…",
+    "en": "Load another file…"
+  },
+  "loadAnotherDatesFile": {
+    "de": "Andere Datei laden… (Termine)",
+    "en": "Load another file… (dates)"
+  },
+  "loadAnotherLocationsFile": {
+    "de": "Andere Datei laden… (Standorte)",
+    "en": "Load another file… (locations)"
+  },
+  "loadLocations": {
+    "de": "Standorte laden…",
+    "en": "Load locations…"
+  },
+  "useCatalogLocations": {
+    "de": "Katalog-Standorte verwenden",
+    "en": "Use catalog locations"
+  },
+  "loadDegreePrograms": {
+    "de": "Studiengänge laden…",
+    "en": "Load degree programs…"
+  },
+  "addDegreePrograms": {
+    "de": "Studiengänge hinzufügen…",
+    "en": "Add degree programs…"
+  },
+  "removeOwnDegreePrograms": {
+    "de": "Eigene Studiengänge entfernen…",
+    "en": "Remove own degree programs…"
+  },
+  "ownFile": {
+    "de": "eigene Datei",
+    "en": "own file"
+  },
+  "ownFilesCount": {
+    "de": "{{ count }} eigene",
+    "en": "{{ count }} own"
+  },
+  "ownFilesHint": {
+    "de": "Eigene Dateien ersetzen die gleichnamigen des Katalogs. Der Katalog ändert sie nie.",
+    "en": "Your own files replace the catalog's of the same name. The catalog never changes them."
+  },
+  "datesLoaded": {
+    "de": "Globale Termine geladen.",
+    "en": "Global dates loaded."
+  },
+  "locationsLoaded": {
+    "de": "Standorte geladen.",
+    "en": "Locations loaded."
+  },
+  "degreeProgramsLoaded": {
+    "de": {
+      "one": "{{ count }} Studiengang geladen.",
+      "other": "{{ count }} Studiengänge geladen."
+    },
+    "en": {
+      "one": "{{ count }} degree program loaded.",
+      "other": "{{ count }} degree programs loaded."
+    }
+  },
+  "ownFileNoUpdates": {
+    "de": "Der Katalog aktualisiert sie nicht mehr, bis du wieder zum Katalog wechselst.",
+    "en": "The catalog no longer updates them until you switch back to the catalog."
+  },
+  "degreeProgramsPrecedence": {
+    "de": "Jeder ersetzt den gleichnamigen Studiengang des Katalogs. Ein Fach nutzt den Studiengang, den es nennt. Der Katalog ändert deine eigenen Dateien nie.",
+    "en": "Each replaces the catalog's degree program of the same name. A subject uses the one it names as its degree program. The catalog never changes your own files."
+  },
+  "catalogFileNotLoaded": {
+    "de": "{{ file }} konnte nicht aus dem Katalog geladen werden.",
+    "en": "Could not download {{ file }} from the catalog."
+  },
+  "catalogLocationsAgain": {
+    "de": "Standorte kommen wieder aus dem Katalog.",
+    "en": "Using the catalog's locations again."
+  },
+  "ownDegreePrograms": {
+    "de": "Eigene Studiengänge",
+    "en": "Own degree programs"
+  },
+  "ownDegreeProgramsText": {
+    "de": "Jeder ersetzt den gleichnamigen Studiengang des Katalogs; Fächer nutzen den Studiengang, den sie nennen.",
+    "en": "Each replaces the catalog's degree program of the same name; subjects use the one they name as their degree program."
+  },
+  "subjectCount": {
+    "de": "Fächer: {{ count }}",
+    "en": "Subjects: {{ count }}"
+  },
+  "removeFile": {
+    "de": "{{ file }} entfernen",
+    "en": "Remove {{ file }}"
+  },
+  "removeAll": {
+    "de": "Alle entfernen",
+    "en": "Remove all"
+  },
+  "degreeProgramRemoved": {
+    "de": "{{ file }} entfernt.",
+    "en": "{{ file }} removed."
+  },
+  "degreeProgramsRemoved": {
+    "de": "Eigene Studiengänge entfernt; es gelten wieder die des Katalogs.",
+    "en": "Own degree programs removed; the catalog's apply again."
+  },
+  "degreeProgramNamesTitle": {
+    "de": "Namen deiner Studiengänge",
+    "en": "Names of your degree programs"
+  },
+  "degreeProgramNamesText": {
+    "de": "Gib jeder Datei den Namen, den Fächer als Studiengang nennen, z. B. B-ABC. Sie ersetzt den gleichnamigen Studiengang des Katalogs.",
+    "en": "Give each file the name subjects use as their degree program, e.g. B-ABC. It replaces the catalog's degree program of that name."
+  },
+  "nameOfFile": {
+    "de": "Name von {{ file }}",
+    "en": "Name of {{ file }}"
+  },
+  "degreeProgramNameExample": {
+    "de": "B-ABC",
+    "en": "B-ABC"
+  },
+  "load": {
+    "de": "Laden",
+    "en": "Load"
+  },
+  "catalogMode": {
+    "de": "Modus",
+    "en": "Mode"
+  },
+  "modeIgnore": {
+    "de": "Ignorieren",
+    "en": "Ignore"
+  },
+  "modeAuto": {
+    "de": "Auto-Update",
+    "en": "Auto-update"
+  },
+  "modeFreeze": {
+    "de": "Einfrieren",
+    "en": "Freeze"
+  },
+  "modeIgnoreText": {
+    "de": "Der Katalog wird gar nicht gelesen: keine fertigen Stundenpläne, keine Stundenplan-Updates und keine seiner Termine, Standorte oder Studiengänge.",
+    "en": "The catalog is not read at all: no ready-made timetables, no timetable updates, and none of its dates, locations or degree programs."
+  },
+  "modeAutoText": {
+    "de": "Termine, Standorte und Studiengänge aus dem Katalog werden aktuell gehalten. Stundenpläne ändern sich nie von selbst.",
+    "en": "Dates, locations and degree programs from the catalog are kept up to date. Timetables never update by themselves."
+  },
+  "modeFreezeText": {
+    "de": "Termine, Standorte und Studiengänge aus dem Katalog bleiben auf diesem Gerät unverändert. Seine Stundenpläne werden weiter angeboten.",
+    "en": "Dates, locations and degree programs from the catalog stay as they are on this device. Its timetables are still offered."
+  },
+  "catalogSource": {
+    "de": "Quelle",
+    "en": "Source"
+  },
+  "catalogAddress": {
+    "de": "Katalog-URL…",
+    "en": "Catalog URL…"
+  },
+  "catalogAddressOwn": {
+    "de": "eigene",
+    "en": "custom"
+  },
+  "catalogAddressTitle": {
+    "de": "Katalog-URL",
+    "en": "Catalog URL"
+  },
+  "catalogAddressText": {
+    "de": "Woher die App den Katalog liest: die Adresse eines Ordners mit seiner index.json. Sie beginnt mit https:// (http:// nur auf diesem Computer). Ein anderer Server als der dieser Seite muss das per CORS-Header erlauben. Beim Wechsel werden die Daten des bisherigen Katalogs von diesem Gerät entfernt; deine eigenen Dateien bleiben.",
+    "en": "Where the app reads the catalog from: the address of a folder holding its index.json. It starts with https:// (http:// only on this computer). A server other than this site's has to allow it with CORS headers. Switching drops the previous catalog's data from this device; your own files stay."
+  },
+  "catalogAddressLabel": {
+    "de": "URL",
+    "en": "URL"
+  },
+  "catalogAddressInvalid": {
+    "de": "Gib eine vollständige Adresse ein, die mit https:// beginnt, ohne „?“, „#“ und Zugangsdaten. http:// geht nur für diesen Computer (localhost oder 127.0.0.1).",
+    "en": "Enter a full address starting with https://, without “?”, “#” or a login. http:// works only for this computer (localhost or 127.0.0.1)."
+  },
+  "catalogAddressDefault": {
+    "de": "Standard verwenden",
+    "en": "Use default"
+  },
+  "save": {
+    "de": "Speichern",
+    "en": "Save"
+  },
+  "catalogAddressSaved": {
+    "de": "Katalog-URL gespeichert.",
+    "en": "Catalog URL saved."
+  },
+  "catalogDatesUpdated": {
+    "de": "Globale Termine aus dem Katalog aktualisiert.",
+    "en": "Updated the global dates from the catalog."
+  },
+  "catalogDatesRemoved": {
+    "de": "Globale Termine aus dem Katalog entfernt.",
+    "en": "Global dates from the catalog removed."
+  },
+  "catalogLocationsUpdated": {
+    "de": "Rauminformationen aus dem Katalog aktualisiert.",
+    "en": "Room information updated from the catalog."
+  },
+  "catalogDegreeProgramsUpdated": {
+    "de": "Fächernamen aus dem Katalog aktualisiert.",
+    "en": "Subject names updated from the catalog."
+  },
+  "saveBackup": {
+    "de": "Sicherung speichern",
+    "en": "Save backup"
+  },
+  "loadBackup": {
+    "de": "Sicherung laden…",
+    "en": "Load backup…"
+  },
+  "backupHint": {
+    "de": "Eine Sicherung enthält deine Profile, Notizen, globalen Termine, eigenen Dateien und Katalog-Einstellungen.",
+    "en": "A backup holds your profiles, notes, global dates, own files and catalog settings."
+  },
+  "loadBackupTitle": {
+    "de": "Sicherung laden?",
+    "en": "Load backup?"
+  },
+  "loadBackupText": {
+    "de": "Profile jetzt: {{ current }}, in der Sicherung: {{ count }}. Die Sicherung ersetzt Profile, Notizen, globale Termine, eigene Dateien und Katalog-Einstellungen.",
+    "en": "Profiles now: {{ current }}, in the backup: {{ count }}. The backup replaces profiles, notes, global dates, own files and catalog settings."
+  },
+  "saveBackupFirst": {
+    "de": "Erst aktuelle Sicherung speichern",
+    "en": "Save current backup first"
+  },
+  "loadBackupConfirm": {
+    "de": "Laden und ersetzen",
+    "en": "Load and replace"
+  },
+  "loadBackupRefused": {
+    "de": "Dein Browser hat das Speichern der Sicherung abgelehnt. Es wurde nichts geändert.",
+    "en": "Your browser refused to store the backup. Nothing was changed."
+  },
+  "deleteData": {
+    "de": "Daten löschen…",
+    "en": "Delete data…"
+  },
+  "deleteDataTitle": {
+    "de": "Daten löschen",
+    "en": "Delete data"
+  },
+  "deleteDataText": {
+    "de": "Wähle, was von diesem Gerät gelöscht wird. Das lässt sich nicht rückgängig machen; die App startet danach neu.",
+    "en": "Choose what to delete from this device. This cannot be undone; the app starts again afterwards."
+  },
+  "deleteProfiles": {
+    "de": "Profile",
+    "en": "Profiles"
+  },
+  "deleteProfilesText": {
+    "de": "Alle Profile mit ihren Stundenplänen und ihrer Gruppenauswahl.",
+    "en": "Every profile with its timetables and group selection."
+  },
+  "deleteNotes": {
+    "de": "Notizen",
+    "en": "Notes"
+  },
+  "deleteNotesText": {
+    "de": "Deine Notizen.",
+    "en": "Your notes."
+  },
+  "deleteFiles": {
+    "de": "Termine, Standorte und Studiengänge",
+    "en": "Dates, locations and degree programs"
+  },
+  "deleteFilesText": {
+    "de": "Die Semestertermine und deine eigenen Standorte und Studiengänge.",
+    "en": "The semester dates and your own locations and degree programs."
+  },
+  "deleteCatalogCopies": {
+    "de": "Katalog-Zwischenspeicher",
+    "en": "Catalog cache"
+  },
+  "deleteCatalogCopiesText": {
+    "de": "Was aus dem Katalog geladen wurde; der Katalog liefert es wieder.",
+    "en": "What was downloaded from the catalog; the catalog hands it out again."
+  },
+  "deleteSettings": {
+    "de": "Einstellungen",
+    "en": "Settings"
+  },
+  "deleteSettingsText": {
+    "de": "Katalog-Modus und -URL (samt Katalog-Zwischenspeicher) und bereits gezeigte Hinweise.",
+    "en": "Catalog mode and URL (the catalog cache with them) and hints already shown."
+  },
+  "deleteAppFiles": {
+    "de": "Offline-App-Dateien",
+    "en": "Offline app files"
+  },
+  "deleteAppFilesText": {
+    "de": "Die App wird beim nächsten Start neu geladen; dafür braucht es eine Verbindung.",
+    "en": "The app is downloaded again on the next start; that needs a connection."
+  },
+  "deleteAppFilesOffline": {
+    "de": "Gerade bist du offline: Die App würde danach nicht mehr starten, bis du wieder eine Verbindung hast.",
+    "en": "You are offline: the app would not start again until you have a connection."
+  },
+  "deleteEverythingText": {
+    "de": "Alles ausgewählt: Dieses Gerät vergisst die App wie vor dem ersten Besuch.",
+    "en": "Everything selected: this device forgets the app, as on a first visit."
+  },
+  "deleteConfirm": {
+    "de": "Löschen",
+    "en": "Delete"
+  },
+  "deleteRefused": {
+    "de": "Dein Browser hat das Löschen abgelehnt.",
+    "en": "Your browser refused to delete the data."
+  },
+  "cancel": {
+    "de": "Abbrechen",
+    "en": "Cancel"
+  },
+  "importTitle": {
+    "de": "Profil importieren",
+    "en": "Import profile"
+  },
+  "importText": {
+    "de": "Füge einen Freigabelink ein oder wähle eine Profildatei. Der Import legt immer ein neues Profil an.",
+    "en": "Paste a share link or choose a profile file. The import always creates a new profile."
+  },
+  "importReviewText": {
+    "de": "Wähle, welche Stundenpläne importiert werden.",
+    "en": "Choose which timetables to import."
+  },
+  "importLink": {
+    "de": "Link",
+    "en": "Link"
+  },
+  "importLinkPlaceholder": {
+    "de": "Link einfügen…",
+    "en": "Paste link…"
+  },
+  "importLinkFound": {
+    "de": {
+      "one": "Link mit 1 Stundenplan erkannt",
+      "other": "Link mit {{ count }} Stundenplänen erkannt"
+    },
+    "en": {
+      "one": "Link with 1 timetable found",
+      "other": "Link with {{ count }} timetables found"
+    }
+  },
+  "importChooseFile": {
+    "de": "Profildatei wählen…",
+    "en": "Choose profile file…"
+  },
+  "next": {
+    "de": "Weiter",
+    "en": "Next"
+  },
+  "importBack": {
+    "de": "Zurück",
+    "en": "Back"
+  },
+  "importName": {
+    "de": "Name",
+    "en": "Name"
+  },
+  "importTimetables": {
+    "de": "Stundenpläne in diesem Profil",
+    "en": "Timetables in this profile"
+  },
+  "importNoTimetables": {
+    "de": "Dieser Link enthält keine Stundenpläne.",
+    "en": "This link holds no timetables."
+  },
+  "importFoundHere": {
+    "de": "Auf diesem Gerät als „{{ name }}“",
+    "en": "On this device as “{{ name }}”"
+  },
+  "importFoundInCatalog": {
+    "de": "Im Katalog als „{{ name }}“",
+    "en": "In the catalog as “{{ name }}”"
+  },
+  "importMissing": {
+    "de": "Stundenplandatei fehlt",
+    "en": "Timetable file missing"
+  },
+  "importCatalogLoading": {
+    "de": "Katalog wird geladen…",
+    "en": "Loading the catalog…"
+  },
+  "importMissingHint": {
+    "de": "Lass dir die fehlenden Dateien von der Person schicken, die dir den Link gegeben hat. Sie lädt sie über den Button neben dem Namen des Stundenplans herunter.",
+    "en": "Ask whoever sent you the link for the missing timetable files. They can download each one with the button next to the timetable's name."
+  },
+  "importUpload": {
+    "de": "Dateien hochladen",
+    "en": "Upload files"
+  },
+  "importConfirm": {
+    "de": "Importieren",
+    "en": "Import"
+  },
+  "importNotInLink": {
+    "de": "„{{ name }}“ gehört nicht zu diesem Link.",
+    "en": "“{{ name }}” does not belong to this link."
+  },
+  "importNotInLinkHint": {
+    "de": "Vielleicht ist es eine andere Fassung des Stundenplans.",
+    "en": "It may be a different version of the timetable."
+  },
+  "importNotImported": {
+    "de": {
+      "one": "{{ count }} Stundenplan konnte nicht importiert werden.",
+      "other": "{{ count }} Stundenpläne konnten nicht importiert werden."
+    },
+    "en": {
+      "one": "{{ count }} timetable could not be imported.",
+      "other": "{{ count }} timetables could not be imported."
+    }
+  },
+  "importOffline": {
+    "de": "Einige Stundenpläne fehlen auf diesem Gerät. Sie sind möglicherweise online verfügbar, sobald du wieder im Netz bist.",
+    "en": "Some timetables are missing on this device. They may be available online once you are back on the network."
+  },
+  "importDone": {
+    "de": "Profil „{{ name }}“ importiert.",
+    "en": "Profile “{{ name }}” imported."
+  },
+  "export": {
+    "de": "Export",
+    "en": "Export"
+  },
+  "exportCalendar": {
+    "de": "Kalender exportieren (.ics)",
+    "en": "Export calendar (.ics)"
+  },
+  "shareLink": {
+    "de": "Link",
+    "en": "Link"
+  },
+  "shareLinkHint": {
+    "de": "Link zum Teilen kopieren",
+    "en": "Copy share link"
+  },
+  "shareLinkCopied": {
+    "de": "Kopiert",
+    "en": "Copied"
+  },
+  "shareLinkTooLong": {
+    "de": "Die Auswahl ist zu lang für einen Link. Lade stattdessen die Profildatei herunter.",
+    "en": "The selection is too long for a link. Download the profile file instead."
+  },
+  "exportProfile": {
+    "de": "Profildatei herunterladen (.profile)",
+    "en": "Download profile file (.profile)"
+  },
+  "linkCopied": {
+    "de": "Link kopiert.",
+    "en": "Link copied."
+  },
+  "linkNotCopied": {
+    "de": "Link konnte nicht kopiert werden.",
+    "en": "Could not copy the link."
+  },
+  "profileSaved": {
+    "de": "Profildatei gespeichert.",
+    "en": "Profile file saved."
+  },
+  "sendFilesTitle": {
+    "de": "Diese Stundenpläne mitschicken",
+    "en": "Send these timetables too"
+  },
+  "sendFilesText": {
+    "de": "Diese Stundenpläne lassen sich über den Link allein nicht öffnen. Lade sie herunter und schick die Dateien zusammen mit dem Link.",
+    "en": "Your friend can't open these timetables from the link alone. Download them and send the files along with the link."
+  },
+  "sendFilesOwnCatalogText": {
+    "de": "Der Link enthält deine eigene Katalog-URL nicht. Schick die Dateien mit. Nur wer dieselbe Katalog-URL eingestellt hat, braucht die Stundenpläne aus diesem Katalog nicht.",
+    "en": "The link doesn't include your own catalog URL. Send the files along with it. Only friends who use the same catalog URL can do without the timetables from that catalog."
+  },
+  "sendFilesDownload": {
+    "de": "{{ name }}.timetable herunterladen",
+    "en": "Download {{ name }}.timetable"
+  },
+  "sendFilesCopyAnyway": {
+    "de": "Link trotzdem kopieren",
+    "en": "Copy link anyway"
+  },
+  "timetableSaved": {
+    "de": "Stundenplandatei gespeichert.",
+    "en": "Timetable file saved."
+  },
+  "skill": {
+    "de": "Mit KI erstellen…",
+    "en": "Create with AI…"
+  },
+  "skillHint": {
+    "de": "Ein KI-Skill macht aus den Unterlagen der Hochschule Dateien für diese App.",
+    "en": "An AI skill turns your university's documents into files for this app."
+  },
+  "skillTitle": {
+    "de": "Eigene Dateien mit KI erstellen",
+    "en": "Create own files with AI"
+  },
+  "skillText": {
+    "de": "Dieser KI-Skill macht aus den Unterlagen der Hochschule Dateien für diese App: aus einem Stundenplan-PDF eine .timetable-Datei, aus Abkürzungsliste, Modulhandbuch und Studienplan zusammen eine .degree-Datei je Studiengang, aus der Terminseite des Semesters Termine und aus der Standortseite Standorte. Eine .timetable-Datei lädst du unter „Stundenpläne hinzufügen“ hoch, alles andere in den Einstellungen unter „Eigene Dateien“.",
+    "en": "This AI skill turns the university's documents into files for this app: a timetable PDF into a .timetable file, the abbreviation list, module handbook and study plan together into a .degree file per degree program, the semester dates page into dates and the locations page into locations. Upload a .timetable file under “Add timetables”, everything else in Settings under “Own files”."
+  },
+  "skillStepClaude": {
+    "de": "Claude: claude.ai/plugins öffnen (oder Anpassen → Skills) und dort die Zip-Datei hochladen.",
+    "en": "Claude: open claude.ai/plugins (or Customize → Skills) and upload the zip there."
+  },
+  "skillStepOther": {
+    "de": "Andere KI-Apps mit Skill-Unterstützung: die Zip-Datei importieren.",
+    "en": "Other AI apps with skill support: import the zip."
+  },
+  "skillStepChat": {
+    "de": "Sonst: die Zip-Datei zusammen mit deinen Unterlagen an einen Chat anhängen.",
+    "en": "Otherwise: attach the zip to a chat together with your documents."
+  },
+  "skillCheck": {
+    "de": "KI kann Fehler machen. Der Skill fragt nach, statt zu raten, aber prüfe die Ergebnisse, bevor du dich darauf verlässt.",
+    "en": "AI can make mistakes. The skill asks instead of guessing, but check its results before you rely on them."
+  },
+  "skillDownload": {
+    "de": "Skill herunterladen",
+    "en": "Download skill"
+  },
+  "debugInfo": {
+    "de": "Debug-Info",
+    "en": "Debug info"
+  },
+  "debugTitle": {
+    "de": "Debug-Infos",
+    "en": "Debug info"
+  },
+  "debugText": {
+    "de": "Technische Angaben zu diesem Gerät und dieser App-Sitzung, für einen Fehlerbericht. Keine Namen und keine Notizen.",
+    "en": "Technical details about this device and this app session, for a bug report. No names and no notes."
+  },
+  "debugLoading": {
+    "de": "Wird gesammelt…",
+    "en": "Collecting…"
+  },
+  "copy": {
+    "de": "Kopieren",
+    "en": "Copy"
+  },
+  "debugCopied": {
+    "de": "Debug-Infos kopiert.",
+    "en": "Debug info copied."
+  },
+  "debugNotCopied": {
+    "de": "Kopieren fehlgeschlagen. Text markieren und von Hand kopieren.",
+    "en": "Could not copy. Select the text and copy it by hand."
+  }
+}
