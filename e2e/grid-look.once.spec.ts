@@ -122,6 +122,33 @@ test.describe("with the colours of a contrast theme", () => {
       expect(await groundOf(one)).not.toBe(ground);
   });
 
+  test("a class that a link of the notes leads to is still marked", async ({
+    app,
+  }) => {
+    await app.open({
+      profiles: PLAN_A,
+      notes: "Test @[2026-10-22 10:00 PHY Pr 2.1]",
+    });
+    const block = app.block("PHY Pr · 2.1");
+    const looks = () =>
+      block.evaluate((one) => {
+        const style = getComputedStyle(one);
+        return [
+          style.boxShadow,
+          style.outlineStyle,
+          style.borderTopWidth,
+          style.borderTopColor,
+          style.backgroundColor,
+        ].join();
+      });
+    await expect(block).toBeVisible();
+    const before = await looks();
+    await app.button(/^PHY Pr/, app.notes).click();
+    await expect
+      .poll(looks, { timeout: 1500, intervals: [50] })
+      .not.toBe(before);
+  });
+
   test("the calendar shows the week and today", async ({ app, page }) => {
     await app.open({ profiles: PLAN_A });
     await app.button(/KW 43/).click();

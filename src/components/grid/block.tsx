@@ -72,8 +72,12 @@ export function BlockButton(props: {
       isOpen()
         ? "outline-2 -outline-offset-1 outline-foreground"
         : "outline-none",
-      isLit() ? "z-3 ring-2 ring-foreground" : "z-2",
-      isRinged() && !isLit() ? "ring-1 ring-foreground/40" : "",
+      isLit()
+        ? "z-3 ring-2 ring-foreground forced-colors:not-focus-visible:outline-2 forced-colors:not-focus-visible:outline-[Highlight] forced-colors:not-focus-visible:outline-solid"
+        : "z-2",
+      isRinged() && !isLit()
+        ? `ring-1 ring-foreground/40 ${isOpen() ? "" : "forced-colors:not-focus-visible:outline-1 forced-colors:not-focus-visible:outline-[CanvasText] forced-colors:not-focus-visible:outline-solid"}`
+        : "",
       isDimmed() ? "opacity-30" : "",
     ].join(" ");
 
