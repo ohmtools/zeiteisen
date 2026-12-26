@@ -1,7 +1,10 @@
 import { cleanup } from "@solidjs/testing-library";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 
+import { frames } from "~/components/testing";
+// Fetched before the first test, not within its time
+import "~/components/ui/calendar";
 import type { Lesson } from "~/lib/model/lesson";
 import type { Profile } from "~/lib/model/profile";
 import { lesson, profile, timetable } from "~/lib/model/testing";
@@ -153,6 +156,45 @@ async function pressAndWait(pressed: Locator) {
   vi.advanceTimersByTime(1000);
   vi.useRealTimers();
 }
+
+describe.each([
+  [1000, 800],
+  [360, 700],
+])("the dates at %i × %i", (width, height) => {
+  const SEM = lesson("SEM", { days: ["2026-10-07", "2026-10-14"] });
+  const root = document.documentElement;
+  beforeEach(async () => {
+    await page.viewport(width, height);
+    await open(profile("Plan A", [timetable("Mine", [SEM])]), {
+      place: 0,
+      lesson: SEM,
+    });
+  });
+  afterEach(() => root.style.removeProperty("font-size"));
+  const topOf = (one: Locator) => one.element().getBoundingClientRect().top;
+  /** Pressed in the middle of what is in sight, it is still there afterwards. */
+  async function staysInPlace(pressed: Locator, rows: number) {
+    pressed.element().scrollIntoView({ block: "center" });
+    await frames();
+    for (const opening of document.getAnimations()) opening.finish();
+    const before = topOf(pressed);
+    await pressAndWait(pressed);
+    await expect.element(form.getByRole("listitem")).toHaveLength(rows);
+    await frames();
+    expect(Math.abs(topOf(pressed) - before)).toBeLessThan(2);
+  }
+
+  it("a press that adds or takes away one leaves the button and the calendar where they are", async () => {
+    await staysInPlace(button("Eine Woche später"), 3);
+    await button("Im Kalender wählen").click();
+    const day = form.getByRole("gridcell", {
+      name: "Freitag, 30. Oktober 2026",
+    });
+    await expect.element(day).toBeVisible();
+    await staysInPlace(day, 4);
+    await staysInPlace(day, 3);
+  });
+});
 
 const TWINS = [lesson("MA3"), lesson("MA3")];
 

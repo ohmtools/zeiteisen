@@ -30,6 +30,21 @@ export function DateList(props: { form: Form; offers: Offers }) {
     });
   const problem = () => props.form.problem("dates");
   let list: HTMLDivElement | undefined;
+  let calendarPlace!: HTMLDivElement;
+
+  /** The rows grow and shrink above what is pressed: it stays under the finger. */
+  const changeAbove = (pressed: HTMLElement, dates: DateFields[]) => {
+    const topOf = () => pressed.getBoundingClientRect().top;
+    const before = topOf();
+    props.form.change({ dates });
+    // Shown while the calendar still asks, its answer would count as none.
+    queueMicrotask(() => {
+      flush();
+      // On a phone's page the popup scrolls, elsewhere the form.
+      for (const scroller of ["form", "[data-popup-scroller]"])
+        pressed.closest(scroller)!.scrollTop += topOf() - before;
+    });
+  };
 
   const remove = (place: number) => {
     props.form.change({ dates: dates().toSpliced(place, 1) });
@@ -90,23 +105,24 @@ export function DateList(props: { form: Form; offers: Offers }) {
         data-adds=""
         data-refused={problem() && ""}
         aria-describedby={problemId}
-        onClick={() =>
-          props.form.change({
-            dates: [...dates(), nextDate(props.form.fields(), now().day)],
-          })
+        onClick={({ currentTarget }) =>
+          changeAbove(currentTarget, [
+            ...dates(),
+            nextDate(props.form.fields(), now().day),
+          ])
         }
       >
         <CalendarPlus />
         {text(dates().length > 0 ? "addDateWeekLater" : "addDate")}
       </Button>
       <Expand title={text("pickInCalendar")} icon={<CalendarRange />}>
-        <div class="min-h-64">
+        <div ref={calendarPlace} class="min-h-64">
           <Dynamic
             component={calendar()?.Calendar}
             mode="multiple"
             value={daysOf(dates())}
-            onValueChange={(days: string[]) =>
-              props.form.change({ dates: withDays(props.form.fields(), days) })
+            onValueChange={(picked: string[]) =>
+              changeAbove(calendarPlace, withDays(props.form.fields(), picked))
             }
             defaultMonth={daysOf(dates()).at(-1)?.slice(0, 7)}
             class="p-0"
