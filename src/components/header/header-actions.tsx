@@ -17,12 +17,7 @@ export function LockButton() {
     <FirstIconButton
       name={text(isLocked() ? "unlockProfile" : "lockProfile")}
       class={isLocked() ? "bg-accent" : ""}
-      onClick={() =>
-        void profiles.change((profile) => ({
-          ...profile,
-          isLocked: !profile.isLocked,
-        }))
-      }
+      onClick={profiles.toggleLock}
     >
       <Show when={isLocked()} fallback={<LockOpen />}>
         <Lock />

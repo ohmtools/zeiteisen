@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "lib": ["ESNext", "WebWorker"],
+    "isolatedModules": true,
+    "noEmit": true,
+    "types": []
+  }
+}

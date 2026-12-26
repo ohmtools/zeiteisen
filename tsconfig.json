@@ -5,8 +5,12 @@
     "jsxImportSource": "@solidjs/web",
     "isolatedModules": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true,
-    "types": ["vite/client", "vite-plugin-pwa/vanillajs", "node"],
-    "paths": { "~/*": ["./src/*"] }
-  }
+    "types": ["vite/client", "node"],
+    "paths": {
+      "~/*": ["./src/*"]
+    }
+  },
+  "exclude": ["node_modules", "dist", "worker/worker.ts"]
 }

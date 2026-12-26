@@ -1,13 +1,13 @@
 {
   "name": "zeiteisen",
-  "version": "2.3.217",
+  "version": "2.3.218",
   "private": true,
   "license": "BSD-3-Clause",
   "type": "module",
   "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "vite",
-    "build": "bun check && vite build",
+    "build": "bun check && bun check -p worker && vite build",
     "serve": "vite preview",
     "test": "vitest",
     "test:e2e": "NODE_ENV=development vite build --mode development && playwright test",
