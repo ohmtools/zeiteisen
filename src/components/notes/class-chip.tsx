@@ -73,7 +73,7 @@ export function ClassChip(props: { line: Line; piece: ClassPiece; at: Spot }) {
           });
       }}
       class={[
-        "mt-0.5 inline-flex h-5 max-w-full items-center gap-1 rounded-sm border px-1.5 align-top text-xs leading-none select-none hover:brightness-97 md:mt-px md:h-[18px] dark:hover:brightness-125",
+        "mt-0.5 inline-flex h-5 max-w-full items-center gap-1 rounded-sm border px-1.5 align-top text-xs leading-none select-none hover:brightness-97 md:mt-px md:h-4.5 dark:hover:brightness-125",
         look(),
       ]}
     >
@@ -85,7 +85,14 @@ export function ClassChip(props: { line: Line; piece: ClassPiece; at: Spot }) {
           <Unlink class="size-3 shrink-0" />
         </Show>
       </Show>
-      <span class={["min-w-0 truncate py-px font-semibold", struck()]}>
+      <span
+        class={[
+          "min-w-0 truncate py-px font-semibold",
+          // A single date is only shortened once nothing of the name is left.
+          { "shrink-9999": !chip().isRepeated },
+          struck(),
+        ]}
+      >
         {chip().name}
       </span>
       <Show when={chip().kinds.length > 0}>
@@ -98,13 +105,7 @@ export function ClassChip(props: { line: Line; piece: ClassPiece; at: Spot }) {
         <Repeat class="size-3 shrink-0" />
       </Show>
       <Show when={chip().dates}>
-        <span
-          class={[
-            "font-mono",
-            chip().isRepeated ? "min-w-0 truncate" : "shrink-0",
-            struck(),
-          ]}
-        >
+        <span class={["min-w-0 truncate font-mono", struck()]}>
           {chip().dates}
         </span>
       </Show>

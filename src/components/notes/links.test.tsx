@@ -5,7 +5,7 @@ import { page, userEvent } from "vitest/browser";
 import { frames, onWednesday } from "~/components/testing";
 import { lesson } from "~/lib/model/testing";
 import { chooseLanguage } from "~/state/language";
-import { face, openNotes, planOf, stored } from "./testing";
+import { face, openNotes, planOf, stored, withLetters } from "./testing";
 
 onWednesday();
 
@@ -157,5 +157,26 @@ it.each(["de", "en"] as const)(
         };
       })
       .toEqual({ isBelowField: true, isInPopup: true, isBesideReason: true });
+  },
+);
+
+it.each([16, 24, 32])(
+  "with letters of %i px a class stays in its frame",
+  async (letters) => {
+    withLetters(letters);
+    await openNotes(
+      "- [ ] Blatt @[2026-10-22 08:00 MA3 SU] und @[MA3 2026-10-22+]",
+    );
+    for (const chip of button(/^MA3/).elements()) {
+      const frame = chip.getBoundingClientRect();
+      const line = parseFloat(getComputedStyle(chip.parentElement!).lineHeight);
+      expect(frame.height).toBeLessThan(line);
+      for (const part of chip.children) {
+        const box = part.getBoundingClientRect();
+        expect(box.top).toBeGreaterThanOrEqual(frame.top);
+        expect(box.bottom).toBeLessThanOrEqual(frame.bottom);
+        expect(box.right).toBeLessThanOrEqual(frame.right);
+      }
+    }
   },
 );

@@ -201,7 +201,7 @@ function DateButton(props: {
         </Show>
       </span>
       <Show when={props.saysTime}>
-        <span class="text-[10px]">{clockText(props.date.start)}</span>
+        <span class="text-[0.625rem]">{clockText(props.date.start)}</span>
       </Show>
       <Show when={props.isInNotes}>
         <StickyNote
