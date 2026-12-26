@@ -170,6 +170,40 @@ test.describe("the header", () => {
     );
   });
 
+  for (const [percent, viewport] of [
+    [150, { width: 240, height: 493 }],
+    [200, { width: 180, height: 370 }],
+  ] as const)
+    // All sizes there grow with the text: that is the same as a phone of 360 px that shrinks.
+    test(`names the profile beside its buttons on a phone with text of ${percent} %`, async ({
+      app,
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await app.open({ profiles: [profile("Plan A", [BEI3])] });
+      const boxes = [];
+      for (const name of [
+        "Plan A: Profil wechseln und exportieren",
+        say.lock,
+        say.groups,
+        say.notes,
+        say.settings,
+      ]) {
+        await expect(app.button(name)).toBeInViewport({ ratio: 1 });
+        boxes.push(await boxOf(app, name));
+      }
+      for (const [i, box] of boxes.entries())
+        if (i)
+          expect(box.x).toBeGreaterThanOrEqual(
+            boxes[i - 1].x + boxes[i - 1].width,
+          );
+      expect(
+        await page
+          .getByText("Plan A", { exact: true })
+          .evaluate((name) => name.scrollWidth <= name.clientWidth),
+      ).toBe(true);
+    });
+
   test("names the app on a phone as long as there is no profile to name", async ({
     app,
     page,

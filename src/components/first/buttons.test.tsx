@@ -37,7 +37,9 @@ test("the first load's buttons look as the design's", () => {
   ));
   for (const look of all)
     expect(looks(look)).toEqual(looks(`${look} of the design`));
-  expect(looks("Icon")).toEqual(looks("Icon of the design"));
+  expect(looks("Icon").filter((name) => !name.startsWith("max-["))).toEqual(
+    looks("Icon of the design"),
+  );
 });
 
 test("an icon button says its name as a tooltip, and a press still counts", async () => {

@@ -6,7 +6,7 @@ import header from "~/lib/texts/header.json";
 const text = textsOf(header);
 
 /** `public/logo.svg`, cropped to the glyph and without its shadow; its white parts in the colour of the text */
-function Logo() {
+function Logo(props: { class?: string }) {
   const id = createUniqueId();
   const gradient = (name: string, from: string, to: string) => (
     <linearGradient id={`${id}-${name}`} x1="0" y1="0" x2="0" y2="1">
@@ -18,7 +18,7 @@ function Logo() {
   return (
     <svg
       viewBox="64 58 384 384"
-      class="size-7 shrink-0"
+      class={["size-7 shrink-0", props.class]}
       fill="currentColor"
       aria-hidden="true"
     >
@@ -61,7 +61,7 @@ function Logo() {
 /** The name gives way to the profile's where there is little room. */
 export const Brand = (props: { isAlone: boolean }) => (
   <>
-    <Logo />
+    <Logo class={props.isAlone ? "" : "max-[18rem]:hidden"} />
     <span
       class={[
         "font-heading text-base font-semibold whitespace-nowrap",

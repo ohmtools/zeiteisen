@@ -23,7 +23,7 @@ export function ProfileButton() {
       }
     >
       <span class="truncate font-semibold">{profiles.open().name}</span>
-      <ChevronsUpDown class="text-muted-foreground" />
+      <ChevronsUpDown class="text-muted-foreground max-[13rem]:hidden" />
     </FirstButton>
   );
 }
