@@ -1,0 +1,2073 @@
+{
+ "about": "What the picker offers. `catalog`: the timetables by path below timetables/, without \".timetable\"; `modified` for all of them. `into`: the profile they are for, else a new one. `uploaded`, `empty`: added in the dialog, by number from 0. `picked`: \"<path>\" of the catalog, \"<profile>: <name>\", \"upload n\", \"empty n\", \"uploads\": all of them, one after the other, as after uploading. `expected`: the sections; `status`: the second line; `blocked`: cannot be picked; `adds`: the names of what is picked",
+ "cases": [
+  {
+   "name": "nothing to choose from",
+   "given": {},
+   "expected": {
+    "de": {
+     "sections": [],
+     "adds": []
+    },
+    "en": {
+     "sections": [],
+     "adds": []
+    }
+   }
+  },
+  {
+   "name": "only the profile's own: nothing to choose from",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "M1",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "into": "P"
+   },
+   "expected": {
+    "de": {
+     "sections": [],
+     "adds": []
+    },
+    "en": {
+     "sections": [],
+     "adds": []
+    }
+   }
+  },
+  {
+   "name": "the catalog by folder, files without one first",
+   "given": {
+    "catalog": {
+     "EI/BEI10": [
+      {
+       "repeat": {
+        "type": "A",
+        "day": "monday",
+        "professor": "",
+        "location": "",
+        "startTime": {
+         "hour": 8,
+         "minute": 0
+        },
+        "endTime": {
+         "hour": 9,
+         "minute": 0
+        }
+       },
+       "name": "M1",
+       "kind": [
+        "SU"
+       ],
+       "onDemand": false
+      }
+     ],
+     "EI/BEI9": [
+      {
+       "repeat": {
+        "type": "A",
+        "day": "monday",
+        "professor": "",
+        "location": "",
+        "startTime": {
+         "hour": 8,
+         "minute": 0
+        },
+        "endTime": {
+         "hour": 9,
+         "minute": 0
+        }
+       },
+       "name": "PH",
+       "kind": [
+        "SU"
+       ],
+       "onDemand": false
+      },
+      {
+       "repeat": {
+        "type": "A",
+        "day": "monday",
+        "professor": "",
+        "location": "",
+        "startTime": {
+         "hour": 8,
+         "minute": 0
+        },
+        "endTime": {
+         "hour": 9,
+         "minute": 0
+        }
+       },
+       "name": "PH",
+       "kind": [
+        "Pr"
+       ],
+       "group": {
+        "category": 2,
+        "index": 1
+       },
+       "onDemand": false
+      }
+     ],
+     "Frei": [
+      {
+       "repeat": {
+        "type": "A",
+        "day": "monday",
+        "professor": "",
+        "location": "",
+        "startTime": {
+         "hour": 8,
+         "minute": 0
+        },
+        "endTime": {
+         "hour": 9,
+         "minute": 0
+        }
+       },
+       "name": "TM",
+       "kind": [
+        "SU"
+       ],
+       "onDemand": false
+      }
+     ],
+     "WS 26/ME/BME3": [
+      {
+       "repeat": {
+        "type": "A",
+        "day": "monday",
+        "professor": "",
+        "location": "",
+        "startTime": {
+         "hour": 8,
+         "minute": 0
+        },
+        "endTime": {
+         "hour": 9,
+         "minute": 0
+        }
+       },
+       "name": "X",
+       "kind": [
+        "SU"
+       ],
+       "onDemand": false
+      }
+     ],
+     "ME/BME1": [
+      {
+       "repeat": {
+        "type": "A",
+        "day": "monday",
+        "professor": "",
+        "location": "",
+        "startTime": {
+         "hour": 8,
+         "minute": 0
+        },
+        "endTime": {
+         "hour": 9,
+         "minute": 0
+        }
+       },
+       "name": "Y",
+       "kind": [
+        "SU"
+       ],
+       "onDemand": false
+      }
+     ]
+    }
+   },
+   "expected": {
+    "de": {
+     "sections": [
+      {
+       "title": "Katalog",
+       "rows": [
+        {
+         "name": "Frei",
+         "status": "Katalog"
+        }
+       ]
+      },
+      {
+       "title": "Katalog · EI",
+       "rows": [
+        {
+         "name": "BEI9",
+         "status": "Katalog"
+        },
+        {
+         "name": "BEI10",
+         "status": "Katalog"
+        }
+       ]
+      },
+      {
+       "title": "Katalog · ME",
+       "rows": [
+        {
+         "name": "BME1",
+         "status": "Katalog"
+        }
+       ]
+      },
+      {
+       "title": "Katalog · WS 26/ME",
+       "rows": [
+        {
+         "name": "BME3",
+         "status": "Katalog"
+        }
+       ]
+      }
+     ],
+     "adds": []
+    },
+    "en": {
+     "sections": [
+      {
+       "title": "Catalog",
+       "rows": [
+        {
+         "name": "Frei",
+         "status": "Catalog"
+        }
+       ]
+      },
+      {
+       "title": "Catalog · EI",
+       "rows": [
+        {
+         "name": "BEI9",
+         "status": "Catalog"
+        },
+        {
+         "name": "BEI10",
+         "status": "Catalog"
+        }
+       ]
+      },
+      {
+       "title": "Catalog · ME",
+       "rows": [
+        {
+         "name": "BME1",
+         "status": "Catalog"
+        }
+       ]
+      },
+      {
+       "title": "Catalog · WS 26/ME",
+       "rows": [
+        {
+         "name": "BME3",
+         "status": "Catalog"
+        }
+       ]
+      }
+     ],
+     "adds": []
+    }
+   }
+  },
+  {
+   "name": "what was added here first, then the catalog, then other profiles",
+   "given": {
+    "catalog": {
+     "EI/BEI3": [
+      {
+       "repeat": {
+        "type": "A",
+        "day": "monday",
+        "professor": "",
+        "location": "",
+        "startTime": {
+         "hour": 8,
+         "minute": 0
+        },
+        "endTime": {
+         "hour": 9,
+         "minute": 0
+        }
+       },
+       "name": "M1",
+       "kind": [
+        "SU"
+       ],
+       "onDemand": false
+      }
+     ]
+    },
+    "profiles": [
+     {
+      "name": "Zoe",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "M1",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": false
+          }
+         ]
+        }
+       },
+       {
+        "name": "Eigen",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "PH",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "PH",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": false
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "Anna",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "Eigen",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "PH",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "PH",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "into": "P",
+    "uploaded": [
+     {
+      "name": "Hoch",
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "TM",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ]
+     }
+    ],
+    "empty": 2
+   },
+   "expected": {
+    "de": {
+     "sections": [
+      {
+       "title": null,
+       "rows": [
+        {
+         "name": "Neuer Stundenplan",
+         "status": "Leer, zum selbst Befüllen"
+        },
+        {
+         "name": "Neuer Stundenplan",
+         "status": "Leer, zum selbst Befüllen"
+        },
+        {
+         "name": "Hoch",
+         "status": "Hochgeladene Datei"
+        }
+       ]
+      },
+      {
+       "title": "Katalog · EI",
+       "rows": [
+        {
+         "name": "BEI3",
+         "status": "Katalog"
+        }
+       ]
+      },
+      {
+       "title": "Aus anderen Profilen",
+       "rows": [
+        {
+         "name": "BEI3",
+         "status": "Kopie aus „Zoe“ · 0 von 1 gewählt"
+        },
+        {
+         "name": "Eigen",
+         "status": "Kopie aus „Anna“ · 2 von 2 gewählt"
+        },
+        {
+         "name": "Eigen",
+         "status": "Kopie aus „Zoe“ · 1 von 2 gewählt"
+        }
+       ]
+      }
+     ],
+     "adds": []
+    },
+    "en": {
+     "sections": [
+      {
+       "title": null,
+       "rows": [
+        {
+         "name": "New timetable",
+         "status": "Empty, fill it in yourself"
+        },
+        {
+         "name": "New timetable",
+         "status": "Empty, fill it in yourself"
+        },
+        {
+         "name": "Hoch",
+         "status": "Uploaded file"
+        }
+       ]
+      },
+      {
+       "title": "Catalog · EI",
+       "rows": [
+        {
+         "name": "BEI3",
+         "status": "Catalog"
+        }
+       ]
+      },
+      {
+       "title": "From other profiles",
+       "rows": [
+        {
+         "name": "BEI3",
+         "status": "Copy from “Zoe” · 0 of 1 picked"
+        },
+        {
+         "name": "Eigen",
+         "status": "Copy from “Anna” · 2 of 2 picked"
+        },
+        {
+         "name": "Eigen",
+         "status": "Copy from “Zoe” · 1 of 2 picked"
+        }
+       ]
+      }
+     ],
+     "adds": []
+    }
+   }
+  },
+  {
+   "name": "a new profile: every profile is offered",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "M1",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "de": {
+     "sections": [
+      {
+       "title": "Aus anderen Profilen",
+       "rows": [
+        {
+         "name": "BEI3",
+         "status": "Kopie aus „P“ · 1 von 1 gewählt"
+        }
+       ]
+      }
+     ],
+     "adds": []
+    },
+    "en": {
+     "sections": [
+      {
+       "title": "From other profiles",
+       "rows": [
+        {
+         "name": "BEI3",
+         "status": "Copy from “P” · 1 of 1 picked"
+        }
+       ]
+      }
+     ],
+     "adds": []
+    }
+   }
+  },
+  {
+   "name": "content the profile holds, under whatever name",
+   "given": {
+    "catalog": {
+     "EI/BEI3": [
+      {
+       "repeat": {
+        "type": "A",
+        "day": "monday",
+        "professor": "",
+        "location": "",
+        "startTime": {
+         "hour": 8,
+         "minute": 0
+        },
+        "endTime": {
+         "hour": 9,
+         "minute": 0
+        }
+       },
+       "name": "M1",
+       "kind": [
+        "SU"
+       ],
+       "onDemand": false
+      }
+     ]
+    },
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "Umbenannt",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "M1",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": false
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "Q",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "Q3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "M1",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "into": "P"
+   },
+   "expected": {
+    "de": {
+     "sections": [
+      {
+       "title": "Katalog · EI",
+       "rows": [
+        {
+         "name": "BEI3",
+         "status": "Schon im Profil",
+         "blocked": true
+        }
+       ]
+      },
+      {
+       "title": "Aus anderen Profilen",
+       "rows": [
+        {
+         "name": "Q3",
+         "status": "Schon im Profil",
+         "blocked": true
+        }
+       ]
+      }
+     ],
+     "adds": []
+    },
+    "en": {
+     "sections": [
+      {
+       "title": "Catalog · EI",
+       "rows": [
+        {
+         "name": "BEI3",
+         "status": "Already in the profile",
+         "blocked": true
+        }
+       ]
+      },
+      {
+       "title": "From other profiles",
+       "rows": [
+        {
+         "name": "Q3",
+         "status": "Already in the profile",
+         "blocked": true
+        }
+       ]
+      }
+     ],
+     "adds": []
+    }
+   }
+  },
+  {
+   "name": "picking one blocks the same content elsewhere",
+   "given": {
+    "catalog": {
+     "EI/BEI3": [
+      {
+       "repeat": {
+        "type": "A",
+        "day": "monday",
+        "professor": "",
+        "location": "",
+        "startTime": {
+         "hour": 8,
+         "minute": 0
+        },
+        "endTime": {
+         "hour": 9,
+         "minute": 0
+        }
+       },
+       "name": "M1",
+       "kind": [
+        "SU"
+       ],
+       "onDemand": false
+      }
+     ],
+     "EI/Kopie": [
+      {
+       "repeat": {
+        "type": "A",
+        "day": "monday",
+        "professor": "",
+        "location": "",
+        "startTime": {
+         "hour": 8,
+         "minute": 0
+        },
+        "endTime": {
+         "hour": 9,
+         "minute": 0
+        }
+       },
+       "name": "M1",
+       "kind": [
+        "SU"
+       ],
+       "onDemand": false
+      }
+     ]
+    },
+    "profiles": [
+     {
+      "name": "Q",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "Q3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "M1",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "picked": [
+     "EI/BEI3"
+    ]
+   },
+   "expected": {
+    "de": {
+     "sections": [
+      {
+       "title": "Katalog · EI",
+       "rows": [
+        {
+         "name": "BEI3",
+         "status": "Katalog"
+        },
+        {
+         "name": "Kopie",
+         "status": "Katalog",
+         "blocked": true
+        }
+       ]
+      },
+      {
+       "title": "Aus anderen Profilen",
+       "rows": [
+        {
+         "name": "Q3",
+         "status": "Kopie aus „Q“ · 1 von 1 gewählt",
+         "blocked": true
+        }
+       ]
+      }
+     ],
+     "adds": [
+      "BEI3"
+     ]
+    },
+    "en": {
+     "sections": [
+      {
+       "title": "Catalog · EI",
+       "rows": [
+        {
+         "name": "BEI3",
+         "status": "Catalog"
+        },
+        {
+         "name": "Kopie",
+         "status": "Catalog",
+         "blocked": true
+        }
+       ]
+      },
+      {
+       "title": "From other profiles",
+       "rows": [
+        {
+         "name": "Q3",
+         "status": "Copy from “Q” · 1 of 1 picked",
+         "blocked": true
+        }
+       ]
+      }
+     ],
+     "adds": [
+      "BEI3"
+     ]
+    }
+   }
+  },
+  {
+   "name": "an empty timetable blocks nothing",
+   "given": {
+    "empty": 2,
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "Leer",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [],
+         "extra": []
+        }
+       }
+      ]
+     }
+    ],
+    "into": "P",
+    "picked": [
+     "empty 0",
+     "empty 1"
+    ]
+   },
+   "expected": {
+    "de": {
+     "sections": [
+      {
+       "title": null,
+       "rows": [
+        {
+         "name": "Neuer Stundenplan",
+         "status": "Leer, zum selbst Befüllen"
+        },
+        {
+         "name": "Neuer Stundenplan",
+         "status": "Leer, zum selbst Befüllen · wird hinzugefügt als „Neuer Stundenplan 2“"
+        }
+       ]
+      }
+     ],
+     "adds": [
+      "Neuer Stundenplan",
+      "Neuer Stundenplan 2"
+     ]
+    },
+    "en": {
+     "sections": [
+      {
+       "title": null,
+       "rows": [
+        {
+         "name": "New timetable",
+         "status": "Empty, fill it in yourself"
+        },
+        {
+         "name": "New timetable",
+         "status": "Empty, fill it in yourself · added as “New timetable 2”"
+        }
+       ]
+      }
+     ],
+     "adds": [
+      "New timetable",
+      "New timetable 2"
+     ]
+    }
+   }
+  },
+  {
+   "name": "the name it gets, where another one has it",
+   "given": {
+    "catalog": {
+     "EI/BEI3": [
+      {
+       "repeat": {
+        "type": "A",
+        "day": "monday",
+        "professor": "",
+        "location": "",
+        "startTime": {
+         "hour": 8,
+         "minute": 0
+        },
+        "endTime": {
+         "hour": 9,
+         "minute": 0
+        }
+       },
+       "name": "M1",
+       "kind": [
+        "SU"
+       ],
+       "onDemand": false
+      }
+     ]
+    },
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "bei3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "TM",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "Q",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "PH",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "PH",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "into": "P",
+    "uploaded": [
+     {
+      "name": "BEI3",
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Z",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ]
+     }
+    ],
+    "picked": [
+     "EI/BEI3",
+     "Q: BEI3",
+     "upload 0"
+    ]
+   },
+   "expected": {
+    "de": {
+     "sections": [
+      {
+       "title": null,
+       "rows": [
+        {
+         "name": "BEI3",
+         "status": "Hochgeladene Datei · wird hinzugefügt als „BEI3 4“"
+        }
+       ]
+      },
+      {
+       "title": "Katalog · EI",
+       "rows": [
+        {
+         "name": "BEI3",
+         "status": "Katalog · wird hinzugefügt als „BEI3 2“"
+        }
+       ]
+      },
+      {
+       "title": "Aus anderen Profilen",
+       "rows": [
+        {
+         "name": "BEI3",
+         "status": "Kopie aus „Q“ · 2 von 2 gewählt · wird hinzugefügt als „BEI3 3“"
+        }
+       ]
+      }
+     ],
+     "adds": [
+      "BEI3 2",
+      "BEI3 3",
+      "BEI3 4"
+     ]
+    },
+    "en": {
+     "sections": [
+      {
+       "title": null,
+       "rows": [
+        {
+         "name": "BEI3",
+         "status": "Uploaded file · added as “BEI3 4”"
+        }
+       ]
+      },
+      {
+       "title": "Catalog · EI",
+       "rows": [
+        {
+         "name": "BEI3",
+         "status": "Catalog · added as “BEI3 2”"
+        }
+       ]
+      },
+      {
+       "title": "From other profiles",
+       "rows": [
+        {
+         "name": "BEI3",
+         "status": "Copy from “Q” · 2 of 2 picked · added as “BEI3 3”"
+        }
+       ]
+      }
+     ],
+     "adds": [
+      "BEI3 2",
+      "BEI3 3",
+      "BEI3 4"
+     ]
+    }
+   }
+  },
+  {
+   "name": "a name of the catalog that cannot be a file's name",
+   "given": {
+    "catalog": {
+     "EI/a:b": [
+      {
+       "repeat": {
+        "type": "A",
+        "day": "monday",
+        "professor": "",
+        "location": "",
+        "startTime": {
+         "hour": 8,
+         "minute": 0
+        },
+        "endTime": {
+         "hour": 9,
+         "minute": 0
+        }
+       },
+       "name": "M1",
+       "kind": [
+        "SU"
+       ],
+       "onDemand": false
+      }
+     ]
+    },
+    "picked": [
+     "EI/a:b"
+    ]
+   },
+   "expected": {
+    "de": {
+     "sections": [
+      {
+       "title": "Katalog · EI",
+       "rows": [
+        {
+         "name": "a:b",
+         "status": "Katalog · wird hinzugefügt als „a-b“"
+        }
+       ]
+      }
+     ],
+     "adds": [
+      "a-b"
+     ]
+    },
+    "en": {
+     "sections": [
+      {
+       "title": "Catalog · EI",
+       "rows": [
+        {
+         "name": "a:b",
+         "status": "Catalog · added as “a-b”"
+        }
+       ]
+      }
+     ],
+     "adds": [
+      "a-b"
+     ]
+    }
+   }
+  },
+  {
+   "name": "search: spaces and case do not count, what was added here stays",
+   "given": {
+    "catalog": {
+     "EI/BEI3": [
+      {
+       "repeat": {
+        "type": "A",
+        "day": "monday",
+        "professor": "",
+        "location": "",
+        "startTime": {
+         "hour": 8,
+         "minute": 0
+        },
+        "endTime": {
+         "hour": 9,
+         "minute": 0
+        }
+       },
+       "name": "M1",
+       "kind": [
+        "SU"
+       ],
+       "onDemand": false
+      }
+     ],
+     "EI/BEI5": [
+      {
+       "repeat": {
+        "type": "A",
+        "day": "monday",
+        "professor": "",
+        "location": "",
+        "startTime": {
+         "hour": 8,
+         "minute": 0
+        },
+        "endTime": {
+         "hour": 9,
+         "minute": 0
+        }
+       },
+       "name": "PH",
+       "kind": [
+        "SU"
+       ],
+       "onDemand": false
+      },
+      {
+       "repeat": {
+        "type": "A",
+        "day": "monday",
+        "professor": "",
+        "location": "",
+        "startTime": {
+         "hour": 8,
+         "minute": 0
+        },
+        "endTime": {
+         "hour": 9,
+         "minute": 0
+        }
+       },
+       "name": "PH",
+       "kind": [
+        "Pr"
+       ],
+       "group": {
+        "category": 2,
+        "index": 1
+       },
+       "onDemand": false
+      }
+     ]
+    },
+    "profiles": [
+     {
+      "name": "Q",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "Mein bei3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "TM",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       },
+       {
+        "name": "Anderer",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "TM",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "uploaded": [
+     {
+      "name": "Hoch",
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Z",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ]
+     }
+    ],
+    "empty": 1,
+    "search": " BEI3 "
+   },
+   "expected": {
+    "de": {
+     "sections": [
+      {
+       "title": null,
+       "rows": [
+        {
+         "name": "Neuer Stundenplan",
+         "status": "Leer, zum selbst Befüllen"
+        },
+        {
+         "name": "Hoch",
+         "status": "Hochgeladene Datei"
+        }
+       ]
+      },
+      {
+       "title": "Katalog · EI",
+       "rows": [
+        {
+         "name": "BEI3",
+         "status": "Katalog"
+        }
+       ]
+      },
+      {
+       "title": "Aus anderen Profilen",
+       "rows": [
+        {
+         "name": "Mein bei3",
+         "status": "Kopie aus „Q“ · 1 von 1 gewählt"
+        }
+       ]
+      }
+     ],
+     "adds": []
+    },
+    "en": {
+     "sections": [
+      {
+       "title": null,
+       "rows": [
+        {
+         "name": "New timetable",
+         "status": "Empty, fill it in yourself"
+        },
+        {
+         "name": "Hoch",
+         "status": "Uploaded file"
+        }
+       ]
+      },
+      {
+       "title": "Catalog · EI",
+       "rows": [
+        {
+         "name": "BEI3",
+         "status": "Catalog"
+        }
+       ]
+      },
+      {
+       "title": "From other profiles",
+       "rows": [
+        {
+         "name": "Mein bei3",
+         "status": "Copy from “Q” · 1 of 1 picked"
+        }
+       ]
+      }
+     ],
+     "adds": []
+    }
+   }
+  },
+  {
+   "name": "search: a folder is not searched",
+   "given": {
+    "catalog": {
+     "BEI/Plan": [
+      {
+       "repeat": {
+        "type": "A",
+        "day": "monday",
+        "professor": "",
+        "location": "",
+        "startTime": {
+         "hour": 8,
+         "minute": 0
+        },
+        "endTime": {
+         "hour": 9,
+         "minute": 0
+        }
+       },
+       "name": "M1",
+       "kind": [
+        "SU"
+       ],
+       "onDemand": false
+      }
+     ]
+    },
+    "search": "bei"
+   },
+   "expected": {
+    "de": {
+     "sections": [],
+     "adds": []
+    },
+    "en": {
+     "sections": [],
+     "adds": []
+    }
+   }
+  },
+  {
+   "name": "search: nothing found",
+   "given": {
+    "catalog": {
+     "EI/BEI3": [
+      {
+       "repeat": {
+        "type": "A",
+        "day": "monday",
+        "professor": "",
+        "location": "",
+        "startTime": {
+         "hour": 8,
+         "minute": 0
+        },
+        "endTime": {
+         "hour": 9,
+         "minute": 0
+        }
+       },
+       "name": "M1",
+       "kind": [
+        "SU"
+       ],
+       "onDemand": false
+      }
+     ]
+    },
+    "search": "xyz"
+   },
+   "expected": {
+    "de": {
+     "sections": [],
+     "adds": []
+    },
+    "en": {
+     "sections": [],
+     "adds": []
+    }
+   }
+  },
+  {
+   "name": "the day the catalog's file changed",
+   "given": {
+    "catalog": {
+     "EI/BEI3": [
+      {
+       "repeat": {
+        "type": "A",
+        "day": "monday",
+        "professor": "",
+        "location": "",
+        "startTime": {
+         "hour": 8,
+         "minute": 0
+        },
+        "endTime": {
+         "hour": 9,
+         "minute": 0
+        }
+       },
+       "name": "M1",
+       "kind": [
+        "SU"
+       ],
+       "onDemand": false
+      }
+     ]
+    },
+    "modified": "2026-10-05T19:03:20.336Z"
+   },
+   "expected": {
+    "de": {
+     "sections": [
+      {
+       "title": "Katalog · EI",
+       "rows": [
+        {
+         "name": "BEI3",
+         "status": "Katalog · geändert 05.10.2026"
+        }
+       ]
+      }
+     ],
+     "adds": []
+    },
+    "en": {
+     "sections": [
+      {
+       "title": "Catalog · EI",
+       "rows": [
+        {
+         "name": "BEI3",
+         "status": "Catalog · changed Oct 5, 2026"
+        }
+       ]
+      }
+     ],
+     "adds": []
+    }
+   }
+  },
+  {
+   "name": "uploads are picked at once, but not the same content twice",
+   "given": {
+    "uploaded": [
+     {
+      "name": "A",
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "M1",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PH",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PH",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       }
+      ]
+     },
+     {
+      "name": "C",
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PH",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PH",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       }
+      ]
+     }
+    ],
+    "picked": [
+     "uploads"
+    ]
+   },
+   "expected": {
+    "de": {
+     "sections": [
+      {
+       "title": null,
+       "rows": [
+        {
+         "name": "A",
+         "status": "Hochgeladene Datei"
+        },
+        {
+         "name": "B",
+         "status": "Hochgeladene Datei"
+        },
+        {
+         "name": "C",
+         "status": "Hochgeladene Datei",
+         "blocked": true
+        }
+       ]
+      }
+     ],
+     "adds": [
+      "A",
+      "B"
+     ]
+    },
+    "en": {
+     "sections": [
+      {
+       "title": null,
+       "rows": [
+        {
+         "name": "A",
+         "status": "Uploaded file"
+        },
+        {
+         "name": "B",
+         "status": "Uploaded file"
+        },
+        {
+         "name": "C",
+         "status": "Uploaded file",
+         "blocked": true
+        }
+       ]
+      }
+     ],
+     "adds": [
+      "A",
+      "B"
+     ]
+    }
+   }
+  }
+ ]
+}

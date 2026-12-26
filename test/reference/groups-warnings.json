@@ -1,0 +1,3360 @@
+{
+ "about": "A timetable as stored; the warnings below its categories, from top to bottom, in both languages. That a category has no group on stands at the category (`nothing` in groups-tree.json)",
+ "cases": [
+  {
+   "name": "a choice that fits",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PHY",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 3,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PHY",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 3,
+         "index": 3
+        },
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [],
+    "en": []
+   }
+  },
+  {
+   "name": "a subject that has no class in the chosen group",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "tuesday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "friday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "tuesday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 10,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 11,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PHY",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 3,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PHY",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 3,
+         "index": 3
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "G",
+         "day": "wednesday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "ET",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": false
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [
+     "Bei „ET (Pr)“ sind alle Termine ausgeschaltet."
+    ],
+    "en": [
+     "Every class of “ET (Pr)” is switched off."
+    ]
+   }
+  },
+  {
+   "name": "everything on: one line for all subjects, their groups by category",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "tuesday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "friday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "tuesday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 10,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 11,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PHY",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 3,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PHY",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 3,
+         "index": 3
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "G",
+         "day": "wednesday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "ET",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [
+     "„MA3 (Ue)“ und „PHY (Pr)“ in mehreren Gruppen gewählt: 2.1, 2.2; 3.1, 3.3. Pro Fach gilt eine Gruppe."
+    ],
+    "en": [
+     "“MA3 (Ue)” and “PHY (Pr)” picked in several groups: 2.1, 2.2; 3.1, 3.3. One group per subject."
+    ]
+   }
+  },
+  {
+   "name": "everything off",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "tuesday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "friday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "tuesday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 10,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 11,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PHY",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 3,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PHY",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 3,
+         "index": 3
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "G",
+         "day": "wednesday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "ET",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [
+     "Bei „MA3 (SU)“, „MA3 (Ue)“, „PHY (Pr)“ und „ET (Pr)“ sind alle Termine ausgeschaltet."
+    ],
+    "en": [
+     "Every class of “MA3 (SU)”, “MA3 (Ue)”, “PHY (Pr)”, and “ET (Pr)” is switched off."
+    ]
+   }
+  },
+  {
+   "name": "a timetable without classes",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [],
+      "extra": []
+     }
+    }
+   },
+   "expected": {
+    "de": [],
+    "en": []
+   }
+  },
+  {
+   "name": "one subject in two groups",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [
+     "„MA3 (Ue)“ in mehreren Gruppen gewählt: 2.1, 2.2. Pro Fach gilt eine Gruppe."
+    ],
+    "en": [
+     "“MA3 (Ue)” picked in several groups: 2.1, 2.2. One group per subject."
+    ]
+   }
+  },
+  {
+   "name": "a subject twice in the same group is one group",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "friday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [],
+    "en": []
+   }
+  },
+  {
+   "name": "a subject in groups of two categories",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 3,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [
+     "„MA3 (Ue)“ in mehreren Gruppen gewählt: 2.1, 3.1. Pro Fach gilt eine Gruppe."
+    ],
+    "en": [
+     "“MA3 (Ue)” picked in several groups: 2.1, 3.1. One group per subject."
+    ]
+   }
+  },
+  {
+   "name": "groups count by number, not by letter",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 10,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 10,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 10,
+         "index": 3
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 10,
+         "index": 4
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 10,
+         "index": 5
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 10,
+         "index": 6
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 10,
+         "index": 7
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 10,
+         "index": 8
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 10,
+         "index": 9
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 10,
+         "index": 10
+        },
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [
+     "„MA3 (Ue)“ in mehreren Gruppen gewählt: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10. Pro Fach gilt eine Gruppe."
+    ],
+    "en": [
+     "“MA3 (Ue)” picked in several groups: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10. One group per subject."
+    ]
+   }
+  },
+  {
+   "name": "two subjects of one category share its list of groups",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "A",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 3,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "A",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 3,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "B",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 3,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "B",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 3,
+         "index": 3
+        },
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [
+     "„A (Pr)“ und „B (Pr)“ in mehreren Gruppen gewählt: 3.1, 3.2, 3.3. Pro Fach gilt eine Gruppe."
+    ],
+    "en": [
+     "“A (Pr)” and “B (Pr)” picked in several groups: 3.1, 3.2, 3.3. One group per subject."
+    ]
+   }
+  },
+  {
+   "name": "two categories, in the order of their first subject",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "A",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 3,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "A",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 3,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "B",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "B",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [
+     "„A (Pr)“ und „B (Pr)“ in mehreren Gruppen gewählt: 3.1, 3.2; 2.1, 2.2. Pro Fach gilt eine Gruppe."
+    ],
+    "en": [
+     "“A (Pr)” and “B (Pr)” picked in several groups: 3.1, 3.2; 2.1, 2.2. One group per subject."
+    ]
+   }
+  },
+  {
+   "name": "the kinds make the subject: SU off, Ue on",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": false
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [
+     "Bei „MA3 (SU)“ sind alle Termine ausgeschaltet."
+    ],
+    "en": [
+     "Every class of “MA3 (SU)” is switched off."
+    ]
+   }
+  },
+  {
+   "name": "several kinds in one class",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "SU",
+         "Ue"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": false
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [
+     "Bei „MA3 (SU,Ue)“ sind alle Termine ausgeschaltet."
+    ],
+    "en": [
+     "Every class of “MA3 (SU,Ue)” is switched off."
+    ]
+   }
+  },
+  {
+   "name": "two subjects off",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PHY",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "ET",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [
+     "Bei „MA3 (SU)“ und „PHY (SU)“ sind alle Termine ausgeschaltet."
+    ],
+    "en": [
+     "Every class of “MA3 (SU)” and “PHY (SU)” is switched off."
+    ]
+   }
+  },
+  {
+   "name": "one of two classes off is no warning",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "friday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": false
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [],
+    "en": []
+   }
+  },
+  {
+   "name": "groups that do not meet",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "F0",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "F1",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 3,
+         "index": 3
+        },
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [
+     "„3.3“ überschneidet sich nicht mit den anderen gewählten Gruppen."
+    ],
+    "en": [
+     "“3.3” does not overlap with the other picked groups."
+    ]
+   }
+  },
+  {
+   "name": "groups that only touch",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "F0",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "F1",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 4,
+         "index": 3
+        },
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [
+     "„4.3“ überschneidet sich nicht mit den anderen gewählten Gruppen."
+    ],
+    "en": [
+     "“4.3” does not overlap with the other picked groups."
+    ]
+   }
+  },
+  {
+   "name": "groups that meet in part",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "F0",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "F1",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 3,
+         "index": 2
+        },
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [],
+    "en": []
+   }
+  },
+  {
+   "name": "the first by size of category that no longer fits is named",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "F0",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 6,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "F1",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 3,
+         "index": 3
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "F2",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [
+     "„3.3“ überschneidet sich nicht mit den anderen gewählten Gruppen."
+    ],
+    "en": [
+     "“3.3” does not overlap with the other picked groups."
+    ]
+   }
+  },
+  {
+   "name": "three that fit in pairs only are named, too",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "F0",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "F1",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 3,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "F2",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 6,
+         "index": 3
+        },
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [
+     "„6.3“ überschneidet sich nicht mit den anderen gewählten Gruppen."
+    ],
+    "en": [
+     "“6.3” does not overlap with the other picked groups."
+    ]
+   }
+  },
+  {
+   "name": "thirds and sixths touch exactly",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "F0",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 3,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "F1",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 6,
+         "index": 3
+        },
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [
+     "„6.3“ überschneidet sich nicht mit den anderen gewählten Gruppen."
+    ],
+    "en": [
+     "“6.3” does not overlap with the other picked groups."
+    ]
+   }
+  },
+  {
+   "name": "a category with two groups on is left out",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "A",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "B",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "C",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 3,
+         "index": 1
+        },
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [],
+    "en": []
+   }
+  },
+  {
+   "name": "classes without a group fit with everything",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "A",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "B",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [],
+    "en": []
+   }
+  },
+  {
+   "name": "rhythm SH1",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "SH1",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "A",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [
+     "Zeitraum der Semesterhälfte nicht bekannt: SH1/SH2-Termine stehen in jeder Woche und in der Ansicht „Allgemein“ unter „Sonstige“."
+    ],
+    "en": [
+     "The half of the semester is not known: SH1/SH2 classes show in every week and in the “General” view under “Other”."
+    ]
+   }
+  },
+  {
+   "name": "rhythm SH2",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "SH2",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "A",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [
+     "Zeitraum der Semesterhälfte nicht bekannt: SH1/SH2-Termine stehen in jeder Woche und in der Ansicht „Allgemein“ unter „Sonstige“."
+    ],
+    "en": [
+     "The half of the semester is not known: SH1/SH2 classes show in every week and in the “General” view under “Other”."
+    ]
+   }
+  },
+  {
+   "name": "rhythm G1",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "G1",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "A",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [],
+    "en": []
+   }
+  },
+  {
+   "name": "rhythm G",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "G",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "A",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [],
+    "en": []
+   }
+  },
+  {
+   "name": "rhythm A",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "A",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [],
+    "en": []
+   }
+  },
+  {
+   "name": "SH1 switched off",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "SH1",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "A",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "A",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": false
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [],
+    "en": []
+   }
+  },
+  {
+   "name": "several SH classes, one line",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "SH1",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "A",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "SH2",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "B",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [
+     "Zeitraum der Semesterhälfte nicht bekannt: SH1/SH2-Termine stehen in jeder Woche und in der Ansicht „Allgemein“ unter „Sonstige“."
+    ],
+    "en": [
+     "The half of the semester is not known: SH1/SH2 classes show in every week and in the “General” view under “Other”."
+    ]
+   }
+  },
+  {
+   "name": "all four kinds of line at once",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "A",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "A",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "B",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 3,
+         "index": 3
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "C",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 4,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "D",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "SH2",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "E",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [
+     "„4.1“ überschneidet sich nicht mit den anderen gewählten Gruppen.",
+     "„A (Pr)“ in mehreren Gruppen gewählt: 2.1, 2.2. Pro Fach gilt eine Gruppe.",
+     "Bei „D (SU)“ sind alle Termine ausgeschaltet.",
+     "Zeitraum der Semesterhälfte nicht bekannt: SH1/SH2-Termine stehen in jeder Woche und in der Ansicht „Allgemein“ unter „Sonstige“."
+    ],
+    "en": [
+     "“4.1” does not overlap with the other picked groups.",
+     "“A (Pr)” picked in several groups: 2.1, 2.2. One group per subject.",
+     "Every class of “D (SU)” is switched off.",
+     "The half of the semester is not known: SH1/SH2 classes show in every week and in the “General” view under “Other”."
+    ]
+   }
+  },
+  {
+   "name": "names with quotes and umlauts",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Größen „X“",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Größen „X“",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Ü & <b>",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": false
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "de": [
+     "„Größen „X“ (Pr)“ in mehreren Gruppen gewählt: 2.1, 2.2. Pro Fach gilt eine Gruppe.",
+     "Bei „Ü & <b> (SU)“ sind alle Termine ausgeschaltet."
+    ],
+    "en": [
+     "“Größen „X“ (Pr)” picked in several groups: 2.1, 2.2. One group per subject.",
+     "Every class of “Ü & <b> (SU)” is switched off."
+    ]
+   }
+  }
+ ]
+}

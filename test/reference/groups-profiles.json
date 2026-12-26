@@ -1,0 +1,4271 @@
+{
+ "about": "Profiles as stored, the name stored as the open one, and what is done one after the other, by its result, not by where it is pressed. `duplicate` without `as` takes the proposed name. `undo`: the button of the last toast, `last: 2` of the one before. `expected`: the profiles in their order, with the classes that are on; \"refused\": nothing changed (after `undo` the app says so)",
+ "cases": [
+  {
+   "name": "no profile stored: an empty one",
+   "given": {
+    "profiles": [],
+    "active": null,
+    "steps": []
+   },
+   "expected": {
+    "start": {
+     "active": "Profil",
+     "profiles": [
+      {
+       "name": "Profil",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": []
+   }
+  },
+  {
+   "name": "the stored one is open",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "B",
+    "steps": []
+   },
+   "expected": {
+    "start": {
+     "active": "B",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": []
+   }
+  },
+  {
+   "name": "the stored one is gone: the first",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "Weg",
+    "steps": []
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": []
+   }
+  },
+  {
+   "name": "none stored as open: the first",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": null,
+    "steps": []
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": []
+   }
+  },
+  {
+   "name": "a new one stands last and is open",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "A",
+    "steps": [
+     {
+      "step": "create",
+      "name": "Neu"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "Neu",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "B",
+        "timetables": {}
+       },
+       {
+        "name": "Neu",
+        "timetables": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a new one: spaces around the name go, a taken or empty name is refused",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "A",
+    "steps": [
+     {
+      "step": "create",
+      "name": " Neu "
+     },
+     {
+      "step": "create",
+      "name": "neu"
+     },
+     {
+      "step": "create",
+      "name": "  "
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "Neu",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "B",
+        "timetables": {}
+       },
+       {
+        "name": "Neu",
+        "timetables": {}
+       }
+      ]
+     },
+     "refused",
+     "refused"
+    ]
+   }
+  },
+  {
+   "name": "a taken name in another Unicode form",
+   "given": {
+    "profiles": [
+     {
+      "name": "Ärger",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "Ärger",
+    "steps": [
+     {
+      "step": "create",
+      "name": "Ärger"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "Ärger",
+     "profiles": [
+      {
+       "name": "Ärger",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     "refused"
+    ]
+   }
+  },
+  {
+   "name": "a copy is open, last and not locked, its name counted up",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": true,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "D",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": false
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "A",
+    "steps": [
+     {
+      "step": "duplicate",
+      "profile": "A"
+     },
+     {
+      "step": "duplicate",
+      "profile": "A"
+     },
+     {
+      "step": "duplicate",
+      "profile": "A 2"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "locked": true,
+       "timetables": {
+        "T": [
+         0,
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "A 2",
+      "profiles": [
+       {
+        "name": "A",
+        "locked": true,
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       },
+       {
+        "name": "B",
+        "timetables": {}
+       },
+       {
+        "name": "A 2",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "A 3",
+      "profiles": [
+       {
+        "name": "A",
+        "locked": true,
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       },
+       {
+        "name": "B",
+        "timetables": {}
+       },
+       {
+        "name": "A 2",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       },
+       {
+        "name": "A 3",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "A 2 2",
+      "profiles": [
+       {
+        "name": "A",
+        "locked": true,
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       },
+       {
+        "name": "B",
+        "timetables": {}
+       },
+       {
+        "name": "A 2",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       },
+       {
+        "name": "A 3",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       },
+       {
+        "name": "A 2 2",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a copy is its own: a change stays in it",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "A",
+    "steps": [
+     {
+      "step": "duplicate",
+      "profile": "A"
+     },
+     {
+      "step": "class",
+      "timetable": "BEI3",
+      "index": 0,
+      "on": false
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "A 2",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "A 2",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "A 2",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "A 2",
+        "timetables": {
+         "BEI3": []
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "copying one that is not open opens the copy",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "A",
+    "steps": [
+     {
+      "step": "duplicate",
+      "profile": "B",
+      "as": "Kopie"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "Kopie",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "B",
+        "timetables": {}
+       },
+       {
+        "name": "Kopie",
+        "timetables": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "renaming the open one: it stays open and in its place",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "A",
+    "steps": [
+     {
+      "step": "rename",
+      "from": "A",
+      "to": " Plan "
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "Plan",
+      "profiles": [
+       {
+        "name": "Plan",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "B",
+        "timetables": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "renaming another one: the open one stays",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "A",
+    "steps": [
+     {
+      "step": "rename",
+      "from": "B",
+      "to": "Plan"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "A",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "Plan",
+        "timetables": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "renaming: taken, empty and locked are refused, case alone is fine",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     },
+     {
+      "name": "L",
+      "locked": true,
+      "timetables": []
+     }
+    ],
+    "active": "A",
+    "steps": [
+     {
+      "step": "rename",
+      "from": "A",
+      "to": "b"
+     },
+     {
+      "step": "rename",
+      "from": "A",
+      "to": " "
+     },
+     {
+      "step": "rename",
+      "from": "L",
+      "to": "M"
+     },
+     {
+      "step": "rename",
+      "from": "A",
+      "to": "a"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      },
+      {
+       "name": "L",
+       "locked": true,
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     "refused",
+     "refused",
+     "refused",
+     {
+      "active": "a",
+      "profiles": [
+       {
+        "name": "a",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "B",
+        "timetables": {}
+       },
+       {
+        "name": "L",
+        "locked": true,
+        "timetables": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "deleting the open one opens the first",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     },
+     {
+      "name": "C",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "C",
+    "steps": [
+     {
+      "step": "delete",
+      "profile": "C"
+     },
+     {
+      "step": "undo"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "C",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      },
+      {
+       "name": "C",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "A",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "B",
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "C",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "B",
+        "timetables": {}
+       },
+       {
+        "name": "C",
+        "timetables": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "deleting the first, open one opens the next",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     },
+     {
+      "name": "C",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "A",
+    "steps": [
+     {
+      "step": "delete",
+      "profile": "A"
+     },
+     {
+      "step": "undo"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      },
+      {
+       "name": "C",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "B",
+      "profiles": [
+       {
+        "name": "B",
+        "timetables": {}
+       },
+       {
+        "name": "C",
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "A",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "B",
+        "timetables": {}
+       },
+       {
+        "name": "C",
+        "timetables": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "deleting another one: the open one stays, Undo puts it in its place",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     },
+     {
+      "name": "C",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "A",
+    "steps": [
+     {
+      "step": "delete",
+      "profile": "B"
+     },
+     {
+      "step": "undo"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      },
+      {
+       "name": "C",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "A",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "C",
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "A",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "B",
+        "timetables": {}
+       },
+       {
+        "name": "C",
+        "timetables": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "deleting the last one starts an empty one, which goes with Undo",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "A",
+    "steps": [
+     {
+      "step": "delete",
+      "profile": "A"
+     },
+     {
+      "step": "undo"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "Profil",
+      "profiles": [
+       {
+        "name": "Profil",
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "A",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the empty one stays with Undo once it was changed",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "A",
+    "steps": [
+     {
+      "step": "delete",
+      "profile": "A"
+     },
+     {
+      "step": "rename",
+      "from": "Profil",
+      "to": "Neu"
+     },
+     {
+      "step": "undo"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "Profil",
+      "profiles": [
+       {
+        "name": "Profil",
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "Neu",
+      "profiles": [
+       {
+        "name": "Neu",
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "Neu",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "Neu",
+        "timetables": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a locked one cannot be deleted",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": true,
+      "timetables": []
+     }
+    ],
+    "active": "A",
+    "steps": [
+     {
+      "step": "delete",
+      "profile": "A"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "locked": true,
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     "refused"
+    ]
+   }
+  },
+  {
+   "name": "Undo after changing to another profile leaves that one open",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     },
+     {
+      "name": "C",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "A",
+    "steps": [
+     {
+      "step": "delete",
+      "profile": "A"
+     },
+     {
+      "step": "open",
+      "profile": "C"
+     },
+     {
+      "step": "undo"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      },
+      {
+       "name": "C",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "B",
+      "profiles": [
+       {
+        "name": "B",
+        "timetables": {}
+       },
+       {
+        "name": "C",
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "C",
+      "profiles": [
+       {
+        "name": "B",
+        "timetables": {}
+       },
+       {
+        "name": "C",
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "C",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "B",
+        "timetables": {}
+       },
+       {
+        "name": "C",
+        "timetables": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Undo after a new profile",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     },
+     {
+      "name": "C",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "A",
+    "steps": [
+     {
+      "step": "delete",
+      "profile": "B"
+     },
+     {
+      "step": "create",
+      "name": "D"
+     },
+     {
+      "step": "undo"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      },
+      {
+       "name": "C",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "A",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "C",
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "D",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "C",
+        "timetables": {}
+       },
+       {
+        "name": "D",
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "D",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "B",
+        "timetables": {}
+       },
+       {
+        "name": "C",
+        "timetables": {}
+       },
+       {
+        "name": "D",
+        "timetables": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Undo is refused once the name is taken",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "A",
+    "steps": [
+     {
+      "step": "delete",
+      "profile": "B"
+     },
+     {
+      "step": "create",
+      "name": "b"
+     },
+     {
+      "step": "undo"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "A",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "b",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "b",
+        "timetables": {}
+       }
+      ]
+     },
+     "refused"
+    ]
+   }
+  },
+  {
+   "name": "two deletions, undone from the last",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     },
+     {
+      "name": "C",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "A",
+    "steps": [
+     {
+      "step": "delete",
+      "profile": "A"
+     },
+     {
+      "step": "delete",
+      "profile": "B"
+     },
+     {
+      "step": "undo"
+     },
+     {
+      "step": "undo"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      },
+      {
+       "name": "C",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "B",
+      "profiles": [
+       {
+        "name": "B",
+        "timetables": {}
+       },
+       {
+        "name": "C",
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "C",
+      "profiles": [
+       {
+        "name": "C",
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "B",
+      "profiles": [
+       {
+        "name": "B",
+        "timetables": {}
+       },
+       {
+        "name": "C",
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "A",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "B",
+        "timetables": {}
+       },
+       {
+        "name": "C",
+        "timetables": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "two deletions, the first undone first",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     },
+     {
+      "name": "C",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "A",
+    "steps": [
+     {
+      "step": "delete",
+      "profile": "A"
+     },
+     {
+      "step": "delete",
+      "profile": "B"
+     },
+     {
+      "step": "undo",
+      "last": 2
+     },
+     {
+      "step": "undo"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      },
+      {
+       "name": "C",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "B",
+      "profiles": [
+       {
+        "name": "B",
+        "timetables": {}
+       },
+       {
+        "name": "C",
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "C",
+      "profiles": [
+       {
+        "name": "C",
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "C",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "C",
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "C",
+      "profiles": [
+       {
+        "name": "B",
+        "timetables": {}
+       },
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "C",
+        "timetables": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a removed timetable comes back in its place",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "X",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [],
+         "extra": []
+        }
+       },
+       {
+        "name": "Y",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [],
+         "extra": []
+        }
+       },
+       {
+        "name": "Z",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [],
+         "extra": []
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "removeTimetable",
+      "timetable": "Y"
+     },
+     {
+      "step": "undo"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "X": [],
+        "Y": [],
+        "Z": []
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "X": [],
+         "Z": []
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "X": [],
+         "Y": [],
+         "Z": []
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a removed timetable goes back into its profile, which is not opened",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "A",
+    "steps": [
+     {
+      "step": "removeTimetable",
+      "timetable": "BEI3"
+     },
+     {
+      "step": "open",
+      "profile": "B"
+     },
+     {
+      "step": "undo"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "A",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {}
+       },
+       {
+        "name": "B",
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "B",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {}
+       },
+       {
+        "name": "B",
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "B",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "B",
+        "timetables": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Undo of a removed timetable is refused: locked",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "A",
+    "steps": [
+     {
+      "step": "removeTimetable",
+      "timetable": "BEI3"
+     },
+     {
+      "step": "lock"
+     },
+     {
+      "step": "undo"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "A",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "A",
+      "profiles": [
+       {
+        "name": "A",
+        "locked": true,
+        "timetables": {}
+       }
+      ]
+     },
+     "refused"
+    ]
+   }
+  },
+  {
+   "name": "Undo of a removed timetable is refused: name taken, whatever the case",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "X",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [],
+         "extra": []
+        }
+       },
+       {
+        "name": "Y",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [],
+         "extra": []
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "removeTimetable",
+      "timetable": "X"
+     },
+     {
+      "step": "renameTimetable",
+      "from": "Y",
+      "to": "x"
+     },
+     {
+      "step": "undo"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "X": [],
+        "Y": []
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "Y": []
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "x": []
+        }
+       }
+      ]
+     },
+     "refused"
+    ]
+   }
+  },
+  {
+   "name": "Undo of a removed timetable is refused: its profile has another name",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "A",
+    "steps": [
+     {
+      "step": "removeTimetable",
+      "timetable": "BEI3"
+     },
+     {
+      "step": "rename",
+      "from": "A",
+      "to": "Z"
+     },
+     {
+      "step": "undo"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "A",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "Z",
+      "profiles": [
+       {
+        "name": "Z",
+        "timetables": {}
+       }
+      ]
+     },
+     "refused"
+    ]
+   }
+  },
+  {
+   "name": "renaming a timetable: taken, empty and unchanged are refused, case alone is fine",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "X",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [],
+         "extra": []
+        }
+       },
+       {
+        "name": "Y",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [],
+         "extra": []
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "renameTimetable",
+      "from": "X",
+      "to": "y"
+     },
+     {
+      "step": "renameTimetable",
+      "from": "X",
+      "to": " "
+     },
+     {
+      "step": "renameTimetable",
+      "from": "X",
+      "to": "X"
+     },
+     {
+      "step": "renameTimetable",
+      "from": "X",
+      "to": "x"
+     },
+     {
+      "step": "renameTimetable",
+      "from": "x",
+      "to": "  Z "
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "X": [],
+        "Y": []
+       }
+      }
+     ]
+    },
+    "steps": [
+     "refused",
+     "refused",
+     "refused",
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "x": [],
+         "Y": []
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "Z": [],
+         "Y": []
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the lock is the open profile's",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "B",
+    "steps": [
+     {
+      "step": "lock"
+     },
+     {
+      "step": "open",
+      "profile": "A"
+     },
+     {
+      "step": "open",
+      "profile": "B"
+     },
+     {
+      "step": "lock"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "B",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "B",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "B",
+        "locked": true,
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "A",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "B",
+        "locked": true,
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "B",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "B",
+        "locked": true,
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "B",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "B",
+        "timetables": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "another tab adds one: the open one stays",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "B",
+    "steps": [
+     {
+      "step": "otherTab",
+      "profiles": [
+       {
+        "name": "A",
+        "locked": false,
+        "timetables": [
+         {
+          "name": "BEI3",
+          "origin": {
+           "kind": "local"
+          },
+          "rejected": [],
+          "subjects": {
+           "subjects": [
+            {
+             "repeat": {
+              "type": "A",
+              "day": "monday",
+              "professor": "",
+              "location": "",
+              "startTime": {
+               "hour": 8,
+               "minute": 0
+              },
+              "endTime": {
+               "hour": 9,
+               "minute": 0
+              }
+             },
+             "name": "MA",
+             "kind": [
+              "SU"
+             ],
+             "onDemand": false
+            }
+           ],
+           "extra": [
+            {
+             "enabled": true
+            }
+           ]
+          }
+         }
+        ]
+       },
+       {
+        "name": "B",
+        "locked": false,
+        "timetables": []
+       },
+       {
+        "name": "C",
+        "locked": false,
+        "timetables": []
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "B",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "B",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "B",
+        "timetables": {}
+       },
+       {
+        "name": "C",
+        "timetables": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "another tab renames the open one: it stays open",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "B",
+    "steps": [
+     {
+      "step": "otherTab",
+      "profiles": [
+       {
+        "name": "A",
+        "locked": false,
+        "timetables": [
+         {
+          "name": "BEI3",
+          "origin": {
+           "kind": "local"
+          },
+          "rejected": [],
+          "subjects": {
+           "subjects": [
+            {
+             "repeat": {
+              "type": "A",
+              "day": "monday",
+              "professor": "",
+              "location": "",
+              "startTime": {
+               "hour": 8,
+               "minute": 0
+              },
+              "endTime": {
+               "hour": 9,
+               "minute": 0
+              }
+             },
+             "name": "MA",
+             "kind": [
+              "SU"
+             ],
+             "onDemand": false
+            }
+           ],
+           "extra": [
+            {
+             "enabled": true
+            }
+           ]
+          }
+         }
+        ]
+       },
+       {
+        "name": "Neu",
+        "locked": false,
+        "timetables": []
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "B",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "Neu",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "Neu",
+        "timetables": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "another tab deletes the open one: the first",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     },
+     {
+      "name": "C",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "C",
+    "steps": [
+     {
+      "step": "otherTab",
+      "profiles": [
+       {
+        "name": "A",
+        "locked": false,
+        "timetables": [
+         {
+          "name": "BEI3",
+          "origin": {
+           "kind": "local"
+          },
+          "rejected": [],
+          "subjects": {
+           "subjects": [
+            {
+             "repeat": {
+              "type": "A",
+              "day": "monday",
+              "professor": "",
+              "location": "",
+              "startTime": {
+               "hour": 8,
+               "minute": 0
+              },
+              "endTime": {
+               "hour": 9,
+               "minute": 0
+              }
+             },
+             "name": "MA",
+             "kind": [
+              "SU"
+             ],
+             "onDemand": false
+            }
+           ],
+           "extra": [
+            {
+             "enabled": true
+            }
+           ]
+          }
+         }
+        ]
+       },
+       {
+        "name": "B",
+        "locked": false,
+        "timetables": []
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "C",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      },
+      {
+       "name": "C",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "A",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "B",
+        "timetables": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "another tab replaces two by one: the first",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     },
+     {
+      "name": "X",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "B",
+    "steps": [
+     {
+      "step": "otherTab",
+      "profiles": [
+       {
+        "name": "A",
+        "locked": false,
+        "timetables": [
+         {
+          "name": "BEI3",
+          "origin": {
+           "kind": "local"
+          },
+          "rejected": [],
+          "subjects": {
+           "subjects": [
+            {
+             "repeat": {
+              "type": "A",
+              "day": "monday",
+              "professor": "",
+              "location": "",
+              "startTime": {
+               "hour": 8,
+               "minute": 0
+              },
+              "endTime": {
+               "hour": 9,
+               "minute": 0
+              }
+             },
+             "name": "MA",
+             "kind": [
+              "SU"
+             ],
+             "onDemand": false
+            }
+           ],
+           "extra": [
+            {
+             "enabled": true
+            }
+           ]
+          }
+         }
+        ]
+       },
+       {
+        "name": "C",
+        "locked": false,
+        "timetables": []
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "B",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      },
+      {
+       "name": "X",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "A",
+      "profiles": [
+       {
+        "name": "A",
+        "timetables": {
+         "BEI3": [
+          0
+         ]
+        }
+       },
+       {
+        "name": "C",
+        "timetables": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "another tab deletes all: an empty one",
+   "given": {
+    "profiles": [
+     {
+      "name": "A",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "BEI3",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "locked": false,
+      "timetables": []
+     }
+    ],
+    "active": "A",
+    "steps": [
+     {
+      "step": "otherTab",
+      "profiles": []
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "A",
+     "profiles": [
+      {
+       "name": "A",
+       "timetables": {
+        "BEI3": [
+         0
+        ]
+       }
+      },
+      {
+       "name": "B",
+       "timetables": {}
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "Profil",
+      "profiles": [
+       {
+        "name": "Profil",
+        "timetables": {}
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

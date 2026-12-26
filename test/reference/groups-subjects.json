@@ -1,0 +1,4939 @@
+{
+ "about": "One category of a timetable (null: classes without a group) and what is typed into the search; the subjects listed, from top to bottom. `used`: groups with a class on, in this order in front, `others` behind the button (without a used one they are all in sight). `lines`: a class by its position in the file",
+ "cases": [
+  {
+   "name": "digits in a name count as numbers",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MT10",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MT9",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MT",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    },
+    "category": 2,
+    "search": ""
+   },
+   "expected": {
+    "de": [
+     {
+      "name": "MT",
+      "kinds": "Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "2": "Mo 08:00"
+      }
+     },
+     {
+      "name": "MT9",
+      "kinds": "Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "1": "Mo 08:00"
+      }
+     },
+     {
+      "name": "MT10",
+      "kinds": "Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "0": "Mo 08:00"
+      }
+     }
+    ],
+    "en": [
+     {
+      "name": "MT",
+      "kinds": "Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "2": "Mon 08:00"
+      }
+     },
+     {
+      "name": "MT9",
+      "kinds": "Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "1": "Mon 08:00"
+      }
+     },
+     {
+      "name": "MT10",
+      "kinds": "Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "0": "Mon 08:00"
+      }
+     }
+    ]
+   },
+   "corrected": "The old version sorted digit by digit here, MT10 before MT9, but timetables by number"
+  },
+  {
+   "name": "what a class's line says",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "KA.101",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "G",
+         "day": "tuesday",
+         "professor": "",
+         "location": "KA.101",
+         "startTime": {
+          "hour": 9,
+          "minute": 5
+         },
+         "endTime": {
+          "hour": 10,
+          "minute": 5
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "U",
+         "day": "wednesday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "G1",
+         "day": "thursday",
+         "professor": "",
+         "location": "WE 1",
+         "startTime": {
+          "hour": 13,
+          "minute": 30
+         },
+         "endTime": {
+          "hour": 14,
+          "minute": 30
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "SH2",
+         "day": "friday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "other",
+         "professor": "",
+         "location": "online",
+         "startTime": {
+          "hour": 17,
+          "minute": 15
+         },
+         "endTime": {
+          "hour": 18,
+          "minute": 15
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "I",
+         "dates": [
+          {
+           "date": "2026-10-24",
+           "professor": "",
+           "location": "WE.2",
+           "startTime": {
+            "hour": 8,
+            "minute": 0
+           },
+           "endTime": {
+            "hour": 9,
+            "minute": 0
+           }
+          }
+         ]
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "I",
+         "dates": [
+          {
+           "date": "2026-11-04",
+           "professor": "",
+           "location": "",
+           "startTime": {
+            "hour": 8,
+            "minute": 0
+           },
+           "endTime": {
+            "hour": 9,
+            "minute": 0
+           }
+          },
+          {
+           "date": "2026-10-21",
+           "professor": "",
+           "location": "KA.3",
+           "startTime": {
+            "hour": 14,
+            "minute": 0
+           },
+           "endTime": {
+            "hour": 15,
+            "minute": 0
+           }
+          },
+          {
+           "date": "2026-10-21",
+           "professor": "",
+           "location": "KA.4",
+           "startTime": {
+            "hour": 8,
+            "minute": 0
+           },
+           "endTime": {
+            "hour": 9,
+            "minute": 0
+           }
+          }
+         ]
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    },
+    "category": 2,
+    "search": ""
+   },
+   "expected": {
+    "de": [
+     {
+      "name": "MA3",
+      "kinds": "Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "0": "Mo 08:00 · KA.101",
+       "1": "Di 09:05 · gerade KW · KA.101",
+       "2": "Mi 08:00 · ungerade KW",
+       "3": "Do 13:30 · G1 · WE 1",
+       "4": "Fr 08:00 · SH2",
+       "5": "Sonstige 17:15 · online",
+       "6": "Sa., 24.10. 08:00 · WE.2",
+       "7": "3 Termine ab Mi., 21.10. 08:00 · KA.4"
+      }
+     }
+    ],
+    "en": [
+     {
+      "name": "MA3",
+      "kinds": "Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "0": "Mon 08:00 · KA.101",
+       "1": "Tue 09:05 · even weeks · KA.101",
+       "2": "Wed 08:00 · odd weeks",
+       "3": "Thu 13:30 · G1 · WE 1",
+       "4": "Fri 08:00 · SH2",
+       "5": "Other 17:15 · online",
+       "6": "Sat, 10/24 08:00 · WE.2",
+       "7": "3 dates from Wed, 10/21 08:00 · KA.4"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "by name, then kinds; the case of a name and the kinds make another subject",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PHY",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "friday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Pr",
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Ökologie",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "ma3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Straße",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    },
+    "category": 2,
+    "search": ""
+   },
+   "expected": {
+    "de": [
+     {
+      "name": "ma3",
+      "kinds": "Ue",
+      "used": [
+       "2.2"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "7": "Mo 08:00"
+      }
+     },
+     {
+      "name": "MA3",
+      "kinds": "Pr",
+      "used": [
+       "2.2"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "4": "Mo 08:00"
+      }
+     },
+     {
+      "name": "MA3",
+      "kinds": "Pr, Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "5": "Mo 08:00"
+      }
+     },
+     {
+      "name": "MA3",
+      "kinds": "Ue",
+      "used": [
+       "2.1",
+       "2.2"
+      ],
+      "others": [],
+      "hint": "In mehreren Gruppen gewählt. Pro Fach gilt eine Gruppe.",
+      "lines": {
+       "1": "Mo 08:00",
+       "2": "Fr 08:00",
+       "3": "Mo 08:00"
+      }
+     },
+     {
+      "name": "Ökologie",
+      "kinds": "Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "6": "Mo 08:00"
+      }
+     },
+     {
+      "name": "PHY",
+      "kinds": "Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "0": "Mo 08:00"
+      }
+     },
+     {
+      "name": "Straße",
+      "kinds": "Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "8": "Mo 08:00"
+      }
+     }
+    ],
+    "en": [
+     {
+      "name": "ma3",
+      "kinds": "Ue",
+      "used": [
+       "2.2"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "7": "Mon 08:00"
+      }
+     },
+     {
+      "name": "MA3",
+      "kinds": "Pr",
+      "used": [
+       "2.2"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "4": "Mon 08:00"
+      }
+     },
+     {
+      "name": "MA3",
+      "kinds": "Pr, Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "5": "Mon 08:00"
+      }
+     },
+     {
+      "name": "MA3",
+      "kinds": "Ue",
+      "used": [
+       "2.1",
+       "2.2"
+      ],
+      "others": [],
+      "hint": "Picked in several groups. One group per subject.",
+      "lines": {
+       "1": "Mon 08:00",
+       "2": "Fri 08:00",
+       "3": "Mon 08:00"
+      }
+     },
+     {
+      "name": "Ökologie",
+      "kinds": "Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "6": "Mon 08:00"
+      }
+     },
+     {
+      "name": "PHY",
+      "kinds": "Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "0": "Mon 08:00"
+      }
+     },
+     {
+      "name": "Straße",
+      "kinds": "Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "8": "Mon 08:00"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "classes without a group",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PHY",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "friday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Pr",
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Ökologie",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "ma3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Straße",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    },
+    "category": null,
+    "search": ""
+   },
+   "expected": {
+    "de": [
+     {
+      "name": "MA3",
+      "kinds": "SU",
+      "used": [],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "9": "Mo 08:00"
+      }
+     }
+    ],
+    "en": [
+     {
+      "name": "MA3",
+      "kinds": "SU",
+      "used": [],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "9": "Mon 08:00"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "search: spaces around it and case do not count",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PHY",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "friday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Pr",
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Ökologie",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "ma3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Straße",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    },
+    "category": 2,
+    "search": " mA3 "
+   },
+   "expected": {
+    "de": [
+     {
+      "name": "ma3",
+      "kinds": "Ue",
+      "used": [
+       "2.2"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "7": "Mo 08:00"
+      }
+     },
+     {
+      "name": "MA3",
+      "kinds": "Pr",
+      "used": [
+       "2.2"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "4": "Mo 08:00"
+      }
+     },
+     {
+      "name": "MA3",
+      "kinds": "Pr, Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "5": "Mo 08:00"
+      }
+     },
+     {
+      "name": "MA3",
+      "kinds": "Ue",
+      "used": [
+       "2.1",
+       "2.2"
+      ],
+      "others": [],
+      "hint": "In mehreren Gruppen gewählt. Pro Fach gilt eine Gruppe.",
+      "lines": {
+       "1": "Mo 08:00",
+       "2": "Fr 08:00",
+       "3": "Mo 08:00"
+      }
+     }
+    ],
+    "en": [
+     {
+      "name": "ma3",
+      "kinds": "Ue",
+      "used": [
+       "2.2"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "7": "Mon 08:00"
+      }
+     },
+     {
+      "name": "MA3",
+      "kinds": "Pr",
+      "used": [
+       "2.2"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "4": "Mon 08:00"
+      }
+     },
+     {
+      "name": "MA3",
+      "kinds": "Pr, Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "5": "Mon 08:00"
+      }
+     },
+     {
+      "name": "MA3",
+      "kinds": "Ue",
+      "used": [
+       "2.1",
+       "2.2"
+      ],
+      "others": [],
+      "hint": "Picked in several groups. One group per subject.",
+      "lines": {
+       "1": "Mon 08:00",
+       "2": "Fri 08:00",
+       "3": "Mon 08:00"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "search: name and kinds",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PHY",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "friday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Pr",
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Ökologie",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "ma3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Straße",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    },
+    "category": 2,
+    "search": "ma3 pr"
+   },
+   "expected": {
+    "de": [
+     {
+      "name": "MA3",
+      "kinds": "Pr",
+      "used": [
+       "2.2"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "4": "Mo 08:00"
+      }
+     },
+     {
+      "name": "MA3",
+      "kinds": "Pr, Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "5": "Mo 08:00"
+      }
+     }
+    ],
+    "en": [
+     {
+      "name": "MA3",
+      "kinds": "Pr",
+      "used": [
+       "2.2"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "4": "Mon 08:00"
+      }
+     },
+     {
+      "name": "MA3",
+      "kinds": "Pr, Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "5": "Mon 08:00"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "search: a kind",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PHY",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "friday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Pr",
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Ökologie",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "ma3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Straße",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    },
+    "category": 2,
+    "search": "PR"
+   },
+   "expected": {
+    "de": [
+     {
+      "name": "MA3",
+      "kinds": "Pr",
+      "used": [
+       "2.2"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "4": "Mo 08:00"
+      }
+     },
+     {
+      "name": "MA3",
+      "kinds": "Pr, Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "5": "Mo 08:00"
+      }
+     }
+    ],
+    "en": [
+     {
+      "name": "MA3",
+      "kinds": "Pr",
+      "used": [
+       "2.2"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "4": "Mon 08:00"
+      }
+     },
+     {
+      "name": "MA3",
+      "kinds": "Pr, Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "5": "Mon 08:00"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "search: umlaut",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PHY",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "friday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Pr",
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Ökologie",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "ma3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Straße",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    },
+    "category": 2,
+    "search": "ÖKO"
+   },
+   "expected": {
+    "de": [
+     {
+      "name": "Ökologie",
+      "kinds": "Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "6": "Mo 08:00"
+      }
+     }
+    ],
+    "en": [
+     {
+      "name": "Ökologie",
+      "kinds": "Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "6": "Mon 08:00"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "search: inside the name",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PHY",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "friday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Pr",
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Ökologie",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "ma3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Straße",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    },
+    "category": 2,
+    "search": "raß"
+   },
+   "expected": {
+    "de": [
+     {
+      "name": "Straße",
+      "kinds": "Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "8": "Mo 08:00"
+      }
+     }
+    ],
+    "en": [
+     {
+      "name": "Straße",
+      "kinds": "Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "8": "Mon 08:00"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "search: nothing found",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PHY",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "friday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Pr",
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Ökologie",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "ma3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Straße",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    },
+    "category": 2,
+    "search": "xyz"
+   },
+   "expected": {
+    "de": [],
+    "en": []
+   }
+  },
+  {
+   "name": "one group used",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PHY",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "friday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Pr",
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Ökologie",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "ma3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Straße",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    },
+    "category": 2,
+    "search": "ma3 ue"
+   },
+   "expected": {
+    "de": [
+     {
+      "name": "ma3",
+      "kinds": "Ue",
+      "used": [
+       "2.2"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "7": "Mo 08:00"
+      }
+     },
+     {
+      "name": "MA3",
+      "kinds": "Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [
+       "2.2"
+      ],
+      "hint": null,
+      "lines": {
+       "1": "Mo 08:00",
+       "2": "Fr 08:00",
+       "3": "Mo 08:00"
+      }
+     }
+    ],
+    "en": [
+     {
+      "name": "ma3",
+      "kinds": "Ue",
+      "used": [
+       "2.2"
+      ],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "7": "Mon 08:00"
+      }
+     },
+     {
+      "name": "MA3",
+      "kinds": "Ue",
+      "used": [
+       "2.1"
+      ],
+      "others": [
+       "2.2"
+      ],
+      "hint": null,
+      "lines": {
+       "1": "Mon 08:00",
+       "2": "Fri 08:00",
+       "3": "Mon 08:00"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "everything off",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PHY",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "friday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Pr",
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Ökologie",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "ma3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Straße",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       }
+      ]
+     }
+    },
+    "category": 2,
+    "search": "ue"
+   },
+   "expected": {
+    "de": [
+     {
+      "name": "ma3",
+      "kinds": "Ue",
+      "used": [],
+      "others": [
+       "2.2"
+      ],
+      "hint": "Alle Termine sind ausgeschaltet.",
+      "lines": {
+       "7": "Mo 08:00"
+      }
+     },
+     {
+      "name": "MA3",
+      "kinds": "Pr, Ue",
+      "used": [],
+      "others": [
+       "2.1"
+      ],
+      "hint": "Alle Termine sind ausgeschaltet.",
+      "lines": {
+       "5": "Mo 08:00"
+      }
+     },
+     {
+      "name": "MA3",
+      "kinds": "Ue",
+      "used": [],
+      "others": [
+       "2.1",
+       "2.2"
+      ],
+      "hint": "Alle Termine sind ausgeschaltet.",
+      "lines": {
+       "1": "Mo 08:00",
+       "2": "Fr 08:00",
+       "3": "Mo 08:00"
+      }
+     },
+     {
+      "name": "Ökologie",
+      "kinds": "Ue",
+      "used": [],
+      "others": [
+       "2.1"
+      ],
+      "hint": "Alle Termine sind ausgeschaltet.",
+      "lines": {
+       "6": "Mo 08:00"
+      }
+     },
+     {
+      "name": "PHY",
+      "kinds": "Ue",
+      "used": [],
+      "others": [
+       "2.1"
+      ],
+      "hint": "Alle Termine sind ausgeschaltet.",
+      "lines": {
+       "0": "Mo 08:00"
+      }
+     },
+     {
+      "name": "Straße",
+      "kinds": "Ue",
+      "used": [],
+      "others": [
+       "2.1"
+      ],
+      "hint": "Alle Termine sind ausgeschaltet.",
+      "lines": {
+       "8": "Mo 08:00"
+      }
+     }
+    ],
+    "en": [
+     {
+      "name": "ma3",
+      "kinds": "Ue",
+      "used": [],
+      "others": [
+       "2.2"
+      ],
+      "hint": "Every class is switched off.",
+      "lines": {
+       "7": "Mon 08:00"
+      }
+     },
+     {
+      "name": "MA3",
+      "kinds": "Pr, Ue",
+      "used": [],
+      "others": [
+       "2.1"
+      ],
+      "hint": "Every class is switched off.",
+      "lines": {
+       "5": "Mon 08:00"
+      }
+     },
+     {
+      "name": "MA3",
+      "kinds": "Ue",
+      "used": [],
+      "others": [
+       "2.1",
+       "2.2"
+      ],
+      "hint": "Every class is switched off.",
+      "lines": {
+       "1": "Mon 08:00",
+       "2": "Fri 08:00",
+       "3": "Mon 08:00"
+      }
+     },
+     {
+      "name": "Ökologie",
+      "kinds": "Ue",
+      "used": [],
+      "others": [
+       "2.1"
+      ],
+      "hint": "Every class is switched off.",
+      "lines": {
+       "6": "Mon 08:00"
+      }
+     },
+     {
+      "name": "PHY",
+      "kinds": "Ue",
+      "used": [],
+      "others": [
+       "2.1"
+      ],
+      "hint": "Every class is switched off.",
+      "lines": {
+       "0": "Mon 08:00"
+      }
+     },
+     {
+      "name": "Straße",
+      "kinds": "Ue",
+      "used": [],
+      "others": [
+       "2.1"
+      ],
+      "hint": "Every class is switched off.",
+      "lines": {
+       "8": "Mon 08:00"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "everything off without a group: no hint at the subject",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "PHY",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "friday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Pr"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Pr",
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Ökologie",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "ma3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "Straße",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 2,
+         "index": 1
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "SU"
+        ],
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       }
+      ]
+     }
+    },
+    "category": null,
+    "search": ""
+   },
+   "expected": {
+    "de": [
+     {
+      "name": "MA3",
+      "kinds": "SU",
+      "used": [],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "9": "Mo 08:00"
+      }
+     }
+    ],
+    "en": [
+     {
+      "name": "MA3",
+      "kinds": "SU",
+      "used": [],
+      "others": [],
+      "hint": null,
+      "lines": {
+       "9": "Mon 08:00"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "twelve groups in the order of their number",
+   "given": {
+    "timetable": {
+     "name": "P",
+     "origin": {
+      "kind": "local"
+     },
+     "rejected": [],
+     "subjects": {
+      "subjects": [
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 12,
+         "index": 12
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 12,
+         "index": 11
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 12,
+         "index": 10
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 12,
+         "index": 9
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 12,
+         "index": 8
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 12,
+         "index": 7
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 12,
+         "index": 6
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 12,
+         "index": 5
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 12,
+         "index": 4
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 12,
+         "index": 3
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 12,
+         "index": 2
+        },
+        "onDemand": false
+       },
+       {
+        "repeat": {
+         "type": "A",
+         "day": "monday",
+         "professor": "",
+         "location": "",
+         "startTime": {
+          "hour": 8,
+          "minute": 0
+         },
+         "endTime": {
+          "hour": 9,
+          "minute": 0
+         }
+        },
+        "name": "MA3",
+        "kind": [
+         "Ue"
+        ],
+        "group": {
+         "category": 12,
+         "index": 1
+        },
+        "onDemand": false
+       }
+      ],
+      "extra": [
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": false
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       },
+       {
+        "enabled": true
+       }
+      ]
+     }
+    },
+    "category": 12,
+    "search": ""
+   },
+   "expected": {
+    "de": [
+     {
+      "name": "MA3",
+      "kinds": "Ue",
+      "used": [
+       "12.1",
+       "12.2",
+       "12.3",
+       "12.4",
+       "12.5",
+       "12.6",
+       "12.7",
+       "12.10",
+       "12.11",
+       "12.12"
+      ],
+      "others": [
+       "12.8",
+       "12.9"
+      ],
+      "hint": "In mehreren Gruppen gewählt. Pro Fach gilt eine Gruppe.",
+      "lines": {
+       "0": "Mo 08:00",
+       "1": "Mo 08:00",
+       "2": "Mo 08:00",
+       "3": "Mo 08:00",
+       "4": "Mo 08:00",
+       "5": "Mo 08:00",
+       "6": "Mo 08:00",
+       "7": "Mo 08:00",
+       "8": "Mo 08:00",
+       "9": "Mo 08:00",
+       "10": "Mo 08:00",
+       "11": "Mo 08:00"
+      }
+     }
+    ],
+    "en": [
+     {
+      "name": "MA3",
+      "kinds": "Ue",
+      "used": [
+       "12.1",
+       "12.2",
+       "12.3",
+       "12.4",
+       "12.5",
+       "12.6",
+       "12.7",
+       "12.10",
+       "12.11",
+       "12.12"
+      ],
+      "others": [
+       "12.8",
+       "12.9"
+      ],
+      "hint": "Picked in several groups. One group per subject.",
+      "lines": {
+       "0": "Mon 08:00",
+       "1": "Mon 08:00",
+       "2": "Mon 08:00",
+       "3": "Mon 08:00",
+       "4": "Mon 08:00",
+       "5": "Mon 08:00",
+       "6": "Mon 08:00",
+       "7": "Mon 08:00",
+       "8": "Mon 08:00",
+       "9": "Mon 08:00",
+       "10": "Mon 08:00",
+       "11": "Mon 08:00"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
