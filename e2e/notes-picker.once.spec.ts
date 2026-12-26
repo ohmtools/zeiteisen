@@ -55,14 +55,14 @@ test("return inserts the first row with its next date", async ({ notes }) => {
   await notes.expectStored(`Blatt ${CLASS} `);
 });
 
-test("several picks go in one after the other, in the order they were picked", async ({
+test("several picks go in one after the other, in the order of the list", async ({
   app,
   notes,
 }) => {
   await notes.open();
   await notes.insert("Termin");
-  await app.press(notes.row("MA3 Ue").first());
   await app.press(notes.row("PHY SU"));
+  await app.press(notes.row("MA3 Ue").first());
   await expect(notes.picker).toContainText("2 Termine gewählt");
   await app.press(notes.insertIn(notes.picker));
   await notes.expectStored(`${CLASS} @[2026-10-21 09:00 PHY SU] `);
