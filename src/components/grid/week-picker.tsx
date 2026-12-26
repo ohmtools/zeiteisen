@@ -44,7 +44,8 @@ export function WeekPicker(props: PopupProps<"calendar">) {
         defaultMonth={plan.week().slice(0, 7)}
         dayClass={lookOf}
       />
-      <div class="w-full border-t pt-4">
+      {/* On a phone on its side a month of six weeks and the button fit without scrolling. */}
+      <div class="w-full border-t pt-4 short:-mt-2 short:border-t-0 short:pt-0">
         <Button
           variant="secondary"
           class="w-full"
