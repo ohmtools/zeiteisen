@@ -7,9 +7,11 @@ import {
   DEGREE,
   LOCATIONS,
   profile,
+  hashOf,
   served,
   type CatalogFiles,
   type Stored,
+  type Subject,
 } from "./data";
 
 export const PLAN_A = profile("Plan A", [BEI3]);
@@ -148,3 +150,22 @@ export const popup = ({ page }: App, name: string) =>
   page
     .getByRole("dialog", { name, exact: true })
     .or(page.getByRole("alertdialog", { name, exact: true }));
+
+/** A share link that names timetables with all of their classes */
+export const linkTo = (...timetables: Subject[][]) =>
+  `https://zeiteisen.example.org/s/#v=1&${timetables
+    .map((subjects) => `t=${hashOf(subjects)}`)
+    .join("&")}`;
+
+export const openProfileMenu = async (app: App, active: string) => {
+  await app.press(app.button(`${active}: Profil wechseln und exportieren`));
+  await expect(popup(app, "Profile")).toBeVisible();
+};
+
+export const importDialog = (app: App) => popup(app, "Profil importieren");
+
+export const openImport = async (app: App, active: string) => {
+  await openProfileMenu(app, active);
+  await app.press(app.button("Importieren…"));
+  await expect(importDialog(app)).toBeVisible();
+};

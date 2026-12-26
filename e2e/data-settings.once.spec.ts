@@ -1,0 +1,174 @@
+import AxeBuilder from "@axe-core/playwright";
+
+import { expect, test } from "./app";
+import { CATALOG } from "./data";
+import {
+  FULL,
+  PLAN_A,
+  popup,
+  refuse,
+  section,
+  storedTexts,
+} from "./data-tools";
+
+test.use({ catalog: CATALOG });
+
+const SECTIONS = [
+  "Allgemein",
+  "Eigene Dateien",
+  "Katalog",
+  "Sicherung",
+  "Über",
+];
+
+test("the settings have five sections, the first one open", async ({
+  app,
+  page,
+}) => {
+  await app.open({ profiles: [PLAN_A] });
+  await app.button("Einstellungen").click();
+  const settings = popup(app, "Einstellungen");
+  await expect(settings.getByRole("navigation").getByRole("button")).toHaveText(
+    SECTIONS,
+  );
+  await expect(
+    settings.getByRole("heading", { name: "Allgemein" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Hell und dunkel folgen dem Browser."),
+  ).toBeVisible();
+  await section(app, "Über");
+  await expect(settings.getByText(/^v\d+\.\d+\.\d+/)).toBeVisible();
+  await expect(
+    settings.getByText("Deine Daten bleiben in diesem Browser."),
+  ).toBeVisible();
+  await expect(
+    settings.getByRole("link", { name: "Quellcode auf GitHub" }),
+  ).toHaveAttribute("href", "https://github.com/ohmtools/zeiteisen");
+});
+
+test.describe("in English", () => {
+  test.use({ locale: "en-GB" });
+
+  test("the settings speak it, too", async ({ app, page }) => {
+    await app.open(FULL);
+    await app.button("Settings").click();
+    await expect(page.getByRole("navigation").getByRole("button")).toHaveText([
+      "General",
+      "Own files",
+      "Catalog",
+      "Backup",
+      "About",
+    ]);
+    await section(app, "Own files");
+    await expect(app.button("Use catalog dates own file")).toBeVisible();
+    await section(app, "Backup");
+    await app.button("Delete data…").click();
+    await expect(popup(app, "Delete data").getByRole("checkbox")).toHaveCount(
+      6,
+    );
+  });
+});
+
+test("a language the browser refuses to store changes nothing and says so", async ({
+  app,
+  page,
+}) => {
+  await app.open({ profiles: [PLAN_A] });
+  await app.button("Einstellungen").click();
+  await refuse(page, { write: ["*"] });
+  await app.tab("English").click();
+  await expect(
+    app.toasts.getByText(
+      "Dein Browser hat das Speichern der Sprache abgelehnt, sie bleibt, wie sie ist.",
+    ),
+  ).toBeVisible();
+  await expect(app.tab("Deutsch")).toHaveAttribute("aria-selected", "true");
+});
+
+test("the skill is a ZIP that comes with the app", async ({ app, page }) => {
+  await app.open({ profiles: [PLAN_A] });
+  await app.openSettings("Eigene Dateien");
+  await app.button("Mit KI erstellen…").click();
+  const dialog = popup(app, "Eigene Dateien mit KI erstellen");
+  await expect(dialog.getByRole("listitem")).toHaveCount(3);
+  await expect(dialog.getByText(/^KI kann Fehler machen/)).toBeVisible();
+  const skill = await Promise.all([
+    page.waitForEvent("download"),
+    dialog.getByText("Skill herunterladen").click(),
+  ]).then(([download]) => download);
+  expect(skill.suggestedFilename()).toBe("zeiteisen-generator.zip");
+  expect(await skill.failure()).toBeNull();
+});
+
+test("the debug info counts, but names nothing of the user's", async ({
+  app,
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await app.open(FULL);
+  await app.openSettings("Über");
+  await app.button("Debug-Info").click();
+  const field = page.getByRole("textbox", { name: "Debug-Infos" });
+  await expect(field).toHaveValue(/^Zeiteisen debug info\n/);
+  const report = await field.inputValue();
+  for (const line of [
+    /^## App\n {2}version: \d+\.\d+\.\d+/m,
+    /^## Device$/m,
+    /^## This page load/m,
+    /^## Errors\n {2}none since the page started$/m,
+    /^## Service worker$/m,
+    /^## Storage$/m,
+    /^ {2}tt\.profiles\.v1: [\d.]+ KB$/m,
+    /^ {2}profiles: 2$/m,
+    /^ {2}active profile: 1 timetables, 7 subjects, 7 enabled$/m,
+    /^ {2}catalog: freeze, built-in URL$/m,
+  ])
+    expect(report).toMatch(line);
+  for (const mine of ["Plan A", "BEI3", "MA3", "Gauß", "Übungsblatt"])
+    expect(report).not.toContain(mine);
+  await app.button("Kopieren").click();
+  await expect(app.toasts.getByText("Debug-Infos kopiert.")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    report,
+  );
+});
+
+test("opening every section and dialog changes nothing stored, and axe finds nothing", async ({
+  app,
+  page,
+}) => {
+  await app.open(FULL);
+  await expect.poll(() => app.stored("tt.catalog.v1")).toContain("BEI5");
+  const before = await storedTexts(page);
+  const check = async (where: string) => {
+    const { violations } = await new AxeBuilder({ page })
+      .include("[role=dialog]")
+      .analyze();
+    expect(
+      violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`),
+      where,
+    ).toEqual([]);
+  };
+  await app.button("Einstellungen").click();
+  for (const name of SECTIONS) {
+    await section(app, name);
+    await check(name);
+  }
+  for (const [where, row, leave] of [
+    ["Eigene Dateien", "Eigene Studiengänge entfernen…", "Schließen"],
+    ["Eigene Dateien", "Mit KI erstellen…", "Schließen"],
+    ["Katalog", "Katalog-URL…", "Abbrechen"],
+    ["Sicherung", "Daten löschen…", "Abbrechen"],
+    ["Über", "Debug-Info", "Schließen"],
+  ] as const) {
+    await section(app, where);
+    await app.button(row).click();
+    await expect(app.dialog.last()).toBeVisible();
+    await check(row);
+    await app.button(leave, app.dialog.last()).first().click();
+    await expect(app.dialog).toHaveCount(1);
+  }
+  expect(await storedTexts(page)).toEqual(before);
+});
