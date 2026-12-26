@@ -1,5 +1,5 @@
 import { flush } from "solid-js";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 
 import { lesson } from "~/lib/grid/testing";
@@ -33,9 +33,9 @@ describe.each(SIZES)("at $width × $height", ({ is, ...size }) => {
       name: "Ganztägig: Mi",
       exact: true,
     });
-    await vi.waitFor(() =>
-      expect(list.element().getBoundingClientRect()).toMatchObject(is),
-    );
+    await expect
+      .poll(() => list.element().getBoundingClientRect())
+      .toMatchObject(is);
   });
 
   it("the list of a collected block has its name, and long ones wrap in it", async () => {

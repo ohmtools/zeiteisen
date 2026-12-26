@@ -148,11 +148,11 @@ describe("classes that share a block", () => {
     expect(shared()).toBe(block("FUENF"));
     app.dim(({ lesson }) => lesson.name !== "VIER");
     flush();
-    await vi.waitFor(() => expect(opacity("EINS")).toBeCloseTo(0.3));
+    await expect.poll(() => opacity("EINS")).toBeCloseTo(0.3);
     expect(opacity("VIER")).toBe(1);
     app.dim(() => true);
     flush();
-    await vi.waitFor(() => expect(opacity("VIER")).toBeCloseTo(0.3));
+    await expect.poll(() => opacity("VIER")).toBeCloseTo(0.3);
   });
 
   it("light up where one of them is meant", async () => {
