@@ -2,7 +2,14 @@ import type { Page } from "@playwright/test";
 import sharp from "sharp";
 
 import { expect, test, WITHOUT_MOTION, type App } from "./app";
-import { BEI3, profile, SUBJECTS, timetable, type Stored } from "./data";
+import {
+  BEI3,
+  CATALOG,
+  profile,
+  SUBJECTS,
+  timetable,
+  type Stored,
+} from "./data";
 import { refuse } from "./data-tools";
 
 test.use(WITHOUT_MOTION);
@@ -150,6 +157,36 @@ test("the header: the profile, its lock, groups, notes and settings", async ({
   ).not.toHaveAttribute("aria-pressed");
 });
 
+test.describe("on a wide screen", () => {
+  test.use({ catalog: CATALOG });
+  const notes = (app: App) => app.button("Notizen");
+
+  test("the notes stand beside the week each time the app starts, and can be closed", async ({
+    app,
+    page,
+  }) => {
+    await app.open(PLAN);
+    await expect(app.notes).toBeVisible();
+    await app.button("Schließen").click();
+    await expect(app.notes).toHaveCount(0);
+    await expect(notes(app)).toHaveAttribute("aria-pressed", "false");
+    await page.reload();
+    await expect(app.notes).toBeVisible();
+  });
+
+  test("they come once the first visit has brought a timetable", async ({
+    app,
+  }) => {
+    await app.open();
+    await app.button("Stundenplan aus dem Katalog wählen").click();
+    await app.dialog.getByRole("checkbox", { name: "BEI3" }).click();
+    await app.button("Hinzufügen", app.dialog).click();
+    await expect(app.block("PHY SU")).toBeVisible();
+    await expect(notes(app)).toHaveAttribute("aria-pressed", "true");
+    await expect(app.notes).toBeVisible();
+  });
+});
+
 test.describe("the language", () => {
   const prefer = (page: Page, languages: string[]) =>
     page.addInitScript((languages) => {
@@ -207,7 +244,8 @@ test.describe("the language", () => {
     expect(await app.stored("PARAGLIDE_LOCALE")).toBe("de");
   });
 
-  test("stays where the browser refuses to store it, with all that is in this tab only", async ({
+  // What it says and which language is shown then: `data-settings`.
+  test("that the browser refuses to store takes nothing along that is in this tab only", async ({
     app,
     page,
   }) => {
@@ -217,14 +255,14 @@ test.describe("the language", () => {
     await app.openSettings("Allgemein");
     await app.tab("English").click();
     await expect(
-      app.toasts.getByText(
-        "Dein Browser hat das Speichern der Sprache abgelehnt, sie bleibt, wie sie ist.",
+      app.page.getByText(/^Dein Browser hat|^Your browser/),
+    ).not.toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(
+      app.button(
+        /^(Profil für Änderungen entsperren|Unlock the profile for changes)$/,
       ),
     ).toBeVisible();
-    await expect(page.locator("html")).toHaveAttribute("lang", "de");
-    await expect(app.tab("Deutsch")).toHaveAttribute("aria-selected", "true");
-    await page.keyboard.press("Escape");
-    await expect(app.button("Profil für Änderungen entsperren")).toBeVisible();
   });
 
   test.describe("in English", () => {

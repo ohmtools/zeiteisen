@@ -1,0 +1,239 @@
+{
+  "about": "The language shown. `languages`: what the browser wants, in its order (navigator.languages); `stored`: the text under PARAGLIDE_LOCALE, null for none; `storage: refuses`: reading throws. The first of the two known languages that the browser wants wins, else English; a stored one goes before.",
+  "cases": [
+    {
+      "name": "German",
+      "given": {
+        "languages": [
+          "de"
+        ],
+        "stored": null
+      },
+      "expected": "de"
+    },
+    {
+      "name": "German of Germany",
+      "given": {
+        "languages": [
+          "de-DE",
+          "de",
+          "en-US",
+          "en"
+        ],
+        "stored": null
+      },
+      "expected": "de"
+    },
+    {
+      "name": "German of Austria before English",
+      "given": {
+        "languages": [
+          "de-AT",
+          "en"
+        ],
+        "stored": null
+      },
+      "expected": "de"
+    },
+    {
+      "name": "Swiss German, written with more parts",
+      "given": {
+        "languages": [
+          "de-Latn-CH-1996"
+        ],
+        "stored": null
+      },
+      "expected": "de"
+    },
+    {
+      "name": "capital letters",
+      "given": {
+        "languages": [
+          "DE"
+        ],
+        "stored": null
+      },
+      "expected": "de"
+    },
+    {
+      "name": "capital letters in every part",
+      "given": {
+        "languages": [
+          "EN-US",
+          "de"
+        ],
+        "stored": null
+      },
+      "expected": "en"
+    },
+    {
+      "name": "English",
+      "given": {
+        "languages": [
+          "en-GB"
+        ],
+        "stored": null
+      },
+      "expected": "en"
+    },
+    {
+      "name": "English before German",
+      "given": {
+        "languages": [
+          "en-US",
+          "de-DE"
+        ],
+        "stored": null
+      },
+      "expected": "en"
+    },
+    {
+      "name": "German before English",
+      "given": {
+        "languages": [
+          "de-DE",
+          "en-US"
+        ],
+        "stored": null
+      },
+      "expected": "de"
+    },
+    {
+      "name": "German after two unknown ones",
+      "given": {
+        "languages": [
+          "tr-TR",
+          "fr",
+          "de-DE",
+          "en"
+        ],
+        "stored": null
+      },
+      "expected": "de"
+    },
+    {
+      "name": "English after an unknown one",
+      "given": {
+        "languages": [
+          "fr-FR",
+          "en",
+          "de"
+        ],
+        "stored": null
+      },
+      "expected": "en"
+    },
+    {
+      "name": "none that is known",
+      "given": {
+        "languages": [
+          "fr-FR",
+          "it"
+        ],
+        "stored": null
+      },
+      "expected": "en"
+    },
+    {
+      "name": "Low German is not German",
+      "given": {
+        "languages": [
+          "nds-DE"
+        ],
+        "stored": null
+      },
+      "expected": "en"
+    },
+    {
+      "name": "a language that only begins with de",
+      "given": {
+        "languages": [
+          "del",
+          "den"
+        ],
+        "stored": null
+      },
+      "expected": "en"
+    },
+    {
+      "name": "no language",
+      "given": {
+        "languages": [],
+        "stored": null
+      },
+      "expected": "en"
+    },
+    {
+      "name": "chosen English in a German browser",
+      "given": {
+        "languages": [
+          "de-DE"
+        ],
+        "stored": "en"
+      },
+      "expected": "en"
+    },
+    {
+      "name": "chosen German in an English browser",
+      "given": {
+        "languages": [
+          "en-US"
+        ],
+        "stored": "de"
+      },
+      "expected": "de"
+    },
+    {
+      "name": "stored and unknown",
+      "given": {
+        "languages": [
+          "de-DE"
+        ],
+        "stored": "fr"
+      },
+      "expected": "de"
+    },
+    {
+      "name": "stored and empty",
+      "given": {
+        "languages": [
+          "de-DE"
+        ],
+        "stored": ""
+      },
+      "expected": "de"
+    },
+    {
+      "name": "stored with quotes, as other values are",
+      "given": {
+        "languages": [
+          "de-DE"
+        ],
+        "stored": "\"en\""
+      },
+      "expected": "de"
+    },
+    {
+      "name": "a storage that refuses, German browser",
+      "given": {
+        "languages": [
+          "de-DE"
+        ],
+        "stored": null,
+        "storage": "refuses"
+      },
+      "expected": "de"
+    },
+    {
+      "name": "a storage that refuses, no known language",
+      "given": {
+        "languages": [
+          "fr"
+        ],
+        "stored": null,
+        "storage": "refuses"
+      },
+      "expected": "en"
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "about": "Whether a device is told (once) to put the app on its home screen: an iPhone or iPad that shows it in a browser's tab. The fields are those of `navigator`; `displayMode`: whether the media query (display-mode: standalone) matches.",
+  "cases": [
+    {
+      "name": "an iPhone",
+      "given": {
+        "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1",
+        "platform": "iPhone",
+        "maxTouchPoints": 5,
+        "displayMode": "browser"
+      },
+      "expected": true
+    },
+    {
+      "name": "an iPhone in Chrome, which is Safari inside",
+      "given": {
+        "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/150.0.0.0 Mobile/15E148 Safari/604.1",
+        "platform": "iPhone",
+        "maxTouchPoints": 5,
+        "displayMode": "browser"
+      },
+      "expected": true
+    },
+    {
+      "name": "an iPhone, with standalone: false",
+      "given": {
+        "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1",
+        "platform": "iPhone",
+        "maxTouchPoints": 5,
+        "standalone": false,
+        "displayMode": "browser"
+      },
+      "expected": true
+    },
+    {
+      "name": "an iPhone, app on the home screen",
+      "given": {
+        "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1",
+        "platform": "iPhone",
+        "maxTouchPoints": 5,
+        "displayMode": "standalone"
+      },
+      "expected": false
+    },
+    {
+      "name": "an iPhone that says so only by navigator.standalone",
+      "given": {
+        "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1",
+        "platform": "iPhone",
+        "maxTouchPoints": 5,
+        "standalone": true,
+        "displayMode": "browser"
+      },
+      "expected": false
+    },
+    {
+      "name": "an iPad, which calls itself a Mac",
+      "given": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+        "platform": "MacIntel",
+        "maxTouchPoints": 5,
+        "displayMode": "browser"
+      },
+      "expected": true
+    },
+    {
+      "name": "an iPad, app on the home screen",
+      "given": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+        "platform": "MacIntel",
+        "maxTouchPoints": 5,
+        "standalone": true,
+        "displayMode": "browser"
+      },
+      "expected": false
+    },
+    {
+      "name": "an old iPad",
+      "given": {
+        "userAgent": "Mozilla/5.0 (iPad; CPU OS 12_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1.2 Mobile/15E148 Safari/604.1",
+        "platform": "iPad",
+        "maxTouchPoints": 5,
+        "displayMode": "browser"
+      },
+      "expected": true
+    },
+    {
+      "name": "an iPod",
+      "given": {
+        "userAgent": "Mozilla/5.0 (iPod touch; CPU iPhone OS 15_8 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Mobile/15E148 Safari/604.1",
+        "platform": "iPod",
+        "maxTouchPoints": 5,
+        "displayMode": "browser"
+      },
+      "expected": true
+    },
+    {
+      "name": "a Mac",
+      "given": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+        "platform": "MacIntel",
+        "maxTouchPoints": 0,
+        "displayMode": "browser"
+      },
+      "expected": false
+    },
+    {
+      "name": "a Mac with one touch point",
+      "given": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+        "platform": "MacIntel",
+        "maxTouchPoints": 1,
+        "displayMode": "browser"
+      },
+      "expected": false
+    },
+    {
+      "name": "Android",
+      "given": {
+        "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36",
+        "platform": "Linux armv81",
+        "maxTouchPoints": 5,
+        "displayMode": "browser"
+      },
+      "expected": false
+    },
+    {
+      "name": "Windows with a touch screen",
+      "given": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+        "platform": "Win32",
+        "maxTouchPoints": 10,
+        "displayMode": "browser"
+      },
+      "expected": false
+    }
+  ]
+}
