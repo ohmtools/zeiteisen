@@ -388,5 +388,9 @@
   "catalogFileFailed": {
     "de": "{{ file }} konnte nicht aus dem Katalog geladen werden.",
     "en": "Could not download {{ file }} from the catalog."
+  },
+  "nothingFound": {
+    "de": "Nichts gefunden.",
+    "en": "Nothing found."
   }
 }

@@ -63,7 +63,13 @@ export const choicesOf = (from: {
   ...from.added.filter(({ kind }) => kind === "file").map(addedHere),
   ...offersIn(from.index)
     .map(ofCatalog)
-    .sort((a, b) => byName(a.folder, b.folder) || byName(a.name, b.name)),
+    // Folders that differ in case alone are two sections, too.
+    .sort(
+      (a, b) =>
+        byName(a.folder, b.folder) ||
+        a.folder.localeCompare(b.folder) ||
+        byName(a.name, b.name),
+    ),
   ...from.profiles
     .flatMap(ofProfile)
     .sort((a, b) => byName(a.name, b.name) || byName(a.profile, b.profile)),
