@@ -13,3 +13,17 @@
     background-color: GrayText;
   }
 }
+
+/* Nobody scrolls on paper: what is too high for one sheet goes on on the next. The hours fill the first one. */
+@media print {
+  :has([data-grid]),
+  [data-grid],
+  [data-grid] > :first-child {
+    height: auto;
+    overflow: visible;
+    container-type: normal;
+  }
+  [data-grid] {
+    --sheet: calc(100dvh - 10rem);
+  }
+}

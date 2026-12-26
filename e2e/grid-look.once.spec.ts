@@ -139,6 +139,54 @@ test.describe("with the colours of a contrast theme", () => {
   });
 });
 
+// A4 at 96 px an inch, less the margins
+for (const [way, viewport] of [
+  ["on its side", { width: 1047, height: 718 }],
+  ["upright", { width: 718, height: 1047 }],
+] as const)
+  test.describe(`on paper, ${way}`, () => {
+    test.use({ viewport });
+
+    test("no class is missing, also where they are too many for one sheet", async ({
+      app,
+      page,
+    }) => {
+      await app.open({
+        profiles: plan([
+          subject("KURZ", {
+            repeat: weekly("tuesday", "A", "08:00–08:30", "WE.101"),
+          }),
+          subject("SPAET", {
+            repeat: weekly("friday", "A", "17:15–18:45", "WE.102"),
+          }),
+          ...Array.from({ length: 30 }, (_, i) =>
+            subject(`BLOCK${i}`, {
+              repeat: weekly("other", "A", "08:00–09:30", "WE.103"),
+            }),
+          ),
+        ]),
+      });
+      await page.emulateMedia({ media: "print" });
+      // Nobody scrolls on paper: what a box cuts off is gone.
+      const cutOffBy = (name: string) =>
+        app.block(name).evaluate((block) => {
+          const { bottom } = block.getBoundingClientRect();
+          let box = block.parentElement;
+          for (; box && box !== document.body; box = box.parentElement)
+            if (
+              getComputedStyle(box).overflowY !== "visible" &&
+              box.getBoundingClientRect().bottom < bottom - 1
+            )
+              return Math.round(bottom - box.getBoundingClientRect().bottom);
+          return 0;
+        });
+      for (const name of ["SPAET", "BLOCK29"]) {
+        await expect(app.block(name)).toBeVisible();
+        await expect.poll(() => cutOffBy(name), { timeout: 2000 }).toBe(0);
+      }
+    });
+  });
+
 test.describe("at rest", () => {
   test.use(WITHOUT_MOTION);
 

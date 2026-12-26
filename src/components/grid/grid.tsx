@@ -118,7 +118,7 @@ export function Grid() {
             <Rows />
             <div
               style={{
-                "--hours": `max(100cqh - var(--rows) - 1.25rem, ${11 * grid.leastHour()}px)`,
+                "--hours": `max(var(--sheet, 100cqh) - var(--rows) - 1.25rem, ${11 * grid.leastHour()}px)`,
               }}
               class={[TRACKS, "relative min-h-[calc(var(--hours)+1.25rem)]"]}
             >
