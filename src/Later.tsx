@@ -6,8 +6,6 @@ import { GroupsPanel } from "~/components/groups/groups-panel";
 import { ImportPopup } from "~/components/import/import-popup";
 import { LessonPopups } from "~/components/lesson/lesson-popups";
 import { NotesPanel } from "~/components/notes/notes-panel";
-// Of the import and the picker, which open on a first visit gone offline, too
-import "~/components/ohmtools/popup-dialog-parts";
 import { PickerPopup } from "~/components/picker/picker-popup";
 import { ProfileMenu } from "~/components/profiles/profile-menu";
 import { ProfilePopups } from "~/components/profiles/profile-popups";
@@ -17,6 +15,9 @@ import { Settings } from "~/components/settings/settings";
 import "~/components/welcome/empty-timetable";
 import { useApp } from "~/state/app";
 import { createLater, LaterContext } from "~/state/later";
+
+// Else it would come with the first dialog, and import and picker did not open on a first visit gone offline.
+import("~/components/ohmtools/popup-dialog-parts").catch(() => {});
 
 /**
  * What a closed app does not show: panels, settings, popups. Each part stands here from the start on and
