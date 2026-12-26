@@ -114,6 +114,7 @@ it("a merge gets a version that neither side had, whichever is kept", () => {
 
 it("a merge counts the version that a merge before it has given", () => {
   const { git, version, commit } = repository();
+  commit("base");
   const [first, second, third] = ["first", "second", "third"];
   for (const branch of [first, second, third]) git("branch", branch);
   const mergeOf = (branch: string) => {
@@ -128,8 +129,8 @@ it("a merge counts the version that a merge before it has given", () => {
   commit("b");
   git("switch", "-q", second);
   commit("c");
-  expect(mergeOf(first)).toBe("1.0.3");
+  expect(mergeOf(first)).toBe("1.0.4");
   git("switch", "-q", third);
   commit("d");
-  expect(mergeOf(second)).toBe("1.0.4");
+  expect(mergeOf(second)).toBe("1.0.5");
 });
