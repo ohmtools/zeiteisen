@@ -128,7 +128,8 @@ export class Site {
       body: Buffer.from("not found"),
     }));
     response.writeHead(status, {
-      ...headersOf(name),
+      // The real server's rule for /assets/ names the files that exist: a 404 is not kept for a year.
+      ...headersOf(status === 200 ? name : "/not-found"),
       ...(type && { "content-type": type }),
       ...this.headers,
     });

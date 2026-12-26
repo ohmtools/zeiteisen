@@ -28,11 +28,8 @@ const PATIENCE = 5000;
 
 const pathOf = ({ url }: Request) => new URL(url).pathname;
 
-/**
- * What a server says of the way to the browser would only mislead later: with `Vary: Origin` the page's script
- * and fonts, which are asked for with an `Origin`, are never found.
- */
-function kept(body: BodyInit | null, answer: Response) {
+/** Without what the server says of the way to the browser */
+function anew(body: BodyInit | null, answer: Response) {
   const headers = new Headers(answer.headers);
   for (const name of ["vary", "content-encoding", "content-length"])
     headers.delete(name);
@@ -47,10 +44,16 @@ async function load(path: string): Promise<Response> {
   if (!answer.ok) throw new Error(`${answer.status} for ${path}`);
   const isPage = answer.headers.get("content-type")?.startsWith("text/html");
   if (isPage !== pages.includes(path)) throw new Error(`No page: ${path}`);
-  if (!isPage) return kept(answer.body, answer);
-  const html = await answer.text();
-  if (!html.includes(script)) throw new Error(`Another version: ${path}`);
-  return kept(html, answer);
+  if (isPage) {
+    const html = await answer.text();
+    if (!html.includes(script)) throw new Error(`Another version: ${path}`);
+    // Or it might be the answer of a redirect, which no page can be
+    return anew(html, answer);
+  }
+  // The page asks for its script and fonts with an `Origin` and would not find them. Only then anew: Chromium
+  // keeps a script compiled only in the server's own answer, 130 ms at each start of a slow phone.
+  const vary = answer.headers.get("vary") ?? "";
+  return /origin|\*/i.test(vary) ? anew(answer.body, answer) : answer;
 }
 
 async function fill(name: string, paths: string[]) {

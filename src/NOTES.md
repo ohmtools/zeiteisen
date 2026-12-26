@@ -54,8 +54,10 @@ list of files into it.
   Chromium), it reads that cache itself without waiting for the worker.
 - `page()` is the one place that decides where the answer to a page comes from.
 - The files of older versions stay until no tab runs them any more.
-- Answers are kept without `Vary`: the page asks for its script and fonts with
-  an `Origin`, the worker without one, and they would never be found.
+- Files are kept as the server answered: Chromium keeps a script compiled only
+  in the server's own answer, 130 ms at each start with a CPU four times slower.
+  Only where `Vary` names the origin the answer is made anew without it: the
+  page asks for its script and fonts with an `Origin` and would never find them.
 - The names of its caches hold `-precache-` and the scope: the worker of version
   2.3 clears them away if it ever comes back.
 - `/sw.js` never changes its address, or installed apps stay on their version
