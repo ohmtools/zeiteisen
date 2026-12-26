@@ -10,7 +10,7 @@ import { ViewControls } from "~/components/ohmtools/view-controls";
 import { addDays, type Day } from "~/lib/days";
 import type { Filter } from "~/lib/grid/grid";
 import { type Column, COLUMNS } from "~/lib/model/lesson";
-import { slideIn } from "~/lib/ohmtools/motion";
+import { slideIn, wantsLessMotion } from "~/lib/ohmtools/motion";
 import { createStep } from "~/lib/ohmtools/steps";
 import grid from "~/lib/texts/grid.json";
 import time from "~/lib/texts/time.json";
@@ -33,11 +33,25 @@ export function Bar() {
   const { plan } = useApp();
   const step = createStep();
   const isWeek = () => plan.view() === "week";
+  let ofView: HTMLDivElement | undefined;
+  // What belongs to the picked view comes back into sight, unless that would hide the tab with the keyboard's focus.
+  createEffect(plan.view, (_, before) => {
+    if (before && !document.activeElement?.matches(":focus-visible"))
+      ofView?.scrollIntoView({
+        block: "nearest",
+        inline: "nearest",
+        behavior: wantsLessMotion() ? "instant" : "smooth",
+      });
+  });
   return (
     <ViewControls>
       <Views />
-      {/* Both take the room of the wider one, so that nothing moves between the views. */}
-      <div class="grid *:[grid-area:1/1]">
+      {/* Both take the room of the wider one, so that nothing moves between the views. On the smallest phones
+          the bar scrolls: there they come first, and what is cut off are the tabs. */}
+      <div
+        ref={ofView}
+        class="grid *:[grid-area:1/1] short:max-[44rem]:order-first"
+      >
         <div class={{ invisible: !isWeek() }}>
           <Week />
         </div>
@@ -56,7 +70,7 @@ export function Bar() {
 const LIST =
   "rounded-lg bg-muted p-[3px] text-muted-foreground narrow:grid narrow:w-full narrow:auto-cols-[minmax(0,auto)] narrow:grid-flow-col compact:inline-flex compact:h-9 compact:items-center";
 const TAB =
-  "inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center rounded-md px-[calc(0.5rem+1px)] text-sm font-medium whitespace-nowrap text-foreground/60 narrow:min-w-0 transition-[color,box-shadow] outline-none hover:text-foreground focus-visible:inset-ring focus-visible:inset-ring-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-selected:text-foreground dark:text-muted-foreground dark:hover:text-foreground dark:aria-selected:text-foreground";
+  "inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center rounded-md px-[calc(0.5rem+1px)] short:max-[48rem]:px-1 text-sm font-medium whitespace-nowrap text-foreground/60 narrow:min-w-0 transition-[color,box-shadow] outline-none hover:text-foreground focus-visible:inset-ring focus-visible:inset-ring-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-selected:text-foreground dark:text-muted-foreground dark:hover:text-foreground dark:aria-selected:text-foreground";
 const MARK =
   "rounded-md border border-transparent bg-background shadow-sm dark:border-input dark:bg-input/30";
 
@@ -157,6 +171,8 @@ function Week() {
       <WeekButton />
       <FirstIconButton
         name={text("jumpToToday")}
+        // There the calendar has it.
+        class="short:max-[44rem]:hidden"
         disabled={!plan.isMoved(step() === "narrow")}
         onClick={plan.goToToday}
       >
@@ -180,7 +196,7 @@ function WeekButton() {
   });
   return (
     <FirstButton
-      class="narrow:min-w-0 narrow:flex-1! narrow:px-0!"
+      class="narrow:min-w-0 narrow:flex-1! narrow:px-0! short:max-[48rem]:px-1!"
       aria-haspopup="dialog"
       aria-expanded={isOpen() ? "true" : "false"}
       onClick={({ currentTarget }) =>

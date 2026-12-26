@@ -146,6 +146,46 @@ test.describe("a phone turned sideways", () => {
   });
 });
 
+for (const viewport of [
+  { width: 740, height: 360 },
+  { width: 667, height: 375 },
+  { width: 640, height: 360 },
+  { width: 568, height: 320 },
+])
+  test.describe(`a small phone turned sideways, ${viewport.width} px`, () => {
+    test.use({ viewport });
+
+    test("has the week between its arrows in sight, however long the profile's name", async ({
+      app,
+      page,
+    }) => {
+      const name = "Wintersemester mit Praktika";
+      await app.open({ profiles: [profile(name, [BEI3])] });
+      const pressAt = async (one: Locator) => {
+        await expect(one).toBeInViewport({ ratio: 1 });
+        const { x, y, width, height } = await resting(one);
+        await page.mouse.click(x + width / 2, y + height / 2);
+      };
+      await pressAt(app.button("Nächste Woche"));
+      await expect(weekButton(app, 44)).toBeInViewport({ ratio: 1 });
+      await pressAt(app.button("Vorherige Woche"));
+      await expect(weekButton(app, 43)).toBeInViewport({ ratio: 1 });
+      await app.tab("Allgemein").click();
+      await pressAt(app.tab("Gerade"));
+      await expect(app.tab("Gerade")).toHaveAttribute("aria-selected", "true");
+      await app.tab("Woche").click();
+      await expect(weekButton(app, 43)).toBeInViewport({ ratio: 1 });
+    });
+
+    test("keeps the tab with the focus in sight", async ({ app }) => {
+      await app.open({ profiles: PLAN_A });
+      await app.tab("Woche").press("ArrowRight");
+      await expect(app.tab("Allgemein")).toBeFocused();
+      await resting(app.tab("Allgemein"));
+      await expect(app.tab("Allgemein")).toBeInViewport();
+    });
+  });
+
 test.describe("where the hours do not all fit, today's open", () => {
   test.use({ viewport: TURNED });
 
