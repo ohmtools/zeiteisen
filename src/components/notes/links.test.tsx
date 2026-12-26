@@ -1,0 +1,109 @@
+import { flush } from "solid-js";
+import { describe, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+
+import { lesson } from "~/lib/grid/testing";
+import { chooseLanguage } from "~/state/language";
+import {
+  face,
+  frames,
+  onWednesday,
+  openNotes,
+  profile,
+  stored,
+} from "./testing";
+
+onWednesday();
+
+const button = (name: string | RegExp) => page.getByRole("button", { name });
+const NAMES = [
+  "Grundlagen der Elektrotechnik und Informationstechnik 1",
+  "Grundlagen der Elektrotechnik und Informationstechnik 2",
+  "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft",
+];
+
+describe.each([
+  ["narrow", [360, 740]],
+  ["compact", [834, 1194]],
+  ["low", [844, 390]],
+  ["wide", [1440, 900]],
+] as const)("%s", (_, size) => {
+  describe("an answer to a link that leads nowhere keeps the focus with the notes", () => {
+    const later = lesson("MA3", { column: "thursday", times: "10:00-11:30" });
+    const LINK = "@[2026-10-22 08:00 MA3 SU]";
+
+    it("linked again: at the link", async () => {
+      await openNotes(`Blatt ${LINK}`, {
+        size,
+        profiles: [profile("A", later)],
+      });
+      await button(/^MA3/).click();
+      await button(/^Neu verknüpfen/).click();
+      await vi.waitFor(() =>
+        expect(stored()).toBe("Blatt @[2026-10-22 10:00 MA3 SU]"),
+      );
+      await expect.element(button(/^MA3/)).toHaveFocus();
+    });
+
+    it("kept as text: at the notes", async () => {
+      await openNotes(`Blatt ${LINK}`, {
+        size,
+        profiles: [profile("A", later)],
+      });
+      await button(/^MA3/).click();
+      await button("Als Text behalten").click();
+      await vi.waitFor(() => expect(stored()).not.toContain("@"));
+      await vi.waitFor(() => expect(face()).toHaveFocus());
+      expect(face().tagName).toBe("DIV");
+    });
+
+    it("in the other profile: at the link", async () => {
+      await openNotes(`Blatt @[2026-10-22 10:00 MA3 SU]`, {
+        size,
+        profiles: [profile("A"), profile("B", later)],
+      });
+      await button(/^MA3/).click();
+      await button(/^Zu „B“ wechseln/).click();
+      await expect
+        .element(page.getByTitle("Im Stundenplan zeigen"))
+        .toHaveFocus();
+    });
+  });
+
+  it("a long name in a link gives way to its date, and no line gets higher", async () => {
+    await openNotes(
+      [
+        `@[2026-10-26 08:00 ${NAMES[2]} SU]`,
+        `- [ ] @[2026-10-26 08:00 ${NAMES[2]} SU]`,
+        "- [ ] Blatt",
+        "Zeile",
+      ].join("\n"),
+      { size, profiles: [profile("A", lesson(NAMES[2]))] },
+    );
+    await frames();
+    const heights = [...face().children].map(
+      (line) => line.getBoundingClientRect().height,
+    );
+    expect(new Set(heights.map(Math.round)).size).toBe(1);
+    expect(face().scrollWidth).toBeLessThanOrEqual(face().clientWidth);
+    for (const date of page.getByText("Mo 26.10.").elements()) {
+      expect(date.scrollWidth).toBeLessThanOrEqual(
+        date.clientWidth || Infinity,
+      );
+      const chip = date.closest("button")!.getBoundingClientRect();
+      const { left, right } = date.getBoundingClientRect();
+      expect(left).toBeGreaterThan(chip.left);
+      expect(right).toBeLessThanOrEqual(chip.right);
+      expect(right).toBeLessThanOrEqual(face().getBoundingClientRect().right);
+    }
+  });
+
+  it("a task's box stands in the middle of its line", async () => {
+    await openNotes("- [ ] Blatt", { size });
+    const box = page.getByRole("checkbox").element().getBoundingClientRect();
+    const line = face().children[0].getBoundingClientRect();
+    expect(
+      Math.abs(box.top + box.bottom - line.top - line.bottom) / 2,
+    ).toBeLessThanOrEqual(1);
+  });
+});

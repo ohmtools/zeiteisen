@@ -1,4 +1,4 @@
-import { createSignal, onSettled } from "solid-js";
+import { createSignal, onSettled, untrack } from "solid-js";
 
 import { Button } from "~/components/ui/button";
 import {
@@ -22,7 +22,7 @@ const FIELD = "narrow:h-11";
 export function LinkFields(props: { writer: Writer }) {
   let wordsField!: HTMLInputElement;
   let addressField!: HTMLInputElement;
-  const [words, setWords] = createSignal(props.writer.markedWords());
+  const [words, setWords] = createSignal(untrack(props.writer.markedWords));
   const [address, setAddress] = createSignal("");
   /** What was typed as somebody left the field or tried it: it is no address. */
   const [refused, setRefused] = createSignal<string>();

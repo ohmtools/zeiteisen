@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { flush, For, Show } from "solid-js";
+import { flush, For, Show, untrack } from "solid-js";
 
 import type { PopupProps } from "~/components/late-popup";
 import { PopupPopover } from "~/components/ohmtools/popup-popover";
@@ -26,8 +26,11 @@ export function NoticePopover(props: PopupProps<"notesNotice">) {
   const { link, from, to } = piece;
   const view = anchor.closest<HTMLElement>("[role=textbox]")!;
   // It stays what it was about, also while it closes.
-  const lead = notes.leadOf(link) as Exclude<Lead, { kind: "found" }>;
-  const notice = noticeOf(link, lead, say);
+  const lead = untrack(() => notes.leadOf(link)) as Exclude<
+    Lead,
+    { kind: "found" }
+  >;
+  const notice = untrack(() => noticeOf(link, lead, say));
 
   /** The focus goes to the link that stands there then, else to the notes. */
   const answer = (act: () => void) => () => {

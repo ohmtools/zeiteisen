@@ -1,20 +1,16 @@
-import { render } from "@solidjs/testing-library";
 import { flush } from "solid-js";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
-import { AppShell } from "~/components/ohmtools/app-shell";
-import { lesson, timetable } from "~/lib/grid/testing";
-import { emptyProfile } from "~/lib/profiles/held";
-import { DATES, NOTES, PROFILES } from "~/lib/storage";
-import { AppContext, createApp } from "~/state/app";
-import { chooseLanguage } from "~/state/language";
-import { createLater, LaterContext } from "~/state/later";
 import { captureArtifact } from "../../../test/capture";
-import { NotesPanel } from "./notes-panel";
-
-/** A Wednesday in calendar week 43 */
-const WEDNESDAY = new Date(2026, 9, 21, 10, 0, 20);
+import {
+  face as text,
+  frames,
+  onWednesday,
+  openNotes,
+  stored,
+  writeInAnotherTab,
+} from "./testing";
 
 /** Every tenth line is a heading, a task or has a link to a class. */
 const lines = (count: number) =>
@@ -25,60 +21,9 @@ const lines = (count: number) =>
     return `Zeile ${i}`;
   });
 
-beforeEach(() =>
-  vi.useFakeTimers({ now: WEDNESDAY, toFake: ["Date", "Temporal"] }),
-);
-afterEach(() => vi.useRealTimers());
+onWednesday();
 
-const frames = () =>
-  new Promise((shown) =>
-    requestAnimationFrame(() => requestAnimationFrame(shown)),
-  );
-
-async function open(...notes: string[]) {
-  await page.viewport(1440, 900);
-  localStorage.clear();
-  const class_ = lesson("MA3", { column: "thursday" });
-  localStorage.setItem(
-    PROFILES.key,
-    PROFILES.write([
-      { ...emptyProfile("Plan A"), timetables: [timetable("A", [class_])] },
-    ]),
-  );
-  localStorage.setItem(
-    DATES.key,
-    DATES.write({
-      year: 2026,
-      lectureStart: "2026-10-01",
-      lectureEnd: "2027-01-22",
-      events: [],
-    }),
-  );
-  localStorage.setItem(NOTES.key, NOTES.write(notes.join("\n")));
-  chooseLanguage("de");
-  render(() => {
-    const app = createApp();
-    return (
-      <AppContext value={app}>
-        <AppShell locale="de" title="Zeiteisen" brand="Zeiteisen">
-          <LaterContext value={createLater(app)}>
-            <NotesPanel />
-          </LaterContext>
-        </AppShell>
-      </AppContext>
-    );
-  });
-  await expect.element(page.getByRole("textbox")).toBeVisible();
-  await frames();
-}
-
-const text = () => page.getByRole("textbox").element() as HTMLElement;
-const stored = () => NOTES.read(localStorage.getItem(NOTES.key));
-const writeInAnotherTab = (...notes: string[]) => {
-  localStorage.setItem(NOTES.key, NOTES.write(notes.join("\n")));
-  dispatchEvent(new StorageEvent("storage", { key: NOTES.key }));
-  flush();
-};
+const open = (...notes: string[]) => openNotes(notes.join("\n"));
 
 /** What ran, and the lines that were touched */
 async function changedBy(act: () => void) {
@@ -106,9 +51,12 @@ describe("only the line that changes is drawn anew", () => {
   it("as another tab writes in it", async () => {
     const notes = lines(500);
     await open(...notes);
-    const { artifact, changed } = await changedBy(() =>
-      writeInAnotherTab(...notes.with(106, "Neu @[2026-10-22 08:00 MA3 SU]")),
-    );
+    const { artifact, changed } = await changedBy(() => {
+      writeInAnotherTab(
+        notes.with(106, "Neu @[2026-10-22 08:00 MA3 SU]").join("\n"),
+      );
+      flush();
+    });
     expect(changed).toEqual([106]);
     expect(artifact).toHaveNoDiagnostics();
     expect(artifact).toStayWithinRerunBudget(40);

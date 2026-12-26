@@ -176,3 +176,19 @@ test("beside the notes the grid shows the pressed class and the notes stay", asy
   await expect(app.block("MA3 Ue · 2.1")).toBeInViewport();
   await notes.isRead();
 });
+
+test("“Zur Notiz” leads to the line also while the notes are being written", async ({
+  app,
+  notes,
+}) => {
+  const text = `Anfang\n${"Zeile\n".repeat(80)}- [ ] Blatt @[2026-10-20 10:00 MA3 Ue 2.1]\n${"Zeile\n".repeat(80)}`;
+  await notes.open(text);
+  await notes.goToEnd();
+  await notes.mark(3);
+  await app.block("MA3 Ue · 2.1").click();
+  await app.button(/^Blatt.*Zur Notiz$/).click();
+  await notes.isRead();
+  await expect(notes.text).toBeFocused();
+  await expect(notes.task("Blatt MA3 Ue 2.1")).toBeInViewport({ ratio: 1 });
+  await notes.expectStored(text);
+});

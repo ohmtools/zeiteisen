@@ -334,6 +334,39 @@ test.describe("links to a class", () => {
     await notes.isRead();
   });
 
+  test.describe("in a low window", () => {
+    test.use({ viewport: { width: 1180, height: 390 } });
+
+    for (const [behavior, reducedMotion] of [
+      ["instant", "reduce"],
+      ["smooth", "no-preference"],
+    ] as const)
+      test.describe(`motion: ${reducedMotion}`, () => {
+        test.use({ contextOptions: { reducedMotion } });
+
+        test(`scroll to the class: ${behavior}`, async ({
+          app,
+          notes,
+          page,
+        }) => {
+          await notes.open("@[2026-10-20 14:00 MA3 Ue 2.2]");
+          const scrolls = await page.evaluateHandle(() => {
+            const scrolls: unknown[] = [];
+            const scroll = Element.prototype.scrollIntoView;
+            Element.prototype.scrollIntoView = function (how) {
+              if (this.closest("main") && typeof how === "object")
+                scrolls.push(how.behavior);
+              scroll.call(this, how);
+            };
+            return scrolls;
+          });
+          await notes.chip("MA3 Ue Di 20.10.").click();
+          await expect(app.block("MA3 Ue · 2.2")).toBeInViewport({ ratio: 1 });
+          expect(await scrolls.jsonValue()).toEqual([behavior]);
+        });
+      });
+  });
+
   test("to a class that is switched off lead to its group", async ({
     app,
     notes,
@@ -662,4 +695,36 @@ test("keys that an input method takes never reach the app", async ({
   await notes.expectStored("alt");
   await notes.field("Adresse").press("Enter");
   await notes.expectStored("alt https://example.org/ ");
+});
+
+test("a long link in a class's note wraps in its details, as do a long name, room and lecturer", async ({
+  app,
+}) => {
+  const long = "x".repeat(90);
+  const repeat = weekly(
+    "wednesday",
+    "A",
+    "09:00–10:30",
+    `R${long}`,
+    `L${long}`,
+  );
+  await app.open({
+    profiles: [
+      plan([
+        subject(`N${long}`, { note: `https://example.org/${long}`, repeat }),
+      ]),
+    ],
+  });
+  await app.block(`N${long}`).click();
+  const said = app.dialog.getByText(long);
+  await expect(said).toHaveCount(4);
+  const { x, width } = (await app.dialog.boundingBox())!;
+  for (const one of await said.all()) {
+    const box = (await one.boundingBox())!;
+    expect(box.x).toBeGreaterThan(x);
+    expect(box.x + box.width).toBeLessThan(x + width);
+    const isCut = (element: Element) =>
+      element.clientWidth > 0 && element.scrollWidth > element.clientWidth + 1;
+    expect(await one.evaluate(isCut)).toBe(false);
+  }
 });

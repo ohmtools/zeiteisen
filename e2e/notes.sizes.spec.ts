@@ -145,3 +145,33 @@ test.describe("a window that gets lower", () => {
     await expect.poll(atEnd).toBeLessThan(30);
   });
 });
+
+test.describe("the details of a class open beside the notes", () => {
+  test.use({ viewport: { width: 1180, height: 820 } });
+
+  test("stay above them in a sheet, and the caret stays in the text", async ({
+    app,
+    notes,
+    page,
+  }) => {
+    await notes.open("eins zwei");
+    await notes.write();
+    await notes.mark(4);
+    await app.block("PHY SU").click();
+    const details = page.getByRole("dialog", { name: "Termin", exact: true });
+    await expect(details).toBeVisible();
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await expect(
+      page.getByRole("dialog", { name: "Notizen", exact: true }),
+    ).toBeVisible();
+    // Fails if anything lies over it.
+    await app.button("Termin bearbeiten", details).click({ trial: true });
+    await expect(notes.text).toBeFocused();
+    await notes.expectMarked(4);
+    await page.keyboard.press("Escape");
+    await expect(details).toHaveCount(0);
+    await notes.isRead();
+    await page.keyboard.press("Escape");
+    await expect(notes.text).toHaveCount(0);
+  });
+});
