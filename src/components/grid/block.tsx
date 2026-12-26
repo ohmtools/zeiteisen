@@ -13,23 +13,15 @@ import {
   rhythmInBlock,
 } from "~/lib/grid/texts";
 import { writtenGroup } from "~/lib/model/groups";
-import type { Kind, Lesson } from "~/lib/model/lesson";
+import type { Lesson } from "~/lib/model/lesson";
 import time from "~/lib/texts/time.json";
 import { type Some, useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useGrid } from "./grid-context";
+import { KIND_COLOURS } from "./kind-colours";
 import { showsBlock } from "./shown-blocks";
 
 const say = textsOf(time);
-
-const COLOURS: Record<Kind, string> = {
-  SU: "bg-kind-su border-kind-su-border",
-  Pr: "bg-kind-pr border-kind-pr-border",
-  Ue: "bg-kind-ue border-kind-ue-border",
-  Tu: "bg-kind-tu border-kind-tu-border",
-  S: "bg-kind-s border-kind-s-border",
-  WF: "bg-kind-wf border-kind-wf-border",
-};
 
 const detailsOf = ({ meetings }: Block<Meeting>) => ({
   kind: "details" as const,
@@ -81,7 +73,7 @@ export function BlockButton(props: {
         isOther() ? "relative" : "absolute",
         isCollected()
           ? "border-dashed border-muted-foreground/50 bg-surface"
-          : COLOURS[colourOf(first().lesson.kinds)],
+          : KIND_COLOURS[colourOf(first().lesson.kinds)],
         {
           "outline-2 -outline-offset-1 outline-foreground": isOpen(),
           "outline-none": !isOpen(),

@@ -53,7 +53,7 @@ export function Bar() {
 const LIST =
   "rounded-lg bg-muted p-[3px] text-muted-foreground narrow:grid narrow:w-full narrow:auto-cols-[minmax(0,auto)] narrow:grid-flow-col compact:inline-flex compact:h-9 compact:items-center";
 const TAB =
-  "inline-flex h-[calc(100%-1px)] min-w-0 flex-1 items-center justify-center rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-[color,box-shadow] outline-none hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-selected:text-foreground dark:text-muted-foreground dark:hover:text-foreground dark:aria-selected:text-foreground";
+  "inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 narrow:min-w-0 transition-[color,box-shadow] outline-none hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-selected:text-foreground dark:text-muted-foreground dark:hover:text-foreground dark:aria-selected:text-foreground";
 const MARK =
   "rounded-md bg-background shadow-sm dark:border-input dark:bg-input/30";
 
@@ -148,7 +148,7 @@ function Week() {
   const goBy = (days: number) =>
     plan.goTo({ week: addDays(plan.week(), days) });
   return (
-    <div class="flex items-center gap-1">
+    <div class="flex items-center compact:gap-1">
       <FirstIconButton name={text("weekBefore")} onClick={() => goBy(-7)}>
         <ChevronLeft />
       </FirstIconButton>
@@ -178,7 +178,7 @@ function WeekButton() {
   });
   return (
     <FirstButton
-      class="narrow:min-w-0 narrow:flex-1!"
+      class="narrow:min-w-0 narrow:flex-1! narrow:px-1!"
       aria-haspopup="dialog"
       aria-expanded={isOpen() ? "true" : "false"}
       onClick={({ currentTarget }) =>
@@ -208,15 +208,15 @@ const WIDEST = ["2026-12-21", "2026-12-28", "2027-05-10", "2026-08-03"];
 
 /** Its range of dates shows whole or not at all: half of it would read as another one. */
 const WeekLabel = (props: { week: Day; today: Day }) => (
-  <span class="flex h-5 flex-wrap items-center justify-center gap-x-1.5 overflow-hidden whitespace-nowrap">
+  <span class="flex h-5 flex-wrap items-center justify-center gap-x-1 overflow-hidden compact:gap-x-1.5 whitespace-nowrap">
     <span class="hidden narrow:inline wide:inline">
       {relativeWeek(props.week, props.today, say)}
     </span>
     <span class="font-mono text-xs narrow:font-normal narrow:text-muted-foreground wide:font-normal wide:text-muted-foreground">
       {weekNumber(props.week, say)}
     </span>
-    <span class="hidden font-mono text-xs font-normal text-muted-foreground narrow:inline [@media(width>=48rem)_and_(height>=600px)]:inline [@media(width>=56rem)]:inline">
-      · {weekRange(props.week, say)}
+    <span class="hidden gap-1 compact:gap-1.5 text-xs font-normal text-muted-foreground narrow:flex [@media(width>=48rem)_and_(height>=600px)]:flex [@media(width>=56rem)]:flex">
+      · <span class="font-mono">{weekRange(props.week, say)}</span>
     </span>
   </span>
 );
