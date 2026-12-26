@@ -158,3 +158,30 @@ test("without any class it says so", async ({ notes }) => {
     "Im Stundenplan sind noch keine Termine.",
   );
 });
+
+test.describe("with the colours of a contrast theme", () => {
+  test.use({
+    contextOptions: {
+      ...WITHOUT_MOTION.contextOptions,
+      forcedColors: "active",
+    },
+  });
+
+  test("the next date of a class has a frame of its own", async ({
+    app,
+    notes,
+  }) => {
+    await notes.open();
+    await notes.insert("Termin");
+    await notes.dates(0).click();
+    const next = app.button(/nächster Termin/, notes.picker);
+    await expect(next).toHaveCSS("outline-style", "solid");
+    await expect(app.button(/^Mo 2\.11\./, notes.picker)).toHaveCSS(
+      "outline-style",
+      "none",
+    );
+    await next.click();
+    await expect(next).toHaveAttribute("aria-pressed", "true");
+    await expect(next).toHaveCSS("outline-style", "solid");
+  });
+});

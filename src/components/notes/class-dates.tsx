@@ -188,7 +188,10 @@ function DateButton(props: {
         props.isPicked
           ? "bg-primary text-primary-foreground"
           : ["hover:bg-muted", { "text-muted-foreground": props.isPast }],
-        { "ring-[1.5px] ring-foreground": props.isNext },
+        {
+          "ring-[1.5px] ring-foreground forced-colors:not-focus-visible:outline-[1.5px] forced-colors:not-focus-visible:outline-[CanvasText] forced-colors:not-focus-visible:outline-solid":
+            props.isNext,
+        },
       ]}
     >
       <span class="relative self-stretch">
