@@ -51,6 +51,7 @@ class FakeStorage {
     });
 }
 
+const HOME = "https://example.org/";
 const COPIES =
   '{"index":null,"files":{"locations.json":{"hash":"a","data":{}}}}';
 
@@ -100,6 +101,8 @@ const backup = (texts: Record<string, string> = {}): Backup => {
 let storage: FakeStorage;
 let cacheNames: Set<string>;
 const unregister = vi.fn(async () => true);
+/** Of another app below the same address */
+const unregisterOther = vi.fn(async () => true);
 const reload = vi.fn();
 let state: typeof import("./backup");
 let device: typeof import("~/lib/device");
@@ -126,9 +129,14 @@ beforeEach(async () => {
     delete: async (name: string) => cacheNames.delete(name),
   });
   vi.stubGlobal("navigator", {
-    serviceWorker: { getRegistrations: async () => [{ unregister }] },
+    serviceWorker: {
+      getRegistrations: async () => [
+        { scope: HOME, unregister },
+        { scope: `${HOME}beta/`, unregister: unregisterOther },
+      ],
+    },
   });
-  vi.stubGlobal("location", { reload });
+  vi.stubGlobal("location", { href: `${HOME}s/`, reload });
   await open();
 });
 
@@ -270,9 +278,17 @@ describe("deleting", () => {
     expect(storage.all()).toEqual(BEFORE);
     expect([...cacheNames]).toEqual([]);
     expect(unregister).toHaveBeenCalledOnce();
+    expect(unregisterOther).not.toHaveBeenCalled();
     expect(reload).toHaveBeenCalledOnce();
     device.storeText(NOTES.key, '"noch getippt"');
     expect(storage.getItem(NOTES.key)).toBe('"noch getippt"');
+  });
+
+  it("leaves another app below the same address its files", async () => {
+    const others = [`a-precache-1-${HOME}beta/`, "b-precache-https://b.org/b/"];
+    cacheNames = new Set([...cacheNames, `a-precache-1-${HOME}`, ...others]);
+    await remove("appFiles");
+    expect([...cacheNames]).toEqual(others);
   });
 
   it("empties a storage that is full of broken texts and unknown keys", async () => {

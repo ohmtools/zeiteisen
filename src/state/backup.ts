@@ -54,7 +54,8 @@ export async function remove(parts: ReadonlySet<Part>): Promise<boolean> {
     return false;
   if (keys.length) closeStorage(keys);
   if (hasCopies(parts)) void forgetCopies();
-  if (parts.has("appFiles")) await forgetAppFiles();
+  if (parts.has("appFiles"))
+    await forgetAppFiles(new URL(import.meta.env.BASE_URL, location.href).href);
   location.reload();
   return true;
 }

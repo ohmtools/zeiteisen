@@ -100,6 +100,31 @@ test("a server that does not know what a font or the manifest is keeps no app fr
   await showsPlan(app);
 });
 
+test("another copy of the app below the same address keeps its files", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await visited(site, page);
+  const names = () => page.evaluate(() => caches.keys());
+  const own = (await names()).filter((name) => /precache/.test(name));
+  const [others, older] = await page.evaluate(async (own) => {
+    const others = own.map((name) => `${name}beta/`);
+    const older = own.map((name) =>
+      name.replace(/[\da-f]{12}/, "0123456789ab"),
+    );
+    for (const name of [...others, ...older]) await caches.open(name);
+    return [others, older];
+  }, own);
+  await page.reload();
+  await showsPlan(app);
+  await expect
+    .poll(async () => (await names()).filter((name) => older.includes(name)))
+    .toEqual([]);
+  expect(await names()).toEqual(expect.arrayContaining([...own, ...others]));
+});
+
 test("what was thrown away of the app's own store comes back with the next start", async ({
   app,
   page,

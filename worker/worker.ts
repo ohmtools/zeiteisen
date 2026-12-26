@@ -81,6 +81,8 @@ async function clearOld() {
   await Promise.all(
     names
       .filter((name) => name.startsWith("zeiteisen-precache-"))
+      // Not those of another copy of the app below this address
+      .filter((name) => name.endsWith(`-${scope}`))
       .filter((name) => name !== FIRST && name !== REST)
       .map((name) => caches.delete(name)),
   );

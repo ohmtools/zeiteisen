@@ -32,14 +32,17 @@ const attempt = async <T>(work: () => Promise<T>): Promise<T | undefined> => {
 
 /**
  * Deletes the app's own files and their worker, before the page is loaded anew. A second tab may keep the
- * worker alive all the same: at the next start it fetches the files again.
+ * worker alive all the same: at the next start it fetches the files again. `home`: the app's address. Another
+ * app below the same origin keeps its own.
  */
-export async function forgetAppFiles(): Promise<void> {
+export async function forgetAppFiles(home: string): Promise<void> {
   const registrations = await attempt(() =>
     navigator.serviceWorker.getRegistrations(),
   );
   for (const registration of registrations ?? [])
-    await attempt(() => registration.unregister());
+    if (registration.scope === home)
+      await attempt(() => registration.unregister());
   for (const name of (await attempt(() => caches.keys())) ?? [])
-    await attempt(() => caches.delete(name));
+    if (name.endsWith(`-${home}`) || !/-https?:/.test(name))
+      await attempt(() => caches.delete(name));
 }
