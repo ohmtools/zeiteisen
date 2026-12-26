@@ -30,6 +30,12 @@ const speakEnglish = async (app: App) => {
   await app.openSettings("Allgemein");
   await app.tab("English").click();
   await speaks(app.page, "en");
+  // Where a new language starts the app anew, the start has to be over.
+  await expect(app.block("PHY SU")).toBeAttached();
+  await expect(
+    app.page.getByRole("button", { name: "Groups", includeHidden: true }),
+  ).toBeEnabled();
+  await app.page.waitForLoadState("networkidle");
 };
 
 test("a language chosen in one tab is spoken in the others", async ({

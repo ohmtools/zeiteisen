@@ -222,6 +222,8 @@ test.describe("the language", () => {
   }) => {
     await app.open({ ...PLAN, raw: { PARAGLIDE_LOCALE: "en" } });
     await speaks(page, "en");
+    // Else the page would see its storage change and might start anew at the same time.
+    await page.goto("about:blank");
     await app.open({ ...PLAN, raw: { PARAGLIDE_LOCALE: "fr" } });
     await speaks(page, "de");
   });
@@ -355,6 +357,38 @@ test.describe("a storage that refuses", () => {
     ).toBeVisible();
     await expect(app.toasts.getByText(REFUSED)).toHaveCount(1);
   });
+});
+
+test("a start writes nothing that it only read: another tab may have changed it meanwhile", async ({
+  app,
+  page,
+}) => {
+  test.fail(!!process.env.OLD, "profiles are written back at each start");
+  await page.addInitScript(() => {
+    const written: string[] = ((window as { written?: string[] }).written = []);
+    const { setItem } = Storage.prototype;
+    Storage.prototype.setItem = function (key, value) {
+      if (this === localStorage) written.push(key);
+      setItem.call(this, key, value);
+    };
+  });
+  await app.open({
+    ...PLAN,
+    active: "Plan A",
+    notes: "Blatt 3",
+    raw: { PARAGLIDE_LOCALE: "de" },
+  });
+  await expect(app.block("PHY SU")).toBeVisible();
+  await expect(page.getByText("Blatt 3")).toBeVisible();
+  await expect(app.button("Einstellungen")).toBeEnabled();
+  // The catalog's own copy may be new.
+  expect(
+    await page.evaluate(() =>
+      (window as { written?: string[] }).written!.filter(
+        (key) => key !== "tt.catalog.v1",
+      ),
+    ),
+  ).toEqual([]);
 });
 
 test("the height of the strip that notes once had is forgotten, all else stays", async ({
