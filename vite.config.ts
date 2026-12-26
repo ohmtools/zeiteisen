@@ -22,7 +22,11 @@ export default defineConfig({
     include: ["@solidjs/diagnostics"],
   },
   server: { port: 3000 },
-  build: { target: "esnext", assetsInlineLimit: 0 },
+  build: {
+    target: "esnext",
+    assetsInlineLimit: 0,
+    modulePreload: { polyfill: false },
+  },
   test: {
     projects: [
       {

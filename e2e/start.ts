@@ -73,6 +73,8 @@ export class Site {
   catalog: CatalogFiles | null = served(CATALOG);
   /** The server does not answer, as without a network */
   isDown = false;
+  /** Beyond those of the real server */
+  headers: Record<string, string> = {};
   /** What to add to the end of a file, by its path */
   added = (_path: string) => "";
   isMissing = (_path: string) => false;
@@ -128,6 +130,7 @@ export class Site {
     response.writeHead(status, {
       ...headersOf(name),
       ...(type && { "content-type": type }),
+      ...this.headers,
     });
     response.end(
       status === 200

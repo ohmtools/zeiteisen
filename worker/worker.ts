@@ -28,6 +28,17 @@ const PATIENCE = 5000;
 
 const pathOf = ({ url }: Request) => new URL(url).pathname;
 
+/**
+ * What a server says of the way to the browser would only mislead later: with `Vary: Origin` the page's script
+ * and fonts, which are asked for with an `Origin`, are never found.
+ */
+function kept(body: BodyInit | null, answer: Response) {
+  const headers = new Headers(answer.headers);
+  for (const name of ["vary", "content-encoding", "content-length"])
+    headers.delete(name);
+  return new Response(body, { headers });
+}
+
 /** One file as it belongs to this version. Whatever is wrong with it: better none at all. */
 async function load(path: string): Promise<Response> {
   // Files with their content in the name are the ones that the page has just fetched.
@@ -36,11 +47,10 @@ async function load(path: string): Promise<Response> {
   if (!answer.ok) throw new Error(`${answer.status} for ${path}`);
   const isPage = answer.headers.get("content-type")?.startsWith("text/html");
   if (isPage !== pages.includes(path)) throw new Error(`No page: ${path}`);
-  if (!isPage) return answer;
+  if (!isPage) return kept(answer.body, answer);
   const html = await answer.text();
   if (!html.includes(script)) throw new Error(`Another version: ${path}`);
-  // Anew, or it might be the answer of a redirect, which no page can be
-  return new Response(html, { headers: answer.headers });
+  return kept(html, answer);
 }
 
 async function fill(name: string, paths: string[]) {
@@ -110,7 +120,7 @@ async function file(request: Request): Promise<Response> {
   return (
     (await cache.match(path)) ??
     // A tab of the version before
-    (await caches.match(path)) ??
+    (await caches.match(path, { ignoreVary: true })) ??
     fetch(request)
   );
 }

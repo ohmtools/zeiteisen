@@ -67,6 +67,24 @@ test("one visit is enough: afterwards the app starts without a network, with all
   expect(calendar.text).toMatch(/^BEGIN:VCALENDAR/);
 });
 
+test("all of it comes from the app's own store, not from what the browser happens to keep", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  // A page asks for its script and its fonts with an `Origin`, the worker without one.
+  site.headers = { "cache-control": "no-store", vary: "Origin" };
+  await visited(site, page);
+  site.isDown = true;
+  await page.reload();
+  await showsPlan(app);
+  await expect(page.getByText("Blatt 3")).toBeVisible();
+  expect(
+    await page.evaluate(() => document.fonts.check("16px Geist Variable")),
+  ).toBe(true);
+});
+
 test("a server that never answers does not keep the app from starting", async ({
   app,
   page,
