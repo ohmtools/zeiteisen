@@ -129,15 +129,21 @@ async function file(request: Request): Promise<Response> {
   );
 }
 
-/** The network first; what it once said stands in when it says nothing in time. */
+/** Not a login page before the server, nor its error */
+const isOfCatalog = (answer: Response) => answer.ok && !isPage(answer);
+
+/** The network first; what the catalog once said stands in when it says nothing in time. */
 async function catalog(event: FetchEvent): Promise<Response> {
   const { request } = event;
+  /** Passed on, too: that a file is gone, and all that a person gets who opens the address, such as a login page */
+  const isAnswer = (answer: Response) =>
+    isOfCatalog(answer) || answer.status === 404 || request.mode === "navigate";
   const kept = () => caches.match(request, { cacheName: CATALOG });
   const fresh = fetch(request);
   event.waitUntil(
     fresh.then(
       async (answer) => {
-        if (!answer.ok) return;
+        if (!isOfCatalog(answer)) return;
         const copy = answer.clone();
         const cache = await caches.open(CATALOG);
         await cache.put(request, copy);
@@ -151,9 +157,9 @@ async function catalog(event: FetchEvent): Promise<Response> {
     setTimeout(resolve, PATIENCE),
   );
   try {
-    return (
-      (await Promise.race([fresh, late])) ?? (await kept()) ?? (await fresh)
-    );
+    const answer = await Promise.race([fresh, late]);
+    if (answer && isAnswer(answer)) return answer;
+    return (await kept()) ?? (await fresh);
   } catch (error) {
     const answer = await kept();
     if (answer) return answer;

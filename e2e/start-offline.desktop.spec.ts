@@ -246,6 +246,42 @@ for (const [what, isOwn, isElsewhere] of [
     await expect(page.getByRole("heading", { name: "BEI5" })).toBeVisible();
   });
 
+for (const [what, answer] of [
+  [
+    "a login page",
+    { status: 200, type: "text/html", body: "<!doctype html>Login" },
+  ],
+  ["an error", { status: 502, type: "text/html", body: "Bad Gateway" }],
+] as const)
+  test(`${what} before the server does not take the place of what the catalog has said`, async ({
+    page,
+    baseURL,
+  }) => {
+    await using site = await Site.start(baseURL!);
+    await visited(site, page);
+    await page.reload();
+    const asked = (file: string) =>
+      page.evaluate(async (file) => {
+        const answer = await fetch(`/catalog/${file}`, { cache: "no-cache" });
+        return { status: answer.status, text: await answer.text() };
+      }, file);
+    const file = "timetables/EI/BEI5.timetable";
+    const read = await asked(file);
+    expect(read.status).toBe(200);
+    site.beforeCatalog = answer;
+    expect(await asked(file)).toEqual(read);
+    expect(await asked("locations.json")).toEqual({
+      status: answer.status,
+      text: answer.body,
+    });
+    site.isDown = true;
+    expect(await asked(file)).toEqual(read);
+    site.isDown = false;
+    site.beforeCatalog = undefined;
+    site.catalog = null;
+    expect(await asked(file), "it is gone").toMatchObject({ status: 404 });
+  });
+
 test("the debug info has a line for each of the last starts", async ({
   app,
   page,
