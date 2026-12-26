@@ -3,7 +3,9 @@ import { For, Show } from "solid-js";
 
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
+import { subjectKey } from "~/lib/groups/keys";
 import { onlyIn, switched } from "~/lib/groups/picks";
+import { timetableIn } from "~/lib/lesson/changes";
 import { lineOf } from "~/lib/groups/subjects";
 import type { Cell } from "~/lib/groups/tree";
 import { writtenGroup } from "~/lib/model/groups";
@@ -83,11 +85,18 @@ function Line(
         entry: { place, lesson: entry().lesson },
         isChange: true,
       },
-      onStored: (stored) =>
+      onStored: (stored) => {
+        const now =
+          stored &&
+          timetableIn(profiles.open(), timetable)?.entries[stored.place];
         focusInGroups(
-          ...(stored ? [spots.pen(stored.place)] : []),
+          // Under a new name it is another subject's, whose row is closed.
+          ...(now
+            ? [spots.pen(stored.place), spots.subject(subjectKey(now.lesson))]
+            : []),
           spots.subject(key),
-        ),
+        );
+      },
     });
   };
   return (

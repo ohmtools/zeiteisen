@@ -6,7 +6,10 @@ import { PickerPopup } from "~/components/picker/picker-popup";
 import "~/components/picker/picker-dialog";
 import "~/components/profiles/name-dialogs";
 import { ProfilePopups } from "~/components/profiles/profile-popups";
+import { lessonEdited } from "~/lib/lesson/changes";
+import type { Lesson } from "~/lib/model/lesson";
 import type { Profile } from "~/lib/model/profile";
+import { changed } from "~/lib/profiles/held";
 import { timetableRenamed } from "~/lib/profiles/steps";
 import { PROFILES } from "~/lib/storage";
 import type { App } from "~/state/app";
@@ -79,3 +82,48 @@ it.each<[string, Profile, string, (profile: Profile) => Profile]>([
     await focusIsInPanel();
   },
 );
+
+const LINE = "Mo 08:00 bearbeiten";
+const group = { category: 2, index: 1 };
+
+/** Renames a class as its form does, and says so. */
+function rename(app: App, lesson: Lesson) {
+  const popup = app.open.popup();
+  if (popup?.kind !== "lesson") throw new Error("no form");
+  const { profile, timetable, entry } = popup.about;
+  app.profiles.apply(
+    changed(profile, lessonEdited({ timetable, entry: entry! }, lesson)),
+  );
+  app.open.hide();
+  flush();
+  popup.onStored?.({ timetable, place: entry!.place });
+}
+
+it("a class that another subject has now: the focus goes to its row", async () => {
+  const app = start(
+    profileOf("Plan A", [
+      timetableOf("T", [
+        classIn(group),
+        classIn(group, "TM"),
+        classIn(group, "TM"),
+      ]),
+    ]),
+  );
+  await button("Kategorie 2 öffnen").click();
+  await button(/^TM Ue/).click();
+  await button(`TM ${LINE}`).first().click();
+  rename(app, classIn(group, "MA3"));
+  await expect.element(button(/^MA3 Ue/)).toHaveFocus();
+  await button(/^TM Ue/).click();
+  await button(/^TM Ue/).click();
+  await button(`TM ${LINE}`).click();
+  rename(app, classIn(group, "PHY"));
+  await expect.element(button(/^PHY Ue/)).toHaveFocus();
+});
+
+it("a search in a category without a hit says so", async () => {
+  start(profileOf("Plan A", [timetableOf("T", [classIn(group)])]));
+  await button("Kategorie 2 öffnen").click();
+  await panel.getByRole("searchbox").fill("xyz");
+  await expect.element(panel.getByText("Nichts gefunden.")).toBeVisible();
+});
