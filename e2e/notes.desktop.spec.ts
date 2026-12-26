@@ -249,3 +249,28 @@ test("“Zur Notiz” leads to the line also while the notes are being written",
   await expect(notes.task("Blatt MA3 Ue 2.1")).toBeInViewport({ ratio: 1 });
   await notes.expectStored(text);
 });
+
+test("Tab leads on from the text to the header", async ({ notes, page }) => {
+  await notes.open();
+  await notes.write("Blatt");
+  const isInHeader = () =>
+    page.evaluate(() => !!document.activeElement?.closest("header"));
+  await expect(async () => {
+    await page.keyboard.press("Tab");
+    expect(await isInHeader()).toBe(true);
+  }).toPass({ intervals: [50], timeout: 5000 });
+});
+
+test("a press on an empty place of the header leaves the text", async ({
+  notes,
+  page,
+}) => {
+  await notes.open();
+  await notes.write("Blatt");
+  await expect(notes.text).toBeFocused();
+  await page.mouse.click(page.viewportSize()!.width / 2, 2);
+  await notes.isRead();
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe(
+    "BODY",
+  );
+});

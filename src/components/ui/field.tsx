@@ -13,7 +13,7 @@ const Field = (props: FieldProps) => (
   <FieldPrimitive.Field
     {...props}
     class={cn(
-      "group/field gap-3 data-invalid:text-destructive flex w-full flex-col [&>.sr-only]:w-auto [&>:where(:not([popover],[data-presentation]))]:w-full",
+      "group/field gap-3 data-invalid:text-destructive flex w-full flex-col [&>.sr-only]:w-auto [&>:where(:not([popover],[data-presentation],[role=switch],[role=checkbox]))]:w-full",
       props.class,
     )}
   />

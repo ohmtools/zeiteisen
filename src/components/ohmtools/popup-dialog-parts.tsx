@@ -1,7 +1,7 @@
 // ohmtools/design: solid/src/components/ohmtools/popup-dialog-parts.tsx (copied by `ohmtools-design add`, do not edit)
 import type { JSX } from "@solidjs/web";
 import { ChevronLeft, X } from "@lucide/solid";
-import { Loading, Show, useContext } from "solid-js";
+import { createSignal, Loading, Show, useContext } from "solid-js";
 import { Button } from "~/components/ui/button";
 import {
   Dialog,
@@ -45,6 +45,10 @@ export function PopupDialog(props: {
     leavable: () => props.onCancel !== undefined,
     page: () => props.page ?? false,
   });
+  const [isScrolled, setIsScrolled] = createSignal(() => {
+    popup.opening();
+    return false;
+  });
   return (
     <Dialog {...popup.root}>
       <PopupPlace popup={popup}>
@@ -54,6 +58,7 @@ export function PopupDialog(props: {
         >
           <PopupFrame
             popup={popup}
+            onScroll={(top) => setIsScrolled(top > 0)}
             class={cn(
               "flex flex-col gap-4 compact:grid compact:w-md compact:grid-cols-[minmax(0,1fr)] compact:gap-6 compact:p-6",
               popup.page() &&
@@ -110,15 +115,21 @@ export function PopupDialog(props: {
             </DialogFooter>
           </PopupFrame>
           <Show when={popup.leavable()}>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={words().close}
-              class="absolute top-4 right-4 narrow:hidden"
-              onClick={(event) => popup.leave(event)}
+            <div
+              class={cn(
+                "absolute top-4 right-4 rounded-md narrow:hidden",
+                isScrolled() && "popup-glass shadow-none",
+              )}
             >
-              <X />
-            </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={words().close}
+                onClick={(event) => popup.leave(event)}
+              >
+                <X />
+              </Button>
+            </div>
           </Show>
         </DialogContent>
       </PopupPlace>

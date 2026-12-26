@@ -15,6 +15,10 @@
     "de": "Eine neue Version ist verfügbar.",
     "en": "A new version is available."
   },
+  "partMissing": {
+    "de": "Ein Teil der App fehlt.",
+    "en": "Part of the app is missing."
+  },
   "crashedHelp": {
     "de": "Hilft Neuladen nicht: Speichere eine Sicherung und lösche dann, was den Start verhindert.",
     "en": "If reloading does not help: save a backup, then delete what keeps the app from starting."
