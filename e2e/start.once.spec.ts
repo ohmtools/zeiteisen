@@ -11,7 +11,7 @@ import {
   type Stored,
 } from "./data";
 import { refuse } from "./data-tools";
-import { Site } from "./start";
+import { breakApp, Site } from "./start";
 
 test.use(WITHOUT_MOTION);
 
@@ -413,14 +413,7 @@ test.describe("an app that cannot start", () => {
     app,
     page,
   }) => {
-    // Any mistake of the app would do; this is one that its frame comes across.
-    await page.addInitScript(() => {
-      window.ResizeObserver = class {
-        constructor() {
-          throw new Error("broken");
-        }
-      } as unknown as typeof ResizeObserver;
-    });
+    await breakApp(page);
     await app.open({ ...PLAN, active: "Plan A", notes: "Blatt 3" });
     await expect(page.getByText("Etwas ist schiefgelaufen")).toBeVisible();
     await expect(
@@ -452,6 +445,22 @@ test.describe("an app that cannot start", () => {
     await loaded;
     expect(await app.stored("tt.notes.v1")).toBeNull();
     expect(await app.stored("tt.profiles.v1")).toContain("Plan A");
+  });
+
+  test("says so if the browser refuses to delete, and all of it stays", async ({
+    app,
+    page,
+  }) => {
+    await breakApp(page);
+    await app.open({ ...PLAN, notes: "Blatt 3" });
+    await app.button("Daten löschen…").click();
+    await page.getByRole("checkbox", { name: "Notizen" }).click();
+    await refuse(page, { remove: ["tt.notes.v1"] });
+    await app.button("Löschen").click();
+    await expect(page.getByRole("alert")).toHaveText(
+      "Dein Browser hat das Löschen abgelehnt.",
+    );
+    expect(await app.stored("tt.notes.v1")).toContain("Blatt 3");
   });
 
   const isScript = (path: string) => /^\/assets\/.*entry.*\.js$/.test(path);

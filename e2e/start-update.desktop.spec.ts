@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { expect, test, WITHOUT_MOTION, type App } from "./app";
 import { BEI3, profile, type Stored } from "./data";
 import { refuse } from "./data-tools";
-import { isKept, lookForUpdate, NO_ANSWER, Site } from "./start";
+import { breakApp, isKept, lookForUpdate, NO_ANSWER, Site } from "./start";
 import { comeBackAt } from "./time";
 
 // How a new version comes; with two real builds in `start-upgrade`.
@@ -83,6 +83,30 @@ test("a new version waits until it is wanted, then the page is the new one", asy
     )
     .toEqual({ active: "activated", waiting: undefined });
   await expect(offer(app)).toHaveCount(0);
+});
+
+test.describe("a version that cannot start", () => {
+  test.use({ expectedErrors: /./ });
+
+  test("lets the next one in when it is loaded again", async ({
+    app,
+    page,
+    baseURL,
+  }) => {
+    await using site = await Site.start(baseURL!);
+    await installed(site, page);
+    await breakApp(page);
+    await page.reload();
+    await expect(page.getByText("Etwas ist schiefgelaufen")).toBeVisible();
+    publish(site);
+    await lookForUpdate(page);
+    await expect.poll(() => isWaiting(page)).toBe(true);
+    await expect(app.button("Daten löschen…")).toBeVisible();
+    await mark(page);
+    await app.button("Neu laden").click();
+    await expect.poll(() => isMarked(page)).toBe(false);
+    await expect.poll(() => isWaiting(page)).toBe(false);
+  });
 });
 
 test("without a network the version in use starts while a new one waits, and the new one once it is let in", async ({

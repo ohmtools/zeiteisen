@@ -216,3 +216,13 @@ export const NO_ANSWER =
 /** All that lies in the storage of the browser */
 export const storage = (page: Page) =>
   page.evaluate(() => ({ ...localStorage }) as Record<string, string>);
+
+/** Any mistake of the app would do; this is one that its frame comes across. */
+export const breakApp = (page: Page) =>
+  page.addInitScript(() => {
+    window.ResizeObserver = class {
+      constructor() {
+        throw new Error("broken");
+      }
+    } as unknown as typeof ResizeObserver;
+  });
