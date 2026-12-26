@@ -14,12 +14,14 @@ test("the form is a page of its own, and brings up no keyboard", async ({
   await app.open({ profiles: [profile("Plan A", [BEI3])] });
   await editor.add();
   const { width, height } = app.page.viewportSize()!;
-  expect(await editor.form.boundingBox()).toEqual({
-    x: 0,
-    y: 0,
-    width,
-    height,
-  });
+  await expect
+    .poll(() => editor.form.boundingBox())
+    .toEqual({
+      x: 0,
+      y: 0,
+      width,
+      height,
+    });
   await expect(editor.form.locator("input:focus")).toHaveCount(0);
 
   const [save, cancel] = await Promise.all(
