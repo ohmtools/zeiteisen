@@ -14,10 +14,7 @@ export const Crashed = () => (
     <div class="flex w-full max-w-sm flex-col items-center gap-4 text-center">
       <h1 class="text-base font-semibold">{text("crashedTitle")}</h1>
       <p class="text-sm text-muted-foreground">{text("partNotLoaded")}</p>
-      <FirstButton
-        look="default"
-        onClick={() => tools()?.reload() ?? location.reload()}
-      >
+      <FirstButton look="default" onClick={loadAnew}>
         {text("reload")}
       </FirstButton>
       <Dynamic component={tools()?.CrashTools} />

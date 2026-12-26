@@ -4,7 +4,6 @@ import { DeleteParts } from "~/components/settings/delete-parts";
 import { Button } from "~/components/ui/button";
 import type { Part } from "~/lib/backup/parts";
 import { saveFile } from "~/lib/export/save-file";
-import { takeWaiting } from "~/lib/ohmtools/updates";
 import data from "~/lib/texts/data.json";
 import start from "~/lib/texts/start-late.json";
 import { brokenBackup, remove } from "~/state/backup";
@@ -12,15 +11,6 @@ import { textsOf } from "~/state/language";
 
 const text = textsOf(start);
 const sayData = textsOf(data);
-
-/** Lets a waiting version in, or the broken one would start again. */
-export async function reload() {
-  const { serviceWorker } = navigator;
-  const registration = await serviceWorker
-    ?.getRegistration()
-    .catch(() => undefined);
-  await takeWaiting(registration, () => location.reload());
-}
 
 /** To get the data out of an app that does not start, and what breaks it away */
 export function CrashTools() {

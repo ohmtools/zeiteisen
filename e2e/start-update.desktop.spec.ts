@@ -258,10 +258,8 @@ test.describe("a second tab", () => {
 test.describe("a version that does not even start", () => {
   test.use({ expectedErrors: /./ });
 
-  test("lets the next one in", async ({ page, context, baseURL }) => {
-    await using site = await Site.start(baseURL!);
-    await installed(site, page);
-    await page.evaluate(async () => {
+  const breakKept = (page: Page) =>
+    page.evaluate(async () => {
       const script = document.querySelector<HTMLScriptElement>(
         "script[type=module]",
       )!.src;
@@ -275,15 +273,40 @@ test.describe("a version that does not even start", () => {
           );
       }
     });
+  const saysSo = (page: Page) =>
+    expect(page.getByRole("main")).toContainText("Zeiteisen startet nicht.");
+
+  test("lets the next one in", async ({ page, context, baseURL }) => {
+    await using site = await Site.start(baseURL!);
+    await installed(site, page);
+    await breakKept(page);
     publish(site);
     await lookForUpdate(page);
     await expect.poll(() => isWaiting(page)).toBe(true);
     // While the tab before is open, nothing lets it in by itself.
     const other = await context.newPage();
     await other.goto(site.url);
-    await expect(other.getByRole("main")).toContainText(
-      "Zeiteisen startet nicht.",
-    );
+    await saysSo(other);
     await expect.poll(() => isWaiting(other)).toBe(false);
+  });
+
+  test("gives way with the first press to one that comes only now", async ({
+    app,
+    page,
+    context,
+    baseURL,
+  }) => {
+    await using site = await Site.start(baseURL!);
+    await installed(site, page);
+    await breakKept(page);
+    // A tab of its own: this one has the script in its memory.
+    const other = app.inTab(await context.newPage());
+    await other.page.goto(site.url);
+    await saysSo(other.page);
+    site.isOtherVersion = true;
+    await lookForUpdate(other.page);
+    await expect.poll(() => isWaiting(other.page)).toBe(true);
+    await other.button("Neu laden · Reload").click();
+    await showsPlan(other);
   });
 });
