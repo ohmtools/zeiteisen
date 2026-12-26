@@ -9,12 +9,12 @@ import { treeOf } from "~/lib/groups/tree";
 import { byName } from "~/lib/model/naming";
 import { slideIn } from "~/lib/ohmtools/motion";
 import { createStep } from "~/lib/ohmtools/steps";
-import { GROUPS_WIDTH_KEY } from "~/lib/storage";
 import groups from "~/lib/texts/groups.json";
 import header from "~/lib/texts/header.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
+import { PANEL_COLUMNS } from "~/state/open";
 
 import { CategoryView } from "./category-view";
 import { nameOf } from "./ruler";
@@ -40,8 +40,7 @@ export function GroupsPanel() {
       title={picks.category() ? nameOf(picks.category()!) : text("groups")}
       subtitle={picks.category()?.timetable}
       onBack={picks.category() && back}
-      storageKey={GROUPS_WIDTH_KEY}
-      width={{ min: 300, max: 560 }}
+      {...PANEL_COLUMNS.groups}
       actions={
         <>
           <Show when={!picks.category()}>

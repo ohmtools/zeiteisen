@@ -1,0 +1,59 @@
+import type { JSX } from "@solidjs/web";
+import { render } from "@solidjs/testing-library";
+
+import { AppShell } from "~/components/ohmtools/app-shell";
+import type { Group } from "~/lib/model/groups";
+import type { Lesson } from "~/lib/model/lesson";
+import type { Profile, Timetable } from "~/lib/model/profile";
+import { emptyProfile } from "~/lib/profiles/held";
+import { emptyTimetable } from "~/lib/profiles/steps";
+import { CATALOG_MODE, PROFILES } from "~/lib/storage";
+import { type App, AppContext, createApp } from "~/state/app";
+import { chooseLanguage } from "~/state/language";
+import { createLater, LaterContext } from "~/state/later";
+
+/** Mondays, 08:00 to 09:30 */
+export const classIn = (group?: Group, name = "MA3"): Lesson => ({
+  name,
+  kinds: ["Ue"],
+  isOnDemand: false,
+  ...(group && { group }),
+  when: {
+    rhythm: "A",
+    column: "monday",
+    start: 480,
+    end: 570,
+    room: "",
+    lecturer: "",
+  },
+});
+
+export const timetableOf = (name: string, lessons: Lesson[]): Timetable => ({
+  ...emptyTimetable(name),
+  entries: lessons.map((lesson) => ({ lesson, isOn: true })),
+});
+
+export const profileOf = (
+  name: string,
+  timetables: Timetable[] = [],
+): Profile => ({ ...emptyProfile(name), timetables });
+
+/** One part of the app, which works with these profiles and no catalog */
+export function renderApp(given: Profile[], part: () => JSX.Element): App {
+  localStorage.clear();
+  localStorage.setItem(PROFILES.key, PROFILES.write(given));
+  localStorage.setItem(CATALOG_MODE.key, CATALOG_MODE.write("ignore"));
+  chooseLanguage("de");
+  let app!: App;
+  render(() => {
+    app = createApp();
+    return (
+      <AppContext value={app}>
+        <AppShell locale="de" title="Zeiteisen" brand="Zeiteisen">
+          <LaterContext value={createLater(app)}>{part()}</LaterContext>
+        </AppShell>
+      </AppContext>
+    );
+  });
+  return app;
+}

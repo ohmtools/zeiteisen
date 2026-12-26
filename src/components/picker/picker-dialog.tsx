@@ -173,23 +173,28 @@ export function PickerDialog(props: PopupProps<"picker">) {
         </>
       }
     >
-      <form
-        id={formId}
-        novalidate
+      <div
         aria-busy={isBusy() ? "true" : undefined}
         class="flex flex-col gap-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (props.isOpen && isReady()) void confirm();
-        }}
       >
-        <Show when={target() === undefined}>
-          <NameField
-            value={typed()}
-            onInput={setTyped}
-            message={newName().message}
-          />
-        </Show>
+        {/* Around the name alone: Enter in the search adds nothing. */}
+        <form
+          id={formId}
+          novalidate
+          class="contents"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (props.isOpen && isReady()) void confirm();
+          }}
+        >
+          <Show when={target() === undefined}>
+            <NameField
+              value={typed()}
+              onInput={setTyped}
+              message={newName().message}
+            />
+          </Show>
+        </form>
         <CatalogNotice isOffline={isOffline()} />
         <ChoiceList
           choices={choices()}
@@ -215,7 +220,7 @@ export function PickerDialog(props: PopupProps<"picker">) {
           }
         />
         <AddHere isDisabled={isBusy()} isStillOpen={isStillOpen} onAdd={add} />
-      </form>
+      </div>
     </PopupDialog>
   );
 }

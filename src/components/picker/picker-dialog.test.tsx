@@ -1,0 +1,83 @@
+import { flush } from "solid-js";
+import { beforeEach, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+
+import {
+  classIn,
+  profileOf,
+  renderApp,
+  timetableOf,
+} from "~/components/groups/testing";
+import { hashOf } from "~/lib/model/hash";
+import { timetableRenamed } from "~/lib/profiles/steps";
+import { PickerPopup } from "./picker-popup";
+
+vi.mock("~/lib/model/hash", { spy: true });
+
+beforeEach(() => page.viewport(1000, 800));
+
+const dialog = page.getByRole("dialog");
+const button = (name: string) =>
+  dialog.getByRole("button", { name, exact: true });
+
+const start = () =>
+  renderApp(
+    [
+      profileOf("Plan A"),
+      profileOf("Plan B", [
+        timetableOf("A", [classIn(undefined, "TM")]),
+        timetableOf("B", [classIn(undefined, "CAD")]),
+      ]),
+    ],
+    () => <PickerPopup />,
+  );
+type App = ReturnType<typeof start>;
+const add = (app: App) =>
+  app.open.show({
+    kind: "picker",
+    about: { profile: "Plan A", isChange: true },
+  });
+
+it("timetables are hashed only while it is open", async () => {
+  const app = start();
+  const hashed = vi.mocked(hashOf);
+  const rename = (from: string, to: string) => {
+    hashed.mockClear();
+    app.profiles.changeIn("Plan B", timetableRenamed(from, to));
+    flush();
+  };
+  rename("A", "A2");
+  expect(hashed).not.toHaveBeenCalled();
+  add(app);
+  await expect.element(dialog.getByText("A2")).toBeVisible();
+  rename("A2", "A3");
+  expect(hashed).toHaveBeenCalled();
+  await button("Abbrechen").click();
+  await expect.element(dialog).not.toBeInTheDocument();
+  rename("A3", "A4");
+  expect(hashed).not.toHaveBeenCalled();
+});
+
+it("Enter in the search adds nothing", async () => {
+  const app = start();
+  add(app);
+  await dialog.getByRole("checkbox", { name: "A" }).click();
+  await expect.element(button("Hinzufügen")).toBeEnabled();
+  await dialog.getByRole("searchbox").fill("B");
+  await userEvent.keyboard("{Enter}");
+  await expect.element(button("Hinzufügen")).toBeEnabled();
+  expect(app.profiles.all()[0].timetables).toEqual([]);
+  await button("Hinzufügen").click();
+  await expect.element(dialog).not.toBeInTheDocument();
+  expect(app.profiles.all()[0].timetables).toHaveLength(1);
+});
+
+it("a search without a hit says so", async () => {
+  const app = start();
+  add(app);
+  await dialog.getByRole("searchbox").fill("xyz");
+  await expect.element(dialog.getByText("Nichts gefunden.")).toBeVisible();
+  await button("Leerer Stundenplan").click();
+  await expect.element(dialog.getByText("Neuer Stundenplan")).toBeVisible();
+  await expect.element(dialog.getByText("Nichts gefunden.")).toBeVisible();
+});
