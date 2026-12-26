@@ -43,7 +43,7 @@ export function FileButtons() {
       <IconButton
         variant="ghost"
         name={text("downloadNotes")}
-        disabled={!notes.text()}
+        aria-disabled={notes.text() ? undefined : "true"}
         onClick={save}
       >
         <Download />
