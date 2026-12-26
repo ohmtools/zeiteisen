@@ -1,12 +1,6 @@
 import { hasCopies, keysOf, type Part } from "~/lib/backup/parts";
 import { forgetCopies } from "~/lib/catalog/worker";
-import {
-  allTexts,
-  closeStorage,
-  readText,
-  storeText,
-  storeTogether,
-} from "~/lib/device";
+import { allTexts, closeStorage, readText, storeTogether } from "~/lib/device";
 import { momentNow } from "~/lib/days";
 import { type Backup, backupIn, rawBackup, textsOf } from "~/lib/files/backup";
 import { backupFile, type SavedFile } from "~/lib/files/saved";
@@ -37,12 +31,14 @@ const dropsCopies = ({ catalogMode, catalogUrl }: Backup) =>
 export function restore(backup: Backup): boolean {
   const drops = dropsCopies(backup);
   const texts = textsOf(backup);
-  if (!storeTogether(texts)) return false;
-  if (drops) {
-    storeText(CATALOG.key, CATALOG.write({ index: null, files: {} }));
-    void forgetCopies();
-  }
-  closeStorage(Object.keys(texts));
+  const emptied = {
+    ...texts,
+    [CATALOG.key]: CATALOG.write({ index: null, files: {} }),
+  };
+  // Together, for the room that the copies take. The backup counts also if they cannot be emptied.
+  if (!(drops && storeTogether(emptied)) && !storeTogether(texts)) return false;
+  if (drops) void forgetCopies();
+  closeStorage(Object.keys(drops ? emptied : texts));
   location.reload();
   return true;
 }

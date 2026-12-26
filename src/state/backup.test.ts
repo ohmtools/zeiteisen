@@ -195,6 +195,18 @@ describe("restoring", () => {
     expect(storage.getItem(PROFILES.key)).toContain("yyy");
   });
 
+  it("fits where only the copies of a catalog that is left take the room", () => {
+    const files = { "locations.json": { hash: "a", data: "x".repeat(2000) } };
+    fill({ ...BEFORE, [CATALOG.key]: JSON.stringify({ index: null, files }) });
+    storage.limit = Object.entries(storage.all()).flat().join("").length + 100;
+    const next = backup({
+      [CATALOG_URL.key]: '"https://catalog.example.org/"',
+      [PROFILES.key]: profilesNamed("Neu", "y".repeat(1500)),
+    });
+    expect(state.restore(next)).toBe(true);
+    expect(storage.getItem(PROFILES.key)).toContain("yyy");
+  });
+
   it("with one key refused on the way back the others are back", () => {
     let isGoingBack = false;
     storage.refuses = (key) => {
