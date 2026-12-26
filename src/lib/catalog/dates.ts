@@ -6,7 +6,7 @@ import type {
   Sources,
 } from "~/lib/model/catalog";
 import { read } from "~/lib/model/checks";
-import { hashOfRaw } from "~/lib/model/hash";
+import { hashOfFile } from "~/lib/model/hash";
 import { type Semester, SemesterSchema } from "~/lib/model/semester";
 import { firstOf } from "./entries";
 
@@ -26,7 +26,7 @@ export function wantedDates(
 
 /** What came for this entry, if it is just that and can be read */
 export const datesFrom = (json: unknown, { hash }: CatalogFile) =>
-  json !== undefined && hashOfRaw(json) === hash
+  json !== undefined && hashOfFile(json) === hash
     ? read(SemesterSchema, json)
     : undefined;
 

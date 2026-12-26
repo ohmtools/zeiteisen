@@ -23,3 +23,12 @@ export const hashOf = (lessons: Lesson[]) =>
 
 /** [format] What the catalog calls a small file: of its JSON as it came, unknown fields included */
 export const hashOfRaw = (json: unknown) => short(hash(json));
+
+/** `undefined`: `ohash` cannot read it, as with JSON that is nested thousands deep or names a `constructor`. */
+export function hashOfFile(json: unknown) {
+  try {
+    return hashOfRaw(json);
+  } catch {
+    return undefined;
+  }
+}

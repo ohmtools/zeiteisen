@@ -6,7 +6,7 @@ import type {
 } from "~/lib/model/catalog";
 import { read } from "~/lib/model/checks";
 import { ModulesSchema } from "~/lib/model/degree-programs";
-import { hashOfRaw } from "~/lib/model/hash";
+import { hashOfFile } from "~/lib/model/hash";
 import { LocationsSchema } from "~/lib/model/locations";
 import { spelledAsIn } from "~/lib/modules";
 import { degreeProgramsIn, firstOf } from "./entries";
@@ -52,10 +52,9 @@ export function refreshed(
   const files = [...kept, ...index.files];
   const copies = smallFiles({ ...index, files }).flatMap(({ path, kind }) => {
     const data = came.get(path);
-    const copy =
-      came.has(path) && isReadable(kind, data)
-        ? { hash: hashOfRaw(data), data }
-        : held.files[path];
+    const hash =
+      came.has(path) && isReadable(kind, data) ? hashOfFile(data) : undefined;
+    const copy = hash === undefined ? held.files[path] : { hash, data };
     return copy ? [[path, copy] as const] : [];
   });
   return { index: { ...index, files }, files: Object.fromEntries(copies) };
