@@ -186,6 +186,25 @@ test.describe("moving", () => {
     expect(earlier.right).toBeLessThan(4);
   });
 
+  test("a day picked on a phone changes the colour of its text at once", async ({
+    app,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await app.open({ profiles: PLAN_A });
+    const colour = (day: RegExp, press = false) =>
+      app.tab(day).evaluate(async (tab, press) => {
+        if (press) {
+          (tab as HTMLElement).click();
+          await new Promise(requestAnimationFrame);
+        }
+        return getComputedStyle(tab).color;
+      }, press);
+    const picked = await colour(/^Mi/);
+    expect(await colour(/^Fr/)).not.toBe(picked);
+    expect(await colour(/^Fr/, true)).toBe(picked);
+  });
+
   test.describe("not", () => {
     test.use(WITHOUT_MOTION);
 
