@@ -131,6 +131,43 @@ test("the debug info counts, but names nothing of the user's", async ({
   );
 });
 
+test.describe("after a mistake", () => {
+  test.use({ expectedErrors: /broken/ });
+
+  test("the debug info names it, and when the app came back, also where it cannot be copied", async ({
+    app,
+    page,
+  }) => {
+    await app.open(FULL);
+    await page.evaluate(() => {
+      queueMicrotask(() => {
+        throw new Error("broken");
+      });
+      const show = (state: string) => {
+        Object.defineProperty(document, "visibilityState", {
+          configurable: true,
+          value: state,
+        });
+        document.dispatchEvent(new Event("visibilitychange"));
+      };
+      show("hidden");
+      show("visible");
+      navigator.clipboard.writeText = () => Promise.reject(new Error("no"));
+    });
+    await app.openSettings("Über");
+    await app.button("Debug-Info").click();
+    const field = page.getByRole("textbox", { name: "Debug-Infos" });
+    await expect(field).toHaveValue(/Z: Uncaught Error: broken$/m);
+    await expect(field).toHaveValue(/Z: hidden for 0s, next frame after /);
+    await app.button("Kopieren").click();
+    await expect(
+      app.toasts.getByText(
+        "Kopieren fehlgeschlagen. Text markieren und von Hand kopieren.",
+      ),
+    ).toBeVisible();
+  });
+});
+
 test("opening every section and dialog changes nothing stored, and axe finds nothing", async ({
   app,
   page,
