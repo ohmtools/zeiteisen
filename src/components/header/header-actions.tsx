@@ -54,8 +54,13 @@ export function PanelButtons() {
       <Show when={step() === "narrow"}>
         <LockButton />
       </Show>
-      <FirstIconButton {...panels.button("groups")} name={text("groups")}>
+      <FirstIconButton
+        {...panels.button("groups")}
+        name={text("groups")}
+        class="gap-1.5 wide:w-auto! wide:px-2.5"
+      >
         <Layers />
+        <span class="hidden wide:inline">{text("groups")}</span>
       </FirstIconButton>
       <FirstIconButton
         {...panels.button("notes")}

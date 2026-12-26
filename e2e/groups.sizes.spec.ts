@@ -184,3 +184,18 @@ test.describe("turned", () => {
     ).toHaveCount(2);
   });
 });
+
+for (const [width, words] of [
+  [1024, "Gruppen"],
+  [1000, ""],
+] as const)
+  test(`at ${width}px the button of the groups says "${words}" beside its icon`, async ({
+    app,
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await app.open({ profiles: [profile("Plan A", [bme1()])] });
+    await expect(app.button("Gruppen")).toHaveText(words, {
+      useInnerText: true,
+    });
+  });
