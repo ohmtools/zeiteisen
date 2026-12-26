@@ -2,11 +2,12 @@ import { CloudOff } from "@lucide/solid";
 import { Show } from "solid-js";
 
 import { Button } from "~/components/ui/button";
+import common from "~/lib/texts/common.json";
 import groups from "~/lib/texts/groups.json";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
 
-const text = textsOf(groups);
+const text = textsOf({ ...groups, ...common });
 
 /** Why nothing of the catalog is listed. That a site has none is no reason to say something. */
 export function CatalogNotice(props: { isOffline: boolean }) {

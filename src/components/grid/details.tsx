@@ -25,20 +25,19 @@ import { writtenGroup } from "~/lib/model/groups";
 import { sameLesson } from "~/lib/model/lesson";
 import { moduleOf } from "~/lib/modules";
 import { focusIsLost } from "~/lib/ohmtools/last-used";
+import common from "~/lib/texts/common.json";
 import details from "~/lib/texts/details.json";
-import timeLate from "~/lib/texts/time-late.json";
-import time from "~/lib/texts/time.json";
 import { timesText } from "~/lib/time/labels";
 import { useApp } from "~/state/app";
 import { language, textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
+import { sayTime } from "~/state/say-time";
 import { focusGrid, focusLesson } from "./focus";
 import { GridPopup } from "./grid-popup";
 import { KIND_COLOURS } from "./kind-colours";
 import { elementOf } from "./shown-blocks";
 
-const text = textsOf(details);
-const say = textsOf({ ...time, ...timeLate });
+const text = textsOf({ ...details, ...common });
 
 /** Of the class that was pressed, or the list of those that share a block */
 export function Details() {
@@ -70,7 +69,7 @@ export function Details() {
       hangsAt="press"
       side="right"
       title={
-        popup.last()?.picked ? text("classDetails") : say("collectedTitle")
+        popup.last()?.picked ? text("classDetails") : sayTime("collectedTitle")
       }
       isTitleHidden={!!popup.last()?.picked}
     >
@@ -117,7 +116,7 @@ function SameTime(props: {
                 </span>
               </span>
               <Show when={marks()(meeting())}>
-                <span role="img" aria-label={say("mentionedInNotes")}>
+                <span role="img" aria-label={sayTime("mentionedInNotes")}>
                   <StickyNote class="text-muted-foreground" />
                 </span>
               </Show>
@@ -139,7 +138,11 @@ function ClassDetails(props: { meeting: Meeting }) {
   );
   const fullName = () => nameInFull(lesson(), module(), language());
   const rhythm = createMemo(() =>
-    rhythmOf(props.meeting, app.plan.view() === "week" ? app.now() : null, say),
+    rhythmOf(
+      props.meeting,
+      app.plan.view() === "week" ? app.now() : null,
+      sayTime,
+    ),
   );
   return (
     <>
@@ -152,7 +155,7 @@ function ClassDetails(props: { meeting: Meeting }) {
         <Show when={lesson().group}>
           {(group) => (
             <Badge class="border-transparent bg-secondary">
-              {say("groupNamed", { group: writtenGroup(group()) })}
+              {sayTime("groupNamed", { group: writtenGroup(group()) })}
             </Badge>
           )}
         </Show>
@@ -165,12 +168,12 @@ function ClassDetails(props: { meeting: Meeting }) {
       </div>
       <div class="flex flex-col gap-3">
         <Row icon={<Clock />}>
-          <p class="font-mono">{whenOf(props.meeting, say)}</p>
+          <p class="font-mono">{whenOf(props.meeting, sayTime)}</p>
           <Show when={rhythm()}>
             <p class="text-xs text-muted-foreground">{rhythm()}</p>
           </Show>
           <Show when={isUnclear(lesson())}>
-            <p class="text-xs text-warning">{say("periodUnclear")}</p>
+            <p class="text-xs text-warning">{sayTime("periodUnclear")}</p>
           </Show>
         </Row>
         <Show when={props.meeting.lecturer}>

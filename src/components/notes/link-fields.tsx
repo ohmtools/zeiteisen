@@ -87,7 +87,7 @@ export function LinkFields(props: { writer: Writer }) {
         disabled={isRefused()}
         onClick={insert}
       >
-        {text("linkInsert")}
+        {text("insert")}
       </Button>
     </div>
   );

@@ -12,8 +12,8 @@ import { saveFile } from "~/lib/export/save-file";
 import { timetableFile } from "~/lib/files/saved";
 import type { Timetable } from "~/lib/model/profile";
 import { toast } from "~/lib/ohmtools/toasts";
+import common from "~/lib/texts/common.json";
 import data from "~/lib/texts/data.json";
-import timeLate from "~/lib/texts/time-late.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
@@ -23,8 +23,7 @@ import { copyLink } from "./copy-link";
 import { exportCalendar } from "./export-calendar";
 import { TipButton } from "./tip-button";
 
-const text = textsOf(data);
-const timeText = textsOf(timeLate);
+const text = textsOf({ ...data, ...common });
 
 /** Before a link is copied that alone does not bring all of its timetables */
 export function SendFilesDialog(props: PopupProps<"sendFiles">) {
@@ -97,8 +96,8 @@ export function CalendarSpanDialog(props: PopupProps<"calendarSpan">) {
   return (
     <PopupDialog
       open={props.isOpen}
-      title={timeText("calendarSpanTitle")}
-      description={timeText("calendarSpanText")}
+      title={text("calendarSpanTitle")}
+      description={text("calendarSpanText")}
       onCancel={open.hide}
       footer={
         <>
@@ -106,7 +105,7 @@ export function CalendarSpanDialog(props: PopupProps<"calendarSpan">) {
             {text("cancel")}
           </Button>
           <Button type="submit" form={formId} disabled={!!problem()}>
-            {timeText("calendarSpanConfirm")}
+            {text("calendarSpanConfirm")}
           </Button>
         </>
       }
@@ -118,7 +117,7 @@ export function CalendarSpanDialog(props: PopupProps<"calendarSpan">) {
         onSubmit={submit}
       >
         <Field class="gap-1.5">
-          <FieldLabel>{timeText("calendarSpanStart")}</FieldLabel>
+          <FieldLabel>{text("calendarSpanStart")}</FieldLabel>
           <Input
             type="date"
             value={period().from}
@@ -126,7 +125,7 @@ export function CalendarSpanDialog(props: PopupProps<"calendarSpan">) {
           />
         </Field>
         <Field class="gap-1.5" invalid={problem() === "endBeforeStart"}>
-          <FieldLabel>{timeText("calendarSpanEnd")}</FieldLabel>
+          <FieldLabel>{text("calendarSpanEnd")}</FieldLabel>
           <Input
             type="date"
             value={period().to}
@@ -134,7 +133,7 @@ export function CalendarSpanDialog(props: PopupProps<"calendarSpan">) {
           />
           <FieldError role="alert" class="text-xs">
             {problem() === "endBeforeStart"
-              ? timeText("calendarSpanInvalid")
+              ? text("calendarSpanInvalid")
               : undefined}
           </FieldError>
         </Field>

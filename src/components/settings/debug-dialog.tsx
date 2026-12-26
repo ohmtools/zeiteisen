@@ -11,6 +11,7 @@ import { reportOf } from "~/lib/debug/report";
 import { copyText } from "~/lib/export/copy-text";
 import { backupIn } from "~/lib/files/backup";
 import { toast } from "~/lib/ohmtools/toasts";
+import common from "~/lib/texts/common.json";
 import data from "~/lib/texts/data.json";
 import { useApp } from "~/state/app";
 import { language, textsOf } from "~/state/language";
@@ -20,7 +21,7 @@ import { heldText } from "~/state/stored";
 
 import { version } from "../../../package.json";
 
-const text = textsOf(data);
+const text = textsOf({ ...data, ...common });
 
 export function DebugDialog(props: PopupProps<"debugInfo">) {
   const { open } = useApp();

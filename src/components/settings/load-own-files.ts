@@ -7,6 +7,7 @@ import {
 } from "~/lib/files/own-files";
 import { pickFiles } from "~/lib/import/pick-files";
 import { toast } from "~/lib/ohmtools/toasts";
+import common from "~/lib/texts/common.json";
 import data from "~/lib/texts/data.json";
 import model from "~/lib/texts/model.json";
 import type { CatalogState } from "~/state/catalog";
@@ -16,8 +17,8 @@ import type { OwnFiles } from "~/state/own-files";
 
 import { refuseFile } from "../import/refuse-file";
 
-const text = textsOf(data);
-const say = textsOf(model);
+const text = textsOf({ ...data, ...common });
+const sayModel = textsOf(model);
 
 export async function loadDates(catalog: CatalogState) {
   const [{ name, text: content }] = await pickFiles(".json");
@@ -27,9 +28,11 @@ export async function loadDates(catalog: CatalogState) {
     toast.success(text("datesLoaded"), {
       description: text("ownFileNoUpdates"),
     });
-  const backward = backwardEvents(read.value, language(), say);
+  const backward = backwardEvents(read.value, language(), sayModel);
   if (backward.length)
-    toast.warning(say("backwardEvents"), { description: backward.join(", ") });
+    toast.warning(sayModel("backwardEvents"), {
+      description: backward.join(", "),
+    });
 }
 
 export async function takeCatalogDates(catalog: CatalogState) {

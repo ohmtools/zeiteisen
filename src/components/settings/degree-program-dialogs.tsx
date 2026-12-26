@@ -22,14 +22,15 @@ import { degreeProgramsIn } from "~/lib/catalog/entries";
 import { degreeProgramNames } from "~/lib/files/degree-names";
 import type { DegreeProgram } from "~/lib/model/degree-programs";
 import { toast } from "~/lib/ohmtools/toasts";
+import common from "~/lib/texts/common.json";
 import data from "~/lib/texts/data.json";
 import model from "~/lib/texts/model.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
 
-const text = textsOf(data);
-const say = textsOf(model);
+const text = textsOf({ ...data, ...common });
+const sayModel = textsOf(model);
 
 const nameOf = ({ name }: { name: string }) => name;
 
@@ -50,7 +51,7 @@ export function DegreeProgramNamesDialog(
         own: ownFiles.degreePrograms().map(nameOf),
         catalog: degreeProgramsIn(catalog.index()).map(nameOf),
       },
-      say,
+      sayModel,
     ),
   );
   const areFine = () => names().every(({ name, problem }) => name && !problem);
@@ -134,8 +135,8 @@ function hintOn({
 }: ReturnType<typeof degreeProgramNames>[number]) {
   if (problem || !replaces) return undefined;
   return replaces === "own"
-    ? say("replacesOwnDegreeProgram")
-    : say("replacesDegreeProgramOfCatalog", { name });
+    ? sayModel("replacesOwnDegreeProgram")
+    : sayModel("replacesDegreeProgramOfCatalog", { name });
 }
 
 /** The user's own, to be removed at once */

@@ -8,6 +8,7 @@ import { numbered } from "~/lib/model/naming";
 import { changed } from "~/lib/profiles/held";
 import { judged } from "~/lib/profiles/names";
 import { copied, renamed, timetableRenamed } from "~/lib/profiles/steps";
+import common from "~/lib/texts/common.json";
 import groups from "~/lib/texts/groups.json";
 import model from "~/lib/texts/model.json";
 import { useApp } from "~/state/app";
@@ -16,7 +17,7 @@ import { textsOf } from "~/state/language";
 import { NameDialog } from "./name-dialog";
 import { useRemoving } from "./removing";
 
-const text = textsOf(groups);
+const text = textsOf({ ...groups, ...common });
 const sayModel = textsOf(model);
 
 export function RenameProfileDialog(props: PopupProps<"renameProfile">) {

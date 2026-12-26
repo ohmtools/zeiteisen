@@ -7,14 +7,15 @@ import { changed } from "~/lib/profiles/held";
 import { emptyTimetable, timetablesAdded } from "~/lib/profiles/steps";
 import { timetableIn } from "~/lib/profiles/timetables";
 import classes from "~/lib/texts/classes.json";
+import common from "~/lib/texts/common.json";
 import groups from "~/lib/texts/groups.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import type { PopupOf } from "~/state/open";
 import { LessonDialog } from "./lesson-dialog";
 
-const text = textsOf(classes);
-const groupsText = textsOf(groups);
+const text = textsOf({ ...classes, ...common });
+const sayGroups = textsOf(groups);
 
 type Opened = PopupOf<"lesson">;
 
@@ -50,7 +51,7 @@ export function LessonPopup() {
     const done = profiles.apply(
       changed(
         about.profile,
-        timetablesAdded([emptyTimetable(groupsText("newTimetableName"))]),
+        timetablesAdded([emptyTimetable(sayGroups("newTimetableName"))]),
       ),
     );
     if (!done) return open.hide();

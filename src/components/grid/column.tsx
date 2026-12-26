@@ -11,7 +11,7 @@ import { textsOf } from "~/state/language";
 import { BlockButton } from "./block";
 import { useGrid } from "./grid-context";
 
-const say = textsOf(time);
+const sayTime = textsOf(time);
 const text = textsOf(grid);
 
 /** Where the hours stand in what scrolls */
@@ -92,7 +92,7 @@ function Blocks(props: { blocks: Block<Meeting>[] }) {
 const NoLectures = (props: { column: Column }) => (
   <div class="absolute inset-0 z-1 bg-surface pt-9 text-center text-xs text-muted-foreground">
     <span data-slides={props.column} class="inline-block">
-      {say("noLectures")}
+      {sayTime("noLectures")}
     </span>
   </div>
 );

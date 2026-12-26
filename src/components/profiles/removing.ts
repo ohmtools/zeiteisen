@@ -7,6 +7,7 @@ import {
   timetableReturned,
   undeleted,
 } from "~/lib/profiles/steps";
+import common from "~/lib/texts/common.json";
 import groups from "~/lib/texts/groups.json";
 import header from "~/lib/texts/header.json";
 import { useApp } from "~/state/app";
@@ -14,7 +15,7 @@ import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
 import { OFFERED_FOR } from "~/state/undo";
 
-const text = textsOf({ ...groups, ...header });
+const text = textsOf({ ...groups, ...header, ...common });
 
 /** Takes away without a question: the message brings it back, whatever was done or said in between. */
 export function useRemoving() {

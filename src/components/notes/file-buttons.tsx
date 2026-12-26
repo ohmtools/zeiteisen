@@ -5,12 +5,14 @@ import { saveFile } from "~/lib/export/save-file";
 import { readTextFile } from "~/lib/notes/file";
 import { MOST } from "~/lib/notes/insert";
 import { toast } from "~/lib/ohmtools/toasts";
+import model from "~/lib/texts/model.json";
 import notes from "~/lib/texts/notes.json";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
 import { written } from "~/state/notes";
 
 const text = textsOf(notes);
+const sayModel = textsOf(model);
 
 /** Of the panel's header: the notes as a text file, out and in */
 export function FileButtons() {
@@ -31,7 +33,7 @@ export function FileButtons() {
     try {
       bytes = await file.arrayBuffer();
     } catch {
-      return refuse(text("fileUnreadable"));
+      return refuse(sayModel("fileUnreadable"));
     }
     const read = readTextFile(bytes);
     if ("text" in read) notes.replace(read.text, file.name);

@@ -14,6 +14,7 @@ const inGeneral = async (...given: Parameters<typeof open>) => {
   const app = await open(...given);
   app.plan.goTo({ view: "general" });
   flush();
+  for (const slide of document.getAnimations()) slide.finish();
   await frames();
   return app;
 };

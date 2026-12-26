@@ -63,7 +63,7 @@
     "de": "darf kein ' direkt vor , ] oder } enthalten",
     "en": "must not contain ' right before , ] or }"
   },
-  "andMoreProblems": {
+  "andMore": {
     "de": "…und {{ count }} weitere",
     "en": "…and {{ count }} more"
   },

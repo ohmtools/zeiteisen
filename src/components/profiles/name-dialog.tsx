@@ -3,6 +3,7 @@ import { createMemo, createSignal, createUniqueId, untrack } from "solid-js";
 
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
 import { Button } from "~/components/ui/button";
+import common from "~/lib/texts/common.json";
 import groups from "~/lib/texts/groups.json";
 import type { Judged } from "~/lib/profiles/names";
 import { useApp } from "~/state/app";
@@ -10,7 +11,7 @@ import { textsOf } from "~/state/language";
 
 import { NameField } from "./name-field";
 
-const text = textsOf(groups);
+const text = textsOf({ ...groups, ...common });
 
 /** Asks for a name. What was typed is gone once it is left. */
 export function NameDialog(props: {

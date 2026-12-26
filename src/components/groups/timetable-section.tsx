@@ -18,6 +18,7 @@ import { treeOf } from "~/lib/groups/tree";
 import { warningsOf } from "~/lib/groups/warnings";
 import type { Timetable } from "~/lib/model/profile";
 import { toast } from "~/lib/ohmtools/toasts";
+import common from "~/lib/texts/common.json";
 import groups from "~/lib/texts/groups.json";
 import { useApp } from "~/state/app";
 import { language, textsOf } from "~/state/language";
@@ -28,7 +29,7 @@ import { Hint } from "./hint";
 import { SmallButton } from "./small-button";
 import { focusInGroups, spots } from "./spots";
 
-const text = textsOf(groups);
+const text = textsOf({ ...groups, ...common });
 
 const STATUS = {
   own: { icon: Unlink, says: "statusOwn" },

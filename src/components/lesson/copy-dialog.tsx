@@ -15,13 +15,14 @@ import { changed } from "~/lib/profiles/held";
 import { emptyTimetable, timetablesAdded } from "~/lib/profiles/steps";
 import { timetableIn } from "~/lib/profiles/timetables";
 import classes from "~/lib/texts/classes.json";
+import common from "~/lib/texts/common.json";
 import groups from "~/lib/texts/groups.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { OFFERED_FOR } from "~/state/undo";
 
-const text = textsOf(classes);
-const groupsText = textsOf(groups);
+const text = textsOf({ ...classes, ...common });
+const sayGroups = textsOf(groups);
 
 /** Asks in which timetable the copy of a class goes, and copies it with one press. */
 export function CopyDialog(props: PopupProps<"copy">) {
@@ -53,7 +54,7 @@ export function CopyDialog(props: PopupProps<"copy">) {
         into === undefined
           ? timetablesAdded([
               {
-                ...emptyTimetable(groupsText("newTimetableName")),
+                ...emptyTimetable(sayGroups("newTimetableName")),
                 entries: [{ lesson, isOn: true }],
               },
             ])

@@ -8,6 +8,7 @@ import { Button } from "~/components/ui/button";
 import type { Part } from "~/lib/backup/parts";
 import { saveFile } from "~/lib/export/save-file";
 import { toast } from "~/lib/ohmtools/toasts";
+import common from "~/lib/texts/common.json";
 import data from "~/lib/texts/data.json";
 import { useApp } from "~/state/app";
 import { heldBackup, remove, restore } from "~/state/backup";
@@ -15,7 +16,7 @@ import { textsOf } from "~/state/language";
 
 import { DeleteParts } from "./delete-parts";
 
-const text = textsOf(data);
+const text = textsOf({ ...data, ...common });
 
 const SaveFirst = () => (
   <Button

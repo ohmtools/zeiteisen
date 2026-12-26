@@ -27,6 +27,7 @@ import type { Profile } from "~/lib/model/profile";
 import { currentStep } from "~/lib/ohmtools/steps";
 import { toast } from "~/lib/ohmtools/toasts";
 import { created } from "~/lib/profiles/steps";
+import common from "~/lib/texts/common.json";
 import data from "~/lib/texts/data.json";
 import groups from "~/lib/texts/groups.json";
 import model from "~/lib/texts/model.json";
@@ -37,9 +38,9 @@ import { useLater } from "~/state/later";
 import { createReview, type Review } from "./review";
 import { ReviewFields } from "./review-fields";
 
-const text = textsOf(data);
-const groupsText = textsOf(groups);
-const say = textsOf(model);
+const text = textsOf({ ...data, ...common });
+const sayGroups = textsOf(groups);
+const sayModel = textsOf(model);
 
 /** Makes a new profile of a link, in two steps, or of a file, in one. */
 export function ImportDialog(props: PopupProps<"import">) {
@@ -99,7 +100,7 @@ export function ImportDialog(props: PopupProps<"import">) {
   /** `false`: another tab has taken the name meanwhile. */
   const add = (profile: Profile) => {
     if (!profiles.apply(created(profile))) {
-      toast.error(groupsText("profileNameTaken"));
+      toast.error(sayGroups("profileNameTaken"));
       return false;
     }
     open.hide();
@@ -114,7 +115,7 @@ export function ImportDialog(props: PopupProps<"import">) {
       file.name,
       file.text,
       profiles.all().map(({ name }) => name),
-      groupsText("newTimetableName"),
+      sayGroups("newTimetableName"),
     );
     if (profile) return add(profile);
     // Said anew each time
@@ -130,7 +131,7 @@ export function ImportDialog(props: PopupProps<"import">) {
     const { timetables, missing } = await imported(
       now.rows().filter(({ isTicked }) => isTicked),
       catalog.lessonsOf,
-      groupsText("newTimetableName"),
+      sayGroups("newTimetableName"),
     );
     setImporting(false);
     // Closed or left for another link meanwhile
@@ -223,7 +224,7 @@ export function ImportDialog(props: PopupProps<"import">) {
                   )}
                 </Show>
                 <FieldError role="alert" class="text-xs">
-                  {say("noLinkNorProfileFile")}
+                  {sayModel("noLinkNorProfileFile")}
                 </FieldError>
               </Field>
               <Button
@@ -243,7 +244,7 @@ export function ImportDialog(props: PopupProps<"import">) {
                   role="alert"
                   class="-mt-2 text-xs text-destructive"
                 >
-                  {say("noLinkNorProfileFile")}
+                  {sayModel("noLinkNorProfileFile")}
                 </p>
               </Show>
             </>

@@ -22,7 +22,7 @@ import { useGrid } from "./grid-context";
 import { KIND_COLOURS } from "./kind-colours";
 import { showsBlock } from "./shown-blocks";
 
-const say = textsOf(time);
+const sayTime = textsOf(time);
 
 const detailsOf = ({ meetings }: Block<Meeting>) => ({
   kind: "details" as const,
@@ -128,11 +128,11 @@ interface Aside {
 function asideOf(lesson: Lesson, isInGeneral: boolean) {
   if (isUnclear(lesson))
     return {
-      long: say("periodUnclear"),
-      short: say("periodUnclearShort"),
+      long: sayTime("periodUnclear"),
+      short: sayTime("periodUnclearShort"),
       isWarning: true,
     };
-  const text = isInGeneral && rhythmInBlock(lesson.when.rhythm, say);
+  const text = isInGeneral && rhythmInBlock(lesson.when.rhythm, sayTime);
   return text ? { ...text, isWarning: false } : null;
 }
 
@@ -146,7 +146,7 @@ function OneClass(props: {
   const lesson = () => props.meeting.lesson;
   const isOther = () => props.meeting.column === "other";
   const aside = createMemo(() => asideOf(lesson(), props.isInGeneral));
-  const linesOfOther = () => linesUnderOther(props.meeting, say);
+  const linesOfOther = () => linesUnderOther(props.meeting, sayTime);
   return (
     <>
       <span
@@ -193,7 +193,7 @@ function OneClass(props: {
         {[
           aside()?.long,
           ...(isShort() && isOther() ? linesOfOther() : []),
-          hiddenText(props.meeting, say, props.isMarked),
+          hiddenText(props.meeting, sayTime, props.isMarked),
         ]
           .filter(Boolean)
           .join(" ")}
@@ -280,8 +280,8 @@ function SeveralClasses(props: {
       </span>
       <span class="sr-only">
         {[
-          collectedText(props.block, say),
-          ...(props.isMarked ? [say("mentionedInNotes")] : []),
+          collectedText(props.block, sayTime),
+          ...(props.isMarked ? [sayTime("mentionedInNotes")] : []),
         ].join(", ")}
       </span>
     </>

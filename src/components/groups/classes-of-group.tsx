@@ -10,18 +10,16 @@ import type { Cell } from "~/lib/groups/tree";
 import { writtenGroup } from "~/lib/model/groups";
 import { timetableIn } from "~/lib/profiles/timetables";
 import groups from "~/lib/texts/groups.json";
-import timeLate from "~/lib/texts/time-late.json";
-import time from "~/lib/texts/time.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
+import { sayTime } from "~/state/say-time";
 
 import { SmallButton } from "./small-button";
 import { focusInGroups, spots } from "./spots";
 import type { OfSubject } from "./subject-row";
 
 const text = textsOf(groups);
-const sayLate = textsOf({ ...time, ...timeLate });
 
 /** A line for every entry of the file, also where two are the same */
 export function ClassesOfGroup(
@@ -72,7 +70,7 @@ function Line(
   const { picks } = useLater();
   let element!: HTMLLIElement;
   const entry = () => props.entries[props.place];
-  const line = () => lineOf(entry().lesson, sayLate);
+  const line = () => lineOf(entry().lesson, sayTime);
   const isLocked = () => profiles.open().isLocked;
   const edit = () => {
     const { place, timetable } = props;

@@ -44,8 +44,8 @@ import { Row } from "./row";
 import { SettingsPopups } from "./settings-popups";
 
 const text = textsOf(data);
-const headerText = textsOf(header);
-const say = textsOf(model);
+const sayHeader = textsOf(header);
+const sayModel = textsOf(model);
 
 const MODES = {
   ignore: { label: "modeIgnore", text: "modeIgnoreText" },
@@ -106,7 +106,7 @@ async function loadBackup(open: Open) {
   const [file] = await pickFiles(".backup");
   const backup = readBackup(file.text);
   if (backup) open.show({ kind: "loadBackup", backup });
-  else toast.error(say("noBackup"));
+  else toast.error(sayModel("noBackup"));
 }
 
 function BackupSection() {
@@ -198,7 +198,7 @@ export function Settings() {
     <>
       <Area
         {...settings.area}
-        title={headerText("settings")}
+        title={sayHeader("settings")}
         sections={[
           {
             value: "general",

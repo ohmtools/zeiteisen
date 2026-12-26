@@ -23,10 +23,6 @@
     "de": "Länger als {{ max }} Zeichen.",
     "en": "Longer than {{ max }} characters."
   },
-  "fileUnreadable": {
-    "de": "kann nicht gelesen werden.",
-    "en": "cannot be read."
-  },
   "fileName": {
     "de": "zeiteisen-notizen-{{ date }}.txt",
     "en": "zeiteisen-notes-{{ date }}.txt"
@@ -47,7 +43,7 @@
     "de": "Grenze erreicht: {{ max }} Zeichen.",
     "en": "Limit reached: {{ max }} characters."
   },
-  "insertBar": {
+  "insert": {
     "de": "Einfügen",
     "en": "Insert"
   },
@@ -86,10 +82,6 @@
   "linkAddressInvalid": {
     "de": "Nur Webadressen (http oder https).",
     "en": "Only web addresses (http or https)."
-  },
-  "linkInsert": {
-    "de": "Einfügen",
-    "en": "Insert"
   },
   "pickerTitle": {
     "de": "Termin verknüpfen",
@@ -183,10 +175,6 @@
       "other": "{{ count }} dates picked"
     }
   },
-  "pickerInsert": {
-    "de": "Einfügen",
-    "en": "Insert"
-  },
   "showClass": {
     "de": "Im Stundenplan zeigen",
     "en": "Show in the timetable"
@@ -262,10 +250,6 @@
   "switchProfile": {
     "de": "Zu „{{ profile }}“ wechseln",
     "en": "Switch to “{{ profile }}”"
-  },
-  "showInGroups": {
-    "de": "In der Gruppenwahl zeigen",
-    "en": "Show in groups"
   },
   "detailsNotes": {
     "de": "In den Notizen",

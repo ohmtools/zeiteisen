@@ -43,14 +43,6 @@
     "de": "Standort",
     "en": "Campus"
   },
-  "onRequest": {
-    "de": "Nur auf Anfrage",
-    "en": "On request only"
-  },
-  "onRequestHint": {
-    "de": "Findet nur statt, wenn sich genug Studierende anmelden.",
-    "en": "Only takes place if enough students sign up."
-  },
   "moduleDescription": {
     "de": "Modulbeschreibung",
     "en": "Module description"
@@ -66,10 +58,6 @@
   "copyClass": {
     "de": "Termin kopieren",
     "en": "Copy class"
-  },
-  "showInGroups": {
-    "de": "In der Gruppenwahl zeigen",
-    "en": "Show in groups"
   },
   "moduleCode": {
     "de": "Kürzel",
@@ -102,9 +90,5 @@
   "exam": {
     "de": "Prüfung",
     "en": "Exam"
-  },
-  "close": {
-    "de": "Schließen",
-    "en": "Close"
   }
 }

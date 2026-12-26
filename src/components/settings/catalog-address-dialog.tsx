@@ -7,6 +7,7 @@ import { Field, FieldError, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { ownAddress, typedAddress } from "~/lib/catalog/addresses";
 import { toast } from "~/lib/ohmtools/toasts";
+import common from "~/lib/texts/common.json";
 import data from "~/lib/texts/data.json";
 import { useApp } from "~/state/app";
 import { appCatalog } from "~/state/catalog";
@@ -14,7 +15,7 @@ import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
 import { ownAddressOf } from "~/state/own-address";
 
-const text = textsOf(data);
+const text = textsOf({ ...data, ...common });
 
 export function CatalogAddressDialog(props: PopupProps<"catalogAddress">) {
   const { open } = useApp();

@@ -34,6 +34,7 @@ import { takenFrom } from "~/lib/picker/taken";
 import { emptyProfile } from "~/lib/profiles/held";
 import { type Judged, judged } from "~/lib/profiles/names";
 import { created, timetablesAdded } from "~/lib/profiles/steps";
+import common from "~/lib/texts/common.json";
 import groups from "~/lib/texts/groups.json";
 import header from "~/lib/texts/header.json";
 import model from "~/lib/texts/model.json";
@@ -45,7 +46,7 @@ import { AddHere } from "./add-here";
 import { CatalogNotice } from "./catalog-notice";
 import { ChoiceList } from "./choice-list";
 
-const text = textsOf({ ...groups, ...header });
+const text = textsOf({ ...groups, ...header, ...common });
 const sayGroups = textsOf(groups);
 const sayModel = textsOf(model);
 
@@ -138,7 +139,8 @@ export function PickerDialog(props: PopupProps<"picker">) {
     );
     if (!isStillOpen()) return;
     setBusy(false);
-    for (const file of failed) toast.error(text("catalogFileFailed", { file }));
+    for (const file of failed)
+      toast.error(text("catalogFileNotLoaded", { file }));
     const count = timetables.length;
     if (failed.length > 0 && count === 0) return;
     // Refused, because another tab was faster: the dialog has followed it.
@@ -164,7 +166,7 @@ export function PickerDialog(props: PopupProps<"picker">) {
       open={props.isOpen}
       page
       class="compact:w-xl"
-      title={text(target() === undefined ? "pickerNewTitle" : "pickerAddTitle")}
+      title={text(target() === undefined ? "newProfile" : "addTimetables")}
       description={text(
         target() === undefined ? "pickerNewText" : "pickerAddText",
       )}

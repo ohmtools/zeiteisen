@@ -8,15 +8,16 @@ import { edited } from "~/lib/notes/insert";
 import type { Lead } from "~/lib/notes/leads";
 import { noticeOf, textInstead } from "~/lib/notes/say";
 import { focusQuietly } from "~/lib/ohmtools/last-used";
+import common from "~/lib/texts/common.json";
 import notes from "~/lib/texts/notes.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
-import { say } from "~/state/notes";
+import { sayNotes } from "~/state/notes";
 import { closePopup } from "~/components/closing";
 import { pieceAt } from "./pressed";
 
-const text = textsOf(notes);
+const text = textsOf({ ...notes, ...common });
 
 /** What to do about a link that leads nowhere here */
 export function NoticePopover(props: PopupProps<"notesNotice">) {
@@ -30,7 +31,7 @@ export function NoticePopover(props: PopupProps<"notesNotice">) {
     Lead,
     { kind: "found" }
   >;
-  const notice = untrack(() => noticeOf(link, lead, say));
+  const notice = untrack(() => noticeOf(link, lead, sayNotes));
 
   /** The focus goes to the link that stands there then, else to the notes. */
   const answer = (act: () => void) => () => {
@@ -86,7 +87,7 @@ export function NoticePopover(props: PopupProps<"notesNotice">) {
             </Action>
           )}
         </For>
-        <Action onClick={replaceBy(textInstead(link, say))}>
+        <Action onClick={replaceBy(textInstead(link, sayNotes))}>
           {text("keepAsText")}
         </Action>
       </div>

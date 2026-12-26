@@ -9,7 +9,7 @@ import notes from "~/lib/texts/notes.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
-import { say } from "~/state/notes";
+import { sayNotes } from "~/state/notes";
 import type { Spot } from "./pressed";
 
 const text = textsOf(notes);
@@ -26,12 +26,14 @@ export function ClassChip(props: { line: Line; piece: ClassPiece; at: Spot }) {
   const { notes } = useLater();
   const link = () => props.piece.link;
   const lead = createMemo(() => notes.leadOf(link()));
-  const chip = createMemo(() => chipOf(link(), lead(), notes.today(), say));
+  const chip = createMemo(() =>
+    chipOf(link(), lead(), notes.today(), sayNotes),
+  );
 
   const isFound = () => lead().kind === "found";
   const title = () => {
     const now = lead();
-    if (now.kind !== "found") return noticeOf(link(), now, say).title;
+    if (now.kind !== "found") return noticeOf(link(), now, sayNotes).title;
     return text(chip().isRepeated ? "showNextDate" : "showClass");
   };
   const look = () => {

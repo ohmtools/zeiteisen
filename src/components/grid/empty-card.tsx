@@ -9,7 +9,7 @@ import { nextAfter, nextTexts } from "~/lib/time/next";
 import { type App, useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 
-const say = textsOf(time);
+const sayTime = textsOf(time);
 const text = textsOf(grid);
 
 interface Says {
@@ -20,9 +20,9 @@ interface Says {
 
 function ofWeek({ plan, profiles, semester }: App): Says {
   const next = nextAfter(plan.week(), profiles.open().timetables, semester());
-  const title = say("emptyWeekTitle");
-  if (!next) return { title, text: say("emptyWeekNoneFollow") };
-  const { text, button } = nextTexts(next, say);
+  const title = sayTime("emptyWeekTitle");
+  if (!next) return { title, text: sayTime("emptyWeekNoneFollow") };
+  const { text, button } = nextTexts(next, sayTime);
   const { week, column } = next;
   const onClick = () => plan.goTo({ week, column });
   return { title, text, button: { name: button, look: "secondary", onClick } };

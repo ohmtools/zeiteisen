@@ -25,7 +25,7 @@ import {
 import { columnOf } from "~/lib/time/weeks";
 import { language, textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
-import { say } from "~/state/notes";
+import { sayNotes } from "~/state/notes";
 
 const text = textsOf(notes);
 
@@ -47,7 +47,7 @@ export const ClassName = (props: { lesson: Lesson }) => (
 );
 
 export const slotOf = ({ day, start }: SingleDate) =>
-  `${columnText(columnOf(day), say.time)} ${clockText(start)}`;
+  `${columnText(columnOf(day), sayNotes.time)} ${clockText(start)}`;
 
 /** All dates of a class by month */
 export function ClassDates(props: {
@@ -170,7 +170,7 @@ function DateButton(props: {
 }) {
   const name = () =>
     [
-      `${dateWithDay(props.date.day, say.time)} ${clockText(props.date.start)}`,
+      `${dateWithDay(props.date.day, sayNotes.time)} ${clockText(props.date.start)}`,
       props.isPast && text("datePast"),
       props.isNext && text("dateNext"),
       props.isInNotes && text("dateInNotes"),

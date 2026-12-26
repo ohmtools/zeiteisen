@@ -1,0 +1,54 @@
+{
+  "add": {
+    "de": "Hinzufügen",
+    "en": "Add"
+  },
+  "cancel": {
+    "de": "Abbrechen",
+    "en": "Cancel"
+  },
+  "close": {
+    "de": "Schließen",
+    "en": "Close"
+  },
+  "copy": {
+    "de": "Kopieren",
+    "en": "Copy"
+  },
+  "save": {
+    "de": "Speichern",
+    "en": "Save"
+  },
+  "undo": {
+    "de": "Rückgängig",
+    "en": "Undo"
+  },
+  "undoRefused": {
+    "de": "Lässt sich nicht mehr rückgängig machen: Inzwischen wurde etwas geändert.",
+    "en": "Cannot be undone any more: something was changed since."
+  },
+  "timetableSaved": {
+    "de": "Stundenplandatei gespeichert.",
+    "en": "Timetable file saved."
+  },
+  "showInGroups": {
+    "de": "In der Gruppenwahl zeigen",
+    "en": "Show in groups"
+  },
+  "catalogLoading": {
+    "de": "Katalog wird geladen…",
+    "en": "Loading the catalog…"
+  },
+  "catalogFileNotLoaded": {
+    "de": "{{ file }} konnte nicht aus dem Katalog geladen werden.",
+    "en": "Could not download {{ file }} from the catalog."
+  },
+  "onRequest": {
+    "de": "Nur auf Anfrage",
+    "en": "On request only"
+  },
+  "onRequestHint": {
+    "de": "Findet nur statt, wenn sich genug Studierende anmelden.",
+    "en": "Only takes place if enough students sign up."
+  }
+}

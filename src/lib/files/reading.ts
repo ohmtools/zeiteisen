@@ -95,7 +95,7 @@ export const firstOf = (lines: string[], say: SayModel) =>
   lines.length > MOST_LINES
     ? [
         ...lines.slice(0, MOST_LINES),
-        say("andMoreProblems", { count: lines.length - MOST_LINES }),
+        say("andMore", { count: lines.length - MOST_LINES }),
       ]
     : lines;
 

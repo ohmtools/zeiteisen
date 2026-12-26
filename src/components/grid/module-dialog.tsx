@@ -6,12 +6,13 @@ import { PopupDialog } from "~/components/ohmtools/popup-dialog";
 import { Button } from "~/components/ui/button";
 import { nameInFull } from "~/lib/grid/details";
 import { moduleOf } from "~/lib/modules";
+import common from "~/lib/texts/common.json";
 import details from "~/lib/texts/details.json";
 import { useApp } from "~/state/app";
 import { inLanguage, language, textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
 
-const text = textsOf(details);
+const text = textsOf({ ...details, ...common });
 
 /** What the degree program knows about the subject of a class */
 export function ModuleDialog(props: PopupProps<"module">) {

@@ -19,7 +19,7 @@ const popups = late(() => import("./popups"));
 export const InsertBar = (props: { writer: Writer }) => (
   <div
     role="toolbar"
-    aria-label={text("insertBar")}
+    aria-label={text("insert")}
     onFocusOut={({ currentTarget, relatedTarget }) => {
       if (!currentTarget.contains(relatedTarget as Node | null))
         props.writer.forgetPlace();

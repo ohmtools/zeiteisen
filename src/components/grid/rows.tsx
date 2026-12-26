@@ -9,7 +9,7 @@ import { useApp } from "~/state/app";
 import { inLanguage, textsOf } from "~/state/language";
 import { useGrid } from "./grid-context";
 
-const say = textsOf(time);
+const sayTime = textsOf(time);
 
 /** The hours and the days. The same everywhere, so that what stands above a day stays in line with it */
 export const TRACKS =
@@ -49,11 +49,11 @@ function Head(props: { column: Column }) {
         <span class={{ "text-foreground": isToday() }}>
           <Show
             when={props.column === "other"}
-            fallback={columnText(props.column, say)}
+            fallback={columnText(props.column, sayTime)}
           >
-            <span class="@max-[7rem]:hidden">{say("otherDays")}</span>
+            <span class="@max-[7rem]:hidden">{sayTime("otherDays")}</span>
             <span class="hidden @max-[7rem]:inline">
-              {say("otherDaysShort")}
+              {sayTime("otherDaysShort")}
             </span>
           </Show>
         </span>
@@ -87,14 +87,14 @@ function AllDayRow() {
   return (
     <div class={[TRACKS, "h-8 border-b text-xs compact:h-9 compact:border-t"]}>
       <div class="self-center pr-2 text-right text-hour">
-        <Show when={!isOneDay()}>{say("allDayShort")}</Show>
+        <Show when={!isOneDay()}>{sayTime("allDayShort")}</Show>
       </div>
       <Show
         when={chips().length}
         fallback={
           <p class="col-start-2 -col-end-1 flex items-center justify-center border-l px-2 text-muted-foreground">
             <span data-slides={columns()[0]} class="truncate">
-              {say(plan.view() === "week" ? "allDayNone" : "allDayGeneral")}
+              {sayTime(plan.view() === "week" ? "allDayNone" : "allDayGeneral")}
             </span>
           </p>
         }
@@ -144,10 +144,10 @@ function Chip(props: { chip: AllDay }) {
     >
       <Show when={isOneDay()}>
         <span aria-hidden="true" class="shrink-0 text-muted-foreground">
-          {say("allDayShort")}
+          {sayTime("allDayShort")}
         </span>
       </Show>
-      <span class="sr-only">{allDayTitle(props.chip.columns, say)}</span>
+      <span class="sr-only">{allDayTitle(props.chip.columns, sayTime)}</span>
       <span class="truncate font-semibold">{inLanguage(event().title)}</span>
       <Show when={more()}>
         {(count) => (
@@ -158,7 +158,9 @@ function Chip(props: { chip: AllDay }) {
             >
               +{count()}
             </span>
-            <span class="sr-only">{say("allDayMore", { count: count() })}</span>
+            <span class="sr-only">
+              {sayTime("allDayMore", { count: count() })}
+            </span>
           </>
         )}
       </Show>

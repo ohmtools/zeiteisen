@@ -29,7 +29,7 @@ import { dateWithDay, timesText } from "~/lib/time/labels";
 import { useApp } from "~/state/app";
 import { language, textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
-import { say } from "~/state/notes";
+import { sayNotes } from "~/state/notes";
 import {
   ClassDates,
   ClassName,
@@ -41,7 +41,7 @@ import { focusFirst, isEnter } from "./fields";
 import type { Writer } from "./writer";
 
 const text = textsOf(notes);
-const kindName = textsOf(details);
+const sayDetails = textsOf(details);
 
 /** Finds classes by words and days and picks some of their dates. */
 export function ClassPicker(props: { writer: Writer }) {
@@ -52,7 +52,7 @@ export function ClassPicker(props: { writer: Writer }) {
   const offers = untrack(() =>
     offersOf(profiles.open(), notes.dates(), (lesson) => [
       moduleOf(lesson, catalog.degreePrograms())?.name[language()] ?? "",
-      ...lesson.kinds.map((kind) => kindName(KIND_NAMES[kind])),
+      ...lesson.kinds.map((kind) => sayDetails(KIND_NAMES[kind])),
     ]),
   );
   const [query, setQuery] = createSignal("");
@@ -106,7 +106,7 @@ export function ClassPicker(props: { writer: Writer }) {
           <>
             <Search value={query()} onInput={setQuery} onEnter={insertFirst} />
             <p role="status" class="text-xs text-muted-foreground empty:hidden">
-              {captionOf(found(), offers, say)}
+              {captionOf(found(), offers, sayNotes)}
             </p>
             <ul class={["-mx-2 flex flex-col", SCROLLER]}>
               <For each={found().rows} keyed={false}>
@@ -147,7 +147,7 @@ export function ClassPicker(props: { writer: Writer }) {
           disabled={!picks().size}
           onClick={() => insert(picks())}
         >
-          {text("pickerInsert")}
+          {text("insert")}
         </Button>
       </div>
     </div>
@@ -234,7 +234,7 @@ function ClassRow(props: {
             },
           ]}
         >
-          {dateWithDay(date().day, say.time)}
+          {dateWithDay(date().day, sayNotes.time)}
         </span>
       </button>
       <Button

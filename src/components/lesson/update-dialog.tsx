@@ -27,17 +27,17 @@ import { toast } from "~/lib/ohmtools/toasts";
 import { changed } from "~/lib/profiles/held";
 import { timetableIn } from "~/lib/profiles/timetables";
 import classes from "~/lib/texts/classes.json";
+import common from "~/lib/texts/common.json";
 import model from "~/lib/texts/model.json";
-import times from "~/lib/texts/time.json";
-import timesLate from "~/lib/texts/time-late.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
+import { sayTime } from "~/state/say-time";
 
-const text = textsOf(classes);
+const text = textsOf({ ...classes, ...common });
 const say = {
   model: textsOf(model),
-  time: textsOf({ ...times, ...timesLate }),
+  time: sayTime,
 };
 
 interface Came {
@@ -82,7 +82,7 @@ export function UpdateDialog(props: PopupProps<"update">) {
       void catalog.lessonsOf(file).then((lessons) => {
         if (!isAwaited) return;
         if (lessons) return setCame({ file, lessons });
-        toast.error(text("updateFailed", { file: file.path }));
+        toast.error(text("catalogFileNotLoaded", { file: file.path }));
         open.hide();
       });
       return () => (isAwaited = false);
@@ -217,7 +217,7 @@ function Part<One>(props: {
           </For>
           <Show when={all().length > props.most}>
             <li class="pl-6 text-xs text-muted-foreground">
-              {text("updateMore", { count: all().length - props.most })}
+              {say.model("andMore", { count: all().length - props.most })}
             </li>
           </Show>
         </ul>

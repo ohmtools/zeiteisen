@@ -15,14 +15,14 @@ import {
   WEEKLY_RHYTHMS,
 } from "~/lib/model/lesson";
 import classes from "~/lib/texts/classes.json";
+import common from "~/lib/texts/common.json";
 import details from "~/lib/texts/details.json";
-import times from "~/lib/texts/time.json";
-import timesLate from "~/lib/texts/time-late.json";
 import { columnText } from "~/lib/time/labels";
 import { rhythmName } from "~/lib/time/when";
 import { useApp } from "~/state/app";
 import { language, textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
+import { sayTime } from "~/state/say-time";
 import { DateList } from "./date-list";
 import { Labelled, LabelledSelect, Problem } from "./labelled";
 import type { Form } from "./lesson-form";
@@ -30,9 +30,8 @@ import { createOffers } from "./offers";
 import { SlotFields } from "./slot-fields";
 import { SuggestInput } from "./suggest-input";
 
-const text = textsOf(classes);
-const kindText = textsOf(details);
-const timeText = textsOf({ ...times, ...timesLate });
+const text = textsOf({ ...classes, ...common });
+const sayDetails = textsOf(details);
 
 const RHYTHMS: Rhythm[] = [...WEEKLY_RHYTHMS, "I"];
 
@@ -95,7 +94,7 @@ export function LessonFields(props: { form: Form }) {
                 aria-describedby={i() === 0 ? kindsProblem : undefined}
                 data-refused={i() === 0 && problem("kinds") ? "" : undefined}
               >
-                {kindText(KIND_NAMES[kind])}
+                {sayDetails(KIND_NAMES[kind])}
               </ToggleGroupItem>
             )}
           </For>
@@ -117,7 +116,7 @@ export function LessonFields(props: { form: Form }) {
           onValueChange={(rhythm) => change({ rhythm: rhythm as Rhythm })}
           options={RHYTHMS.map((rhythm) => ({
             value: rhythm,
-            label: rhythmName(rhythm, timeText),
+            label: rhythmName(rhythm, sayTime),
           }))}
           class="flex-1"
         />
@@ -128,7 +127,7 @@ export function LessonFields(props: { form: Form }) {
             onValueChange={(column) => change({ column: column as Column })}
             options={COLUMNS.map((column) => ({
               value: column,
-              label: columnText(column, timeText),
+              label: columnText(column, sayTime),
             }))}
             class="compact:w-28"
           />

@@ -4,11 +4,12 @@ import { For } from "solid-js";
 import type { PopupProps } from "~/components/late-popup";
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
 import { Button, buttonVariants } from "~/components/ui/button";
+import common from "~/lib/texts/common.json";
 import data from "~/lib/texts/data.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 
-const text = textsOf(data);
+const text = textsOf({ ...data, ...common });
 
 const FILE = "zeiteisen-generator.zip";
 const STEPS = ["skillStepClaude", "skillStepOther", "skillStepChat"] as const;

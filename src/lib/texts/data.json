@@ -19,10 +19,6 @@
     "de": "Über",
     "en": "About"
   },
-  "close": {
-    "de": "Schließen",
-    "en": "Close"
-  },
   "language": {
     "de": "Sprache",
     "en": "Language"
@@ -116,10 +112,6 @@
   "degreeProgramsPrecedence": {
     "de": "Jeder ersetzt den gleichnamigen Studiengang des Katalogs. Ein Fach nutzt den Studiengang, den es nennt. Der Katalog ändert deine eigenen Dateien nie.",
     "en": "Each replaces the catalog's degree program of the same name. A subject uses the one it names as its degree program. The catalog never changes your own files."
-  },
-  "catalogFileNotLoaded": {
-    "de": "{{ file }} konnte nicht aus dem Katalog geladen werden.",
-    "en": "Could not download {{ file }} from the catalog."
   },
   "catalogLocationsAgain": {
     "de": "Standorte kommen wieder aus dem Katalog.",
@@ -232,10 +224,6 @@
   "catalogAddressDefault": {
     "de": "Standard verwenden",
     "en": "Use default"
-  },
-  "save": {
-    "de": "Speichern",
-    "en": "Save"
   },
   "catalogAddressSaved": {
     "de": "Katalog-URL gespeichert.",
@@ -365,10 +353,6 @@
     "de": "Dein Browser hat das Löschen abgelehnt.",
     "en": "Your browser refused to delete the data."
   },
-  "cancel": {
-    "de": "Abbrechen",
-    "en": "Cancel"
-  },
   "importTitle": {
     "de": "Profil importieren",
     "en": "Import profile"
@@ -411,10 +395,6 @@
     "de": "Zurück",
     "en": "Back"
   },
-  "importName": {
-    "de": "Name",
-    "en": "Name"
-  },
   "importTimetables": {
     "de": "Stundenpläne in diesem Profil",
     "en": "Timetables in this profile"
@@ -430,10 +410,6 @@
   "importMissing": {
     "de": "Stundenplandatei fehlt",
     "en": "Timetable file missing"
-  },
-  "importCatalogLoading": {
-    "de": "Katalog wird geladen…",
-    "en": "Loading the catalog…"
   },
   "importMissingHint": {
     "de": "Lass dir die fehlenden Dateien von der Person schicken, die dir den Link gegeben hat. Sie lädt sie über den Button neben dem Namen des Stundenplans herunter.",
@@ -533,10 +509,6 @@
     "de": "Link trotzdem kopieren",
     "en": "Copy link anyway"
   },
-  "timetableSaved": {
-    "de": "Stundenplandatei gespeichert.",
-    "en": "Timetable file saved."
-  },
   "skill": {
     "de": "Mit KI erstellen…",
     "en": "Create with AI…"
@@ -589,10 +561,6 @@
     "de": "Wird gesammelt…",
     "en": "Collecting…"
   },
-  "copy": {
-    "de": "Kopieren",
-    "en": "Copy"
-  },
   "debugCopied": {
     "de": "Debug-Infos kopiert.",
     "en": "Debug info copied."
@@ -600,5 +568,61 @@
   "debugNotCopied": {
     "de": "Kopieren fehlgeschlagen. Text markieren und von Hand kopieren.",
     "en": "Could not copy. Select the text and copy it by hand."
+  },
+  "calendarSaved": {
+    "de": {
+      "one": "{{ count }} Kalendereintrag gespeichert.",
+      "other": "{{ count }} Kalendereinträge gespeichert."
+    },
+    "en": {
+      "one": "{{ count }} calendar entry saved.",
+      "other": "{{ count }} calendar entries saved."
+    }
+  },
+  "calendarEmpty": {
+    "de": "In diesem Zeitraum gibt es nichts zu exportieren.",
+    "en": "Nothing to export in this period."
+  },
+  "calendarFailed": {
+    "de": "Die Kalenderdatei konnte nicht erstellt werden.",
+    "en": "Could not build the calendar file."
+  },
+  "calendarUndated": {
+    "de": {
+      "one": "{{ count }} Veranstaltung hat keinen festen Wochentag und fehlt in der Datei.",
+      "other": "{{ count }} Veranstaltungen haben keinen festen Wochentag und fehlen in der Datei."
+    },
+    "en": {
+      "one": "{{ count }} class has no fixed weekday and is not in the file.",
+      "other": "{{ count }} classes have no fixed weekday and are not in the file."
+    }
+  },
+  "calendarUndatedHint": {
+    "de": "Block, n. V. oder Samstag: {{ classes }}. Mit festem Datum („Termin bearbeiten“) kommen sie in die Datei.",
+    "en": "Block, by arrangement or Saturday: {{ classes }}. Give them dates (“Edit class”) to include them."
+  },
+  "calendarSpanTitle": {
+    "de": "Kalender exportieren",
+    "en": "Export calendar"
+  },
+  "calendarSpanText": {
+    "de": "Es ist keine Datei mit globalen Terminen geladen. Wähle den Zeitraum für den Export. Die Termine werden Woche für Woche aufgelöst, ein Kalendereintrag pro Datum.",
+    "en": "No global dates file is loaded, so choose the period to export. Classes are expanded week by week, one calendar entry per date."
+  },
+  "calendarSpanStart": {
+    "de": "Beginn",
+    "en": "Start"
+  },
+  "calendarSpanEnd": {
+    "de": "Ende",
+    "en": "End"
+  },
+  "calendarSpanInvalid": {
+    "de": "Das Ende liegt vor dem Beginn.",
+    "en": "The end lies before the start."
+  },
+  "calendarSpanConfirm": {
+    "de": "Exportieren",
+    "en": "Export"
   }
 }

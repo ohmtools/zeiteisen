@@ -91,29 +91,9 @@
     "de": "Notiz",
     "en": "Note"
   },
-  "onRequest": {
-    "de": "Nur auf Anfrage",
-    "en": "On request only"
-  },
-  "onRequestHint": {
-    "de": "Findet nur statt, wenn sich genug Studierende anmelden.",
-    "en": "Only takes place if enough students sign up."
-  },
   "deleteClass": {
     "de": "Termin löschen",
     "en": "Delete class"
-  },
-  "add": {
-    "de": "Hinzufügen",
-    "en": "Add"
-  },
-  "save": {
-    "de": "Speichern",
-    "en": "Save"
-  },
-  "cancel": {
-    "de": "Abbrechen",
-    "en": "Cancel"
   },
   "nameMissing": {
     "de": "Gib den Namen des Fachs ein.",
@@ -203,10 +183,6 @@
     "de": "Termin in {{ timetable }} kopieren?",
     "en": "Copy class to {{ timetable }}?"
   },
-  "copy": {
-    "de": "Kopieren",
-    "en": "Copy"
-  },
   "classCopied": {
     "de": "Termin in „{{ timetable }}“ kopiert.",
     "en": "Class copied to “{{ timetable }}”."
@@ -249,10 +225,6 @@
     "de": "Entfällt",
     "en": "Dropped"
   },
-  "updateMore": {
-    "de": "…und {{ count }} weitere",
-    "en": "…and {{ count }} more"
-  },
   "updateLater": {
     "de": "Später",
     "en": "Later"
@@ -268,9 +240,5 @@
   "updateApplied": {
     "de": "„{{ name }}“ aktualisiert.",
     "en": "“{{ name }}” updated."
-  },
-  "updateFailed": {
-    "de": "{{ file }} konnte nicht aus dem Katalog geladen werden.",
-    "en": "Could not download {{ file }} from the catalog."
   }
 }

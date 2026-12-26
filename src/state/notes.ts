@@ -37,7 +37,7 @@ import { OFFERED_FOR, undoAction } from "./undo";
 const text = textsOf(notes);
 
 /** For all that `lib/notes/` says */
-export const say: SayNotes = { notes: text, time: textsOf(time) };
+export const sayNotes: SayNotes = { notes: text, time: textsOf(time) };
 
 /** "1.000.000" */
 export const written = (count: number) => count.toLocaleString(language());

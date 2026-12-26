@@ -16,6 +16,7 @@ import { toast } from "~/lib/ohmtools/toasts";
 import { changed } from "~/lib/profiles/held";
 import { timetableIn } from "~/lib/profiles/timetables";
 import classes from "~/lib/texts/classes.json";
+import common from "~/lib/texts/common.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
@@ -25,7 +26,7 @@ import { LessonFields } from "./lesson-fields";
 import { keepPlace } from "./keep-place";
 import { createLessonForm } from "./lesson-form";
 
-const text = textsOf(classes);
+const text = textsOf({ ...classes, ...common });
 
 /** The form, made anew for each opening. `isOpen`: false while it moves out */
 export function LessonDialog(props: {

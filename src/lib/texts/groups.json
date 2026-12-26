@@ -51,10 +51,6 @@
     "de": "Der Name erscheint in der Profilliste, in Namen heruntergeladener Dateien und als Kalendername beim Export.",
     "en": "The name appears in the profile list, in downloaded file names and as the calendar name of the export."
   },
-  "save": {
-    "de": "Speichern",
-    "en": "Save"
-  },
   "duplicateProfileTitle": {
     "de": "Profil duplizieren",
     "en": "Duplicate profile"
@@ -82,22 +78,6 @@
   "timetableRemoved": {
     "de": "„{{ name }}“ entfernt.",
     "en": "“{{ name }}” removed."
-  },
-  "timetableSaved": {
-    "de": "Stundenplandatei gespeichert.",
-    "en": "Timetable file saved."
-  },
-  "undo": {
-    "de": "Rückgängig",
-    "en": "Undo"
-  },
-  "undoRefused": {
-    "de": "Lässt sich nicht mehr rückgängig machen: Inzwischen wurde etwas geändert.",
-    "en": "Cannot be undone any more: something was changed since."
-  },
-  "cancel": {
-    "de": "Abbrechen",
-    "en": "Cancel"
   },
   "statusOwn": {
     "de": "Eigener Stundenplan · keine Updates",
@@ -271,25 +251,13 @@
     "de": "Neuer Stundenplan",
     "en": "New timetable"
   },
-  "pickerAddTitle": {
-    "de": "Stundenpläne hinzufügen",
-    "en": "Add timetables"
-  },
   "pickerAddText": {
     "de": "Die gewählten Stundenpläne werden in dieses Profil kopiert. Updates aus dem Katalog werden dir nur angeboten.",
     "en": "The picked timetables are copied into this profile. Catalog updates are only ever offered."
   },
-  "pickerNewTitle": {
-    "de": "Neues Profil",
-    "en": "New profile"
-  },
   "pickerNewText": {
     "de": "Wähle die Stundenpläne, mit denen das neue Profil startet. Es bekommt von jedem eine eigene Kopie.",
     "en": "Choose the timetables the new profile starts with. It gets its own copy of each one."
-  },
-  "add": {
-    "de": "Hinzufügen",
-    "en": "Add"
   },
   "timetablesAdded": {
     "de": {
@@ -324,10 +292,6 @@
   "noTimetables": {
     "de": "Noch keine Stundenpläne zur Auswahl. Lade hier einen hoch.",
     "en": "No timetables to choose from yet. Upload one here."
-  },
-  "catalogLoading": {
-    "de": "Katalog wird geladen…",
-    "en": "Loading the catalog…"
   },
   "offlineWarning": {
     "de": "Du bist offline. Stundenpläne aus dem Katalog erscheinen erst wieder, wenn du online bist.",
@@ -384,10 +348,6 @@
   "createWithAI": {
     "de": "Mit KI erstellen lassen…",
     "en": "Let an AI create it…"
-  },
-  "catalogFileFailed": {
-    "de": "{{ file }} konnte nicht aus dem Katalog geladen werden.",
-    "en": "Could not download {{ file }} from the catalog."
   },
   "nothingFound": {
     "de": "Nichts gefunden.",

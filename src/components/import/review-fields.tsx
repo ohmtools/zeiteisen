@@ -10,6 +10,7 @@ import { readTimetable } from "~/lib/files/own-files";
 import { pickFiles } from "~/lib/import/pick-files";
 import type { Row } from "~/lib/import/rows";
 import { toast } from "~/lib/ohmtools/toasts";
+import common from "~/lib/texts/common.json";
 import data from "~/lib/texts/data.json";
 import groups from "~/lib/texts/groups.json";
 import { textsOf } from "~/state/language";
@@ -17,13 +18,13 @@ import { textsOf } from "~/state/language";
 import { refuseFile } from "./refuse-file";
 import type { Review } from "./review";
 
-const text = textsOf(data);
-const groupsText = textsOf(groups);
+const text = textsOf({ ...data, ...common });
+const sayGroups = textsOf(groups);
 
 const SOURCES = {
   here: { icon: User, text: "importFoundHere" },
   catalog: { icon: CloudDownload, text: "importFoundInCatalog" },
-  loading: { icon: CloudDownload, text: "importCatalogLoading" },
+  loading: { icon: CloudDownload, text: "catalogLoading" },
   missing: { icon: CircleAlert, text: "importMissing" },
 } as const;
 
@@ -44,7 +45,7 @@ export function ReviewFields(props: {
       const read = readTimetable(
         file.name,
         file.text,
-        groupsText("newTimetableName"),
+        sayGroups("newTimetableName"),
       );
       if ("refusal" in read) refuseFile(file.name, read.refusal);
       else if (!review.add(read.value))
@@ -59,7 +60,7 @@ export function ReviewFields(props: {
         class="gap-1.5"
         invalid={review.judgedName().message !== undefined}
       >
-        <FieldLabel>{text("importName")}</FieldLabel>
+        <FieldLabel>{sayGroups("name")}</FieldLabel>
         <Input
           ref={(input) => props.nameField(input)}
           autocomplete="off"

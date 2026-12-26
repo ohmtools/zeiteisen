@@ -27,7 +27,7 @@ import { textsOf } from "~/state/language";
 import { FirstTabs } from "./tabs";
 
 const text = textsOf(grid);
-const say = textsOf(time);
+const sayTime = textsOf(time);
 
 /** What the grid shows: the view, its week or its filter, on a phone the day */
 export function Bar() {
@@ -128,8 +128,8 @@ function Days() {
         <>
           <span>
             {column === "other"
-              ? say("otherDaysShort")
-              : columnText(column, say)}
+              ? sayTime("otherDaysShort")
+              : columnText(column, sayTime)}
           </span>
           <Show when={plan.dayOf(column)}>
             {(day) => (
@@ -212,13 +212,13 @@ const WIDEST = ["2026-12-21", "2026-12-28", "2027-05-10", "2026-08-03"];
 const WeekLabel = (props: { week: Day; today: Day }) => (
   <span class="flex h-5 flex-wrap items-center justify-center gap-x-1 overflow-hidden compact:gap-x-1.5 whitespace-nowrap">
     <span class="hidden narrow:inline wide:inline">
-      {relativeWeek(props.week, props.today, say)}
+      {relativeWeek(props.week, props.today, sayTime)}
     </span>
     <span class="font-mono text-xs narrow:font-normal narrow:text-muted-foreground wide:font-normal wide:text-muted-foreground">
-      {weekNumber(props.week, say)}
+      {weekNumber(props.week, sayTime)}
     </span>
     <span class="hidden gap-1 compact:gap-1.5 text-xs font-normal text-muted-foreground narrow:flex [@media(width>=48rem)_and_(height>=600px)]:flex [@media(width>=56rem)]:flex">
-      · <span class="font-mono">{weekRange(props.week, say)}</span>
+      · <span class="font-mono">{weekRange(props.week, sayTime)}</span>
     </span>
   </span>
 );

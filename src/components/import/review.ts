@@ -14,8 +14,8 @@ import type { CatalogState } from "~/state/catalog";
 import { textsOf } from "~/state/language";
 
 const text = textsOf(groups);
-const headerText = textsOf(header);
-const say = textsOf(model);
+const sayHeader = textsOf(header);
+const sayModel = textsOf(model);
 
 /** What becomes of a link's timetables: what is found of them, which are wanted, and under which name */
 export function createReview(
@@ -34,12 +34,12 @@ export function createReview(
 ) {
   const taken = createMemo(() => profiles().map(({ name }) => name));
   const proposed = createMemo(() =>
-    numbered(headerText("defaultProfileName"), taken()),
+    numbered(sayHeader("defaultProfileName"), taken()),
   );
   const [typed, setName] = createSignal<string>();
   const name = () => typed() ?? proposed();
   const judgedName = createMemo(() =>
-    judged(name(), taken(), say, { taken: text("profileNameTaken") }),
+    judged(name(), taken(), sayModel, { taken: text("profileNameTaken") }),
   );
 
   const [added, setAdded] = createSignal<TimetableFile[]>([]);
