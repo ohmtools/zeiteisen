@@ -2,6 +2,7 @@ import { type Offer, offersIn } from "~/lib/catalog/entries";
 import type { CatalogIndex } from "~/lib/model/catalog";
 import { hashOf } from "~/lib/model/hash";
 import type { Lesson } from "~/lib/model/lesson";
+import { spelled } from "~/lib/model/names";
 import { allNumbered, byName, repaired } from "~/lib/model/naming";
 import type { Profile, Timetable } from "~/lib/model/profile";
 
@@ -80,12 +81,10 @@ export const choicesOf = (from: {
 
 /** By name alone. What was added in the dialog stays in sight. */
 export function found(choices: Choice[], search: string) {
-  const wanted = search.trim().toLowerCase();
+  const wanted = spelled(search.trim());
   return choices.filter(
     ({ kind, name }) =>
-      kind === "empty" ||
-      kind === "file" ||
-      name.toLowerCase().includes(wanted),
+      kind === "empty" || kind === "file" || spelled(name).includes(wanted),
   );
 }
 

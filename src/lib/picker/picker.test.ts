@@ -121,3 +121,20 @@ describe("what the picker offers", () => {
     },
   );
 });
+
+it("the search finds an umlaut in two parts, as in the file names of a Mac", () => {
+  const choices = choicesOf({
+    added: [],
+    index: indexOf([
+      {
+        path: `timetables/${"Übung".normalize("NFD")}.timetable`,
+        kind: "timetables",
+        hash: "1",
+      },
+    ]),
+    profiles: [],
+  });
+  expect(found(choices, "übung")).toEqual(choices);
+  expect(found(choices, "übung".normalize("NFD"))).toEqual(choices);
+  expect(found(choices, "Ubung")).toEqual([]);
+});
