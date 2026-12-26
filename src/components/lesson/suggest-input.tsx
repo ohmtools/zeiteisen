@@ -9,6 +9,7 @@ import {
   type ComponentProps,
   createMemo,
   createSignal,
+  flush,
   For,
   omit,
 } from "solid-js";
@@ -34,7 +35,11 @@ export function SuggestInput(
       value={props.value}
       onValueChange={(value) => props.onValueChange(value)}
       open={found().length > 0}
-      onOpenChange={setAsked}
+      onOpenChange={(isOpen, details) => {
+        setAsked(isOpen);
+        flush();
+        if (isOpen && found().length === 0) details.cancel();
+      }}
       filter={false}
       announcement={() => null}
     >
