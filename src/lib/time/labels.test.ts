@@ -1,0 +1,98 @@
+import { describe, expect, it } from "vitest";
+
+import { reference } from "../../../test/reference";
+import type { Day } from "~/lib/days";
+import { rhythmInBlock } from "~/lib/grid/texts";
+import type { SemesterEvent } from "~/lib/model/semester";
+import {
+  dateText,
+  dateWithDay,
+  dateWithWeekday,
+  dayOfMonth,
+  relativeWeek,
+  weekNumber,
+  weekRange,
+} from "./labels";
+import { occurrencesIn, weekOf } from "./occurrences";
+import { momentAt, say, whenOf } from "./testing";
+import { eventNote, isRunning, rhythmText, whenText } from "./when";
+
+const inBoth = <T>(of: (language: "de" | "en") => T) => ({
+  de: of("de"),
+  en: of("en"),
+});
+
+describe("dates", () => {
+  it.each(reference<{ date: Day }, unknown>("time-date-labels").cases)(
+    "$name",
+    ({ given: { date }, expected }) =>
+      expect(
+        inBoth((language) => ({
+          withWeekday: dateWithWeekday(date, say[language]),
+          withDay: dateWithDay(date, say[language]),
+          short: dateText(date, say[language]),
+          dayOnly: dayOfMonth(date),
+        })),
+      ).toEqual(expected),
+  );
+});
+
+describe("weeks", () => {
+  it.each(
+    reference<{ monday: Day; now: string }, unknown>("time-week-labels").cases,
+  )("$name", ({ given: { monday, now }, expected }) =>
+    expect(
+      inBoth((language) => ({
+        relative: relativeWeek(monday, momentAt(now).day, say[language]),
+        number: weekNumber(monday, say[language]),
+        range: weekRange(monday, say[language]),
+      })),
+    ).toEqual(expected),
+  );
+});
+
+describe("when a class meets", () => {
+  it.each(reference<{ repeat: unknown }, unknown>("time-class-labels").cases)(
+    "$name",
+    ({ given: { repeat }, expected }) => {
+      const when = whenOf(repeat);
+      expect(
+        inBoth((language) => {
+          const inBlock = rhythmInBlock(when.rhythm, say[language]);
+          return {
+            when: whenText(when, say[language]),
+            rhythm: rhythmText(when.rhythm, say[language]),
+            rhythmInBlock: inBlock?.long ?? null,
+            rhythmInNarrowBlock: inBlock?.short ?? null,
+          };
+        }),
+      ).toEqual(expected);
+    },
+  );
+});
+
+it.each(
+  reference<{ repeat: unknown; monday: Day; now: string }, boolean>(
+    "time-running",
+  ).cases,
+)("running: $name", ({ given: { repeat, monday, now }, expected }) => {
+  const [{ day, ...times }] = occurrencesIn(
+    weekOf(monday, null),
+    whenOf(repeat),
+  );
+  expect(isRunning({ ...times, dates: day ? [day] : [] }, momentAt(now))).toBe(
+    expected,
+  );
+});
+
+it.each(
+  reference<SemesterEvent, { de: string; en: string }>("time-event-notes")
+    .cases,
+)("events: $name", ({ given, expected }) => {
+  // Kinds of blanks and dashes are the browser's.
+  const plain = (text: string) =>
+    text.replace(/\s/g, " ").replace(/ ?– ?/g, "–");
+  expect(
+    inBoth((language) => plain(eventNote(given, language, say[language]))),
+  ).toEqual(inBoth((language) => plain(expected[language])));
+});

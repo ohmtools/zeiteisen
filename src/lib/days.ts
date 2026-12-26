@@ -1,3 +1,5 @@
+import "./temporal";
+
 /** `"2026-10-27"`: compares as text, knows no time zone */
 export type Day = string;
 

@@ -1,0 +1,118 @@
+{
+  "repeatsWeekly": {
+    "de": "Wöchentlich",
+    "en": "Weekly"
+  },
+  "repeatsOnDates": {
+    "de": "An einzelnen Terminen",
+    "en": "On listed dates"
+  },
+  "repeatsEvenWeeks": {
+    "de": "Gerade Kalenderwochen",
+    "en": "Even calendar weeks"
+  },
+  "repeatsOddWeeks": {
+    "de": "Ungerade Kalenderwochen",
+    "en": "Odd calendar weeks"
+  },
+  "repeatsFirstHalf": {
+    "de": "Erste Semesterhälfte",
+    "en": "First half of semester"
+  },
+  "repeatsSecondHalf": {
+    "de": "Zweite Semesterhälfte",
+    "en": "Second half of semester"
+  },
+  "repeatsG1": {
+    "de": "Alle 4 Wochen, G1-Wochen",
+    "en": "Every 4 weeks, G1 weeks"
+  },
+  "repeatsG2": {
+    "de": "Alle 4 Wochen, G2-Wochen",
+    "en": "Every 4 weeks, G2 weeks"
+  },
+  "repeatsU1": {
+    "de": "Alle 4 Wochen, U1-Wochen",
+    "en": "Every 4 weeks, U1 weeks"
+  },
+  "repeatsU2": {
+    "de": "Alle 4 Wochen, U2-Wochen",
+    "en": "Every 4 weeks, U2 weeks"
+  },
+  "dateCountFrom": {
+    "de": "{{ count }} Termine ab {{ start }}",
+    "en": "{{ count }} dates from {{ start }}"
+  },
+  "running": {
+    "de": "läuft gerade",
+    "en": "on now"
+  },
+  "collectedTitle": {
+    "de": "Termine zur selben Zeit",
+    "en": "Classes at the same time"
+  },
+  "groupNamed": {
+    "de": "Gruppe {{ group }}",
+    "en": "Group {{ group }}"
+  },
+  "noLecturesNote": {
+    "de": "Vorlesungsfrei, Vorlesungen entfallen",
+    "en": "No lectures, classes are off"
+  },
+  "calendarSaved": {
+    "de": {
+      "one": "{{ count }} Kalendereintrag gespeichert.",
+      "other": "{{ count }} Kalendereinträge gespeichert."
+    },
+    "en": {
+      "one": "{{ count }} calendar entry saved.",
+      "other": "{{ count }} calendar entries saved."
+    }
+  },
+  "calendarEmpty": {
+    "de": "In diesem Zeitraum gibt es nichts zu exportieren.",
+    "en": "Nothing to export in this period."
+  },
+  "calendarFailed": {
+    "de": "Die Kalenderdatei konnte nicht erstellt werden.",
+    "en": "Could not build the calendar file."
+  },
+  "calendarUndated": {
+    "de": {
+      "one": "{{ count }} Veranstaltung hat keinen festen Wochentag und fehlt in der Datei.",
+      "other": "{{ count }} Veranstaltungen haben keinen festen Wochentag und fehlen in der Datei."
+    },
+    "en": {
+      "one": "{{ count }} class has no fixed weekday and is not in the file.",
+      "other": "{{ count }} classes have no fixed weekday and are not in the file."
+    }
+  },
+  "calendarUndatedHint": {
+    "de": "Block, n. V. oder Samstag: {{ classes }}. Mit festem Datum („Termin bearbeiten“) kommen sie in die Datei.",
+    "en": "Block, by arrangement or Saturday: {{ classes }}. Give them dates (“Edit class”) to include them."
+  },
+  "calendarSpanTitle": {
+    "de": "Kalender exportieren",
+    "en": "Export calendar"
+  },
+  "calendarSpanText": {
+    "de": "Es ist keine Datei mit globalen Terminen geladen. Wähle den Zeitraum für den Export. Die Termine werden Woche für Woche aufgelöst, ein Kalendereintrag pro Datum.",
+    "en": "No global dates file is loaded, so choose the period to export. Classes are expanded week by week, one calendar entry per date."
+  },
+  "calendarSpanStart": {
+    "de": "Beginn",
+    "en": "Start"
+  },
+  "calendarSpanEnd": {
+    "de": "Ende",
+    "en": "End"
+  },
+  "calendarSpanInvalid": {
+    "de": "Das Ende liegt vor dem Beginn.",
+    "en": "The end lies before the start."
+  },
+  "calendarSpanConfirm": {
+    "de": "Exportieren",
+    "en": "Export"
+  }
+}
