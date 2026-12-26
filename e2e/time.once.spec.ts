@@ -1,7 +1,8 @@
-import { expect, test } from "./app";
+import { App, expect, test } from "./app";
 import {
   BEI3,
   DATES,
+  NOW,
   dated,
   profile,
   subject,
@@ -298,6 +299,64 @@ test.describe("the calendar file", () => {
     expect(text).not.toContain("\uFFFD");
     expect(calendarEntries(text)[0].LOCATION).toBe("Ä".repeat(90));
   });
+});
+
+test("without semester dates the calendar file asks for its span", async ({
+  app,
+}) => {
+  await app.open({ profiles: [PLAN_A], dates: null });
+  await app.button(/Plan A/).click();
+  await app.button(/\.ics/, app.dialog).click();
+  const asked = app.page.getByRole("dialog", { name: "Kalender exportieren" });
+  const from = asked.getByLabel("Beginn");
+  const to = asked.getByLabel("Ende");
+  const save = app.button("Exportieren", asked);
+  await expect(from).toHaveValue("2026-10-21");
+  await expect(to).toHaveValue("2027-02-21");
+  await to.fill("2026-10-20");
+  await expect(asked.getByText("Das Ende liegt vor dem Beginn.")).toBeVisible();
+  await expect(save).toBeDisabled();
+  await from.fill("2026-10-20");
+  // Both ends count: on this Tuesday two groups meet
+  const { text } = await app.download(save);
+  expect(calendarEntries(text).map(({ DTSTART }) => DTSTART)).toEqual([
+    "20261020T080000Z",
+    "20261020T120000Z",
+  ]);
+});
+
+test("a device that travels west keeps the week picked", async ({
+  browser,
+  baseURL,
+}) => {
+  // Chromium changes the zone once, so this one starts with the machine's own.
+  const context = await browser.newContext({
+    baseURL,
+    locale: "de-DE",
+    timezoneId: undefined,
+  });
+  await context.clock.setFixedTime(NOW);
+  await context.route("**/catalog/**", (route) =>
+    route.fulfill({ status: 404 }),
+  );
+  const app = new App(await context.newPage(), false);
+  const picked = weekButton(app, /KW 44 · 26\.10\.–1\.11\./);
+  await app.open({ profiles: [PLAN_A] });
+  await app.button("Nächste Woche").click();
+  await expect(picked).toBeVisible();
+  const device = await context.newCDPSession(app.page);
+  await device.send("Emulation.setTimezoneOverride", {
+    timezoneId: "Pacific/Honolulu",
+  });
+  expect(
+    await app.page.evaluate(
+      () => Intl.DateTimeFormat().resolvedOptions().timeZone,
+    ),
+  ).toBe("Pacific/Honolulu");
+  await comeBackAt(app, "2026-10-21T10:01:00+02:00");
+  await expect(picked).toBeVisible();
+  await expect(app.block("PHY Pr · 2.2")).toBeVisible();
+  await context.close();
 });
 
 test.describe("days without lectures", () => {
