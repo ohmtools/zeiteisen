@@ -138,3 +138,19 @@ it("the search finds an umlaut in two parts, as in the file names of a Mac", () 
   expect(found(choices, "übung".normalize("NFD"))).toEqual(choices);
   expect(found(choices, "Ubung")).toEqual([]);
 });
+
+it("a folder with a name of any length does not stop the app", () => {
+  const folder = "a".repeat(200_000);
+  const [choice] = choicesOf({
+    added: [],
+    index: indexOf([
+      {
+        path: `timetables/${folder}/b.timetable`,
+        kind: "timetables",
+        hash: "1",
+      },
+    ]),
+    profiles: [],
+  });
+  expect(choice).toMatchObject({ folder, name: "b" });
+});
