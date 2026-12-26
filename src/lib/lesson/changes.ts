@@ -1,3 +1,4 @@
+import { groupKey } from "~/lib/groups/keys";
 import { type Lesson, sameLesson } from "~/lib/model/lesson";
 import {
   type Entry,
@@ -34,10 +35,16 @@ export const lessonAdded = (timetable: string, lesson: Lesson) =>
 const isStillAt = (entries: Entry[], { place, lesson }: Found["entry"]) =>
   place < entries.length && sameLesson(entries[place].lesson, lesson);
 
+/** What is remembered belongs to the group and does not go into another one. */
+const edited = (entry: Entry, lesson: Lesson): Entry =>
+  groupKey(entry.lesson) === groupKey(lesson)
+    ? { ...entry, lesson }
+    : { lesson, isOn: entry.isOn };
+
 export const lessonEdited = ({ timetable, entry }: Found, lesson: Lesson) =>
   lessonsChanged(timetable, (entries) =>
     isStillAt(entries, entry)
-      ? entries.with(entry.place, { ...entries[entry.place], lesson })
+      ? entries.with(entry.place, edited(entries[entry.place], lesson))
       : entries,
   );
 

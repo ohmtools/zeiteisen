@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 
 import type { Profile } from "~/lib/model/profile";
+import { pressed } from "~/lib/groups/picks";
 import { lesson, profile, timetable } from "~/lib/model/testing";
 import { timetableIn } from "~/lib/profiles/timetables";
 import {
@@ -74,4 +75,25 @@ it("a deletion is undone with the timetable's origin, unless it was changed sinc
   expect(undo(changed)).toBe(changed);
   const gone = { ...after, timetables: [] };
   expect(undo(gone)).toBe(gone);
+});
+
+it("a class that goes into another group takes nothing along that is remembered of its old one", () => {
+  const [a, b, c, d] = ["2.1", "2.1", "3.1", "3.1"].map((group, i) =>
+    lesson("ABCD"[i], { group }),
+  );
+  const picked = [a, b, c, d].map((lesson, i) => ({ lesson, isOn: i === 0 }));
+  const plan = profile("Plan A", [
+    timetable("T", [], { entries: pressed(picked, a.group) }),
+  ]);
+  const edited = (given: Parameters<typeof lesson>[1]) =>
+    lessonEdited(
+      { timetable: "T", entry: { place: 0, lesson: a } },
+      lesson("A", given),
+    )(plan).timetables[0].entries;
+  const on = (entries: typeof picked) => entries.map(({ isOn }) => isOn);
+
+  const moved = edited({ group: "3.1" });
+  expect(on(pressed(moved, c.group))).toEqual([true, false, true, true]);
+  const stayed = edited({ group: "2.1", room: "KA.1" });
+  expect(on(pressed(stayed, a.group))).toEqual([true, false, false, false]);
 });
