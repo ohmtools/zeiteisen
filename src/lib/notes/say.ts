@@ -1,4 +1,5 @@
 import type { Day } from "~/lib/days";
+import type { Values } from "~/lib/language";
 import { writtenGroup } from "~/lib/model/groups";
 import type { Kind } from "~/lib/model/lesson";
 import type texts from "~/lib/texts/notes.json";
@@ -9,7 +10,6 @@ import type { ClassLink } from "./link";
 import { isEveryDate, isOneDate, isPast } from "./means";
 
 type NotesText = keyof typeof texts;
-type Values = Record<string, string | number>;
 
 /** Says a text of `lib/texts/notes.json`, and of the times, in the language of the app. */
 export interface Say {

@@ -127,5 +127,12 @@ export const writtenLink = ({
     .filter(Boolean)
     .join(" ")}]`;
 
-/** Names of classes and in links are the same if this is. */
-export const spelled = (name: string) => writtenName(name).toLowerCase();
+const SPELLED = new Map<string, string>();
+
+/** Names of classes and in links are the same if this is. It is asked for each link and class, at every key. */
+export function spelled(name: string) {
+  let known = SPELLED.get(name);
+  if (known === undefined)
+    SPELLED.set(name, (known = writtenName(name).toLowerCase()));
+  return known;
+}

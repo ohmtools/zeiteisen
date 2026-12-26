@@ -1,6 +1,5 @@
-import { resolveTemplate } from "@solid-primitives/i18n";
-
 import { reference } from "../../../test/reference";
+import { type Text, textIn, type Values } from "~/lib/language";
 import type { Profile } from "~/lib/model/profile";
 import type { Semester } from "~/lib/model/semester";
 import { profilesIn } from "~/lib/model/stored.testing";
@@ -9,21 +8,10 @@ import notes from "~/lib/texts/notes.json";
 import time from "~/lib/texts/time.json";
 import type { Say } from "./say";
 
-type Text = Record<Language, string | { one: string; other: string }>;
-
 const sayIn =
   <Key extends string>(texts: Record<Key, Text>, language: Language) =>
-  (key: Key, values: Record<string, string | number> = {}) => {
-    const text = texts[key][language];
-    return resolveTemplate(
-      typeof text === "string"
-        ? text
-        : values.count === 1
-          ? text.one
-          : text.other,
-      values,
-    );
-  };
+  (key: Key, values?: Values) =>
+    textIn(language, texts[key], values);
 
 export const sayingIn = (language: Language): Say => ({
   notes: sayIn(notes, language),

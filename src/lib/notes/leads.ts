@@ -96,7 +96,7 @@ function onThatDay(link: ClassLink, classes: Held[], dates: Dates) {
         isSame,
         time,
         link: writtenLink({ days: [day], time, label: labelOf(lesson) }),
-        detail: [kinds.join(), group && writtenGroup(group), time]
+        detail: [kinds.join(", "), group && writtenGroup(group), time]
           .filter(Boolean)
           .join(" "),
       };
