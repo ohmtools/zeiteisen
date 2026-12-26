@@ -28,6 +28,13 @@ export const frames = () =>
     requestAnimationFrame(() => requestAnimationFrame(shown)),
   );
 
+/** As Vite says that a part did not come */
+export const missPart = () => {
+  const payload = new TypeError("no /a.js");
+  dispatchEvent(Object.assign(new Event("vite:preloadError"), { payload }));
+  flush();
+};
+
 export interface Stored {
   profiles?: Profile[];
   semester?: Semester;

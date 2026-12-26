@@ -1,0 +1,56 @@
+import { expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
+
+import { missPart } from "~/components/testing";
+import { lesson, profile, timetable } from "~/lib/model/testing";
+import type { App } from "~/state/app";
+import { renderDialogs } from "./testing";
+
+const held = vi.hoisted(() => ({
+  question: Promise.withResolvers<void>(),
+}));
+vi.mock(
+  import("~/components/ohmtools/popup-question-parts"),
+  async (original) => {
+    await held.question.promise;
+    return original();
+  },
+);
+
+const said = page.getByText(/^Ein Teil der App konnte/);
+const pause = () => new Promise((over) => setTimeout(over, 500));
+
+const MA3 = lesson("MA3", { days: ["2026-10-07"] });
+const ofCatalog = { kind: "catalog", path: "EI/BEI3.timetable" } as const;
+const PROFILE = profile("Plan A", [
+  timetable("BEI3", [MA3], { origin: ofCatalog }),
+  timetable("Mine", [MA3]),
+]);
+const edit =
+  (name: string) =>
+  ({ open }: App) =>
+    open.show({
+      kind: "lesson",
+      about: {
+        profile: "Plan A",
+        timetable: name,
+        entry: { place: 0, lesson: MA3 },
+        isChange: true,
+      },
+    });
+
+it("where the question does not come, it is said, and nothing opens long after the press", async () => {
+  await page.viewport(1000, 800);
+  const { open } = renderDialogs(PROFILE, edit("BEI3"));
+  await page.getByRole("button", { name: "Öffnen" }).click();
+  await pause();
+  missPart();
+  await expect.element(said).toBeVisible();
+  expect(open.popup()).toBeUndefined();
+  held.question.resolve();
+  await pause();
+  await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
+
+  await page.getByRole("button", { name: "Öffnen" }).click();
+  await expect.element(page.getByRole("alertdialog")).toBeVisible();
+});
