@@ -142,3 +142,9 @@ export const FULL_BACKUP = {
 /** Another section of the open settings, on the wide screen */
 export const section = (app: App, name: string) =>
   app.button(name, app.page.getByRole("navigation")).click();
+
+/** A popup by its title: on the phone a question is a drawer, which is a plain dialog. */
+export const popup = ({ page }: App, name: string) =>
+  page
+    .getByRole("dialog", { name, exact: true })
+    .or(page.getByRole("alertdialog", { name, exact: true }));
