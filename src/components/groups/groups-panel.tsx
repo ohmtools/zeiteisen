@@ -19,7 +19,7 @@ import { PANEL_COLUMNS } from "~/state/open";
 import { CategoryView } from "./category-view";
 import { nameOf } from "./ruler";
 import { SmallButton } from "./small-button";
-import { focusInGroups, spots } from "./spots";
+import { focusInGroups, keepFocusInGroups, spots } from "./spots";
 import { TimetableSection } from "./timetable-section";
 
 const text = textsOf({ ...groups, ...header });
@@ -28,6 +28,7 @@ export function GroupsPanel() {
   const { open } = useApp();
   const { picks } = useLater();
   const step = createStep();
+  keepFocusInGroups();
   const back = () => {
     const left = picks.category();
     picks.closeCategory();

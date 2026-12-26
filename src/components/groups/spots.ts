@@ -1,5 +1,8 @@
+import { createEffect, createMemo } from "solid-js";
+
 import { canHaveFocus } from "~/lib/ohmtools/controls";
-import { focusQuietly } from "~/lib/ohmtools/last-used";
+import { focusQuietly, lastUsed } from "~/lib/ohmtools/last-used";
+import { useApp } from "~/state/app";
 
 /** Names of what the focus goes back to, on it as `data-spot`: it may stand elsewhere by then, or be built anew. */
 export const spots = {
@@ -31,5 +34,26 @@ export function focusInGroups(...wanted: string[]) {
       const all = panel.closest<HTMLElement>("[data-cover-scroller]");
       if (all) focusQuietly(all);
     }
+  });
+}
+
+const isInPanel = (one: Element | null | undefined) =>
+  !!one?.closest("[data-cover]")?.querySelector(GROUPS);
+
+/** Another tab may take away or lock what a popup was opened from: the panel has the focus then. */
+export function keepFocusInGroups() {
+  const { open } = useApp();
+  const opener = createMemo<HTMLElement | undefined>((before) => {
+    if (!open.popup()) return undefined;
+    const [used] = lastUsed();
+    return before ?? (isInPanel(used) ? used : undefined);
+  });
+  createEffect(opener, (now, before) => {
+    if (now || !before) return;
+    // Later than the popup, which gives the focus back itself.
+    setTimeout(() => {
+      if (!canHaveFocus(before) && !isInPanel(document.activeElement))
+        focusInGroups();
+    });
   });
 }
