@@ -5,7 +5,8 @@ For whoever changes the app. What neither the code nor a test says by itself.
 ## Where things are
 
 - `lib/`: what the app knows and works out, without Solid. `model/` is what is
-  stored and sent, `storage.ts` the keys, `device.ts` the storage itself,
+  stored and sent, `storage.ts` the keys, `storage-first.ts` those of them that
+  the first picture needs, `device.ts` the storage itself,
   `texts/` every text of the interface: `common.json` what several parts say.
 - `state/`: signals over it, one file for each thing. `app.ts` puts them
   together; components get them with `useApp()`.
@@ -19,8 +20,9 @@ For whoever changes the app. What neither the code nor a test says by itself.
 The first picture waits for the page and the few files that it names: one
 script, one style sheet, two fonts. `vite/first-load.test.ts` holds the script
 below 66 kB (gzip) and lists its heaviest parts when it is more. A module that
-the first picture imports is in it whole, also what only a late part uses. So,
-in everything that `App.tsx` reaches without `import()`:
+the first picture imports is in it whole, also what only a late part uses: that
+stands in a file of its own, as in `lib/storage.ts` and `grid/lit-blocks.ts`.
+So, in everything that `App.tsx` reaches without `import()`:
 
 - No `createStore`, `createProjection`, `reconcile`, `createOptimisticStore`:
   one use brings 12 kB. Lists are signals that are replaced (`lib/shared.ts`
@@ -42,10 +44,22 @@ another tab stored in between.
 
 `Later.tsx` comes with the first frame, everything heavy by `late(() =>
 import(…))` in the part that shows it. `late` asks again every other second
-until the file is there. If a press asked for it, `App.tsx` says so in a toast,
-and `LatePopup` closes what it cannot show (`state/missed.ts`). If the server
-has another version by now, the page is loaded anew, at most once a minute and
-only while nothing is lost by it (`state/at-rest.ts`).
+until the file is there. If the server has another version by now, the page is
+loaded anew, at most once a minute and only while nothing is lost by it
+(`state/at-rest.ts`).
+
+What a press opened and what does not come must not open by itself long after:
+`hideMissed` (`components/late-popup.tsx`) closes it and says so, and the next
+press asks again. `LatePopup` does so for its own part, `hideFrameless` for the
+part of the design that draws a popup: a kind of popup that is not a dialog has
+to stand in its table `FRAMES`. Whoever shows something late in another way
+calls `hideMissed` himself, as the settings do. What a press may have asked for
+elsewhere is said by `App.tsx`, only the first time that it is missed.
+
+`loadAnew()` is defined by the page itself (`head-script.ts`), so that it is
+there when nothing else came. It lets a version that waits in first: a mere
+reload would start the broken one again. Who changes that script has to change
+its hash in `static-web-server.toml`; a test says which.
 
 `PanelRoom` keeps the panel's room until the panel is there: nothing of the
 first picture moves.
@@ -69,13 +83,19 @@ list of files into it.
   took the page from the server and not from the cache, so it may fail
   offline.
 - `page()` is the one place that decides where the answer to a page comes from.
+- A catalog of one's own may lie at any address. The worker knows its files by
+  how the app asks for them: `cache: "no-cache"`, and nothing else asks so.
+- Kept of a catalog is only what it said itself: no error, no page (that is a
+  login before the server). For both, what is kept stands in; a 404 is passed
+  on, the file is gone.
 - The files of older versions stay until no tab runs them any more.
 - Files are kept as the server answered: Chromium keeps a script compiled only
   in the server's own answer, 130 ms at each start with a CPU four times slower.
   Only where `Vary` names the origin the answer is made anew without it: the
   page asks for its script and fonts with an `Origin` and would never find them.
-- The names of its caches hold `-precache-` and the scope: the worker of version
-  2.3 clears them away if it ever comes back.
+- The names of its caches hold `-precache-` and end with the scope: the worker
+  of version 2.3 clears them away if it ever comes back, and another copy of the
+  app below the same address (`BASE_PATH`) leaves them alone.
 - `/sw.js` never changes its address, or installed apps stay on their version
   for ever.
 
