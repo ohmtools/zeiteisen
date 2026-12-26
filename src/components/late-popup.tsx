@@ -1,6 +1,7 @@
 import { Dynamic } from "@solidjs/web";
 import { type Component, createEffect, onCleanup, Show } from "solid-js";
 
+import { linkIn } from "~/components/start/follow-links";
 import { late } from "~/lib/ohmtools/late";
 import { useApp } from "~/state/app";
 import { GRACE, missed, sayMissed } from "~/state/missed";
@@ -56,7 +57,7 @@ const FRAMES: { [Kind in PopupKind]?: () => object | undefined } = {
 const isWithoutFrame = (popup: Popup | undefined) =>
   popup !== undefined &&
   // What a link asks for comes as soon as it can: closed, it would be gone.
-  !(popup.kind === "import" && popup.link) &&
+  !linkIn(popup) &&
   !(FRAMES[popup.kind] ?? dialog)();
 
 /** The design's own late part of a popup may be the one that is missing: for all of them, once. */

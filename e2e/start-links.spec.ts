@@ -98,6 +98,34 @@ test.describe("a link with something new", () => {
     await page.evaluate((hash) => void (location.hash = hash), hash(NEW));
     await expect(popup(app, "Profil importieren")).toBeVisible();
   });
+
+  test("gives way to the next link, also to one that only opens a profile", async ({
+    app,
+    page,
+  }) => {
+    await app.open(BOTH, `/s/${hash(NEW)}`);
+    const dialog = popup(app, "Profil importieren");
+    await expect(dialog).toBeVisible();
+    await page.evaluate((hash) => void (location.hash = hash), TO_B);
+    await expect(app.toasts.getByText(KNOWN("Plan B"))).toBeVisible();
+    await expect(dialog).toHaveCount(0);
+  });
+
+  test("stays open over a broken one that comes after it, and in the address", async ({
+    app,
+    page,
+  }) => {
+    const link = `/s/${hash(NEW)}`;
+    await app.open(BOTH, link);
+    const dialog = popup(app, "Profil importieren");
+    await expect(dialog).toBeVisible();
+    await page.evaluate(() => void (location.hash = "#v=9&t=nonsense"));
+    await expect(
+      app.toasts.getByText("Kein gültiger Link und keine gültige Profildatei."),
+    ).toBeVisible();
+    await expect(dialog).toBeVisible();
+    await expect(page).toHaveURL(link);
+  });
 });
 
 for (const [what, link] of [
