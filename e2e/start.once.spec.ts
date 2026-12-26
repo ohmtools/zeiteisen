@@ -666,6 +666,28 @@ for (const { what, userAgent, fingers = 5, installed, says } of [
     );
   });
 
+test.describe("while the hint to install stands", () => {
+  test.use({ userAgent: IPHONE });
+  test("it follows the language, and nothing in the app warns", async ({
+    app,
+    page,
+  }) => {
+    const warnings: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "warning" && !/Playwright/.test(message.text()))
+        warnings.push(message.text());
+    });
+    await app.open(PLAN);
+    await expect(app.toasts.getByText(HINT)).toBeVisible();
+    await app.openSettings("Allgemein");
+    await app.tab("English").click();
+    await expect(page.getByText(/^Add Zeiteisen to your home/)).toBeVisible();
+    await expect(page.getByText(HINT)).toHaveCount(0);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    expect(warnings).toEqual([]);
+  });
+});
+
 test("what was off, partly on and in which week is there again after a reload", async ({
   app,
   page,

@@ -12,34 +12,28 @@ import startLate from "~/lib/texts/start-late.json";
 import { isAtRest, UPDATE } from "~/state/at-rest";
 import { textsOf } from "~/state/language";
 import { isRefusing } from "~/state/stored";
+import { createStandingToast } from "./standing-toast";
 
 const text = textsOf(startLate);
 const firstText = textsOf(start);
 
-function hintToInstall() {
+function isHintDue() {
   const { userAgent, platform, maxTouchPoints } = navigator;
   const { standalone } = navigator as { standalone?: boolean };
   const isInstalled = matchMedia("(display-mode: standalone)").matches;
   const device = { userAgent, platform, maxTouchPoints, standalone };
-  if (!isInTabOfApple({ ...device, isInstalled })) return;
-  if (IOS_HINT.read(readText(IOS_HINT.key))) return;
-  toast.warning(text("addToHomeScreen"), { duration: Infinity });
-  storeText(IOS_HINT.key, IOS_HINT.write(true));
+  return (
+    isInTabOfApple({ ...device, isInstalled }) &&
+    !IOS_HINT.read(readText(IOS_HINT.key))
+  );
 }
 
-const offerUpdate = (onAction: () => void) =>
-  void toast(text("updateReady"), {
-    id: UPDATE,
-    duration: Infinity,
-    action: { label: firstText("reload"), onAction },
-  });
-
 /** Offline, and new versions. In private windows of some browsers there is no such thing. */
-async function followVersions() {
+async function followVersions(offer: (accept: () => void) => void) {
   if (import.meta.hot || !("serviceWorker" in navigator)) return;
   try {
     const registration = await keepOffline(`${import.meta.env.BASE_URL}sw.js`, {
-      offer: offerUpdate,
+      offer,
       isAtRest,
     });
     void rememberStart(startOf(await reportStart(registration)));
@@ -56,8 +50,19 @@ export function afterStart() {
       if (isRefusing && !before?.isRefusing) toast.error(message);
     },
   );
+  const hintToInstall = createStandingToast("install", () => ({
+    type: "warning",
+    title: text("addToHomeScreen"),
+  }));
+  const offerUpdate = createStandingToast(UPDATE, (onAction: () => void) => ({
+    title: text("updateReady"),
+    action: { label: firstText("reload"), onAction },
+  }));
   onSettled(() => {
-    hintToInstall();
-    void followVersions();
+    if (isHintDue()) {
+      hintToInstall(undefined);
+      storeText(IOS_HINT.key, IOS_HINT.write(true));
+    }
+    void followVersions(offerUpdate);
   });
 }
