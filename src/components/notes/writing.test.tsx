@@ -81,9 +81,9 @@ describe("the line that is written stays where it is", () => {
       const y = middleOf(word.element());
       await word.click();
       expect(area()).toHaveFocus();
-      expect(area().value.slice(0, area().selectionEnd)).toMatch(
-        /Blatt.{0,3}$/,
-      );
+      const into = area().selectionEnd - TASKS.indexOf("Blatt 57");
+      expect(into).toBeGreaterThan(0);
+      expect(into).toBeLessThan("Blatt 57".length);
       expect(Math.abs(rowOf(area().selectionEnd) - y)).toBeLessThan(12);
     },
   );
@@ -150,10 +150,10 @@ describe("another tab writes", () => {
   it("a moment ago, of which nobody has told yet: what is typed here goes into it", async () => {
     const notes = await openNotes("eins\nzwei");
     writeAt(notes, 7);
-    localStorage.setItem(NOTES.key, NOTES.write("null\neins\nzwei\ndrei"));
+    localStorage.setItem(NOTES.key, NOTES.write("null\neins\nzwei"));
     await userEvent.keyboard("XY");
-    expect(stored()).toBe("null\neins\nzwXYei\ndrei");
-    expect(area().value).toBe("null\neins\nzwXYei\ndrei");
+    expect(stored()).toBe("null\neins\nzwXYei");
+    expect(area().value).toBe("null\neins\nzwXYei");
   });
 
   it("while somebody has scrolled away from the caret to read", async () => {

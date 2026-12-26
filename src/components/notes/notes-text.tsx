@@ -95,9 +95,11 @@ export function NotesText(props: { writer: Writer }) {
     sight = sightOf(area);
   });
   function noteScroll() {
+    if (!sight) return;
     const { width, height, top } = sightOf(area);
-    // In a box of another size the browser may have scrolled by itself.
-    if (sight?.width === width && sight.height === height) sight.top = top;
+    const isSame = width === sight.width && height === sight.height;
+    // At the end of a larger box the browser itself has scrolled.
+    if (isSame || top + height < area.scrollHeight - 1) sight.top = top;
   }
 
   const [lit, setLit] = createSignal<number>();
