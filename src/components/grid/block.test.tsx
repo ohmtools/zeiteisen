@@ -10,6 +10,12 @@ onWednesday();
 /** A tablet: two classes at once leave each of them about 50 px. */
 const TABLET = { width: 834, height: 1194 };
 
+/** The innermost element that holds the name */
+const nameIn = (name: string) =>
+  [...block(name).querySelectorAll<HTMLElement>("*")].find(
+    (one) => !one.children.length && one.textContent === name,
+  )!;
+
 const inGeneral = async (...given: Parameters<typeof open>) => {
   const app = await open(...given);
   app.plan.goTo({ view: "general" });
@@ -78,7 +84,7 @@ it("a word wider than its block ends in “…”, the others stand on their own
     [lesson("Regelungstechnik und Mess Technik"), lesson("PHY")],
     TABLET,
   );
-  const name = block("Regelungstechnik und Mess Technik").firstElementChild!;
+  const name = nameIn("Regelungstechnik und Mess Technik");
   expect(name.scrollWidth).toBeGreaterThan(name.clientWidth);
   expect(getComputedStyle(name)).toMatchObject({
     textOverflow: "ellipsis",
@@ -86,6 +92,34 @@ it("a word wider than its block ends in “…”, the others stand on their own
     overflowWrap: "normal",
   });
   expect(name.clientHeight).toBeGreaterThanOrEqual(64);
+});
+
+describe("beside the notes' mark", () => {
+  const TWO = [lesson("MA3"), lesson("PHY")];
+  const notes = "@[MA3 SU] und @[PHY SU]";
+  /** Where the letters stand, not their box */
+  const lettersOf = (name: string) => {
+    const range = document.createRange();
+    range.selectNodeContents(nameIn(name));
+    return range.getBoundingClientRect();
+  };
+
+  it("a short name stays whole in a narrow block", async () => {
+    await openWhole(TWO, { ...TABLET, notes });
+    for (const name of ["MA3", "PHY"]) {
+      const { scrollWidth, clientWidth } = nameIn(name);
+      expect(scrollWidth, name).toBeLessThanOrEqual(clientWidth);
+      const mark = block(name).querySelector("svg")!.getBoundingClientRect();
+      expect(lettersOf(name).right).toBeLessThanOrEqual(mark.left);
+    }
+  });
+
+  it("the name stands in the middle where there is room", async () => {
+    await openWhole(TWO, { notes });
+    const { x, width } = block("MA3").getBoundingClientRect();
+    const letters = lettersOf("MA3");
+    expect(letters.x + letters.width / 2).toBeCloseTo(x + width / 2, 0);
+  });
 });
 
 it("a block of several classes has the notes' mark if one of them does", async () => {

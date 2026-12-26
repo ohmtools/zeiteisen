@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
 
 import { StickyNote } from "~/components/first/icons";
@@ -87,12 +88,6 @@ export function BlockButton(props: {
       style={isOther() ? undefined : placeOf(props.block)}
       class={`${BLOCK} ${look()}`}
     >
-      <Show when={isMarked()}>
-        <StickyNote
-          aria-hidden="true"
-          class="absolute top-1.5 right-[3px] size-3 text-block-kind"
-        />
-      </Show>
       <Show
         when={isCollected()}
         fallback={
@@ -114,8 +109,26 @@ export function BlockButton(props: {
   );
 }
 
-/** Room for the mark of the notes, on both sides, so that the name stays in the middle */
-const BESIDE_MARK = "mx-3.5";
+/**
+ * With the mark of the notes at its end. There is as much room before the text, so that it stands in the middle;
+ * where that is too little, this room goes first, and only then the end of the text.
+ */
+const Line = (props: { isMarked: boolean; children: JSX.Element }) => (
+  <span class="flex shrink-0 self-stretch">
+    <Show when={props.isMarked}>
+      <span class="w-3.5 shrink-999" />
+    </Show>
+    {props.children}
+    <Show when={props.isMarked}>
+      <StickyNote
+        aria-hidden="true"
+        class="mt-0.5 ml-0.5 size-3 shrink-0 text-block-kind"
+      />
+    </Show>
+  </span>
+);
+/** As wide as its longest word, and wider where there is room */
+const IN_LINE = "w-min min-w-0 flex-auto";
 
 interface Aside {
   long: string;
@@ -148,15 +161,14 @@ function OneClass(props: {
   const linesOfOther = () => linesUnderOther(props.meeting, sayTime);
   return (
     <>
-      <span
-        style={{ "-webkit-line-clamp": isOther() ? "none" : props.lines - 1 }}
-        class={[
-          "line-clamp-1 shrink-0 self-stretch font-semibold text-ellipsis wrap-normal text-foreground",
-          props.isMarked && BESIDE_MARK,
-        ]}
-      >
-        {lesson().name}
-      </span>
+      <Line isMarked={props.isMarked}>
+        <span
+          style={{ "-webkit-line-clamp": isOther() ? "none" : props.lines - 1 }}
+          class={`line-clamp-1 font-semibold text-ellipsis wrap-normal text-foreground ${IN_LINE}`}
+        >
+          {lesson().name}
+        </span>
+      </Line>
       <span class="flex max-w-full shrink-0 whitespace-pre text-block-kind">
         <span class="truncate">{lesson().kinds.join(", ")}</span>
         <Show when={lesson().group}>
@@ -258,24 +270,26 @@ function SeveralClasses(props: {
     ),
   );
   const kinds = () => [...new Set(lessons().flatMap(({ kinds }) => kinds))];
+  const rest = () => (shown().more ? `+${shown().more}` : kinds().join(", "));
   return (
     <>
       <span aria-hidden="true" class="contents">
-        <For each={shown().names} keyed={false}>
-          {(name, i) => (
-            <span
-              class={[
-                "shrink-0 self-stretch truncate font-semibold text-foreground",
-                i === 0 && props.isMarked && BESIDE_MARK,
-              ]}
-            >
-              {name()}
-            </span>
+        <For each={[...shown().names, rest()]} keyed={false}>
+          {(line, i) => (
+            <Line isMarked={i === 0 && props.isMarked}>
+              <span
+                class={[
+                  `truncate ${IN_LINE}`,
+                  i < shown().names.length
+                    ? "font-semibold text-foreground"
+                    : "text-block-kind",
+                ]}
+              >
+                {line()}
+              </span>
+            </Line>
           )}
         </For>
-        <span class="max-w-full shrink-0 truncate text-block-kind">
-          {shown().more ? `+${shown().more}` : kinds().join(", ")}
-        </span>
       </span>
       <span class="sr-only">
         {[
