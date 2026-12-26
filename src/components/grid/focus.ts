@@ -4,13 +4,11 @@ import type { Meeting } from "~/lib/grid/grid";
 import { COLUMNS } from "~/lib/model/lesson";
 import { focusQuietly, lastUsedIn } from "~/lib/ohmtools/last-used";
 import type { App } from "~/state/app";
-import { elementOf } from "./shown-blocks";
+import { focusGrid } from "./focus-grid";
+import { shownBlocks } from "./shown-blocks";
 
-/** So that Tab goes on in the grid */
-export function focusGrid() {
-  const grid = document.querySelector<HTMLElement>("[data-grid]");
-  if (grid) focusQuietly(grid);
-}
+export const elementOf = (some: (meeting: Meeting) => boolean) =>
+  shownBlocks().find(({ meetings }) => meetings.some(some))?.element;
 
 /** What was used last in the grid or beside it, else the grid */
 export function returnToGrid() {

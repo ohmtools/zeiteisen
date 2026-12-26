@@ -15,14 +15,14 @@ import { shownBlocks } from "./shown-blocks";
 const LATER = 24;
 
 /**
- * Another week, day or view comes in from its side, a class that is new there fades in, and the ones that a
- * link of the notes has led to pulse. The first picture stands still.
+ * Another week, day or view comes in from its side, and a class that is new there fades in. The first picture
+ * stands still.
  */
 export function createMotion(
   frame: Accessor<HTMLElement | undefined>,
   { isOneDay, columns }: GridState,
 ) {
-  const { plan, lit } = useApp();
+  const { plan } = useApp();
   const page = createMemo(() => ({
     isOneDay: isOneDay(),
     // "Allgemein" comes after every week.
@@ -48,16 +48,6 @@ export function createMotion(
       }
     },
   );
-
-  createEffect(lit, (isLit) => {
-    const found = shownBlocks().filter(({ meetings }) => meetings.some(isLit));
-    const isStill = wantsLessMotion();
-    found[0]?.element.scrollIntoView({
-      block: "nearest",
-      behavior: isStill ? "instant" : "smooth",
-    });
-    if (!isStill) for (const { element } of found) pulse(element);
-  });
 }
 
 const beside = <T extends string | number>(now: T, before: T) =>
@@ -72,12 +62,3 @@ function fadeIn(known: ReadonlySet<string>) {
         easing: EASE,
       });
 }
-
-const pulse = (element: HTMLElement) =>
-  element.animate(
-    [
-      { boxShadow: "0 0 0 2px var(--foreground)" },
-      { boxShadow: "0 0 0 5px transparent" },
-    ],
-    { duration: 800, iterations: 2, easing: "ease-out" },
-  );

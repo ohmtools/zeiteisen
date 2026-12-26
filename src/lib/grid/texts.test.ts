@@ -6,13 +6,13 @@ import { type Column, COLUMNS, type Kind } from "~/lib/model/lesson";
 import { timetablesIn } from "~/lib/model/testing";
 import { sayTime } from "~/lib/testing";
 import { gridOf } from "./grid";
+import { kindsText } from "./kinds";
 import { blocksOf } from "./lanes";
 import {
   collectedNames,
   collectedText,
   colourOf,
   hiddenText,
-  kindsText,
   linesUnderOther,
 } from "./texts";
 

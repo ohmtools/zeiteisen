@@ -1,6 +1,7 @@
 import type { Language } from "~/lib/ohmtools/language";
-import { type Group, misfitting, writtenGroup } from "~/lib/model/groups";
+import { type Group, writtenGroup } from "~/lib/model/groups";
 import type { Entry } from "~/lib/model/profile";
+import { misfitting } from "./fit";
 import type { SayGroups } from "./say";
 import { groupsOn, isUsed, type Subject, subjectsOf } from "./subjects";
 import { treeOf } from "./tree";

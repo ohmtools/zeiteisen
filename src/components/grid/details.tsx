@@ -18,8 +18,8 @@ import { Button } from "~/components/ui/button";
 import { buildingOf } from "~/lib/buildings";
 import { nameInFull, rhythmOf, whenOf } from "~/lib/grid/details";
 import type { Meeting } from "~/lib/grid/grid";
-import { KIND_NAMES } from "~/lib/grid/kinds";
-import { colourOf, isUnclear, kindsText } from "~/lib/grid/texts";
+import { KIND_NAMES, kindsText } from "~/lib/grid/kinds";
+import { colourOf, isUnclear } from "~/lib/grid/texts";
 import { switched } from "~/lib/groups/picks";
 import { writtenGroup } from "~/lib/model/groups";
 import { sameLesson } from "~/lib/model/lesson";
@@ -32,10 +32,10 @@ import { useApp } from "~/state/app";
 import { language, textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
 import { sayTime } from "~/state/say-time";
-import { focusGrid, focusLesson } from "./focus";
+import { elementOf, focusLesson } from "./focus";
+import { focusGrid } from "./focus-grid";
 import { GridPopup } from "./grid-popup";
 import { KIND_COLOURS } from "./kind-colours";
-import { elementOf } from "./shown-blocks";
 
 const text = textsOf({ ...details, ...common });
 

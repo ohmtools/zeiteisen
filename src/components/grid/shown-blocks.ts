@@ -24,6 +24,3 @@ export const shownBlocks = () =>
     element,
     meetings: shownBy(element)?.meetings ?? [],
   }));
-
-export const elementOf = (some: (meeting: Meeting) => boolean) =>
-  shownBlocks().find(({ meetings }) => meetings.some(some))?.element;

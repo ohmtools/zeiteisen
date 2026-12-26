@@ -1,4 +1,3 @@
-import { writtenGroup } from "~/lib/model/groups";
 import type { Column, Kind, Lesson, Rhythm } from "~/lib/model/lesson";
 import { columnText, dateWithWeekday, timesText } from "~/lib/time/labels";
 import type { SayTime } from "~/lib/time/say";
@@ -14,10 +13,6 @@ export const colourOf = (kinds: Kind[]) =>
 /** A half of the semester, and nobody has said when the second one begins */
 export const isUnclear = ({ when: { rhythm } }: Lesson) =>
   rhythm === "SH1" || rhythm === "SH2";
-
-/** "SU, Ue · 2.1" */
-export const kindsText = ({ kinds, group }: Pick<Lesson, "kinds" | "group">) =>
-  [kinds.join(", "), group && writtenGroup(group)].filter(Boolean).join(" · ");
 
 /** "gerade KW", in a narrow block "gerade"; `null` for every week and single dates */
 export function rhythmInBlock(rhythm: Rhythm, say: SayTime) {

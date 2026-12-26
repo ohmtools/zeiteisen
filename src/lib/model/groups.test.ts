@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { reference } from "../../../test/reference";
-import { misfitting, readGroup, writtenGroup } from "./groups";
+import { readGroup, writtenGroup } from "./groups";
 
 describe("a group as text", () => {
   it.each(
@@ -13,16 +13,5 @@ describe("a group as text", () => {
     expect(group && { ...group, name: writtenGroup(group) }).toEqual(
       expected ?? undefined,
     );
-  });
-});
-
-describe("whether groups fit together", () => {
-  it.each(
-    reference<string[], { fits: boolean; first?: string }>("model-groups-fit")
-      .cases,
-  )("$name", ({ given, expected: { fits, first } }) => {
-    const found = misfitting(given.map((text) => readGroup(text)!));
-    expect(found && writtenGroup(found)).toBe(first);
-    expect(found === undefined).toBe(fits);
   });
 });
