@@ -310,3 +310,13 @@ test("the card over an empty grid lies under the pages of the panels", async ({
     )
     .not.toContain("Zur Woche ab");
 });
+
+test("an all-day event has the room of the hours, too", async ({ app }) => {
+  await app.open({ profiles: PLAN_A });
+  await app.showDay("Do");
+  const chip = await resting(
+    app.grid.getByRole("button", { name: /Rückmeldung/ }),
+  );
+  const hours = await resting(hour(app, "08:00"));
+  expect(chip.x).toBeLessThanOrEqual(hours.x);
+});

@@ -124,6 +124,7 @@ function Chip(props: { chip: AllDay }) {
   const event = () => props.chip.events[0];
   const more = () => props.chip.events.length - 1;
   const area = () => {
+    if (isOneDay()) return "1 / 1 / 2 / -1";
     const places = props.chip.columns.map((one) => columns().indexOf(one));
     const from = Math.max(0, places[0]);
     return `1 / ${from + 2} / 2 / ${Math.max(...places) + 3}`;
