@@ -69,6 +69,27 @@ it("an address of a catalog that could be stored once and does not do any more i
     );
 });
 
+it("the dialog for the names says while it moves out what it said before", async () => {
+  const app = start();
+  const names = dialog("Namen deiner Studiengänge");
+  app.open.show({
+    kind: "degreeProgramNames",
+    files: [{ name: "B-X", modules: [] }],
+  });
+  await expect.element(names).toBeVisible();
+  const said = names.element().textContent;
+  const seen = new Set<string | null>();
+  const watched = new MutationObserver(() => {
+    if (names.query()) seen.add(names.element().textContent);
+  });
+  watched.observe(document.body, { childList: true, subtree: true });
+  await button("Laden").click();
+  await expect.element(names).not.toBeInTheDocument();
+  watched.disconnect();
+  expect(DEGREES.read(localStorage.getItem(DEGREES.key))).toHaveLength(1);
+  expect([...seen].filter((text) => text !== said)).toEqual([]);
+});
+
 it("a name that does not do for a degree program is spoken", async () => {
   const app = start();
   app.open.show({

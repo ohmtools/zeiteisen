@@ -43,15 +43,18 @@ export function DegreeProgramNamesDialog(
   const { files } = props.popup;
   let first: HTMLInputElement | undefined;
   const [typed, setTyped] = createSignal(files.map(nameOf));
-  const names = createMemo(() =>
-    degreeProgramNames(
-      typed(),
-      {
-        own: ownFiles.degreePrograms().map(nameOf),
-        catalog: degreeProgramsIn(catalog.index()).map(nameOf),
-      },
-      sayModel,
-    ),
+  // While it moves out, the loaded ones are the user's own already.
+  const names = createMemo<ReturnType<typeof degreeProgramNames>>((last) =>
+    last && !props.isOpen
+      ? last
+      : degreeProgramNames(
+          typed(),
+          {
+            own: ownFiles.degreePrograms().map(nameOf),
+            catalog: degreeProgramsIn(catalog.index()).map(nameOf),
+          },
+          sayModel,
+        ),
   );
   const areFine = () => names().every(({ name, problem }) => name && !problem);
   const load = (event: SubmitEvent) => {
