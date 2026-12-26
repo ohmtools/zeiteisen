@@ -26,6 +26,9 @@ const ICON = "size-9";
 
 /** `class` is added and not merged: nothing in it may contradict the button's own */
 type Props = Omit<ComponentProps<"button">, "class"> & { class?: string };
+type Press = (
+  event: MouseEvent & { currentTarget: HTMLButtonElement; target: Element },
+) => void;
 
 /** As one text: Solid adds a list class by class, 43 for each button, 10 ms of a slow phone's start. */
 const classOf = (...parts: (string | undefined)[]) =>
@@ -42,16 +45,28 @@ export const FirstButton = (props: Props & { look?: keyof typeof LOOKS }) => (
 
 const parts = late(() => import("~/components/ohmtools/icon-button-tip"));
 
-/** The design's `IconButton`: its name as a tooltip where there is a mouse */
+/** The design's `IconButton`: its name as a tooltip where there is a mouse, also while it is disabled */
 export function FirstIconButton(
-  props: Omit<Props, "children" | "aria-label"> & {
+  props: Omit<Props, "children" | "aria-label" | "onClick"> & {
+    onClick?: Press;
     name: string;
     /** Says more than the name, such as the key that does the same */
     tip?: string;
     children: JSX.Element;
   },
 ) {
-  const button = omit(props, "name", "tip", "children");
+  const isOff = () => Boolean(props.disabled);
+  const button = merge(
+    omit(props, "name", "tip", "children", "disabled", "onClick"),
+    {
+      get "aria-disabled"() {
+        return isOff() ? "true" : props["aria-disabled"];
+      },
+      onClick: ((event) => {
+        if (!isOff()) props.onClick?.(event);
+      }) satisfies Press,
+    },
+  );
   const hover = createMediaQuery(QUERIES.hover);
   const [tipped, setTipped] = createSignal<ButtonProps>(
     {},
@@ -71,7 +86,12 @@ export function FirstIconButton(
         data-slot="button"
         {...both}
         aria-label={props.name}
-        class={classOf(ALL, LOOKS.ghost, ICON, props.class)}
+        class={classOf(
+          ALL,
+          isOff() ? "translate-y-0!" : LOOKS.ghost,
+          ICON,
+          props.class,
+        )}
       >
         {props.children}
       </button>

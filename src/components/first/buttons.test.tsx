@@ -1,9 +1,11 @@
 import { render, screen } from "@solidjs/testing-library";
-import { For } from "solid-js";
+import { createSignal, flush, For } from "solid-js";
 import { expect, test } from "vitest";
+import { userEvent } from "vitest/browser";
 
 import { IconButton } from "~/components/ohmtools/icon-button";
 import { Button } from "~/components/ui/button";
+import { everythingLate } from "~/lib/ohmtools/late";
 import { FirstButton, FirstIconButton } from "./buttons";
 
 const looks = (name: string) =>
@@ -49,5 +51,42 @@ test("an icon button says its name as a tooltip, and a press still counts", asyn
   button.click();
   button.focus();
   await expect.element(button).toHaveFocus();
+  expect(presses).toBe(1);
+});
+
+test("disabled, it is still found by Tab and the mouse, says its name and does nothing", async () => {
+  let presses = 0;
+  const [isOff, setOff] = createSignal(true);
+  render(() => (
+    <FirstIconButton
+      name="Heute"
+      disabled={isOff()}
+      onClick={() => void presses++}
+    >
+      <i />
+    </FirstIconButton>
+  ));
+  const button = screen.getByRole("button", { name: "Heute" });
+  const tip = () =>
+    [...document.querySelectorAll("[role=tooltip]")].filter((it) =>
+      it.checkVisibility(),
+    );
+  await everythingLate();
+  flush();
+  await expect.element(button).toBeDisabled();
+  await userEvent.tab();
+  await expect.element(button).toHaveFocus();
+  await expect.poll(tip).toHaveLength(1);
+  await userEvent.keyboard("{Enter}");
+  button.click();
+  expect(presses).toBe(0);
+  button.blur();
+  await expect.poll(tip).toHaveLength(0);
+  await userEvent.hover(button);
+  await expect.poll(tip).toHaveLength(1);
+  setOff(false);
+  flush();
+  await expect.element(button).toBeEnabled();
+  button.click();
   expect(presses).toBe(1);
 });
