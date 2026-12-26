@@ -127,7 +127,7 @@ export class App {
       chunks.push(chunk as Buffer);
     return {
       // WebKit on Ubuntu, as on GitHub, writes each space as `_`.
-      name: download.suggestedFilename().replaceAll("_", " "),
+      name: download.suggestedFilename().replace(/_(?!\.)/g, " "),
       text: Buffer.concat(chunks).toString("utf8"),
     };
   }
