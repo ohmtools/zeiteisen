@@ -1,0 +1,16 @@
+{
+  "about": "Is a suggestion (its `value`, and a subject's full name as `hint`) shown for what is typed?",
+  "cases": [
+    {"name":"\"\" in MA3 Mathematik 3","given":{"value":"MA3","hint":"Mathematik 3","query":""},"expected":true},
+    {"name":"\"  \" in MA3 Mathematik 3","given":{"value":"MA3","hint":"Mathematik 3","query":"  "},"expected":true},
+    {"name":"\" ma\" in MA3 Mathematik 3","given":{"value":"MA3","hint":"Mathematik 3","query":" ma"},"expected":true},
+    {"name":"\"a3\" in MA3 Mathematik 3","given":{"value":"MA3","hint":"Mathematik 3","query":"a3"},"expected":true},
+    {"name":"\"MATIK\" in MA3 Mathematik 3","given":{"value":"MA3","hint":"Mathematik 3","query":"MATIK"},"expected":true},
+    {"name":"\"phy\" in MA3 Mathematik 3","given":{"value":"MA3","hint":"Mathematik 3","query":"phy"},"expected":false},
+    {"name":"\"mathe\" in MA3 ","given":{"value":"MA3","hint":null,"query":"mathe"},"expected":false},
+    {"name":"\"öK\" in Öko ","given":{"value":"Öko","hint":null,"query":"öK"},"expected":true},
+    {"name":"\"oko\" in Öko ","given":{"value":"Öko","hint":null,"query":"oko"},"expected":false},
+    {"name":"\"groß\" in Prof. Groß ","given":{"value":"Prof. Groß","hint":null,"query":"groß"},"expected":true},
+    {"name":"\"a  b\" in A B ","given":{"value":"A B","hint":null,"query":"a  b"},"expected":false}
+  ]
+}

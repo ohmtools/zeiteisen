@@ -1,0 +1,15 @@
+{
+  "about": "The end after a new start is typed into fields that held `before` as the start got the focus",
+  "cases": [
+    {"name":"from empty","given":{"usual":["08:00-09:30","09:45-11:15","11:30-13:00","14:00-15:30","15:45-17:15","17:30-19:00"],"before":{"start":"","end":""},"start":"08:00"},"expected":{"end":"09:30"}},
+    {"name":"from empty, no usual start","given":{"usual":["08:00-09:30","09:45-11:15","11:30-13:00","14:00-15:30","15:45-17:15","17:30-19:00"],"before":{"start":"","end":""},"start":"08:05"},"expected":{"end":""}},
+    {"name":"along the usual times","given":{"usual":["08:00-09:30","09:45-11:15","11:30-13:00","14:00-15:30","15:45-17:15","17:30-19:00"],"before":{"start":"08:00","end":"09:30"},"start":"14:00"},"expected":{"end":"15:30"}},
+    {"name":"to no usual start: stays","given":{"usual":["08:00-09:30","09:45-11:15","11:30-13:00","14:00-15:30","15:45-17:15","17:30-19:00"],"before":{"start":"08:00","end":"09:30"},"start":"10:00"},"expected":{"end":"09:30"}},
+    {"name":"an end of its own stays","given":{"usual":["08:00-09:30","09:45-11:15","11:30-13:00","14:00-15:30","15:45-17:15","17:30-19:00"],"before":{"start":"08:00","end":"10:00"},"start":"14:00"},"expected":{"end":"10:00"}},
+    {"name":"an end typed first stays","given":{"usual":["08:00-09:30","09:45-11:15","11:30-13:00","14:00-15:30","15:45-17:15","17:30-19:00"],"before":{"start":"","end":"12:00"},"start":"08:00"},"expected":{"end":"12:00"}},
+    {"name":"an end without a usual start stays","given":{"usual":["08:00-09:30","09:45-11:15","11:30-13:00","14:00-15:30","15:45-17:15","17:30-19:00"],"before":{"start":"10:00","end":"11:15"},"start":"14:00"},"expected":{"end":"11:15"}},
+    {"name":"start emptied: stays","given":{"usual":["08:00-09:30","09:45-11:15","11:30-13:00","14:00-15:30","15:45-17:15","17:30-19:00"],"before":{"start":"08:00","end":"09:30"},"start":""},"expected":{"end":"09:30"}},
+    {"name":"of two with this start the shorter","given":{"usual":["08:00-09:30","08:00-11:15","09:45-11:15","11:30-13:00","14:00-15:30","15:45-17:15","17:30-19:00"],"before":{"start":"","end":""},"start":"08:00"},"expected":{"end":"09:30"}},
+    {"name":"the longer one counts as typed","given":{"usual":["08:00-09:30","08:00-11:15","09:45-11:15","11:30-13:00","14:00-15:30","15:45-17:15","17:30-19:00"],"before":{"start":"08:00","end":"11:15"},"start":"14:00"},"expected":{"end":"11:15"}}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "about": "The degree programs to pick after \"none\": those `known` and the one the class has",
+  "cases": [
+    {"name":"none, own none","given":{"known":[],"own":""},"expected":[]},
+    {"name":"none, own B-XY","given":{"known":[],"own":"B-XY"},"expected":["B-XY"]},
+    {"name":"B-ME,B-EI, own B-AB","given":{"known":["B-ME","B-EI"],"own":"B-AB"},"expected":["B-AB","B-EI","B-ME"]},
+    {"name":"B-ME,B-EI, own B-EI","given":{"known":["B-ME","B-EI"],"own":"B-EI"},"expected":["B-EI","B-ME"]},
+    {"name":"B-EI, own b-ei","given":{"known":["B-EI"],"own":"b-ei"},"expected":["b-ei","B-EI"]},
+    {"name":"Österreich,Z,a, own none","given":{"known":["Österreich","Z","a"],"own":""},"expected":["a","Österreich","Z"]}
+  ]
+}
