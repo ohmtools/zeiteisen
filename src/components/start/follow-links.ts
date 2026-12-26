@@ -25,10 +25,13 @@ const goHome = () =>
 export function followLinks(app: App): Accessor<boolean> {
   const { popup } = app.open;
   const [isRead, setRead] = createSignal(!hasLink());
-  const read = async () => {
-    const { openLink } = await load();
-    openLink(app, goHome);
-  };
+  let reading: Promise<void> | undefined;
+  /** One at a time: a link that comes while it waits is the one that it reads. */
+  const read = () =>
+    (reading ??= load().then(({ openLink }) => {
+      reading = undefined;
+      if (hasLink()) openLink(app, goHome);
+    }));
   onSettled(() => {
     if (hasLink())
       void Promise.race([read(), pause(PATIENCE)]).then(() => setRead(true));
