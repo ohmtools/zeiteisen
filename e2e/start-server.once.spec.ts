@@ -169,6 +169,7 @@ test.describe("the start of the container with SITE_URL", () => {
   for (const [given, origin] of [
     ["https://zeiteisen.example.org", "https://zeiteisen.example.org"],
     ["https://zeiteisen.example.org/", "https://zeiteisen.example.org"],
+    ["https://zeiteisen.example.org//", "https://zeiteisen.example.org"],
     ["http://[2001:db8::1]:8080", "http://[2001:db8::1]:8080"],
     [
       "https://example.org/a%20b/zeit_1~x",
@@ -199,8 +200,11 @@ test.describe("the start of the container with SITE_URL", () => {
     ["https://example.org|x", "characters not allowed"],
     ["https://example.org/ä", "characters not allowed"],
     ["https://example.org?a&b", "characters not allowed"],
+    ["https://example.org\n", "characters not allowed"],
+    ["https://example.org\nhttps://example.net", "characters not allowed"],
+    ["https:///", "must start with https://"],
   ])
-    test(`${given}: it does not start and says why`, () => {
+    test(`${JSON.stringify(given)}: it does not start and says why`, () => {
       const { status, stdout, stderr, pages } = startWith(given);
       expect(status).toBe(1);
       expect(stderr).toContain(reason);

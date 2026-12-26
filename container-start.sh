@@ -2,7 +2,7 @@
 set -eu
 
 site=${SITE_URL:-}
-site=${site%/}
+while [ "$site" != "${site%/}" ]; do site=${site%/}; done
 case $site in
   "") echo "zeiteisen: SITE_URL is empty, link previews get no image" >&2 ;;
   http://* | https://*) ;;
@@ -12,10 +12,12 @@ case $site in
     ;;
 esac
 # The value lands in HTML attributes and in sed below
-if printf '%s' "$site" | grep -q '[^][A-Za-z0-9._~:/%-]'; then
-  echo "zeiteisen: SITE_URL contains characters not allowed in an origin: $site" >&2
-  exit 1
-fi
+case $site in
+  *[!][A-Za-z0-9._~:/%-]*)
+    echo "zeiteisen: SITE_URL contains characters not allowed in an origin: $site" >&2
+    exit 1
+    ;;
+esac
 
 out=/public/_site
 if ! [ -w "$out" ]; then
