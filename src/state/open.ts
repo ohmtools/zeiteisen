@@ -15,7 +15,7 @@ import type { ClassPiece, Line } from "~/lib/notes/read";
 import { createArea, createPanels } from "~/lib/ohmtools/open-state";
 import type { WidthRange } from "~/lib/ohmtools/panel-width";
 import { currentStep } from "~/lib/ohmtools/steps";
-import { GROUPS_WIDTH_KEY, NOTES_WIDTH_KEY } from "~/lib/storage";
+import { GROUPS_WIDTH_KEY, NOTES_WIDTH_KEY } from "~/lib/storage-first";
 
 export type PanelName = "groups" | "notes";
 /** For the panels, and for the room they have before they are there */

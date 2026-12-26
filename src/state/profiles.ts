@@ -18,7 +18,7 @@ import {
   openIn,
   type Step,
 } from "~/lib/profiles/held";
-import { ACTIVE, PROFILES } from "~/lib/storage";
+import { ACTIVE, PROFILES } from "~/lib/storage-first";
 import header from "~/lib/texts/header.json";
 
 import { textsOf } from "./language";

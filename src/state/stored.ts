@@ -2,7 +2,7 @@ import { type Accessor, createRoot, createSignal, onCleanup } from "solid-js";
 
 import { onOtherText, onReplaced, readText, storeTogether } from "~/lib/device";
 import { shared } from "~/lib/shared";
-import type { Form } from "~/lib/storage";
+import type { Form } from "~/lib/storage-first";
 
 /** One of several changes that are stored together or not at all */
 export interface Step {

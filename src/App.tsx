@@ -22,7 +22,7 @@ import { followColorScheme } from "~/lib/ohmtools/color-scheme";
 import { late } from "~/lib/ohmtools/late";
 import { createStep } from "~/lib/ohmtools/steps";
 import { mark } from "~/lib/start/marks";
-import { RETIRED_KEY } from "~/lib/storage";
+import { RETIRED_KEY } from "~/lib/storage-first";
 import header from "~/lib/texts/header.json";
 import { AppContext, createApp } from "~/state/app";
 import { language, textsOf } from "~/state/language";

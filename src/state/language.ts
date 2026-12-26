@@ -2,7 +2,7 @@ import { createRoot, createSignal } from "solid-js";
 
 import { type Both, type Text, textIn, type Values } from "~/lib/language";
 import { type Language, languageOf } from "~/lib/ohmtools/language";
-import { LANGUAGE_KEY } from "~/lib/storage";
+import { LANGUAGE_KEY } from "~/lib/storage-first";
 
 import { createStored } from "./stored";
 
