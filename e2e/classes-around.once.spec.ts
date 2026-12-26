@@ -323,6 +323,8 @@ test.describe("a form whose code does not come", () => {
   }) => {
     await app.open({ profiles: [profile("Plan A", [OWN])] });
     await app.openPanel("Gruppen");
+    // Another part that comes just now would be missed, too.
+    await app.page.waitForLoadState("networkidle");
     const code = "**/assets/*.js";
     await context.route(code, (route) => route.abort());
     await editor.openAdd();

@@ -224,6 +224,8 @@ test.describe("with a catalog", () => {
   }) => {
     await app.open({ profiles: EMPTY });
     await app.openPanel("Gruppen");
+    // Cut off while it loads, a part of the app would complain in the console.
+    await app.page.waitForLoadState("networkidle");
     await context.setOffline(true);
     await app.button("Stundenpläne hinzufügen").first().click();
     await expect(
