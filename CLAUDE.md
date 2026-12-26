@@ -32,6 +32,12 @@ code.
 - Only `src/lib/device.ts` touches the storage, only `src/lib/days.ts` counts
   days, only `src/lib/model/hash.ts` knows `ohash`. Accounts and a server may
   come some day, and have to find one place to go in.
+- Timetables never change by themselves: an update from the catalog is offered.
+- Dates and notes never leave the device but in its backup.
+- Any combination of groups is allowed, trying out is the point: warnings only
+  warn.
+- No switch for light and dark. The language follows the browser, its only
+  switch is in the settings.
 - Interface texts stand in `src/lib/texts/`, none in a component.
 - `src/lib/` is plain TypeScript without Solid; logic belongs there, with a
   test. The linter enforces it.
