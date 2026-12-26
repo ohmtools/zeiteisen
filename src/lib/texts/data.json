@@ -84,8 +84,8 @@
     "en": "{{ count }} own"
   },
   "ownFilesHint": {
-    "de": "Eigene Dateien ersetzen die gleichnamigen des Katalogs. Der Katalog ändert sie nie.",
-    "en": "Your own files replace the catalog's of the same name. The catalog never changes them."
+    "de": "Eigene Termine und Standorte ersetzen die des Katalogs, eigene Studiengänge die gleichnamigen. Der Katalog ändert sie nie.",
+    "en": "Your own dates and locations replace the catalog's, own degree programs those of the same name. The catalog never changes them."
   },
   "datesLoaded": {
     "de": "Globale Termine geladen.",

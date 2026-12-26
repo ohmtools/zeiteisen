@@ -17,7 +17,7 @@ const NO_UPDATES =
 const REFUSED =
   "Dein Browser hat das Speichern abgelehnt; die Änderung ist nach dem Neuladen weg.";
 const HINT =
-  "Eigene Dateien ersetzen die gleichnamigen des Katalogs. Der Katalog ändert sie nie.";
+  "Eigene Termine und Standorte ersetzen die des Katalogs, eigene Studiengänge die gleichnamigen. Der Katalog ändert sie nie.";
 
 const DATES_ROW = /^Katalog-Termine verwenden/;
 const LOCATIONS_ROW = /^Katalog-Standorte verwenden/;
