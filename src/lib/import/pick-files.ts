@@ -1,4 +1,5 @@
 import type { SavedFile } from "~/lib/files/saved";
+import { fileText } from "./file-text";
 
 let asked: HTMLInputElement | undefined;
 
@@ -29,7 +30,7 @@ export function pickFiles(
         Promise.all(
           [...input.files!].map(async (file) => ({
             name: file.name,
-            text: await file.text().catch(() => ""),
+            text: await file.arrayBuffer().then(fileText, () => ""),
           })),
         ),
       );

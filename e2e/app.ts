@@ -103,7 +103,11 @@ export class App {
     );
   }
 
-  async upload(button: Locator, ...files: TextFile[]) {
+  /** Text goes as UTF-8. */
+  async upload(
+    button: Locator,
+    ...files: { name: string; text: string | Buffer }[]
+  ) {
     const [chooser] = await Promise.all([
       this.page.waitForEvent("filechooser"),
       this.press(button),
@@ -112,7 +116,7 @@ export class App {
       files.map(({ name, text }) => ({
         name,
         mimeType: "",
-        buffer: Buffer.from(text),
+        buffer: typeof text === "string" ? Buffer.from(text) : text,
       })),
     );
   }
