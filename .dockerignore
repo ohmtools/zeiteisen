@@ -1,14 +1,6 @@
 .git
 .claude
-node_modules
 dist
-dist-ssr
-dev-dist
-generated
-catalog
+node_modules
 srv
 *.local
-*.log
-.vscode
-.idea
-.DS_Store

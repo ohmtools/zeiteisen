@@ -1,28 +1,123 @@
-import {
-  dated,
-  fakeCatalog,
-  profile,
-  subject,
-  timetable,
-  weekly,
-} from "../src/lib/primitives/fixtures.test-util";
-import type { Degree, Locations, SemesterDates } from "../src/lib/primitives/meta";
-import type { Profile } from "../src/lib/primitives/profile";
-import {
-  saveActive,
-  saveCatalogUrl,
-  saveDates,
-  saveNotes,
-  saveProfiles,
-} from "../src/lib/primitives/storage";
-import { shortHash, type Slot, type Subject } from "../src/lib/primitives/subject";
+import { hash, serialize } from "ohash";
 
-export { profile, timetable };
+// What the app reads, as it lies in the storage, in files and in the catalog. Written out here, not
+// with the app's own types: these forms are released, and a test has to notice when one changes.
+
+export type Time = { hour: number; minute: number };
+
+export type Slot = {
+  professor: string;
+  location: string;
+  startTime: Time;
+  endTime: Time;
+};
+
+export type Repeat =
+  | { type: "I"; dates: (Slot & { date: string })[] }
+  | ({ type: string; day: string } & Slot);
+
+export type Subject = {
+  repeat: Repeat;
+  name: string;
+  kind: string[];
+  degreeProgram?: string;
+  group?: { category: number; index: number };
+  onDemand: boolean;
+  note?: string;
+};
+
+export type Origin = { kind: "catalog"; path: string } | { kind: "local" };
+
+export type Timetable = {
+  name: string;
+  origin: Origin;
+  rejected: string[];
+  subjects: { subjects: Subject[]; extra: { enabled: boolean }[] };
+};
+
+export type Profile = {
+  name: string;
+  locked: boolean;
+  timetables: Timetable[];
+};
 
 /** A Wednesday in the lecture period, in the odd week 43 */
 export const NOW = "2026-10-21T10:00:00+02:00";
 
-export const DATES: SemesterDates = {
+export const time = (text: string): Time => {
+  const [hour, minute] = text.split(":").map(Number);
+  return { hour, minute };
+};
+
+/** "08:00–09:30" in a room, with a lecturer */
+export const slot = (times: string, location = "", professor = ""): Slot => {
+  const [start, end] = times.split("–");
+  return {
+    professor,
+    location,
+    startTime: time(start),
+    endTime: time(end),
+  };
+};
+
+export const weekly = (
+  day: string,
+  type: string,
+  times: string,
+  location?: string,
+  professor?: string,
+): Repeat => ({ type, day, ...slot(times, location, professor) });
+
+export const dated = (
+  dates: string[],
+  times = "08:00–09:30",
+  location?: string,
+  professor?: string,
+): Repeat => ({
+  type: "I",
+  dates: dates.map((date) => ({ date, ...slot(times, location, professor) })),
+});
+
+export const subject = (
+  name: string,
+  { group, ...given }: Partial<Omit<Subject, "group">> & { group?: string },
+): Subject => {
+  const [category, index] = group?.split(".").map(Number) ?? [];
+  return {
+    repeat: weekly("monday", "A", "08:00–09:30"),
+    name,
+    kind: ["SU"],
+    ...(group && { group: { category, index } }),
+    onDemand: false,
+    ...given,
+  };
+};
+
+export const timetable = (
+  name: string,
+  subjects: Subject[],
+  {
+    off = [],
+    origin = { kind: "local" },
+    rejected = [],
+  }: { off?: number[]; origin?: Origin; rejected?: string[] } = {},
+): Timetable => ({
+  name,
+  origin,
+  rejected,
+  subjects: {
+    subjects,
+    extra: subjects.map((_, i) => ({ enabled: !off.includes(i) })),
+  },
+});
+
+export const profile = (
+  name: string,
+  timetables: Timetable[] = [],
+  locked = false,
+): Profile => ({ name, locked, timetables });
+
+export const DATES = {
   year: 2026,
   lectureStart: "2026-10-05",
   lectureEnd: "2027-01-22",
@@ -41,47 +136,50 @@ export const DATES: SemesterDates = {
   ],
 };
 
-const slot = (start: number, location: string, professor = ""): Partial<Slot> => ({
-  startTime: { hour: start, minute: 0 },
-  endTime: { hour: start + 1, minute: 30 },
-  location,
-  professor,
-});
-
 export const SUBJECTS: Subject[] = [
   subject("MA3", {
-    repeat: weekly("monday", "A", slot(8, "KA.101", "Prof. Gauß")),
+    repeat: weekly("monday", "A", "08:00–09:30", "KA.101", "Prof. Gauß"),
     degreeProgram: "B-EI",
   }),
   subject("MA3", {
     kind: ["Ue"],
-    group: { category: 2, index: 1 },
-    repeat: weekly("tuesday", "A", slot(10, "KA.102")),
+    group: "2.1",
+    repeat: weekly("tuesday", "A", "10:00–11:30", "KA.102"),
   }),
   subject("MA3", {
     kind: ["Ue"],
-    group: { category: 2, index: 2 },
-    repeat: weekly("tuesday", "A", slot(14, "KA.103")),
+    group: "2.2",
+    repeat: weekly("tuesday", "A", "14:00–15:30", "KA.103"),
   }),
-  subject("PHY", { repeat: weekly("wednesday", "A", slot(9, "WE.001")) }),
   subject("PHY", {
-    kind: ["Pr"],
-    group: { category: 2, index: 1 },
-    repeat: weekly("thursday", "U", slot(10, "WE.002")),
+    repeat: weekly("wednesday", "A", "09:00–10:30", "WE.001"),
   }),
   subject("PHY", {
     kind: ["Pr"],
-    group: { category: 2, index: 2 },
-    repeat: weekly("thursday", "G", slot(10, "WE.002")),
+    group: "2.1",
+    repeat: weekly("thursday", "U", "10:00–11:30", "WE.002"),
   }),
-  subject("SEM", { kind: ["S"], repeat: dated("2026-10-24") }),
+  subject("PHY", {
+    kind: ["Pr"],
+    group: "2.2",
+    repeat: weekly("thursday", "G", "10:00–11:30", "WE.002"),
+  }),
+  subject("SEM", { kind: ["S"], repeat: dated(["2026-10-24"]) }),
 ];
 
-export const LOCATIONS: Locations = {
-  locations: [{ code: "KA", name: "Keßlerplatz", mapsUrl: "https://maps.example.org/ka" }],
+export const BEI3 = timetable("BEI3", SUBJECTS);
+
+export const LOCATIONS = {
+  locations: [
+    {
+      code: "KA",
+      name: "Keßlerplatz",
+      mapsUrl: "https://maps.example.org/ka",
+    },
+  ],
 };
 
-export const DEGREE: Degree = {
+export const DEGREE = {
   subjects: [
     {
       code: "MA3",
@@ -94,48 +192,81 @@ export const DEGREE: Degree = {
   ],
 };
 
-export const NOTES = "# Diese Woche\n- [ ] Blatt 3 für @[MA3 Ue 2.1]\n";
-
-export const BEI3 = timetable("BEI3", SUBJECTS);
-
 export type Stored = {
   profiles?: Profile[];
   active?: string;
-  dates?: SemesterDates | null;
+  dates?: unknown;
   notes?: string;
   catalogUrl?: string;
+  /** Any other key, as it is */
+  raw?: Record<string, string>;
 };
 
-/** What localStorage holds, written by the app's own code */
-export function storedEntries({ profiles, active, dates = DATES, notes, catalogUrl }: Stored) {
-  const entries = new Map<string, string>();
-  const store = {
-    getItem: (key: string) => entries.get(key) ?? null,
-    setItem: (key: string, value: string) => void entries.set(key, value),
+/** What `localStorage` holds */
+export function storedEntries({
+  profiles,
+  active,
+  dates = DATES,
+  notes,
+  catalogUrl,
+  raw = {},
+}: Stored) {
+  const values = {
+    "tt.profiles.v1": profiles,
+    "tt.active.v1": active,
+    "tt.dates.v1": dates ?? undefined,
+    "tt.notes.v1": notes,
+    "tt.catalogurl.v1": catalogUrl,
   };
-  if (profiles) saveProfiles(profiles, store);
-  if (active) saveActive(active, store);
-  if (dates) saveDates(dates, store);
-  if (notes) saveNotes(notes, store);
-  if (catalogUrl) saveCatalogUrl(catalogUrl, store);
-  return [...entries].map(([name, value]) => ({ name, value }));
+  return [
+    ...Object.entries(values)
+      .filter(([, value]) => value !== undefined)
+      .map(([name, value]) => ({ name, value: JSON.stringify(value) })),
+    ...Object.entries(raw).map(([name, value]) => ({ name, value })),
+  ];
 }
+
+export const shortHash = (value: unknown) => hash(value).slice(0, 8);
+
+/** The name of a timetable's content in links and in the catalog, whatever the order of its classes */
+export const hashOf = (subjects: Subject[]) =>
+  shortHash(
+    subjects
+      .map((one) => [serialize(one), one] as const)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      .map(([, one]) => one),
+  );
 
 export type CatalogFiles = Record<string, unknown>;
 
 export const CATALOG: CatalogFiles = {
   "timetables/EI/BEI3.timetable": SUBJECTS,
-  "timetables/EI/BEI5.timetable": [subject("RT", { repeat: weekly("friday", "A", slot(12, "")) })],
+  "timetables/EI/BEI5.timetable": [
+    subject("RT", { repeat: weekly("friday", "A", "12:00–13:30") }),
+  ],
   "degrees/B-EI.degree": DEGREE,
   "locations.json": LOCATIONS,
   "dates.json": DATES,
 };
 
+const kindOf = (path: string) =>
+  path.startsWith("timetables/")
+    ? "timetables"
+    : path.startsWith("degrees/")
+      ? "degrees"
+      : path.replace(".json", "");
+
 /** The answers of a server with these files, by path */
-export function served(files: CatalogFiles): CatalogFiles {
-  const hashes = Object.entries(files)
-    .filter(([path]) => !path.startsWith("timetables/"))
-    .map(([path, data]) => [path, shortHash(data)]);
-  const { catalog } = fakeCatalog(files, Object.fromEntries(hashes));
-  return { ...files, "index.json": catalog.index };
-}
+export const served = (files: CatalogFiles): CatalogFiles => ({
+  "index.json": {
+    version: 1,
+    files: Object.entries(files).map(([path, data]) => ({
+      path,
+      kind: kindOf(path),
+      hash: path.startsWith("timetables/")
+        ? hashOf(data as Subject[])
+        : shortHash(data),
+    })),
+  },
+  ...files,
+});

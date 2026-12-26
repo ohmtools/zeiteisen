@@ -9,29 +9,17 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - name: Follows the OhmTools design (theme, copied components, no uppercase)
-        # Pinned: a newer design changes the copies (`ohmtools-design add`)
-        run: |
-          shopt -s globstar
-          npx --yes github:ohmtools/design#1de0146 check index.html src/index.css src/styles/ohmtools.css components.json src/components/**/*.tsx src/lib/ohmtools/*.ts
-      - run: npm test
-      - run: npm run build
-      - name: Committed skill schemas match the primitives
-        run: |
-          if [ -n "$(git status --porcelain -- skill/)" ]; then
-            git status --short -- skill/
-            echo "::error::skill/ differs from what npm run skill writes: run it and commit the result"
-            exit 1
-          fi
-      - run: npx playwright install --with-deps --only-shell chromium
-      - run: npm run test:e2e
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - run: bun ci
+      - run: bun lint
+      - run: bun fmt --check
+      # Pinned, or a change of the design would fail here: raise it with each `add`.
+      - run: bunx github:ohmtools/design#405c7ad check
+      - run: bunx playwright install --with-deps --only-shell chromium webkit firefox
+      - run: bun run test
+      - run: bun run build
+      - run: bun run test:e2e
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

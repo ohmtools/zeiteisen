@@ -1,19 +1,38 @@
-// ohmtools/design: shadcn/src/components/ui/separator.tsx (copied by `ohmtools-design add`, do not edit)
-import { Separator as SeparatorPrimitive } from "@base-ui/react/separator";
-import { cn } from "@/lib/utils";
+// ohmtools/design: solid/src/components/ui/separator.tsx (copied by `ohmtools-design add`, do not edit)
+import { type ComponentProps } from "@solidjs/web";
+import * as SeparatorPrimitive from "@ui-sdk/solid/separator";
+import { merge, omit } from "solid-js";
 
-function Separator({ className, orientation = "horizontal", ...props }: SeparatorPrimitive.Props) {
+import { cn } from "~/lib/utils";
+type SeparatorProps = Omit<
+  ComponentProps<typeof SeparatorPrimitive.Separator>,
+  "class"
+> & {
+  class?: string;
+  "data-slot"?: string;
+};
+const Separator = (props: SeparatorProps) => {
+  const others = omit(props, "render", "data-slot");
+  const renderSeparator: SeparatorProps["render"] = (part, state) => {
+    const attributes = merge(part, () => ({
+      "data-slot": props["data-slot"] ?? "separator",
+    }));
+    return props.render ? (
+      props.render(attributes, state)
+    ) : (
+      <div {...attributes} />
+    );
+  };
   return (
-    <SeparatorPrimitive
-      data-slot="separator"
-      orientation={orientation}
-      className={cn(
-        "shrink-0 bg-border data-horizontal:h-px data-horizontal:w-full data-vertical:w-px data-vertical:self-stretch",
-        className,
+    <SeparatorPrimitive.Separator
+      {...others}
+      orientation={props.orientation ?? "horizontal"}
+      class={cn(
+        "shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-px data-[orientation=vertical]:self-stretch",
+        props.class,
       )}
-      {...props}
+      render={renderSeparator}
     />
   );
-}
-
-export { Separator };
+};
+export { Separator, type SeparatorProps };

@@ -1,94 +1,76 @@
-// ohmtools/design: shadcn/src/components/ui/empty.tsx (copied by `ohmtools-design add`, do not edit)
-import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "@/lib/utils";
+// ohmtools/design: solid/src/components/ui/empty.tsx (copied by `ohmtools-design add`, do not edit)
+import { type ComponentProps } from "@solidjs/web";
 
-function Empty({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="empty"
-      className={cn(
-        "gap-4 rounded-lg border-dashed p-12 flex w-full min-w-0 flex-1 flex-col items-center justify-center text-center text-balance",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
+import { cn } from "~/lib/utils";
 
-function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="empty-header"
-      className={cn("gap-2 flex max-w-sm flex-col items-center", className)}
-      {...props}
-    />
-  );
-}
+type EmptyProps = ComponentProps<"div">;
 
-const emptyMediaVariants = cva(
-  "mb-2 flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0",
-  {
-    variants: {
-      variant: {
-        default: "bg-transparent",
-        icon: "bg-muted text-foreground flex size-10 shrink-0 items-center justify-center rounded-lg [&_svg:not([class*='size-'])]:size-6",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  },
+const Empty = (props: EmptyProps) => (
+  <div
+    data-slot="empty"
+    {...props}
+    class={cn(
+      "gap-4 rounded-lg border-dashed p-12 flex w-full min-w-0 flex-1 flex-col items-center justify-center text-center text-balance wrap-anywhere",
+      props.class,
+    )}
+  />
 );
 
-function EmptyMedia({
-  className,
-  variant = "default",
-  ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof emptyMediaVariants>) {
-  return (
-    <div
-      data-slot="empty-icon"
-      data-variant={variant}
-      className={cn(emptyMediaVariants({ variant, className }))}
-      {...props}
-    />
-  );
-}
+type EmptyHeaderProps = ComponentProps<"div">;
 
-function EmptyTitle({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="empty-title"
-      className={cn("text-base font-medium tracking-tight", className)}
-      {...props}
-    />
-  );
-}
+const EmptyHeader = (props: EmptyHeaderProps) => (
+  <div
+    data-slot="empty-header"
+    {...props}
+    class={cn("gap-2 flex max-w-sm flex-col items-center", props.class)}
+  />
+);
 
-function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
-  return (
-    <div
-      data-slot="empty-description"
-      className={cn(
-        "text-sm/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
+type EmptyTitleProps = ComponentProps<"div">;
 
-function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="empty-content"
-      className={cn(
-        "gap-4 text-sm flex w-full max-w-sm min-w-0 flex-col items-center text-balance",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
+const EmptyTitle = (props: EmptyTitleProps) => (
+  <div
+    data-slot="empty-title"
+    {...props}
+    class={cn("text-base font-medium tracking-tight", props.class)}
+  />
+);
 
-export { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyContent, EmptyMedia };
+type EmptyDescriptionProps = ComponentProps<"p">;
+
+const EmptyDescription = (props: EmptyDescriptionProps) => (
+  <p
+    data-slot="empty-description"
+    {...props}
+    class={cn(
+      "text-sm/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
+      props.class,
+    )}
+  />
+);
+
+type EmptyContentProps = ComponentProps<"div">;
+
+const EmptyContent = (props: EmptyContentProps) => (
+  <div
+    data-slot="empty-content"
+    {...props}
+    class={cn(
+      "gap-4 text-sm flex w-full max-w-sm min-w-0 flex-col items-center text-balance",
+      props.class,
+    )}
+  />
+);
+
+export {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+  type EmptyContentProps,
+  type EmptyDescriptionProps,
+  type EmptyHeaderProps,
+  type EmptyProps,
+  type EmptyTitleProps,
+};
