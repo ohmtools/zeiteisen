@@ -78,18 +78,27 @@ export const dated = (
   dates: dates.map((date) => ({ date, ...slot(times, location, professor) })),
 });
 
+/** With its fields in the order in which the app writes them */
 export const subject = (
   name: string,
-  { group, ...given }: Partial<Omit<Subject, "group">> & { group?: string },
+  {
+    repeat = weekly("monday", "A", "08:00–09:30"),
+    kind = ["SU"],
+    degreeProgram,
+    group,
+    onDemand = false,
+    note,
+  }: Partial<Omit<Subject, "group">> & { group?: string },
 ): Subject => {
   const [category, index] = group?.split(".").map(Number) ?? [];
   return {
-    repeat: weekly("monday", "A", "08:00–09:30"),
+    repeat,
     name,
-    kind: ["SU"],
+    kind,
+    ...(degreeProgram !== undefined && { degreeProgram }),
     ...(group && { group: { category, index } }),
-    onDemand: false,
-    ...given,
+    onDemand,
+    ...(note !== undefined && { note }),
   };
 };
 

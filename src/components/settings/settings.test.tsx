@@ -1,5 +1,5 @@
 import { flush } from "solid-js";
-import { beforeEach, expect, it, vi } from "vitest";
+import { beforeEach, expect, it } from "vitest";
 import { page } from "vitest/browser";
 
 import { backupIn } from "~/lib/files/backup";
@@ -107,9 +107,9 @@ it("says once what the catalog has anew, also when the language changes then", a
     [CATALOG_MODE.key]: CATALOG_MODE.write("auto"),
   });
   later.catalog.ask();
-  await vi.waitFor(() =>
-    expect(later.catalog.locations()[0]?.name).toBe("Kesslerplatz"),
-  );
+  await expect
+    .poll(() => later.catalog.locations()[0]?.name)
+    .toBe("Kesslerplatz");
   server.serve(places("Keßlerplatz"));
   later.catalog.ask();
   const news = page.getByText(/aus dem Katalog aktualisiert|from the catalog/);

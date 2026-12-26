@@ -38,7 +38,7 @@ async function open(server: ReturnType<typeof createServer>) {
       }),
     "auto",
   );
-  await vi.waitFor(() => expect(server.asked).toContain("index.json"));
+  await expect.poll(() => server.asked).toContain("index.json");
   await settled();
   await page.getByRole("button", { name: "Öffnen" }).click();
   await expect.element(dialog).toBeVisible();
@@ -51,11 +51,9 @@ it("the catalog read again meanwhile neither closes it nor loads the file again"
   const { app, onStored } = await open(server);
   await expect.element(button("Übernehmen")).toBeDisabled();
   dispatchEvent(new Event("online"));
-  await vi.waitFor(() =>
-    expect(server.asked.filter((path) => path === "index.json")).toHaveLength(
-      2,
-    ),
-  );
+  await expect
+    .poll(() => server.asked.filter((path) => path === "index.json"))
+    .toHaveLength(2);
   await settled();
   await server.letGo();
   await button("Übernehmen").click();
@@ -96,11 +94,9 @@ it("the catalog gone while the file loads: it says that it did not come", async 
   await open(server);
   server.serve({});
   dispatchEvent(new Event("online"));
-  await vi.waitFor(() =>
-    expect(server.asked.filter((path) => path === "index.json")).toHaveLength(
-      2,
-    ),
-  );
+  await expect
+    .poll(() => server.asked.filter((path) => path === "index.json"))
+    .toHaveLength(2);
   await settled();
   await expect.element(dialog).toBeVisible();
   await server.letGo();

@@ -48,7 +48,7 @@ async function start() {
   const { app, server } = await open();
   await dialog.getByRole("textbox").fill("Mias Plan");
   await confirm.click();
-  await vi.waitFor(() => expect(server.asked).toContain(PATH));
+  await expect.poll(() => server.asked).toContain(PATH);
   return { app, server };
 }
 

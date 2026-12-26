@@ -1,5 +1,5 @@
 import { flush } from "solid-js";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import { lesson } from "~/lib/grid/testing";
@@ -39,9 +39,7 @@ describe.each([
       });
       await button(/^MA3/).click();
       await button(/^Neu verknüpfen/).click();
-      await vi.waitFor(() =>
-        expect(stored()).toBe("Blatt @[2026-10-22 10:00 MA3 SU]"),
-      );
+      await expect.poll(stored).toBe("Blatt @[2026-10-22 10:00 MA3 SU]");
       await expect.element(button(/^MA3/)).toHaveFocus();
     });
 
@@ -52,8 +50,8 @@ describe.each([
       });
       await button(/^MA3/).click();
       await button("Als Text behalten").click();
-      await vi.waitFor(() => expect(stored()).not.toContain("@"));
-      await vi.waitFor(() => expect(face()).toHaveFocus());
+      await expect.poll(stored).not.toContain("@");
+      await expect.poll(face).toHaveFocus();
       expect(face().tagName).toBe("DIV");
     });
 
@@ -153,14 +151,17 @@ it.each(["de", "en"] as const)(
     const words = document.createRange();
     words.selectNodeContents(reason.element());
     // The popup finds its place once more.
-    await vi.waitFor(() => {
-      const { top, bottom, left } = insert.getBoundingClientRect();
-      const field = address.element().getBoundingClientRect();
-      expect(top).toBeGreaterThan(field.bottom);
-      const popup = insert.closest("[data-popup]")!.getBoundingClientRect();
-      expect(bottom).toBeLessThan(popup.bottom);
-      expect(popup.bottom).toBeLessThan(390);
-      expect(words.getBoundingClientRect().right).toBeLessThan(left);
-    });
+    await expect
+      .poll(() => {
+        const { top, bottom, left } = insert.getBoundingClientRect();
+        const field = address.element().getBoundingClientRect();
+        const popup = insert.closest("[data-popup]")!.getBoundingClientRect();
+        return {
+          isBelowField: top > field.bottom,
+          isInPopup: bottom < popup.bottom && popup.bottom < 390,
+          isBesideReason: words.getBoundingClientRect().right < left,
+        };
+      })
+      .toEqual({ isBelowField: true, isInPopup: true, isBesideReason: true });
   },
 );

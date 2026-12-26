@@ -1,5 +1,5 @@
 import { flush } from "solid-js";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import {
@@ -62,11 +62,9 @@ describe("another tab writes", () => {
       flush();
     }
     await button("Einfügen").click();
-    await vi.waitFor(() =>
-      expect(stored()).toBe(
-        "und\neins\nsiehe [Plan](https://a.de/), bitte\ndreivier\nfünf",
-      ),
-    );
+    await expect
+      .poll(stored)
+      .toBe("und\neins\nsiehe [Plan](https://a.de/), bitte\ndreivier\nfünf");
   });
 
   it("while somebody has scrolled away from the caret to read", async () => {
@@ -102,7 +100,7 @@ describe("in a window of another size", () => {
       await frames();
       expect(area()).toHaveFocus();
       expect(area().selectionEnd).toBe(place);
-      await vi.waitFor(() => expect(isCaretSeen()).toBe(true));
+      await expect.poll(isCaretSeen).toBe(true);
     },
   );
 
@@ -165,8 +163,8 @@ it.each(["Aufgabe", "Link"])(
       await page.getByRole("textbox", { name: "Adresse" }).fill("a.de");
       await button("Einfügen").click();
     }
-    await vi.waitFor(() => expect(stored()).not.toBe(LONG));
-    await vi.waitFor(() => expect(isCaretSeen()).toBe(true));
+    await expect.poll(stored).not.toBe(LONG);
+    await expect.poll(isCaretSeen).toBe(true);
     expect(area()).toHaveFocus();
   },
 );
@@ -218,7 +216,7 @@ describe("somebody is led to a line", () => {
     await expect.element(page.getByText("Zeile 100")).not.toBeInTheDocument();
     await userEvent.keyboard("n");
     await userEvent.keyboard("{Escape}");
-    await vi.waitFor(() => expect(face().tagName).toBe("DIV"));
+    await expect.poll(() => face().tagName).toBe("DIV");
     expect(isLit()).toBe(false);
   });
 });
