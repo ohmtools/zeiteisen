@@ -83,7 +83,7 @@ export function LinkFields(props: { writer: Writer }) {
         </FieldError>
       </Field>
       <Button
-        class="self-end narrow:h-11"
+        class={["self-end narrow:h-11", { "short:-mt-6": isRefused() }]}
         disabled={isRefused()}
         onClick={insert}
       >

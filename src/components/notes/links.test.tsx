@@ -136,3 +136,31 @@ describe.each([
     ).toBeLessThanOrEqual(1);
   });
 });
+
+it.each(["de", "en"] as const)(
+  "on a phone turned sideways all of a refused link is in sight: %s",
+  async (language) => {
+    await openNotes("Blatt", { size: [844, 390] });
+    chooseLanguage(language);
+    flush();
+    await page.getByRole("button", { name: "Link" }).click();
+    const address = page.getByPlaceholder("https://");
+    await address.fill("x y");
+    await userEvent.keyboard("{Enter}");
+    const reason = page.getByText(/^(Nur Webadressen|Only web addresses)/);
+    await expect.element(reason).toBeVisible();
+    const insert = button(/^(Einfügen|Insert)$/).element();
+    const words = document.createRange();
+    words.selectNodeContents(reason.element());
+    // The popup finds its place once more.
+    await vi.waitFor(() => {
+      const { top, bottom, left } = insert.getBoundingClientRect();
+      const field = address.element().getBoundingClientRect();
+      expect(top).toBeGreaterThan(field.bottom);
+      const popup = insert.closest("[data-popup]")!.getBoundingClientRect();
+      expect(bottom).toBeLessThan(popup.bottom);
+      expect(popup.bottom).toBeLessThan(390);
+      expect(words.getBoundingClientRect().right).toBeLessThan(left);
+    });
+  },
+);
