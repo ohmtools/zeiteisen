@@ -46,6 +46,15 @@ for (const popup of POPUPS)
     expect(isSaid).toBe(false);
   });
 
+it("why a name is refused is spoken", async () => {
+  const app = renderApp(PROFILES, () => <ProfilePopups />);
+  app.open.show(POPUPS[0]!);
+  await dialog.getByLabelText("Name").fill("Plan B");
+  await expect
+    .element(dialog.getByRole("alert"))
+    .toHaveTextContent("Es gibt schon ein Profil mit diesem Namen.");
+});
+
 const FILLED = [profileOf("Plan A", [timetableOf("T", [classIn()])])];
 const MANAGE: Popup = {
   kind: "manageTimetable",
