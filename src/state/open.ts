@@ -10,7 +10,7 @@ import {
   stillOpen,
 } from "~/lib/grid/opened";
 import type { Module } from "~/lib/model/degree-programs";
-import type { Profile } from "~/lib/model/profile";
+import type { Profile, Timetable } from "~/lib/model/profile";
 import { createArea, createPanels } from "~/lib/ohmtools/open-state";
 import { currentStep } from "~/lib/ohmtools/steps";
 
@@ -45,14 +45,15 @@ export type Popup = { about?: About } & (
   | { kind: "import"; link?: string }
   // The settings' own, above them
   | { kind: "degreeProgramNames"; files: DegreeProgramFile[] }
-  | { kind: "ownDegreePrograms" }
+  /** `onEmptied`: the focus, as the row that opened it is gone */
+  | { kind: "ownDegreePrograms"; onEmptied: () => void }
   | { kind: "skill" }
   | { kind: "catalogAddress" }
   | { kind: "loadBackup"; backup: Backup }
   | { kind: "deleteData" }
   | { kind: "debugInfo" }
-  /** Whoever gets the link needs files along with it. */
-  | { kind: "sendFiles"; about: About; link: string }
+  /** Whoever gets the link needs these along with it. */
+  | { kind: "sendFiles"; about: About; link: string; timetables: Timetable[] }
   | { kind: "calendarSpan"; about: About }
   /**
    * The form: for a new class or, with `entry`, for one there is. It asks first by itself. `onStored` puts

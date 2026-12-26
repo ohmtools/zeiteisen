@@ -1,5 +1,6 @@
 import { onSettled } from "solid-js";
 
+import { ExportPopups } from "~/components/export/export-popups";
 import { GroupsPanel } from "~/components/groups/groups-panel";
 import { CopyDialog } from "~/components/lesson/copy-dialog";
 import { LessonPopup } from "~/components/lesson/lesson-popup";
@@ -24,6 +25,7 @@ export default function Later() {
       <NotesPanel />
       <Settings />
       <ProfileMenu />
+      <ExportPopups />
       <LessonPopup />
       <CopyDialog />
       <UpdatePopup />
