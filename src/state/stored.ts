@@ -1,6 +1,6 @@
 import { type Accessor, createRoot, createSignal, onCleanup } from "solid-js";
 
-import { onOtherText, readText, storeText, storeTogether } from "~/lib/device";
+import { onOtherText, readText, storeTogether } from "~/lib/device";
 import { shared } from "~/lib/shared";
 import type { Form } from "~/lib/storage";
 
@@ -24,25 +24,24 @@ export interface Stored<T> {
   isRefused: Accessor<boolean>;
 }
 
-/** What the browser refused to store, under its keys */
-let held: ReadonlyMap<string, string> = new Map();
+type Texts = Readonly<Record<string, string>>;
+/** What the browser refused to store, each time what was to be stored together */
+let held: readonly Texts[] = [];
 const [unstored, setUnstored] = createRoot(() => createSignal(held));
-
-function hold(key: string, text: string | undefined) {
-  if (held.get(key) === text) return;
-  const next = new Map(held);
-  if (text === undefined) next.delete(key);
-  else next.set(key, text);
-  held = next;
-  setUnstored(next);
-}
+const hold = (texts: readonly Texts[]) => {
+  held = texts;
+  setUnstored(texts);
+};
+const without = (key: string, texts: Texts): Texts =>
+  Object.fromEntries(Object.entries(texts).filter(([one]) => one !== key));
+const isHeld = (key: string) => held.some((texts) => key in texts);
 
 /** Something is in this tab only: it must not be loaded anew by itself. */
-export const hasUnstored = () => unstored().size > 0;
+export const hasUnstored = () => unstored().length > 0;
 
 /** What this tab has under a key, stored or not */
 export const heldText = (key: string): string | null =>
-  held.get(key) ?? readText(key);
+  held.find((texts) => key in texts)?.[key] ?? readText(key);
 
 const [isRefusing, setRefusing] = createRoot(() => createSignal(false));
 /** The last write was refused. It is said once, each time this begins. */
@@ -56,21 +55,27 @@ function askToKeep() {
   void navigator.storage?.persist?.().catch(() => {});
 }
 
-/** Several values at once: all of them are stored or none. */
+/** Several values at once: all of them are stored or none, also when there is room again later. */
 export function changeTogether(...steps: Step[]): boolean {
   const changes = steps.filter(({ isChange }) => isChange);
   if (!changes.length) return true;
-  const isStored = storeTogether(
+  const isTouched = (texts: Texts) => changes.some(({ key }) => key in texts);
+  const texts: Texts = Object.assign(
+    {},
+    ...held.filter(isTouched),
     Object.fromEntries(changes.map(({ key, text }) => [key, text])),
+  );
+  const others = held.filter((texts) => !isTouched(texts));
+  const isStored = storeTogether(texts);
+  hold(
+    isStored
+      ? others.filter((texts) => !storeTogether(texts))
+      : [...others, texts],
   );
   for (const { settle } of changes) settle(isStored);
   setRefusing(!isStored);
-  if (!isStored) return false;
-  // There may be room again for what was refused before.
-  for (const [key, text] of held)
-    if (storeText(key, text)) hold(key, undefined);
-  askToKeep();
-  return true;
+  if (isStored) askToKeep();
+  return isStored;
 }
 
 /**
@@ -94,8 +99,14 @@ export function createStored<T>(
     const found = readText(key);
     if (found === text) return;
     text = found;
-    if (held.has(key)) setRefusing(false);
-    hold(key, undefined);
+    if (isHeld(key)) {
+      setRefusing(false);
+      hold(
+        held
+          .map((texts) => without(key, texts))
+          .filter((texts) => Object.keys(texts).length > 0),
+      );
+    }
     show(shared(now, adopt(now, read(found))));
   };
   onCleanup(onOtherText(key, look));
@@ -107,10 +118,9 @@ export function createStored<T>(
     return {
       key,
       text: written,
-      isChange: next !== now || held.has(key),
+      isChange: next !== now || isHeld(key),
       settle: (isStored) => {
         if (isStored) text = written;
-        hold(key, isStored ? undefined : written);
         show(next);
       },
     };
@@ -119,6 +129,6 @@ export function createStored<T>(
     value,
     change: (next) => changeTogether(step(next)),
     step,
-    isRefused: () => unstored().has(key),
+    isRefused: () => unstored().some((texts) => key in texts),
   };
 }

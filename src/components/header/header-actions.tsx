@@ -1,7 +1,7 @@
 import { Layers, Lock, LockOpen, Settings, StickyNote } from "@lucide/solid";
 import { Show } from "solid-js";
 
-import { IconButton } from "~/components/ohmtools/icon-button";
+import { FirstIconButton } from "~/components/first/buttons";
 import { createStep } from "~/lib/ohmtools/steps";
 import header from "~/lib/texts/header.json";
 import { useApp } from "~/state/app";
@@ -14,9 +14,8 @@ export function LockButton() {
   const { profiles } = useApp();
   const isLocked = () => profiles.open().isLocked;
   return (
-    <IconButton
+    <FirstIconButton
       name={text(isLocked() ? "unlockProfile" : "lockProfile")}
-      variant="ghost"
       class={isLocked() ? "bg-accent" : ""}
       onClick={() =>
         void profiles.change((profile) => ({
@@ -28,21 +27,20 @@ export function LockButton() {
       <Show when={isLocked()} fallback={<LockOpen />}>
         <Lock />
       </Show>
-    </IconButton>
+    </FirstIconButton>
   );
 }
 
 export function SettingsButton() {
   const { settings } = useApp().open;
   return (
-    <IconButton
+    <FirstIconButton
       name={text("settings")}
-      variant="ghost"
       aria-pressed={settings.open() ? "true" : "false"}
       onClick={settings.toggle}
     >
       <Settings />
-    </IconButton>
+    </FirstIconButton>
   );
 }
 
@@ -54,21 +52,16 @@ export function HeaderActions() {
       <Show when={step() === "narrow"}>
         <LockButton />
       </Show>
-      <IconButton
-        {...panels.button("groups")}
-        name={text("groups")}
-        variant="ghost"
-      >
+      <FirstIconButton {...panels.button("groups")} name={text("groups")}>
         <Layers />
-      </IconButton>
-      <IconButton
+      </FirstIconButton>
+      <FirstIconButton
         {...panels.button("notes")}
         name={text("notes")}
-        variant="ghost"
         aria-keyshortcuts={step() === "narrow" ? undefined : "n"}
       >
         <StickyNote />
-      </IconButton>
+      </FirstIconButton>
       <SettingsButton />
     </>
   );

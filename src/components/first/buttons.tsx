@@ -1,0 +1,86 @@
+import { createMediaQuery } from "@solid-primitives/media";
+import { type ComponentProps, Dynamic, type JSX } from "@solidjs/web";
+import { createSignal, merge, omit } from "solid-js";
+
+import { LatePlace } from "~/components/ohmtools/late-place";
+import type { ButtonProps } from "~/components/ui/button";
+import { late } from "~/lib/ohmtools/late";
+import { QUERIES } from "~/lib/ohmtools/steps";
+
+/**
+ * The classes that the design's `Button` puts together, held by the test. `Button` itself brings cva and
+ * tailwind-merge along, 13 kB for the first load.
+ */
+const ALL =
+  "group/button rounded-md border border-transparent bg-clip-padding text-sm font-medium focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg:not([class*='size-'])]:size-4 inline-flex max-w-full shrink-0 items-center justify-center transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 aria-pressed:bg-accent aria-pressed:hover:bg-accent dark:aria-pressed:bg-accent dark:aria-pressed:hover:bg-accent [&_svg]:pointer-events-none [&_svg]:shrink-0";
+const LOOKS = {
+  ghost:
+    "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+  default: "bg-primary text-primary-foreground hover:bg-primary/80",
+  secondary:
+    "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+};
+const TEXT =
+  "h-fit min-h-9 gap-1.5 px-2.5 py-1.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2";
+const ICON = "size-9";
+
+/** `class` is added and not merged: nothing in it may contradict the button's own */
+type Props = Omit<ComponentProps<"button">, "class"> & { class?: string };
+
+export const FirstButton = (props: Props & { look?: keyof typeof LOOKS }) => (
+  <button
+    type="button"
+    data-slot="button"
+    {...omit(props, "look")}
+    class={[ALL, LOOKS[props.look ?? "ghost"], TEXT, props.class]}
+  />
+);
+
+const parts = late(() => import("~/components/ohmtools/icon-button-tip"));
+
+/** The design's `IconButton`: its name as a tooltip where there is a mouse */
+export function FirstIconButton(
+  props: Omit<Props, "children" | "aria-label"> & {
+    name: string;
+    /** Says more than the name, such as the key that does the same */
+    tip?: string;
+    children: JSX.Element;
+  },
+) {
+  const button = omit(props, "name", "tip", "children");
+  const hover = createMediaQuery(QUERIES.hover);
+  const [tipped, setTipped] = createSignal<ButtonProps>(
+    {},
+    { ownedWrite: true },
+  );
+  const both = merge(button, () => tipped(), {
+    // Both may come later than the button.
+    get ref() {
+      return [props.ref, tipped().ref];
+    },
+  });
+  const forTip = omit(button, "ref");
+  return (
+    <>
+      <button
+        type="button"
+        data-slot="button"
+        {...both}
+        aria-label={props.name}
+        class={[ALL, LOOKS.ghost, ICON, props.class]}
+      >
+        {props.children}
+      </button>
+      <LatePlace>
+        <Dynamic
+          component={hover() ? parts()?.Tip : undefined}
+          {...forTip}
+          tip={props.tip ?? props.name}
+          renderTrigger={(trigger: ButtonProps) =>
+            void setTipped(() => trigger)
+          }
+        />
+      </LatePlace>
+    </>
+  );
+}

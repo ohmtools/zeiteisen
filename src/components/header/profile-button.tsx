@@ -1,6 +1,6 @@
 import { ChevronsUpDown } from "@lucide/solid";
 
-import { Button } from "~/components/ui/button";
+import { FirstButton } from "~/components/first/buttons";
 import header from "~/lib/texts/header.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
@@ -12,9 +12,8 @@ export function ProfileButton() {
   const { open, profiles } = useApp();
   const isOpen = () => open.popup()?.kind === "profiles";
   return (
-    <Button
-      variant="ghost"
-      class="-ml-2 min-w-0 shrink gap-2 px-2 compact:max-w-56 wide:max-w-80 short:max-w-28"
+    <FirstButton
+      class="-ml-2 min-w-0 shrink! px-2! compact:max-w-56 wide:max-w-80 short:max-w-28"
       aria-label={text("profileMenu", { name: profiles.open().name })}
       aria-haspopup="dialog"
       aria-expanded={isOpen() ? "true" : "false"}
@@ -26,6 +25,6 @@ export function ProfileButton() {
     >
       <span class="truncate font-semibold">{profiles.open().name}</span>
       <ChevronsUpDown class="text-muted-foreground" />
-    </Button>
+    </FirstButton>
   );
 }
