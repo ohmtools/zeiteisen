@@ -70,20 +70,23 @@ test.describe("in English", () => {
   });
 });
 
-test("a language the browser refuses to store changes nothing and says so", async ({
+test("a language the browser refuses to store holds in this tab, which says so", async ({
   app,
   page,
 }) => {
+  test.skip(!!process.env.OLD, "it refuses the language, too");
   await app.open({ profiles: [PLAN_A] });
   await app.button("Einstellungen").click();
   await refuse(page, { write: ["*"] });
   await app.tab("English").click();
   await expect(
-    app.toasts.getByText(
-      "Dein Browser hat das Speichern der Sprache abgelehnt, sie bleibt, wie sie ist.",
+    page.getByText(
+      "Your browser refused to save the change; it will be gone after a reload.",
     ),
   ).toBeVisible();
-  await expect(app.tab("Deutsch")).toHaveAttribute("aria-selected", "true");
+  await expect(app.tab("English")).toHaveAttribute("aria-selected", "true");
+  await expect(popup(app, "Settings")).toBeVisible();
+  expect(await app.stored("PARAGLIDE_LOCALE")).toBeNull();
 });
 
 test("the skill is a ZIP that comes with the app", async ({ app, page }) => {
