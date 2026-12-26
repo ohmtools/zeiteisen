@@ -1,3 +1,5 @@
+import type { Page } from "@playwright/test";
+
 import { expect, test, WITHOUT_MOTION, type App } from "./app";
 import { BEI3, DATES, dated, profile, subject, weekly } from "./data";
 import {
@@ -142,6 +144,88 @@ test.describe("a phone turned sideways", () => {
     await app.button("Zur Woche ab 9.11.").click();
     await expect(app.block("SEM")).toBeVisible();
   });
+});
+
+test.describe("where the hours do not all fit, today's open", () => {
+  test.use({ viewport: TURNED });
+  test.skip(!!process.env.OLD, "the old ones open at the top");
+
+  const classAt = (name: string, times: string) =>
+    subject(name, { repeat: weekly("wednesday", "A", times) });
+  const DAY = plan([
+    classAt("FRUEH", "08:00–09:30"),
+    classAt("MITTE", "11:00–12:30"),
+    classAt("NEBEN", "10:00–12:30"),
+  ]);
+  const at = (page: Page, time: string) =>
+    page.clock.setFixedTime(`2026-10-21T${time}:00+02:00`);
+  /** Where 08:00 stands in a grid that is not scrolled */
+  const TOP = 102;
+  const expectFirst = async (app: App, name: string) =>
+    expect(
+      (await resting(app.block(name))).y - (await resting(app.grid)).y,
+    ).toBeCloseTo(TOP, -0.5);
+
+  test("at the class that runs, of several the one that began last", async ({
+    app,
+    page,
+  }) => {
+    await at(page, "11:30");
+    await app.open({ profiles: DAY });
+    await expectFirst(app, "MITTE");
+  });
+
+  test("at the next one between two", async ({ app, page }) => {
+    await at(page, "09:40");
+    await app.open({ profiles: DAY });
+    await expectFirst(app, "NEBEN");
+  });
+
+  test("at the top once none is left", async ({ app, page }) => {
+    await at(page, "12:30");
+    await app.open({ profiles: DAY });
+    await expectFirst(app, "FRUEH");
+  });
+
+  test("at the top in “Allgemein”", async ({ app, page }) => {
+    await page.clock.setFixedTime("2026-09-16T11:30:00+02:00");
+    await app.open({ profiles: DAY });
+    await expect(app.tab("Allgemein")).toHaveAttribute("aria-selected", "true");
+    await expectFirst(app, "FRUEH");
+  });
+
+  test("in the first picture, and nothing moves after it", async ({
+    app,
+    page,
+  }) => {
+    await at(page, "11:30");
+    await page.addInitScript(() => {
+      const seen: number[] = [];
+      Object.assign(window, { seen });
+      const look = () => {
+        const block = [...document.querySelectorAll("button")].find((one) =>
+          one.textContent?.startsWith("MITTE"),
+        );
+        if (block) seen.push(block.getBoundingClientRect().top);
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    await app.open({ profiles: DAY });
+    await expectFirst(app, "MITTE");
+    const seen = await page.evaluate(
+      () => (window as unknown as { seen: number[] }).seen,
+    );
+    expect(new Set(seen).size).toBe(1);
+  });
+});
+
+test("where all hours fit, they stand still", async ({ app, page }) => {
+  await page.setViewportSize(DESKTOP);
+  await page.clock.setFixedTime("2026-10-21T14:30:00+02:00");
+  await app.open({ profiles: PLAN_A });
+  await expect(hour(app, "08:00")).toBeInViewport({ ratio: 1 });
+  await expect(hour(app, "19:00")).toBeInViewport({ ratio: 1 });
 });
 
 test.describe("a touch screen with the whole week", () => {

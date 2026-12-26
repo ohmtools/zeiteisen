@@ -65,8 +65,8 @@ export function FirstTabs<Value extends string>(props: {
               <span
                 aria-hidden="true"
                 class={[
-                  "absolute -inset-px -z-10 border border-transparent",
-                  isPicked() ? props.markClass : "",
+                  "absolute inset-0 -z-10",
+                  isPicked() && props.markClass,
                 ]}
               />
               {props.children(value)}

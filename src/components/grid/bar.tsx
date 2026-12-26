@@ -57,9 +57,9 @@ export function Bar() {
 const LIST =
   "rounded-lg bg-muted p-[3px] text-muted-foreground narrow:grid narrow:w-full narrow:auto-cols-[minmax(0,auto)] narrow:grid-flow-col compact:inline-flex compact:h-9 compact:items-center";
 const TAB =
-  "inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 narrow:min-w-0 transition-[color,box-shadow] outline-none hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-selected:text-foreground dark:text-muted-foreground dark:hover:text-foreground dark:aria-selected:text-foreground";
+  "inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center rounded-md px-[calc(0.5rem+1px)] text-sm font-medium whitespace-nowrap text-foreground/60 narrow:min-w-0 transition-[color,box-shadow] outline-none hover:text-foreground focus-visible:inset-ring focus-visible:inset-ring-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-selected:text-foreground dark:text-muted-foreground dark:hover:text-foreground dark:aria-selected:text-foreground";
 const MARK =
-  "rounded-md bg-background shadow-sm dark:border-input dark:bg-input/30";
+  "rounded-md border border-transparent bg-background shadow-sm dark:border-input dark:bg-input/30";
 
 const VIEWS = { week: "viewWeek", general: "viewGeneral" } as const;
 
