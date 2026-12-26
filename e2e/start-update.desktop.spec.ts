@@ -150,7 +150,7 @@ test("an app left open asks for a new version after an hour, when it is looked a
   await showsPlan(app);
   await expect(app.button("Einstellungen")).toBeEnabled();
   await lookForUpdate(page);
-  // `updates.test.ts` counts: WebKit now and then asks by itself, too.
+  // The design counts in `updates.test.ts`: WebKit now and then asks by itself, too.
   const asked = () => site.requests.filter((path) => path === "/sw.js").length;
   const before = asked();
   await comeBackAt(app, "2026-10-21T11:05:00+02:00");
