@@ -1,4 +1,4 @@
-import { beforeEach, expect, it } from "vitest";
+import { beforeEach, expect, it, onTestFinished } from "vitest";
 import { page } from "vitest/browser";
 
 import { GroupsPanel } from "./groups-panel";
@@ -44,4 +44,25 @@ it("a dashed line is around a group that is partly on, and around no other", asy
     const { borderTopStyle, borderTopColor } = getComputedStyle(cell(name));
     expect([borderTopStyle, borderTopColor]).toEqual([style, color]);
   }
+});
+
+it("a group is as high as its line of text with large letters, too", async () => {
+  const root = document.documentElement;
+  root.style.fontSize = "32px";
+  onTestFinished(() => void root.style.removeProperty("font-size"));
+  const app = renderApp(
+    {
+      profiles: [
+        profile("Plan A", [timetable("A", [lesson("MA3", { group: "3.1" })])]),
+      ],
+    },
+    () => <GroupsPanel />,
+  );
+  app.open.panels.show("groups");
+  const cell = page.getByRole("button", { name: "3.1", exact: true });
+  await expect.element(cell).toBeVisible();
+  const { lineHeight } = getComputedStyle(cell.element());
+  expect(cell.element().clientHeight).toBeGreaterThanOrEqual(
+    parseFloat(lineHeight),
+  );
 });

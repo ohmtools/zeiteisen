@@ -122,7 +122,7 @@ function RulerCell(props: { timetable: string; cell: Cell }) {
         onFocus={() => button.matches(":focus-visible") && point()}
         onBlur={() => picks.point(undefined)}
         class={[
-          "flex h-[30px] w-full items-center justify-center rounded-md border outline-none transition-all duration-200 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95",
+          "flex h-7.5 w-full items-center justify-center rounded-md border outline-none transition-all duration-200 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95",
           props.cell.group && "font-mono",
           LOOK[props.cell.share],
           { "opacity-40": isEmpty() },
