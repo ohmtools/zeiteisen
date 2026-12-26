@@ -1,7 +1,7 @@
 import { type Line, startsOf } from "~/lib/notes/read";
 
 /** On each piece of a line in the reading view; the lines are its children. */
-const PIECE = "[data-piece]";
+export const PIECE = "[data-piece]";
 
 /** Of a piece: its line and its place in there */
 export interface Spot {

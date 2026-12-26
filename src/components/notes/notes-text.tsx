@@ -26,6 +26,7 @@ import {
   sightOf,
   writtenLine,
 } from "./caret";
+import { copiedText } from "./copied";
 import { placeOfPress } from "./pressed";
 import { Lines } from "./reading-view";
 import type { Writer } from "./writer";
@@ -129,6 +130,14 @@ export function NotesText(props: { writer: Writer }) {
     write({ from: place, to: place }, y);
   }
 
+  function copy(event: ClipboardEvent) {
+    event.clipboardData!.setData(
+      "text/plain",
+      copiedText(view, notes.lines(), getSelection()!),
+    );
+    event.preventDefault();
+  }
+
   function leave(event: KeyboardEvent) {
     // 229: it belongs to the list of an input method.
     if (event.key !== "Escape" || event.isComposing || event.keyCode === 229)
@@ -172,6 +181,7 @@ export function NotesText(props: { writer: Writer }) {
           aria-multiline="true"
           tabindex={0}
           onKeyUp={({ key }) => key === "Tab" && write()}
+          onCopy={copy}
           class={FACE}
         >
           <Lines lit={lit()} />

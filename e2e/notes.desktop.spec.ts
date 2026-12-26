@@ -1,6 +1,6 @@
 import { expect, WITHOUT_MOTION } from "./app";
 import { SUBJECTS } from "./data";
-import { CLASS, later, plan, test } from "./notes";
+import { CLASS, CONTROL, later, placeOf, plan, test } from "./notes";
 
 test.use(WITHOUT_MOTION);
 
@@ -102,6 +102,73 @@ test("text can be marked in the view without writing", async ({
     await page.evaluate(() => String(getSelection()).length),
   ).toBeGreaterThan(2);
   await notes.isRead();
+});
+
+test.describe("text copied out of the view", () => {
+  const TEXT = [
+    "eins zwei",
+    "",
+    "# Kopf",
+    `vor ${CLASS} nach @[MA3 SU]`,
+    "- [ ] tun, [Plan](https://example.org/plan)",
+    "",
+    "Ende",
+  ];
+  const SHOWN = [
+    "eins zwei",
+    "",
+    "Kopf",
+    "vor MA3 Ue 2.1, Di 27.10. 10:00 nach MA3 SU",
+    "tun, Plan",
+    "",
+    "Ende",
+  ];
+
+  test("says every line and class that was marked", async ({ notes, page }) => {
+    await notes.open(TEXT.join("\n"));
+    await notes.text.evaluate((view) =>
+      getSelection()!.selectAllChildren(view),
+    );
+    await page.keyboard.press(`${CONTROL}+c`);
+    await notes.write("\n");
+    await page.keyboard.press(`${CONTROL}+v`);
+    await notes.expectStored([...TEXT, ...SHOWN].join("\n"));
+  });
+
+  test("is one line after three clicks", async ({ notes, page }) => {
+    await notes.open("eins zwei\ndrei");
+    const { left, y } = await placeOf(notes, "zwei");
+    await page.mouse.click(left + 1, y, { clickCount: 3 });
+    await page.keyboard.press(`${CONTROL}+c`);
+    await notes.write("\n");
+    await page.keyboard.press(`${CONTROL}+v`);
+    await notes.expectStored("eins zwei\ndrei\neins zwei");
+  });
+
+  test("holds no more of a line than was marked with the mouse", async ({
+    notes,
+    page,
+  }) => {
+    await notes.open(TEXT.join("\n"));
+    const from = await placeOf(notes, "zwei");
+    const to = await placeOf(notes, "nach");
+    await page.mouse.move(from.left + 1, from.y);
+    await page.mouse.down();
+    await page.mouse.move(to.right, to.y, { steps: 5 });
+    await page.mouse.up();
+    await page.keyboard.press(`${CONTROL}+c`);
+    await notes.write("\n");
+    await page.keyboard.press(`${CONTROL}+v`);
+    await notes.expectStored(
+      [
+        ...TEXT,
+        "zwei",
+        "",
+        "Kopf",
+        "vor MA3 Ue 2.1, Di 27.10. 10:00 nach",
+      ].join("\n"),
+    );
+  });
 });
 
 test("a web link opens beside the app and does not begin to write", async ({

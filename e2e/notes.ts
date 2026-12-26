@@ -157,6 +157,24 @@ export class Notes {
   }
 }
 
+/** The place of a word in the view, for a press on it */
+export const placeOf = async (notes: Notes, word: string) => {
+  const box = await notes.text.evaluate((view, word) => {
+    const walker = document.createTreeWalker(view, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const at = walker.currentNode.textContent!.indexOf(word);
+      if (at < 0) continue;
+      const range = document.createRange();
+      range.setStart(walker.currentNode, at);
+      range.setEnd(walker.currentNode, at + word.length);
+      const { left, right, top, bottom } = range.getBoundingClientRect();
+      return { left, right, y: (top + bottom) / 2 };
+    }
+    throw new Error(`no ${word}`);
+  }, word);
+  return box;
+};
+
 export const test = base.extend<{ notes: Notes }>({
   catalog: CATALOG,
   notes: async ({ app }, provide) => provide(new Notes(app)),

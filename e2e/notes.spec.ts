@@ -1,25 +1,15 @@
 import { expect, WITHOUT_MOTION } from "./app";
-import { CLASS, CONTROL, otherTab, plan, test, type Notes } from "./notes";
+import {
+  CLASS,
+  CONTROL,
+  otherTab,
+  placeOf,
+  plan,
+  test,
+  type Notes,
+} from "./notes";
 
 test.use(WITHOUT_MOTION);
-
-/** The place of a word in the view, for a press on it */
-const placeOf = async (notes: Notes, word: string) => {
-  const box = await notes.text.evaluate((view, word) => {
-    const walker = document.createTreeWalker(view, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) {
-      const at = walker.currentNode.textContent!.indexOf(word);
-      if (at < 0) continue;
-      const range = document.createRange();
-      range.setStart(walker.currentNode, at);
-      range.setEnd(walker.currentNode, at + word.length);
-      const { left, right, top, bottom } = range.getBoundingClientRect();
-      return { left, right, y: (top + bottom) / 2 };
-    }
-    throw new Error(`no ${word}`);
-  }, word);
-  return box;
-};
 
 const pressAt = (notes: Notes, x: number, y: number) =>
   notes.app.phone
