@@ -106,7 +106,8 @@ test.describe("the first visit", () => {
   }) => {
     await app.open();
     await expect(welcome(app)).toBeVisible();
-    await expect(app.button("Einstellungen")).toBeEnabled();
+    // The key belongs to a part that comes right after the first picture.
+    await page.waitForLoadState("networkidle");
     await page.keyboard.press("n");
     await app.notes.fill("Rückmeldung");
     await expect.poll(() => app.stored("tt.notes.v1")).toBe('"Rückmeldung"');

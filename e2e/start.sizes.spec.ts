@@ -76,10 +76,11 @@ for (const { viewport, ...device } of [
         const leave = async () => {
           if (!isWide) await app.button(say.leave).tap();
         };
+        // By key: right after `leave` a press at the same place would count as the second half of a double one.
         const open = async (name: string) => {
           const button = app.button(name);
           if ((await button.getAttribute("aria-pressed")) !== "true")
-            await app.press(button);
+            await button.press("Enter");
         };
         const inside = { ratio: 1 };
 
@@ -122,8 +123,12 @@ for (const { viewport, ...device } of [
 
 test.describe("the header", () => {
   const { say } = GERMAN;
+  /** Not the heading, which only screen readers have */
   const showsName = (page: Page) =>
-    page.getByRole("banner").getByText("Zeiteisen", { exact: true });
+    page
+      .getByRole("banner")
+      .getByText("Zeiteisen", { exact: true })
+      .and(page.locator(":not(h1)"));
 
   for (const { viewport, height, name } of [
     { viewport: NARROW, height: 57, name: false },
