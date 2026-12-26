@@ -1,6 +1,6 @@
 {
   "name": "zeiteisen",
-  "version": "2.3.218",
+  "version": "2.3.219",
   "private": true,
   "license": "BSD-3-Clause",
   "type": "module",
@@ -12,6 +12,9 @@
     "test": "vitest",
     "test:e2e": "NODE_ENV=development vite build --mode development && playwright test",
     "icons": "bun scripts/app-icons.mjs",
+    "catalog": "bun scripts/catalog.ts",
+    "catalog-remote": "bun scripts/catalog-remote.ts",
+    "skill": "bun scripts/skill-zip.ts",
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
