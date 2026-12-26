@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-export interface Case<Given, Expected> {
+interface Case<Given, Expected> {
   name: string;
   given: Given;
   expected: Expected;

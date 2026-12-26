@@ -1,7 +1,7 @@
 import { onSettled } from "solid-js";
 
 import { ExportPopups } from "~/components/export/export-popups";
-import { LateGrid } from "~/components/grid/late";
+import { GridPopups } from "~/components/grid/grid-popups";
 import { GroupsPanel } from "~/components/groups/groups-panel";
 import { ImportPopup } from "~/components/import/import-popup";
 import { LessonPopups } from "~/components/lesson/lesson-popups";
@@ -39,7 +39,7 @@ export default function Later() {
       <ExportPopups />
       <ImportPopup />
       <LessonPopups />
-      <LateGrid />
+      <GridPopups />
     </LaterContext>
   );
 }

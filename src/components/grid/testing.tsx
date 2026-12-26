@@ -8,7 +8,7 @@ import type { SemesterEvent } from "~/lib/model/semester";
 import { profile, SEMESTER, timetable } from "~/lib/model/testing";
 import { type App, AppContext, createApp } from "~/state/app";
 import { Grid } from "./grid";
-import { LateGrid } from "./late";
+import { GridPopups } from "./grid-popups";
 import { shownBlocks } from "./shown-blocks";
 
 /** Text has another width in the font that is still on its way. */
@@ -68,7 +68,7 @@ export async function openWhole(
   const app = renderApp(await storedOf(lessons, given), () => (
     <>
       <Grid />
-      <LateGrid />
+      <GridPopups />
     </>
   ));
   await drawn();

@@ -6,7 +6,7 @@ import { ModuleDialog } from "./module-dialog";
 
 const picker = late(() => import("./week-picker"));
 
-export const LateGrid = () => (
+export const GridPopups = () => (
   <>
     <Details />
     <AllDayList />
