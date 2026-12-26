@@ -313,6 +313,31 @@ test("a locked profile offers no way to write a class", async ({ app }) => {
   await expect(app.button("Termin kopieren")).toHaveCount(0);
 });
 
+test.describe("a form whose code does not come", () => {
+  test.use({ expectedErrors: /Failed to load resource/ });
+
+  test("opens neither then nor later by itself, but with the next press", async ({
+    app,
+    editor,
+    context,
+  }) => {
+    await app.open({ profiles: [profile("Plan A", [OWN])] });
+    await app.openPanel("Gruppen");
+    const code = "**/assets/*.js";
+    await context.route(code, (route) => route.abort());
+    await editor.openAdd();
+    await expect(app.toasts.getByText(/^Ein Teil der App/)).toBeVisible();
+    await expect(app.dialog).toHaveCount(0);
+
+    const comes = app.page.waitForResponse(code);
+    await context.unroute(code);
+    await (await comes).finished();
+    // An open form would keep the press from the grid.
+    await editor.edit(app.block("MA3 SU"));
+    await expect(editor.form).toHaveAccessibleName("Termin bearbeiten");
+  });
+});
+
 test.describe("another tab", () => {
   const LOCKED = profile("Plan A", [OWN], true);
   const RENAMED = profile("Plan A", [{ ...OWN, name: "Meine" }]);

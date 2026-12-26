@@ -10,6 +10,7 @@ import {
   Show,
 } from "solid-js";
 
+import type { PopupProps } from "~/components/late-popup";
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
 import { Button } from "~/components/ui/button";
 import { differencesOf, linesOf, titleOf } from "~/lib/differences";
@@ -32,7 +33,6 @@ import timesLate from "~/lib/texts/time-late.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
-import type { PopupOf } from "~/state/open";
 
 const text = textsOf(classes);
 const say = {
@@ -46,16 +46,7 @@ interface Came {
 }
 
 /** Says what the catalog's new version of a timetable changes. */
-export function UpdatePopup() {
-  const popup = useApp().open.popupOf("update");
-  return (
-    <Show when={popup.last()} keyed>
-      {(one) => <UpdateDialog popup={one} isOpen={popup.isOpen()} />}
-    </Show>
-  );
-}
-
-function UpdateDialog(props: { popup: PopupOf<"update">; isOpen: boolean }) {
+export function UpdateDialog(props: PopupProps<"update">) {
   const { open, profiles } = useApp();
   const { catalog, notes } = useLater();
   const { about, onStored } = props.popup;

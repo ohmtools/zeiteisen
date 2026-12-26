@@ -11,21 +11,25 @@ export interface PopupProps<Kind extends PopupKind> {
   isOpen: boolean;
 }
 
-/** The popup of one kind: its code comes with the first press, and it is made anew for each opening. */
-export function LatePopup<Kind extends PopupKind>(props: {
-  kind: Kind;
-  part: () => Component<PopupProps<Kind>> | undefined;
-}) {
-  const { popupOf, hide } = useApp().open;
-  const popup = popupOf(props.kind);
+/** Closes what was asked for and did not load. */
+export function hideMissed(isMissing: () => boolean) {
+  const { hide } = useApp().open;
   // `App` says so. The next press asks again, and nothing opens long after it.
-  const isMissing = () => popup.isOpen() && !props.part();
   createEffect(
     () => ({ missed: missed(), isMissing: isMissing() }),
     (now, before) => {
       if (before && now.missed !== before.missed && now.isMissing) hide();
     },
   );
+}
+
+/** The popup of one kind: its code comes with the first press, and it is made anew for each opening. */
+export function LatePopup<Kind extends PopupKind>(props: {
+  kind: Kind;
+  part: () => Component<PopupProps<Kind>> | undefined;
+}) {
+  const popup = useApp().open.popupOf(props.kind);
+  hideMissed(() => popup.isOpen() && !props.part());
   return (
     <Show when={popup.last()} keyed>
       {(opened) => (

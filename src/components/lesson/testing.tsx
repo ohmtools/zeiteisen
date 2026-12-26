@@ -8,9 +8,9 @@ import { CATALOG_MODE, PROFILES } from "~/lib/storage";
 import { type App, AppContext, createApp } from "~/state/app";
 import { chooseLanguage } from "~/state/language";
 import { createLater, LaterContext } from "~/state/later";
-import { CopyDialog } from "./copy-dialog";
-import { LessonPopup } from "./lesson-popup";
-import { UpdatePopup } from "./update-popup";
+// Fetched before the first test, not within its time
+import "./lesson-dialogs";
+import { LessonPopups } from "./lesson-popups";
 
 /** Mondays, 08:00 to 09:30 */
 export const lesson = (name: string, rest: Partial<Lesson> = {}): Lesson => ({
@@ -66,9 +66,7 @@ export function renderDialogs(
             <button type="button" onClick={() => press(app)}>
               Öffnen
             </button>
-            <LessonPopup />
-            <CopyDialog />
-            <UpdatePopup />
+            <LessonPopups />
           </LaterContext>
         </AppShell>
       </AppContext>

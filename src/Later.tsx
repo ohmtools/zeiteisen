@@ -4,9 +4,7 @@ import { ExportPopups } from "~/components/export/export-popups";
 import { LateGrid } from "~/components/grid/late";
 import { GroupsPanel } from "~/components/groups/groups-panel";
 import { ImportPopup } from "~/components/import/import-popup";
-import { CopyDialog } from "~/components/lesson/copy-dialog";
-import { LessonPopup } from "~/components/lesson/lesson-popup";
-import { UpdatePopup } from "~/components/lesson/update-popup";
+import { LessonPopups } from "~/components/lesson/lesson-popups";
 import { NotesPanel } from "~/components/notes/notes-panel";
 import { PickerPopup } from "~/components/picker/picker-popup";
 import { ProfileMenu } from "~/components/profiles/profile-menu";
@@ -37,9 +35,7 @@ export default function Later() {
       <PickerPopup />
       <ExportPopups />
       <ImportPopup />
-      <LessonPopup />
-      <CopyDialog />
-      <UpdatePopup />
+      <LessonPopups />
       <LateGrid />
     </LaterContext>
   );

@@ -1,6 +1,7 @@
 import { FilePlus } from "@lucide/solid";
 import { createMemo, createSignal, For } from "solid-js";
 
+import type { PopupProps } from "~/components/late-popup";
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
 import { PopupQuestion } from "~/components/ohmtools/popup-question";
 import { Button } from "~/components/ui/button";
@@ -22,13 +23,13 @@ const text = textsOf(classes);
 const groupsText = textsOf(groups);
 
 /** Asks in which timetable the copy of a class goes, and copies it with one press. */
-export function CopyDialog() {
+export function CopyDialog(props: PopupProps<"copy">) {
   const { open, profiles } = useApp();
-  const popup = open.popupOf("copy");
+  const { profile, entry } = props.popup.about;
+  const { lesson } = entry;
   /** By name; while it moves out, those of before */
   const timetables = createMemo<Timetable[]>((before = []) => {
-    if (!popup.isOpen()) return before;
-    const { profile } = popup.last()!.about;
+    if (!props.isOpen) return before;
     return (
       profiles
         .all()
@@ -43,8 +44,6 @@ export function CopyDialog() {
 
   /** Without a name: into a new one */
   const copy = (into?: string) => {
-    const { profile, entry } = popup.last()!.about;
-    const { lesson } = entry;
     setAsked(undefined);
     open.hide();
     const done = profiles.apply(
@@ -82,15 +81,13 @@ export function CopyDialog() {
     });
   };
   /** The second press of two comes while it closes. */
-  const once = (press: () => void) => () => popup.isOpen() && press();
+  const once = (press: () => void) => () => props.isOpen && press();
 
   return (
     <PopupDialog
-      open={popup.isOpen()}
+      open={props.isOpen}
       title={text("copyTitle")}
-      description={text("copyText", {
-        subject: popup.last() ? labelOf(popup.last()!.about.entry.lesson) : "",
-      })}
+      description={text("copyText", { subject: labelOf(lesson) })}
       onCancel={open.hide}
       class="wrap-anywhere"
       footer={
@@ -135,7 +132,7 @@ export function CopyDialog() {
         title={text("askCopyTitle", { timetable: lastAsked() })}
         description={text("askEditText", {
           timetable: lastAsked(),
-          profile: popup.last()?.about.profile ?? "",
+          profile,
         })}
         action={text("copy")}
         onAction={() => copy(asked())}
