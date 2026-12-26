@@ -1,5 +1,5 @@
 import { flush } from "solid-js";
-import { beforeEach, expect, it } from "vitest";
+import { beforeEach, expect, it, onTestFinished } from "vitest";
 import { page } from "vitest/browser";
 
 import { renderApp } from "~/components/testing";
@@ -164,6 +164,59 @@ it.each([
     await expect.element(button("Studiengänge laden…")).toHaveFocus();
   },
 );
+
+it("with text at 150 % on a phone every mode of the catalog can be read", async () => {
+  await page.viewport(360, 740);
+  document.documentElement.style.fontSize = "24px";
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty("font-size");
+  });
+  start().open.settings.show("catalog");
+  const modes = page.getByRole("tablist", { name: "Modus" }).getByRole("tab");
+  await expect.element(modes.first()).toBeVisible();
+  const cut = () =>
+    modes
+      .elements()
+      .filter((mode) => {
+        const { left, right } = mode.getBoundingClientRect();
+        return left < 0 || right > innerWidth;
+      })
+      .map((mode) => mode.textContent);
+  await expect.poll(cut).toEqual([]);
+});
+
+it("with text at 200 % on a phone the list of the own degree programs is there to choose from", async () => {
+  await page.viewport(360, 740);
+  document.documentElement.style.fontSize = "32px";
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty("font-size");
+  });
+  const app = start(programs("B-X", "B-Y"));
+  app.open.settings.show("ownFiles");
+  await button("Eigene Studiengänge entfernen…").click();
+  const list = dialog("Eigene Studiengänge").getByRole("list");
+  await expect.element(button("Alle entfernen")).toBeInTheDocument();
+  const row = list.getByRole("listitem").first().element();
+  expect(list.element().clientHeight).toBeGreaterThanOrEqual(row.clientHeight);
+});
+
+it("with text at 150 % on a phone the rows of the own files say whole what they do", async () => {
+  await page.viewport(360, 740);
+  document.documentElement.style.fontSize = "24px";
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty("font-size");
+  });
+  start(programs("B-X")).open.settings.show("ownFiles");
+  for (const words of [
+    "Studiengänge hinzufügen…",
+    "Eigene Studiengänge entfernen…",
+  ]) {
+    const label = page.getByText(words, { exact: true });
+    await expect.element(label).toBeVisible();
+    const { scrollWidth, clientWidth } = label.element();
+    expect.soft(scrollWidth, words).toBeLessThanOrEqual(clientWidth);
+  }
+});
 
 it("says once what the catalog has anew, also when the language changes then", async () => {
   const places = (name: string) => ({

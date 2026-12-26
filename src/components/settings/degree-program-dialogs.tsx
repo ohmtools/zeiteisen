@@ -189,7 +189,7 @@ export function OwnDegreeProgramsDialog(
         </>
       }
     >
-      <ul class="max-h-72 divide-y overflow-y-auto">
+      <ul class="max-h-72 shrink-0 divide-y overflow-y-auto">
         <For each={shown()}>
           {({ name, modules }) => (
             <li class="flex items-center gap-3 py-2">

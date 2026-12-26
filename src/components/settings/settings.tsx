@@ -80,7 +80,10 @@ function CatalogSection() {
       <div class={GROUP}>
         <GroupHeading>{text("catalogMode")}</GroupHeading>
         <Tabs value={mode()} onValueChange={chooseMode}>
-          <TabsList aria-label={text("catalogMode")} class="w-full">
+          <TabsList
+            aria-label={text("catalogMode")}
+            class="h-auto w-full flex-wrap"
+          >
             <For each={Object.keys(MODES) as CatalogMode[]}>
               {(one) => (
                 <TabsTrigger value={one}>{text(MODES[one].label)}</TabsTrigger>
