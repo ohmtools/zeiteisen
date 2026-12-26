@@ -7,8 +7,13 @@ import { CopyDialog } from "~/components/lesson/copy-dialog";
 import { LessonPopup } from "~/components/lesson/lesson-popup";
 import { UpdatePopup } from "~/components/lesson/update-popup";
 import { NotesPanel } from "~/components/notes/notes-panel";
+import { PickerPopup } from "~/components/picker/picker-popup";
 import { ProfileMenu } from "~/components/profiles/profile-menu";
+import { ProfilePopups } from "~/components/profiles/profile-popups";
+import { afterStart } from "~/components/start/after-start";
 import { Settings } from "~/components/settings/settings";
+// The welcome's third button asks for it: so it is there with the press.
+import "~/components/welcome/empty-timetable";
 import { useApp } from "~/state/app";
 import { createLater, LaterContext } from "~/state/later";
 
@@ -20,12 +25,15 @@ export default function Later() {
   const app = useApp();
   const later = createLater(app);
   onSettled(() => app.setLater(later));
+  afterStart();
   return (
     <LaterContext value={later}>
       <GroupsPanel />
       <NotesPanel />
       <Settings />
       <ProfileMenu />
+      <ProfilePopups />
+      <PickerPopup />
       <ExportPopups />
       <ImportPopup />
       <LessonPopup />

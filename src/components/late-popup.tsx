@@ -1,7 +1,8 @@
 import { Dynamic } from "@solidjs/web";
-import { type Component, Show } from "solid-js";
+import { type Component, createEffect, Show } from "solid-js";
 
 import { useApp } from "~/state/app";
+import { missed } from "~/state/missed";
 import type { PopupKind, PopupOf } from "~/state/open";
 
 /** `isOpen`: false while it moves out */
@@ -15,8 +16,16 @@ export function LatePopup<Kind extends PopupKind>(props: {
   kind: Kind;
   part: () => Component<PopupProps<Kind>> | undefined;
 }) {
-  const { popupOf } = useApp().open;
+  const { popupOf, hide } = useApp().open;
   const popup = popupOf(props.kind);
+  // `App` says so. The next press asks again, and nothing opens long after it.
+  const isMissing = () => popup.isOpen() && !props.part();
+  createEffect(
+    () => ({ missed: missed(), isMissing: isMissing() }),
+    (now, before) => {
+      if (before && now.missed !== before.missed && now.isMissing) hide();
+    },
+  );
   return (
     <Show when={popup.last()} keyed>
       {(opened) => (

@@ -1,7 +1,7 @@
-import { CalendarDays } from "@lucide/solid";
 import { createMemo, Show } from "solid-js";
 
 import { FirstButton } from "~/components/first/buttons";
+import { CalendarDays } from "~/components/first/icons";
 import type { Empty } from "~/lib/grid/empty";
 import grid from "~/lib/texts/grid.json";
 import time from "~/lib/texts/time.json";

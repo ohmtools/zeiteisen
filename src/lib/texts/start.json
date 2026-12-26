@@ -1,28 +1,4 @@
 {
-  "messages": {
-    "de": "Meldungen",
-    "en": "Notifications"
-  },
-  "sidebarWidth": {
-    "de": "Breite der Seitenleiste",
-    "en": "Sidebar width"
-  },
-  "linkKnown": {
-    "de": "Was der Link enthält, hast du schon: zum Profil „{{ name }}“ gewechselt.",
-    "en": "You already have what this link holds: switched to profile “{{ name }}”."
-  },
-  "addToHomeScreen": {
-    "de": "Füge Zeiteisen zum Home-Bildschirm hinzu: Safari löscht die Daten von Websites, die du 7 Tage nicht geöffnet hast.",
-    "en": "Add Zeiteisen to your home screen: Safari deletes the data of websites you have not opened for 7 days."
-  },
-  "updateReady": {
-    "de": "Eine neue Version ist verfügbar.",
-    "en": "A new version is available."
-  },
-  "reload": {
-    "de": "Neu laden",
-    "en": "Reload"
-  },
   "crashedTitle": {
     "de": "Etwas ist schiefgelaufen",
     "en": "Something went wrong"
@@ -31,8 +7,8 @@
     "de": "Ein Teil der App konnte nicht geladen werden. Vielleicht bist du offline, oder es gibt eine neue Version. Deine Daten sind auf diesem Gerät sicher.",
     "en": "Part of the app could not be loaded. You may be offline, or a new version was published. Your data is safe on this device."
   },
-  "crashedHelp": {
-    "de": "Hilft Neuladen nicht: Speichere eine Sicherung und lösche dann, was den Start verhindert.",
-    "en": "If reloading does not help: save a backup, then delete what keeps the app from starting."
+  "reload": {
+    "de": "Neu laden",
+    "en": "Reload"
   }
 }

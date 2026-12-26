@@ -1,0 +1,61 @@
+import { createEffect, onSettled } from "solid-js";
+
+import { readText, storeText } from "~/lib/device";
+import { toast } from "~/lib/ohmtools/toasts";
+import { reportStart } from "~/lib/start/app-files";
+import { isInTabOfApple } from "~/lib/start/install-hint";
+import { rememberStart, startOf } from "~/lib/start/last-starts";
+import { keepOffline } from "~/lib/start/updates";
+import { IOS_HINT, RETIRED_KEY } from "~/lib/storage";
+import start from "~/lib/texts/start.json";
+import startLate from "~/lib/texts/start-late.json";
+import { isAtRest, UPDATE } from "~/state/at-rest";
+import { textsOf } from "~/state/language";
+import { isRefusing } from "~/state/stored";
+
+const text = textsOf(startLate);
+const firstText = textsOf(start);
+
+function hintToInstall() {
+  const { userAgent, platform, maxTouchPoints } = navigator;
+  const { standalone } = navigator as { standalone?: boolean };
+  const isInstalled = matchMedia("(display-mode: standalone)").matches;
+  const device = { userAgent, platform, maxTouchPoints, standalone };
+  if (!isInTabOfApple({ ...device, isInstalled })) return;
+  if (IOS_HINT.read(readText(IOS_HINT.key))) return;
+  toast.warning(text("addToHomeScreen"), { duration: Infinity });
+  storeText(IOS_HINT.key, IOS_HINT.write(true));
+}
+
+const offerUpdate = (onAction: () => void) =>
+  void toast(text("updateReady"), {
+    id: UPDATE,
+    duration: Infinity,
+    action: { label: firstText("reload"), onAction },
+  });
+
+/** Offline, and new versions. In private windows of some browsers there is no such thing. */
+async function followVersions() {
+  if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
+  try {
+    const registration = await keepOffline(`${import.meta.env.BASE_URL}sw.js`, {
+      offer: offerUpdate,
+      isAtRest,
+    });
+    void rememberStart(startOf(await reportStart(registration)));
+  } catch {
+    // The next start tries again.
+  }
+}
+
+/** What each start does once its first picture stands. `Later` calls it. */
+export function afterStart() {
+  createEffect(isRefusing, (isRefusing) => {
+    if (isRefusing) toast.error(text("changeNotStored"));
+  });
+  onSettled(() => {
+    if (readText(RETIRED_KEY) !== null) storeText(RETIRED_KEY, null);
+    hintToInstall();
+    void followVersions();
+  });
+}

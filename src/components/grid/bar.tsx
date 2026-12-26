@@ -1,8 +1,12 @@
-import { CalendarCheck, ChevronLeft, ChevronRight } from "@lucide/solid";
 import { createEffect, createMemo, For, Show } from "solid-js";
 
 import { FirstButton, FirstIconButton } from "~/components/first/buttons";
-import { ViewControls } from "~/components/ohmtools/views";
+import {
+  CalendarCheck,
+  ChevronLeft,
+  ChevronRight,
+} from "~/components/first/icons";
+import { ViewControls } from "~/components/first/view-controls";
 import { addDays, type Day } from "~/lib/days";
 import type { Filter } from "~/lib/grid/grid";
 import { type Column, COLUMNS } from "~/lib/model/lesson";

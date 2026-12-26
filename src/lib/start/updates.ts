@@ -14,6 +14,23 @@ interface Options {
   reload: () => void;
 }
 
+/** Lets a waiting version in, if there is one, and loads the page anew. */
+export async function takeWaiting(
+  registration: ServiceWorkerRegistration | undefined,
+  reload: () => void,
+) {
+  const waiting = registration?.waiting;
+  if (waiting)
+    await new Promise<void>((resolve) => {
+      waiting.addEventListener("statechange", () => {
+        if (waiting.state === "activated") resolve();
+      });
+      setTimeout(resolve, PATIENCE);
+      waiting.postMessage({ type: "SKIP_WAITING" });
+    });
+  reload();
+}
+
 /**
  * Offers each new version as soon as it waits. Where the person accepts it, the page is loaded anew. The other
  * tabs go along if nothing is lost by it, else they offer it, too.
@@ -29,18 +46,10 @@ export function followUpdates(
   if (first) known.add(first);
 
   let isWanted = false;
-  let isLoading = false;
-  const start = () => {
-    if (isLoading) return;
-    isLoading = true;
-    reload();
-  };
   const accept = () => {
+    if (isWanted) return;
     isWanted = true;
-    const { waiting } = registration;
-    if (!waiting) return start();
-    waiting.postMessage({ type: "SKIP_WAITING" });
-    setTimeout(start, PATIENCE);
+    void takeWaiting(registration, reload);
   };
 
   /** WebKit now and then installs one without any event: so this may be called at any time. */
@@ -51,9 +60,10 @@ export function followUpdates(
       known.add(worker);
       const react = () => {
         if (worker.state === "installed") offer(accept);
-        if (worker.state !== "activated") return;
-        if (isWanted || isAtRest()) start();
-        else offer(start);
+        // Another tab has let it in: nothing waits any more.
+        if (worker.state !== "activated" || isWanted) return;
+        if (isAtRest()) accept();
+        else offer(accept);
       };
       worker.addEventListener("statechange", react);
       react();

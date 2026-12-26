@@ -1,7 +1,13 @@
-import { Layers, Lock, LockOpen, Settings, StickyNote } from "@lucide/solid";
 import { Show } from "solid-js";
 
 import { FirstIconButton } from "~/components/first/buttons";
+import {
+  Layers,
+  Lock,
+  LockOpen,
+  Settings,
+  StickyNote,
+} from "~/components/first/icons";
 import { createStep } from "~/lib/ohmtools/steps";
 import header from "~/lib/texts/header.json";
 import { useApp } from "~/state/app";
@@ -39,7 +45,8 @@ export function SettingsButton() {
   );
 }
 
-export function HeaderActions() {
+/** With the lock on a phone, where the brand has no room for it */
+export function PanelButtons() {
   const { panels } = useApp().open;
   const step = createStep();
   return (
@@ -57,7 +64,6 @@ export function HeaderActions() {
       >
         <StickyNote />
       </FirstIconButton>
-      <SettingsButton />
     </>
   );
 }

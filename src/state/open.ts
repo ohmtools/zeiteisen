@@ -11,10 +11,21 @@ import {
 } from "~/lib/grid/opened";
 import type { Module } from "~/lib/model/degree-programs";
 import type { Profile, Timetable } from "~/lib/model/profile";
+import type { ClassPiece, Line } from "~/lib/notes/read";
 import { createArea, createPanels } from "~/lib/ohmtools/open-state";
+import type { WidthRange } from "~/lib/ohmtools/panel-width";
 import { currentStep } from "~/lib/ohmtools/steps";
+import { GROUPS_WIDTH_KEY, NOTES_WIDTH_KEY } from "~/lib/storage";
 
 export type PanelName = "groups" | "notes";
+/** For the panels, and for the room they have before they are there */
+export const PANEL_COLUMNS: Record<
+  PanelName,
+  { storageKey: string; width: WidthRange }
+> = {
+  groups: { storageKey: GROUPS_WIDTH_KEY, width: { min: 300, max: 560 } },
+  notes: { storageKey: NOTES_WIDTH_KEY, width: { min: 300, max: 640 } },
+};
 export type SettingsSection =
   "general" | "ownFiles" | "catalog" | "backup" | "about";
 
@@ -54,6 +65,17 @@ export type Popup = { about?: About } & (
   /** Whoever gets the link needs these along with it. */
   | { kind: "sendFiles"; about: About; link: string; timetables: Timetable[] }
   | { kind: "calendarSpan"; about: About }
+  // The insert bar's of the notes
+  | { kind: "notesLink" }
+  | { kind: "notesClass" }
+  /** A link that leads nowhere here: `at` finds it in the reading view. */
+  | {
+      kind: "notesNotice";
+      line: Line;
+      piece: ClassPiece;
+      at: { line: number; piece: number };
+      anchor: Element;
+    }
   /**
    * The form: for a new class or, with `entry`, for one there is. It asks first by itself. `onStored` puts
    * the focus where the stored class is now, or where a deleted one was; without it, back to the opener.
@@ -76,12 +98,14 @@ export type PopupKind = Popup["kind"];
 export type PopupOf<Kind extends PopupKind> = Extract<Popup, { kind: Kind }>;
 
 export function createOpen(options: {
+  /** At the start: then no panel is open. */
+  isFirstVisit: boolean;
   profiles: Accessor<Profile[]>;
   /** What the grid shows just now */
   shown: Accessor<{ page: Page; grid: Grid }>;
 }) {
   const panels = createPanels<PanelName>({
-    open: currentStep() === "wide" ? ["notes"] : [],
+    open: currentStep() === "wide" && !options.isFirstVisit ? ["notes"] : [],
   });
   const settings = createArea<SettingsSection>();
 

@@ -1,6 +1,5 @@
-import { ChevronsUpDown } from "@lucide/solid";
-
 import { FirstButton } from "~/components/first/buttons";
+import { ChevronsUpDown } from "~/components/first/icons";
 import header from "~/lib/texts/header.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";

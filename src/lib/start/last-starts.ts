@@ -1,4 +1,5 @@
 import type { WorkerTimes } from "../../../worker/files";
+import { MARKS } from "./marks";
 
 /** How one start of the app went; the marks in ms since its navigation began, in their order */
 export interface Start {
@@ -10,10 +11,6 @@ export interface Start {
 const CACHE = "zeiteisen-starts";
 const ENTRY = "/starts.json";
 const MOST = 20;
-
-/** `App.tsx` sets them, for `startOf` */
-export const MARKS = { ran: "scripts ran", drawn: "first picture" } as const;
-export const mark = (name: keyof typeof MARKS) => performance.mark(MARKS[name]);
 
 /** `worker`: only if the page came from it */
 export function startOf(worker: WorkerTimes | null): Start {
