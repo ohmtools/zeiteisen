@@ -164,14 +164,12 @@ test.describe("a part that cannot be loaded", () => {
       app.button("Plan A: Profil wechseln und exportieren"),
     ).toBeEnabled();
     // Till the part that says it is there, too
-    const isAsked = () =>
-      site.requests.some((path) => path.startsWith("/assets/toast-"));
-    await expect.poll(isAsked).toBe(true);
+    await expect(page.getByRole("alert")).toBeAttached();
     await page.waitForLoadState("networkidle");
     site.isDown = true;
     await app.press(app.button(/KW 43/));
     await expect(
-      page.getByText(
+      app.toasts.getByText(
         "Ein Teil der App konnte nicht geladen werden. Vielleicht bist du offline, oder es gibt eine neue Version. Deine Daten sind auf diesem Gerät sicher.",
       ),
     ).toBeVisible();

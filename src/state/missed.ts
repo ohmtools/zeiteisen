@@ -1,4 +1,4 @@
-import { createRoot, createSignal, untrack } from "solid-js";
+import { createRoot, createSignal } from "solid-js";
 
 import { toast } from "~/lib/ohmtools/toasts";
 import { watchParts } from "~/lib/start/missing-parts";
@@ -15,11 +15,14 @@ const [missed, setMissed] = createRoot(() => createSignal<Miss>());
 /** The last time that a late part did not come */
 export { missed };
 
-/** Once at a time, however often it is said */
-export const sayMissed = () =>
-  void toast.error(
-    untrack(() => text("partNotLoaded")),
-    { id: "missed" },
+/** What was opened closes only then: another part may be the one missed, while this one is still on its way. */
+export const GRACE = 500;
+
+/** Once at a time, however often it is said, and not before what was opened has closed: a press asks again then. */
+export const sayMissed = (after = GRACE) =>
+  void setTimeout(
+    () => void toast.error(text("partNotLoaded"), { id: "missed" }),
+    after,
   );
 
 watchParts({

@@ -1,9 +1,9 @@
 import { Dynamic } from "@solidjs/web";
-import { type Component, createEffect, Show } from "solid-js";
+import { type Component, createEffect, onCleanup, Show } from "solid-js";
 
 import { late } from "~/lib/ohmtools/late";
 import { useApp } from "~/state/app";
-import { missed, sayMissed } from "~/state/missed";
+import { GRACE, missed, sayMissed } from "~/state/missed";
 import type { Popup, PopupKind, PopupOf } from "~/state/open";
 
 /** `isOpen`: false while it moves out. It still shows what it showed, and a second press does nothing. */
@@ -17,12 +17,21 @@ export function hideMissed(
   isMissing: () => boolean,
   hide: () => void = useApp().open.hide,
 ) {
+  let waiting: ReturnType<typeof setTimeout> | undefined;
+  const stop = () => {
+    clearTimeout(waiting);
+    waiting = undefined;
+  };
+  onCleanup(stop);
   createEffect(
     () => ({ missed: missed(), isMissing: isMissing() }),
     (now, before) => {
-      if (!before || now.missed === before.missed || !now.isMissing) return;
-      sayMissed();
-      hide();
+      if (!now.isMissing) return stop();
+      if (!before || now.missed === before.missed) return;
+      waiting ??= setTimeout(() => {
+        hide();
+        sayMissed(0);
+      }, GRACE);
     },
   );
 }
