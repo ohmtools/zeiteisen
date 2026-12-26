@@ -45,7 +45,7 @@ export type Popup = { about?: About } & (
   | { kind: "duplicateProfile"; about: About }
   | { kind: "manageTimetable"; about: About & { timetable: string } }
   /** With `about` (and `isChange`) timetables for this profile, without it a new profile */
-  | { kind: "picker" }
+  | { kind: "picker"; onStored?: () => void }
   // The grid's: they follow what it shows
   | OpenDetails
   | OpenAllDay

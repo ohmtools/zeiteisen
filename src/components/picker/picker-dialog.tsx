@@ -140,6 +140,8 @@ export function PickerDialog(props: PopupProps<"picker">) {
     // Refused, because another tab was faster: the dialog has followed it.
     if (!store(timetables)) return;
     open.hide();
+    flush();
+    props.popup.onStored?.();
     if (count > 0) toast.success(text("timetablesAdded", { count }));
   }
 

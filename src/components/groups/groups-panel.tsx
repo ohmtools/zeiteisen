@@ -59,16 +59,20 @@ export function GroupsPanel() {
 
 function AddTimetables(props: { isSmall?: boolean }) {
   const { open, profiles } = useApp();
-  const add = () =>
+  const add = (onStored?: () => void) =>
     open.show({
       kind: "picker",
       about: { profile: profiles.open().name, isChange: true },
+      onStored,
     });
   return (
     <Show
       when={props.isSmall}
       fallback={
-        <Button disabled={profiles.open().isLocked} onClick={add}>
+        <Button
+          disabled={profiles.open().isLocked}
+          onClick={() => add(focusInGroups)}
+        >
           <Plus />
           {text("addTimetables")}
         </Button>
@@ -78,7 +82,7 @@ function AddTimetables(props: { isSmall?: boolean }) {
         name={text("addTimetables")}
         class="size-9"
         disabled={profiles.open().isLocked}
-        onClick={add}
+        onClick={() => add()}
       >
         <Plus />
       </SmallButton>
