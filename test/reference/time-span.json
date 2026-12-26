@@ -1,0 +1,11 @@
+{
+  "about": "The span the export begins with where no semester dates are loaded: from today to the same day four months on, or that month's last day.",
+  "cases": [
+    {"name":"2026-10-21","given":{"today":"2026-10-21"},"expected":{"from":"2026-10-21","to":"2027-02-21"}},
+    {"name":"2026-10-31","given":{"today":"2026-10-31"},"expected":{"from":"2026-10-31","to":"2027-02-28"}},
+    {"name":"2026-12-26","given":{"today":"2026-12-26"},"expected":{"from":"2026-12-26","to":"2027-04-26"}},
+    {"name":"2027-10-29","given":{"today":"2027-10-29"},"expected":{"from":"2027-10-29","to":"2028-02-29"}},
+    {"name":"2027-10-31","given":{"today":"2027-10-31"},"expected":{"from":"2027-10-31","to":"2028-02-29"}},
+    {"name":"2028-05-31","given":{"today":"2028-05-31"},"expected":{"from":"2028-05-31","to":"2028-09-30"}}
+  ]
+}

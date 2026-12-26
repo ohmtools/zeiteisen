@@ -1,0 +1,15 @@
+{
+  "about": "Dates as they are written. `withWeekday`: a single date of a class. `withDay`: the short day of the day bar before it. `short`: day and month. `dayOnly`: over a column and in the day bar.",
+  "cases": [
+    {"name":"2026-10-19","given":{"date":"2026-10-19"},"expected":{"de":{"withWeekday":"Mo., 19.10.","withDay":"Mo 19.10.","short":"19.10.","dayOnly":"19"},"en":{"withWeekday":"Mon, 10/19","withDay":"Mon 10/19","short":"10/19","dayOnly":"19"}}},
+    {"name":"2026-10-20","given":{"date":"2026-10-20"},"expected":{"de":{"withWeekday":"Di., 20.10.","withDay":"Di 20.10.","short":"20.10.","dayOnly":"20"},"en":{"withWeekday":"Tue, 10/20","withDay":"Tue 10/20","short":"10/20","dayOnly":"20"}}},
+    {"name":"2026-10-21","given":{"date":"2026-10-21"},"expected":{"de":{"withWeekday":"Mi., 21.10.","withDay":"Mi 21.10.","short":"21.10.","dayOnly":"21"},"en":{"withWeekday":"Wed, 10/21","withDay":"Wed 10/21","short":"10/21","dayOnly":"21"}}},
+    {"name":"2026-10-22","given":{"date":"2026-10-22"},"expected":{"de":{"withWeekday":"Do., 22.10.","withDay":"Do 22.10.","short":"22.10.","dayOnly":"22"},"en":{"withWeekday":"Thu, 10/22","withDay":"Thu 10/22","short":"10/22","dayOnly":"22"}}},
+    {"name":"2026-10-23","given":{"date":"2026-10-23"},"expected":{"de":{"withWeekday":"Fr., 23.10.","withDay":"Fr 23.10.","short":"23.10.","dayOnly":"23"},"en":{"withWeekday":"Fri, 10/23","withDay":"Fri 10/23","short":"10/23","dayOnly":"23"}}},
+    {"name":"2026-10-24","given":{"date":"2026-10-24"},"expected":{"de":{"withWeekday":"Sa., 24.10.","withDay":"Sa 24.10.","short":"24.10.","dayOnly":"24"},"en":{"withWeekday":"Sat, 10/24","withDay":"Sat 10/24","short":"10/24","dayOnly":"24"}}},
+    {"name":"2026-10-25","given":{"date":"2026-10-25"},"expected":{"de":{"withWeekday":"So., 25.10.","withDay":"So 25.10.","short":"25.10.","dayOnly":"25"},"en":{"withWeekday":"Sun, 10/25","withDay":"Sun 10/25","short":"10/25","dayOnly":"25"}}},
+    {"name":"2026-11-01","given":{"date":"2026-11-01"},"expected":{"de":{"withWeekday":"So., 1.11.","withDay":"So 1.11.","short":"1.11.","dayOnly":"1"},"en":{"withWeekday":"Sun, 11/1","withDay":"Sun 11/1","short":"11/1","dayOnly":"1"}}},
+    {"name":"2027-01-05","given":{"date":"2027-01-05"},"expected":{"de":{"withWeekday":"Di., 5.1.","withDay":"Di 5.1.","short":"5.1.","dayOnly":"5"},"en":{"withWeekday":"Tue, 1/5","withDay":"Tue 1/5","short":"1/5","dayOnly":"5"}}},
+    {"name":"2028-02-29","given":{"date":"2028-02-29"},"expected":{"de":{"withWeekday":"Di., 29.2.","withDay":"Di 29.2.","short":"29.2.","dayOnly":"29"},"en":{"withWeekday":"Tue, 2/29","withDay":"Tue 2/29","short":"2/29","dayOnly":"29"}}}
+  ]
+}

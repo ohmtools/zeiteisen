@@ -1,0 +1,20 @@
+{
+  "about": "What a collected block writes: names, then “+n” (`more`) or, with `more` 0, the kinds as its last line.",
+  "cases": [
+    {"name":"2 classes in 1 lines","given":{"classes":["A","B"],"lines":1},"expected":{"names":[],"more":2}},
+    {"name":"2 classes in 2 lines","given":{"classes":["A","B"],"lines":2},"expected":{"names":[],"more":2}},
+    {"name":"2 classes in 3 lines","given":{"classes":["A","B"],"lines":3},"expected":{"names":["A","B"],"more":0}},
+    {"name":"2 classes in 4 lines","given":{"classes":["A","B"],"lines":4},"expected":{"names":["A","B"],"more":0}},
+    {"name":"2 classes in 7 lines","given":{"classes":["A","B"],"lines":7},"expected":{"names":["A","B"],"more":0}},
+    {"name":"3 classes in 1 lines","given":{"classes":["A","B","C"],"lines":1},"expected":{"names":[],"more":3}},
+    {"name":"3 classes in 2 lines","given":{"classes":["A","B","C"],"lines":2},"expected":{"names":[],"more":3}},
+    {"name":"3 classes in 3 lines","given":{"classes":["A","B","C"],"lines":3},"expected":{"names":["A"],"more":2}},
+    {"name":"3 classes in 4 lines","given":{"classes":["A","B","C"],"lines":4},"expected":{"names":["A","B","C"],"more":0}},
+    {"name":"3 classes in 7 lines","given":{"classes":["A","B","C"],"lines":7},"expected":{"names":["A","B","C"],"more":0}},
+    {"name":"6 classes in 1 lines","given":{"classes":["A","B","C","D","E","F"],"lines":1},"expected":{"names":[],"more":6}},
+    {"name":"6 classes in 2 lines","given":{"classes":["A","B","C","D","E","F"],"lines":2},"expected":{"names":[],"more":6}},
+    {"name":"6 classes in 3 lines","given":{"classes":["A","B","C","D","E","F"],"lines":3},"expected":{"names":["A"],"more":5}},
+    {"name":"6 classes in 4 lines","given":{"classes":["A","B","C","D","E","F"],"lines":4},"expected":{"names":["A","B"],"more":4}},
+    {"name":"6 classes in 7 lines","given":{"classes":["A","B","C","D","E","F"],"lines":7},"expected":{"names":["A","B","C","D","E","F"],"more":0}}
+  ]
+}
