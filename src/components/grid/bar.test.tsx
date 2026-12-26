@@ -72,6 +72,47 @@ describe.each([240, 180])(
           return { text: one.textContent, left, right: end };
         });
 
+    it("no word of the filter lies on the next one", async () => {
+      const app = await openBar(width, 370);
+      app.plan.goTo({ view: "general" });
+      flush();
+      const list = page.getByRole("tablist", { name: "Wochen" }).element();
+      const words = wordsIn(list);
+      expect(words.map(({ text }) => text)).toEqual([
+        "Alle",
+        "Gerade",
+        "Ungerade",
+      ]);
+      const { left, right } = list.getBoundingClientRect();
+      const edges = words.flatMap((word) => [word.left, word.right]);
+      expect([left, ...edges, right]).toEqual(
+        [left, ...edges, right].toSorted((one, other) => one - other),
+      );
+    });
+
+    it("the week lies on none of the buttons beside it", async () => {
+      await openBar(width, 370);
+      const icon = (name: string) =>
+        page
+          .getByRole("button", { name })
+          .element()
+          .querySelector("svg")!
+          .getBoundingClientRect();
+      const [week] = wordsIn(labelIn(weekButton()));
+      expect(week.text).toBe("Diese Woche");
+      expect(week.left).toBeGreaterThanOrEqual(icon("Vorherige Woche").right);
+      expect(week.right).toBeLessThanOrEqual(icon("Zu heute springen").left);
+    });
+
+    it("the numbers of the days stand apart", async () => {
+      await openBar(width, 370);
+      const days = page.getByRole("tablist", { name: "Tag" }).element();
+      const numbers = wordsIn(days).filter(({ text }) => /\d/.test(text));
+      expect(numbers).toHaveLength(5);
+      for (const [i, { left }] of numbers.entries())
+        if (i) expect(left - numbers[i - 1].right).toBeGreaterThan(3);
+    });
+
     it("“Sonst.” is no wider than its box", async () => {
       const app = await openBar(width, 370);
       app.plan.goTo({ column: "other" });

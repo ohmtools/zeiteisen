@@ -70,7 +70,7 @@ export function Bar() {
 const LIST =
   "rounded-lg bg-muted p-[3px] text-muted-foreground narrow:grid narrow:w-full narrow:auto-cols-[minmax(0,auto)] narrow:grid-flow-col compact:inline-flex compact:h-9 compact:items-center";
 const TAB =
-  "inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center rounded-md px-[calc(0.5rem+1px)] short:max-[48rem]:px-1 text-sm font-medium whitespace-nowrap text-foreground/60 narrow:min-w-0 transition-[color,box-shadow] outline-none hover:text-foreground focus-visible:inset-ring focus-visible:inset-ring-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-selected:text-foreground dark:text-muted-foreground dark:hover:text-foreground dark:aria-selected:text-foreground";
+  "inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center rounded-md px-[calc(0.5rem+1px)] narrow:px-0.5 short:max-[48rem]:px-1 text-sm font-medium whitespace-nowrap text-foreground/60 narrow:min-w-0 transition-[color,box-shadow] outline-none hover:text-foreground focus-visible:inset-ring focus-visible:inset-ring-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-selected:text-foreground dark:text-muted-foreground dark:hover:text-foreground dark:aria-selected:text-foreground";
 const MARK =
   "rounded-md border border-transparent bg-background shadow-sm dark:border-input dark:bg-input/30";
 
@@ -113,10 +113,10 @@ function WeekFilter() {
     >
       {(filter) => (
         <>
-          <span class="short:hidden [@media(width<22.5rem)]:hidden">
+          <span class="truncate short:hidden [@media(width<22.5rem)]:hidden">
             {text(FILTERS[filter][0])}
           </span>
-          <span class="hidden short:inline [@media(width<22.5rem)]:inline">
+          <span class="hidden truncate short:inline [@media(width<22.5rem)]:inline">
             {text(FILTERS[filter][1])}
           </span>
         </>
@@ -147,7 +147,7 @@ function Days() {
           </span>
           <Show when={plan.dayOf(column)}>
             {(day) => (
-              <span class="font-mono text-base text-foreground in-aria-selected:text-red-foreground">
+              <span class="font-mono text-base max-[13rem]:text-sm text-foreground in-aria-selected:text-red-foreground">
                 {dayOfMonth(day())}
               </span>
             )}
