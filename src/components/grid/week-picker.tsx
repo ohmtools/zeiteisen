@@ -22,7 +22,7 @@ export function WeekPicker(props: PopupProps<"calendar">) {
   const lookOf = (day: Day) => {
     if (day === now().day) return "bg-red text-red-foreground";
     return mondayOf(day) === plan.week()
-      ? "rounded-none bg-accent [tr>td:nth-child(2)>&]:rounded-l-md [tr>td:last-child>&]:rounded-r-md"
+      ? "rounded-none bg-accent nth-2:rounded-l-md last:rounded-r-md"
       : undefined;
   };
   return (
@@ -31,7 +31,6 @@ export function WeekPicker(props: PopupProps<"calendar">) {
       onOpenChange={(isOpen) => !isOpen && open.hide()}
       anchor={props.popup.anchor}
       title={text("pickWeek")}
-      class="items-center compact:w-auto"
     >
       <Calendar
         class="p-0"

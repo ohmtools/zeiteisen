@@ -296,7 +296,7 @@ function Actions(props: { meeting: Meeting }) {
     );
   };
   return (
-    <div class="-mx-2 flex flex-col border-t pt-2">
+    <div class="-mx-[calc(0.5rem+1px)] flex flex-col border-t pt-2">
       <MentionInNotes meeting={props.meeting} />
       <Show when={!profiles.open().isLocked}>
         <Action icon={<EyeOff />} onClick={act(switchOff)}>
@@ -343,7 +343,7 @@ const Action = (props: {
 }) => (
   <Button
     variant="ghost"
-    class="w-full justify-start gap-3 px-2 font-normal [&_svg]:text-muted-foreground"
+    class="w-full justify-start gap-3 px-2 [&_svg]:text-muted-foreground"
     onClick={(event) =>
       typeof props.onClick === "function" && props.onClick(event)
     }
