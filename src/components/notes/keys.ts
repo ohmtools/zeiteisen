@@ -1,5 +1,5 @@
 import { opensKeyboard } from "~/lib/ohmtools/controls";
-import { focusQuietly, lastUsedIn, topmost } from "~/lib/ohmtools/last-used";
+import { topmost } from "~/lib/ohmtools/last-used";
 import { currentStep } from "~/lib/ohmtools/steps";
 
 /** Whether a key asks for the notes: nobody types, picks from a list or has a popup open. */
@@ -17,11 +17,4 @@ export function asksForNotes(event: KeyboardEvent) {
     currentStep() !== "narrow" &&
     !topmost()?.matches("[data-popup]")
   );
-}
-
-/** What was used last in the grid, else the grid itself */
-export function focusGrid() {
-  const main = document.querySelector<HTMLElement>("main")!;
-  const grid = main.querySelector<HTMLElement>("[data-grid]");
-  focusQuietly(lastUsedIn(main) ?? grid ?? main);
 }

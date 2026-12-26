@@ -17,7 +17,7 @@ import classes from "~/lib/texts/classes.json";
 import groups from "~/lib/texts/groups.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
-import { LONG } from "./long";
+import { OFFERED_FOR } from "~/state/undo";
 
 const text = textsOf(classes);
 const groupsText = textsOf(groups);
@@ -70,7 +70,7 @@ export function CopyDialog(props: PopupProps<"copy">) {
       isChange: true as const,
     };
     toast(text("classCopied", { timetable: name }), {
-      duration: LONG,
+      duration: OFFERED_FOR,
       action: {
         label: text("edit"),
         // Two equal blocks cannot be told apart, so this opens the copy or nothing.

@@ -12,10 +12,9 @@ import header from "~/lib/texts/header.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
+import { OFFERED_FOR } from "~/state/undo";
 
 const text = textsOf({ ...groups, ...header });
-
-const UNDO_FOR = 8000;
 
 /** Takes away without a question: the message brings it back, whatever was done or said in between. */
 export function useRemoving() {
@@ -26,7 +25,7 @@ export function useRemoving() {
     let isUndone = false;
     toast(title, {
       description: notes.lostSince(before),
-      duration: UNDO_FOR,
+      duration: OFFERED_FOR,
       action: {
         label: text("undo"),
         onAction: () => {

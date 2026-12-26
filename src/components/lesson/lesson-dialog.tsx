@@ -16,18 +16,16 @@ import type { Timetable } from "~/lib/model/profile";
 import { toast } from "~/lib/ohmtools/toasts";
 import { changed } from "~/lib/profiles/held";
 import classes from "~/lib/texts/classes.json";
-import groups from "~/lib/texts/groups.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
 import type { PopupOf } from "~/state/open";
+import { OFFERED_FOR, undoAction } from "~/state/undo";
 import { LessonFields } from "./lesson-fields";
 import { keepPlace } from "./keep-place";
 import { createLessonForm } from "./lesson-form";
-import { LONG } from "./long";
 
 const text = textsOf(classes);
-const undoText = textsOf(groups);
 
 /** The form, made anew for each opening. `isOpen`: false while it moves out */
 export function LessonDialog(props: {
@@ -90,14 +88,10 @@ export function LessonDialog(props: {
     );
     toast(text("classDeleted", { timetable: name }), {
       description: notes.lostSince(done.before.profiles),
-      duration: LONG,
-      action: {
-        label: undoText("undo"),
-        onAction: () => {
-          if (!profiles.changeIn(profile, timetableRestored(before, after)))
-            toast(undoText("undoRefused"));
-        },
-      },
+      duration: OFFERED_FOR,
+      action: undoAction(() =>
+        profiles.changeIn(profile, timetableRestored(before, after)),
+      ),
     });
   };
 

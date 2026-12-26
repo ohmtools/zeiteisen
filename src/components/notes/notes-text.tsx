@@ -1,13 +1,14 @@
 import { makeResizeObserver } from "@solid-primitives/resize-observer";
+import { debounce } from "@solid-primitives/scheduled";
 import {
   createEffect,
   createMemo,
   createSignal,
-  onCleanup,
   onSettled,
   Show,
 } from "solid-js";
 
+import { returnToGrid } from "~/components/grid/focus";
 import { MOST } from "~/lib/notes/insert";
 import { startsOf } from "~/lib/notes/read";
 import { controlAt } from "~/lib/ohmtools/controls";
@@ -19,7 +20,6 @@ import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
 import { isCaretIn, showCaret, type Sight, sightOf } from "./caret";
-import { focusGrid } from "./keys";
 import { placeOfPress } from "./pressed";
 import { Lines } from "./reading-view";
 import type { Writer } from "./writer";
@@ -58,8 +58,8 @@ export function NotesText(props: { writer: Writer }) {
   );
   createEffect(
     () => ({ isWriting: isWriting(), top: scrolled() }),
-    ({ isWriting, top }) => {
-      (isWriting ? area : view).scrollTop = top;
+    ({ isWriting, top }, before) => {
+      if (before) (isWriting ? area : view).scrollTop = top;
     },
   );
 
@@ -75,8 +75,7 @@ export function NotesText(props: { writer: Writer }) {
   });
 
   const [lit, setLit] = createSignal<number>();
-  let timer: ReturnType<typeof setTimeout>;
-  onCleanup(() => clearTimeout(timer));
+  const endLit = debounce(() => setLit(undefined), SHOWN_FOR);
   function show(from: number) {
     props.writer.read();
     const place = startsOf(notes.lines()).indexOf(from);
@@ -85,8 +84,7 @@ export function NotesText(props: { writer: Writer }) {
     );
     view.scrollTop += line.top - all.top - (all.height - line.height) / 2;
     setLit(place);
-    clearTimeout(timer);
-    timer = setTimeout(() => setLit(undefined), SHOWN_FOR);
+    endLit();
     focusQuietly(view);
   }
   onSettled(() =>
@@ -114,7 +112,7 @@ export function NotesText(props: { writer: Writer }) {
     if (open.popup()) return;
     // The next one closes the panel.
     event.preventDefault();
-    if (currentStep() === "wide") focusGrid();
+    if (currentStep() === "wide") returnToGrid();
     else focusQuietly(area.closest<HTMLElement>("[data-cover]")!);
   }
 

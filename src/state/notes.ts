@@ -1,4 +1,5 @@
-import { type Accessor, createMemo, flush, onCleanup, untrack } from "solid-js";
+import { debounce } from "@solid-primitives/scheduled";
+import { type Accessor, createMemo, flush, untrack } from "solid-js";
 
 import { type Day, type Moment, mondayOf } from "~/lib/days";
 import type { Meeting } from "~/lib/grid/grid";
@@ -20,7 +21,6 @@ import { classLinksIn, type Line, linesOf, startsOf } from "~/lib/notes/read";
 import type { SayNotes } from "~/lib/notes/say";
 import { currentStep } from "~/lib/ohmtools/steps";
 import { toast } from "~/lib/ohmtools/toasts";
-import groups from "~/lib/texts/groups.json";
 import notes from "~/lib/texts/notes.json";
 import time from "~/lib/texts/time.json";
 import { clockText } from "~/lib/time/labels";
@@ -32,9 +32,9 @@ import type { Open } from "./open";
 import type { Plan } from "./plan";
 import type { Profiles } from "./profiles";
 import type { Stored } from "./stored";
+import { OFFERED_FOR, undoAction } from "./undo";
 
 const text = textsOf(notes);
-const undoText = textsOf(groups);
 
 /** For all that `lib/notes/` says */
 export const say: SayNotes = { notes: text, time: textsOf(time) };
@@ -42,8 +42,7 @@ export const say: SayNotes = { notes: text, time: textsOf(time) };
 /** "1.000.000" */
 export const written = (count: number) => count.toLocaleString(language());
 
-/** How long an undo is offered, and how long a class shines that a link leads to, in milliseconds */
-const LONG = 8000;
+/** How long a class shines that a link leads to, in milliseconds */
 const PULSE = 1600;
 
 /** What the text shall do */
@@ -92,20 +91,17 @@ export function createNotes(app: Shared) {
 
   const change = (next: (now: string) => string) => stored.change(next);
   /** Offers to go back to the text as it was, unless it has changed since. */
-  const undo = (before: string, after: string) => ({
-    label: undoText("undo"),
-    onAction: () => {
+  const undo = (before: string, after: string) =>
+    undoAction(() => {
       let isSame = false;
       change((now) => {
         isSame = now === after;
         return isSame ? before : now;
       });
-      if (!isSame) toast(undoText("undoRefused"));
-    },
-  });
+      return isSame;
+    });
 
-  let pulse: ReturnType<typeof setTimeout>;
-  onCleanup(() => clearTimeout(pulse));
+  const endPulse = debounce(() => app.light(), PULSE);
 
   /** Whether the notes may get so long; if not, a message says so. */
   function isFitting(edit: Edit) {
@@ -158,7 +154,7 @@ export function createNotes(app: Shared) {
         return next;
       });
       toast.success(text("notesReplaced", { file }), {
-        duration: LONG,
+        duration: OFFERED_FOR,
         action: before && before !== next ? undo(before, next) : undefined,
       });
     },
@@ -209,8 +205,7 @@ export function createNotes(app: Shared) {
       }
       const view = untrack(plan.view);
       app.light((meeting) => isMeant(link, meeting, view));
-      clearTimeout(pulse);
-      pulse = setTimeout(() => app.light(), PULSE);
+      endPulse();
     },
 
     /**
@@ -232,7 +227,7 @@ export function createNotes(app: Shared) {
         flush();
         toast.success(text("linksMoved", { count: moved }), {
           description: lostText,
-          duration: LONG,
+          duration: OFFERED_FOR,
           action: undo(old, stored.value()),
         });
       } else if (lostText) toast.warning(lostText);

@@ -2,6 +2,7 @@ import { createEventListener } from "@solid-primitives/event-listener";
 import { bindViewport } from "@ui-sdk/core";
 import { createEffect, flush, onSettled, Show } from "solid-js";
 
+import { returnToGrid } from "~/components/grid/focus";
 import { LatePopup } from "~/components/late-popup";
 import { Panel } from "~/components/ohmtools/panel";
 import { lengthText } from "~/lib/notes/file";
@@ -15,7 +16,7 @@ import { written } from "~/state/notes";
 import { PANEL_COLUMNS } from "~/state/open";
 import { FileButtons } from "./file-buttons";
 import { InsertBar } from "./insert-bar";
-import { asksForNotes, focusGrid } from "./keys";
+import { asksForNotes } from "./keys";
 import { NotesText } from "./notes-text";
 import { createWriter } from "./writer";
 
@@ -40,7 +41,7 @@ export function NotesPanel() {
     panel.onClose();
     if (!leadsToGrid) return;
     flush();
-    focusGrid();
+    returnToGrid();
   };
   createEventListener(window, "keydown", (event) => {
     if (!asksForNotes(event)) return;

@@ -1,5 +1,6 @@
 import { CalendarDays, Check, FileDown, Link2 } from "@lucide/solid";
-import { createMemo, createSignal, onCleanup, Show } from "solid-js";
+import { debounce } from "@solid-primitives/scheduled";
+import { createMemo, createSignal, Show } from "solid-js";
 
 import { periodOf } from "~/lib/calendar/period";
 import { saveFile } from "~/lib/export/save-file";
@@ -31,8 +32,7 @@ export function ProfileExport() {
   /** Of this link, not of another one that takes its place */
   const [copied, setCopied] = createSignal<string>();
   const isCopied = () => copied() !== undefined && copied() === link();
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  onCleanup(() => clearTimeout(timer));
+  const endCopied = debounce(() => setCopied(undefined), SAID_FOR);
 
   const saveCalendar = () => {
     const profile = profiles.open();
@@ -59,8 +59,7 @@ export function ProfileExport() {
     const copy = link()!;
     if (!(await copyLink(copy))) return;
     setCopied(copy);
-    clearTimeout(timer);
-    timer = setTimeout(() => setCopied(undefined), SAID_FOR);
+    endCopied();
   };
 
   const saveProfile = () => {

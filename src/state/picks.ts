@@ -1,4 +1,5 @@
-import { createEffect, createMemo, createSignal, onCleanup } from "solid-js";
+import { debounce } from "@solid-primitives/scheduled";
+import { createEffect, createMemo, createSignal } from "solid-js";
 
 import {
   type CategoryPlace,
@@ -54,8 +55,7 @@ export function createPicks({ profiles, open, dim }: Shared) {
   const [shown, setShown] = createSignal<
     (GroupPlace & { isAtOnce: boolean }) | undefined
   >();
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  onCleanup(() => clearTimeout(timer));
+  const endShown = debounce(() => setShown(undefined), SHOWN_FOR);
 
   return {
     category,
@@ -80,8 +80,7 @@ export function createPicks({ profiles, open, dim }: Shared) {
         ...place,
         isAtOnce: !isOpen() || (now !== undefined && !isInCategory),
       });
-      clearTimeout(timer);
-      timer = setTimeout(() => setShown(undefined), SHOWN_FOR);
+      endShown();
       open.panels.show("groups");
     },
     shown,
