@@ -135,7 +135,7 @@ export function LessonDialog(props: {
         </>
       }
     >
-      <div class="flex min-h-0 flex-col gap-4">
+      <div class="flex flex-col gap-4 compact:min-h-0">
         <form
           id={formId}
           novalidate

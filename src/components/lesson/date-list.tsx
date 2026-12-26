@@ -6,6 +6,7 @@ import { Expand } from "~/components/ohmtools/expand";
 import { IconButton } from "~/components/ohmtools/icon-button";
 import { Button } from "~/components/ui/button";
 import { daysOf, nextDate, withDays } from "~/lib/lesson/dates";
+import type { DateFields } from "~/lib/lesson/form";
 import { late } from "~/lib/ohmtools/late";
 import classes from "~/lib/texts/classes.json";
 import { useApp } from "~/state/app";
@@ -23,12 +24,16 @@ const calendar = late(() => import("~/components/ui/calendar"));
 export function DateList(props: { form: Form; offers: Offers }) {
   const { now } = useApp();
   const problemId = createUniqueId();
-  const dates = () => props.form.fields.dates;
+  const dates = () => props.form.fields().dates;
+  const change = (place: number, changes: Partial<DateFields>) =>
+    props.form.change({
+      dates: dates().with(place, { ...dates()[place], ...changes }),
+    });
   const problem = () => props.form.problem("dates");
   let list: HTMLDivElement | undefined;
 
   const remove = (place: number) => {
-    props.form.setFields(({ dates }) => void dates.splice(place, 1));
+    props.form.change({ dates: dates().toSpliced(place, 1) });
     flush();
     // The bin that takes its place, else the one before, else the button that adds one
     const buttons = [
@@ -55,11 +60,7 @@ export function DateList(props: { form: Form; offers: Offers }) {
                     <PartedInput
                       type="date"
                       value={date().day}
-                      onValueChange={(day) =>
-                        props.form.setFields(({ dates }) => {
-                          dates[i].day = day;
-                        })
-                      }
+                      onValueChange={(day) => change(i, { day })}
                     />
                   </Labelled>
                   <IconButton
@@ -76,11 +77,7 @@ export function DateList(props: { form: Form; offers: Offers }) {
                   offers={props.offers}
                   name={`${i}`}
                   slot={date()}
-                  onChange={(change) =>
-                    props.form.setFields(
-                      ({ dates }) => void Object.assign(dates[i], change),
-                    )
-                  }
+                  onChange={(changes) => change(i, changes)}
                 />
               </li>
             )}
@@ -95,27 +92,25 @@ export function DateList(props: { form: Form; offers: Offers }) {
         data-refused={problem() && ""}
         aria-describedby={problemId}
         onClick={() =>
-          props.form.setFields(
-            (fields) => void fields.dates.push(nextDate(fields, now().day)),
-          )
+          props.form.change({
+            dates: [...dates(), nextDate(props.form.fields(), now().day)],
+          })
         }
       >
         <CalendarPlus />
         {text(dates().length > 0 ? "addDateWeekLater" : "addDate")}
       </Button>
       <Expand title={text("pickInCalendar")} icon={<CalendarRange />}>
-        <div class="min-h-72">
+        <div class="min-h-64">
           <Dynamic
             component={calendar()?.Calendar}
             mode="multiple"
             value={daysOf(dates())}
             onValueChange={(days: string[]) =>
-              props.form.setFields((fields) => {
-                fields.dates = withDays(fields, days);
-              })
+              props.form.change({ dates: withDays(props.form.fields(), days) })
             }
             defaultMonth={daysOf(dates()).at(-1)?.slice(0, 7)}
-            class="p-0"
+            class="p-0 text-center"
           />
         </div>
       </Expand>

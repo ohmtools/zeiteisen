@@ -43,7 +43,7 @@ const rhythmName = (rhythm: Rhythm) =>
 export function LessonFields(props: { form: Form }) {
   const { profiles } = useApp();
   const { catalog } = useLater();
-  const { fields, setFields, edited, problem } = props.form;
+  const { fields, change, edited, problem } = props.form;
   const offers = createOffers({
     profiles: profiles.all,
     programs: catalog.degreePrograms,
@@ -62,18 +62,16 @@ export function LessonFields(props: { form: Form }) {
     <>
       <Labelled label={text("name")} problem={problem("name")}>
         <SuggestInput
-          value={fields.name}
-          onValueChange={(name) => setFields((form) => void (form.name = name))}
+          value={fields().name}
+          onValueChange={(name) => change({ name })}
           suggestions={offers.names()}
         />
       </Labelled>
       <div class="flex flex-col gap-1">
         <LabelledSelect
           label={text("degreeProgram")}
-          value={fields.degreeProgram}
-          onValueChange={(name) =>
-            setFields((form) => void (form.degreeProgram = name))
-          }
+          value={fields().degreeProgram}
+          onValueChange={(name) => change({ degreeProgram: name })}
           options={[
             { value: "", label: text("noDegreeProgram") },
             ...programs().map((name) => ({ value: name, label: name })),
@@ -87,11 +85,9 @@ export function LessonFields(props: { form: Form }) {
         </span>
         <ToggleGroup<Kind>
           aria-labelledby={kindsLabel}
-          value={fields.kinds}
+          value={fields().kinds}
           onValueChange={(kinds) =>
-            setFields((form) => {
-              form.kinds = kindsInOrder(edited?.lesson.kinds ?? [], kinds);
-            })
+            change({ kinds: kindsInOrder(edited?.lesson.kinds ?? [], kinds) })
           }
         >
           <For each={KINDS}>
@@ -111,10 +107,8 @@ export function LessonFields(props: { form: Form }) {
       </div>
       <Labelled label={text("group")} problem={problem("group")}>
         <SuggestInput
-          value={fields.group}
-          onValueChange={(group) =>
-            setFields((form) => void (form.group = group))
-          }
+          value={fields().group}
+          onValueChange={(group) => change({ group })}
           suggestions={offers.groups()}
           placeholder={text("groupExample")}
         />
@@ -122,23 +116,19 @@ export function LessonFields(props: { form: Form }) {
       <div class="flex flex-col gap-4 compact:flex-row">
         <LabelledSelect
           label={text("repeats")}
-          value={fields.rhythm}
-          onValueChange={(rhythm) =>
-            setFields((form) => void (form.rhythm = rhythm as Rhythm))
-          }
+          value={fields().rhythm}
+          onValueChange={(rhythm) => change({ rhythm: rhythm as Rhythm })}
           options={RHYTHMS.map((rhythm) => ({
             value: rhythm,
             label: rhythmName(rhythm),
           }))}
           class="flex-1"
         />
-        <Show when={fields.rhythm !== "I"}>
+        <Show when={fields().rhythm !== "I"}>
           <LabelledSelect
             label={text("day")}
-            value={fields.column}
-            onValueChange={(column) =>
-              setFields((form) => void (form.column = column as Column))
-            }
+            value={fields().column}
+            onValueChange={(column) => change({ column: column as Column })}
             options={COLUMNS.map((column) => ({
               value: column,
               label: columnText(column, timeText),
@@ -148,31 +138,31 @@ export function LessonFields(props: { form: Form }) {
         </Show>
       </div>
       <Show
-        when={fields.rhythm !== "I"}
+        when={fields().rhythm !== "I"}
         fallback={<DateList form={props.form} offers={offers} />}
       >
         <SlotFields
           form={props.form}
           offers={offers}
           name="weekly"
-          slot={fields.weekly}
-          onChange={(change) =>
-            setFields((form) => void Object.assign(form.weekly, change))
+          slot={fields().weekly}
+          onChange={(changes) =>
+            change({ weekly: { ...fields().weekly, ...changes } })
           }
         />
       </Show>
       <Labelled label={text("note")} problem={problem("note")}>
         <Input
-          value={fields.note}
-          onValueChange={(note) => setFields((form) => void (form.note = note))}
+          value={fields().note}
+          onValueChange={(note) => change({ note })}
         />
       </Labelled>
       <Field class="gap-1">
         <div class="flex items-center gap-2">
           <Checkbox
-            checked={fields.isOnDemand}
+            checked={fields().isOnDemand}
             onCheckedChange={(checked) =>
-              setFields((form) => void (form.isOnDemand = checked === true))
+              change({ isOnDemand: checked === true })
             }
           />
           <FieldLabel class="font-normal">{text("onRequest")}</FieldLabel>

@@ -1,4 +1,4 @@
-import { type Accessor, createMemo, createSignal, createStore } from "solid-js";
+import { type Accessor, createMemo, createSignal } from "solid-js";
 
 import {
   checked,
@@ -20,15 +20,16 @@ export function createLessonForm(options: {
   edited?: { place: number; lesson: Lesson } | undefined;
 }) {
   const { edited } = options;
-  const [fields, setFields] = createStore<LessonForm>(formOf(edited?.lesson));
+  const [fields, setFields] = createSignal<LessonForm>(formOf(edited?.lesson));
   const [isRefused, setRefused] = createSignal(false);
   const check = createMemo(() =>
-    checked(fields, options.lessons(), edited?.place),
+    checked(fields(), options.lessons(), edited?.place),
   );
   const problems = createMemo(() => (isRefused() && check().problems) || {});
   return {
     fields,
-    setFields,
+    change: (changes: Partial<LessonForm>) =>
+      void setFields((now) => ({ ...now, ...changes })),
     edited,
     check,
     /** From then on it says what is wrong. */
