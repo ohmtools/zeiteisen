@@ -107,6 +107,18 @@ test("a press that comes before the rest is not lost", async ({
   await expect(page.getByRole("heading", { name: "BEI3" })).toBeVisible();
 });
 
+test("nor is the key of the notes", async ({ app, page, baseURL }) => {
+  test.skip(app.phone, "it has no keys");
+  await using site = await Site.start(baseURL!);
+  site.hold(await lateParts(site));
+  await start(site, page);
+  await showsDay(app);
+  await page.keyboard.press("n");
+  site.release();
+  await expect(app.notes).toBeFocused();
+  await expect(app.notes).toHaveValue("Blatt 3");
+});
+
 test.describe("a part that cannot be loaded", () => {
   // Firefox names an error that is logged so.
   test.use({ expectedErrors: new RegExp(`${NO_ANSWER.source}|JSHandle`, "i") });

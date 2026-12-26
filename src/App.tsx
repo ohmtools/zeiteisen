@@ -12,6 +12,7 @@ import {
 import { ProfileButton } from "~/components/header/profile-button";
 import { AppShell } from "~/components/ohmtools/app-shell";
 import { Crashed } from "~/components/start/crashed";
+import { keepEarlyKey } from "~/components/start/early-key";
 import { followLinks } from "~/components/start/follow-links";
 import { PanelRoom } from "~/components/start/panel-room";
 import { Welcome } from "~/components/welcome/welcome";
@@ -71,6 +72,7 @@ function Frame() {
   const { isFirstVisit } = app;
   const step = createStep();
   const isLinkRead = followLinks(app);
+  keepEarlyKey(app);
   return (
     <AppContext value={app}>
       <Show when={isLinkRead()}>
