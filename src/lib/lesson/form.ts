@@ -64,10 +64,13 @@ export const timesOf = ({ start, end }: Slot): Times => ({
   end: clockText(end),
 });
 
+/** As a field shows it: it holds one line, and without its break the words on both sides would be one. */
+export const inOneLine = (text: string) => text.replace(/\s*[\n\r]\s*/g, " ");
+
 const fieldsOf = (slot: Slot): SlotFields => ({
   ...timesOf(slot),
-  room: slot.room,
-  lecturer: slot.lecturer,
+  room: inOneLine(slot.room),
+  lecturer: inOneLine(slot.lecturer),
 });
 
 const byClock = (a: DateFields, b: DateFields) => {
@@ -88,7 +91,7 @@ export function formOf(lesson?: Lesson): LessonForm {
       : [];
   const { day: _, ...last } = dates.at(-1) ?? { day: "", ...EMPTY.weekly };
   return {
-    name: lesson.name,
+    name: inOneLine(lesson.name),
     kinds: [...new Set(lesson.kinds)],
     degreeProgram: lesson.degreeProgram ?? "",
     group: lesson.group ? writtenGroup(lesson.group) : "",
@@ -96,7 +99,7 @@ export function formOf(lesson?: Lesson): LessonForm {
     column: when.rhythm === "I" ? "monday" : when.column,
     weekly: when.rhythm === "I" ? last : fieldsOf(when),
     dates,
-    note: lesson.note ?? "",
+    note: inOneLine(lesson.note ?? ""),
     isOnDemand: lesson.isOnDemand,
   };
 }
@@ -187,37 +190,58 @@ export function problemsOf(form: LessonForm): Problems {
   );
 }
 
-const slotIn = (fields: SlotFields): Slot => ({
+/** Trimmed, unless it is what the field showed of a file's text: that stays as it was, to the last space. */
+const storedText = (typed: string, own: (string | undefined)[]) =>
+  own.find((text) => text !== undefined && inOneLine(text) === typed) ??
+  typed.trim();
+
+const slotIn = (fields: SlotFields, own: Slot[]): Slot => ({
   start: minutesOf(fields.start)!,
   end: minutesOf(fields.end)!,
-  room: fields.room.trim(),
-  lecturer: fields.lecturer.trim(),
+  room: storedText(
+    fields.room,
+    own.map(({ room }) => room),
+  ),
+  lecturer: storedText(
+    fields.lecturer,
+    own.map(({ lecturer }) => lecturer),
+  ),
 });
 
-/** The lesson a form without problems stands for */
-function lessonIn(form: LessonForm): Lesson {
-  const degreeProgram = form.degreeProgram.trim();
+/** Every listed date is one. */
+export const slotsOf = ({ when }: Lesson): Slot[] =>
+  when.rhythm === "I" ? when.dates : [when];
+
+/** The lesson a form without problems stands for. `edited`: what its fields were filled with */
+function lessonIn(form: LessonForm, edited?: Lesson): Lesson {
+  const degreeProgram = storedText(form.degreeProgram, [edited?.degreeProgram]);
   const group = readGroup(form.group.trim());
-  const note = form.note.trim();
+  const note = storedText(form.note, [edited?.note]);
+  const own = edited ? slotsOf(edited) : [];
+  const isOfKinds = (kinds: Kind[]) =>
+    [...new Set(kinds)].join() === form.kinds.join();
   return {
-    name: form.name.trim(),
-    kinds: [...form.kinds],
+    name: storedText(form.name, [edited?.name]),
+    kinds: [...(edited && isOfKinds(edited.kinds) ? edited.kinds : form.kinds)],
     ...(degreeProgram && { degreeProgram }),
     ...(group && { group }),
     isOnDemand: form.isOnDemand,
-    ...(note && { note }),
+    ...((note || edited?.note === "") && { note }),
     when:
       form.rhythm === "I"
         ? {
             rhythm: "I",
             dates: inOrderOfDates(
-              form.dates.map((date) => ({ day: date.day, ...slotIn(date) })),
+              form.dates.map((date) => ({
+                day: date.day,
+                ...slotIn(date, own),
+              })),
             ),
           }
         : {
             rhythm: form.rhythm,
             column: form.column,
-            ...slotIn(form.weekly),
+            ...slotIn(form.weekly, own),
           },
   };
 }
@@ -226,11 +250,11 @@ export type Reading =
   | { problems: Problems; lesson?: undefined }
   | { problems?: undefined; lesson: Lesson };
 
-export function readForm(form: LessonForm): Reading {
+export function readForm(form: LessonForm, edited?: Lesson): Reading {
   const problems = problemsOf(form);
   return Object.keys(problems).length > 0
     ? { problems }
-    : { lesson: lessonIn(form) };
+    : { lesson: lessonIn(form, edited) };
 }
 
 export type Check = Reading & {
@@ -246,12 +270,13 @@ export function checked(
   lessons: Lesson[],
   place?: number,
 ): Check {
-  const reading = readForm(form);
+  const edited = place === undefined ? undefined : lessons[place];
+  const reading = readForm(form, edited);
   const { lesson } = reading;
   if (!lesson) return { ...reading, isUnchanged: false, isThere: false };
-  const edited = place === undefined ? undefined : lessons[place];
-  const before = edited && readForm(formOf(edited)).lesson;
-  const isUnchanged = before !== undefined && sameLesson(before, lesson);
+  const isUnchanged =
+    edited !== undefined &&
+    sameLesson(lessonIn(formOf(edited)), lessonIn(form));
   return {
     ...reading,
     isUnchanged,

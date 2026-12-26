@@ -58,6 +58,26 @@ it("an edited class keeps its place, and its opener hears of it", async () => {
   expect(onStored).toHaveBeenCalledWith({ timetable: "Mine", place: 1 });
 });
 
+it("a file's texts of several lines stay as they are while something else is edited", async () => {
+  const MA3 = lesson("MA3", {
+    note: "Zeile eins\nZeile zwei",
+    room: "KA\n1",
+    lecturer: "Prof.\nGauß",
+  });
+  const given = profile("Plan A", [timetable("Mine", [MA3])]);
+  const { stored } = await open(given, { place: 0, lesson: MA3 });
+  await expect.element(field("Notiz")).toHaveValue("Zeile eins Zeile zwei");
+  await expect.element(field("Lehrperson")).toHaveValue("Prof. Gauß");
+  await expect.element(button("Speichern")).toBeDisabled();
+  await field("Raum").fill("KA.2");
+  await button("Speichern").click();
+  await closed();
+  expect(stored()[0].lesson).toEqual({
+    ...MA3,
+    when: { ...MA3.when, room: "KA.2" },
+  });
+});
+
 it("a deleted class is told to its opener, too", async () => {
   const MA3 = lesson("MA3");
   const { stored, onStored } = await open(

@@ -8,6 +8,7 @@ import {
   checked,
   formOf,
   kindsInOrder,
+  type LessonForm,
   problemsOf,
   programsFor,
   readForm,
@@ -114,6 +115,76 @@ describe("a lesson through the form", () => {
   ])("is the same afterwards: $when.rhythm", (lesson) =>
     expect(readForm(formOf(lesson)).lesson).toEqual(lesson),
   );
+});
+
+describe("a lesson of a file with odd texts", () => {
+  const slot = { start: 480, end: 570 };
+  const weekly: Lesson = {
+    name: " MA3\n",
+    kinds: ["Ue", "SU", "Ue"],
+    degreeProgram: "B-EI ",
+    group: { category: 2, index: 1 },
+    isOnDemand: false,
+    note: "Zeile eins\r\n  Zeile zwei ",
+    when: {
+      rhythm: "A",
+      column: "monday",
+      ...slot,
+      room: " KA.1",
+      lecturer: "A\nB",
+    },
+  };
+  const dated: Lesson = {
+    ...weekly,
+    note: "",
+    when: {
+      rhythm: "I",
+      dates: [
+        { day: "2026-10-24", ...slot, room: "KA.1", lecturer: "" },
+        { day: "2026-10-31", ...slot, room: "KA.1 ", lecturer: "A\nB" },
+      ],
+    },
+  };
+
+  it("keeps its words apart in the fields, which hold one line", () => {
+    expect(formOf(weekly)).toMatchObject({
+      note: "Zeile eins Zeile zwei ",
+      weekly: { lecturer: "A B" },
+    });
+  });
+
+  it.each([weekly, dated])("is the same untouched: $when.rhythm", (lesson) => {
+    const form = formOf(lesson);
+    expect(readForm(form, lesson).lesson).toEqual(lesson);
+    expect(checked(form, [lesson], 0).isUnchanged).toBe(true);
+  });
+
+  it.each<[string, Lesson, Partial<LessonForm>, Partial<Lesson>]>([
+    ["a checkbox", weekly, { isOnDemand: true }, { isOnDemand: true }],
+    [
+      "the group",
+      dated,
+      { group: "2.2" },
+      { group: { category: 2, index: 2 } },
+    ],
+    ["the name", weekly, { name: " MA4 " }, { name: "MA4" }],
+    ["the note", weekly, { note: " neu " }, { note: "neu" }],
+    ["the note, written into it", dated, { note: "neu " }, { note: "neu" }],
+  ])("differs only in what is changed: %s", (_, lesson, change, changed) => {
+    const form = { ...formOf(lesson), ...change };
+    const { lesson: stored, isUnchanged } = checked(form, [lesson], 0);
+    expect(stored).toEqual({ ...lesson, ...changed });
+    expect(isUnchanged).toBe(false);
+  });
+
+  it("keeps the room of a date whose time is changed", () => {
+    const form = formOf(dated);
+    const [first, second] = form.dates;
+    const dates = [first, { ...second, end: "10:00" }];
+    expect(readForm({ ...form, dates }, dated).lesson).toMatchObject({
+      when: { dates: [{ room: "KA.1" }, { room: "KA.1 ", lecturer: "A\nB" }] },
+    });
+  });
 });
 
 describe("the order of the kinds", () => {

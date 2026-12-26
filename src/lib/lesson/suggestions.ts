@@ -1,7 +1,13 @@
 import { writtenGroup } from "~/lib/model/groups";
-import type { Lesson, Slot } from "~/lib/model/lesson";
+import type { Lesson } from "~/lib/model/lesson";
 import type { Timetable } from "~/lib/model/profile";
-import { type LessonForm, type Times, timesOf } from "./form";
+import {
+  inOneLine,
+  type LessonForm,
+  slotsOf,
+  type Times,
+  timesOf,
+} from "./form";
 
 /** The university's */
 const USUAL: Times[] = [
@@ -26,10 +32,6 @@ function counted(texts: string[]) {
 
 export const lessonsIn = (timetables: Timetable[]): Lesson[] =>
   timetables.flatMap(({ entries }) => entries.map(({ lesson }) => lesson));
-
-/** Every listed date counts. */
-const slotsOf = ({ when }: Lesson): Slot[] =>
-  when.rhythm === "I" ? when.dates : [when];
 
 /** The usual times, and the most used others, by the clock */
 export function usualTimes(lessons: Lesson[]): Times[] {
@@ -80,7 +82,7 @@ export function offersFor(
       (field !== "group" || lesson.kinds.join() === form.kinds.join()),
   );
   const textsOf = (lessons: Lesson[]) =>
-    counted(lessons.flatMap(OFFERS[field]));
+    counted(lessons.flatMap(OFFERS[field]).map(inOneLine));
   const [ofSubject, uses] = [textsOf(own), textsOf(lessons)];
   const { compare } = new Intl.Collator(language);
   return [...uses.keys()].sort(
