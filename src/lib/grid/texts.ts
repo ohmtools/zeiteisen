@@ -65,13 +65,16 @@ export function collectedNames(names: string[], lines: number) {
     : { names: names.slice(0, room - 1), more: names.length - room + 1 };
 }
 
-/** "Mehrere Termine, Mo, 08:00–11:00: MA3, PHY" */
+/** "Mehrere Termine, Mo, 08:00–11:00: MA3, PHY". The block of short ones ends later than they do. */
 export const collectedText = (
-  { meetings, ...times }: Block<Meeting>,
+  { meetings, start }: Block<Meeting>,
   say: SayTime,
 ) =>
   say("collectedClasses", {
-    when: `${columnText(meetings[0].column, say)}, ${timesText(times)}`,
+    when: `${columnText(meetings[0].column, say)}, ${timesText({
+      start,
+      end: Math.max(...meetings.map(({ end }) => end)),
+    })}`,
     subjects: meetings.map(({ lesson }) => lesson.name).join(", "),
   });
 

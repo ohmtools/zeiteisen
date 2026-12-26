@@ -63,35 +63,53 @@ it.each(reference<{ kinds: Kind[] }, Kind>("time-colours").cases)(
   ({ given, expected }) => expect(colourOf(given.kinds)).toBe(expected),
 );
 
-it("reads out what a collected block holds", () => {
-  const subject = (name: string, from: number, to: number) => ({
-    repeat: {
-      type: "A",
-      day: "monday",
-      startTime: { hour: from, minute: 0 },
-      endTime: { hour: to, minute: 0 },
-    },
-    name,
-    kind: ["SU"],
-  });
-  const { columns } = gridOf(
-    timetablesIn([
-      {
-        name: "BEI3",
-        origin: { kind: "local" },
-        subjects: {
-          subjects: [subject("PHY", 9, 11), subject("MA3", 8, 10)],
-          extra: [{ enabled: true }, { enabled: true }],
+describe("what is read out of a collected block", () => {
+  type Time = [hour: number, minute: number];
+  const collected = (...classes: [string, Time, Time][]) => {
+    const timeOf = ([hour, minute]: Time) => ({ hour, minute });
+    const { columns } = gridOf(
+      timetablesIn([
+        {
+          name: "BEI3",
+          origin: { kind: "local" },
+          subjects: {
+            subjects: classes.map(([name, from, to]) => ({
+              repeat: {
+                type: "A",
+                day: "monday",
+                startTime: timeOf(from),
+                endTime: timeOf(to),
+              },
+              name,
+              kind: ["SU"],
+            })),
+            extra: classes.map(() => ({ enabled: true })),
+          },
         },
-      },
-    ]),
-    { view: "general", filter: "all" },
-  );
-  const [block] = blocksOf(columns.monday, 48);
-  expect(collectedText(block, sayTime.de)).toBe(
-    "Mehrere Termine, Mo, 08:00–11:00: MA3, PHY",
-  );
-  expect(collectedText(block, sayTime.en)).toBe(
-    "Several classes, Mon, 08:00–11:00: MA3, PHY",
-  );
+      ]),
+      { view: "general", filter: "all" },
+    );
+    const [block, ...others] = blocksOf(columns.monday, 48);
+    expect(others).toEqual([]);
+    return block;
+  };
+
+  it("its times and names", () => {
+    const block = collected(["PHY", [9, 0], [11, 0]], ["MA3", [8, 0], [10, 0]]);
+    expect(collectedText(block, sayTime.de)).toBe(
+      "Mehrere Termine, Mo, 08:00–11:00: MA3, PHY",
+    );
+    expect(collectedText(block, sayTime.en)).toBe(
+      "Several classes, Mon, 08:00–11:00: MA3, PHY",
+    );
+  });
+
+  it("of short classes the time at which they end, not where their block does", () => {
+    expect(
+      collectedText(
+        collected(["A", [18, 55], [19, 0]], ["B", [18, 55], [18, 58]]),
+        sayTime.de,
+      ),
+    ).toBe("Mehrere Termine, Mo, 18:55–19:00: A, B");
+  });
 });
