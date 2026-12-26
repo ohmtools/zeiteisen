@@ -1,0 +1,73 @@
+import { flush } from "solid-js";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
+
+import { storedLesson } from "~/lib/model/lesson";
+import { createServer, settled } from "~/state/catalog.testing";
+import { lesson, profile, renderDialogs, timetable } from "./testing";
+
+const PATH = "timetables/EI/BEI3.timetable";
+const NEWER = [lesson("MA3"), lesson("PHY")].map(storedLesson);
+const given = profile([
+  timetable("BEI3", [lesson("MA3")], {
+    origin: { kind: "catalog", path: "EI/BEI3.timetable" },
+  }),
+]);
+const dialog = page.getByRole("dialog", { name: "Update für BEI3" });
+const button = (name: string) =>
+  dialog.getByRole("button", { name, exact: true });
+
+beforeEach(() => page.viewport(1000, 800));
+afterEach(() => void vi.mocked(fetch).mockRestore());
+
+async function open(server: ReturnType<typeof createServer>) {
+  const onStored = vi.fn();
+  const app = renderDialogs(
+    given,
+    ({ open }) =>
+      open.show({
+        kind: "update",
+        about: { profile: "Plan A", timetable: "BEI3" },
+        onStored,
+      }),
+    "auto",
+  );
+  await vi.waitFor(() => expect(server.asked).toContain("index.json"));
+  await settled();
+  await page.getByRole("button", { name: "Öffnen" }).click();
+  await expect.element(dialog).toBeVisible();
+  return { app, onStored };
+}
+
+it("the catalog read again meanwhile neither closes it nor loads the file again", async () => {
+  const server = createServer({ [PATH]: NEWER });
+  server.hold(PATH);
+  const { app, onStored } = await open(server);
+  await expect.element(button("Übernehmen")).toBeDisabled();
+  dispatchEvent(new Event("online"));
+  await vi.waitFor(() =>
+    expect(server.asked.filter((path) => path === "index.json")).toHaveLength(
+      2,
+    ),
+  );
+  await settled();
+  await server.letGo();
+  await button("Übernehmen").click();
+  await expect.element(dialog).not.toBeInTheDocument();
+  flush();
+  expect(server.asked.filter((path) => path === PATH)).toHaveLength(1);
+  expect(app.profiles.open().timetables[0].entries).toHaveLength(2);
+  expect(onStored).toHaveBeenCalledOnce();
+});
+
+it("once loaded, it can be taken without the catalog", async () => {
+  const server = createServer({ [PATH]: NEWER });
+  const { app } = await open(server);
+  await expect.element(button("Übernehmen")).toBeEnabled();
+  server.fail();
+  dispatchEvent(new Event("offline"));
+  await settled();
+  await button("Übernehmen").click();
+  await expect.element(dialog).not.toBeInTheDocument();
+  expect(app.profiles.open().timetables[0].entries).toHaveLength(2);
+});
