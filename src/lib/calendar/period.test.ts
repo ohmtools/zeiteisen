@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { reference } from "../../../test/reference";
 import type { Day } from "~/lib/days";
 import { inEveryZone } from "~/lib/time/testing";
-import { firstPeriod, type Period, wrongWithPeriod } from "./period";
+import { firstPeriod, periodOf, type Period, wrongWithPeriod } from "./period";
 
 const { cases } = reference<{ today: Day }, Period>("time-span");
 
@@ -29,4 +29,14 @@ describe("a period that is asked for", () => {
   ])("from %j to %j: %s", (from, to, wrong) =>
     expect(wrongWithPeriod({ from, to })).toBe(wrong),
   );
+});
+
+it("does not cover two thousand years for a mistyped year in the semester dates", () => {
+  const semester = {
+    year: 2026,
+    lectureStart: "0026-10-01",
+    lectureEnd: "2027-01-22",
+    events: [],
+  };
+  expect(periodOf(semester, []).from >= "2000-01-01").toBe(true);
 });

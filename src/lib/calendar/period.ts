@@ -9,7 +9,10 @@ export interface Period {
 }
 
 /** Not the year 26, which a file or a field may say */
-const isLikely = (day: Day) => "2000-01-01" <= day && day <= "2099-12-31";
+const FIRST = "2000-01-01";
+const LAST = "2099-12-31";
+const isLikely = (day: Day) => FIRST <= day && day <= LAST;
+const likely = (day: Day) => (day < FIRST ? FIRST : day > LAST ? LAST : day);
 
 /** The lecture period, stretched to the single dates of classes switched on */
 export function periodOf(
@@ -23,7 +26,7 @@ export function periodOf(
     )
     .map(({ day }) => day)
     .filter(isLikely);
-  const days = [lectureStart, lectureEnd, ...listed].sort();
+  const days = [likely(lectureStart), likely(lectureEnd), ...listed].sort();
   return { from: days[0], to: days.at(-1)! };
 }
 
