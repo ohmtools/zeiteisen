@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -91,4 +92,13 @@ describe("the upload of a catalog", () => {
     const { exit, calls } = upload(SET);
     expect({ exit, calls }).toEqual({ exit: 1, calls: [] });
   });
+});
+
+it("git leaves the catalog alone that is uploaded from here: real timetables name people", () => {
+  const { status } = spawnSync(
+    "git",
+    ["check-ignore", "-q", "catalog/timetables/EI/BEI3.timetable"],
+    { cwd: path.resolve(import.meta.dirname, "..") },
+  );
+  expect(status).toBe(0);
 });

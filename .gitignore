@@ -4,4 +4,6 @@ playwright-report
 test-results
 # The catalog the development server shows
 srv
+# The catalog that `bun run catalog-remote` uploads: it names people
+/catalog
 .env.local
