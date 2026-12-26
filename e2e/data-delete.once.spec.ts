@@ -207,4 +207,53 @@ test.describe("the offline app files", () => {
     await page.reload();
     await expect(app.block("PHY SU")).toBeVisible();
   });
+
+  for (const [locale, settings, section, open, part, reason] of [
+    [
+      "de-DE",
+      "Einstellungen",
+      "Sicherung",
+      "Daten löschen…",
+      "Offline-App-Dateien",
+      "Gerade bist du offline",
+    ],
+    [
+      "en-US",
+      "Settings",
+      "Backup",
+      "Delete data…",
+      "Offline app files",
+      "You are offline",
+    ],
+  ])
+    test.describe(locale, () => {
+      test.use({ locale });
+
+      test("cannot be chosen while the device is offline, and the text below says why", async ({
+        app,
+        page,
+        context,
+      }) => {
+        await app.open(FULL);
+        await app.button(settings).click();
+        await app
+          .button(section, page.getByRole("navigation", { name: settings }))
+          .click();
+        await app.button(open).click();
+        const box = page.getByRole("checkbox", { name: part });
+        await box.click();
+        await expect(box).toBeChecked();
+        await expect(page.getByText(reason)).toHaveCount(0);
+
+        await context.setOffline(true);
+        await expect(box).toBeDisabled();
+        await expect(box).not.toBeChecked();
+        await expect(page.getByText(reason)).toBeVisible();
+
+        await context.setOffline(false);
+        await expect(box).toBeEnabled();
+        await expect(box).not.toBeChecked();
+        await expect(page.getByText(reason)).toHaveCount(0);
+      });
+    });
 });
