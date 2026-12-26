@@ -135,7 +135,10 @@ test.describe("a part that cannot be loaded", () => {
     await showsDay(app);
     await app.press(app.button("Gruppen"));
     site.isMissing = () => false;
-    await expect(page.getByRole("heading", { name: "BEI3" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "BEI3" })).toBeVisible({
+      // Asked for every other second, one part after the other
+      timeout: 15_000,
+    });
   });
 
   test("on a press says so in its place, and comes with the next press once there is a network", async ({
@@ -150,6 +153,9 @@ test.describe("a part that cannot be loaded", () => {
       app.button("Plan A: Profil wechseln und exportieren"),
     ).toBeEnabled();
     // Till the part that says it is there, too
+    const isAsked = () =>
+      site.requests.some((path) => path.startsWith("/assets/toast-"));
+    await expect.poll(isAsked).toBe(true);
     await page.waitForLoadState("networkidle");
     site.isDown = true;
     await app.press(app.button(/KW 43/));
