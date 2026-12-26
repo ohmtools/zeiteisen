@@ -13,7 +13,7 @@ import {
 import { changeBetween, isQuick, moved, type Range } from "~/lib/notes/moves";
 import { useApp } from "~/state/app";
 import { useLater } from "~/state/later";
-import { isCaretIn, markedIn, showCaret, sightOf } from "./caret";
+import { isCaretIn, markedIn, showCaret, showCaretAt, sightOf } from "./caret";
 import { closePopup } from "~/components/closing";
 
 export type InsertPopup = "notesLink" | "notesClass";
@@ -110,8 +110,7 @@ export function createWriter() {
     const { length } = notes.text();
     return { from: length, to: length };
   };
-  /** Without a range at the end of the notes */
-  function write({ from, to }: Range = atEnd()) {
+  function begin({ from, to }: Range) {
     // Invisible it takes no focus.
     const { style } = area;
     style.visibility = "visible";
@@ -123,9 +122,16 @@ export function createWriter() {
     area.setSelectionRange(from, to);
   }
 
+  /** Without a range at the end of the notes. `y`: where in the window its line was pressed */
+  function write(range = atEnd(), y?: number) {
+    begin(range);
+    if (y === undefined) showCaret(area);
+    else showCaretAt(area, y);
+  }
+
   /** Like typing, so that the browser's own keys undo it */
   function put(edit: Edit) {
-    write(edit);
+    begin(edit);
     if (!isInText() || !document.execCommand("insertText", false, edit.text)) {
       notes.change((now) => edited(now, edit));
       flush();

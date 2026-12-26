@@ -32,6 +32,85 @@ const isCaretSeen = () => {
   return top >= 0 && top + line <= clientHeight;
 };
 
+/** The middle of the row of a place in the text that is written, in the window */
+function rowOf(place: number) {
+  const { value, clientWidth, scrollTop } = area();
+  const copy = document.createElement("div");
+  const { font, lineHeight, padding } = getComputedStyle(area());
+  Object.assign(copy.style, {
+    font,
+    lineHeight,
+    padding,
+    position: "absolute",
+    width: `${clientWidth}px`,
+    whiteSpace: "pre-wrap",
+    overflowWrap: "break-word",
+  });
+  copy.textContent = value;
+  document.body.append(copy);
+  const letter = new Range();
+  letter.setStart(copy.firstChild!, place);
+  letter.setEnd(copy.firstChild!, place + 1);
+  const { top, bottom } = letter.getBoundingClientRect();
+  const inText = (top + bottom) / 2 - copy.getBoundingClientRect().top;
+  copy.remove();
+  return area().getBoundingClientRect().top + inText - scrollTop;
+}
+
+describe("the line that is written stays where it is", () => {
+  const TASKS = Array.from(
+    { length: 60 },
+    (_, i) => `- [ ] Blatt ${i} @[2026-10-22 08:00 MA3 SU] abgeben`,
+  ).join("\n");
+  const middleOf = (element: Element) => {
+    const { top, bottom } = element.getBoundingClientRect();
+    return (top + bottom) / 2;
+  };
+  const sizes = [
+    ["a phone", PHONE],
+    ["a wide window", [1440, 900]],
+  ] as const;
+
+  it.each(sizes)(
+    "%s: from a press on it on, though links take more rows as they are written",
+    async (_, size) => {
+      await openNotes(TASKS, { size });
+      const word = page.getByText("Blatt 57");
+      face().scrollTop = face().scrollHeight;
+      const y = middleOf(word.element());
+      await word.click();
+      expect(area()).toHaveFocus();
+      expect(area().value.slice(0, area().selectionEnd)).toMatch(
+        /Blatt.{0,3}$/,
+      );
+      expect(Math.abs(rowOf(area().selectionEnd) - y)).toBeLessThan(12);
+    },
+  );
+
+  it.each(sizes)("%s: once it is read again", async (_, size) => {
+    const notes = await openNotes(TASKS, { size });
+    const place = TASKS.indexOf("Blatt 30");
+    writeAt(notes, place);
+    area().scrollTop += rowOf(place) - middleOf(area());
+    const y = rowOf(place);
+    area().blur();
+    flush();
+    const word = page.getByText("Blatt 30").element();
+    expect(Math.abs(middleOf(word) - y)).toBeLessThan(12);
+  });
+
+  it("the end of the notes is in sight as writing begins there, also above a phone's keyboard", async () => {
+    const notes = await openNotes(LONG, { size: PHONE });
+    notes.ask({ kind: "write" });
+    flush();
+    expect(area().selectionEnd).toBe(LONG.length);
+    expect(isCaretSeen()).toBe(true);
+    await frames();
+    await page.viewport(390, 500);
+    await expect.poll(isCaretSeen).toBe(true);
+  });
+});
+
 describe("another tab writes", () => {
   it("several times above the caret, which stays at its word", async () => {
     const notes = await openNotes("eins\nzwei");

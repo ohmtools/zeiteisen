@@ -19,7 +19,13 @@ import notes from "~/lib/texts/notes.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
-import { isCaretIn, showCaret, type Sight, sightOf } from "./caret";
+import {
+  isCaretIn,
+  showCaret,
+  type Sight,
+  sightOf,
+  writtenLine,
+} from "./caret";
 import { placeOfPress } from "./pressed";
 import { Lines } from "./reading-view";
 import type { Writer } from "./writer";
@@ -59,9 +65,27 @@ export function NotesText(props: { writer: Writer }) {
   createEffect(
     () => ({ isWriting: isWriting(), top: scrolled() }),
     ({ isWriting, top }, before) => {
-      if (before) (isWriting ? area : view).scrollTop = top;
+      if (!before) return;
+      if (isWriting) area.scrollTop = top;
+      else {
+        view.scrollTop = top;
+        keepLine();
+      }
     },
   );
+  /** Links take fewer rows here: the same `scrollTop` may be another line. */
+  function keepLine() {
+    const written = writtenLine(area);
+    const line = written && view.children[written.line];
+    if (!line) return;
+    const row = parseFloat(getComputedStyle(view).lineHeight);
+    const middle =
+      line.getBoundingClientRect().top +
+      row / 2 -
+      view.getBoundingClientRect().top;
+    if (Math.abs(middle - written.below) > row / 2)
+      view.scrollTop += middle - written.below;
+  }
 
   let sight: Sight | undefined;
   const { observe } = makeResizeObserver(() => {
@@ -102,7 +126,7 @@ export function NotesText(props: { writer: Writer }) {
     if (getSelection()?.isCollapsed === false) return;
     if (detail === 0) return write();
     const place = placeOfPress(view, notes.lines(), { x, y });
-    write({ from: place, to: place });
+    write({ from: place, to: place }, y);
   }
 
   function leave(event: KeyboardEvent) {
