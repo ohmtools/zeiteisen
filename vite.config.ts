@@ -4,6 +4,7 @@ import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
 import { appFilesPlugin } from "./vite/app-files.ts";
+import { devCatalogPlugin } from "./vite/dev-catalog.ts";
 
 export default defineConfig({
   base: process.env.BASE_PATH ?? "/",
@@ -11,6 +12,7 @@ export default defineConfig({
     solid({ start: true, diagnostics: true }),
     tailwindcss(),
     appFilesPlugin(),
+    devCatalogPlugin(),
   ],
   resolve: { tsconfigPaths: true },
   // Bundled apart from @ui-sdk/solid it would exist twice, and its components throw.

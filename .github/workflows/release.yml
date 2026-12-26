@@ -25,11 +25,8 @@ jobs:
       tag: ${{ steps.version.outputs.tag }}
       sha: ${{ steps.push.outputs.sha }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          cache: npm
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
       - name: Set the version
         id: version
         env:
@@ -40,9 +37,9 @@ jobs:
             echo "::error::Releases are made from main only"
             exit 1
           fi
-          current() { echo "v$(node -p 'require("./package.json").version')"; }
+          current() { echo "v$(jq -r .version package.json)"; }
           tagged_commit() { git ls-remote origin "refs/tags/$1" "refs/tags/$1^{}" | tail -n 1 | cut -f 1; }
-          raise() { npm version "$1" --no-git-tag-version > /dev/null; }
+          raise() { bun pm version "$1" --no-git-tag-version > /dev/null; }
 
           [ "$BUMP" = current ] || raise "$BUMP"
           tag="$(current)"
@@ -68,10 +65,12 @@ jobs:
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "$tag" >> "$GITHUB_STEP_SUMMARY"
-      - run: npm ci
-      - run: npm run lint
-      - run: npm test
-      - run: npm run build
+      - run: bun ci
+      - run: bun lint
+      - run: bun fmt --check
+      - run: bunx playwright install --with-deps --only-shell chromium webkit firefox
+      - run: bun run test
+      - run: bun run build
         env:
           VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
       # GITHUB_TOKEN pushes start no other workflow
@@ -81,10 +80,10 @@ jobs:
           TAG: ${{ steps.version.outputs.tag }}
         run: |
           refs=("refs/tags/$TAG")
-          if ! git diff --quiet -- package.json package-lock.json; then
+          if ! git diff --quiet -- package.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package.json package-lock.json
+            git add package.json
             git commit --no-verify -m "Version ${TAG#v}"
             refs+=("HEAD:refs/heads/main")
           fi
@@ -99,7 +98,7 @@ jobs:
           NOTES: ${{ inputs.notes }}
         run: |
           name="${GITHUB_REPOSITORY#*/}-${TAG//\//-}.zip"
-          (cd dist && zip -qr9 "../$name" .)
+          (cd dist/client && zip -qr9 "../../$name" .)
           sha256sum "$name" > "$name.sha256"
           pre=""
           [[ "$TAG" == *-* ]] && pre="--prerelease"
@@ -119,7 +118,7 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.assets.outputs.tag }}
       - uses: docker/setup-buildx-action@v4

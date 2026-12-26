@@ -6,7 +6,7 @@ import { reportStart } from "~/lib/start/app-files";
 import { isInTabOfApple } from "~/lib/start/install-hint";
 import { rememberStart, startOf } from "~/lib/start/last-starts";
 import { keepOffline } from "~/lib/start/updates";
-import { IOS_HINT, RETIRED_KEY } from "~/lib/storage";
+import { IOS_HINT } from "~/lib/storage";
 import start from "~/lib/texts/start.json";
 import startLate from "~/lib/texts/start-late.json";
 import { isAtRest, UPDATE } from "~/state/at-rest";
@@ -36,7 +36,7 @@ const offerUpdate = (onAction: () => void) =>
 
 /** Offline, and new versions. In private windows of some browsers there is no such thing. */
 async function followVersions() {
-  if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
+  if (import.meta.hot || !("serviceWorker" in navigator)) return;
   try {
     const registration = await keepOffline(`${import.meta.env.BASE_URL}sw.js`, {
       offer: offerUpdate,
@@ -54,7 +54,6 @@ export function afterStart() {
     if (isRefusing) toast.error(text("changeNotStored"));
   });
   onSettled(() => {
-    if (readText(RETIRED_KEY) !== null) storeText(RETIRED_KEY, null);
     hintToInstall();
     void followVersions();
   });

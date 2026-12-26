@@ -16,11 +16,13 @@ import { followLinks } from "~/components/start/follow-links";
 import { PanelRoom } from "~/components/start/panel-room";
 import { Welcome } from "~/components/welcome/welcome";
 import { watch } from "~/lib/debug/watched";
+import { readText, storeText } from "~/lib/device";
 import { followColorScheme } from "~/lib/ohmtools/color-scheme";
 import { late } from "~/lib/ohmtools/late";
 import { createStep } from "~/lib/ohmtools/steps";
 import { toast } from "~/lib/ohmtools/toasts";
 import { mark } from "~/lib/start/marks";
+import { RETIRED_KEY } from "~/lib/storage";
 import header from "~/lib/texts/header.json";
 import start from "~/lib/texts/start.json";
 import { AppContext, createApp } from "~/state/app";
@@ -42,6 +44,7 @@ export default function App() {
     document.documentElement.lang = language;
   });
   onSettled(() => {
+    if (readText(RETIRED_KEY) !== null) storeText(RETIRED_KEY, null);
     document.title = text("appName");
     requestAnimationFrame(() => mark("drawn"));
   });

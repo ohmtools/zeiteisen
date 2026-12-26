@@ -28,13 +28,22 @@ export function createFirstVisit(app: {
     return { isBare: true, isFirst: !notes() };
   });
   const isFirst = createMemo(() => visit().isFirst);
-  createEffect(isFirst, (isFirst, before) => {
-    if (before === undefined) return;
-    if (isFirst) return panels.hideAll({ still: true });
-    // With its first timetable the app looks as at each start.
-    const isAlone = !panels.open().length && !bare();
-    if (isAlone && currentStep() === "wide")
-      panels.show("notes", { still: true });
-  });
+  createEffect(
+    () => ({
+      isFirst: isFirst(),
+      isBare: bare(),
+      hasPanel: panels.open().length > 0,
+    }),
+    ({ isFirst, isBare, hasPanel }, before) => {
+      if (!before || isFirst === before.isFirst) return;
+      // With its first timetable the app looks as at each start.
+      const brings = !isBare && !hasPanel && currentStep() === "wide";
+      // Panels flush, which an effect must not.
+      queueMicrotask(() => {
+        if (isFirst) panels.hideAll({ still: true });
+        else if (brings) panels.show("notes", { still: true });
+      });
+    },
+  );
   return isFirst;
 }

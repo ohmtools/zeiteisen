@@ -13,7 +13,7 @@ const RISES = `${COMES} starting:translate-y-2`;
 /** What the app is and the three ways into it, as long as there is nothing for the grid */
 export function Welcome() {
   const app = useApp();
-  const { open } = app;
+  const { open, profiles } = app;
   return (
     <div class="flex flex-1 items-center justify-center p-4">
       <div class="flex w-full max-w-sm flex-col items-center gap-6 text-center">
@@ -29,7 +29,12 @@ export function Welcome() {
         <div class={`${RISES} flex w-full flex-col gap-2 delay-200`}>
           <FirstButton
             look="default"
-            onClick={() => open.show({ kind: "picker" })}
+            onClick={() =>
+              open.show({
+                kind: "picker",
+                about: { profile: profiles.open().name, isChange: true },
+              })
+            }
           >
             {text("welcomeCatalog")}
           </FirstButton>
