@@ -1,6 +1,7 @@
 import { withoutMemory } from "~/lib/groups/memory";
 import { sameName } from "~/lib/model/names";
-import type { Profile } from "~/lib/model/profile";
+import { allNumbered } from "~/lib/model/naming";
+import type { Profile, Timetable } from "~/lib/model/profile";
 import { emptyProfile, type Held, type Step } from "./held";
 
 const isFree = (name: string, among: { name: string }[]) =>
@@ -107,4 +108,17 @@ export const timetableReturned =
       ...profile,
       timetables: profile.timetables.toSpliced(place, 0, returned),
     };
+  };
+
+/** At the end, with names that are free */
+export const timetablesAdded =
+  (added: Timetable[]): Change =>
+  (profile) => {
+    if (!added.length) return profile;
+    const names = allNumbered(
+      added.map(({ name }) => name),
+      profile.timetables.map(({ name }) => name),
+    );
+    const named = added.map((one, i) => ({ ...one, name: names[i] }));
+    return { ...profile, timetables: [...profile.timetables, ...named] };
   };

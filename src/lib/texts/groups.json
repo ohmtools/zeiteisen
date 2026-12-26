@@ -1,16 +1,4 @@
 {
-  "groups": {
-    "de": "Gruppen",
-    "en": "Groups"
-  },
-  "lockProfile": {
-    "de": "Profil gegen Änderungen sperren",
-    "en": "Lock the profile against changes"
-  },
-  "unlockProfile": {
-    "de": "Profil für Änderungen entsperren",
-    "en": "Unlock the profile for changes"
-  },
   "unlock": {
     "de": "Entsperren",
     "en": "Unlock"
@@ -18,10 +6,6 @@
   "profiles": {
     "de": "Profile",
     "en": "Profiles"
-  },
-  "profileMenu": {
-    "de": "{{ name }}: Profil wechseln und exportieren",
-    "en": "{{ name }}: Switch and export profiles"
   },
   "locked": {
     "de": "gesperrt",
@@ -50,10 +34,6 @@
   "exportNamed": {
     "de": "{{ name }} exportieren",
     "en": "Export {{ name }}"
-  },
-  "defaultProfileName": {
-    "de": "Profil",
-    "en": "Profile"
   },
   "name": {
     "de": "Name",
@@ -250,10 +230,6 @@
   "group": {
     "de": "Gruppe {{ group }}",
     "en": "Group {{ group }}"
-  },
-  "datesFrom": {
-    "de": "{{ count }} Termine ab {{ start }}",
-    "en": "{{ count }} dates from {{ start }}"
   },
   "quoted": {
     "de": "„{{ text }}“",

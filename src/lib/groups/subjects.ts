@@ -1,5 +1,8 @@
-import type { Kind } from "~/lib/model/lesson";
+import { rhythmInBlock } from "~/lib/grid/texts";
+import type { Kind, Lesson } from "~/lib/model/lesson";
 import type { Entry } from "~/lib/model/profile";
+import { clockText, columnText, dateWithWeekday } from "~/lib/time/labels";
+import type { SayLate } from "~/lib/time/say";
 import { subjectKey } from "./keys";
 import { type Category, type Cell, cellOf } from "./tree";
 
@@ -62,4 +65,26 @@ export function problemOf({ cells }: Subject) {
   const used = cells.filter(isUsed).length;
   if (used > 1) return "severalGroupsPicked";
   return used === 0 ? "everyClassOff" : undefined;
+}
+
+const joined = (...parts: (string | undefined)[]) =>
+  parts.filter(Boolean).join(" · ");
+
+/** "Mo 08:00 · gerade KW · KA.101", "3 Termine ab Sa., 24.10. 08:00 · KA.101" */
+export function lineOf({ when }: Lesson, say: SayLate) {
+  if (when.rhythm !== "I")
+    return joined(
+      `${columnText(when.column, say)} ${clockText(when.start)}`,
+      rhythmInBlock(when.rhythm, say)?.long,
+      when.room,
+    );
+  const [first] = when.dates.toSorted(
+    (a, b) => a.day.localeCompare(b.day) || a.start - b.start,
+  );
+  const count = when.dates.length;
+  const start = `${dateWithWeekday(first.day, say)} ${clockText(first.start)}`;
+  return joined(
+    count > 1 ? say("dateCountFrom", { count, start }) : start,
+    first.room,
+  );
 }
