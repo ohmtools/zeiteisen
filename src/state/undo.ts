@@ -9,9 +9,15 @@ const text = textsOf(common);
 export const OFFERED_FOR = 8000;
 
 /** The button of a toast for it; `undo` says whether it still could. */
-export const undoAction = (undo: () => boolean) => ({
-  label: text("undo"),
-  onAction: () => {
-    if (!undo()) toast(text("undoRefused"));
-  },
-});
+export function undoAction(undo: () => boolean) {
+  let isPressed = false;
+  return {
+    label: text("undo"),
+    onAction: () => {
+      // It can be pressed again while it moves out.
+      if (isPressed) return;
+      isPressed = true;
+      if (!undo()) toast.warning(text("undoRefused"));
+    },
+  };
+}

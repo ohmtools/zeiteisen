@@ -7,37 +7,26 @@ import {
   timetableReturned,
   undeleted,
 } from "~/lib/profiles/steps";
-import common from "~/lib/texts/common.json";
 import groups from "~/lib/texts/groups.json";
 import header from "~/lib/texts/header.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
-import { OFFERED_FOR } from "~/state/undo";
+import { OFFERED_FOR, undoAction } from "~/state/undo";
 
-const text = textsOf({ ...groups, ...header, ...common });
+const text = textsOf({ ...groups, ...header });
 
 /** Takes away without a question: the message brings it back, whatever was done or said in between. */
 export function useRemoving() {
   const { profiles } = useApp();
   const { notes } = useLater();
 
-  const say = (title: string, before: Profile[], undo: () => boolean) => {
-    let isUndone = false;
+  const say = (title: string, before: Profile[], undo: () => boolean) =>
     toast(title, {
       description: notes.lostSince(before),
       duration: OFFERED_FOR,
-      action: {
-        label: text("undo"),
-        onAction: () => {
-          // It can be pressed again while it moves out.
-          if (isUndone) return;
-          isUndone = true;
-          if (!undo()) toast.warning(text("undoRefused"));
-        },
-      },
+      action: undoAction(undo),
     });
-  };
 
   return {
     removeProfile(name: string) {

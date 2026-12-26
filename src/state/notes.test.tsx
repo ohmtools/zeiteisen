@@ -122,7 +122,7 @@ it("links follow a class, and the undo gives back the links alone", () => {
   expect(options?.description).toBeUndefined();
   (options!.action as unknown as { onAction: () => void }).onAction();
   expect(stored()).toBe(`Blatt ${LINK}`);
-  expect(toast).not.toHaveBeenCalled();
+  expect(toast.warning).not.toHaveBeenCalled();
 });
 
 it("an undo of the links goes over nothing that was written since", () => {
@@ -132,7 +132,7 @@ it("an undo of the links goes over nothing that was written since", () => {
   const [, options] = vi.mocked(toast.success).mock.lastCall!;
   (options!.action as unknown as { onAction: () => void }).onAction();
   expect(stored()).toBe("anders");
-  expect(toast).toHaveBeenCalledWith(
+  expect(toast.warning).toHaveBeenCalledWith(
     expect.stringMatching(/^Lässt sich nicht mehr rückgängig machen/),
   );
 });
