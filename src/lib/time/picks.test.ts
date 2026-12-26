@@ -1,10 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { reference } from "../../../test/reference";
-import { type Day, type Moment, momentOf } from "~/lib/days";
+import { type Day, momentNow } from "~/lib/days";
 import type { Column } from "~/lib/model/lesson";
 import { isOpening, type Pick, picked, placeAt } from "./picks";
-import { inEveryZone, setZone } from "./testing";
+import { inEveryZone, momentAt, setZone } from "./testing";
 
 interface Step {
   at: string;
@@ -16,12 +16,10 @@ interface Shown {
   atToday: { phone: boolean; wide: boolean };
 }
 
-const at = (text: string): Moment => momentOf(new Date(text));
-
 const shownAfter = (steps: Step[]) => {
   let last: Pick | null = null;
   return steps.map(({ at: text, pick }): Shown => {
-    const now = at(text);
+    const now = momentAt(text);
     if (pick === "today") last = null;
     else if (pick)
       last = picked(last, now, { week: pick.week, column: pick.day });
@@ -54,12 +52,13 @@ describe("how long a pick holds", () => {
 
 it("a picked week stays the same Monday on a device that travels", () => {
   const before = process.env.TZ;
+  vi.useFakeTimers({ now: new Date("2026-10-21T10:00:00Z") });
   setZone("Europe/Berlin");
-  const instant = "2026-10-21T10:00:00Z";
-  const pick = picked(null, at(instant), { week: "2026-10-26" });
+  const pick = picked(null, momentNow(), { week: "2026-10-26" });
   for (const zone of ["America/New_York", "Asia/Tokyo", "Pacific/Honolulu"]) {
     setZone(zone);
-    expect(placeAt(pick, at(instant)).week).toBe("2026-10-26");
+    expect(placeAt(pick, momentNow()).week).toBe("2026-10-26");
   }
   setZone(before);
+  vi.useRealTimers();
 });

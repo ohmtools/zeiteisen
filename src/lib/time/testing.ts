@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe } from "vitest";
 
+import type { Moment } from "~/lib/days";
 import { lessonIn, profileIn } from "~/lib/model/stored.testing";
 
 /** In Santiago summer time begins at midnight, Apia is 13 hours ahead. */
@@ -24,6 +25,12 @@ export const inEveryZone = (tests: () => void) =>
     afterAll(() => setZone(before));
     tests();
   });
+
+/** "2026-10-27T09:30" as the clock on the wall */
+export const momentAt = (text: string): Moment => {
+  const [day, clock] = text.split("T");
+  return { day, minutes: minutesOf(clock) };
+};
 
 /** "09:30" is 570. */
 export const minutesOf = (clock: string) => {

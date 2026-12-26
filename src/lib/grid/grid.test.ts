@@ -41,12 +41,13 @@ describe("which class stands where", () => {
   it.each(cases)("$name", ({ given, expected }) => {
     const { columns, shortest } = gridOf(
       timetablesOf(given.timetables),
-      {
-        view: given.view,
-        week: given.monday ?? "2026-10-19",
-        filter: given.filter ?? "all",
-      },
-      given.semester ?? null,
+      given.view === "week"
+        ? {
+            view: "week",
+            week: given.monday!,
+            semester: given.semester ?? null,
+          }
+        : { view: "general", filter: given.filter ?? "all" },
     );
     const stands = (meeting: (typeof columns)["other"][number]) => ({
       class: `${meeting.timetable}/${meeting.place}`,

@@ -25,7 +25,7 @@ function holds({ week, at }: Pick, now: Moment) {
   if (openingWeek(at.day) !== opening) return false;
   if (week === opening) return nextDay(at) === nextDay(now);
   // A look back on a Sunday ends with it.
-  return !(week < opening && weekdayOf(at.day) === 6 && now.day !== at.day);
+  return !(week < opening && weekdayOf(at.day) === 7 && now.day !== at.day);
 }
 
 export function placeAt(pick: Pick | null, now: Moment): Place {
@@ -36,7 +36,7 @@ export function placeAt(pick: Pick | null, now: Moment): Place {
   if (column) return { week, column };
   if (week === opening) return { week, column: openingColumn(now) };
   const isWeekEnding =
-    weekdayOf(leftAt.day) === 6 && week === mondayOf(leftAt.day);
+    weekdayOf(leftAt.day) === 7 && week === mondayOf(leftAt.day);
   return { week, column: isWeekEnding ? "other" : openingColumn(leftAt) };
 }
 

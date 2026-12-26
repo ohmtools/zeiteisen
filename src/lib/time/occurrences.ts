@@ -1,4 +1,4 @@
-import { type Day, isoWeekOf } from "~/lib/days";
+import { type Day, isoWeekOf, weekAround } from "~/lib/days";
 import {
   type Column,
   COLUMNS,
@@ -8,28 +8,35 @@ import {
   type WeeklyRhythm,
 } from "~/lib/model/lesson";
 import type { Semester } from "~/lib/model/semester";
-import { isFree, isOutsidePeriod } from "./events";
-import { codeOf, columnOf, dayIn, sundayOf } from "./weeks";
+import { columnsOutside, freeColumns } from "./events";
+import { codeOf } from "./weeks";
 
-/** What decides whether a weekly class meets */
+/** All that decides which classes meet: computed once, then each class only compares text. */
 export interface Week {
-  monday: Day;
+  /** Monday to Sunday */
+  days: Day[];
   rhythms: WeeklyRhythm[];
   /** Days with lectures; without semester dates all */
   columns: Column[];
 }
 
 export function weekOf(monday: Day, semester: Semester | null): Week {
-  const isEven = isoWeekOf(monday) % 2 === 0;
+  const days = weekAround(monday);
+  const off = [
+    ...freeColumns(days, semester),
+    ...columnsOutside(days, semester),
+  ];
   return {
-    monday,
+    days,
     // When the halves of a semester begin nobody says.
-    rhythms: ["A", isEven ? "G" : "U", codeOf(monday), "SH1", "SH2"],
-    columns: COLUMNS.filter(
-      (column) =>
-        !isFree(monday, column, semester) &&
-        !isOutsidePeriod(monday, column, semester),
-    ),
+    rhythms: [
+      "A",
+      isoWeekOf(monday) % 2 === 0 ? "G" : "U",
+      codeOf(days),
+      "SH1",
+      "SH2",
+    ],
+    columns: COLUMNS.filter((column) => !off.includes(column)),
   };
 }
 
@@ -41,17 +48,24 @@ export interface Occurrence extends Slot {
 
 /** When a class meets in a week: a single date does so on days without lectures, too. */
 export function occurrencesIn(
-  { monday, rhythms, columns }: Week,
+  { days, rhythms, columns }: Week,
   when: Weekly | Dated,
 ): Occurrence[] {
-  if (when.rhythm === "I") {
-    const sunday = sundayOf(monday);
-    return when.dates
-      .filter(({ day }) => monday <= day && day <= sunday)
-      .map((date) => ({ ...date, column: columnOf(date.day) }));
-  }
+  if (when.rhythm === "I")
+    return when.dates.flatMap((date) => {
+      const weekday = days.indexOf(date.day);
+      return weekday < 0
+        ? []
+        : [{ ...date, column: COLUMNS[Math.min(weekday, 5)] }];
+    });
   const { rhythm, ...slot } = when;
-  return rhythms.includes(rhythm) && columns.includes(slot.column)
-    ? [{ ...slot, day: dayIn(monday, slot.column) }]
+  const { column } = slot;
+  return rhythms.includes(rhythm) && columns.includes(column)
+    ? [
+        {
+          ...slot,
+          day: column === "other" ? null : days[COLUMNS.indexOf(column)],
+        },
+      ]
     : [];
 }

@@ -4,7 +4,6 @@ import { COLUMNS } from "~/lib/model/lesson";
 import type { Timetable } from "~/lib/model/profile";
 import type { Semester } from "~/lib/model/semester";
 import { occurrencesIn, weekOf } from "~/lib/time/occurrences";
-import type { View } from "~/lib/time/opening";
 import { SHORTEST } from "./lanes";
 import { isInHours } from "./places";
 
@@ -35,12 +34,14 @@ export interface Grid {
   shortest: number | null;
 }
 
-export interface Shown {
-  view: View;
-  /** Its Monday */
-  week: Day;
-  filter: Filter;
-}
+export type Shown =
+  | {
+      view: "week";
+      /** Its Monday */
+      week: Day;
+      semester: Semester | null;
+    }
+  | { view: "general"; filter: Filter };
 
 type Found = Slot & Pick<Meeting, "column" | "dates">;
 
@@ -91,12 +92,11 @@ function byDate(one: Meeting, other: Meeting) {
   );
 }
 
-export function gridOf(
-  timetables: Timetable[],
-  { view, week, filter }: Shown,
-  semester: Semester | null,
-): Grid {
-  const find = view === "week" ? inWeek(week, semester) : inGeneral(filter);
+export function gridOf(timetables: Timetable[], shown: Shown): Grid {
+  const find =
+    shown.view === "week"
+      ? inWeek(shown.week, shown.semester)
+      : inGeneral(shown.filter);
   const columns: Grid["columns"] = {
     monday: [],
     tuesday: [],

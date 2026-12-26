@@ -1,16 +1,14 @@
-import { addDays, type Day } from "~/lib/days";
+import type { Day } from "~/lib/days";
 import { type Column, COLUMNS } from "~/lib/model/lesson";
 import type { Semester, SemesterEvent } from "~/lib/model/semester";
-import { dayIn, sundayOf } from "./weeks";
+import { daysIn } from "./weeks";
 
-/** Of an event whose end lies before its start no day is touched. */
-function touches(
-  { startDate, endDate = startDate }: SemesterEvent,
-  from: Day,
-  to: Day,
-) {
-  return startDate <= endDate && startDate <= to && from <= endDate;
-}
+/** An event that ends before it begins touches no day. */
+const touches = ({ startDate, endDate = startDate }: SemesterEvent, day: Day) =>
+  startDate <= day && day <= endDate;
+
+const compare = (one: Day, other: Day) =>
+  one < other ? -1 : Number(one > other);
 
 /** Days without lectures first, then the earlier start, the later end, the order in the file */
 const byWeight = (one: SemesterEvent, other: SemesterEvent) =>
@@ -18,23 +16,19 @@ const byWeight = (one: SemesterEvent, other: SemesterEvent) =>
   compare(one.startDate, other.startDate) ||
   compare(other.endDate ?? other.startDate, one.endDate ?? one.startDate);
 
-const compare = (one: Day, other: Day) =>
-  one < other ? -1 : Number(one > other);
-
-/** The events of a week by the days that they touch */
+/** The events of a week, given its seven days, by the columns that they touch */
 export function eventsIn(
-  monday: Day,
+  days: Day[],
   semester: Semester | null,
 ): Record<Column, SemesterEvent[]> {
   const sorted = semester?.events.toSorted(byWeight) ?? [];
-  const on = (column: Column) => {
-    const day = dayIn(monday, column);
-    return sorted.filter((event) =>
-      touches(event, day ?? addDays(monday, 5), day ?? sundayOf(monday)),
-    );
-  };
   return Object.fromEntries(
-    COLUMNS.map((column) => [column, on(column)]),
+    COLUMNS.map((column) => [
+      column,
+      sorted.filter((event) =>
+        daysIn(days, column).some((day) => touches(event, day)),
+      ),
+    ]),
   ) as Record<Column, SemesterEvent[]>;
 }
 
@@ -59,31 +53,25 @@ export function allDayOf(events: Record<Column, SemesterEvent[]>): AllDay[] {
   return chips;
 }
 
-/** "other" is free only if the whole week is. */
-const daysBehind = (monday: Day, column: Column) => {
-  const day = dayIn(monday, column);
-  return day ? [day] : [0, 1, 2, 3, 4, 5, 6].map((n) => addDays(monday, n));
+/** For "other" it has to hold for the whole week. */
+const isSoIn = (days: Day[], column: Column, isSo: (day: Day) => boolean) =>
+  (column === "other" ? days : daysIn(days, column)).every(isSo);
+
+/** The columns that say "Vorlesungsfrei" */
+export const freeColumns = (days: Day[], semester: Semester | null) => {
+  const free = semester?.events.filter(({ noLectures }) => noLectures) ?? [];
+  return COLUMNS.filter((column) =>
+    isSoIn(days, column, (day) => free.some((event) => touches(event, day))),
+  );
 };
 
-/** Whether the column says "Vorlesungsfrei" */
-export const isFree = (
-  monday: Day,
-  column: Column,
-  semester: Semester | null,
-) =>
-  !!semester &&
-  daysBehind(monday, column).every((day) =>
-    semester.events.some(
-      (event) => event.noLectures && touches(event, day, day),
+export const columnsOutside = (days: Day[], semester: Semester | null) =>
+  COLUMNS.filter((column) =>
+    isSoIn(
+      days,
+      column,
+      (day) =>
+        !!semester &&
+        (day < semester.lectureStart || semester.lectureEnd < day),
     ),
-  );
-
-export const isOutsidePeriod = (
-  monday: Day,
-  column: Column,
-  semester: Semester | null,
-) =>
-  !!semester &&
-  daysBehind(monday, column).every(
-    (day) => day < semester.lectureStart || semester.lectureEnd < day,
   );

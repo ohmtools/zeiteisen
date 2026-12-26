@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { reference } from "../../../test/reference";
-import type { Day } from "~/lib/days";
+import { type Day, weekAround } from "~/lib/days";
 import { type Column, COLUMNS } from "~/lib/model/lesson";
 import type { Semester, SemesterEvent } from "~/lib/model/semester";
-import { allDayOf, eventsIn, isFree, isOutsidePeriod } from "./events";
+import { allDayOf, columnsOutside, eventsIn, freeColumns } from "./events";
 import { inEveryZone } from "./testing";
 
 type ByColumn = Record<Column, string[]>;
@@ -24,12 +24,11 @@ const { cases } = reference<
 const titles = (events: SemesterEvent[]) => events.map(({ title }) => title.de);
 
 const shown = ({ semester, monday }: (typeof cases)[number]["given"]) => {
-  const events = eventsIn(monday, semester);
+  const days = weekAround(monday);
+  const events = eventsIn(days, semester);
   return {
-    noLectures: COLUMNS.filter((one) => isFree(monday, one, semester)),
-    outsidePeriod: COLUMNS.filter((one) =>
-      isOutsidePeriod(monday, one, semester),
-    ),
+    noLectures: freeColumns(days, semester),
+    outsidePeriod: columnsOutside(days, semester),
     allDay: allDayOf(events).map(({ columns, events }) => ({
       from: columns[0],
       to: columns.at(-1),

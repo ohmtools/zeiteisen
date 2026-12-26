@@ -1,16 +1,17 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
 import { reference } from "../../../test/reference";
-import { type Day, type Moment, momentOf, mondayOf } from "~/lib/days";
+import { type Day, type Moment, momentNow, mondayOf } from "~/lib/days";
 import type { Column } from "~/lib/model/lesson";
 import {
   openingColumn,
+  openingMinute,
   openingView,
   openingWeek,
   todayIn,
   type View,
 } from "./opening";
-import { inEveryZone, setZone } from "./testing";
+import { inEveryZone, minutesOf, momentAt, setZone } from "./testing";
 
 const { cases } = reference<
   { now: string },
@@ -24,7 +25,7 @@ const opening = (now: Moment) => {
 inEveryZone(() => {
   it("opens on the week and day of its own clock", () => {
     const opened = cases.map(({ given }) => {
-      const now = momentOf(new Date(given.now));
+      const now = momentAt(given.now);
       return { ...opening(now), calendarWeek: mondayOf(now.day) };
     });
     expect(opened).toEqual(cases.map(({ expected }) => expected));
@@ -33,14 +34,17 @@ inEveryZone(() => {
 
 it("goes by the zone of the device, not by Berlin's", () => {
   const before = process.env.TZ;
+  vi.useFakeTimers();
   const { cases } = reference<{ instant: string; timeZone: string }, unknown>(
     "time-opening-zones",
   );
   const opened = cases.map(({ given: { instant, timeZone } }) => {
     setZone(timeZone);
-    return opening(momentOf(new Date(instant)));
+    vi.setSystemTime(instant);
+    return opening(momentNow());
   });
   setZone(before);
+  vi.useRealTimers();
   expect(opened).toEqual(cases.map(({ expected }) => expected));
 });
 
@@ -55,7 +59,29 @@ it("begins with the week while there are lectures ahead in it", () => {
   expect(
     cases.map(({ name, given: { now, semester } }) => [
       name,
-      openingView(momentOf(new Date(now)).day, semester),
+      openingView(momentAt(now).day, semester),
     ]),
   ).toEqual(cases.map(({ name, expected }) => [name, expected]));
 });
+
+it.each([
+  ["07:00", [], null],
+  ["07:00", ["08:00-09:30", "10:00-11:30"], "08:00"],
+  ["08:00", ["08:00-09:30", "10:00-11:30"], "08:00"],
+  ["09:29", ["08:00-09:30", "10:00-11:30"], "08:00"],
+  ["09:30", ["08:00-09:30", "10:00-11:30"], "10:00"],
+  ["09:45", ["14:00-15:30", "10:00-11:30"], "10:00"],
+  ["16:00", ["08:00-18:00", "15:45-17:15", "17:30-19:00"], "15:45"],
+  ["17:20", ["08:00-18:00", "15:45-17:15", "17:30-19:00"], "08:00"],
+  ["15:30", ["08:00-09:30", "14:00-15:30"], null],
+] as const)("at %s with %j the hours begin at %s", (now, classes, expected) =>
+  expect(
+    openingMinute(
+      classes.map((times) => {
+        const [start, end] = times.split("-").map(minutesOf);
+        return { start, end };
+      }),
+      minutesOf(now),
+    ),
+  ).toBe(expected && minutesOf(expected)),
+);
