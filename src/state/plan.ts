@@ -2,7 +2,7 @@ import { type Accessor, createMemo, createSignal } from "solid-js";
 
 import { type Day, type Moment, weekAround } from "~/lib/days";
 import { type Filter, gridOf } from "~/lib/grid/grid";
-import type { Column } from "~/lib/model/lesson";
+import { type Column, COLUMNS } from "~/lib/model/lesson";
 import type { Timetable } from "~/lib/model/profile";
 import type { Semester } from "~/lib/model/semester";
 import { eventsIn, freeColumns } from "~/lib/time/events";
@@ -41,6 +41,11 @@ export function createPlan(options: {
     week,
     /** Monday to Sunday of that week */
     days,
+    /** The one of a column; `undefined`: "Sonstige" has two, "Allgemein" none */
+    dayOf: (column: Column) =>
+      view() === "week" && column !== "other"
+        ? days()[COLUMNS.indexOf(column)]
+        : undefined,
     /** The one day that a phone shows */
     column,
     /** By column; none in "Allgemein" */

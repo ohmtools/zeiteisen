@@ -9,12 +9,12 @@ import {
   lessonAdded,
   lessonEdited,
   lessonRemoved,
-  timetableIn,
   timetableRestored,
 } from "~/lib/lesson/changes";
 import type { Timetable } from "~/lib/model/profile";
 import { toast } from "~/lib/ohmtools/toasts";
 import { changed } from "~/lib/profiles/held";
+import { timetableIn } from "~/lib/profiles/timetables";
 import classes from "~/lib/texts/classes.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";

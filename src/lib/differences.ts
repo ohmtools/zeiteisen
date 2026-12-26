@@ -8,7 +8,7 @@ import {
 import type { SayModel } from "./model/naming";
 import { columnText, timesText } from "./time/labels";
 import type { SayLate } from "./time/say";
-import { rhythmText } from "./time/when";
+import { rhythmName } from "./time/when";
 
 export interface Change {
   before: Lesson;
@@ -96,9 +96,7 @@ export function linesOf({ before, after }: Change, say: SayDifferences) {
     if (from !== to)
       lines.push(say.model(key, { from: from || "–", to: to || "–" }));
   };
-  const rhythmOf = ({ rhythm }: Weekly | Dated) =>
-    rhythmText(rhythm, say.time) ??
-    say.time(rhythm === "I" ? "repeatsOnDates" : "repeatsWeekly");
+  const rhythmOf = ({ rhythm }: Weekly | Dated) => rhythmName(rhythm, say.time);
 
   const [old, now] = [before.when, after.when];
   compare(rhythmOf(old), rhythmOf(now));

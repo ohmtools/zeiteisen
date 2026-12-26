@@ -11,6 +11,7 @@ import {
   sameLesson,
   type Slot,
 } from "~/lib/model/lesson";
+import { clockText } from "~/lib/time/labels";
 
 /** Times as "08:00", `""` while nothing is typed */
 export interface Times {
@@ -58,14 +59,9 @@ const EMPTY: LessonForm = {
   isOnDemand: false,
 };
 
-const clock = (minutes: number) =>
-  [Math.floor(minutes / 60), minutes % 60]
-    .map((part) => String(part).padStart(2, "0"))
-    .join(":");
-
 export const timesOf = ({ start, end }: Slot): Times => ({
-  start: clock(start),
-  end: clock(end),
+  start: clockText(start),
+  end: clockText(end),
 });
 
 const fieldsOf = (slot: Slot): SlotFields => ({

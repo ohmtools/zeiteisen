@@ -114,10 +114,6 @@ function WeekFilter() {
 
 function Days() {
   const { plan } = useApp();
-  const dayOf = (column: Column) =>
-    plan.view() === "week" && column !== "other"
-      ? dayOfMonth(plan.days()[COLUMNS.indexOf(column)])
-      : null;
   return (
     <FirstTabs<Column>
       name={text("pickDay")}
@@ -135,10 +131,12 @@ function Days() {
               ? say("otherDaysShort")
               : columnText(column, say)}
           </span>
-          <Show when={dayOf(column)}>
-            <span class="font-mono text-base text-foreground in-aria-selected:text-red-foreground">
-              {dayOf(column)}
-            </span>
+          <Show when={plan.dayOf(column)}>
+            {(day) => (
+              <span class="font-mono text-base text-foreground in-aria-selected:text-red-foreground">
+                {dayOfMonth(day())}
+              </span>
+            )}
           </Show>
         </>
       )}

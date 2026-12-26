@@ -1,5 +1,4 @@
-import type { SavedFile } from "~/lib/files/saved";
-import { repaired } from "~/lib/model/naming";
+import { fileName, type SavedFile } from "~/lib/files/saved";
 import type { Profile } from "~/lib/model/profile";
 import type { Semester } from "~/lib/model/semester";
 import type { SayLate } from "~/lib/time/say";
@@ -36,7 +35,7 @@ export async function calendarFile(
   }
   if (!entries.length) return null;
   return {
-    name: `${repaired(profile.name) || "profile"}.ics`,
+    name: fileName(profile.name, "ics"),
     text: writtenCalendar(profile.name, entries),
     count: entries.length,
   };

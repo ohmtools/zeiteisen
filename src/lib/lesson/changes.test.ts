@@ -2,11 +2,11 @@ import { expect, it } from "vitest";
 
 import type { Profile } from "~/lib/model/profile";
 import { lesson, profile, timetable } from "~/lib/model/testing";
+import { timetableIn } from "~/lib/profiles/timetables";
 import {
   lessonAdded,
   lessonEdited,
   lessonRemoved,
-  timetableIn,
   timetableRestored,
 } from "./changes";
 

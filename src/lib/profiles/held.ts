@@ -12,6 +12,9 @@ export interface Held {
 /** What something done makes of it. `undefined`: it cannot be done. */
 export type Step = (now: Held) => Held | undefined;
 
+/** The same for one profile. Who returns the same one changes nothing. */
+export type Change = (profile: Profile) => Profile;
+
 export const emptyProfile = (name: string): Profile => ({
   name,
   isLocked: false,
@@ -77,9 +80,9 @@ export const chosen =
       ? { ...now, open: name }
       : undefined;
 
-/** One of the profiles, unless it is locked. Who returns the same changes nothing. */
+/** One of the profiles, unless it is locked */
 export const changed =
-  (name: string, change: (profile: Profile) => Profile): Step =>
+  (name: string, change: Change): Step =>
   (now) => {
     const profile = now.profiles.find((one) => one.name === name);
     if (!profile || profile.isLocked) return;

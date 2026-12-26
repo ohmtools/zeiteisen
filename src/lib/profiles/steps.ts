@@ -2,7 +2,8 @@ import { withoutMemory } from "~/lib/groups/memory";
 import { sameName } from "~/lib/model/names";
 import { allNumbered } from "~/lib/model/naming";
 import type { Profile, Timetable } from "~/lib/model/profile";
-import { emptyProfile, type Held, type Step } from "./held";
+import { type Change, emptyProfile, type Held, type Step } from "./held";
+import { timetableIn, withTimetable } from "./timetables";
 
 const isFree = (name: string, among: { name: string }[]) =>
   !among.some((one) => sameName(one.name, name));
@@ -70,22 +71,13 @@ export const undeleted =
     };
   };
 
-// What changes in a profile, for `changed`: the same profile says that it cannot be done.
-
-type Change = (profile: Profile) => Profile;
-
 export const timetableRenamed =
   (from: string, to: string): Change =>
   (profile) => {
-    const timetable = profile.timetables.find(({ name }) => name === from);
+    const timetable = timetableIn(profile, from);
     const others = profile.timetables.filter((one) => one !== timetable);
     if (!timetable || from === to || !isFree(to, others)) return profile;
-    return {
-      ...profile,
-      timetables: profile.timetables.map((one) =>
-        one === timetable ? { ...timetable, name: to } : one,
-      ),
-    };
+    return withTimetable(profile, timetable, { ...timetable, name: to });
   };
 
 export const timetableRemoved =

@@ -14,7 +14,6 @@ import type { PopupProps } from "~/components/late-popup";
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
 import { Button } from "~/components/ui/button";
 import { differencesOf, linesOf, titleOf } from "~/lib/differences";
-import { timetableIn } from "~/lib/lesson/changes";
 import {
   isOpenFor,
   lineOf,
@@ -26,6 +25,7 @@ import type { Lesson } from "~/lib/model/lesson";
 import type { Profile } from "~/lib/model/profile";
 import { toast } from "~/lib/ohmtools/toasts";
 import { changed } from "~/lib/profiles/held";
+import { timetableIn } from "~/lib/profiles/timetables";
 import classes from "~/lib/texts/classes.json";
 import model from "~/lib/texts/model.json";
 import times from "~/lib/texts/time.json";

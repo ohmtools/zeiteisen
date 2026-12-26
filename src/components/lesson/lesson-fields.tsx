@@ -19,7 +19,7 @@ import details from "~/lib/texts/details.json";
 import times from "~/lib/texts/time.json";
 import timesLate from "~/lib/texts/time-late.json";
 import { columnText } from "~/lib/time/labels";
-import { rhythmText } from "~/lib/time/when";
+import { rhythmName } from "~/lib/time/when";
 import { useApp } from "~/state/app";
 import { language, textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
@@ -35,9 +35,6 @@ const kindText = textsOf(details);
 const timeText = textsOf({ ...times, ...timesLate });
 
 const RHYTHMS: Rhythm[] = [...WEEKLY_RHYTHMS, "I"];
-const rhythmName = (rhythm: Rhythm) =>
-  rhythmText(rhythm, timeText) ??
-  timeText(rhythm === "I" ? "repeatsOnDates" : "repeatsWeekly");
 
 /** All that a class is made of */
 export function LessonFields(props: { form: Form }) {
@@ -120,7 +117,7 @@ export function LessonFields(props: { form: Form }) {
           onValueChange={(rhythm) => change({ rhythm: rhythm as Rhythm })}
           options={RHYTHMS.map((rhythm) => ({
             value: rhythm,
-            label: rhythmName(rhythm),
+            label: rhythmName(rhythm, timeText),
           }))}
           class="flex-1"
         />

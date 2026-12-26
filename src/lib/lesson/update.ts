@@ -3,7 +3,9 @@ import type { CatalogFile } from "~/lib/model/catalog";
 import { writtenGroup } from "~/lib/model/groups";
 import { hashOf } from "~/lib/model/hash";
 import type { Lesson } from "~/lib/model/lesson";
-import type { Profile, Timetable } from "~/lib/model/profile";
+import type { Timetable } from "~/lib/model/profile";
+import type { Change } from "~/lib/profiles/held";
+import { timetableIn, withTimetable } from "~/lib/profiles/timetables";
 import type { SayLate } from "~/lib/time/say";
 import { whenText } from "~/lib/time/when";
 import { refusing, updated, updateFor } from "~/lib/updates";
@@ -20,16 +22,12 @@ const withUpdate =
     name: string,
     file: CatalogFile,
     next: (timetable: Timetable) => Timetable,
-  ) =>
-  (profile: Profile): Profile => {
-    const timetable = profile.timetables.find((one) => one.name === name);
-    if (!timetable || !isOpenFor(timetable, file)) return profile;
-    return {
-      ...profile,
-      timetables: profile.timetables.map((one) =>
-        one === timetable ? next(one) : one,
-      ),
-    };
+  ): Change =>
+  (profile) => {
+    const timetable = timetableIn(profile, name);
+    return timetable && isOpenFor(timetable, file)
+      ? withTimetable(profile, timetable, next(timetable))
+      : profile;
   };
 
 export const updateTaken = (

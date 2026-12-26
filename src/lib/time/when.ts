@@ -43,6 +43,11 @@ export function rhythmText(rhythm: Rhythm, say: SayLate) {
   return key && say(key);
 }
 
+/** The same with a word for these two */
+export const rhythmName = (rhythm: Rhythm, say: SayLate) =>
+  rhythmText(rhythm, say) ??
+  say(rhythm === "I" ? "repeatsOnDates" : "repeatsWeekly");
+
 /** Of a meeting in the shown week, by the device's clock */
 export const isRunning = (
   { dates, start, end }: { dates: Day[]; start: number; end: number },

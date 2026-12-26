@@ -37,11 +37,6 @@ const Heads = () => (
 
 function Head(props: { column: Column }) {
   const { plan } = useApp();
-  const day = createMemo(() =>
-    plan.view() === "week" && props.column !== "other"
-      ? dayOfMonth(plan.days()[COLUMNS.indexOf(props.column)])
-      : null,
-  );
   const isToday = () => plan.today() === props.column;
   return (
     <div
@@ -62,16 +57,18 @@ function Head(props: { column: Column }) {
             </span>
           </Show>
         </span>
-        <Show when={day()}>
-          <span
-            aria-current={isToday() ? "date" : undefined}
-            class={[
-              "font-mono",
-              isToday() && "rounded-sm bg-red px-1 text-red-foreground",
-            ]}
-          >
-            {day()}
-          </span>
+        <Show when={plan.dayOf(props.column)}>
+          {(day) => (
+            <span
+              aria-current={isToday() ? "date" : undefined}
+              class={[
+                "font-mono",
+                isToday() && "rounded-sm bg-red px-1 text-red-foreground",
+              ]}
+            >
+              {dayOfMonth(day())}
+            </span>
+          )}
         </Show>
       </span>
     </div>

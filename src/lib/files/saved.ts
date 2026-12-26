@@ -14,7 +14,7 @@ export interface SavedFile {
   text: string;
 }
 
-const fileName = (name: string, ending: string) =>
+export const fileName = (name: string, ending: string) =>
   `${repaired(name) || "profile"}.${ending}`;
 
 const inFile = (value: unknown) => JSON.stringify(value, null, 2);
