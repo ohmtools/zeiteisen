@@ -289,6 +289,40 @@ for (const [what, isOwn, isElsewhere] of [
     await expect(page.getByRole("heading", { name: "BEI5" })).toBeVisible();
   });
 
+test("what of the catalog was read last is kept the longest, also if it was read before", async ({
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await visited(site, page);
+  await page.reload();
+  const others = Array.from({ length: 250 }, (_, i) => `timetables/${i}.json`);
+  const again = "timetables/again.json";
+  const files = [again, ...others].map((file): [string, []] => [file, []]);
+  site.catalog = Object.fromEntries(files);
+  const ask = (files: string[]) =>
+    page.evaluate(async (files) => {
+      let status = 0;
+      for (const file of files) {
+        const answer = await fetch(`/catalog/${file}`, { cache: "no-cache" });
+        ({ status } = answer);
+        await answer.text();
+      }
+      return status;
+    }, files);
+  // At most 200 are kept.
+  await ask([again, ...others.slice(0, 150), again, ...others.slice(150)]);
+  const isKeptOf = (file: string) =>
+    page.evaluate(
+      async (file) => !!(await caches.match(`/catalog/${file}`)),
+      file,
+    );
+  await expect.poll(() => isKeptOf(others[249])).toBe(true);
+  await expect.poll(() => isKeptOf(others[0])).toBe(false);
+  site.isDown = true;
+  expect(await ask([again])).toBe(200);
+});
+
 for (const [what, answer] of [
   [
     "a login page",

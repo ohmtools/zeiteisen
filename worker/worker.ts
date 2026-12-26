@@ -164,6 +164,8 @@ async function catalog(event: FetchEvent): Promise<Response> {
         if (!isOfCatalog(answer)) return;
         const copy = answer.clone();
         const cache = await caches.open(CATALOG);
+        // WebKit leaves an answer that is put again at its old place, but the order says what was read last.
+        await cache.delete(request);
         await cache.put(request, copy);
         const old = (await cache.keys()).slice(0, -CATALOG_ANSWERS);
         await Promise.all(old.map((one) => cache.delete(one)));
