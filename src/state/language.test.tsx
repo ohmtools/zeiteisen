@@ -3,6 +3,9 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { chooseLanguage, language } from "./language";
 
+// Other test files run at the same address, and what one of them chooses would count here.
+vi.hoisted(() => void vi.stubGlobal("localStorage", undefined));
+
 afterEach(() => vi.restoreAllMocks());
 
 const prefer = (...languages: string[]) => {
