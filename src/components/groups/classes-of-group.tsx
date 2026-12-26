@@ -6,7 +6,7 @@ import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import { subjectKey } from "~/lib/groups/keys";
 import { onlyIn, switched } from "~/lib/groups/picks";
-import { lineOf } from "~/lib/groups/subjects";
+import { groupsOf, lineOf } from "~/lib/groups/subjects";
 import type { Cell } from "~/lib/groups/tree";
 import { writtenGroup } from "~/lib/model/groups";
 import { timetableIn } from "~/lib/profiles/timetables";
@@ -34,7 +34,9 @@ export function ClassesOfGroup(
           <div class="flex min-h-6 items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>{text("group", { group: writtenGroup(group()) })}</span>
             <Show
-              when={props.subject.cells.length > 1 && !profiles.open().isLocked}
+              when={
+                groupsOf(props.subject).length > 1 && !profiles.open().isLocked
+              }
             >
               <Button
                 variant="ghost"

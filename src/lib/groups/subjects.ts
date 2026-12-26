@@ -1,10 +1,11 @@
 import { rhythmInBlock } from "~/lib/grid/texts";
+import type { Group } from "~/lib/model/groups";
 import type { Kind, Lesson } from "~/lib/model/lesson";
 import type { Entry } from "~/lib/model/profile";
 import { clockText, columnText, dateWithWeekday } from "~/lib/time/labels";
 import type { SayLate } from "~/lib/time/say";
 import { subjectKey } from "./keys";
-import { type Category, type Cell, cellOf } from "./tree";
+import { type Category, type Cell, cellOf, treeOf } from "./tree";
 
 /** All classes with the same name and the same kinds */
 export interface Subject {
@@ -46,10 +47,25 @@ function byNameAndKinds(a: Subject, b: Subject) {
 
 export const kindsOf = ({ kinds }: Pick<Subject, "kinds">) => kinds.join(", ");
 
-export const listed = (category: Category, entries: Entry[]) =>
-  subjectsOf(category.cells, entries).sort(byNameAndKinds);
+/** A subject in the view of a category: its other categories count, but only these cells are shown. */
+export interface Listed extends Subject {
+  shown: Cell[];
+}
 
-export function found(subjects: Subject[], search: string) {
+export function listed({ size }: Category, entries: Entry[]): Listed[] {
+  const all = treeOf(entries).flatMap(({ cells }) => cells);
+  return subjectsOf(all, entries)
+    .map((subject) => ({
+      ...subject,
+      shown: subject.cells.filter(
+        ({ group }) => (group?.category ?? null) === size,
+      ),
+    }))
+    .filter(({ shown }) => shown.length > 0)
+    .sort(byNameAndKinds);
+}
+
+export function found(subjects: Listed[], search: string) {
   const wanted = search.trim().toLowerCase();
   return subjects.filter((subject) =>
     `${subject.name} ${kindsOf(subject)}`.toLowerCase().includes(wanted),
@@ -58,12 +74,18 @@ export function found(subjects: Subject[], search: string) {
 
 export const isUsed = ({ share }: Cell) => share !== "none";
 
+/** The classes without a group are none. */
+export const groupsOf = ({ cells }: Pick<Subject, "cells">): Group[] =>
+  cells.flatMap(({ group }) => group ?? []);
+
+export const groupsOn = ({ cells }: Pick<Subject, "cells">) =>
+  groupsOf({ cells: cells.filter(isUsed) });
+
 /** What is to be said about a subject: one group counts, and it needs one. */
-export function problemOf({ cells }: Subject) {
-  if (!cells.some(({ group }) => group)) return;
-  const used = cells.filter(isUsed).length;
-  if (used > 1) return "severalGroupsPicked";
-  return used === 0 ? "everyClassOff" : undefined;
+export function problemOf(subject: Subject) {
+  if (groupsOf(subject).length === 0) return;
+  if (groupsOn(subject).length > 1) return "severalGroupsPicked";
+  return subject.cells.some(isUsed) ? undefined : "everyClassOff";
 }
 
 const joined = (...parts: (string | undefined)[]) =>

@@ -2,9 +2,18 @@ import { describe, expect, it } from "vitest";
 
 import { reference } from "../../../test/reference";
 import { writtenGroup } from "~/lib/model/groups";
-import { timetablesIn } from "~/lib/model/testing";
+import { lesson, timetable, timetablesIn } from "~/lib/model/testing";
 import { sayGroups, sayTime } from "~/lib/testing";
-import { found, isUsed, kindsOf, lineOf, listed, problemOf } from "./subjects";
+import { groupKey } from "./keys";
+import {
+  found,
+  groupsOn,
+  isUsed,
+  kindsOf,
+  lineOf,
+  listed,
+  problemOf,
+} from "./subjects";
 import { type Cell, treeOf } from "./tree";
 
 interface Given {
@@ -35,11 +44,11 @@ function listedIn(
     return {
       name: subject.name,
       kinds: kindsOf(subject),
-      used: names(subject.cells.filter(isUsed)),
-      others: names(subject.cells.filter((cell) => !isUsed(cell))),
+      used: names(subject.shown.filter(isUsed)),
+      others: names(subject.shown.filter((cell) => !isUsed(cell))),
       hint: problem ? sayGroups[language](problem) : null,
       lines: Object.fromEntries(
-        subject.cells
+        subject.shown
           .flatMap(({ places }) => places)
           .map((place) => [
             place,
@@ -57,5 +66,30 @@ describe("the subjects of a category", () => {
     expect({ de: listedIn(given, "de"), en: listedIn(given, "en") }).toEqual(
       expected,
     );
+  });
+});
+
+describe("a subject with groups in two categories", () => {
+  /** What the view of a category says of it, and of which groups that are on */
+  function saidOf(on: string[], size: number | null) {
+    const { entries } = timetable(
+      "T",
+      ["", "2.1", "3.1"].map((group) => lesson("X", { group })),
+    );
+    for (const entry of entries)
+      entry.isOn = on.includes(groupKey(entry.lesson));
+    const category = treeOf(entries).find((one) => one.size === size)!;
+    const [subject] = listed(category, entries);
+    return [problemOf(subject), groupsOn(subject).map(writtenGroup).join(" ")];
+  }
+
+  it.each([
+    [["2.1", "3.1"], "severalGroupsPicked", "2.1 3.1"],
+    [["", "3.1"], undefined, "3.1"],
+    [[""], undefined, ""],
+    [[], "everyClassOff", ""],
+  ])("with %j on it is judged alike in each of them", (on, problem, groups) => {
+    for (const size of [2, 3])
+      expect(saidOf(on, size)).toEqual([problem, groups]);
   });
 });

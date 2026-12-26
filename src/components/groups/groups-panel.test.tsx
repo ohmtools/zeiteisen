@@ -121,3 +121,16 @@ it("a search in a category without a hit says so", async () => {
   await panel.getByRole("searchbox").fill("xyz");
   await expect.element(panel.getByText("Nichts gefunden.")).toBeVisible();
 });
+
+it("a subject with groups in two categories: each view says so and offers “Nur diese”", async () => {
+  const X = ["2.1", "3.1"].map((group) => lesson("X", { group }));
+  start(profile("Plan A", [timetable("T", X)]));
+  await button("Kategorie 2 öffnen").click();
+  await button("X SU 2.1 3.1").click();
+  const hint = panel.getByText(/^In mehreren Gruppen gewählt/);
+  await expect.element(hint).toBeVisible();
+  await expect.element(panel.getByText("Gruppe 3.1")).not.toBeInTheDocument();
+  await button("Nur diese").click();
+  await expect.element(button("X SU 2.1")).toBeVisible();
+  await expect.element(hint).not.toBeInTheDocument();
+});

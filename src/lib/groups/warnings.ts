@@ -2,14 +2,11 @@ import type { Language } from "~/lib/ohmtools/language";
 import { type Group, misfitting, writtenGroup } from "~/lib/model/groups";
 import type { Entry } from "~/lib/model/profile";
 import type { SayGroups } from "./say";
-import { isUsed, type Subject, subjectsOf } from "./subjects";
+import { groupsOn, isUsed, type Subject, subjectsOf } from "./subjects";
 import { treeOf } from "./tree";
 
 const byNumber = (a: Group, b: Group) =>
   a.category - b.category || a.index - b.index;
-
-const groupsOn = ({ cells }: Pick<Subject, "cells">) =>
-  cells.filter(isUsed).flatMap(({ group }) => group ?? []);
 
 /** "2.1, 2.2; 3.1, 3.3": subjects that begin with the same category share a list. */
 function written(groups: Group[][]) {

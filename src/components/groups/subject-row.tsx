@@ -9,12 +9,12 @@ import { createMemo, createSignal, flush, For, Show } from "solid-js";
 import { Button } from "~/components/ui/button";
 import { groupKey } from "~/lib/groups/keys";
 import {
+  groupsOn,
   isUsed,
   kindsOf,
+  type Listed,
   problemOf,
-  type Subject,
 } from "~/lib/groups/subjects";
-import type { Cell } from "~/lib/groups/tree";
 import { writtenGroup } from "~/lib/model/groups";
 import type { Entry } from "~/lib/model/profile";
 import groups from "~/lib/texts/groups.json";
@@ -29,11 +29,11 @@ const text = textsOf(groups);
 export interface OfSubject {
   timetable: string;
   entries: Entry[];
-  subject: Subject;
+  subject: Listed;
 }
 
 export function SubjectRow(props: OfSubject) {
-  const used = createMemo(() => props.subject.cells.filter(isUsed));
+  const on = createMemo(() => groupsOn(props.subject));
   return (
     <li>
       <Collapsible>
@@ -47,49 +47,46 @@ export function SubjectRow(props: OfSubject) {
             <span class="text-muted-foreground">{kindsOf(props.subject)}</span>
           </span>
           <span class="flex max-w-1/2 shrink-0 flex-wrap justify-end gap-1">
-            <For each={used()} keyed={groupKey}>
-              {(cell) => (
-                <Show when={cell().group}>
-                  {(group) => (
-                    <>
-                      {" "}
-                      <span
-                        class={[
-                          "rounded-sm border px-1.5 font-mono text-xs leading-5",
-                          used().length === 1
-                            ? "border-transparent bg-secondary"
-                            : "border-warning text-warning",
-                        ]}
-                      >
-                        {writtenGroup(group())}
-                      </span>
-                    </>
-                  )}
-                </Show>
+            <For each={on()} keyed={writtenGroup}>
+              {(group) => (
+                <>
+                  {" "}
+                  <span
+                    class={[
+                      "rounded-sm border px-1.5 font-mono text-xs leading-5",
+                      on().length === 1
+                        ? "border-transparent bg-secondary"
+                        : "border-warning text-warning",
+                    ]}
+                  >
+                    {writtenGroup(group())}
+                  </span>
+                </>
               )}
             </For>
           </span>
         </CollapsibleTrigger>
         <CollapsiblePanel class="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-(--duration-in) ease-move data-ending-style:h-0 data-ending-style:duration-(--duration-out) data-starting-style:h-0">
-          <Classes {...props} used={used()} />
+          <Classes {...props} />
         </CollapsiblePanel>
       </Collapsible>
     </li>
   );
 }
 
-function Classes(props: OfSubject & { used: Cell[] }) {
+function Classes(props: OfSubject) {
   let others: HTMLButtonElement | undefined;
   const [isShowingAll, setShowingAll] = createSignal(false);
   const hint = () => {
     const problem = problemOf(props.subject);
     return problem && text(problem);
   };
+  const used = createMemo(() => props.subject.shown.filter(isUsed));
   /** How many groups stand behind the button: those without a class on, unless none has one */
   const hidden = () =>
-    props.used.length > 0 ? props.subject.cells.length - props.used.length : 0;
+    used().length > 0 ? props.subject.shown.length - used().length : 0;
   const shown = createMemo(() =>
-    hidden() > 0 && !isShowingAll() ? props.used : props.subject.cells,
+    hidden() > 0 && !isShowingAll() ? used() : props.subject.shown,
   );
   /** The line goes with the last class of its group. */
   const keepFocus = (line: HTMLElement) => {
