@@ -13,7 +13,7 @@ import { areDatesNews, datesFrom } from "~/lib/catalog/dates";
 import { firstOf, readIndex } from "~/lib/catalog/entries";
 import { createReadings } from "~/lib/catalog/moments";
 import { newsIn, wantedFiles } from "~/lib/catalog/refresh";
-import { requested } from "~/lib/catalog/requests";
+import { requested, requestedAs } from "~/lib/catalog/requests";
 import {
   type Asked,
   dropsCatalog,
@@ -48,6 +48,12 @@ export const appCatalog = () =>
 
 const at = (path: string, { url }: Setting) =>
   requested(path, url ?? appCatalog());
+/** The file that the index lists; `undefined`: it did not come, or another one. */
+const asListed = <T>(
+  file: CatalogFile,
+  { url }: Setting,
+  read: (json: unknown, file: CatalogFile) => T | undefined,
+) => requestedAs(file.path, url ?? appCatalog(), (json) => read(json, file));
 const indexAt = async (setting: Setting) =>
   readIndex(await at("index.json", setting));
 
@@ -229,7 +235,7 @@ export function createCatalog({ dates, timetables, own }: Options) {
     async lessonsOf(file: CatalogFile): Promise<Lesson[] | undefined> {
       const setting = latestSetting();
       if (setting.mode === "ignore") return;
-      const lessons = lessonsIn(await at(file.path, setting), file);
+      const lessons = await asListed(file, setting, lessonsIn);
       return dropsCatalog(setting, latestSetting()) ? undefined : lessons;
     },
 
@@ -242,7 +248,7 @@ export function createCatalog({ dates, timetables, own }: Options) {
       if (before.setting.mode === "ignore") return "dropped";
       const file = firstOf("dates", await indexAt(before.setting));
       const semester =
-        file && datesFrom(await at(file.path, before.setting), file);
+        file && (await asListed(file, before.setting, datesFrom));
       if (!held.isSettingOf(before) || !held.areDatesOf(before))
         return "dropped";
       if (!semester) return { missing: file?.path ?? "dates.json" };
