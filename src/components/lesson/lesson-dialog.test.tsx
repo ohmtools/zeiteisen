@@ -194,6 +194,19 @@ describe.each([
     await staysInPlace(day, 4);
     await staysInPlace(day, 3);
   });
+
+  it("the calendar is no wider than the form with text of twice the size", async () => {
+    root.style.fontSize = "32px";
+    await button("Im Kalender wählen").click();
+    const calendar = form.getByRole("grid");
+    await expect.element(calendar).toBeVisible();
+    const scroller = calendar.element().closest("[data-popup-scroller]")!;
+    expect(scroller.scrollWidth).toBe(scroller.clientWidth);
+    const heights = [...calendar.element().querySelectorAll("tbody tr")].map(
+      (week) => Math.round(week.getBoundingClientRect().height),
+    );
+    expect(new Set(heights).size).toBe(1);
+  });
 });
 
 const TWINS = [lesson("MA3"), lesson("MA3")];

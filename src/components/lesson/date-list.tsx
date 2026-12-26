@@ -125,7 +125,8 @@ export function DateList(props: { form: Form; offers: Offers }) {
               changeAbove(calendarPlace, withDays(props.form.fields(), picked))
             }
             defaultMonth={daysOf(dates()).at(-1)?.slice(0, 7)}
-            class="p-0"
+            // Its eight columns fit the page with large text, too.
+            class="p-0 whitespace-nowrap [--cell-size:min(--spacing(8),calc((100vw-2rem)/8))]"
           />
         </div>
       </Expand>
