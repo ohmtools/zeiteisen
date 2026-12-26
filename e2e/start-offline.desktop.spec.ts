@@ -376,7 +376,7 @@ test("the debug info has a line for each of the last starts", async ({
   await expect.poll(async () => (await starts()).length).toBe(2);
 
   await app.openSettings("Über");
-  await app.button("Debug-Info").click();
+  await app.button("Debug-Infos").click();
   // The tests' clock stands still, for the browser's own times, too.
   await expect(page.getByRole("textbox", { name: "Debug-Infos" })).toHaveValue(
     /## Last starts.*\n( {2}\S+Z: .*page received \d+.*\n){2}\n/,

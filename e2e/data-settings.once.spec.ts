@@ -105,7 +105,7 @@ test("the debug info counts, but names nothing of the user's", async ({
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await app.open(FULL);
   await app.openSettings("Über");
-  await app.button("Debug-Info").click();
+  await app.button("Debug-Infos").click();
   const field = page.getByRole("textbox", { name: "Debug-Infos" });
   await expect(field).toHaveValue(/^Zeiteisen debug info\n/);
   const report = await field.inputValue();
@@ -155,7 +155,7 @@ test.describe("after a mistake", () => {
       navigator.clipboard.writeText = () => Promise.reject(new Error("no"));
     });
     await app.openSettings("Über");
-    await app.button("Debug-Info").click();
+    await app.button("Debug-Infos").click();
     const field = page.getByRole("textbox", { name: "Debug-Infos" });
     await expect(field).toHaveValue(/Z: Uncaught Error: broken$/m);
     await expect(field).toHaveValue(/Z: hidden for 0s, next frame after /);
@@ -196,7 +196,7 @@ test("opening every section and dialog changes nothing stored, and axe finds not
     ["Eigene Dateien", "Mit KI erstellen…", "Schließen"],
     ["Katalog", "Katalog-URL…", "Abbrechen"],
     ["Sicherung", "Daten löschen…", "Abbrechen"],
-    ["Über", "Debug-Info", "Schließen"],
+    ["Über", "Debug-Infos", "Schließen"],
   ] as const) {
     await section(app, where);
     await app.button(row).click();

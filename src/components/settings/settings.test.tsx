@@ -236,3 +236,18 @@ it("says once what the catalog has anew, also when the language changes then", a
   await expect.element(page.getByText("Language")).toBeVisible();
   expect(news.elements()).toHaveLength(1);
 });
+
+it("the dialog with what helps a bug report is called as the row that opens it", async () => {
+  start().open.settings.show("about");
+  const row = page.getByRole("button", { name: /^Debug-/ });
+  await expect.element(row).toBeVisible();
+  const name = row.element().textContent;
+  await row.click();
+  await expect
+    .element(page.getByRole("dialog", { name: /^Debug-/ }))
+    .toBeVisible();
+  const title = page
+    .getByRole("dialog", { name: /^Debug-/ })
+    .getByRole("heading");
+  await expect.poll(() => title.element().textContent).toBe(name);
+});
