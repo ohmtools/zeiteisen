@@ -2,6 +2,7 @@ import { expect, test as base, WITHOUT_MOTION, type App } from "./app";
 import {
   Editor,
   FROM_CATALOG,
+  hasFocusIn,
   isInSight,
   REPEATS,
   storedClasses,
@@ -15,6 +16,7 @@ import {
   timetable,
   weekly,
 } from "./data";
+import { details } from "./grid";
 import { panel } from "./groups";
 
 const test = base.extend<{ editor: Editor }>({
@@ -395,4 +397,83 @@ test("long names without spaces break instead of running out", async ({
   const question = editor.asks(`Fach zu ${LONG} hinzufügen?`);
   await expect(question).toBeVisible();
   expect(await widerThanItself(editor)).toBe(0);
+});
+
+test("a dialog opened from the details keeps the keys", async ({
+  app,
+  editor,
+  page,
+}) => {
+  await app.open({ profiles: [profile("Plan A", [BEI3])] });
+  await app.showDay("Mi");
+  for (const action of ["Termin bearbeiten", "Termin kopieren"]) {
+    await editor.inDetails(app.block("PHY SU"), action);
+    const dialog = page.getByRole("dialog", { name: action });
+    await expect(dialog).toBeVisible();
+    await expect(details(app)).toHaveCount(0);
+    expect(await hasFocusIn(dialog)).toBe(true);
+    for (const _ of "123") await page.keyboard.press("Tab");
+    expect(await hasFocusIn(dialog)).toBe(true);
+    await app.press(app.button("Abbrechen", dialog));
+    await expect(dialog).toHaveCount(0);
+  }
+});
+
+test("the details of a class switched off keep what they say as they close", async ({
+  app,
+}) => {
+  await app.open({ profiles: [profile("Plan A", [BEI3])] });
+  await app.press(app.block("PHY SU"));
+  await expect(details(app)).toBeVisible();
+  const said = await details(app).evaluateHandle((one) => {
+    const said = new Set<string>();
+    const look = () => {
+      if (!one.isConnected) return;
+      said.add(one.querySelector("h3")?.textContent ?? "");
+      requestAnimationFrame(look);
+    };
+    look();
+    return said;
+  });
+  await app.press(app.button("Termin ausschalten"));
+  await expect(details(app)).toHaveCount(0);
+  expect(await said.evaluate((all) => [...all])).toEqual(["PHY"]);
+  await expect(app.block("PHY SU")).toHaveCount(0);
+});
+
+test.describe("an update of long names", () => {
+  test.use({
+    catalog: {
+      "timetables/EI/BEI3.timetable": [
+        subject(LONG, { group: "2.1" }),
+        subject(`${LONG}X`, {
+          repeat: weekly("monday", "A", "08:00–09:30", LONG, LONG),
+        }),
+      ],
+    },
+  });
+
+  test("breaks them instead of running out", async ({ app, editor }) => {
+    await app.open({
+      profiles: [
+        profile("Plan A", [
+          timetable("BEI3", [subject(`${LONG}X`, {}), subject("OLD", {})], {
+            origin: FROM_CATALOG,
+          }),
+        ]),
+      ],
+    });
+    await app.openPanel("Gruppen");
+    await app.press(app.button("Aktualisierung für BEI3 verfügbar"));
+    const update = app.page.getByRole("dialog", { name: "Update für BEI3" });
+    await expect(update.getByRole("list")).toHaveCount(3);
+    expect(await widerThanItself(editor)).toBe(0);
+    const right = await update.evaluate((one) => {
+      const range = document.createRange();
+      range.selectNodeContents(one);
+      return Math.max(...[...range.getClientRects()].map((box) => box.right));
+    });
+    const box = (await update.boundingBox())!;
+    expect(right).toBeLessThanOrEqual(box.x + box.width + 1);
+  });
 });

@@ -397,4 +397,32 @@ test.describe("another tab", () => {
       await expect(app.button("Termin bearbeiten")).toBeVisible();
       await editor.expectClosed();
     });
+
+  for (const [name, action, title] of [
+    ["the choice for a copy", "Termin kopieren", "Termin kopieren"],
+    ["the question before the form", "Termin bearbeiten", EDIT],
+  ] as const)
+    test(`locks the profile: ${name} closes, for good`, async ({
+      app,
+      editor,
+      context,
+    }) => {
+      const open = profile("Plan A", [CATALOGS]);
+      await app.open({ profiles: [open] });
+      await editor.inDetails(app.block("MA3"), action);
+      await expect(editor.asks(title)).toBeVisible();
+      const other = await context.newPage();
+      await other.goto("/");
+      const write = (one: typeof open) =>
+        other.evaluate(
+          (profiles) => localStorage.setItem("tt.profiles.v1", profiles),
+          JSON.stringify([one]),
+        );
+      await write({ ...open, locked: true });
+      await expect(editor.asks(title)).toHaveCount(0);
+      await write(open);
+      await app.block("MA3").click();
+      await expect(app.button("Termin bearbeiten")).toBeVisible();
+      await expect(editor.asks(title)).toHaveCount(0);
+    });
 });

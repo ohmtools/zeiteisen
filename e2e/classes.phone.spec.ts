@@ -63,3 +63,15 @@ test("the fields of a row stand below each other, start and end side by side", a
   await editor.press("Hinzufügen");
   await expect(editor.form.getByText(PROBLEMS.name)).toBeVisible();
 });
+
+test("Esc leaves the page of the form, and the panel stays", async ({
+  app,
+  editor,
+  page,
+}) => {
+  await app.open({ profiles: [profile("Plan A", [BEI3])] });
+  await editor.add();
+  await page.keyboard.press("Escape");
+  await editor.expectClosed();
+  await expect(page.getByRole("heading", { name: "Gruppen" })).toBeVisible();
+});

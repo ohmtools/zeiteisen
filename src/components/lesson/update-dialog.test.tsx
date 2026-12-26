@@ -3,8 +3,14 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
 import { storedLesson } from "~/lib/model/lesson";
-import { createServer, settled } from "~/state/catalog.testing";
-import { lesson, profile, renderDialogs, timetable } from "./testing";
+import { PROFILES } from "~/lib/storage";
+import {
+  byAnotherTab,
+  createServer,
+  indexFor,
+  settled,
+} from "~/state/catalog.testing";
+import { lesson, profile, renderDialogs, seenBy, timetable } from "./testing";
 
 const PATH = "timetables/EI/BEI3.timetable";
 const NEWER = [lesson("MA3"), lesson("PHY")].map(storedLesson);
@@ -70,4 +76,56 @@ it("once loaded, it can be taken without the catalog", async () => {
   await button("Übernehmen").click();
   await expect.element(dialog).not.toBeInTheDocument();
   expect(app.profiles.open().timetables[0].entries).toHaveLength(2);
+});
+
+it("what it says stays while it closes", async () => {
+  await open(createServer({ [PATH]: NEWER }));
+  await expect.element(button("Übernehmen")).toBeEnabled();
+  const texts = seenBy(
+    () => document.querySelector("[role=dialog]")?.textContent,
+  );
+  await button("Übernehmen").click();
+  await expect.element(dialog).not.toBeInTheDocument();
+  expect(texts.stop().filter(Boolean)).toHaveLength(1);
+});
+
+it("the catalog gone while the file loads: it says that it did not come", async () => {
+  const server = createServer({});
+  server.serve({}, undefined, indexFor({ [PATH]: NEWER }));
+  server.hold(PATH);
+  await open(server);
+  server.serve({});
+  dispatchEvent(new Event("online"));
+  await vi.waitFor(() =>
+    expect(server.asked.filter((path) => path === "index.json")).toHaveLength(
+      2,
+    ),
+  );
+  await settled();
+  await expect.element(dialog).toBeVisible();
+  await server.letGo();
+  await expect
+    .element(
+      page.getByText(`${PATH} konnte nicht aus dem Katalog geladen werden.`),
+    )
+    .toBeInTheDocument();
+  await expect.element(dialog).not.toBeInTheDocument();
+});
+
+it("taken in another tab it closes, and stays closed when that is undone", async () => {
+  const { app } = await open(createServer({ [PATH]: NEWER }));
+  await expect.element(button("Übernehmen")).toBeEnabled();
+  byAnotherTab(PROFILES, [
+    profile([
+      timetable("BEI3", [lesson("MA3"), lesson("PHY")], {
+        origin: given.timetables[0].origin,
+      }),
+    ]),
+  ])();
+  await expect.element(dialog).not.toBeInTheDocument();
+  byAnotherTab(PROFILES, [given])();
+  await settled();
+  expect(app.profiles.open().timetables[0].entries).toHaveLength(1);
+  expect(app.open.popup()).toBeUndefined();
+  await expect.element(dialog).not.toBeInTheDocument();
 });
