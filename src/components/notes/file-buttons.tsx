@@ -42,18 +42,18 @@ export function FileButtons() {
     <>
       <IconButton
         variant="ghost"
+        name={text("uploadNotes")}
+        onClick={() => input.click()}
+      >
+        <Upload />
+      </IconButton>
+      <IconButton
+        variant="ghost"
         name={text("downloadNotes")}
         aria-disabled={notes.text() ? undefined : "true"}
         onClick={save}
       >
         <Download />
-      </IconButton>
-      <IconButton
-        variant="ghost"
-        name={text("uploadNotes")}
-        onClick={() => input.click()}
-      >
-        <Upload />
       </IconButton>
       <input
         ref={(element) => (input = element)}

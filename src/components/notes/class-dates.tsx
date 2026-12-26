@@ -36,10 +36,15 @@ export type Picks = ReadonlySet<string>;
 export const SCROLLER =
   "min-h-11 overflow-y-auto overscroll-contain compact:max-h-72";
 
-export const nameOf = ({ name, kinds, group }: Lesson) =>
-  [name, kinds.join(", "), group && writtenGroup(group)]
-    .filter(Boolean)
-    .join(" ");
+export const ClassName = (props: { lesson: Lesson }) => (
+  <>
+    <span class="font-semibold">{props.lesson.name}</span>{" "}
+    <span class="text-muted-foreground">
+      {props.lesson.kinds.join(", ")}
+      {props.lesson.group && ` ${writtenGroup(props.lesson.group)}`}
+    </span>
+  </>
+);
 
 export const slotOf = ({ day, start }: SingleDate) =>
   `${columnText(columnOf(day), say.time)} ${clockText(start)}`;
@@ -90,7 +95,9 @@ export function ClassDates(props: {
           <ChevronLeft />
         </Button>
         <div class="min-w-0 flex-1">
-          <p class="font-medium wrap-anywhere">{nameOf(lesson())}</p>
+          <p class="wrap-anywhere">
+            <ClassName lesson={lesson()} />
+          </p>
           <p class="font-mono text-xs text-muted-foreground">
             {slots().join(", ")} ·{" "}
             {text("countOfDates", { count: dates().length })}

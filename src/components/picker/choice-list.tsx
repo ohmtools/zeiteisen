@@ -1,7 +1,7 @@
 import { createMemo, createSignal, createUniqueId, For, Show } from "solid-js";
 
 import { Checkbox } from "~/components/ui/checkbox";
-import { Input } from "~/components/ui/input";
+import { SearchField } from "~/components/search-field";
 import { type Choice, found } from "~/lib/picker/choices";
 import { sectionsOf } from "~/lib/picker/rows";
 import groups from "~/lib/texts/groups.json";
@@ -29,13 +29,11 @@ export function ChoiceList(props: RowOf & { choices: Choice[] }) {
   return (
     <>
       <Show when={props.choices.some(isSearched)}>
-        <Input
-          type="search"
-          aria-label={text("searchTimetables")}
+        <SearchField
+          label={text("searchTimetables")}
           placeholder={text("searchTimetablesExample")}
-          autocomplete="off"
           value={search()}
-          onValueChange={setSearch}
+          onInput={setSearch}
         />
       </Show>
       <Show when={shown().length > 0}>

@@ -32,7 +32,7 @@ import { useLater } from "~/state/later";
 import { say } from "~/state/notes";
 import {
   ClassDates,
-  nameOf,
+  ClassName,
   type Picks,
   SCROLLER,
   slotOf,
@@ -217,8 +217,8 @@ function ClassRow(props: {
           </Show>
         </span>
         <span class="flex min-w-0 flex-1 flex-col">
-          <span class="font-medium wrap-anywhere">
-            {nameOf(props.row.held.lesson)}
+          <span class="wrap-anywhere">
+            <ClassName lesson={props.row.held.lesson} />
           </span>
           <span class="font-mono text-xs wrap-anywhere text-muted-foreground">
             {props.row.isExact

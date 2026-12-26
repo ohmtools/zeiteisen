@@ -201,6 +201,17 @@ test("a storage that refuses is reported once, until it takes the notes again", 
 test.describe("files", () => {
   const upload = "Notizen aus einer Textdatei hochladen";
 
+  test("the way in stands before the way out", async ({ app, notes }) => {
+    await notes.open("eins");
+    const places = await Promise.all(
+      [upload, "Notizen als Textdatei herunterladen"].map(async (name) => {
+        const box = await app.button(name).boundingBox();
+        return box!.x;
+      }),
+    );
+    expect(places[0]).toBeLessThan(places[1]);
+  });
+
   test("a download holds the text as it is and says the day", async ({
     app,
     notes,

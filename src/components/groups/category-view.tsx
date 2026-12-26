@@ -1,6 +1,6 @@
 import { createMemo, createSignal, For, Show } from "solid-js";
 
-import { Input } from "~/components/ui/input";
+import { SearchField } from "~/components/search-field";
 import { found, listed } from "~/lib/groups/subjects";
 import type { Category } from "~/lib/groups/tree";
 import type { Entry } from "~/lib/model/profile";
@@ -29,15 +29,13 @@ export function CategoryView(props: {
           <Ruler timetable={props.timetable} category={props.category} />
         </section>
       </Show>
-      <Input
-        type="search"
-        aria-label={text("searchSubjects")}
+      <SearchField
+        label={text("searchSubjects")}
         placeholder={text("searchSubjectsExample", {
           example: all()[0]?.name ?? "",
         })}
-        autocomplete="off"
         value={search()}
-        onValueChange={setSearch}
+        onInput={setSearch}
       />
       <Show
         when={shown().length > 0}
