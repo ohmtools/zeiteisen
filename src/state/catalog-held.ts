@@ -26,13 +26,6 @@ import { changeTogether, createStored, type Stored } from "./stored";
 export const NOTHING: Catalog = { index: null, files: {} };
 const NO_DATES: Sources = { dates: null, datesManual: false };
 
-/** Read from the storage again: the event of another tab can come later than an answer. */
-function latest<T>(stored: Stored<T>): T {
-  let found!: T;
-  stored.step((now) => (found = now));
-  return found;
-}
-
 /** What the device holds of the catalog and which one is asked for, with every change of it */
 export function createHeld(dates: Stored<Semester | null>) {
   const copies = createStored(CATALOG);
@@ -41,15 +34,15 @@ export function createHeld(dates: Stored<Semester | null>) {
   const sources = createStored(SOURCES);
 
   const latestSetting = (): Setting => ({
-    mode: latest(mode),
-    url: latest(url),
+    mode: mode.latest(),
+    url: url.latest(),
   });
   /** All of it at one moment, to see later whether something else has changed it since */
   const now = () => ({
     setting: latestSetting(),
-    copies: latest(copies),
-    dates: latest(dates),
-    sources: latest(sources),
+    copies: copies.latest(),
+    dates: dates.latest(),
+    sources: sources.latest(),
   });
   type Moment = ReturnType<typeof now>;
 
@@ -60,9 +53,9 @@ export function createHeld(dates: Stored<Semester | null>) {
     came: Map<string, unknown>,
     { mode }: Setting,
   ) {
-    if (latest(copies) !== held) return;
+    if (copies.latest() !== held) return;
     copies.change((now) => shared(now, refreshed(now, index, came, mode)));
-    return latest(copies);
+    return copies.latest();
   }
 
   const keepDates = (semester: Semester, { path, hash }: CatalogFile) =>
@@ -75,9 +68,9 @@ export function createHeld(dates: Stored<Semester | null>) {
 
   /** If they are newer and the user has none of their own */
   function keepDatesOf(catalog: Catalog, { mode }: Setting) {
-    const noted = latest(sources);
+    const noted = sources.latest();
     // A note without dates, or one that could not be stored: they are still to come.
-    const isThere = latest(dates) && !sources.isRefused();
+    const isThere = dates.latest() && !sources.isRefused();
     const file = wantedDates(
       isThere ? noted : { ...noted, dates: null },
       catalog.index,
@@ -89,8 +82,8 @@ export function createHeld(dates: Stored<Semester | null>) {
 
   /** `true`: there were some, and they are gone for good. The user's own stay. */
   function dropDates() {
-    const semester = latest(dates);
-    const noted = latest(sources);
+    const semester = dates.latest();
+    const noted = sources.latest();
     if (noted.datesManual) {
       dropDatesBelow(semester, noted);
       return false;
@@ -129,7 +122,7 @@ export function createHeld(dates: Stored<Semester | null>) {
     isSettingOf: ({ setting }: Moment) =>
       isSameSetting(setting, latestSetting()),
     areDatesOf: (before: Moment) =>
-      latest(dates) === before.dates && latest(sources) === before.sources,
+      dates.latest() === before.dates && sources.latest() === before.sources,
     keepFiles,
     keepDates,
     keepDatesOf,
