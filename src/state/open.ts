@@ -2,6 +2,13 @@ import { type Accessor, createMemo, createSignal } from "solid-js";
 
 import { type About, isStillThere } from "~/lib/about";
 import type { Backup } from "~/lib/files/backup";
+import type { Grid } from "~/lib/grid/grid";
+import {
+  type OpenAllDay,
+  type OpenDetails,
+  type Page,
+  stillOpen,
+} from "~/lib/grid/opened";
 import type { Module } from "~/lib/model/degree-programs";
 import type { Profile } from "~/lib/model/profile";
 import { createArea, createPanels } from "~/lib/ohmtools/open-state";
@@ -24,6 +31,13 @@ export interface DegreeProgramFile {
 export type Popup = { about?: About } & (
   | { kind: "profiles"; anchor: Element }
   | { kind: "picker" }
+  // The grid's: they follow what it shows
+  | OpenDetails
+  | OpenAllDay
+  /** The weeks, at the button that names the shown one */
+  | { kind: "calendar"; anchor: Element }
+  /** What the degree program says of a class */
+  | { kind: "module"; about: Required<About> }
   | { kind: "import"; link?: string }
   // The settings' own, above them
   | { kind: "degreeProgramNames"; files: DegreeProgramFile[] }
@@ -57,7 +71,11 @@ export type Popup = { about?: About } & (
 export type PopupKind = Popup["kind"];
 export type PopupOf<Kind extends PopupKind> = Extract<Popup, { kind: Kind }>;
 
-export function createOpen(options: { profiles: Accessor<Profile[]> }) {
+export function createOpen(options: {
+  profiles: Accessor<Profile[]>;
+  /** What the grid shows just now */
+  shown: Accessor<{ page: Page; grid: Grid }>;
+}) {
   const panels = createPanels<PanelName>({
     open: currentStep() === "wide" ? ["notes"] : [],
   });
@@ -66,6 +84,9 @@ export function createOpen(options: { profiles: Accessor<Profile[]> }) {
   const [popup, setPopup] = createSignal<Popup | undefined>((shown) => {
     // Read in any case: what is opened later has to follow them, too.
     const profiles = options.profiles();
+    const onGrid = options.shown();
+    if (shown?.kind === "details" || shown?.kind === "allDay")
+      return stillOpen(shown, onGrid);
     return shown?.about && !isStillThere(shown.about, profiles)
       ? undefined
       : shown;

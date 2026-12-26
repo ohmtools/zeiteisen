@@ -1,0 +1,86 @@
+{
+  "views": {
+    "de": "Ansicht",
+    "en": "View"
+  },
+  "viewWeek": {
+    "de": "Woche",
+    "en": "Week"
+  },
+  "viewGeneral": {
+    "de": "Allgemein",
+    "en": "General"
+  },
+  "weekFilter": {
+    "de": "Wochen",
+    "en": "Weeks"
+  },
+  "allWeeks": {
+    "de": "Alle Wochen",
+    "en": "All weeks"
+  },
+  "evenWeeks": {
+    "de": "Gerade KW",
+    "en": "Even weeks"
+  },
+  "oddWeeks": {
+    "de": "Ungerade KW",
+    "en": "Odd weeks"
+  },
+  "allWeeksShort": {
+    "de": "Alle",
+    "en": "All"
+  },
+  "evenWeeksShort": {
+    "de": "Gerade",
+    "en": "Even"
+  },
+  "oddWeeksShort": {
+    "de": "Ungerade",
+    "en": "Odd"
+  },
+  "weekBefore": {
+    "de": "Vorherige Woche",
+    "en": "Previous week"
+  },
+  "weekAfter": {
+    "de": "Nächste Woche",
+    "en": "Next week"
+  },
+  "jumpToToday": {
+    "de": "Zu heute springen",
+    "en": "Jump to today"
+  },
+  "pickDay": {
+    "de": "Tag",
+    "en": "Day"
+  },
+  "otherDaysEmpty": {
+    "de": "Nichts an anderen Tagen",
+    "en": "Nothing on other days"
+  },
+  "emptyProfileTitle": {
+    "de": "„{{ name }}“ hat noch keine Stundenpläne",
+    "en": "“{{ name }}” has no timetables yet"
+  },
+  "emptyProfileText": {
+    "de": "Wähle Stundenpläne aus dem Katalog oder lade eine eigene Datei.",
+    "en": "Pick timetables from the catalog or upload a file of your own."
+  },
+  "emptyProfileAdd": {
+    "de": "Stundenplan hinzufügen",
+    "en": "Add timetable"
+  },
+  "allOffTitle": {
+    "de": "Alle Termine sind ausgeschaltet",
+    "en": "All classes are switched off"
+  },
+  "allOffText": {
+    "de": "Wähle unter „Gruppen“, was du besuchst.",
+    "en": "Pick what you attend under “Groups”."
+  },
+  "allOffButton": {
+    "de": "Gruppen öffnen",
+    "en": "Open groups"
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "pickWeek": {
+    "de": "Woche wählen",
+    "en": "Choose week"
+  },
+  "calendarThisWeek": {
+    "de": "Diese Woche",
+    "en": "This week"
+  },
+  "calendarNotLoaded": {
+    "de": "Ein Teil der App konnte nicht geladen werden. Vielleicht bist du offline, oder es gibt eine neue Version. Deine Daten sind auf diesem Gerät sicher.",
+    "en": "Part of the app could not be loaded. You may be offline, or a new version was published. Your data is safe on this device."
+  },
+  "classDetails": {
+    "de": "Termin",
+    "en": "Class"
+  },
+  "kindLecture": {
+    "de": "Vorlesung",
+    "en": "Lecture"
+  },
+  "kindLaboratory": {
+    "de": "Praktikum",
+    "en": "Laboratory"
+  },
+  "kindExercise": {
+    "de": "Übung",
+    "en": "Exercise"
+  },
+  "kindTutorial": {
+    "de": "Tutorium",
+    "en": "Tutorial"
+  },
+  "kindSeminar": {
+    "de": "Seminar",
+    "en": "Seminar"
+  },
+  "kindElective": {
+    "de": "Wahlfach",
+    "en": "Elective"
+  },
+  "map": {
+    "de": "Karte",
+    "en": "Map"
+  },
+  "campus": {
+    "de": "Standort",
+    "en": "Campus"
+  },
+  "onRequest": {
+    "de": "Nur auf Anfrage",
+    "en": "On request only"
+  },
+  "onRequestHint": {
+    "de": "Findet nur statt, wenn sich genug Studierende anmelden.",
+    "en": "Only takes place if enough students sign up."
+  },
+  "moduleDescription": {
+    "de": "Modulbeschreibung",
+    "en": "Module description"
+  },
+  "switchClassOff": {
+    "de": "Termin ausschalten",
+    "en": "Switch class off"
+  },
+  "editClass": {
+    "de": "Termin bearbeiten",
+    "en": "Edit class"
+  },
+  "copyClass": {
+    "de": "Termin kopieren",
+    "en": "Copy class"
+  },
+  "showInGroups": {
+    "de": "In der Gruppenwahl zeigen",
+    "en": "Show in groups"
+  },
+  "moduleCode": {
+    "de": "Kürzel",
+    "en": "Code"
+  },
+  "weeklyHours": {
+    "de": "Semesterwochenstunden",
+    "en": "Weekly hours"
+  },
+  "hoursLecture": {
+    "de": "Vorlesung: {{ hours }}",
+    "en": "Lecture: {{ hours }}"
+  },
+  "hoursExercise": {
+    "de": "Übung: {{ hours }}",
+    "en": "Exercise: {{ hours }}"
+  },
+  "hoursLaboratory": {
+    "de": "Praktikum: {{ hours }}",
+    "en": "Laboratory: {{ hours }}"
+  },
+  "credits": {
+    "de": "LP / ECTS",
+    "en": "LP / ECTS"
+  },
+  "description": {
+    "de": "Beschreibung",
+    "en": "Description"
+  },
+  "exam": {
+    "de": "Prüfung",
+    "en": "Exam"
+  },
+  "close": {
+    "de": "Schließen",
+    "en": "Close"
+  }
+}

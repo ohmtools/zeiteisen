@@ -32,7 +32,13 @@ export function createApp() {
     semester,
     timetables: () => profiles.open().timetables,
   });
-  const open = createOpen({ profiles: profiles.all });
+  const open = createOpen({
+    profiles: profiles.all,
+    shown: () => ({
+      page: { view: plan.view(), week: plan.week() },
+      grid: plan.grid(),
+    }),
+  });
 
   const [lit, light] = createSome();
   const [dimmed, dim] = createSome();
