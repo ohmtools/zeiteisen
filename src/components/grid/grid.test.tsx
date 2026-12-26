@@ -7,7 +7,7 @@ import { lesson } from "~/lib/model/testing";
 import { captureArtifact } from "../../../test/capture";
 import { focusLesson } from "./focus";
 import { shownBlocks } from "./shown-blocks";
-import { block, open } from "./testing";
+import { block, open, openWhole, shareOf } from "./testing";
 
 onWednesday();
 
@@ -173,6 +173,64 @@ it("the focus goes to a class on another day of a phone, else to the grid", asyn
   expect(document.activeElement).toBe(block("MA3"));
   focusLesson(app, { timetable: "A", place: 99 });
   expect(document.activeElement).toBe(document.querySelector("[data-grid]"));
+});
+
+describe("a phone's “Sonstige” begins at its beginning", () => {
+  const LONG = Array.from({ length: 12 }, (_, i) =>
+    lesson(`ABEND${i}`, { column: "other", times: "20:00-21:30" }),
+  );
+  /** Its hours are high, and it runs at 16:10. */
+  const SHORT = lesson("KURZ", { column: "wednesday", times: "16:00-16:45" });
+  const scroller = () =>
+    document.querySelector<HTMLElement>("[data-grid]")!.firstElementChild!;
+  const openLate = async () => {
+    vi.setSystemTime(new Date(2026, 9, 21, 16, 10));
+    const app = await open([SHORT, ...LONG], { width: 360, height: 560 });
+    const goTo = (to: Parameters<typeof app.plan.goTo>[0]) => {
+      app.plan.goTo(to);
+      flush();
+    };
+    return { app, goTo };
+  };
+
+  it("and back on a weekday the hours stand where they were", async () => {
+    const { goTo } = await openLate();
+    const hours = scroller().scrollTop;
+    expect(hours).toBeGreaterThan(300);
+    goTo({ column: "other" });
+    expect(scroller().scrollTop).toBe(0);
+    goTo({ column: "thursday" });
+    expect(scroller().scrollTop).toBe(hours);
+    goTo({ column: "friday" });
+    expect(scroller().scrollTop).toBe(hours);
+  });
+
+  it("in another week and in “Allgemein”, too", async () => {
+    const { app, goTo } = await openLate();
+    goTo({ column: "other" });
+    scroller().scrollTop = 200;
+    goTo({ week: "2026-10-26" });
+    expect(scroller().scrollTop).toBe(0);
+    scroller().scrollTop = 200;
+    goTo({ view: "general" });
+    expect(scroller().scrollTop).toBe(0);
+    scroller().scrollTop = 200;
+    app.plan.setFilter("even");
+    flush();
+    expect(scroller().scrollTop).toBe(0);
+  });
+});
+
+it("a class far down in “Sonstige” that a link of the notes leads to comes into sight", async () => {
+  const names = Array.from({ length: 20 }, (_, i) => `ABEND${i}`);
+  const app = await openWhole(
+    names.map((name) => lesson(name, { column: "other" })),
+    { width: 360, height: 560 },
+  );
+  app.plan.goTo({ column: "other" });
+  app.light(({ lesson }) => lesson.name === "ABEND19");
+  flush();
+  await expect.poll(() => shareOf(block("ABEND19"))).toBeGreaterThan(0.99);
 });
 
 it("a finger on a zoomed page moves the page, and goes to no other day", async () => {

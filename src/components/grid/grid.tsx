@@ -1,5 +1,11 @@
 import { createResizeObserver } from "@solid-primitives/resize-observer";
-import { createMemo, createSignal, For, Show } from "solid-js";
+import {
+  createMemo,
+  createRenderEffect,
+  createSignal,
+  For,
+  Show,
+} from "solid-js";
 
 import { addDays } from "~/lib/days";
 import { emptyBecause } from "~/lib/grid/empty";
@@ -64,6 +70,17 @@ export function Grid() {
     else if (step() === "compact" && view === "week")
       plan.goTo({ week: addDays(place.week, days) });
   }
+  /** A phone's "Sonstige" is no part of the hours: from its beginning on, and they stand where they were after it. */
+  const list = createMemo(
+    () => !hasHours() && plan.view() + plan.week() + plan.filter(),
+  );
+  let kept = 0;
+  // Before every other effect: one of them scrolls to the class that a link of the notes means.
+  createRenderEffect(list, (list, before) => {
+    if (before === undefined) return;
+    if (!before) kept = scroller.scrollTop;
+    scroller.scrollTop = list ? 0 : kept;
+  });
   createMotion(frame, grid);
 
   const empty = createMemo(() =>
