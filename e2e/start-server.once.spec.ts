@@ -113,6 +113,19 @@ test("no header asks for processes of its own, which a cold start on an iPhone w
   );
 });
 
+test("the browser knows everything that the headers name", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  const said: string[] = [];
+  page.on("console", (message) => said.push(message.text()));
+  await page.goto(site.url);
+  await expect(app.button("Leeren Stundenplan anlegen")).toBeVisible();
+  expect(said.filter((text) => /header|polic/i.test(text))).toEqual([]);
+});
+
 test.describe("the start of the container with SITE_URL", () => {
   const PAGE = `<meta property="og:image" content="__SITE_URL__/og.png" /><meta property="og:url" content="__SITE_URL__/" />`;
 
