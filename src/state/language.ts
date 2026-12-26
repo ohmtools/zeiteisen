@@ -1,4 +1,4 @@
-import { createRoot } from "solid-js";
+import { createRoot, createSignal } from "solid-js";
 
 import { type Both, type Text, textIn, type Values } from "~/lib/language";
 import { type Language, languageOf } from "~/lib/ohmtools/language";
@@ -15,11 +15,17 @@ const chosen = createRoot(() =>
   }),
 );
 
-/** Some web views leave the list empty. */
-const ofDevice = () =>
-  navigator.languages.length ? navigator.languages : [navigator.language];
+const preferred = () => {
+  const { languages, language } = navigator;
+  // Some web views leave the list empty.
+  return languageOf(null, languages.length ? languages : [language]);
+};
+const [ofDevice, setOfDevice] = createRoot(() => createSignal(preferred()));
+// A page in the browser's history does not hear of a change.
+for (const event of ["languagechange", "pageshow"])
+  addEventListener(event, () => setOfDevice(preferred()));
 
-export const language = () => languageOf(chosen.value(), ofDevice());
+export const language = () => languageOf(chosen.value(), [ofDevice()]);
 
 export const chooseLanguage = (language: Language) =>
   chosen.change(() => language);
