@@ -269,6 +269,24 @@ test("closed, the form gives the focus back to where it was opened", async ({
   await expect(block).toBeFocused();
 });
 
+test("a class that goes to another day takes the focus along, a deleted one leaves it to the grid", async ({
+  app,
+  editor,
+}) => {
+  await app.open({ profiles: [profile("Plan A", [BEI3])] });
+  await app.showDay("Mi");
+  await editor.edit(app.block("PHY SU"));
+  await editor.pick("Tag", "Do");
+  await editor.press("Speichern");
+  await editor.expectClosed();
+  await expect(app.block("PHY SU")).toBeFocused();
+  await editor.edit(app.block("PHY SU"));
+  await editor.press("Termin löschen");
+  await editor.expectClosed();
+  await expect(app.block("PHY SU")).toHaveCount(0);
+  await expect.poll(() => hasFocusIn(app.grid)).toBe(true);
+});
+
 test.describe("closed, the dialog of an update gives the focus back", () => {
   const OLD = timetable("BEI3", BEI3.subjects.subjects.slice(1), {
     origin: FROM_CATALOG,

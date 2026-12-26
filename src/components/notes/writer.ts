@@ -12,7 +12,7 @@ import { moved, type Range } from "~/lib/notes/moves";
 import { useApp } from "~/state/app";
 import { useLater } from "~/state/later";
 import { isCaretIn, markedIn, showCaret, sightOf } from "./caret";
-import { closePopup } from "./closing";
+import { closePopup } from "~/components/closing";
 
 export type InsertPopup = "notesLink" | "notesClass";
 

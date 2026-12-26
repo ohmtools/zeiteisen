@@ -13,7 +13,7 @@ import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
 import { say } from "~/state/notes";
-import { closePopup } from "./closing";
+import { closePopup } from "~/components/closing";
 import { pieceAt } from "./pressed";
 
 const text = textsOf(notes);

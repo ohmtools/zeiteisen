@@ -1,6 +1,7 @@
 import { Trash2, TriangleAlert } from "@lucide/solid";
 import { createMemo, createUniqueId, flush, Show } from "solid-js";
 
+import { closePopup } from "~/components/closing";
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
 import { Button } from "~/components/ui/button";
 import {
@@ -71,17 +72,16 @@ export function LessonDialog(props: {
         found ? lessonEdited(found, lesson) : lessonAdded(name, lesson),
       ),
     );
-    open.hide();
-    if (!done || !found) return;
+    if (!done || !found) return open.hide();
+    const { place } = found.entry;
+    closePopup(open, () => onStored?.({ timetable: name, place }));
     notes.follow(done.before.profiles, profile);
-    flush();
-    onStored?.({ timetable: name, place: found.entry.place });
   };
 
   const remove = (found: Found) => {
     const done = profiles.apply(changed(profile, lessonRemoved(found)));
-    open.hide();
-    if (!done) return;
+    if (!done) return open.hide();
+    closePopup(open, () => onStored?.());
     const [before, after] = [done.before, done.after].map(({ profiles }) =>
       timetableIn(
         profiles.find((one) => one.name === profile)!,
@@ -99,8 +99,6 @@ export function LessonDialog(props: {
         },
       },
     });
-    flush();
-    onStored?.();
   };
 
   return (

@@ -8,7 +8,7 @@ import notes from "~/lib/texts/notes.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
-import { closePopup } from "./closing";
+import { closePopup } from "~/components/closing";
 
 const text = textsOf(notes);
 

@@ -116,6 +116,10 @@ export class Editor {
   async edit(block: Locator) {
     await this.openEdit(block);
     await expect(this.form).toBeVisible();
+    // Until it stands
+    await expect
+      .poll(() => this.form.evaluate((form) => form.getAnimations().length))
+      .toBe(0);
   }
 
   /** The entries of a list, however the device shows them */

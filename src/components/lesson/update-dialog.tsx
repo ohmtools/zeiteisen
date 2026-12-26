@@ -5,11 +5,11 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
-  flush,
   For,
   Show,
 } from "solid-js";
 
+import { closePopup } from "~/components/closing";
 import type { PopupProps } from "~/components/late-popup";
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
 import { Button } from "~/components/ui/button";
@@ -101,23 +101,19 @@ export function UpdateDialog(props: PopupProps<"update">) {
       : undefined;
   });
 
-  const answer = (change: (profile: Profile) => Profile) => {
-    const done = profiles.apply(changed(about.profile, change));
-    open.hide();
-    return done;
-  };
+  const answer = (change: (profile: Profile) => Profile) =>
+    profiles.apply(changed(about.profile, change));
+  const close = () => closePopup(open, () => onStored?.());
   const reject = ({ file }: Came) => {
     answer(updateRefused(about.timetable, file));
-    flush();
-    onStored?.();
+    close();
   };
   const apply = ({ file, lessons }: Came) => {
     const done = answer(updateTaken(about.timetable, file, lessons));
-    if (!done) return;
+    if (!done) return open.hide();
+    close();
     toast.success(text("updateApplied", { name: about.timetable }));
     notes.follow(done.before.profiles, about.profile);
-    flush();
-    onStored?.();
   };
   const isDecidable = () => !!loaded() && !profile()?.isLocked;
   return (
