@@ -6,7 +6,7 @@ import { createStep, currentStep } from "~/lib/ohmtools/steps";
 const isPage = () => currentStep() === "narrow";
 
 /** Another part scrolls on a phone's page than in the dialog: what was in sight in `form` is so again once it is turned. */
-export function keepPlace(form: () => HTMLElement) {
+export function keepPlace(form: () => HTMLElement | undefined) {
   const step = createStep();
   let was = isPage();
   let place: Element | undefined;
@@ -23,8 +23,9 @@ export function keepPlace(form: () => HTMLElement) {
     Math.abs(middleOf(one).y - innerHeight / 2);
   const look = () => {
     // The browser has turned it, and what scrolls now begins at the top.
-    if (isPage() !== was) return;
-    const controls = [...form().querySelectorAll("input, button")];
+    const inside = isPage() === was && form();
+    if (!inside) return;
+    const controls = [...inside.querySelectorAll("input, button")];
     const focused = controls.find((one) => one === document.activeElement);
     place =
       focused && isInSight(focused)

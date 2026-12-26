@@ -49,7 +49,7 @@ export function LessonDialog(props: {
     edited: entry,
   });
   const formId = createUniqueId();
-  let shown!: HTMLFormElement;
+  let shown: HTMLFormElement | undefined;
   keepPlace(() => shown);
 
   const submit = (event: SubmitEvent) => {
