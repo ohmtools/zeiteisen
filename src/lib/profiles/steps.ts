@@ -110,6 +110,13 @@ export const timetableReturned =
     };
   };
 
+export const emptyTimetable = (name: string): Timetable => ({
+  name,
+  origin: { kind: "local" },
+  rejected: [],
+  entries: [],
+});
+
 /** At the end, with names that are free */
 export const timetablesAdded =
   (added: Timetable[]): Change =>
