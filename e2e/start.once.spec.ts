@@ -572,6 +572,9 @@ test("it can be installed, and is the same app for who has it already", async ({
   expect(manifest).toMatchObject({
     name: "Zeiteisen",
     short_name: "Zeiteisen",
+    // As the preview of a link
+    lang: "de",
+    description: "Stundenplan-Kombinationen ausprobieren",
     display: "standalone",
     background_color: "#000000",
     theme_color: "#000000",

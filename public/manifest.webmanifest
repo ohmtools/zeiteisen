@@ -1,7 +1,7 @@
 {
   "name": "Zeiteisen",
   "short_name": "Zeiteisen",
-  "description": "Personal university timetable builder.",
+  "description": "Stundenplan-Kombinationen ausprobieren",
   "lang": "de",
   "display": "standalone",
   "orientation": "any",
