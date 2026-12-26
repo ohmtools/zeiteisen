@@ -8,6 +8,7 @@ import time from "~/lib/texts/time.json";
 import { nextAfter, nextTexts } from "~/lib/time/next";
 import { type App, useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
+import { focusGrid } from "./focus-grid";
 
 const sayTime = textsOf(time);
 const text = textsOf(grid);
@@ -37,7 +38,12 @@ function ofProfile({ profiles, open }: App): Says {
       button: {
         name: text("emptyProfileAdd"),
         look: "default",
-        onClick: () => open.show({ kind: "picker" }),
+        onClick: () =>
+          open.show({
+            kind: "picker",
+            about: { profile: name, isChange: true },
+            onStored: focusGrid,
+          }),
       },
     }),
   };
