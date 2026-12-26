@@ -1,4 +1,4 @@
-import { createMemo, Show } from "solid-js";
+import { createMemo, flush, Show } from "solid-js";
 
 import { FirstButton } from "~/components/first/buttons";
 import { CalendarDays } from "~/components/first/icons";
@@ -25,7 +25,12 @@ function ofWeek({ plan, profiles, semester }: App): Says {
   if (!next) return { title, text: sayTime("emptyWeekNoneFollow") };
   const { text, button } = nextTexts(next, sayTime);
   const { week, column } = next;
-  const onClick = () => plan.goTo({ week, column });
+  const onClick = () => {
+    plan.goTo({ week, column });
+    // The card goes, and with it the button that was pressed.
+    flush();
+    focusGrid();
+  };
   return { title, text, button: { name: button, look: "secondary", onClick } };
 }
 
