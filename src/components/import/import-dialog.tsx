@@ -68,11 +68,15 @@ export function ImportDialog(props: PopupProps<"import">) {
   onSettled(() => catalog.ask());
   let warnedOf: Review | undefined;
   createEffect(
-    () => (props.isOpen && review()?.isMissingOffline() ? review() : undefined),
-    (now) => {
-      if (!now || now === warnedOf) return;
-      warnedOf = now;
-      toast.warning(text("importOffline"));
+    () => ({
+      missingIn:
+        props.isOpen && review()?.isMissingOffline() ? review() : undefined,
+      warning: text("importOffline"),
+    }),
+    ({ missingIn, warning }) => {
+      if (!missingIn || missingIn === warnedOf) return;
+      warnedOf = missingIn;
+      toast.warning(warning);
     },
   );
 

@@ -164,12 +164,19 @@ function AboutSection() {
 
 /** Says what of the catalog became another, also what another tab has read. */
 function sayNews({ news }: CatalogState) {
-  createEffect(news, (news) => {
-    if (news?.dates) toast.success(text("catalogDatesUpdated"));
-    if (news?.locations) toast.success(text("catalogLocationsUpdated"));
-    if (news?.degreePrograms)
-      toast.success(text("catalogDegreeProgramsUpdated"));
-  });
+  createEffect(
+    () => ({
+      news: news(),
+      dates: text("catalogDatesUpdated"),
+      locations: text("catalogLocationsUpdated"),
+      degreePrograms: text("catalogDegreeProgramsUpdated"),
+    }),
+    ({ news, ...texts }, before) => {
+      if (!news || news === before?.news) return;
+      for (const kind of ["dates", "locations", "degreePrograms"] as const)
+        if (news[kind]) toast.success(texts[kind]);
+    },
+  );
 }
 
 export function Settings() {

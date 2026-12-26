@@ -87,7 +87,7 @@ export function ProfileExport() {
         <TipButton
           variant="secondary"
           tip={text("shareLinkHint")}
-          disabled={link() === undefined || isLong()}
+          aria-disabled={link() === undefined || isLong() ? "true" : undefined}
           onClick={() => void shareLink()}
         >
           <Show when={isCopied()} fallback={<Link2 />}>

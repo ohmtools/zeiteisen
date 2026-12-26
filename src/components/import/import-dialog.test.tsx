@@ -23,13 +23,10 @@ const confirm = dialog.getByRole("button", { name: "Importieren" });
 const namesIn = (app: ReturnType<typeof renderApp>) =>
   app.profiles.all().map(({ name }) => name);
 
-beforeEach(async () => {
-  await page.viewport(1000, 800);
-  vi.restoreAllMocks();
-});
+beforeEach(() => page.viewport(1000, 800));
 
-/** The dialog stands in its second step, and the server keeps back the timetable of the link. */
-async function start() {
+/** The dialog stands in its second step. */
+async function open() {
   const server = createServer({
     [PATH]: JSON.parse(timetableFile(LINKED).text),
   });
@@ -41,6 +38,13 @@ async function start() {
   });
   later.catalog.change({ mode: "auto" });
   app.open.show({ kind: "import", link: LINK });
+  await expect.element(dialog).toBeVisible();
+  return { app, server };
+}
+
+/** The import is pressed, and the server keeps back the timetable of the link. */
+async function start() {
+  const { app, server } = await open();
   await dialog.getByRole("textbox").fill("Mias Plan");
   await confirm.click();
   await vi.waitFor(() => expect(server.asked).toContain(PATH));
@@ -54,6 +58,18 @@ it("what comes after the dialog was closed does nothing", async () => {
   await server.letGo();
   expect(namesIn(app)).toEqual(["Vorher"]);
   expect(app.open.popupOf("import").isOpen()).toBe(false);
+});
+
+it("offline it says once that more may be online", async () => {
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  const { app } = await open();
+  const warning = page.getByText(/möglicherweise online verfügbar/);
+  await expect.element(warning).toBeVisible();
+  await expect.element(confirm).toBeDisabled();
+  await dialog.getByRole("textbox").fill("Mias Plan");
+  await expect.element(warning).toBeVisible();
+  expect(warning.elements()).toHaveLength(1);
+  expect(app.profiles.all()).toHaveLength(1);
 });
 
 it("a name that another tab takes at the last moment is refused, and the dialog stays", async () => {
