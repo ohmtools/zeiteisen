@@ -2,9 +2,9 @@ import { flush } from "solid-js";
 import { expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
-import { onWednesday } from "~/components/testing";
+import { frames, onWednesday } from "~/components/testing";
 import { lesson } from "~/lib/model/testing";
-import { block, open } from "./testing";
+import { block, open, shareOf } from "./testing";
 
 onWednesday();
 
@@ -28,3 +28,17 @@ it("a jump out of an empty week leaves the focus in the grid, before the class i
   await userEvent.tab();
   expect(document.activeElement).toBe(block("SEM"));
 });
+
+it.each([
+  "Wintersemester 2026/27 mit Praktika",
+  "Wintersemester 2026/27 mit allen Praktika und dem Blockseminar im Februar",
+])(
+  "the way on is whole where the grid is low, however long the name: %s",
+  async (name) => {
+    // As much as a phone of 320 × 568 leaves between header and bar
+    await open(null, { width: 320, height: 330, name });
+    await frames();
+    const add = button("Stundenplan hinzufügen").element();
+    expect(await shareOf(add)).toBeGreaterThan(0.99);
+  },
+);

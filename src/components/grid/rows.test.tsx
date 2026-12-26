@@ -4,7 +4,7 @@ import { page } from "vitest/browser";
 
 import { onWednesday } from "~/components/testing";
 import { lesson } from "~/lib/model/testing";
-import { block, open } from "./testing";
+import { block, open, shareOf } from "./testing";
 
 onWednesday();
 
@@ -65,9 +65,8 @@ it.each([
     const card = page.getByRole("heading").element().closest(".z-20")!;
     for (const one of card.querySelectorAll("h2, button")) {
       expect(one.scrollWidth).toBeLessThanOrEqual(one.clientWidth);
-      await expect
-        .element(page.elementLocator(one))
-        .toBeInViewport({ ratio: 1 });
+      // WebKit rounds what the box around it cuts off.
+      expect(await shareOf(one)).toBeGreaterThan(0.99);
     }
   },
 );

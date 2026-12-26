@@ -71,12 +71,12 @@ export function EmptyCard(props: { because: Empty }) {
   const app = useApp();
   const says = createMemo(() => SAYS[props.because](app));
   return (
-    <div class="pointer-events-none absolute top-(--rows) right-0 bottom-0 left-(--labels) z-20 flex items-center justify-center p-3">
-      <div class="pointer-events-auto flex w-full max-w-80 flex-col items-center gap-4 rounded-lg bg-background/80 p-4 text-center wrap-anywhere backdrop-blur-sm short:w-auto short:max-w-168 short:flex-row short:text-left">
-        <div class="flex size-9 items-center justify-center rounded-md bg-secondary short:hidden">
+    <div class="pointer-events-none absolute top-(--rows) right-0 bottom-0 left-(--labels) z-20 flex items-center justify-center p-3 [container-type:size]">
+      <div class="pointer-events-auto flex max-h-full w-full max-w-80 flex-col items-center gap-4 rounded-lg bg-background/80 p-4 text-center wrap-anywhere backdrop-blur-sm short:w-auto short:max-w-168 short:flex-row short:text-left">
+        <div class="flex size-9 items-center justify-center rounded-md bg-secondary short:hidden [@container(height<18rem)]:hidden">
           <CalendarDays class="size-5" />
         </div>
-        <div class="flex min-w-0 flex-col gap-1">
+        <div class="flex min-h-0 min-w-0 flex-col gap-1 overflow-y-auto short:self-stretch">
           <h2 class="text-base font-semibold">{says().title}</h2>
           <p class="text-sm text-muted-foreground">{says().text}</p>
         </div>

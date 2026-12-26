@@ -81,7 +81,7 @@ export const block = (name: string) =>
   )!.element;
 
 /** The share of an element that is in sight: what its surroundings cut off is not. */
-const shareOf = (element: Element) =>
+export const shareOf = (element: Element) =>
   new Promise<number>((seen) => {
     const watch = new IntersectionObserver(([{ intersectionRatio }]) => {
       watch.disconnect();
