@@ -63,8 +63,10 @@ list of files into it.
 
 - A new version is fetched whole and waits. Nothing takes over by itself.
 - Two caches for each version: one holds what the first picture needs, so that a
-  start opens a small one. Where the browser knows static routes (Safari 27,
-  Chromium), it reads that cache itself without waiting for the worker.
+  start opens a small one.
+- No static routes (`addRoutes`): on an iPhone with Safari 27.2 such a start
+  took the page from the server and not from the cache, so it may fail
+  offline.
 - `page()` is the one place that decides where the answer to a page comes from.
 - The files of older versions stay until no tab runs them any more.
 - Files are kept as the server answered: Chromium keeps a script compiled only

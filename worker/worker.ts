@@ -3,11 +3,6 @@ import type { AppFiles, WorkerTimes } from "./files";
 declare const self: ServiceWorkerGlobalScope;
 declare const APP_FILES: AppFiles;
 
-/** Not in TypeScript's library yet */
-type InstallEvent = ExtendableEvent & {
-  addRoutes?: (routes: object[]) => Promise<void>;
-};
-
 const ran = Date.now();
 const { version, pages, script, first, rest } = APP_FILES;
 const { scope } = self.registration;
@@ -160,18 +155,7 @@ async function catalog(event: FetchEvent): Promise<Response> {
   }
 }
 
-self.addEventListener("install", (event: InstallEvent) => {
-  event.waitUntil(fillAll());
-  // Where the browser knows it, a start does not even wait for the worker.
-  const routes = first.map((path) => ({
-    condition: {
-      urlPattern: { pathname: path, search: "" },
-      ...(pages.includes(path) && { requestMode: "navigate" }),
-    },
-    source: { cacheName: FIRST },
-  }));
-  event.addRoutes?.(routes).catch(() => {});
-});
+self.addEventListener("install", (event) => event.waitUntil(fillAll()));
 
 self.addEventListener("activate", (event) => event.waitUntil(clearWorkbox()));
 
