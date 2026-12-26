@@ -13,7 +13,7 @@ no-restricted-imports = [
   { patterns = [
     "solid-js",
     "@solidjs/*",
-    "@ui-sdk/*",
+    "@ui-sdk/solid",
     "~/components/*",
     "~/state/*",
   ] },
