@@ -419,10 +419,6 @@
     "de": "Stundenpläne in diesem Profil",
     "en": "Timetables in this profile"
   },
-  "importNoTimetables": {
-    "de": "Dieser Link enthält keine Stundenpläne.",
-    "en": "This link holds no timetables."
-  },
   "importFoundHere": {
     "de": "Auf diesem Gerät als „{{ name }}“",
     "en": "On this device as “{{ name }}”"

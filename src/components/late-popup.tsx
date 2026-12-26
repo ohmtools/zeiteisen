@@ -25,7 +25,7 @@ export function LatePopup<Kind extends PopupKind>(props: {
             props.part() as Component<PopupProps<PopupKind>> | undefined
           }
           popup={opened as PopupOf<PopupKind>}
-          isOpen={popup.isOpen()}
+          isOpen={popup.isOpen() && popup.last() === opened}
         />
       )}
     </Show>

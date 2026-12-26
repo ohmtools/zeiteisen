@@ -45,8 +45,7 @@ export type Popup = { about?: About } & (
   | { kind: "import"; link?: string }
   // The settings' own, above them
   | { kind: "degreeProgramNames"; files: DegreeProgramFile[] }
-  /** `onEmptied`: the focus, as the row that opened it is gone */
-  | { kind: "ownDegreePrograms"; onEmptied: () => void }
+  | { kind: "ownDegreePrograms" }
   | { kind: "skill" }
   | { kind: "catalogAddress" }
   | { kind: "loadBackup"; backup: Backup }

@@ -4,7 +4,6 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
-  flush,
   For,
 } from "solid-js";
 
@@ -153,23 +152,17 @@ export function OwnDegreeProgramsDialog(
   );
   // Another tab may remove the last one, too.
   createEffect(isEmptied, (isEmptied) => {
-    if (!isEmptied) return;
-    open.hide();
-    flush();
-    props.popup.onEmptied();
+    if (isEmptied) open.hide();
   });
-  const say = (isStored: boolean, message: string) => {
-    if (isStored) toast.success(message);
+  const removeAll = () => {
+    if (ownFiles.removeDegreePrograms())
+      toast.success(text("degreeProgramsRemoved"));
   };
-  const removeAll = () =>
-    say(ownFiles.removeDegreePrograms(), text("degreeProgramsRemoved"));
-  const remove = (name: string) =>
-    ownFiles.degreePrograms().length > 1
-      ? say(
-          ownFiles.removeDegreeProgram(name),
-          text("degreeProgramRemoved", { file: name }),
-        )
-      : removeAll();
+  const remove = (name: string) => {
+    if (ownFiles.degreePrograms().length === 1) return removeAll();
+    if (ownFiles.removeDegreeProgram(name))
+      toast.success(text("degreeProgramRemoved", { file: name }));
+  };
   return (
     <PopupDialog
       open={props.isOpen}

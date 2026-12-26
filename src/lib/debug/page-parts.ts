@@ -1,9 +1,10 @@
 import { allTexts } from "~/lib/device";
+import { lastStarts } from "~/lib/start/last-starts";
 
 import { type ReportPart, sizeText, spanText } from "./report";
 import { watched } from "./watched";
 
-const NONE = ["none since the page started"];
+const NONE_SINCE = ["none since the page started"];
 
 const yes = (is: boolean) => (is ? "yes" : "no");
 const matches = (query: string) => yes(matchMedia(query).matches);
@@ -71,6 +72,15 @@ function loadLines() {
   ];
 }
 
+/** Also of those before: the slow one was the one that made somebody look. */
+const startLines = async () =>
+  (await lastStarts()).map(({ at, marks }) => {
+    const times = Object.entries(marks).map(
+      ([name, time]) => `${name} ${time}`,
+    );
+    return `${iso(at)}: ${times.join(", ")}`;
+  });
+
 const returnLines = () =>
   watched().returns.map(
     ({ at, hiddenFor, nextFrame }) =>
@@ -80,7 +90,7 @@ const returnLines = () =>
 const mistakeLines = () =>
   watched().mistakes.map(({ at, message }) => `${iso(at)}: ${message}`);
 
-const orNone = (lines: string[]) => (lines.length ? lines : NONE);
+const orNone = (lines: string[]) => (lines.length ? lines : NONE_SINCE);
 
 async function workerLines() {
   const { controller } = navigator.serviceWorker;
@@ -126,6 +136,7 @@ export const partsOfPage = (options: {
     title: "This page load (ms since navigation start)",
     lines: loadLines,
   },
+  { title: "Last starts (ms since navigation start)", lines: startLines },
   { title: "Back from the background", lines: () => orNone(returnLines()) },
   { title: "Errors", lines: () => orNone(mistakeLines()) },
   { title: "Service worker", lines: workerLines },

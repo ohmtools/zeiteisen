@@ -39,9 +39,7 @@ export function SkillDialog(props: PopupProps<"skill">) {
       }
     >
       <ol class="flex list-decimal flex-col gap-2 pl-5 text-sm">
-        <For each={STEPS}>
-          {(step) => <li>{text(step)}</li>}
-        </For>
+        <For each={STEPS}>{(step) => <li>{text(step)}</li>}</For>
       </ol>
       <p class="text-xs text-muted-foreground">{text("skillCheck")}</p>
     </PopupDialog>

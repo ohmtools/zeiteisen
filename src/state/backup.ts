@@ -10,6 +10,7 @@ import {
 import { momentNow } from "~/lib/days";
 import { type Backup, backupIn, rawBackup, textsOf } from "~/lib/files/backup";
 import { backupFile, type SavedFile } from "~/lib/files/saved";
+import { forgetAppFiles } from "~/lib/start/app-files";
 import { CATALOG, CATALOG_URL } from "~/lib/storage";
 
 import { heldText } from "./stored";
@@ -23,23 +24,6 @@ export const brokenBackup = (): SavedFile => ({
   ...heldBackup(),
   text: rawBackup(heldText),
 });
-
-/** Whatever caches and worker do: the page is loaded anew all the same. */
-const attempt = async (work: () => Promise<unknown>) => {
-  try {
-    await work();
-  } catch {
-    // The next start works without that.
-  }
-};
-
-const forgetAppFiles = () =>
-  attempt(async () => {
-    for (const registration of await navigator.serviceWorker.getRegistrations())
-      await attempt(() => registration.unregister());
-    for (const name of await caches.keys())
-      await attempt(() => caches.delete(name));
-  });
 
 /** The copies of another catalog than the backup's are of no use to it. */
 const dropsCopies = ({ catalogMode, catalogUrl }: Backup) =>

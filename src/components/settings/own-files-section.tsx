@@ -8,6 +8,7 @@ import {
 } from "@lucide/solid";
 import { Show } from "solid-js";
 
+import { focusQuietly } from "~/lib/ohmtools/last-used";
 import data from "~/lib/texts/data.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
@@ -83,12 +84,12 @@ export function OwnFilesSection() {
           <Row
             icon={Trash2}
             label={text("removeOwnDegreePrograms")}
-            onClick={() =>
-              open.show({
-                kind: "ownDegreePrograms",
-                onEmptied: () => programsRow?.focus({ preventScroll: true }),
-              })
-            }
+            onClick={({ currentTarget }) => {
+              // Without any left this row goes, and the focus to the one used before it.
+              for (const row of [programsRow!, currentTarget])
+                focusQuietly(row);
+              open.show({ kind: "ownDegreePrograms" });
+            }}
           />
         </Show>
         <Show when={hasDates() || hasLocations() || programs()}>
