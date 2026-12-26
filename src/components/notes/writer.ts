@@ -12,6 +12,7 @@ import { moved, type Range } from "~/lib/notes/moves";
 import { useApp } from "~/state/app";
 import { useLater } from "~/state/later";
 import { isCaretIn, markedIn, showCaret, sightOf } from "./caret";
+import { closePopup } from "./closing";
 
 export type InsertPopup = "notesLink" | "notesClass";
 
@@ -85,21 +86,10 @@ export function createWriter() {
     leadsBack = at !== null;
     open.show({ kind });
   }
-  function closePopup() {
+  function closeInto(then: () => void) {
     // Without it the text would be shown for reading in between.
-    if (leadsBack) setFocus(true);
-    open.hide();
-    flush();
-    if (leadsBack) area.focus({ preventScroll: true });
-  }
-
-  /** An undo in a popup's field that goes on in the text behind it */
-  let isPuttingBack = false;
-  function putBack(isUndo: boolean) {
-    if (isPuttingBack) return;
-    isPuttingBack = true;
-    document.execCommand(isUndo ? "redo" : "undo");
-    isPuttingBack = false;
+    setFocus(true);
+    closePopup(open, then);
   }
 
   return {
@@ -119,15 +109,17 @@ export function createWriter() {
       if (notes.isFitting(edit)) put(edit);
     },
     openPopup,
-    closePopup,
+    closePopup() {
+      if (leadsBack) closeInto(() => area.focus({ preventScroll: true }));
+      else open.hide();
+    },
     /** The words that a web link takes the place of */
     markedWords: () => offeredWords(notes.text(), kept),
     /** Closes the popup, unless there is no room for the link. */
     insert(link: string) {
       const edit = insertLink(notes.text(), link, kept);
       if (!notes.isFitting(edit)) return;
-      open.hide();
-      put(edit);
+      closeInto(() => put(edit));
     },
     /** The focus has left the bar. */
     forgetPlace() {
@@ -146,10 +138,11 @@ export function createWriter() {
         if (!popup()) kept = isInBar ? markedIn(area) : null;
         setFocus(false);
       },
+      /** An undo in a popup's field would go on in the text behind it. */
+      onBeforeInput(event: InputEvent) {
+        if (!isInText()) event.preventDefault();
+      },
       onInput(event: InputEvent) {
-        const { inputType } = event;
-        if (inputType.startsWith("history") && !isInText())
-          putBack(inputType === "historyUndo");
         const before = notes.text();
         const after = area.value;
         notes.change(() => after);

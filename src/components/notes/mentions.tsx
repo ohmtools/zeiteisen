@@ -1,5 +1,5 @@
 import { Square, SquareCheck, StickyNote } from "@lucide/solid";
-import { createMemo, flush, For, Show } from "solid-js";
+import { createMemo, For, Show } from "solid-js";
 
 import { Button } from "~/components/ui/button";
 import type { Meeting } from "~/lib/grid/grid";
@@ -8,6 +8,7 @@ import notes from "~/lib/texts/notes.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
+import { closePopup } from "./closing";
 
 const text = textsOf(notes);
 
@@ -16,12 +17,8 @@ export function LinesInNotes(props: { meeting: Meeting }) {
   const { open } = useApp();
   const { notes } = useLater();
   const mentions = createMemo(() => notes.mentionsOf(props.meeting));
-  const goTo = ({ from }: Mention) => {
-    // What closes gives the focus back first.
-    open.hide();
-    flush();
-    notes.ask({ kind: "show", from });
-  };
+  const goTo = ({ from }: Mention) =>
+    closePopup(open, () => notes.ask({ kind: "show", from }));
   return (
     <Show when={mentions().length > 0}>
       <div class="flex gap-3">
@@ -86,9 +83,8 @@ export function MentionInNotes(props: { meeting: Meeting }) {
   const { open } = useApp();
   const { notes } = useLater();
   const mention = () => {
-    open.hide();
-    flush();
-    notes.mention(props.meeting);
+    const { meeting } = props;
+    closePopup(open, () => notes.mention(meeting));
   };
   return (
     <Show when={notes.canMention(props.meeting)}>

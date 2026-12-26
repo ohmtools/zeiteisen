@@ -1,4 +1,4 @@
-import { createResizeObserver } from "@solid-primitives/resize-observer";
+import { makeResizeObserver } from "@solid-primitives/resize-observer";
 import {
   createEffect,
   createMemo,
@@ -62,17 +62,15 @@ export function NotesText(props: { writer: Writer }) {
   );
 
   let sight: Sight | undefined;
-  createResizeObserver(
-    () => area,
-    () => {
-      if (document.activeElement === area && sight?.height) {
-        const now = sightOf(area);
-        const isSame = now.width === sight.width && now.height === sight.height;
-        if (!isSame && isCaretIn(area, sight)) showCaret(area);
-      }
-      sight = sightOf(area);
-    },
-  );
+  const { observe } = makeResizeObserver(() => {
+    if (
+      document.activeElement === area &&
+      sight?.height &&
+      isCaretIn(area, sight)
+    )
+      showCaret(area);
+    sight = sightOf(area);
+  });
 
   const [lit, setLit] = createSignal<number>();
   let timer: ReturnType<typeof setTimeout>;
@@ -121,7 +119,11 @@ export function NotesText(props: { writer: Writer }) {
       <textarea
         {...shared}
         {...props.writer.area}
-        ref={[(element) => (area = element), props.writer.area.ref]}
+        ref={[
+          (element) => (area = element),
+          (element) => observe(element),
+          props.writer.area.ref,
+        ]}
         hidden={!isWriting()}
         placeholder={text("placeholder")}
         maxlength={MOST}

@@ -13,6 +13,7 @@ import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
 import { say } from "~/state/notes";
+import { closePopup } from "./closing";
 import { pieceAt } from "./pressed";
 
 const text = textsOf(notes);
@@ -31,9 +32,7 @@ export function NoticePopover(props: PopupProps<"notesNotice">) {
   /** The focus goes to the link that stands there then, else to the notes. */
   const answer = (act: () => void) => () => {
     act();
-    open.hide();
-    flush();
-    focusQuietly(pieceAt(view, at) ?? view);
+    closePopup(open, () => focusQuietly(pieceAt(view, at) ?? view));
   };
   const replaceBy = (next: string) =>
     answer(() =>
