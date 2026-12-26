@@ -1,4 +1,5 @@
 import { hasCopies, keysOf, type Part } from "~/lib/backup/parts";
+import { forgetCopies } from "~/lib/catalog/worker";
 import {
   allTexts,
   closeStorage,
@@ -31,9 +32,6 @@ const attempt = async (work: () => Promise<unknown>) => {
     // The next start works without that.
   }
 };
-
-/** What the service worker keeps of the catalog */
-const forgetCopies = () => attempt(() => caches.delete("catalog"));
 
 const forgetAppFiles = () =>
   attempt(async () => {
