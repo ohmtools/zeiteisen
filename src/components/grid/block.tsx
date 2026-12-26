@@ -168,7 +168,7 @@ function OneClass(props: {
           fallback={
             // What is left says itself what it holds: a line for each, one for both, or none.
             <span class="min-h-0 flex-1 self-stretch [container-type:size]">
-              <span class="hidden h-4 flex-wrap justify-center gap-x-1.5 overflow-y-clip [@container(height>=0.97rem)]:flex [@container(height>=1.97rem)]:h-auto [@container(height>=1.97rem)]:flex-col [@container(height>=1.97rem)]:items-center">
+              <span class="hidden h-4 flex-wrap justify-center gap-x-1.5 overflow-y-clip [@container(height>=0.97rem)]:flex [@container(height>=1.97rem)]:h-auto [@container(height>=1.97rem)]:flex-col [@container(height>=1.97rem)]:flex-nowrap [@container(height>=1.97rem)]:items-center">
                 <Room room={props.meeting.room} />
                 <AsideText aside={aside()} />
               </span>

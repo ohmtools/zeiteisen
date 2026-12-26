@@ -1,21 +1,14 @@
-import { render } from "@solidjs/testing-library";
 import { flush } from "solid-js";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
-import { lesson, timetable } from "~/lib/grid/testing";
-import type { Lesson } from "~/lib/model/lesson";
-import { emptyProfile } from "~/lib/profiles/held";
-import { DATES, PROFILES } from "~/lib/storage";
-import { type App, AppContext, createApp } from "~/state/app";
-import { chooseLanguage } from "~/state/language";
+import { lesson } from "~/lib/grid/testing";
 import { captureArtifact } from "../../../test/capture";
 import { focusLesson } from "./focus";
-import { Grid } from "./grid";
 import { shownBlocks } from "./shown-blocks";
+import { block, frames, onWednesday, open } from "./testing";
 
-/** A Wednesday in calendar week 43 */
-const WEDNESDAY = new Date(2026, 9, 21, 10, 0, 20);
+onWednesday();
 
 const WEEK = [
   lesson("MA3", { group: "2.1" }),
@@ -25,64 +18,12 @@ const WEEK = [
   lesson("ABEND", { column: "other", times: "20:00-21:30" }),
 ];
 
-beforeEach(() =>
-  vi.useFakeTimers({ now: WEDNESDAY, toFake: ["Date", "Temporal"] }),
-);
-afterEach(() => vi.useRealTimers());
-
-const frames = () =>
-  new Promise((shown) =>
-    requestAnimationFrame(() => requestAnimationFrame(shown)),
-  );
-
-/** The grid in a window of that size, on the day above */
-async function open(
-  lessons: Lesson[],
-  { width = 1440, height = 900 } = {},
-): Promise<App> {
-  await page.viewport(width, height);
-  localStorage.clear();
-  localStorage.setItem(
-    PROFILES.key,
-    PROFILES.write([
-      { ...emptyProfile("Plan A"), timetables: [timetable("A", lessons)] },
-    ]),
-  );
-  localStorage.setItem(
-    DATES.key,
-    DATES.write({
-      year: 2026,
-      lectureStart: "2026-10-01",
-      lectureEnd: "2027-01-22",
-      events: [],
-    }),
-  );
-  chooseLanguage("de");
-  let app!: App;
-  render(() => {
-    app = createApp();
-    return (
-      <AppContext value={app}>
-        <div class="flex h-dvh flex-col">
-          <Grid />
-        </div>
-      </AppContext>
-    );
-  });
-  await frames();
-  return app;
-}
-
 /** As if the time went on; the clock looks at it when the app comes back. */
 function goOnTo(hours: number, minutes: number) {
   vi.setSystemTime(new Date(2026, 9, 21, hours, minutes, 5));
   document.dispatchEvent(new Event("visibilitychange"));
   flush();
 }
-const block = (name: string) =>
-  shownBlocks().find(({ meetings }) =>
-    meetings.some(({ lesson }) => lesson.name === name),
-  )!.element;
 
 /** What ran, and every node that was touched */
 async function changedBy(act: () => void) {
