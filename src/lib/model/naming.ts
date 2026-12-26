@@ -20,7 +20,12 @@ export function messageOf(name: string, say: SayModel): string | undefined {
     : undefined;
 }
 
-const withoutEnd = (name: string) => name.replace(/[.\s]+$/, "");
+/** From the end on: `/[.\s]+$/` would begin anew at each dot, and a long name would stop the app. */
+function withoutEnd(name: string) {
+  let end = name.length;
+  while (/^[.\s]$/.test(name.charAt(end - 1))) end--;
+  return name.slice(0, end);
+}
 
 /** As a person sees them: an emoji may be several code points. */
 const charactersOf = (text: string) =>

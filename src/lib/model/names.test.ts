@@ -57,6 +57,11 @@ describe("a name", () => {
     expect(repaired(once)).toBe(once);
   });
 
+  it("of any length does not stop the app", () => {
+    expect(repaired("a" + ".".repeat(200_000) + "a")).toBe("a");
+    expect(repaired("a" + ". ".repeat(200_000))).toBe("a");
+  });
+
   it("is empty where its first character alone is too long", () =>
     expect(repaired("a" + "\u0308".repeat(200))).toBe(""));
 

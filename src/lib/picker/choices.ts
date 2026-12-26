@@ -34,14 +34,17 @@ const addedHere = (added: Added): Choice =>
     ? { ...added, hash: filled(hashOf(added.lessons)) }
     : { ...added, hash: null };
 
-const ofCatalog = (offer: Offer): Extract<Choice, { kind: "catalog" }> => ({
-  kind: "catalog",
-  id: `catalog ${offer.origin.path}`,
-  name: offer.name,
-  hash: filled(offer.file.hash),
-  offer,
-  folder: offer.origin.path.replace(/\/?[^/]*$/, ""),
-});
+function ofCatalog(offer: Offer): Extract<Choice, { kind: "catalog" }> {
+  const { path } = offer.origin;
+  return {
+    kind: "catalog",
+    id: `catalog ${path}`,
+    name: offer.name,
+    hash: filled(offer.file.hash),
+    offer,
+    folder: path.slice(0, Math.max(0, path.lastIndexOf("/"))),
+  };
+}
 
 const ofProfile = ({ name, timetables }: Profile) =>
   timetables.map((timetable) => ({
