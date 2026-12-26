@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { reference } from "../../test/reference";
+import { readBackup, writtenBackup } from "./files/backup";
+import { randomProfiles } from "./model/random.testing";
 import * as storage from "./storage";
 
 const {
@@ -94,6 +96,46 @@ describe("what is written", () => {
         JSON.parse(expected[form.key]),
       );
       expect(text).toBe(JSON.stringify(JSON.parse(text)));
+    }
+  });
+});
+
+describe("whatever profiles hold", () => {
+  const SEEDS = Array.from({ length: 200 }, (_, seed) => seed);
+
+  it("they read back as they were written, and are written the same again", () => {
+    for (const seed of SEEDS) {
+      const profiles = randomProfiles(seed);
+      const text = PROFILES.write(profiles);
+      expect(PROFILES.read(text), `seed ${seed}`).toStrictEqual(profiles);
+      expect(PROFILES.write(PROFILES.read(text))).toBe(text);
+    }
+  });
+
+  it("a text cut off or with one sign lost is read without a throw, and what is read is whole", () => {
+    for (const seed of SEEDS.slice(0, 20)) {
+      const text = PROFILES.write(randomProfiles(seed));
+      for (let i = 0; i < text.length; i += 1 + Math.floor(text.length / 40)) {
+        const broken = text.slice(0, i) + text.slice(i + 1);
+        for (const given of [text.slice(0, i), broken]) {
+          const profiles = PROFILES.read(given);
+          expect(PROFILES.read(PROFILES.write(profiles))).toStrictEqual(
+            profiles,
+          );
+        }
+      }
+    }
+  });
+
+  it("a backup of them reads back", () => {
+    for (const seed of SEEDS) {
+      const backup = {
+        ...readBackup(
+          '{"v":1,"profiles":[],"active":null,"dates":null,"sources":{}}',
+        )!,
+        profiles: randomProfiles(seed),
+      };
+      expect(readBackup(writtenBackup(backup))).toStrictEqual(backup);
     }
   });
 });
