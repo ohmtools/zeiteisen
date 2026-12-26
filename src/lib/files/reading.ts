@@ -1,10 +1,10 @@
 import * as v from "valibot";
 
+import type { Values } from "~/lib/language";
 import { parsed } from "~/lib/model/checks";
 import type { SayModel } from "~/lib/model/naming";
 
 type TextKey = Parameters<SayModel>[0];
-type Values = Parameters<SayModel>[1];
 
 /** What is wrong at one place of a file; `at` is `""` for all of it. */
 interface Problem {

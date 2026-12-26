@@ -16,7 +16,7 @@ import { columnOf } from "~/lib/time/weeks";
 import { byTime, type Dates } from "./dates";
 import { type Held, heldIn } from "./leads";
 import { labelOf, writtenLink } from "./link";
-import type { Say } from "./say";
+import type { SayNotes } from "./say";
 
 /** A class at one weekday and start: a row of the list. The same one in two timetables is there once. */
 export interface Offer {
@@ -219,7 +219,7 @@ export const nextOf = (dates: SingleDate[], today: Day) =>
 export function captionOf(
   { rows, day, week }: Found,
   offers: Offer[],
-  { notes, time }: Say,
+  { notes, time }: SayNotes,
 ) {
   const count = rows.length;
   if (!offers.length) return notes("noClasses");

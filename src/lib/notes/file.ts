@@ -1,4 +1,4 @@
-import type { Say } from "./say";
+import type { SayNotes } from "./say";
 import { MOST } from "./insert";
 import { withoutReturns } from "./returns";
 
@@ -23,7 +23,7 @@ export function readTextFile(bytes: BufferSource, most = MOST): ReadFile {
 /** "900.000 / 1.000.000 Zeichen"; `null` while there is no need */
 export function lengthText(
   length: number,
-  say: Say["notes"],
+  say: SayNotes["notes"],
   written: (count: number) => string,
 ) {
   const max = written(MOST);

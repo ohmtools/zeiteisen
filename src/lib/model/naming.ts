@@ -1,3 +1,4 @@
+import type { Say } from "~/lib/language";
 import type texts from "~/lib/texts/model.json";
 import {
   bytesOf,
@@ -9,11 +10,7 @@ import {
   wrongWith,
 } from "./names";
 
-/** Says a text of `lib/texts/model.json` in the language of the app. */
-export type SayModel = (
-  key: keyof typeof texts,
-  values?: Record<string, string | number>,
-) => string;
+export type SayModel = Say<typeof texts>;
 
 /** What to say below a field with this name; nothing below an empty one, though it does not do */
 export function messageOf(name: string, say: SayModel): string | undefined {

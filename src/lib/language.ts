@@ -9,6 +9,9 @@ type Forms = { one: string; other: string };
 export type Text = Both | Record<Language, Forms>;
 export type Values = Record<string, string | number>;
 
+/** Says a text of a file of `lib/texts/` in the language of the app. */
+export type Say<Texts> = (key: keyof Texts, values?: Values) => string;
+
 /** The text with its `{{ values }}`, which stand in it as they are */
 export function textIn(
   language: Language,

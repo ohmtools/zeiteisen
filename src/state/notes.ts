@@ -17,7 +17,7 @@ import { type Lead, leadOf } from "~/lib/notes/leads";
 import { type ClassLink, labelOf, writtenLink } from "~/lib/notes/link";
 import { isMeant, isOnScreen, meansAny, mentionsOf } from "~/lib/notes/marks";
 import { classLinksIn, type Line, linesOf, startsOf } from "~/lib/notes/read";
-import type { Say } from "~/lib/notes/say";
+import type { SayNotes } from "~/lib/notes/say";
 import { currentStep } from "~/lib/ohmtools/steps";
 import { toast } from "~/lib/ohmtools/toasts";
 import groups from "~/lib/texts/groups.json";
@@ -37,7 +37,7 @@ const text = textsOf(notes);
 const undoText = textsOf(groups);
 
 /** For all that `lib/notes/` says */
-export const say: Say = { notes: text, time: textsOf(time) };
+export const say: SayNotes = { notes: text, time: textsOf(time) };
 
 /** "1.000.000" */
 export const written = (count: number) => count.toLocaleString(language());

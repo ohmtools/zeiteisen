@@ -1,5 +1,5 @@
 import type { Day } from "~/lib/days";
-import type { Values } from "~/lib/language";
+import type { Say, Values } from "~/lib/language";
 import { writtenGroup } from "~/lib/model/groups";
 import type { Kind } from "~/lib/model/lesson";
 import type texts from "~/lib/texts/notes.json";
@@ -11,16 +11,15 @@ import { isEveryDate, isOneDate, isPast } from "./means";
 
 type NotesText = keyof typeof texts;
 
-/** Says a text of `lib/texts/notes.json`, and of the times, in the language of the app. */
-export interface Say {
-  notes: (key: NotesText, values?: Values) => string;
+export interface SayNotes {
+  notes: Say<typeof texts>;
   time: SayTime;
 }
 
 /** "26.10., 2.11., … 08:00", "ab Mo 2.11.", "Mo 12.10.–Mo 26.10."; `most`: how many days are named */
 function datesText(
   { days, since, until, time }: ClassLink,
-  say: Say,
+  say: SayNotes,
   most = Infinity,
 ) {
   const date = (day: Day) => dateWithDay(day, say.time);
@@ -60,7 +59,7 @@ export function chipOf(
   link: ClassLink,
   lead: Lead,
   today: Day,
-  say: Say,
+  say: SayNotes,
 ): Chip {
   const isOne = isOneDate(link);
   const shared = {
@@ -80,14 +79,14 @@ export function chipOf(
 }
 
 /** What stays if somebody wants no link: "MA3 Ue 2.1, Di 27.10. 10:00" */
-export const textInstead = (link: ClassLink, say: Say) =>
+export const textInstead = (link: ClassLink, say: SayNotes) =>
   isEveryDate(link) ? link.label : `${link.label}, ${datesText(link, say)}`;
 
 /** What the popup says of a link that is not found; the title describes the link, too. */
 export function noticeOf(
   { label, days, time }: ClassLink,
   lead: Exclude<Lead, { kind: "found" }>,
-  say: Say,
+  say: SayNotes,
 ): { title: string; text: string } {
   const said = (
     title: NotesText,

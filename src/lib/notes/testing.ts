@@ -6,19 +6,19 @@ import { profilesIn } from "~/lib/model/stored.testing";
 import type { Language } from "~/lib/ohmtools/language";
 import notes from "~/lib/texts/notes.json";
 import time from "~/lib/texts/time.json";
-import type { Say } from "./say";
+import type { SayNotes } from "./say";
 
 const sayIn =
   <Key extends string>(texts: Record<Key, Text>, language: Language) =>
   (key: Key, values?: Values) =>
     textIn(language, texts[key], values);
 
-export const sayingIn = (language: Language): Say => ({
+export const sayingIn = (language: Language): SayNotes => ({
   notes: sayIn(notes, language),
   time: sayIn(time, language),
 });
 
-export const inBoth = <T>(said: (say: Say) => T) => ({
+export const inBoth = <T>(said: (say: SayNotes) => T) => ({
   de: said(sayingIn("de")),
   en: said(sayingIn("en")),
 });
