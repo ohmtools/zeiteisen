@@ -2,9 +2,11 @@ import { createContext, useContext } from "solid-js";
 
 import { createCatalog } from "./catalog";
 import { createNotes } from "./notes";
+import { createOwnFiles } from "./own-files";
 
 /** What the first picture does without: made by `Later.tsx`, there from `app.later()` on */
 export const createLater = () => ({
+  ownFiles: createOwnFiles(),
   notes: createNotes(),
   catalog: createCatalog(),
 });

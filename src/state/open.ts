@@ -1,12 +1,21 @@
 import { type Accessor, createMemo, createSignal } from "solid-js";
 
 import { type About, isStillThere } from "~/lib/about";
+import type { Backup } from "~/lib/files/backup";
+import type { Module } from "~/lib/model/degree-programs";
 import type { Profile } from "~/lib/model/profile";
 import { createArea, createPanels } from "~/lib/ohmtools/open-state";
 import { currentStep } from "~/lib/ohmtools/steps";
 
 export type PanelName = "groups" | "notes";
-export type SettingsSection = "general" | "ownFiles" | "catalog" | "backup" | "about";
+export type SettingsSection =
+  "general" | "ownFiles" | "catalog" | "backup" | "about";
+
+/** A file that was read, and its name without the ending */
+export interface DegreeProgramFile {
+  name: string;
+  modules: Module[];
+}
 
 /**
  * Every popup and dialog of the app, one at a time; its owner adds it here and shows it in `Later.tsx`.
@@ -16,6 +25,17 @@ export type Popup = { about?: About } & (
   | { kind: "profiles"; anchor: Element }
   | { kind: "picker" }
   | { kind: "import"; link?: string }
+  // The settings' own, above them
+  | { kind: "degreeProgramNames"; files: DegreeProgramFile[] }
+  | { kind: "ownDegreePrograms" }
+  | { kind: "skill" }
+  | { kind: "catalogAddress" }
+  | { kind: "loadBackup"; backup: Backup }
+  | { kind: "deleteData" }
+  | { kind: "debugInfo" }
+  /** Whoever gets the link needs files along with it. */
+  | { kind: "sendFiles"; about: About; link: string }
+  | { kind: "calendarSpan"; about: About }
   /**
    * The form: for a new class or, with `entry`, for one there is. It asks first by itself. `onStored` puts
    * the focus where the stored class is now, or where a deleted one was; without it, back to the opener.
@@ -46,7 +66,9 @@ export function createOpen(options: { profiles: Accessor<Profile[]> }) {
   const [popup, setPopup] = createSignal<Popup | undefined>((shown) => {
     // Read in any case: what is opened later has to follow them, too.
     const profiles = options.profiles();
-    return shown?.about && !isStillThere(shown.about, profiles) ? undefined : shown;
+    return shown?.about && !isStillThere(shown.about, profiles)
+      ? undefined
+      : shown;
   });
 
   return {
