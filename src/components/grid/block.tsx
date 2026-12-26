@@ -163,7 +163,8 @@ function OneClass(props: {
     <>
       <Line isMarked={props.isMarked}>
         <span
-          style={{ "-webkit-line-clamp": isOther() ? "none" : props.lines - 1 }}
+          // Without any number a word that is too wide would end without its "…".
+          style={{ "-webkit-line-clamp": isOther() ? 99 : props.lines - 1 }}
           class={`line-clamp-1 font-semibold text-ellipsis wrap-normal text-foreground ${IN_LINE}`}
         >
           {lesson().name}

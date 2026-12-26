@@ -1,5 +1,6 @@
 import { flush } from "solid-js";
 import { describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
 
 import { frames, onWednesday } from "~/components/testing";
 import { lesson } from "~/lib/model/testing";
@@ -92,6 +93,16 @@ it("a word wider than its block ends in “…”, the others stand on their own
     overflowWrap: "normal",
   });
   expect(name.clientHeight).toBeGreaterThanOrEqual(64);
+});
+
+it("a word wider than its block ends in “…” under “Sonstige”, too", async () => {
+  const word = "Ingenieurpädagogikseminar";
+  await open([lesson(word, { days: ["2026-10-24"] })], TABLET);
+  const drawn = () =>
+    page.elementLocator(nameIn(word)).screenshot({ save: false });
+  const withDots = await drawn();
+  nameIn(word).style.textOverflow = "clip";
+  expect(await drawn(), "without “…” it looks different").not.toBe(withDots);
 });
 
 describe("beside the notes' mark", () => {
