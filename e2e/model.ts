@@ -1,8 +1,7 @@
 import type { BrowserContext } from "@playwright/test";
 
 import { reference as readReference } from "../test/reference";
-import { type App, expect } from "./app";
-import { answer } from "./data-tools";
+import { answer, type App, expect } from "./app";
 
 /** The cases of `test/reference/model-<name>.json`, by their names */
 export function reference<Given, Expected>(name: string) {

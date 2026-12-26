@@ -1,6 +1,6 @@
 import type { BrowserContext, Page } from "@playwright/test";
 
-import { type App, expect, type TextFile } from "./app";
+import { answer, type App, expect, type TextFile } from "./app";
 import {
   BEI3,
   DATES,
@@ -82,24 +82,6 @@ export const leaveRoom = (page: Page, characters: number) =>
       setItem.call(this, key, value);
     };
   }, characters);
-
-/** What the catalog answers from now on to each path; `undefined`: there is nothing. */
-export const answer = (
-  context: BrowserContext,
-  jsonAt: (path: string) => unknown,
-  at = "**/catalog/**",
-) =>
-  context.route(at, (route) => {
-    const { pathname } = new URL(route.request().url());
-    const path = decodeURIComponent(pathname).replace(/^.*?\/catalog\//, "");
-    const json = jsonAt(path);
-    return json === undefined
-      ? route.fulfill({ status: 404 })
-      : route.fulfill({
-          json,
-          headers: { "Access-Control-Allow-Origin": "*" },
-        });
-  });
 
 /** What lies in the catalog from now on; `null`: it does not answer. */
 export const serve = (

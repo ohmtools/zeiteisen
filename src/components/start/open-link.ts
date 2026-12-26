@@ -7,7 +7,7 @@ import type { App } from "~/state/app";
 import { textsOf } from "~/state/language";
 
 const text = textsOf(start);
-const modelText = textsOf(model);
+const sayModel = textsOf(model);
 
 /** What the link in the address holds is asked about, or its profile opens if there is one already. */
 export function openLink({ profiles, open }: App, goHome: () => void) {
@@ -15,7 +15,7 @@ export function openLink({ profiles, open }: App, goHome: () => void) {
   const linked = readLink(link);
   if (!linked) {
     goHome();
-    toast.error(modelText("noLinkNorProfileFile"));
+    toast.error(sayModel("noLinkNorProfileFile"));
     return;
   }
   const now = profiles.open();

@@ -33,7 +33,7 @@ import { missed } from "~/state/missed";
 import "./App.css";
 
 const text = textsOf(header);
-const startText = textsOf(start);
+const sayStart = textsOf(start);
 const later = late(() => import("./Later"));
 
 mark("ran");
@@ -50,7 +50,7 @@ export default function App() {
     requestAnimationFrame(() => mark("drawn"));
   });
   createEffect(
-    () => ({ missed: missed(), message: startText("partNotLoaded") }),
+    () => ({ missed: missed(), message: sayStart("partNotLoaded") }),
     ({ missed, message }, before) => {
       if (missed?.isAskedFor && missed !== before?.missed) toast.error(message);
     },

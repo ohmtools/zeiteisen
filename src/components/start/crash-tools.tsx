@@ -11,7 +11,7 @@ import { brokenBackup, remove } from "~/state/backup";
 import { textsOf } from "~/state/language";
 
 const text = textsOf(start);
-const dataText = textsOf(data);
+const sayData = textsOf(data);
 
 /** Lets a waiting version in, or the broken one would start again. */
 export async function reload() {
@@ -33,14 +33,14 @@ export function CrashTools() {
       <p class="text-sm text-muted-foreground">{text("crashedHelp")}</p>
       <div class="flex flex-wrap justify-center gap-2">
         <Button variant="outline" onClick={() => saveFile(brokenBackup())}>
-          {dataText("saveBackup")}
+          {sayData("saveBackup")}
         </Button>
         <Button
           variant="outline"
           aria-expanded={isDeleting() ? "true" : "false"}
           onClick={() => setDeleting((is) => !is)}
         >
-          {dataText("deleteData")}
+          {sayData("deleteData")}
         </Button>
       </div>
       <Show when={isDeleting()}>
@@ -54,11 +54,11 @@ export function CrashTools() {
             disabled={!chosen().size}
             onClick={deleteChosen}
           >
-            {dataText("deleteConfirm")}
+            {sayData("deleteConfirm")}
           </Button>
           <Show when={isRefused()}>
             <p role="alert" class="text-sm text-destructive">
-              {dataText("deleteRefused")}
+              {sayData("deleteRefused")}
             </p>
           </Show>
         </div>

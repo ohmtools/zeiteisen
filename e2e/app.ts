@@ -1,4 +1,5 @@
 import {
+  type BrowserContext,
   expect,
   test as base,
   type Locator,
@@ -131,6 +132,24 @@ export class App {
   }
 }
 
+/** What the catalog answers from now on to each path; `undefined`: there is nothing. */
+export const answer = (
+  context: BrowserContext,
+  jsonAt: (path: string) => unknown,
+  at = "**/catalog/**",
+) =>
+  context.route(at, (route) => {
+    const { pathname } = new URL(route.request().url());
+    const path = decodeURIComponent(pathname).replace(/^.*?\/catalog\//, "");
+    const json = jsonAt(path);
+    return json === undefined
+      ? route.fulfill({ status: 404 })
+      : route.fulfill({
+          json,
+          headers: { "Access-Control-Allow-Origin": "*" },
+        });
+  });
+
 export const test = base.extend<{
   /** What lies in `catalog/`, by path; the index is made from it. `null`: there is none. */
   catalog: CatalogFiles | null;
@@ -144,14 +163,7 @@ export const test = base.extend<{
   app: async ({ page, context, hasTouch, catalog, now }, provide) => {
     await context.clock.setFixedTime(now);
     const files = catalog && served(catalog);
-    await context.route("**/catalog/**", (route) => {
-      const { pathname } = new URL(route.request().url());
-      const path = decodeURIComponent(pathname).replace(/^.*?\/catalog\//, "");
-      const json = files?.[path];
-      return json === undefined
-        ? route.fulfill({ status: 404 })
-        : route.fulfill({ json });
-    });
+    await answer(context, (path) => files?.[path]);
     await provide(new App(page, hasTouch));
   },
   // WebKit does not know this part of the viewport yet
