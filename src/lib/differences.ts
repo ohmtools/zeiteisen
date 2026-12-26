@@ -1,5 +1,14 @@
 import { writtenGroup } from "./model/groups";
-import { type Lesson, storedLesson } from "./model/lesson";
+import {
+  type Dated,
+  type Lesson,
+  storedLesson,
+  type Weekly,
+} from "./model/lesson";
+import type { SayModel } from "./model/naming";
+import { columnText, timesText } from "./time/labels";
+import type { SayLate } from "./time/say";
+import { rhythmText } from "./time/when";
 
 export interface Change {
   before: Lesson;
@@ -68,4 +77,51 @@ export function differencesOf(before: Lesson[], after: Lesson[]): Differences {
     changed,
     removed: old.filter((lesson) => !isChanged.has(lesson)),
   };
+}
+
+/** Both in the language of the app: `lib/texts/model.json` and the late texts of the time */
+export interface SayDifferences {
+  model: SayModel;
+  time: SayLate;
+}
+
+/** What is different in a changed class, a line for each thing */
+export function linesOf({ before, after }: Change, say: SayDifferences) {
+  const lines: string[] = [];
+  const compare = (
+    from: string,
+    to: string,
+    key: Parameters<SayModel>[0] = "changedFromTo",
+  ) => {
+    if (from !== to)
+      lines.push(say.model(key, { from: from || "–", to: to || "–" }));
+  };
+  const rhythmOf = ({ rhythm }: Weekly | Dated) =>
+    rhythmText(rhythm, say.time) ??
+    say.time(rhythm === "I" ? "repeatsOnDates" : "repeatsWeekly");
+
+  const [old, now] = [before.when, after.when];
+  compare(rhythmOf(old), rhythmOf(now));
+  if (old.rhythm !== "I" && now.rhythm !== "I") {
+    compare(columnText(old.column, say.time), columnText(now.column, say.time));
+    compare(timesText(old), timesText(now));
+    compare(old.room, now.room, "changedRoom");
+    compare(old.lecturer, now.lecturer, "changedLecturer");
+  } else if (
+    old.rhythm === now.rhythm &&
+    JSON.stringify(storedLesson(before).repeat) !==
+      JSON.stringify(storedLesson(after).repeat)
+  )
+    lines.push(say.model("changedDates"));
+
+  if ((before.note ?? "") !== (after.note ?? ""))
+    lines.push(say.model("changedNote"));
+  if (before.isOnDemand !== after.isOnDemand)
+    lines.push(say.model("changedOnDemand"));
+  compare(
+    before.degreeProgram ?? "",
+    after.degreeProgram ?? "",
+    "changedDegreeProgram",
+  );
+  return lines;
 }
