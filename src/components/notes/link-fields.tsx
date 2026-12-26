@@ -46,7 +46,7 @@ export function LinkFields(props: { writer: Writer }) {
     act();
   };
   return (
-    <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-4 short:gap-2">
       <Field class="gap-1">
         <FieldLabel class={LABEL}>{text("linkWords")}</FieldLabel>
         <Input

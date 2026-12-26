@@ -56,6 +56,9 @@ const kindName = textsOf(details);
 /** The links to the dates that are picked, `pickOf` */
 type Picks = ReadonlySet<string>;
 
+/** Alone scrolls, between the search and the button, and never gets lower than one row. */
+const SCROLLER = "min-h-11 overflow-y-auto overscroll-contain compact:max-h-72";
+
 const nameOf = ({ name, kinds, group }: Lesson) =>
   [name, kinds.join(", "), group && writtenGroup(group)]
     .filter(Boolean)
@@ -119,7 +122,7 @@ export function ClassPicker(props: { writer: Writer }) {
   return (
     <div
       ref={(element) => (content = element)}
-      class="group/picker flex flex-col gap-3"
+      class="group/picker flex min-h-0 flex-col gap-3 short:gap-2"
     >
       <Show
         when={opened()?.offer}
@@ -129,7 +132,7 @@ export function ClassPicker(props: { writer: Writer }) {
             <p role="status" class="text-xs text-muted-foreground empty:hidden">
               {captionOf(found(), offers, say)}
             </p>
-            <ul class="-mx-2 flex flex-col compact:max-h-72 compact:overflow-y-auto">
+            <ul class={["-mx-2 flex flex-col", SCROLLER]}>
               <For each={found().rows} keyed={false}>
                 {(row, i) => (
                   <ClassRow
@@ -157,7 +160,7 @@ export function ClassPicker(props: { writer: Writer }) {
           />
         )}
       </Show>
-      <div class="sticky -bottom-4 z-1 -mx-4 -mb-4 flex items-center justify-between gap-3 border-t bg-popover px-4 py-3 narrow:bottom-[calc(-1*max(1rem,env(safe-area-inset-bottom)))] narrow:mb-[calc(-1*max(1rem,env(safe-area-inset-bottom)))] narrow:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div class="-mx-4 flex items-center justify-between gap-3 border-t px-4 pt-3 short:pt-2">
         <p role="status" class="text-xs text-muted-foreground">
           {picks().size
             ? text("datesPicked", { count: picks().size })
@@ -337,7 +340,7 @@ function ClassDates(props: {
           {text("pickAll")}
         </Button>
       </div>
-      <div class="flex flex-col gap-2 compact:-m-1 compact:max-h-72 compact:overflow-y-auto compact:p-1">
+      <div class={["-m-1 flex flex-col gap-2 p-1", SCROLLER]}>
         <For each={byMonth(dates())}>
           {([month, dates]) => (
             <Month name={monthText(month, language())}>

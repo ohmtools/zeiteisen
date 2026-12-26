@@ -42,7 +42,7 @@ function LineView(props: { line: Line; at: number; isLit: boolean }) {
       >
         {(task) => (
           <div class="flex">
-            {task().indent}
+            <span>{task().indent}</span>
             <span class="mr-2 flex h-lh items-center">
               <Checkbox
                 tabindex={-1}

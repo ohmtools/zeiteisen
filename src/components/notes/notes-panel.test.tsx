@@ -155,3 +155,12 @@ it("a link is struck through once its day is over", async () => {
   flush();
   expect(line()).toBe("line-through");
 });
+
+it("an indented task stands further in", async () => {
+  await open("- [ ] Blatt", "  - [ ] Aufgabe 1");
+  const [outer, inner] = page
+    .getByRole("checkbox")
+    .elements()
+    .map((box) => box.getBoundingClientRect().left);
+  expect(inner).toBeGreaterThan(outer + 4);
+});
