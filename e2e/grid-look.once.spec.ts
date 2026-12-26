@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import type { Locator } from "@playwright/test";
 
 import { expect, test, WITHOUT_MOTION, type App } from "./app";
 import { BEI3, CATALOG, profile, subject, weekly } from "./data";
@@ -93,6 +94,50 @@ for (const colorScheme of ["light", "dark"] as const)
       expect(await look()).toEqual([]);
     });
   });
+
+test.describe("with the colours of a contrast theme", () => {
+  test.use({
+    contextOptions: {
+      ...WITHOUT_MOTION.contextOptions,
+      forcedColors: "active",
+    },
+  });
+
+  const groundOf = (one: Locator) =>
+    one.evaluate((one) => getComputedStyle(one).backgroundColor);
+
+  test("now, today and the hours are still to be seen", async ({
+    app,
+    page,
+  }) => {
+    await app.open({ profiles: PLAN_A });
+    const ground = await groundOf(page.locator("body"));
+    const line = app.grid.locator(".bg-destructive").first();
+    for (const one of [
+      line,
+      line.locator(".bg-destructive").first(),
+      app.grid.locator("[aria-current=date]"),
+      hour(app, "10:00").locator(".."),
+    ])
+      expect(await groundOf(one)).not.toBe(ground);
+  });
+
+  test("the calendar shows the week and today", async ({ app, page }) => {
+    await app.open({ profiles: PLAN_A });
+    await app.button(/KW 43/).click();
+    const calendar = page.getByRole("dialog", { name: "Woche wählen" });
+    const day = (date: string) =>
+      calendar.getByRole("gridcell", { name: new RegExp(`\\b${date}`) });
+    await expect(day("20. Oktober")).toBeVisible();
+    const ground = await groundOf(page.locator("body"));
+    expect(await groundOf(day("20. Oktober"))).not.toBe(ground);
+    expect(await groundOf(day("21. Oktober"))).not.toBe(ground);
+    await expect(day("21. Oktober")).toHaveCSS(
+      "text-decoration-line",
+      "underline",
+    );
+  });
+});
 
 test.describe("at rest", () => {
   test.use(WITHOUT_MOTION);

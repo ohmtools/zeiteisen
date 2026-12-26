@@ -1,2 +1,15 @@
 @import "./styles/colors.css";
 @import "./styles/ohmtools.css";
+
+/* What only its ground shows would be gone with a contrast theme: now, today, the hours, what is new. */
+@media (forced-colors: active) {
+  .bg-red,
+  .bg-destructive {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+  .bg-grid {
+    background-color: GrayText;
+  }
+}

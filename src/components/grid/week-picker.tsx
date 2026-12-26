@@ -23,9 +23,10 @@ export function WeekPicker(props: PopupProps<"calendar">) {
   };
   /** The shown week is one band. */
   const lookOf = (day: Day) => {
-    if (day === now().day) return "bg-red text-red-foreground";
+    if (day === now().day)
+      return "bg-red text-red-foreground forced-colors:underline";
     return mondayOf(day) === plan.week()
-      ? "rounded-none bg-accent nth-2:rounded-l-md last:rounded-r-md"
+      ? "rounded-none bg-accent nth-2:rounded-l-md last:rounded-r-md forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
       : undefined;
   };
   return (
