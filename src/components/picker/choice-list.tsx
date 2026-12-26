@@ -39,7 +39,7 @@ export function ChoiceList(props: RowOf & { choices: Choice[] }) {
         />
       </Show>
       <Show when={shown().length > 0}>
-        <div class="relative -mx-2 max-h-80 overflow-y-auto px-2 short:max-h-none">
+        <div class="relative -mx-2 max-h-80 shrink-0 overflow-y-auto px-2 short:max-h-none">
           <For each={sections()} keyed={({ heading }) => heading}>
             {(section) => (
               <section class="not-first:pt-3">

@@ -82,7 +82,7 @@ it("a search without a hit says so", async () => {
   await expect.element(dialog.getByText("Nichts gefunden.")).toBeVisible();
 });
 
-it("its buttons stay in sight on a phone held sideways", async () => {
+it("on a phone held sideways its buttons stay in sight and its rows within reach", async () => {
   await page.viewport(844, 390);
   const app = start();
   app.open.show({ kind: "picker" });
@@ -95,4 +95,7 @@ it("its buttons stay in sight on a phone held sideways", async () => {
       return cancel.element().contains(there);
     })
     .toBe(true);
+  const row = dialog.getByRole("checkbox", { name: "A" });
+  await row.click({ timeout: 2000 });
+  await expect.element(row).toBeChecked();
 });
