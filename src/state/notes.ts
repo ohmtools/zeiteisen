@@ -1,5 +1,5 @@
 import { debounce } from "@solid-primitives/scheduled";
-import { type Accessor, createMemo, flush, untrack } from "solid-js";
+import { type Accessor, createMemo, flush } from "solid-js";
 
 import { type Day, type Moment, mondayOf } from "~/lib/days";
 import type { Meeting } from "~/lib/grid/grid";
@@ -105,7 +105,7 @@ export function createNotes(app: Shared) {
 
   /** Whether the notes may get so long; if not, a message says so. */
   function isFitting(edit: Edit) {
-    const isFine = hasRoom(untrack(stored.value), edit);
+    const isFine = hasRoom(stored.value(), edit);
     if (!isFine) toast.error(text("limitReached", { max: written(MOST) }));
     return isFine;
   }
@@ -175,7 +175,7 @@ export function createNotes(app: Shared) {
         time: clockText(start),
         label: labelOf(lesson),
       });
-      const edit = insertMention(untrack(stored.value), link);
+      const edit = insertMention(stored.value(), link);
       if (isFitting(edit)) ask({ kind: "insert", edit });
     },
 
@@ -203,7 +203,7 @@ export function createNotes(app: Shared) {
           );
         if (block) plan.goTo({ column: block.column });
       }
-      const view = untrack(plan.view);
+      const view = plan.view();
       app.light((meeting) => isMeant(link, meeting, view));
       endPulse();
     },

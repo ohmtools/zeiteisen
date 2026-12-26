@@ -58,7 +58,7 @@ export function PickerDialog(props: PopupProps<"picker">) {
   let isGone = false;
   onCleanup(() => (isGone = true));
   /** After something that took a while: this opening, and not another one */
-  const isStillOpen = () => !isGone && untrack(() => props.isOpen);
+  const isStillOpen = () => !isGone && props.isOpen;
 
   const [added, setAdded] = createSignal<Added[]>([]);
   const [picked, setPicked] = createSignal<string[]>([]);
@@ -223,7 +223,7 @@ export function PickerDialog(props: PopupProps<"picker">) {
           onSwitch={(id, isOn) =>
             setPicked((now) =>
               isOn
-                ? withPicked(id, { ...untrack(picking), picked: now })
+                ? withPicked(id, { ...picking(), picked: now })
                 : now.filter((one) => one !== id),
             )
           }
