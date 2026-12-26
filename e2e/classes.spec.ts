@@ -439,6 +439,7 @@ test("the details of a class switched off keep what they say as they close", asy
   await expect(details(app)).toHaveCount(0);
   expect(await said.evaluate((all) => [...all])).toEqual(["PHY"]);
   await expect(app.block("PHY SU")).toHaveCount(0);
+  await expect.poll(() => hasFocusIn(app.grid)).toBe(true);
 });
 
 test.describe("an update of long names", () => {

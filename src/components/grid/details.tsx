@@ -50,9 +50,12 @@ export function Details() {
   };
   createEffect(popup.isOpen, (isOpen, wasOpen) => {
     if (!wasOpen || isOpen || element()) return;
-    // Its block has gone, and nothing else could have the focus back.
-    const popup = document.activeElement?.closest("[data-popup]");
-    if (popup || focusIsLost()) focusGrid();
+    // Its block has gone, and nothing else could have the focus back. Later than the drawer, which keeps it.
+    const later = setTimeout(() => {
+      const popup = document.activeElement?.closest("[data-popup]");
+      if (popup || focusIsLost()) focusGrid();
+    });
+    return () => clearTimeout(later);
   });
   const pick = (picked: Meeting) => {
     const shown = popup.last();
