@@ -1,10 +1,11 @@
-import { expect, test as base } from "./app";
+import { expect, test as base, WITHOUT_MOTION } from "./app";
 import { Editor, PROBLEMS, storedClasses } from "./classes";
 import { BEI3, CATALOG, profile, timetable } from "./data";
 
 const test = base.extend<{ editor: Editor }>({
   editor: async ({ app }, provide) => provide(new Editor(app)),
 });
+test.use(WITHOUT_MOTION);
 
 test("a class is written without a mouse", async ({ app, editor, page }) => {
   await app.open({ profiles: [profile("Plan A", [BEI3])] });
@@ -89,7 +90,6 @@ test("the form lies in the middle, as high as the window at most", async ({
 }) => {
   await app.open({ profiles: [profile("Plan A", [BEI3])] });
   await editor.add();
-  await editor.save.hover({ trial: true });
   const box = (await editor.form.boundingBox())!;
   expect(box.width).toBe(448);
   expect(box.x + box.width / 2).toBeCloseTo(720, 0);

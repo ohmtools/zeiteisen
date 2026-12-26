@@ -1,10 +1,11 @@
-import { expect, test as base } from "./app";
+import { expect, test as base, WITHOUT_MOTION } from "./app";
 import { Editor, PROBLEMS } from "./classes";
 import { BEI3, profile } from "./data";
 
 const test = base.extend<{ editor: Editor }>({
   editor: async ({ app }, provide) => provide(new Editor(app)),
 });
+test.use(WITHOUT_MOTION);
 
 test("the form is a page of its own, and brings up no keyboard", async ({
   app,
@@ -12,7 +13,6 @@ test("the form is a page of its own, and brings up no keyboard", async ({
 }) => {
   await app.open({ profiles: [profile("Plan A", [BEI3])] });
   await editor.add();
-  await editor.save.hover({ trial: true });
   const { width, height } = app.page.viewportSize()!;
   expect(await editor.form.boundingBox()).toEqual({
     x: 0,
@@ -54,7 +54,6 @@ test("the fields of a row stand below each other, start and end side by side", a
 }) => {
   await app.open({ profiles: [profile("Plan A", [BEI3])] });
   await editor.add();
-  await editor.save.hover({ trial: true });
   const box = async (name: string) => (await editor.field(name).boundingBox())!;
   expect((await box("Tag")).y).toBeGreaterThan((await box("Wiederholung")).y);
   expect((await box("Lehrperson")).y).toBeGreaterThan((await box("Raum")).y);

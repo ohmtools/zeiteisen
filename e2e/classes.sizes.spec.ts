@@ -1,10 +1,11 @@
-import { expect, test as base } from "./app";
+import { expect, test as base, WITHOUT_MOTION } from "./app";
 import { Editor, isInSight, REPEATS } from "./classes";
 import { BEI3, dated, profile, subject, timetable } from "./data";
 
 const test = base.extend<{ editor: Editor }>({
   editor: async ({ app }, provide) => provide(new Editor(app)),
 });
+test.use(WITHOUT_MOTION);
 
 const UPRIGHT = { width: 390, height: 844 };
 const TURNED = { width: 844, height: 390 };

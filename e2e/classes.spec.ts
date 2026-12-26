@@ -1,4 +1,4 @@
-import { expect, test as base, type App } from "./app";
+import { expect, test as base, WITHOUT_MOTION, type App } from "./app";
 import {
   Editor,
   FROM_CATALOG,
@@ -179,39 +179,43 @@ test("removing dates leaves the focus among the dates", async ({
   await expect(editor.button("Termin hinzufügen")).toBeFocused();
 });
 
-test("only the fields scroll, title and buttons stay", async ({
-  app,
-  editor,
-}) => {
-  await app.open({
-    profiles: [
-      profile("Plan A", [
-        timetable("Eigene", [
-          subject("SEM", {
-            repeat: dated(["2026-10-21", "2026-10-28", "2026-11-04"]),
-          }),
+test.describe("a form that has come in", () => {
+  test.use(WITHOUT_MOTION);
+
+  test("only the fields scroll, title and buttons stay", async ({
+    app,
+    editor,
+  }) => {
+    await app.open({
+      profiles: [
+        profile("Plan A", [
+          timetable("Eigene", [
+            subject("SEM", {
+              repeat: dated(["2026-10-21", "2026-10-28", "2026-11-04"]),
+            }),
+          ]),
         ]),
-      ]),
-    ],
+      ],
+    });
+    await app.showDay("Mi");
+    await editor.edit(app.block("SEM"));
+    const title = editor.form.getByRole("heading", {
+      name: "Termin bearbeiten",
+    });
+    const places = async () => [
+      (await title.boundingBox())!.y,
+      (await editor.save.boundingBox())!.y,
+    ];
+    const before = await places();
+    const box = editor.form.getByRole("checkbox");
+    await box.scrollIntoViewIfNeeded();
+    await expect(box).toBeInViewport({ ratio: 1 });
+    expect(await isInSight(box)).toBe(true);
+    expect(await places()).toEqual(before);
+    await expect(title).toBeInViewport();
+    await expect(editor.save).toBeInViewport({ ratio: 1 });
+    expect(await app.page.evaluate(() => window.scrollY)).toBe(0);
   });
-  await app.showDay("Mi");
-  await editor.edit(app.block("SEM"));
-  const title = editor.form.getByRole("heading", { name: "Termin bearbeiten" });
-  const places = async () => [
-    (await title.boundingBox())!.y,
-    (await editor.save.boundingBox())!.y,
-  ];
-  // Waits until the form has come in
-  await editor.button("Abbrechen").hover({ trial: true });
-  const before = await places();
-  const box = editor.form.getByRole("checkbox");
-  await box.scrollIntoViewIfNeeded();
-  await expect(box).toBeInViewport({ ratio: 1 });
-  expect(await isInSight(box)).toBe(true);
-  expect(await places()).toEqual(before);
-  await expect(title).toBeInViewport();
-  await expect(editor.save).toBeInViewport({ ratio: 1 });
-  expect(await app.page.evaluate(() => window.scrollY)).toBe(0);
 });
 
 test("the calendar opens in the form, in its place", async ({
