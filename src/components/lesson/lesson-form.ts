@@ -13,7 +13,6 @@ import { textsOf } from "~/state/language";
 
 const text = textsOf(classes);
 
-/** What is typed for one class, from the opening of its form on */
 export function createLessonForm(options: {
   /** Of the timetable, as they are now */
   lessons: Accessor<Lesson[]>;

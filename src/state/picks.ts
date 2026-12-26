@@ -24,7 +24,6 @@ interface Shared {
   dim: (some?: Some) => void;
 }
 
-/** What the panel "Gruppen" shows, and what a press in there does */
 export function createPicks({ profiles, open, dim }: Shared) {
   const step = createStep();
   const isOpen = createMemo(() => open.panels.isOpen("groups"));

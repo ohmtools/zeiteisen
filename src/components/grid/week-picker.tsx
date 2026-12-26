@@ -12,7 +12,6 @@ import { textsOf } from "~/state/language";
 
 const text = textsOf(details);
 
-/** The calendar at the button that names the week */
 export function WeekPicker(props: PopupProps<"calendar">) {
   const { open, plan, now } = useApp();
   const isShort = createMediaQuery(QUERIES.short);

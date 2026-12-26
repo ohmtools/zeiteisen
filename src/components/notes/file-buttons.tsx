@@ -14,7 +14,6 @@ import { written } from "~/state/notes";
 const text = textsOf(notes);
 const sayModel = textsOf(model);
 
-/** Of the panel's header: the notes as a text file, out and in */
 export function FileButtons() {
   const { notes } = useLater();
   let input!: HTMLInputElement;

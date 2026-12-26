@@ -43,7 +43,6 @@ import type { Writer } from "./writer";
 const text = textsOf(notes);
 const sayDetails = textsOf(details);
 
-/** Finds classes by words and days and picks some of their dates. */
 export function ClassPicker(props: { writer: Writer }) {
   const { profiles } = useApp();
   const { notes, catalog } = useLater();

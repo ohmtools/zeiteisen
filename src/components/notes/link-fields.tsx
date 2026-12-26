@@ -18,7 +18,6 @@ const text = textsOf(notes);
 const LABEL = "font-normal text-muted-foreground";
 const FIELD = "narrow:h-11";
 
-/** What a web link shows and where it leads */
 export function LinkFields(props: { writer: Writer }) {
   let wordsField!: HTMLInputElement;
   let addressField!: HTMLInputElement;

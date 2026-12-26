@@ -16,7 +16,6 @@ const sayModel = textsOf(model);
 
 type Refused = ReturnType<typeof messageOfRefusal>;
 
-/** What comes from nowhere else: an empty timetable, files, one that an AI makes */
 export function AddHere(props: {
   isDisabled: boolean;
   isStillOpen: () => boolean;

@@ -8,7 +8,6 @@ import {
 } from "~/lib/model/profile";
 import { type Backup, writtenBackup } from "./backup";
 
-/** A file as the user saves it */
 export interface SavedFile {
   name: string;
   text: string;

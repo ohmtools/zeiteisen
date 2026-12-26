@@ -20,7 +20,6 @@ import { SlotFields } from "./slot-fields";
 const text = textsOf(classes);
 const calendar = late(() => import("~/components/ui/calendar"));
 
-/** The dates of a class that has no rhythm */
 export function DateList(props: { form: Form; offers: Offers }) {
   const { now } = useApp();
   const problemId = createUniqueId();

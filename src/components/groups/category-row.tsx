@@ -18,7 +18,6 @@ const text = textsOf(groups);
 
 const ICONS = { all: SquareCheck, some: SquareMinus, none: Square };
 
-/** A category in the overview: its groups, a switch for all of them and the way into its view */
 export function CategoryRow(props: { timetable: string; category: Category }) {
   const { profiles } = useApp();
   const { picks } = useLater();

@@ -12,7 +12,6 @@ import { SubjectRow } from "./subject-row";
 
 const text = textsOf(groups);
 
-/** Every subject of a category with every class of it */
 export function CategoryView(props: {
   timetable: string;
   entries: Entry[];

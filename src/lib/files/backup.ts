@@ -56,7 +56,6 @@ type TextOf = (key: string) => string | null;
 const partIn = <Name extends keyof Backup>(textOf: TextOf, name: Name) =>
   FORMS[name].read(textOf(FORMS[name].key));
 
-/** What the app reads in the storage */
 export const backupIn = (textOf: TextOf): Backup => ({
   profiles: partIn(textOf, "profiles"),
   active: partIn(textOf, "active"),

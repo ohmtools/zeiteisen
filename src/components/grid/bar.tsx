@@ -29,7 +29,6 @@ import { FirstTabs } from "./tabs";
 const text = textsOf(grid);
 const sayTime = textsOf(time);
 
-/** What the grid shows: the view, its week or its filter, on a phone the day */
 export function Bar() {
   const { plan } = useApp();
   const step = createStep();

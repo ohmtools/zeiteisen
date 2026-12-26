@@ -17,7 +17,6 @@ export interface GroupPlace {
 
 const sizeOf = ({ group }: Pick<Lesson, "group">) => group?.category ?? null;
 
-/** Whether one of these timetables has classes in the category */
 export const isStillThere = (place: CategoryPlace, timetables: Timetable[]) =>
   timetables.some(
     ({ name, entries }) =>
@@ -25,7 +24,6 @@ export const isStillThere = (place: CategoryPlace, timetables: Timetable[]) =>
       entries.some(({ lesson }) => sizeOf(lesson) === place.size),
   );
 
-/** Whether a class of the grid is one of the group or the category */
 export const isPartOf = (
   { timetable, lesson }: { timetable: string; lesson: Lesson },
   place: GroupPlace | CategoryPlace,

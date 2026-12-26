@@ -14,7 +14,6 @@ const parts = late(async () => {
   return dialogs;
 });
 
-/** Writing and copying a class, and taking an update of its timetable */
 export function LessonPopups() {
   const written = useApp().open.popupOf("lesson");
   hideMissed(() => written.isOpen() && !parts());

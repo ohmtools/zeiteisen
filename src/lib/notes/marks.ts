@@ -9,7 +9,6 @@ export type View = "week" | "general";
 
 type Means = (meeting: Meeting) => boolean;
 
-/** Whether a link means a block of the grid */
 export function isMeant(link: ClassLink, meeting: Meeting, view: View) {
   const { lesson, dates, start } = meeting;
   if (!labelFor(link, lesson)) return false;

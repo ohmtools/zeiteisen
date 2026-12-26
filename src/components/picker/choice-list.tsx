@@ -20,7 +20,6 @@ interface RowOf {
 const isSearched = ({ kind }: Choice) =>
   kind === "catalog" || kind === "profile";
 
-/** Everything that can be picked, by where it comes from */
 export function ChoiceList(props: RowOf & { choices: Choice[] }) {
   const { catalog } = useLater();
   const [search, setSearch] = createSignal("");

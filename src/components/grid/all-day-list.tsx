@@ -7,7 +7,6 @@ import { inLanguage, language } from "~/state/language";
 import { sayTime } from "~/state/say-time";
 import { GridPopup } from "./grid-popup";
 
-/** The events of a chip in the all-day row */
 export function AllDayList() {
   const { open, plan } = useApp();
   const popup = open.popupOf("allDay");

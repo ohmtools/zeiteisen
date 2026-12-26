@@ -13,7 +13,6 @@ const shownBy = (element: Element) => untrack(() => blocks.get(element)?.());
 export const showsBlock = (block: () => Shown) => (element: HTMLElement) =>
   void blocks.set(element, block);
 
-/** The block that an event hit */
 export function blockAt(target: EventTarget | null) {
   const element = target instanceof Element && target.closest(BLOCK);
   return element ? shownBy(element) : undefined;
@@ -26,6 +25,5 @@ export const shownBlocks = () =>
     meetings: shownBy(element)?.meetings ?? [],
   }));
 
-/** The first block that holds such a class */
 export const elementOf = (some: (meeting: Meeting) => boolean) =>
   shownBlocks().find(({ meetings }) => meetings.some(some))?.element;

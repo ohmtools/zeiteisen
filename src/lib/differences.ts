@@ -85,7 +85,6 @@ interface SayDifferences {
   time: SayLate;
 }
 
-/** What is different in a changed class, a line for each thing */
 export function linesOf({ before, after }: Change, say: SayDifferences) {
   const lines: string[] = [];
   const compare = (

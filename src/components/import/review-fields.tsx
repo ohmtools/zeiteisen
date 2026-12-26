@@ -31,7 +31,6 @@ const SOURCES = {
 const textOf = ({ source, found }: Row) =>
   text(SOURCES[source].text, { name: found?.name ?? "" });
 
-/** The second step of a link: a name, and which timetables */
 export function ReviewFields(props: {
   review: Review;
   isOpen: boolean;

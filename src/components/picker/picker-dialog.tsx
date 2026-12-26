@@ -89,7 +89,6 @@ export function PickerDialog(props: PopupProps<"picker">) {
     },
   );
 
-  // Closed it stays as it was left, while it moves out, and hashes nothing any more.
   const choices = createMemo<Choice[]>((left = []) =>
     props.isOpen
       ? choicesOf({

@@ -17,7 +17,6 @@ const LEAST_USES = 3;
 
 export const writtenTimes = ({ start, end }: Times) => `${start}-${end}`;
 
-/** How often each text stands there */
 function counted(texts: string[]) {
   const counts = new Map<string, number>();
   for (const text of texts) counts.set(text, (counts.get(text) ?? 0) + 1);

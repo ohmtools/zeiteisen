@@ -7,7 +7,6 @@ import {
 import type { Change } from "~/lib/profiles/held";
 import { timetableIn, withTimetable } from "~/lib/profiles/timetables";
 
-/** A class where it was found */
 export interface Found {
   timetable: string;
   entry: { place: number; lesson: Lesson };

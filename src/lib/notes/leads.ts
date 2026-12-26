@@ -51,7 +51,6 @@ export function datesNamed(link: ClassLink, lesson: Lesson, dates: Dates) {
   ].filter((date) => namesDate(link, date));
 }
 
-/** Whether the link leads to this class */
 export const leadsTo = (link: ClassLink, lesson: Lesson, dates: Dates) =>
   !!labelFor(link, lesson) && datesNamed(link, lesson, dates).length > 0;
 

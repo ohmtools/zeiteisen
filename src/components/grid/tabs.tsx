@@ -42,7 +42,6 @@ export function FirstTabs<Value extends string>(props: {
     const tabs = list.querySelectorAll<HTMLElement>("[role=tab]");
     tabs[props.values.indexOf(picked)].focus();
   }
-  // Classes as text: Solid adds those of a list one by one, which the first picture would wait for.
   return (
     <div
       ref={list}

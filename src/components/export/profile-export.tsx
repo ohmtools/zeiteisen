@@ -22,7 +22,6 @@ const text = textsOf(data);
 const SAID_FOR = 2000;
 const root = () => new URL(import.meta.env.BASE_URL, location.href).href;
 
-/** Takes the open profile out of the app, a locked one, too. Its link is reckoned as this comes up. */
 export function ProfileExport() {
   const { open, profiles, semester } = useApp();
   const { catalog } = useLater();

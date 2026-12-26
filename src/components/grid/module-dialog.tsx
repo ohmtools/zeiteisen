@@ -14,7 +14,6 @@ import { useLater } from "~/state/later";
 
 const text = textsOf({ ...details, ...common });
 
-/** What the degree program knows about the subject of a class */
 export function ModuleDialog(props: PopupProps<"module">) {
   const { open } = useApp();
   const { catalog } = useLater();

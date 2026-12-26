@@ -3,7 +3,6 @@ import { late } from "~/lib/ohmtools/late";
 
 const parts = late(() => import("./name-dialogs"));
 
-/** The names of profiles and timetables */
 export const ProfilePopups = () => (
   <>
     <LatePopup kind="renameProfile" part={() => parts()?.RenameProfileDialog} />

@@ -13,7 +13,6 @@ import { SuggestInput } from "./suggest-input";
 
 const text = textsOf(classes);
 
-/** Times, room and lecturer: of a weekly class or of one of its dates */
 export function SlotFields(props: {
   form: Form;
   offers: Offers;

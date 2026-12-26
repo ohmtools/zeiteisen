@@ -1,7 +1,6 @@
 import { hashOf, inOrder } from "~/lib/model/hash";
 import type { Entry } from "~/lib/model/profile";
 
-/** What a link says of a timetable */
 export interface Linked {
   /** Of its lessons */
   hash: string;

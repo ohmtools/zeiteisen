@@ -13,7 +13,6 @@ import { NameField } from "./name-field";
 
 const text = textsOf({ ...groups, ...common });
 
-/** Asks for a name. What was typed is gone once it is left. */
 export function NameDialog(props: {
   isOpen: boolean;
   title: string;
@@ -60,7 +59,6 @@ export function NameDialog(props: {
         onSubmit={(event) => {
           event.preventDefault();
           const { name, isUsable } = judged();
-          // The second press of a double one, while the dialog moves out
           if (props.isOpen && isUsable) props.onConfirm(name);
         }}
       >

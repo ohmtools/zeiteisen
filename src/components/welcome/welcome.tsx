@@ -10,7 +10,6 @@ const COMES =
   "motion-safe:transition motion-safe:duration-500 starting:opacity-0";
 const RISES = `${COMES} starting:translate-y-2`;
 
-/** What the app is and the three ways into it, as long as there is nothing for the grid */
 export function Welcome() {
   const app = useApp();
   const { open, profiles } = app;

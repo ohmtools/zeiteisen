@@ -13,7 +13,6 @@ interface Problem {
   values?: Values;
 }
 
-/** Why a file is not taken */
 export interface Refusal {
   key: TextKey;
   problems: Problem[];
@@ -99,7 +98,6 @@ export const firstOf = (lines: string[], say: SayModel) =>
       ]
     : lines;
 
-/** Each problem as `place: reason` */
 const problemLines = ({ problems }: Refusal, say: SayModel) =>
   firstOf(
     problems.map(({ at, key, values }) =>

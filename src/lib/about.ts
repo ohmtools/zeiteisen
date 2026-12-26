@@ -1,7 +1,6 @@
 import { type Lesson, sameLesson } from "./model/lesson";
 import type { Profile } from "./model/profile";
 
-/** What a popup is about */
 export interface About {
   profile: string;
   timetable?: string;

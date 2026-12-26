@@ -34,7 +34,6 @@ const sayModel = textsOf(model);
 
 const nameOf = ({ name }: { name: string }) => name;
 
-/** The name that classes use for a degree program, asked for each file */
 export function DegreeProgramNamesDialog(
   props: PopupProps<"degreeProgramNames">,
 ) {
@@ -139,13 +138,11 @@ function hintOn({
     : sayModel("replacesDegreeProgramOfCatalog", { name });
 }
 
-/** The user's own, to be removed at once */
 export function OwnDegreeProgramsDialog(
   props: PopupProps<"ownDegreePrograms">,
 ) {
   const { open } = useApp();
   const { ownFiles } = useLater();
-  /** The last ones stay to be seen while the dialog moves out. */
   const shown = createMemo<DegreeProgram[]>((before = []) => {
     const now = ownFiles.degreePrograms();
     return now.length ? now : before;
@@ -158,7 +155,6 @@ export function OwnDegreeProgramsDialog(
     if (isEmptied) open.hide();
   });
   const removeAll = () => {
-    // The second press of a double one, while the dialog moves out
     if (!props.isOpen) return;
     if (ownFiles.removeDegreePrograms())
       toast.success(text("degreeProgramsRemoved"));

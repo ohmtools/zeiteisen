@@ -6,7 +6,6 @@ import { Field, FieldError, FieldLabel } from "~/components/ui/field";
 import { Label } from "~/components/ui/label";
 import { cn } from "~/lib/utils";
 
-/** A field of the form with its name above and what is wrong with it below */
 export const Labelled = (props: {
   label: string;
   problem?: string | undefined;
@@ -37,7 +36,6 @@ export const Problem = (props: {
   </p>
 );
 
-/** The same around a list of values */
 export function LabelledSelect(
   props: Omit<ComponentProps<typeof PopupSelect>, "title" | "id" | "class"> & {
     label: string;

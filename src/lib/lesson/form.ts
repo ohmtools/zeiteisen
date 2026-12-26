@@ -77,7 +77,6 @@ const byClock = (a: DateFields, b: DateFields) => {
   return first < second ? -1 : first > second ? 1 : 0;
 };
 
-/** The form for a lesson, or for a new one */
 export function formOf(lesson?: Lesson): LessonForm {
   if (!lesson) return structuredClone(EMPTY);
   const { when } = lesson;

@@ -5,7 +5,6 @@ import { groupKey } from "./keys";
 /** How much of something is on */
 export type Share = "all" | "some" | "none";
 
-/** A group of a timetable */
 export interface Cell {
   /** None: the classes without a group */
   group: Group | undefined;

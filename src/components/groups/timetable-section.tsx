@@ -41,7 +41,6 @@ const STATUS = {
   gone: { icon: Unlink, says: "statusGone" },
 } as const satisfies Record<Standing, unknown>;
 
-/** A timetable in the overview */
 export function TimetableSection(props: { timetable: Timetable }) {
   const { open, profiles } = useApp();
   const { catalog } = useLater();

@@ -20,7 +20,6 @@ const LOOKS = {
   gone: "border-dashed border-red bg-red/10 text-destructive",
 };
 
-/** A link to a class in the reading view */
 export function ClassChip(props: { line: Line; piece: ClassPiece; at: Spot }) {
   const { open } = useApp();
   const { notes } = useLater();

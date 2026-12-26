@@ -65,7 +65,6 @@ export function nextAfter(
   return listed ? firstIn(mondayOf(listed)) : null;
 }
 
-/** What the card over the empty week says */
 export const nextTexts = ({ week, day }: Next, say: SayTime) => ({
   text: day
     ? say("emptyWeekNextDate", { date: dateWithWeekday(day, say) })

@@ -32,7 +32,6 @@ const SaveFirst = () => (
 export function LoadBackupQuestion(props: PopupProps<"loadBackup">) {
   const { open, profiles } = useApp();
   const load = () => {
-    // The second press of a double one, while the question moves out
     if (!props.isOpen) return;
     open.hide();
     if (!restore(props.popup.backup)) toast.error(text("loadBackupRefused"));

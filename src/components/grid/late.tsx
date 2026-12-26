@@ -6,7 +6,6 @@ import { ModuleDialog } from "./module-dialog";
 
 const picker = late(() => import("./week-picker"));
 
-/** What the grid and its bar open */
 export const LateGrid = () => (
   <>
     <Details />

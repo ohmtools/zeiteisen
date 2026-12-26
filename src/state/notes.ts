@@ -45,7 +45,6 @@ export const written = (count: number) => count.toLocaleString(language());
 /** How long a class shines that a link leads to, in milliseconds */
 const PULSE = 1600;
 
-/** What the text shall do */
 type Wish =
   /** The caret at the end */
   | { kind: "write" }
@@ -131,7 +130,6 @@ export function createNotes(app: Shared) {
           text: next(line.text),
         });
       }),
-    /** Where a link leads */
     leadOf: (link: ClassLink) => leads()(link),
 
     /** Opens the panel for it. */
@@ -146,7 +144,6 @@ export function createNotes(app: Shared) {
 
     isFitting,
 
-    /** A file takes the place of the notes. */
     replace(next: string, file: string) {
       let before = "";
       change((now) => {
@@ -159,9 +156,7 @@ export function createNotes(app: Shared) {
       });
     },
 
-    /** Whether the notes link to it */
     isMentioned: createMemo(() => meansAny(links(), plan.view())),
-    /** The lines that do */
     mentionsOf: linesAbout,
     /** A class with a date that they do not name yet */
     canMention: (meeting: Meeting) =>

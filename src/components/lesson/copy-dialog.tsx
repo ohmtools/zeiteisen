@@ -24,7 +24,6 @@ import { OFFERED_FOR } from "~/state/undo";
 const text = textsOf({ ...classes, ...common });
 const sayGroups = textsOf(groups);
 
-/** Asks in which timetable the copy of a class goes, and copies it with one press. */
 export function CopyDialog(props: PopupProps<"copy">) {
   const { open, profiles } = useApp();
   const { profile, entry } = props.popup.about;
@@ -82,7 +81,6 @@ export function CopyDialog(props: PopupProps<"copy">) {
       },
     });
   };
-  /** The second press of two comes while it closes. */
   const once = (press: () => void) => () => props.isOpen && press();
 
   return (

@@ -5,7 +5,7 @@ import { useApp } from "~/state/app";
 import { missed } from "~/state/missed";
 import type { PopupKind, PopupOf } from "~/state/open";
 
-/** `isOpen`: false while it moves out */
+/** `isOpen`: false while it moves out. It still shows what it showed, and a second press does nothing. */
 export interface PopupProps<Kind extends PopupKind> {
   popup: PopupOf<Kind>;
   isOpen: boolean;

@@ -7,7 +7,6 @@ import {
   TooltipTrigger,
 } from "~/components/ui/tooltip";
 
-/** A button whose text is short, with the whole of it as a tooltip */
 export const TipButton = (
   props: Omit<ButtonProps, "style"> & { tip: string },
 ) => (

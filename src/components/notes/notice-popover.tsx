@@ -19,14 +19,12 @@ import { pieceAt } from "./pressed";
 
 const text = textsOf({ ...notes, ...common });
 
-/** What to do about a link that leads nowhere here */
 export function NoticePopover(props: PopupProps<"notesNotice">) {
   const { open, profiles } = useApp();
   const { notes, picks } = useLater();
   const { line, piece, at, anchor } = props.popup;
   const { link, from, to } = piece;
   const view = anchor.closest<HTMLElement>("[role=textbox]")!;
-  // It stays what it was about, also while it closes.
   const lead = untrack(() => notes.leadOf(link)) as Exclude<
     Lead,
     { kind: "found" }

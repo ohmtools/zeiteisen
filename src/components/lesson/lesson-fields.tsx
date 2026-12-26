@@ -35,7 +35,6 @@ const sayDetails = textsOf(details);
 
 const RHYTHMS: Rhythm[] = [...WEEKLY_RHYTHMS, "I"];
 
-/** All that a class is made of */
 export function LessonFields(props: { form: Form }) {
   const { profiles } = useApp();
   const { catalog } = useLater();

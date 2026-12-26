@@ -56,7 +56,6 @@ export function found(subjects: Subject[], search: string) {
   );
 }
 
-/** A group with a class on */
 export const isUsed = ({ share }: Cell) => share !== "none";
 
 /** What is to be said about a subject: one group counts, and it needs one. */

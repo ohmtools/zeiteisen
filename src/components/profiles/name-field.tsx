@@ -5,7 +5,6 @@ import { textsOf } from "~/state/language";
 
 const text = textsOf(groups);
 
-/** "Name", with what is wrong with it below */
 export const NameField = (props: {
   value: string;
   onInput: (value: string) => void;

@@ -2,7 +2,7 @@ import * as v from "valibot";
 
 import { isDay } from "~/lib/days";
 
-// A check that fails gives a word as its message; `lib/files/problems.ts` says it to people.
+// A check that fails gives a word as its message; `lib/files/reading.ts` says it to people.
 
 /** An object: `v.object` takes a list for one, too. */
 export const record = <const Entries extends v.ObjectEntries>(

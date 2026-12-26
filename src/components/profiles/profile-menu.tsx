@@ -14,7 +14,6 @@ import { useRemoving } from "./removing";
 
 const text = textsOf(groups);
 
-/** Hangs at the button in the header */
 export function ProfileMenu() {
   const { open, profiles } = useApp();
   const menu = open.popupOf("profiles");

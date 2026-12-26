@@ -32,7 +32,6 @@ export interface OfSubject {
   subject: Subject;
 }
 
-/** A subject with the groups that are on; opened, with its classes */
 export function SubjectRow(props: OfSubject) {
   const used = createMemo(() => props.subject.cells.filter(isUsed));
   return (

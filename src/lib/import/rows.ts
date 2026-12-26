@@ -3,7 +3,6 @@ import type { Linked } from "~/lib/links/linked";
 import { hashOf } from "~/lib/model/hash";
 import type { Lesson } from "~/lib/model/lesson";
 
-/** A timetable of a link that is about to be imported */
 export interface Row {
   linked: Linked;
   found: Found | undefined;

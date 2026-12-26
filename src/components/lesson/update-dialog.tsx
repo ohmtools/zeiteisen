@@ -45,14 +45,12 @@ interface Came {
   lessons: Lesson[];
 }
 
-/** Says what the catalog's new version of a timetable changes. */
 export function UpdateDialog(props: PopupProps<"update">) {
   const { open, profiles } = useApp();
   const { catalog, notes } = useLater();
   const { about, onStored } = props.popup;
   const close = () => closePopup(open, () => onStored?.());
 
-  // Once it is closed it keeps what it showed.
   const profile = createMemo<Profile | undefined>((before) =>
     props.isOpen
       ? profiles.all().find(({ name }) => name === about.profile)
@@ -187,7 +185,6 @@ export function UpdateDialog(props: PopupProps<"update">) {
   );
 }
 
-/** One kind of differences, if there are any */
 function Part<One>(props: {
   icon: typeof Plus;
   title: string;

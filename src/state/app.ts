@@ -12,7 +12,6 @@ import { createProfiles } from "./profiles";
 import { createStored } from "./stored";
 import { createFirstVisit, startsFirst } from "./visit";
 
-/** Some of the classes in the grid */
 export type Some = (meeting: Meeting) => boolean;
 const none: Some = () => false;
 

@@ -62,7 +62,6 @@ export function BlockButton(props: {
     return linesIn(Math.max(end - start, SHORTEST), hour, rem);
   });
 
-  // Text like `BLOCK`: Solid adds the classes of a list one by one, which the first picture would wait for.
   const look = () =>
     [
       isOther() ? "relative" : "absolute",

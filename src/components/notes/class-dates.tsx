@@ -49,7 +49,6 @@ export const ClassName = (props: { lesson: Lesson }) => (
 export const slotOf = ({ day, start }: SingleDate) =>
   `${columnText(columnOf(day), sayNotes.time)} ${clockText(start)}`;
 
-/** All dates of a class by month */
 export function ClassDates(props: {
   offer: Offer;
   offers: Offer[];
