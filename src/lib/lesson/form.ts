@@ -3,6 +3,7 @@ import { readGroup, writtenGroup } from "~/lib/model/groups";
 import {
   type Column,
   inOrderOfDates,
+  isHashable,
   type Kind,
   KINDS,
   type Lesson,
@@ -148,7 +149,7 @@ export type Field =
 export type Problems = Partial<Record<Field, Problem>>;
 
 const textProblem = (text: string): Problem | undefined =>
-  /'[,\]}]/.test(text.trim()) ? "apostropheRefused" : undefined;
+  isHashable(text.trim()) ? undefined : "apostropheRefused";
 
 function timesProblem(times: Times): Problem | undefined {
   const [start, end] = [minutesOf(times.start), minutesOf(times.end)];
