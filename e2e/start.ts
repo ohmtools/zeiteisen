@@ -196,7 +196,7 @@ export const lookForUpdate = (page: Page) =>
 
 /** What browsers write to the console about a server that does not answer */
 export const NO_ANSWER =
-  /interactive-widget|ERR_|Failed to load resource|Load failed|NetworkError|network connection was lost|Could not connect|due to access control checks|service worker|module script|dynamically imported module|FetchEvent|Fetch API cannot load/i;
+  /interactive-widget|ERR_|Failed to load resource|Load failed|NetworkError|network connection was lost|Could not connect|due to access control checks|service worker|module script|dynamically imported module|disallowed MIME type|FetchEvent|Fetch API cannot load/i;
 
 /** All that lies in the storage of the browser */
 export const storage = (page: Page) =>

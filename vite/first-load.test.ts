@@ -7,8 +7,8 @@ const MOST = 66_000;
 
 const sizeOf = (code: string) => gzipSync(code).length;
 
-/** The script that the page names with all that it imports, as `vite build` makes it */
-async function firstScripts() {
+/** The scripts that the page names with all that they import, and every style sheet, as `vite build` makes them */
+async function built() {
   const { NODE_ENV } = process.env;
   process.env.NODE_ENV = "production";
   let bundle: Rollup.OutputBundle = {};
@@ -31,15 +31,17 @@ async function firstScripts() {
   const first = new Set(chunks.filter(({ isEntry }) => isEntry));
   for (const { imports } of first)
     for (const file of imports) first.add(bundle[file] as Rollup.OutputChunk);
-  return [...first];
+  const styles = Object.keys(bundle).filter((name) => name.endsWith(".css"));
+  return { scripts: [...first], styles };
 }
 
 test(
-  "the first picture needs one small script",
+  "the first picture needs one small script, and no style sheet comes later",
   { timeout: 60_000 },
   async () => {
-    const scripts = await firstScripts();
+    const { scripts, styles } = await built();
     expect(scripts.map(({ fileName }) => fileName)).toHaveLength(1);
+    expect(styles).toHaveLength(1);
     const [{ code, modules }] = scripts;
     const heaviest = Object.entries(modules)
       .map(([file, { code }]) => ({ file, size: sizeOf(code ?? "") }))

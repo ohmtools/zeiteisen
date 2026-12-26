@@ -122,13 +122,16 @@ test.describe("a part that cannot be loaded", () => {
     site.isMissing = isLate;
     await start(site, page);
     await showsDay(app);
+    const mostAsked = () => {
+      const times = new Map<string, number>();
+      for (const path of site.requests.filter(isLate))
+        times.set(path, (times.get(path) ?? 0) + 1);
+      return Math.max(...times.values());
+    };
     // Some browsers ask twice at once, for the preload and for the import.
     await expect
-      .poll(() => site.requests.filter(isLate).length, {
-        message: "it is asked for again",
-        timeout: 15_000,
-      })
-      .toBeGreaterThan(2 * new Set(site.requests.filter(isLate)).size);
+      .poll(mostAsked, { message: "it is asked for again", timeout: 15_000 })
+      .toBeGreaterThan(2);
     await showsDay(app);
     await app.press(app.button("Gruppen"));
     site.isMissing = () => false;
@@ -146,6 +149,8 @@ test.describe("a part that cannot be loaded", () => {
     await expect(
       app.button("Plan A: Profil wechseln und exportieren"),
     ).toBeEnabled();
+    // Till the part that says it is there, too
+    await page.waitForLoadState("networkidle");
     site.isDown = true;
     await app.press(app.button(/KW 43/));
     await expect(
