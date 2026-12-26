@@ -80,7 +80,17 @@ for (const [from, to] of [
       if (from === UPRIGHT)
         await page.getByRole("tab", { name: /^Mi/ }).click();
       await editor.edit(app.block("SEM"));
-      await editor.field("Notiz").evaluate((one) => one.scrollIntoView());
+      // WebKit tells of it a while later, and nobody turns a device that fast.
+      await editor.field("Notiz").evaluate(
+        (one) =>
+          new Promise((told) => {
+            document.addEventListener("scroll", told, {
+              capture: true,
+              once: true,
+            });
+            one.scrollIntoView();
+          }),
+      );
       await twoFrames(page);
       const fields = editor.form.locator("input:not([type=checkbox])");
       const middle = await fields.evaluateAll((all) => {
