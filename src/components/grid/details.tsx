@@ -44,19 +44,20 @@ const say = textsOf({ ...time, ...timeLate });
 export function Details() {
   const { open } = useApp();
   const popup = open.popupOf("details");
-  const element = () => {
-    const ids = popup.last()?.meetings.map(({ id }) => id) ?? [];
-    return elementOf(({ id }) => ids.includes(id));
-  };
-  createEffect(popup.isOpen, (isOpen, wasOpen) => {
-    if (!wasOpen || isOpen || element()) return;
-    // Its block has gone, and nothing else could have the focus back. Later than the drawer, which keeps it.
-    const later = setTimeout(() => {
-      const popup = document.activeElement?.closest("[data-popup]");
-      if (popup || focusIsLost()) focusGrid();
-    });
-    return () => clearTimeout(later);
-  });
+  const ids = () => popup.last()?.meetings.map(({ id }) => id) ?? [];
+  const blockOf = (ids: string[]) => elementOf(({ id }) => ids.includes(id));
+  createEffect(
+    () => ({ isOpen: popup.isOpen(), ids: ids() }),
+    ({ isOpen, ids }, before) => {
+      if (!before?.isOpen || isOpen || blockOf(ids)) return;
+      // Its block has gone, and nothing else could have the focus back. Later than the drawer, which keeps it.
+      const later = setTimeout(() => {
+        const popup = document.activeElement?.closest("[data-popup]");
+        if (popup || focusIsLost()) focusGrid();
+      });
+      return () => clearTimeout(later);
+    },
+  );
   const pick = (picked: Meeting) => {
     const shown = popup.last();
     if (shown && popup.isOpen()) open.show({ ...shown, picked });
@@ -64,7 +65,7 @@ export function Details() {
   return (
     <GridPopup
       isOpen={popup.isOpen()}
-      element={element}
+      element={() => blockOf(ids())}
       at={popup.last()?.at}
       hangsAt="press"
       side="right"
