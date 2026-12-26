@@ -7,5 +7,7 @@ export function createOnline(): Accessor<boolean> {
   const look = () => void setOnline(navigator.onLine);
   makeEventListener(window, "online", look);
   makeEventListener(window, "offline", look);
+  // A page in the browser's history hears of neither.
+  makeEventListener(window, "pageshow", look);
   return isOnline;
 }
