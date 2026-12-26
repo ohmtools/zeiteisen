@@ -10,7 +10,7 @@ import type { CatalogMode } from "~/lib/model/catalog";
 import { hashOf } from "~/lib/model/hash";
 import { emptyProfile } from "~/lib/profiles/held";
 import { created, timetableRenamed } from "~/lib/profiles/steps";
-import { PROFILES } from "~/lib/storage";
+import { CATALOG_URL, PROFILES } from "~/lib/storage";
 import { byAnotherTab, createServer } from "~/state/catalog.testing";
 import { PickerPopup } from "./picker-popup";
 
@@ -192,6 +192,33 @@ it("two that were picked and hold the same by now go into the profile once", asy
   expect(timetables.map(({ entries }) => entries[0].lesson.name)).toEqual([
     "TM",
   ]);
+});
+
+it("“Erneut versuchen” shows that it is under way", async () => {
+  const server = createServer({});
+  const app = renderApp(
+    {
+      profiles: [profile("Plan A")],
+      mode: "auto",
+      texts: {
+        [CATALOG_URL.key]: CATALOG_URL.write("https://example.org/catalog/"),
+      },
+    },
+    PickerPopup,
+  );
+  add(app);
+  const again = button("Erneut versuchen");
+  await expect.element(again).toBeVisible();
+  server.hold("https://example.org/catalog/index.json");
+  const asked = server.asked.length;
+  await again.click();
+  await expect.poll(() => server.asked.length).toBeGreaterThan(asked);
+  // Gone for “Katalog wird geladen…”, or busy
+  const isAtRest = () =>
+    again
+      .elements()
+      .some((one) => one.matches(":enabled:not([aria-busy='true'])"));
+  await expect.poll(isAtRest).toBe(false);
 });
 
 it("what another tab has added while the files were loading is not added again", async () => {

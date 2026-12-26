@@ -1,4 +1,4 @@
-import { CloudOff } from "@lucide/solid";
+import { CloudOff, LoaderCircle } from "@lucide/solid";
 import { Show } from "solid-js";
 
 import { Button } from "~/components/ui/button";
@@ -12,6 +12,8 @@ const text = textsOf({ ...groups, ...common });
 /** Why nothing of the catalog is listed. That a site has none is no reason to say something. */
 export function CatalogNotice(props: { isOffline: boolean }) {
   const { catalog } = useLater();
+  /** Asking again may take as long as the server is silent. */
+  const isBusy = () => !props.isOffline && catalog.isSearching();
   return (
     <Show
       when={props.isOffline || catalog.isUnreachable()}
@@ -29,7 +31,16 @@ export function CatalogNotice(props: { isOffline: boolean }) {
             {text("catalogUnreachableText")}
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => catalog.ask()}>
+        <Button
+          variant="outline"
+          size="sm"
+          aria-busy={isBusy() ? "true" : undefined}
+          aria-disabled={isBusy() ? "true" : undefined}
+          onClick={() => !isBusy() && catalog.ask()}
+        >
+          <Show when={isBusy()}>
+            <LoaderCircle class="animate-spin motion-reduce:animate-none" />
+          </Show>
           {text("tryAgain")}
         </Button>
       </div>
