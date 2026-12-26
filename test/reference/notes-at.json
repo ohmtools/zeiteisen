@@ -1,0 +1,22 @@
+{
+  "about": "Whether an input in the text of the notes opens the picker for a class: the text before and after it, the caret afterwards, inputType and data of the browser's event.",
+  "cases": [
+    {"name":"into empty notes","given":{"before":"","after":"@","caret":1,"inputType":"insertText","data":"@"},"expected":true},
+    {"name":"at the start of a line","given":{"before":"a\n","after":"a\n@","caret":3,"inputType":"insertText","data":"@"},"expected":true},
+    {"name":"behind a space","given":{"before":"a  b","after":"a @ b","caret":3,"inputType":"insertText","data":"@"},"expected":true},
+    {"name":"behind an opening bracket","given":{"before":"(","after":"(@","caret":2,"inputType":"insertText","data":"@"},"expected":true},
+    {"name":"in a mail address","given":{"before":"name","after":"name@","caret":5,"inputType":"insertText","data":"@"},"expected":false},
+    {"name":"behind another bracket or mark","given":{"before":"[","after":"[@","caret":2,"inputType":"insertText","data":"@"},"expected":false},
+    {"name":"over one marked character","given":{"before":"foo b baz","after":"foo @ baz","caret":5,"inputType":"insertText","data":"@"},"expected":true},
+    {"name":"over marked text of any length","given":{"before":"foo bar baz","after":"foo @ baz","caret":5,"inputType":"insertText","data":"@"},"expected":true},
+    {"name":"over marked text that began with @","given":{"before":"foo @bar baz","after":"foo @ baz","caret":5,"inputType":"insertText","data":"@"},"expected":true},
+    {"name":"composed by a phone's keyboard","given":{"before":"foo ","after":"foo @","caret":5,"inputType":"insertCompositionText","data":"@"},"expected":true},
+    {"name":"pasted alone","given":{"before":"foo ","after":"foo @","caret":5,"inputType":"insertFromPaste","data":null},"expected":true},
+    {"name":"pasted with more","given":{"before":"foo ","after":"foo x @","caret":7,"inputType":"insertFromPaste","data":null},"expected":false},
+    {"name":"another letter","given":{"before":"@ ","after":"@ a","caret":3,"inputType":"insertText","data":"a"},"expected":false},
+    {"name":"deleted down to it","given":{"before":"foo @x","after":"foo @","caret":5,"inputType":"deleteContentBackward","data":null},"expected":false},
+    {"name":"deleted down to it, a word at once","given":{"before":"foo @bar","after":"foo @","caret":5,"inputType":"deleteWordBackward","data":null},"expected":false},
+    {"name":"back by undo","given":{"before":"foo ","after":"foo @","caret":5,"inputType":"historyUndo","data":null},"expected":false},
+    {"name":"back by redo","given":{"before":"foo ","after":"foo @","caret":5,"inputType":"historyRedo","data":null},"expected":false}
+  ]
+}
