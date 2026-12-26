@@ -159,3 +159,27 @@ test("a timetable of the catalog that was read before can be added without a net
   await app.button("Hinzufügen", app.dialog).click();
   await expect(page.getByRole("heading", { name: "BEI5" })).toBeVisible();
 });
+
+test("the debug info has a line for each of the last starts", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await visited(site, page);
+  const starts = () =>
+    page.evaluate(async () => {
+      const answer = await caches.match("/starts.json");
+      return ((await answer?.json()) ?? []) as unknown[];
+    });
+  await expect.poll(async () => (await starts()).length).toBe(1);
+  await page.reload();
+  await expect.poll(async () => (await starts()).length).toBe(2);
+
+  await app.openSettings("Über");
+  await app.button("Debug-Info").click();
+  // The tests' clock stands still, for the browser's own times, too.
+  await expect(page.getByRole("textbox", { name: "Debug-Infos" })).toHaveValue(
+    /## Last starts.*\n( {2}\S+Z: .*page received \d+.*\n){2}\n/,
+  );
+});

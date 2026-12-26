@@ -1,5 +1,3 @@
-import { untrack } from "solid-js";
-
 import { profileOf } from "~/lib/links/known";
 import { readLink } from "~/lib/links/reading";
 import { toast } from "~/lib/ohmtools/toasts";
@@ -20,8 +18,8 @@ export function openLink({ profiles, open }: App, goHome: () => void) {
     toast.error(modelText("noLinkNorProfileFile"));
     return;
   }
-  const [all, now] = untrack(() => [profiles.all(), profiles.open()]);
-  const known = profileOf(linked, all, now);
+  const now = profiles.open();
+  const known = profileOf(linked, profiles.all(), now);
   if (!known) return open.show({ kind: "import", link });
   goHome();
   if (known.name === now.name) return;
