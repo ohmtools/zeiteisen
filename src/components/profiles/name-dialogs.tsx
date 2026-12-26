@@ -4,12 +4,13 @@ import { closePopup } from "~/components/closing";
 import { focusInGroups, spots } from "~/components/groups/spots";
 import type { PopupProps } from "~/components/late-popup";
 import { Button } from "~/components/ui/button";
-import { numbered } from "~/lib/model/naming";
+import { numbered, repaired } from "~/lib/model/naming";
 import { changed } from "~/lib/profiles/held";
 import { judged } from "~/lib/profiles/names";
 import { copied, renamed, timetableRenamed } from "~/lib/profiles/steps";
 import common from "~/lib/texts/common.json";
 import groups from "~/lib/texts/groups.json";
+import header from "~/lib/texts/header.json";
 import model from "~/lib/texts/model.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
@@ -17,7 +18,7 @@ import { textsOf } from "~/state/language";
 import { NameDialog } from "./name-dialog";
 import { useRemoving } from "./removing";
 
-const text = textsOf({ ...groups, ...common });
+const text = textsOf({ ...groups, ...header, ...common });
 const sayModel = textsOf(model);
 
 export function RenameProfileDialog(props: PopupProps<"renameProfile">) {
@@ -53,7 +54,9 @@ export function DuplicateProfileDialog(props: PopupProps<"duplicateProfile">) {
       isOpen={props.isOpen}
       title={text("duplicateProfileTitle")}
       description={text("duplicateProfileText")}
-      name={untrack(() => numbered(name(), names()))}
+      name={untrack(() =>
+        numbered(repaired(name()) || text("defaultProfileName"), names()),
+      )}
       judge={(typed) =>
         judged(typed, names(), sayModel, { taken: text("profileNameTaken") })
       }

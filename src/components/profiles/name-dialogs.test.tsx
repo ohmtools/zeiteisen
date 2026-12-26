@@ -75,3 +75,12 @@ for (const popup of [...POPUPS, MANAGE])
     await expect.element(dialog).not.toBeInTheDocument();
     expect(app.profiles.all()).not.toBe(before);
   });
+
+it("the name proposed for the copy of a profile with an old name can be used", async () => {
+  const app = renderApp({ profiles: [profile("EI/3")] }, ProfilePopups);
+  app.open.show({ kind: "duplicateProfile", about: { profile: "EI/3" } });
+  await expect.element(dialog.getByLabelText("Name")).not.toHaveValue("");
+  await expect
+    .element(dialog.getByRole("button", { name: "Duplizieren" }))
+    .toBeEnabled();
+});
