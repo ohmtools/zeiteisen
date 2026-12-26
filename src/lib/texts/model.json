@@ -67,37 +67,37 @@
     "de": "…und {{ count }} weitere",
     "en": "…and {{ count }} more"
   },
+  "missing": {
+    "de": "fehlt",
+    "en": "is missing"
+  },
   "wrongType": {
-    "de": "Ungültige Eingabe: erwartet {{ expected }}, erhalten {{ received }}",
-    "en": "Invalid input: expected {{ expected }}, received {{ received }}"
+    "de": "muss vom Typ {{ type }} sein",
+    "en": "must be of type {{ type }}"
   },
   "wrongOption": {
-    "de": "Ungültige Option: erwartet eine von {{ options }}",
-    "en": "Invalid option: expected one of {{ options }}"
+    "de": "kann nur {{ options }} sein",
+    "en": "can only be {{ options }}"
   },
   "wrongDate": {
-    "de": "Ungültig: ISO-Datum",
-    "en": "Invalid ISO date"
+    "de": "muss ein Datum sein, das es gibt, wie 2026-10-27",
+    "en": "must be a date that exists, like 2026-10-27"
   },
   "wrongAddress": {
-    "de": "Ungültig: URL",
-    "en": "Invalid URL"
+    "de": "muss eine Adresse mit http:// oder https:// sein",
+    "en": "must be an address with http:// or https://"
   },
-  "textEmpty": {
-    "de": "Zu klein: erwartet, dass string >=1 Zeichen hat",
-    "en": "Too small: expected string to have >=1 characters"
-  },
-  "listEmpty": {
-    "de": "Zu klein: erwartet, dass array >=1 Elemente hat",
-    "en": "Too small: expected array to have >=1 items"
+  "empty": {
+    "de": "darf nicht leer sein",
+    "en": "must not be empty"
   },
   "numberTooSmall": {
-    "de": "Zu klein: erwartet, dass number {{ limit }} ist",
-    "en": "Too small: expected number to be {{ limit }}"
+    "de": "muss mindestens {{ limit }} sein",
+    "en": "must be at least {{ limit }}"
   },
   "numberTooLarge": {
-    "de": "Zu groß: erwartet, dass number {{ limit }} ist",
-    "en": "Too big: expected number to be {{ limit }}"
+    "de": "darf höchstens {{ limit }} sein",
+    "en": "must be at most {{ limit }}"
   },
   "backwardEvents": {
     "de": "Nicht angezeigt, weil das Ende vor dem Beginn liegt:",
