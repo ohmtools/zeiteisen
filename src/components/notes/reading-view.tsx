@@ -1,6 +1,6 @@
+import { Check } from "@lucide/solid";
 import { For, Match, Show, Switch } from "solid-js";
 
-import { Checkbox } from "~/components/ui/checkbox";
 import { plainText } from "~/lib/notes/marks";
 import {
   type Line,
@@ -44,10 +44,9 @@ function LineView(props: { line: Line; at: number; isLit: boolean }) {
           <div class="flex">
             <span>{task().indent}</span>
             <span class="mr-2 flex h-lh items-center">
-              <Checkbox
-                tabindex={-1}
-                checked={task().isDone}
-                onCheckedChange={() => tick(task().box)}
+              <TaskBox
+                isDone={task().isDone}
+                onClick={() => tick(task().box)}
                 aria-label={text("task", { text: plainText(props.line) })}
               />
             </span>
@@ -65,6 +64,27 @@ function LineView(props: { line: Line; at: number; isLit: boolean }) {
     </div>
   );
 }
+
+/** Looks like `ui/checkbox`, which takes ten times as long to make: notes may hold hundreds. */
+const TaskBox = (props: {
+  isDone: boolean;
+  onClick: () => void;
+  "aria-label": string;
+}) => (
+  <button
+    type="button"
+    role="checkbox"
+    aria-checked={props.isDone ? "true" : "false"}
+    aria-label={props["aria-label"]}
+    tabindex={-1}
+    onClick={props.onClick}
+    class="relative flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-foreground/50 shadow-xs outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-checked:border-primary aria-checked:bg-primary aria-checked:text-primary-foreground dark:not-aria-checked:bg-input/30"
+  >
+    <Show when={props.isDone}>
+      <Check class="size-3.5" />
+    </Show>
+  </button>
+);
 
 const ofKind = <Kind extends Piece["kind"]>(piece: Piece, kind: Kind) =>
   piece.kind === kind ? (piece as Extract<Piece, { kind: Kind }>) : undefined;
