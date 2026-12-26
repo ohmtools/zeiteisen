@@ -13,6 +13,7 @@ import {
 import { createEffect, For } from "solid-js";
 
 import { Brand } from "~/components/header/brand";
+import { hideMissed } from "~/components/late-popup";
 import { Area } from "~/components/ohmtools/area";
 import { GitHubLink } from "~/components/ohmtools/github-link";
 import { LanguageTabs } from "~/components/ohmtools/language-tabs";
@@ -23,6 +24,7 @@ import { pickFiles } from "~/lib/import/pick-files";
 import type { CatalogMode } from "~/lib/model/catalog";
 import { LANGUAGES } from "~/lib/ohmtools/language";
 import { languageName } from "~/lib/ohmtools/language-name";
+import { late } from "~/lib/ohmtools/late";
 import { createStep } from "~/lib/ohmtools/steps";
 import { toast } from "~/lib/ohmtools/toasts";
 import data from "~/lib/texts/data.json";
@@ -178,8 +180,12 @@ function sayNews({ news }: CatalogState) {
   );
 }
 
+/** What the design draws them with */
+const area = late(() => import("~/components/ohmtools/area-parts"));
+
 export function Settings() {
   const { settings } = useApp().open;
+  hideMissed(() => settings.open() && !area(), settings.hide);
   const { catalog, ownFiles } = useLater();
   sayNews(catalog);
   const step = createStep();

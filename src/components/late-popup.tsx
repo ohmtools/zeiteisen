@@ -1,9 +1,10 @@
 import { Dynamic } from "@solidjs/web";
 import { type Component, createEffect, Show } from "solid-js";
 
+import { late } from "~/lib/ohmtools/late";
 import { useApp } from "~/state/app";
 import { missed, sayMissed } from "~/state/missed";
-import type { PopupKind, PopupOf } from "~/state/open";
+import type { Popup, PopupKind, PopupOf } from "~/state/open";
 
 /** `isOpen`: false while it moves out. It still shows what it showed, and a second press does nothing. */
 export interface PopupProps<Kind extends PopupKind> {
@@ -12,8 +13,10 @@ export interface PopupProps<Kind extends PopupKind> {
 }
 
 /** Closes what was asked for and did not load, and says so: the next press asks again, and nothing opens long after it. */
-export function hideMissed(isMissing: () => boolean) {
-  const { hide } = useApp().open;
+export function hideMissed(
+  isMissing: () => boolean,
+  hide: () => void = useApp().open.hide,
+) {
   createEffect(
     () => ({ missed: missed(), isMissing: isMissing() }),
     (now, before) => {
@@ -23,6 +26,35 @@ export function hideMissed(isMissing: () => boolean) {
     },
   );
 }
+
+const dialog = late(() => import("~/components/ohmtools/popup-dialog-parts"));
+const popover = late(() => import("~/components/ohmtools/popup-popover-parts"));
+const question = late(
+  () => import("~/components/ohmtools/popup-question-parts"),
+);
+/** What draws them, where that is not a dialog */
+const FRAMES: { [Kind in PopupKind]?: () => object | undefined } = {
+  profiles: popover,
+  details: popover,
+  allDay: popover,
+  calendar: popover,
+  notesLink: popover,
+  notesClass: popover,
+  notesNotice: popover,
+  loadBackup: question,
+};
+
+const isWithoutFrame = (popup: Popup | undefined) =>
+  popup !== undefined &&
+  // What a link asks for comes as soon as it can: closed, it would be gone.
+  !(popup.kind === "import" && popup.link) &&
+  !(FRAMES[popup.kind] ?? dialog)();
+
+/** The design's own late part of a popup may be the one that is missing: for all of them, once. */
+export const hideFrameless = () => {
+  const { popup } = useApp().open;
+  hideMissed(() => isWithoutFrame(popup()));
+};
 
 /** The popup of one kind: its code comes with the first press, and it is made anew for each opening. */
 export function LatePopup<Kind extends PopupKind>(props: {

@@ -4,6 +4,7 @@ import { ExportPopups } from "~/components/export/export-popups";
 import { GridPopups } from "~/components/grid/grid-popups";
 import { GroupsPanel } from "~/components/groups/groups-panel";
 import { ImportPopup } from "~/components/import/import-popup";
+import { hideFrameless } from "~/components/late-popup";
 import { LessonPopups } from "~/components/lesson/lesson-popups";
 import { NotesPanel } from "~/components/notes/notes-panel";
 import { PickerPopup } from "~/components/picker/picker-popup";
@@ -28,6 +29,7 @@ export default function Later() {
   const later = createLater(app);
   onSettled(() => app.setLater(later));
   afterStart();
+  hideFrameless();
   return (
     <LaterContext value={later}>
       <GroupsPanel />

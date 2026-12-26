@@ -183,6 +183,56 @@ test.describe("a part that cannot be loaded", () => {
     await expect(page.getByRole("grid")).toBeVisible();
   });
 
+  const NOT_LOADED = /^Ein Teil der App konnte nicht geladen werden/;
+  const settings = (page: Page) =>
+    page.getByRole("navigation", { name: "Einstellungen" });
+  for (const { what, file, way, name, shown } of [
+    {
+      what: "the settings",
+      file: "/assets/area-parts-",
+      way: undefined,
+      name: "Einstellungen",
+      shown: settings,
+    },
+    {
+      what: "a menu",
+      file: "/assets/popup-popover-parts-",
+      way: undefined,
+      name: "Plan A: Profil wechseln und exportieren",
+      shown: (page: Page) => page.getByRole("button", { name: "Neues Profil" }),
+    },
+    {
+      what: "a dialog above the settings",
+      file: "/assets/popup-dialog-parts-",
+      way: "Sicherung",
+      name: "Daten löschen…",
+      shown: (page: Page) => page.getByRole("checkbox", { name: "Notizen" }),
+    },
+  ])
+    test(`does not open long after the press: ${what}`, async ({
+      app,
+      page,
+      baseURL,
+    }) => {
+      await using site = await Site.start(baseURL!);
+      const isIt = (path: string) => path.startsWith(file);
+      site.isMissing = isIt;
+      await start(site, page);
+      await showsDay(app);
+      if (way) await app.openSettings(way);
+      await app.press(app.button(name));
+      await expect(app.toasts.getByText(NOT_LOADED)).toHaveCount(1);
+      const before = site.requests.filter(isIt).length;
+      site.isMissing = () => false;
+      await expect
+        .poll(() => site.requests.filter(isIt).length, { timeout: 10_000 })
+        .toBeGreaterThan(before);
+      await page.waitForLoadState("networkidle");
+      await expect(shown(page)).toHaveCount(0);
+      await app.press(app.button(name));
+      await expect(shown(page)).toBeVisible();
+    });
+
   test("that nobody asked for is not spoken of, however often one presses elsewhere", async ({
     app,
     page,
