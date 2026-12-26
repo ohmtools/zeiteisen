@@ -9,6 +9,7 @@ import {
   renderApp,
   timetableOf,
 } from "~/components/groups/testing";
+import type { CatalogMode } from "~/lib/model/catalog";
 import { hashOf } from "~/lib/model/hash";
 import { emptyProfile } from "~/lib/profiles/held";
 import { created, timetableRenamed } from "~/lib/profiles/steps";
@@ -22,7 +23,7 @@ const dialog = page.getByRole("dialog");
 const button = (name: string) =>
   dialog.getByRole("button", { name, exact: true });
 
-const start = () =>
+const start = (mode?: CatalogMode) =>
   renderApp(
     [
       profileOf("Plan A"),
@@ -32,6 +33,7 @@ const start = () =>
       ]),
     ],
     () => <PickerPopup />,
+    mode,
   );
 type App = ReturnType<typeof start>;
 const add = (app: App) =>
@@ -133,4 +135,22 @@ it("on a phone held sideways its buttons stay in sight and its rows within reach
   const row = dialog.getByRole("checkbox", { name: "A" });
   await row.click({ timeout: 2000 });
   await expect.element(row).toBeChecked();
+});
+
+it("offline it says once why nothing of the catalog is there", async () => {
+  const isOnline = vi.spyOn(navigator, "onLine", "get");
+  isOnline.mockReturnValue(false);
+  const app = start("auto");
+  add(app);
+  const warnings = page.getByText(/^Du bist offline\. Stundenpläne/);
+  await expect.element(warnings).toBeVisible();
+  for (const now of [true, false]) {
+    isOnline.mockReturnValue(now);
+    window.dispatchEvent(new Event(now ? "online" : "offline"));
+    flush();
+  }
+  await expect
+    .element(dialog.getByText("Katalog nicht erreichbar"))
+    .toBeVisible();
+  expect(warnings.elements()).toHaveLength(1);
 });

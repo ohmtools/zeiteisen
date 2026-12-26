@@ -6,6 +6,7 @@ import { AppShell } from "~/components/ohmtools/app-shell";
 // They come late in the app; here not within the time of a test.
 import "~/components/ohmtools/popup-dialog-parts";
 import "~/components/ui/toast";
+import type { CatalogMode } from "~/lib/model/catalog";
 import type { Group } from "~/lib/model/groups";
 import type { Lesson } from "~/lib/model/lesson";
 import type { Profile, Timetable } from "~/lib/model/profile";
@@ -42,11 +43,15 @@ export const profileOf = (
   timetables: Timetable[] = [],
 ): Profile => ({ ...emptyProfile(name), timetables });
 
-/** One part of the app, which works with these profiles and no catalog */
-export function renderApp(given: Profile[], part: () => JSX.Element): App {
+/** One part of the app, which works with these profiles and, unless told, no catalog */
+export function renderApp(
+  given: Profile[],
+  part: () => JSX.Element,
+  mode: CatalogMode = "ignore",
+): App {
   localStorage.clear();
   localStorage.setItem(PROFILES.key, PROFILES.write(given));
-  localStorage.setItem(CATALOG_MODE.key, CATALOG_MODE.write("ignore"));
+  localStorage.setItem(CATALOG_MODE.key, CATALOG_MODE.write(mode));
   chooseLanguage("de");
   let app!: App;
   render(() => {

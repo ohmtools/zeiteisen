@@ -77,9 +77,12 @@ export function PickerDialog(props: PopupProps<"picker">) {
   onSettled(() => catalog.ask());
   let isWarned = false;
   createEffect(
-    () => props.isOpen && isOffline(),
-    (isOffline) => {
-      if (isOffline && !isWarned) toast.warning(text("offlineWarning"));
+    () => ({
+      isOffline: props.isOpen && isOffline(),
+      warning: text("offlineWarning"),
+    }),
+    ({ isOffline, warning }) => {
+      if (isOffline && !isWarned) toast.warning(warning);
       isWarned ||= isOffline;
     },
   );
