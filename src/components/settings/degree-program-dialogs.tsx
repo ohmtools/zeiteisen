@@ -157,6 +157,8 @@ export function OwnDegreeProgramsDialog(
     if (isEmptied) open.hide();
   });
   const removeAll = () => {
+    // The second press of a double one, while the dialog moves out
+    if (!props.isOpen) return;
     if (ownFiles.removeDegreePrograms())
       toast.success(text("degreeProgramsRemoved"));
   };

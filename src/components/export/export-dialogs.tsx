@@ -35,6 +35,8 @@ export function SendFilesDialog(props: PopupProps<"sendFiles">) {
     toast.success(text("timetableSaved"));
   };
   const copy = () => {
+    // The second press of a double one, while the dialog moves out
+    if (!props.isOpen) return;
     open.hide();
     void copyLink(props.popup.link);
   };

@@ -1,8 +1,10 @@
+import { flush } from "solid-js";
 import { beforeEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
+import { backupIn } from "~/lib/files/backup";
 import { CATALOG_MODE, CATALOG_URL, DEGREES } from "~/lib/storage";
-import { createServer } from "~/state/catalog.testing";
+import { createServer, refuse } from "~/state/catalog.testing";
 import { chooseLanguage } from "~/state/language";
 import { renderSettings } from "./testing";
 
@@ -14,6 +16,37 @@ beforeEach(() => page.viewport(1200, 800));
 
 const programs = (...names: string[]) => ({
   [DEGREES.key]: DEGREES.write(names.map((name) => ({ name, modules: [] }))),
+});
+
+it("the second press on “Alle entfernen”, while the dialog moves out, says nothing more", async () => {
+  const { app } = renderSettings(programs("B-X", "B-Y"));
+  app.open.settings.show("ownFiles");
+  await button("Eigene Studiengänge entfernen…").click();
+  const all = button("Alle entfernen");
+  await expect.element(all).toBeVisible();
+  const press = all.element() as HTMLButtonElement;
+  press.click();
+  flush();
+  press.click();
+  const said = page.getByText(/^Eigene Studiengänge entfernt/);
+  await expect.element(said.first()).toBeVisible();
+  expect(said.elements()).toHaveLength(1);
+});
+
+it("a backup that is refused is refused once, also after a double press", async () => {
+  const { app } = renderSettings({});
+  const backup = backupIn(() => null);
+  app.open.show({ kind: "loadBackup", backup });
+  const load = button("Laden und ersetzen");
+  await expect.element(load).toBeVisible();
+  refuse();
+  const press = load.element() as HTMLButtonElement;
+  press.click();
+  flush();
+  press.click();
+  const said = page.getByText(/Es wurde nichts geändert/);
+  await expect.element(said.first()).toBeVisible();
+  expect(said.elements()).toHaveLength(1);
 });
 
 it("an address of a catalog that could be stored once and does not do any more is refused at its field", async () => {
