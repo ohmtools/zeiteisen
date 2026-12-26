@@ -11,7 +11,7 @@ export interface Location {
 }
 
 /** [format] */
-export const LOCATIONS: v.GenericSchema<unknown, Location[]> = v.pipe(
+export const LocationsSchema: v.GenericSchema<unknown, Location[]> = v.pipe(
   record({
     locations: v.optional(
       v.array(

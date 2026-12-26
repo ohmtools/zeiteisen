@@ -174,7 +174,7 @@ const group = v.pipe(
 );
 
 /** [format] Its order is the one mistakes in a file are told in. */
-export const LESSON: v.GenericSchema<unknown, Lesson> = v.pipe(
+export const LessonSchema: v.GenericSchema<unknown, Lesson> = v.pipe(
   record({
     repeat: v.variant("type", [weekly, dated]),
     name: v.pipe(filledText, hashable),

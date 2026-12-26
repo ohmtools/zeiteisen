@@ -24,7 +24,7 @@ export interface DegreeProgram {
 }
 
 /** [format] What a `.degree` file holds */
-export const MODULES: v.GenericSchema<unknown, Module[]> = v.pipe(
+export const ModulesSchema: v.GenericSchema<unknown, Module[]> = v.pipe(
   record({
     subjects: v.optional(
       v.array(
@@ -50,7 +50,7 @@ export const MODULES: v.GenericSchema<unknown, Module[]> = v.pipe(
 export const storedModules = (modules: Module[]) => ({ subjects: modules });
 
 /** [format] The user's own: names that could be typed, each spelling once */
-export const DEGREE_PROGRAMS: v.GenericSchema<unknown, DegreeProgram[]> =
+export const DegreeProgramsSchema: v.GenericSchema<unknown, DegreeProgram[]> =
   v.pipe(
     v.array(
       v.pipe(
@@ -59,7 +59,7 @@ export const DEGREE_PROGRAMS: v.GenericSchema<unknown, DegreeProgram[]> =
             v.string(),
             v.check((name) => !wrongWith(name)),
           ),
-          data: MODULES,
+          data: ModulesSchema,
         }),
         v.transform(({ name, data }): DegreeProgram => ({
           name,

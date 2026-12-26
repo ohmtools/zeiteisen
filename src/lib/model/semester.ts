@@ -29,7 +29,7 @@ const event = record({
 });
 
 /** [format] */
-export const SEMESTER: v.GenericSchema<unknown, Semester> = v.pipe(
+export const SemesterSchema: v.GenericSchema<unknown, Semester> = v.pipe(
   record({
     year: v.pipe(wholeNumber, v.minValue(1900), v.maxValue(2999)),
     lectureStart: day,

@@ -37,3 +37,21 @@ export const address = v.pipe(
   v.transform((text) => text.trim().replace(/[\n\r\t]/g, "")),
   v.check(isAddress, "wrongAddress"),
 );
+
+/** `undefined`: it is not of this form. */
+export function read<T>(
+  schema: v.GenericSchema<unknown, T>,
+  value: unknown,
+): T | undefined {
+  const { success, output } = v.safeParse(schema, value);
+  return success ? output : undefined;
+}
+
+/** The value a JSON text holds, `undefined` if it is none */
+export function parsed(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}

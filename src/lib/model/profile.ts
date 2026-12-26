@@ -1,7 +1,7 @@
 import * as v from "valibot";
 
 import { filledText, record } from "./checks";
-import { type Lesson, LESSON, storedLesson } from "./lesson";
+import { type Lesson, LessonSchema, storedLesson } from "./lesson";
 
 /** A lesson in a timetable of the user's */
 export interface Entry {
@@ -34,7 +34,7 @@ const origin = v.variant("kind", [
 /** [format] A lesson and its switch belong together by their place. */
 const entries = v.pipe(
   record({
-    subjects: v.array(LESSON),
+    subjects: v.array(LessonSchema),
     extra: v.array(record({ enabled: v.boolean() })),
   }),
   v.check(({ subjects, extra }) => subjects.length === extra.length),
@@ -69,7 +69,7 @@ export const storedTimetable = (timetable: Timetable) => ({
 });
 
 /** [format] */
-export const PROFILE: v.GenericSchema<unknown, Profile> = v.pipe(
+export const ProfileSchema: v.GenericSchema<unknown, Profile> = v.pipe(
   record({
     name: filledText,
     locked: v.optional(v.boolean(), false),

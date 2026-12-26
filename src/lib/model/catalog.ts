@@ -45,7 +45,7 @@ function isInstant(text: string) {
 }
 
 /** [format] An entry of the index */
-export const CATALOG_FILE: v.GenericSchema<unknown, CatalogFile> = record({
+export const CatalogFileSchema: v.GenericSchema<unknown, CatalogFile> = record({
   path: filledText,
   kind: v.picklist(FILE_KINDS),
   hash: filledText,
@@ -53,13 +53,13 @@ export const CATALOG_FILE: v.GenericSchema<unknown, CatalogFile> = record({
 });
 
 /** [format] The index as it is stored: one wrong entry, and it is none. */
-export const CATALOG: v.GenericSchema<unknown, Catalog> = record({
+export const CatalogSchema: v.GenericSchema<unknown, Catalog> = record({
   index: v.optional(
     v.nullable(
       record({
         version: v.literal(1),
         generated: v.optional(v.string()),
-        files: v.optional(v.array(CATALOG_FILE), () => []),
+        files: v.optional(v.array(CatalogFileSchema), () => []),
       }),
     ),
     null,
@@ -74,7 +74,7 @@ export const CATALOG: v.GenericSchema<unknown, Catalog> = record({
 });
 
 /** [format] */
-export const SOURCES: v.GenericSchema<unknown, Sources> = record({
+export const SourcesSchema: v.GenericSchema<unknown, Sources> = record({
   dates: v.optional(
     v.nullable(record({ path: filledText, hash: filledText })),
     null,
@@ -85,5 +85,8 @@ export const SOURCES: v.GenericSchema<unknown, Sources> = record({
 export const CATALOG_MODES = ["auto", "freeze", "ignore"] as const;
 export type CatalogMode = (typeof CATALOG_MODES)[number];
 
+/** [format] */
+export const CatalogModeSchema = v.picklist(CATALOG_MODES);
+
 /** [format] Read more loosely than one is typed, or a device would change its catalog unasked */
-export const CATALOG_ADDRESS = address;
+export const CatalogAddressSchema = address;
