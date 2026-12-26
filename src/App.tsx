@@ -13,7 +13,7 @@ import { ProfileButton } from "~/components/header/profile-button";
 import { AppShell } from "~/components/ohmtools/app-shell";
 import { Crashed } from "~/components/start/crashed";
 import { keepEarlyKey } from "~/components/start/early-key";
-import { followLinks } from "~/components/start/follow-links";
+import { followLinks, linkIn } from "~/components/start/follow-links";
 import { PanelRoom } from "~/components/start/panel-room";
 import { Welcome } from "~/components/welcome/welcome";
 import { watch } from "~/lib/debug/watched";
@@ -26,7 +26,7 @@ import { RETIRED_KEY } from "~/lib/storage-first";
 import header from "~/lib/texts/header.json";
 import { AppContext, createApp } from "~/state/app";
 import { language, textsOf } from "~/state/language";
-import { missed, sayMissed } from "~/state/missed";
+import { GRACE, missed, sayMissed } from "~/state/missed";
 
 import "./App.css";
 
@@ -66,7 +66,14 @@ function Frame() {
   keepEarlyKey(app);
   createEffect(missed, (miss) => {
     // Of the first load a press may ask for anything as long as nothing else is there. The popups speak for themselves.
-    if (miss?.isPressed && (miss.isNew || !untrack(app.later))) sayMissed();
+    if (miss?.isPressed && (miss.isNew || !untrack(app.later))) {
+      setTimeout(() => {
+        if (untrack(app.later)) return;
+        if (!linkIn(untrack(app.open.popup))) app.open.hide();
+        app.open.settings.hide();
+      }, GRACE);
+      sayMissed();
+    }
   });
   return (
     <AppContext value={app}>

@@ -249,6 +249,33 @@ test.describe("a part that cannot be loaded", () => {
       await expect(shown(page)).toBeVisible();
     });
 
+  test("does not open long after the press where nothing but the first picture has come", async ({
+    app,
+    page,
+    baseURL,
+  }) => {
+    await using site = await Site.start(baseURL!);
+    site.isMissing = await lateParts(site);
+    await start(site, page);
+    await showsDay(app);
+    await app.press(app.button("Einstellungen"));
+    await expect(app.button("Einstellungen")).toHaveAttribute(
+      "aria-pressed",
+      "false",
+      {
+        timeout: 10_000,
+      },
+    );
+    site.isMissing = () => false;
+    await expect(
+      app.button("Plan A: Profil wechseln und exportieren"),
+    ).toBeEnabled({
+      timeout: 15_000,
+    });
+    await page.waitForLoadState("networkidle");
+    await expect(settings(page)).toHaveCount(0);
+  });
+
   test("that nobody asked for is no failed press: the app only offers, once, to load the page anew", async ({
     app,
     page,
