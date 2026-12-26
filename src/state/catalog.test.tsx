@@ -184,6 +184,16 @@ describe("a reading", () => {
     expect(stored()).toEqual(FROM_FIRST);
   });
 
+  it("may bring what the index before did not have: it is searched again until then", async () => {
+    const { catalog } = await visited();
+    server.hold("index.json");
+    catalog.ask();
+    await settled();
+    expect(catalog.isSearching()).toBe(true);
+    await server.letGo();
+    expect(catalog.isSearching()).toBe(false);
+  });
+
   it("without an answer changes nothing and says nothing", async () => {
     const tab = await visited();
     const news = heard(tab);

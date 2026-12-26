@@ -135,6 +135,20 @@ it("another link does not wait for the one that was left", async () => {
   expect(namesIn(app)).toEqual(["Vorher"]);
 });
 
+it("waits for the new index where the last one did not have the timetable", async () => {
+  const files = { [PATH]: JSON.parse(timetableFile(LINKED).text) };
+  const server = createServer({});
+  const app = renderApp({ mode: "auto" }, ImportPopup);
+  const { catalog } = app.later()!;
+  await expect.poll(() => catalog.isSearching()).toBe(false);
+  server.serve(files);
+  server.hold("index.json");
+  app.open.show({ kind: "import", link: LINK });
+  await expect.element(dialog.getByText("Katalog wird geladen…")).toBeVisible();
+  await server.letGo();
+  await expect.element(confirm).toBeEnabled();
+});
+
 it("offline it says once that more may be online", async () => {
   vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
   const { app } = await open();

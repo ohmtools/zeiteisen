@@ -26,9 +26,12 @@ export interface Asked {
 const answerOf = ({ url }: Setting, asked: Asked | null) =>
   asked?.url === url ? asked : null;
 
-/** Whether timetables are still looked for */
-export const isSearching = (setting: Setting, asked: Asked | null) =>
-  setting.mode !== "ignore" && !answerOf(setting, asked);
+/** Whether timetables are still looked for. `isAsking`: a new index is on its way. */
+export const isSearching = (
+  setting: Setting,
+  asked: Asked | null,
+  isAsking = false,
+) => setting.mode !== "ignore" && (isAsking || !answerOf(setting, asked));
 
 /**
  * Whether to say that the catalog cannot be reached. A site without one looks the same, so that is said

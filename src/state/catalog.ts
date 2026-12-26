@@ -78,6 +78,8 @@ export function createCatalog({ dates, timetables, own }: Options) {
   const { copies, sources, setting, latestSetting } = held;
   /** The last answer since the app was opened */
   const [asked, setAsked] = createSignal<Asked | null>(null);
+  /** The index is on its way. */
+  const [isAsking, setAsking] = createSignal(false);
   const [news, setNews] = createSignal<News>();
   const isOnline = createOnline();
 
@@ -87,12 +89,15 @@ export function createCatalog({ dates, timetables, own }: Options) {
     const { setting } = before;
     const isStillAsked = () => isCurrent() && held.isSettingOf(before);
 
+    setAsking(true);
     const index = await indexAt(setting);
+    // Another reading has begun, or is about to.
     if (!isStillAsked()) return;
     // The timetables can be offered before the small files are there.
     const listed =
       index && held.keepFiles(before.copies, index, new Map(), setting);
     setAsked({ url: setting.url, ok: !!index });
+    setAsking(false);
     if (!index || !listed) return;
 
     const paths = wantedFiles(listed, index, setting.mode);
@@ -208,7 +213,7 @@ export function createCatalog({ dates, timetables, own }: Options) {
       { lazy: true },
     ),
     isOnline,
-    isSearching: () => isSearching(setting(), asked()),
+    isSearching: () => isSearching(setting(), asked(), isAsking()),
     isUnreachable: () => isUnreachable(setting(), asked(), index()),
     /** Another object with each; the first of anything is none. */
     news,
