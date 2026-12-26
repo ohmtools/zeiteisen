@@ -1,6 +1,6 @@
-import { StickyNote } from "@lucide/solid";
 import { createMemo, For, Show } from "solid-js";
 
+import { StickyNote } from "~/components/first/icons";
 import type { Meeting } from "~/lib/grid/grid";
 import { type Block, SHORTEST } from "~/lib/grid/lanes";
 import { linesIn, placeOf } from "~/lib/grid/places";
@@ -9,6 +9,7 @@ import {
   collectedText,
   colourOf,
   hiddenText,
+  isUnclear,
   linesUnderOther,
   rhythmInBlock,
 } from "~/lib/grid/texts";
@@ -122,14 +123,14 @@ interface Aside {
 }
 
 /** That nobody knows its dates, and in "Allgemein" the weeks it is in */
-function asideOf({ when: { rhythm } }: Lesson, isInGeneral: boolean) {
-  if (rhythm === "SH1" || rhythm === "SH2")
+function asideOf(lesson: Lesson, isInGeneral: boolean) {
+  if (isUnclear(lesson))
     return {
       long: say("periodUnclear"),
       short: say("periodUnclearShort"),
       isWarning: true,
     };
-  const text = isInGeneral && rhythmInBlock(rhythm, say);
+  const text = isInGeneral && rhythmInBlock(lesson.when.rhythm, say);
   return text ? { ...text, isWarning: false } : null;
 }
 

@@ -45,7 +45,7 @@ test("a day in the calendar opens its week, “Diese Woche” leads back", async
   await expect(thisWeek).toBeDisabled();
   await app.press(app.button(/nächste[nr] Monat/i, calendar));
   await expect(calendar.getByText("November 2026")).toBeVisible();
-  await app.press(app.button(/\b15\. November/, calendar));
+  await app.press(calendar.getByRole("gridcell", { name: /\b15\. November/ }));
   await expect(calendar).toHaveCount(0);
   await expect(weekButton(app, 46)).toBeVisible();
 
@@ -65,7 +65,7 @@ test("the calendar counts its weeks as the app does, over the turn of the year",
   await expect(calendar.getByText("Dezember 2026")).toBeVisible();
   await expect(calendar.getByText("53", { exact: true })).toBeVisible();
   await app.press(app.button(/nächste[nr] Monat/i, calendar));
-  await app.press(app.button(/\b4\. Januar/, calendar));
+  await app.press(calendar.getByRole("gridcell", { name: /\b4\. Januar/ }));
   await expect(weekButton(app, 1)).toBeVisible();
 });
 

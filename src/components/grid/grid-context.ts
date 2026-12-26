@@ -25,7 +25,8 @@ const remNow = () =>
 /** A finger or a mouse that moved farther meant something else than a press. */
 const PRESS = 10;
 
-type Pressed = Omit<OpenDetails, "page" | "at"> | Omit<OpenAllDay, "page">;
+type Pressed =
+  Omit<OpenDetails, "page" | "at"> | Omit<OpenAllDay, "page" | "at">;
 
 export function createGrid() {
   const { plan, open } = useApp();
@@ -80,11 +81,7 @@ export function createGrid() {
     const key = what.kind === "details" ? what.block : what.columns.join();
     if (key === (start ? start.key : openKey())) return open.hide();
     const page: Page = { view: plan.view(), week: plan.week() };
-    open.show(
-      what.kind === "details"
-        ? { ...what, page, at: isKey ? null : { x, y } }
-        : { ...what, page },
-    );
+    open.show({ ...what, page, at: isKey ? null : { x, y } });
   }
 
   return {

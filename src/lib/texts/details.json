@@ -7,10 +7,6 @@
     "de": "Diese Woche",
     "en": "This week"
   },
-  "calendarNotLoaded": {
-    "de": "Ein Teil der App konnte nicht geladen werden. Vielleicht bist du offline, oder es gibt eine neue Version. Deine Daten sind auf diesem Gerät sicher.",
-    "en": "Part of the app could not be loaded. You may be offline, or a new version was published. Your data is safe on this device."
-  },
   "classDetails": {
     "de": "Termin",
     "en": "Class"

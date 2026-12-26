@@ -11,6 +11,10 @@ const COLOURS: Kind[] = ["Pr", "Ue", "Tu", "S", "WF", "SU"];
 export const colourOf = (kinds: Kind[]) =>
   COLOURS.find((kind) => kinds.includes(kind))!;
 
+/** A half of the semester, and nobody has said when the second one begins */
+export const isUnclear = ({ when: { rhythm } }: Lesson) =>
+  rhythm === "SH1" || rhythm === "SH2";
+
 /** "SU, Ue · 2.1" */
 export const kindsText = ({ kinds, group }: Pick<Lesson, "kinds" | "group">) =>
   [kinds.join(", "), group && writtenGroup(group)].filter(Boolean).join(" · ");

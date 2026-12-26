@@ -67,6 +67,10 @@ export function Grid() {
           data-grid=""
           tabindex={-1}
           onPointerDown={grid.pressBegins}
+          // What a pointer opens leaves the focus where it is, in the notes for one.
+          onMouseDown={(event) =>
+            blockAt(event.target) && event.preventDefault()
+          }
           onPointerOver={({ pointerType, target }) =>
             grid.hover(pointerType === "mouse" ? blockAt(target) : undefined)
           }

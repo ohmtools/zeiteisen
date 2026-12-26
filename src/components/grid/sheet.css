@@ -1,0 +1,29 @@
+/* On a low screen what the grid opens is a sheet from the right. It stays one element with the popover and
+   the drawer, so that it lives through a turn of the device. UI SDK writes its place into its `style`. */
+@media (height < 600px) and (orientation: landscape) {
+  [data-popup="anchored"]:has(> .grid-popup) {
+    position: fixed !important;
+    inset: 0 0 0 auto !important;
+    width: 380px !important;
+    max-width: calc(100vw - 2rem) !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    transform: none !important;
+    position-try-fallbacks: none !important;
+    border-radius: 10px 0 0 10px;
+    padding-top: var(--safe-top, env(safe-area-inset-top));
+    padding-right: env(safe-area-inset-right);
+    transition:
+      opacity var(--duration-in) var(--ease-move),
+      translate var(--duration-in) var(--ease-move);
+
+    &[data-ending-style] {
+      transition-duration: var(--duration-out);
+    }
+    &:is([data-starting-style], [data-ending-style]) {
+      translate: 40px 0;
+      scale: none;
+    }
+  }
+}

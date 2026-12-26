@@ -9,6 +9,9 @@ export interface Page {
   week: Day;
 }
 
+/** Where the pointer pressed, `null` for the keyboard */
+export type PressedAt = { x: number; y: number } | null;
+
 /** A block's classes: the details of the picked one or, without it, the list of them */
 export interface OpenDetails {
   kind: "details";
@@ -17,8 +20,7 @@ export interface OpenDetails {
   block: string;
   meetings: Meeting[];
   picked: Meeting | null;
-  /** Where the pointer pressed, `null` for the keyboard */
-  at: { x: number; y: number } | null;
+  at: PressedAt;
 }
 
 /** The events of a chip in the all-day row */
@@ -26,6 +28,7 @@ export interface OpenAllDay {
   kind: "allDay";
   page: Page;
   columns: Column[];
+  at: PressedAt;
 }
 
 const isSamePage = (one: Page, other: Page) =>
