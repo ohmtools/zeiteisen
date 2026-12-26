@@ -1,0 +1,22 @@
+{
+  "welcomeTitle": {
+    "de": "Willkommen bei Zeiteisen",
+    "en": "Welcome to Zeiteisen"
+  },
+  "welcomeText": {
+    "de": "Probiere Gruppenkombinationen für deinen Stundenplan aus. Alle Daten bleiben in diesem Browser.",
+    "en": "Try out group combinations for your timetable. All data stays in this browser."
+  },
+  "welcomeCatalog": {
+    "de": "Stundenplan aus dem Katalog wählen",
+    "en": "Pick a timetable from the catalog"
+  },
+  "welcomeImport": {
+    "de": "Profil importieren…",
+    "en": "Import profile…"
+  },
+  "welcomeEmpty": {
+    "de": "Leeren Stundenplan anlegen",
+    "en": "Create an empty timetable"
+  }
+}
