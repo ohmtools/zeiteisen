@@ -20,9 +20,9 @@ const text = textsOf(groups);
 export const PRESSED = { all: "true", some: "mixed", none: "false" } as const;
 
 const LOOK: Record<Share, string> = {
-  all: "bg-background font-semibold shadow-sm dark:border-input dark:bg-input/30",
+  all: "border-transparent bg-background font-semibold shadow-sm dark:border-input dark:bg-input/30",
   some: "border-dashed border-muted-foreground/50",
-  none: "text-muted-foreground",
+  none: "border-transparent text-muted-foreground",
 };
 
 export const nameOf = ({ size }: Pick<Category, "size">) =>
@@ -122,7 +122,7 @@ function RulerCell(props: { timetable: string; cell: Cell }) {
         onFocus={() => button.matches(":focus-visible") && point()}
         onBlur={() => picks.point(undefined)}
         class={[
-          "flex h-[30px] w-full items-center justify-center rounded-md border border-transparent outline-none transition-all duration-200 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95",
+          "flex h-[30px] w-full items-center justify-center rounded-md border outline-none transition-all duration-200 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95",
           props.cell.group && "font-mono",
           LOOK[props.cell.share],
           { "opacity-40": isEmpty() },
