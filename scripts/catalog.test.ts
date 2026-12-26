@@ -112,6 +112,34 @@ describe("the index of a catalog", () => {
     expect(said).toContain("skipped timetables/EI: EACCES");
   });
 
+  it("does not list a file that is not UTF-8: its umlauts would be lost for everybody", () => {
+    const folder = catalogOf({ files: {}, args: [] });
+    const text = JSON.stringify([
+      {
+        repeat: {
+          type: "A",
+          day: "monday",
+          startTime: { hour: 8, minute: 0 },
+          endTime: { hour: 9, minute: 30 },
+        },
+        name: "\u00dcbung",
+        kind: ["Ue"],
+      },
+    ]);
+    fs.mkdirSync(path.join(folder, "timetables"));
+    for (const encoding of ["utf8", "latin1"] as const)
+      fs.writeFileSync(
+        path.join(folder, `timetables/${encoding}.timetable`),
+        Buffer.from(text, encoding),
+      );
+    const said: string[] = [];
+    const index = listed(folder, (line) => said.push(line));
+    expect(index?.files.map(({ path }) => path)).toEqual([
+      "timetables/utf8.timetable",
+    ]);
+    expect(said.join("\n")).toContain("skipped timetables/latin1.timetable");
+  });
+
   it("of a folder that is not there is none", () => {
     const folder = path.join(temporaryFolder(), "gone");
     for (const args of [[folder], [folder, "--stdout"]])

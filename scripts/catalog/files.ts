@@ -12,6 +12,9 @@ export interface Found {
   modified: string;
 }
 
+/** Refuses what is no UTF-8, as the app does with a file that is picked. */
+const utf8 = new TextDecoder("utf-8", { fatal: true });
+
 const wordsOf = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
 
@@ -60,7 +63,7 @@ export function createReader(folder: string, say: Say) {
 
   function read(below: string): Found | undefined {
     try {
-      const json = jsonIn(fs.readFileSync(at(below), "utf8"));
+      const json = jsonIn(utf8.decode(fs.readFileSync(at(below))));
       if (json !== undefined)
         return {
           path: below,
