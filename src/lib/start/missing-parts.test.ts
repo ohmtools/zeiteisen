@@ -22,7 +22,7 @@ beforeEach(() => {
     addEventListener: window.addEventListener.bind(window),
     dispatchEvent: window.dispatchEvent.bind(window),
     document: { querySelector: () => ({ getAttribute: () => "/a.js" }) },
-    location: { pathname: "/", reload },
+    location: { pathname: "/" },
     sessionStorage: {
       getItem: (key: string) => stored[key] ?? null,
       setItem: (key: string, text: string) => void (stored[key] = text),
@@ -31,7 +31,7 @@ beforeEach(() => {
   }))
     vi.stubGlobal(name, value);
   ask.mockImplementation(async () => page("/b.js"));
-  watchParts({ onMissed, isAtRest: () => isAtRest });
+  watchParts({ onMissed, isAtRest: () => isAtRest, reload });
 });
 afterEach(() => {
   vi.unstubAllGlobals();

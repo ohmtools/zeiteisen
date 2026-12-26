@@ -184,6 +184,36 @@ test("an app left open asks for a new version after an hour, when it is looked a
   await expect(offer(app)).toBeVisible();
 });
 
+test("where a part of the version in use is gone, the page loads itself anew as the one that waits", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  site.headers = { "cache-control": "no-store" };
+  await installed(site, page);
+  await showsPlan(app);
+  site.isOtherVersion = true;
+  await lookForUpdate(page);
+  await expect(offer(app)).toBeVisible();
+  site.page = "A later version";
+  const html = await (await fetch(`${baseURL}/`)).text();
+  site.isMissing = (path) =>
+    path.startsWith("/assets/") && !html.includes(path);
+  await page.evaluate(async () => {
+    for (const name of await caches.keys())
+      if (!(await (await caches.open(name)).match("/")))
+        await caches.delete(name);
+  });
+  await mark(page);
+  await app.button(/KW 43/).click();
+  await expect
+    .poll(() => isMarked(page), { timeout: 10_000, message: "by itself" })
+    .toBe(false);
+  await showsPlan(app);
+  expect(await isWaiting(page)).toBe(false);
+});
+
 test.describe("a second tab", () => {
   async function secondTab(site: Site, page: Page, app: App) {
     await installed(site, page);

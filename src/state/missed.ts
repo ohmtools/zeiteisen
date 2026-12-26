@@ -28,4 +28,5 @@ export const sayMissed = (after = GRACE) =>
 watchParts({
   onMissed: (miss) => void setMissed(miss),
   isAtRest,
+  reload: () => void loadAnew(),
 });

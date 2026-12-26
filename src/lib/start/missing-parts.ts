@@ -40,8 +40,9 @@ export function watchParts(options: {
   /** A part did not come. `isPressed`: for the first time since a press */
   onMissed: (miss: { isPressed: boolean; isNew: boolean }) => void;
   isAtRest: () => boolean;
+  reload: () => void;
 }) {
-  const { onMissed, isAtRest } = options;
+  const { onMissed, isAtRest, reload } = options;
   /** By what the browser says of them; WebKit says the same of all. */
   const known = new Set<string>();
   let isPressed = false;
@@ -55,8 +56,7 @@ export function watchParts(options: {
     isPressed = false;
     if (isAsking || !isAtRest()) return;
     isAsking = true;
-    if ((await hasOtherVersion()) && isAtRest() && mayReload())
-      location.reload();
+    if ((await hasOtherVersion()) && isAtRest() && mayReload()) reload();
     isAsking = false;
   });
 }
