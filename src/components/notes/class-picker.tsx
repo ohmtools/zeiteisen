@@ -215,25 +215,27 @@ function ClassRow(props: {
             <Check class="size-3.5" />
           </Show>
         </span>
-        <span class="flex min-w-0 flex-1 flex-col">
-          <span class="wrap-anywhere">
-            <ClassName lesson={props.row.held.lesson} />
+        <span class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
+          <span class="flex min-w-0 flex-1 basis-24 flex-col">
+            <span class="wrap-anywhere">
+              <ClassName lesson={props.row.held.lesson} />
+            </span>
+            <span class="font-mono text-xs wrap-anywhere text-muted-foreground">
+              {props.row.isExact
+                ? [timesText(date()), date().room].filter(Boolean).join(" · ")
+                : slotOf(date())}
+            </span>
           </span>
-          <span class="font-mono text-xs wrap-anywhere text-muted-foreground">
-            {props.row.isExact
-              ? [timesText(date()), date().room].filter(Boolean).join(" · ")
-              : slotOf(date())}
+          <span
+            class={[
+              "rounded-sm bg-accent px-1.5 py-0.5 font-mono text-xs",
+              {
+                "text-muted-foreground line-through": date().day < props.today,
+              },
+            ]}
+          >
+            {dateWithDay(date().day, sayNotes.time)}
           </span>
-        </span>
-        <span
-          class={[
-            "shrink-0 rounded-sm bg-accent px-1.5 py-0.5 font-mono text-xs",
-            {
-              "text-muted-foreground line-through": date().day < props.today,
-            },
-          ]}
-        >
-          {dateWithDay(date().day, sayNotes.time)}
         </span>
       </button>
       <Button
