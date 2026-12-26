@@ -5,7 +5,6 @@ import { createMemo, createSignal } from "solid-js";
 
 import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import type { PressedAt } from "~/lib/grid/opened";
-import { controlsIn } from "~/lib/ohmtools/controls";
 import { focusQuietly } from "~/lib/ohmtools/last-used";
 import { QUERIES } from "~/lib/ohmtools/steps";
 import { cn } from "~/lib/utils";
@@ -55,16 +54,12 @@ export function GridPopup(props: Props) {
     );
   });
 
-  /**
-   * A sheet has the focus also when a pointer has opened it. And the parts of the popup know nothing of a key
-   * that was pressed before they were there.
-   */
+  /** A sheet has the focus also when a pointer has opened it. */
   const takeFocus = (content: HTMLElement) =>
     void setTimeout(() => {
       const scroller = content.closest<HTMLElement>("[data-popup-scroller]");
-      if (!scroller || scroller.contains(document.activeElement)) return;
-      if (props.at === null) focusQuietly(controlsIn(scroller)[0] ?? scroller);
-      else if (isShort()) focusQuietly(scroller);
+      if (isShort() && scroller && !scroller.contains(document.activeElement))
+        focusQuietly(scroller);
     });
 
   return (
