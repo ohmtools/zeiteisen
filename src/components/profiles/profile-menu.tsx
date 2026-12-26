@@ -31,7 +31,7 @@ export function ProfileMenu() {
           {(profile) => <Row profile={profile()} />}
         </For>
       </ul>
-      <div class="grid grid-cols-2 gap-2">
+      <div class="flex flex-wrap gap-2 *:min-w-0 *:flex-1 *:basis-32">
         <Button
           variant="secondary"
           onClick={() => open.show({ kind: "picker" })}

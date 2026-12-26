@@ -70,7 +70,7 @@ export function ProfileExport() {
       <div
         role="group"
         aria-label={text("export")}
-        class="grid grid-cols-3 gap-2"
+        class="flex flex-wrap gap-2 *:min-w-0 *:flex-1 *:basis-20"
       >
         <TipButton
           variant="secondary"

@@ -74,8 +74,10 @@ export function ReviewFields(props: {
         </FieldError>
       </Field>
       <div class="flex flex-col gap-1.5">
-        <div class="flex min-h-8 items-center justify-between gap-2">
-          <p class="text-sm font-medium">{text("importTimetables")}</p>
+        <div class="flex min-h-8 flex-wrap items-center gap-2">
+          <p class="flex-1 basis-32 text-sm font-medium">
+            {text("importTimetables")}
+          </p>
           {/* One button in both looks, so that it keeps the focus. */}
           <TipButton
             variant="outline"

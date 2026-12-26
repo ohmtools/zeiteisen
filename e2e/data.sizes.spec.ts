@@ -80,6 +80,42 @@ for (const [name, viewport] of Object.entries(SIZES))
     });
   });
 
+test.describe("with large text on a small phone", () => {
+  test.use({ viewport: SIZES["a small phone"] });
+
+  test("the profile menu and the import break their rows", async ({
+    app,
+    page,
+  }) => {
+    await page.addInitScript(() =>
+      addEventListener("DOMContentLoaded", () => {
+        document.documentElement.style.fontSize = "24px";
+      }),
+    );
+    const [here, missing] = [[subject("X", {})], [subject("Y", {})]];
+    await app.open({ profiles: [profile("Plan A", [timetable("X", here)])] });
+    await openProfiles(app, "Plan A");
+    const tooWide = () =>
+      app.dialog
+        .getByRole("button")
+        .evaluateAll((all) =>
+          all
+            .filter(({ scrollWidth, clientWidth }) => scrollWidth > clientWidth)
+            .map(({ textContent }) => textContent),
+        );
+    expect(await tooWide()).toEqual([]);
+    await app.button("Importieren…", app.dialog).click();
+    const dialog = importDialog(app);
+    await dialog.getByLabel("Link").fill(linkTo(here, missing));
+    await page.keyboard.press("Enter");
+    const upload = app.button("Dateien hochladen", dialog);
+    await expect(upload).toHaveText("Dateien hochladen");
+    await expect(upload).toBeInViewport({ ratio: 1 });
+    await expect(dialog.getByRole("textbox")).toBeInViewport({ ratio: 1 });
+    expect(await tooWide()).toEqual([]);
+  });
+});
+
 test.describe("on a wide screen", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
