@@ -46,12 +46,14 @@ export function ImportDialog(props: PopupProps<"import">) {
   const { open, profiles } = useApp();
   const { catalog } = useLater();
   const formId = createUniqueId();
+  const fileErrorId = createUniqueId();
   const given = props.popup.link;
   let linkField: HTMLInputElement | undefined;
   let nameField: HTMLInputElement | undefined;
 
   const [typed, setTyped] = createSignal("");
-  const [isRefused, setRefused] = createSignal(false);
+  /** What of the first step does not do */
+  const [refused, setRefused] = createSignal<"link" | "file">();
   const [linked, setLinked] = createSignal(
     given === undefined ? undefined : readLink(given),
   );
@@ -82,7 +84,7 @@ export function ImportDialog(props: PopupProps<"import">) {
 
   const readTyped = () => {
     const found = readLink(typed());
-    if (!found) return setRefused(true);
+    if (!found) return setRefused("link");
     setLinked(found);
     flush();
     nameField?.focus();
@@ -116,9 +118,9 @@ export function ImportDialog(props: PopupProps<"import">) {
     );
     if (profile) return add(profile);
     // Said anew each time
-    setRefused(false);
+    setRefused(undefined);
     flush();
-    setRefused(true);
+    setRefused("file");
   };
 
   const importLinked = async () => {
@@ -200,7 +202,7 @@ export function ImportDialog(props: PopupProps<"import">) {
           keyed
           fallback={
             <>
-              <Field class="gap-1.5" invalid={isRefused()}>
+              <Field class="gap-1.5" invalid={refused() === "link"}>
                 <FieldLabel>{text("importLink")}</FieldLabel>
                 <Input
                   ref={(input) => (linkField = input)}
@@ -210,7 +212,7 @@ export function ImportDialog(props: PopupProps<"import">) {
                   value={typed()}
                   onValueChange={(link) => {
                     setTyped(link);
-                    setRefused(false);
+                    setRefused(undefined);
                   }}
                 />
                 <Show when={readLink(typed())}>
@@ -220,18 +222,30 @@ export function ImportDialog(props: PopupProps<"import">) {
                     </FieldDescription>
                   )}
                 </Show>
-                <FieldError class="text-xs">
+                <FieldError role="alert" class="text-xs">
                   {say("noLinkNorProfileFile")}
                 </FieldError>
               </Field>
               <Button
                 variant="outline"
                 class="self-start"
+                aria-describedby={
+                  refused() === "file" ? fileErrorId : undefined
+                }
                 onClick={() => void importFile()}
               >
                 <FileUp />
                 {text("importChooseFile")}
               </Button>
+              <Show when={refused() === "file"}>
+                <p
+                  id={fileErrorId}
+                  role="alert"
+                  class="-mt-2 text-xs text-destructive"
+                >
+                  {say("noLinkNorProfileFile")}
+                </p>
+              </Show>
             </>
           }
         >

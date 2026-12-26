@@ -66,7 +66,9 @@ export function ReviewFields(props: {
           value={review.name()}
           onValueChange={review.setName}
         />
-        <FieldError class="text-xs">{review.judgedName().message}</FieldError>
+        <FieldError role="alert" class="text-xs">
+          {review.judgedName().message}
+        </FieldError>
       </Field>
       <div class="flex flex-col gap-1.5">
         <div class="flex min-h-8 items-center justify-between gap-2">

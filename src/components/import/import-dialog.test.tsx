@@ -20,6 +20,7 @@ const LINK = linkOf(profileOf("", [LINKED]), "https://zeiteisen.example.org/");
 
 const dialog = page.getByRole("dialog", { name: "Profil importieren" });
 const confirm = dialog.getByRole("button", { name: "Importieren" });
+const REFUSED = "Kein gültiger Link und keine gültige Profildatei.";
 const namesIn = (app: ReturnType<typeof renderApp>) =>
   app.profiles.all().map(({ name }) => name);
 
@@ -50,6 +51,55 @@ async function start() {
   await vi.waitFor(() => expect(server.asked).toContain(PATH));
   return { app, server };
 }
+
+/** The next press that asks for files gets these. */
+function pick(...files: { name: string; text: string }[]) {
+  const { click } = HTMLInputElement.prototype;
+  vi.spyOn(HTMLInputElement.prototype, "click").mockImplementation(function (
+    this: HTMLInputElement,
+  ) {
+    if (this.type !== "file") return click.call(this);
+    const picked = new DataTransfer();
+    for (const { name, text } of files)
+      picked.items.add(new File([text], name));
+    this.files = picked.files;
+    this.dispatchEvent(new Event("change"));
+  });
+}
+
+it("a refused profile file is said at its button, the link stays as good as it was", async () => {
+  const app = renderApp([profileOf("Vorher")], () => <ImportPopup />);
+  app.open.show({ kind: "import" });
+  pick({ name: "Kaputt.profile", text: "{" });
+  const choose = dialog.getByRole("button", { name: "Profildatei wählen…" });
+  const link = dialog.getByRole("textbox");
+  await choose.click();
+  await expect.element(dialog.getByRole("alert")).toHaveTextContent(REFUSED);
+  await expect.element(choose).toHaveAccessibleDescription(REFUSED);
+  await expect.element(link).not.toHaveAttribute("aria-invalid", "true");
+  await link.fill("x");
+  await expect.element(dialog.getByRole("alert")).not.toBeInTheDocument();
+  await dialog.getByRole("button", { name: "Weiter" }).click();
+  await expect.element(link).toHaveAttribute("aria-invalid", "true");
+  await expect.element(dialog.getByRole("alert")).toHaveTextContent(REFUSED);
+});
+
+it("a name that is taken is spoken", async () => {
+  await open();
+  await dialog.getByRole("textbox").fill("vorher");
+  await expect
+    .element(dialog.getByRole("alert"))
+    .toHaveTextContent("Es gibt schon ein Profil mit diesem Namen.");
+});
+
+it("a refused timetable file says what is wrong with it", async () => {
+  await open();
+  pick({ name: "Kaputt.timetable", text: '[{"name":1}]' });
+  await dialog.getByRole("button", { name: "Dateien hochladen" }).click();
+  await expect
+    .element(page.getByText(/^\[0\]\.repeat: fehlt · \[0\]\.name: /))
+    .toBeVisible();
+});
 
 it("what comes after the dialog was closed does nothing", async () => {
   const { app, server } = await start();
