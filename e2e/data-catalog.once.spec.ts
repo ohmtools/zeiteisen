@@ -363,6 +363,26 @@ test.describe("its mode", () => {
     await expect.poll(() => lpOf(app)).toBe(8);
   });
 
+  test("“Ignorieren” promises no timetables once the device is online again", async ({
+    app,
+    context,
+  }) => {
+    await app.open({
+      profiles: [PLAN_A],
+      raw: { "tt.catalogmode.v1": '"ignore"' },
+    });
+    await app.openPanel("Gruppen");
+    await context.setOffline(true);
+    await app.button("Stundenpläne hinzufügen").first().click();
+    await expect(
+      app.dialog.getByText(/^Noch keine Stundenpläne zur Auswahl/),
+    ).toBeVisible();
+    await expect(app.dialog.getByText("Katalog nicht erreichbar")).toHaveCount(
+      0,
+    );
+    await expect(app.toasts.getByText(/^Du bist offline/)).toHaveCount(0);
+  });
+
   test("a mode the browser refuses to store holds in this tab, which says so", async ({
     app,
     page,

@@ -1,9 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { readIndex } from "~/lib/catalog/entries";
 import { reference } from "../test/reference";
+import { listed } from "./catalog/listing";
 import { runScript, temporaryFolder, writeFiles } from "./testing";
 
 const MODIFIED = new Date("2026-11-30T12:00:00Z");
@@ -83,6 +84,33 @@ describe("the index of a catalog", () => {
       );
     },
   );
+
+  it("leaves out a folder that cannot be read, and only that", () => {
+    const folder = catalogOf({
+      files: {
+        "timetables/a.timetable": "[]",
+        "timetables/EI/b.timetable": "[]",
+        "timetables/WI/c.timetable": "[]",
+      },
+      args: [],
+    });
+    // Root, who may run the tests, reads every folder.
+    const { readdirSync } = fs;
+    vi.spyOn(fs, "readdirSync").mockImplementation(((
+      ...args: Parameters<typeof readdirSync>
+    ) => {
+      if (String(args[0]).endsWith("EI")) throw new Error("EACCES");
+      return readdirSync(...args);
+    }) as typeof readdirSync);
+    onTestFinished(() => void vi.restoreAllMocks());
+    const said: string[] = [];
+    const index = listed(folder, (line) => said.push(line));
+    expect(index?.files.map(({ path }) => path)).toEqual([
+      "timetables/WI/c.timetable",
+      "timetables/a.timetable",
+    ]);
+    expect(said).toContain("skipped timetables/EI: EACCES");
+  });
 
   it("of a folder that is not there is none", () => {
     const folder = path.join(temporaryFolder(), "gone");

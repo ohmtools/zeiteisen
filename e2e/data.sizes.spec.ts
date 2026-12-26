@@ -86,6 +86,18 @@ for (const [name, viewport] of Object.entries(SIZES))
     });
   });
 
+test.describe("on a wide screen", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("the settings are 1000 × 720 px large", async ({ app }) => {
+    await app.open(FULL);
+    await app.openSettings("Allgemein");
+    await expect
+      .poll(() => popup(app, "Einstellungen").boundingBox())
+      .toEqual({ x: 220, y: 90, width: 1000, height: 720 });
+  });
+});
+
 test.describe("on a tablet that is turned", () => {
   test.use({ viewport: { width: 834, height: 1194 } });
 
