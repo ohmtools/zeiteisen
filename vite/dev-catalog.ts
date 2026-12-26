@@ -8,9 +8,9 @@ export const devCatalogPlugin = (): Plugin => ({
   configureServer({ config, middlewares }) {
     const folder = path.join(config.root, "srv/catalog/");
     middlewares.use("/catalog", async (request, response) => {
-      const { pathname } = new URL(request.url!, "http://localhost");
-      const file = path.join(folder, decodeURIComponent(pathname));
       try {
+        const { pathname } = new URL(request.url!, "http://localhost");
+        const file = path.join(folder, decodeURIComponent(pathname));
         if (!file.startsWith(folder)) throw new Error("outside");
         const text = await readFile(file);
         response.setHeader("Content-Type", "application/json");
