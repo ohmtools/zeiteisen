@@ -93,3 +93,43 @@ it("after a revert the next version is one that no commit had", () => {
   expect(version("HEAD")).toBe("1.0.1");
   expect(commit("c")).toBe("1.0.3");
 });
+
+it("a merge gets a version that neither side had, whichever is kept", () => {
+  for (const side of ["--ours", "--theirs"]) {
+    const { git, version, commit } = repository();
+    commit("a");
+    git("branch", "other");
+    commit("b");
+    git("switch", "-q", "other");
+    for (const file of ["c", "d", "e"]) commit(file);
+    expect(version("other")).toBe("1.0.4");
+    git("switch", "-q", "-");
+    expect(git("merge", "-q", "other").isDone, "both raised it").toBe(false);
+    git("checkout", side, "package.json");
+    git("add", "package.json");
+    expect(git("commit", "-qm", "merge").isDone).toBe(true);
+    expect(version("HEAD"), side).toBe("1.0.5");
+  }
+});
+
+it("a merge counts the version that a merge before it has given", () => {
+  const { git, version, commit } = repository();
+  const [first, second, third] = ["first", "second", "third"];
+  for (const branch of [first, second, third]) git("branch", branch);
+  const mergeOf = (branch: string) => {
+    expect(git("merge", "-q", branch).isDone).toBe(false);
+    git("checkout", "--ours", "package.json");
+    git("add", "package.json");
+    git("commit", "-qm", "merge");
+    return version("HEAD");
+  };
+  git("switch", "-q", first);
+  commit("a");
+  commit("b");
+  git("switch", "-q", second);
+  commit("c");
+  expect(mergeOf(first)).toBe("1.0.3");
+  git("switch", "-q", third);
+  commit("d");
+  expect(mergeOf(second)).toBe("1.0.4");
+});

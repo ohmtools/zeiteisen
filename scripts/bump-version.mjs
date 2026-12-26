@@ -87,9 +87,9 @@ const isLater = (one, other) => {
   return at >= 0 && one[at] > other[at];
 };
 
-/** The highest version up to a commit: a revert takes the one of its commit back, which is given out all the same. */
-function highest(base) {
-  const log = ["log", "--format=", "-p", "-U0", base, "--", FILE];
+/** The highest version up to the commits: a revert takes the one of its commit back, which is given out all the same. */
+function highest(commits) {
+  const log = ["log", "--format=", "-p", "-m", "-U0", ...commits, "--", FILE];
   const given = (tryGit(log) ?? "").matchAll(/^\+ {2}"version": "([^"]+)"/gm);
   return [...given]
     .map(([, version]) => patchOf(version))
@@ -102,10 +102,11 @@ if (process.env.SKIP_VERSION_BUMP) process.exit(0);
 const args = gitCommitArgs();
 const isAmend = args.includes("--amend");
 // Git looks only after the hook whether there is anything to commit.
+const merged = tryGit(["rev-parse", "-q", "--verify", "MERGE_HEAD"]);
 const isRefused =
   !isAmend &&
   !args.includes("--allow-empty") &&
-  tryGit(["rev-parse", "-q", "--verify", "MERGE_HEAD"]) === null &&
+  merged === null &&
   tryGit(["diff", "--cached", "--quiet", "HEAD"]) !== null;
 if (isRefused) process.exit(0);
 
@@ -118,15 +119,17 @@ if (isFirstCommit) process.exit(0);
 const old = versionOf(before);
 const staged = versionOf(git(["show", `:${FILE}`]));
 let target = staged;
-if (staged === old) {
-  const parts = patchOf(old);
+const given = [old];
+if (merged) given.push(versionOf(tryGit(["show", `${merged}:${FILE}`])));
+if (given.includes(staged)) {
+  const parts = patchOf(staged);
   if (!parts) {
     console.warn(
-      `bump-version: "${old}" is not major.minor.patch, left alone.`,
+      `bump-version: "${staged}" is not major.minor.patch, left alone.`,
     );
     process.exit(0);
   }
-  const last = highest(base);
+  const last = highest(merged ? [base, merged] : [base]);
   const [major, minor, patch] = isLater(last, parts) ? last : parts;
   target = `${major}.${minor}.${patch + 1}`;
 }
