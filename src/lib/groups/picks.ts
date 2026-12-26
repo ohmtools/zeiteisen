@@ -38,13 +38,17 @@ export function pressedCategory(entries: Kept[], size: number): Kept[] {
 export const switched = (entries: Kept[], place: number, isOn: boolean) =>
   entries.map((entry, i) => (i === place ? { ...entry, isOn } : entry));
 
-/** Of a subject this group alone. What is on in it stays so; if nothing is, it goes on whole. */
+/**
+ * Of a subject's groups this one alone. What is on in it stays so; if nothing is, it goes on whole. Its
+ * classes without a group are for everybody.
+ */
 export function onlyIn(
   entries: Kept[],
   subject: string,
   group: Group | undefined,
 ): Kept[] {
-  const isOf = ({ lesson }: Entry) => subjectKey(lesson) === subject;
+  const isOf = ({ lesson }: Entry) =>
+    lesson.group !== undefined && subjectKey(lesson) === subject;
   const isIn = isInGroup(group);
   const isOnInPart = entries.some(
     (entry) => entry.isOn && isOf(entry) && isIn(entry),

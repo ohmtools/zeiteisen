@@ -2,7 +2,8 @@ import { expect, it } from "vitest";
 
 import { lesson } from "~/lib/model/testing";
 import { remembering } from "./memory";
-import { pressed } from "./picks";
+import { subjectKey } from "./keys";
+import { onlyIn, pressed } from "./picks";
 
 // Whole rows of presses are in `lib/profiles/steps.test.ts`.
 
@@ -20,5 +21,17 @@ it("of two classes that are the same, the one that was on comes back", () => {
   expect(isOn(pressed(remembering(readAnew, off), group))).toEqual([
     false,
     true,
+  ]);
+});
+
+it("“only this one” leaves the subject's classes without a group as they are", () => {
+  const lessons = ["", "", "2.1", "2.2"].map((group) => lesson("X", { group }));
+  const entries = lessons.map((lesson, i) => ({ lesson, isOn: i !== 1 }));
+  const [, , picked] = lessons;
+  expect(isOn(onlyIn(entries, subjectKey(picked), picked.group))).toEqual([
+    true,
+    false,
+    true,
+    false,
   ]);
 });
