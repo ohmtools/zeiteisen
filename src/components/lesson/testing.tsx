@@ -4,6 +4,7 @@ import { AppShell } from "~/components/ohmtools/app-shell";
 import type { CatalogMode } from "~/lib/model/catalog";
 import type { Lesson } from "~/lib/model/lesson";
 import type { Profile, Timetable } from "~/lib/model/profile";
+import { toast } from "~/lib/ohmtools/toasts";
 import { CATALOG_MODE, PROFILES } from "~/lib/storage";
 import { type App, AppContext, createApp } from "~/state/app";
 import { chooseLanguage } from "~/state/language";
@@ -52,6 +53,8 @@ export function renderDialogs(
   press: (app: App) => void,
   mode: CatalogMode = "ignore",
 ): App {
+  // It would lie over the buttons.
+  toast.dismiss();
   localStorage.clear();
   localStorage.setItem(PROFILES.key, PROFILES.write([given]));
   localStorage.setItem(CATALOG_MODE.key, CATALOG_MODE.write(mode));
@@ -73,4 +76,19 @@ export function renderDialogs(
     );
   });
   return app;
+}
+
+/** What `read` finds in every picture, each once, until `stop` */
+export function seenBy<Seen>(read: () => Seen) {
+  const seen = new Set<Seen>();
+  let next = requestAnimationFrame(function look() {
+    seen.add(read());
+    next = requestAnimationFrame(look);
+  });
+  return {
+    stop: () => {
+      cancelAnimationFrame(next);
+      return [...seen];
+    },
+  };
 }
