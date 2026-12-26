@@ -174,3 +174,31 @@ it("the focus goes to a class on another day of a phone, else to the grid", asyn
   focusLesson(app, { timetable: "A", place: 99 });
   expect(document.activeElement).toBe(document.querySelector("[data-grid]"));
 });
+
+it("a finger on a zoomed page moves the page, and goes to no other day", async () => {
+  const app = await open(WEEK, { width: 390, height: 844 });
+  const grid = document.querySelector<HTMLElement>("[data-grid]")!;
+  const swipe = () => {
+    const touch = (type: string, ...at: number[]) => {
+      const touches = at.map((x) => ({ target: grid, clientX: x, clientY: 9 }));
+      grid.dispatchEvent(Object.assign(new Event(type), { touches }));
+    };
+    touch("touchstart", 300);
+    touch("touchmove", 100);
+    touch("touchend");
+    flush();
+  };
+  const zoomTo = (scale: number) => {
+    vi.spyOn(visualViewport!, "scale", "get").mockReturnValue(scale);
+    visualViewport!.dispatchEvent(new Event("resize"));
+    flush();
+  };
+  zoomTo(2);
+  swipe();
+  expect(app.plan.column()).toBe("wednesday");
+  expect(getComputedStyle(grid).touchAction).toBe("manipulation");
+  zoomTo(1);
+  swipe();
+  expect(app.plan.column()).toBe("thursday");
+  expect(getComputedStyle(grid).touchAction).toBe("pan-y pinch-zoom");
+});
