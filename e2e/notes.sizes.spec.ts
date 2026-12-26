@@ -170,6 +170,9 @@ test.describe("the details of a class open beside the notes", () => {
     await notes.expectMarked(4);
     await page.keyboard.press("Escape");
     await expect(details).toHaveCount(0);
+    await expect(notes.text).toBeFocused();
+    await notes.isWritten();
+    await page.keyboard.press("Escape");
     await notes.isRead();
     await page.keyboard.press("Escape");
     await expect(notes.text).toHaveCount(0);

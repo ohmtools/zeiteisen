@@ -15,6 +15,7 @@ import { focusQuietly } from "~/lib/ohmtools/last-used";
 import { createStep, currentStep } from "~/lib/ohmtools/steps";
 import header from "~/lib/texts/header.json";
 import notes from "~/lib/texts/notes.json";
+import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
 import { isCaretIn, showCaret, type Sight, sightOf } from "./caret";
@@ -33,6 +34,7 @@ const FACE =
   "min-h-0 flex-1 resize-none overflow-y-auto rounded-lg border border-transparent px-2.5 py-2 text-base wrap-break-word whitespace-pre-wrap outline-none md:text-sm short:pointer-coarse:text-base";
 
 export function NotesText(props: { writer: Writer }) {
+  const { open } = useApp();
   const { notes } = useLater();
   const { isWriting, write } = props.writer;
   const step = createStep();
@@ -108,6 +110,8 @@ export function NotesText(props: { writer: Writer }) {
     // 229: it belongs to the list of an input method.
     if (event.key !== "Escape" || event.isComposing || event.keyCode === 229)
       return;
+    // It closes what lies over the notes, and the text goes on.
+    if (open.popup()) return;
     // The next one closes the panel.
     event.preventDefault();
     if (currentStep() === "wide") focusGrid();

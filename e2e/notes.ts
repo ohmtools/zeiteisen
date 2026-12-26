@@ -73,6 +73,10 @@ export class Notes {
     await expect(this.text).toHaveJSProperty("tagName", "DIV");
   }
 
+  async isWritten() {
+    await expect(this.text).toHaveJSProperty("tagName", "TEXTAREA");
+  }
+
   /** Writes at the end of the text. */
   async write(text = "") {
     const { width, height } = (await this.text.boundingBox())!;
