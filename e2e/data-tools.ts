@@ -13,6 +13,7 @@ import {
   type Stored,
   type Subject,
 } from "./data";
+import { openProfiles } from "./groups";
 
 export const PLAN_A = profile("Plan A", [BEI3]);
 
@@ -43,10 +44,6 @@ export async function storedJson(app: App, key: string): Promise<unknown> {
   const text = await app.stored(key);
   return text === null ? null : JSON.parse(text);
 }
-
-/** Every key of the app with its text */
-export const storedTexts = (page: Page): Promise<Record<string, string>> =>
-  page.evaluate(() => ({ ...localStorage }));
 
 /** From now on, until the page is loaded again, the browser refuses to write or remove these keys. */
 export const refuse = (
@@ -86,20 +83,30 @@ export const leaveRoom = (page: Page, characters: number) =>
     };
   }, characters);
 
-/** What lies in the catalog from now on; `null`: it does not answer. */
-export const serve = (
+/** What the catalog answers from now on to each path; `undefined`: there is nothing. */
+export const answer = (
   context: BrowserContext,
-  files: CatalogFiles | null,
+  jsonAt: (path: string) => unknown,
   at = "**/catalog/**",
 ) =>
   context.route(at, (route) => {
     const { pathname } = new URL(route.request().url());
     const path = decodeURIComponent(pathname).replace(/^.*?\/catalog\//, "");
-    const json = files && served(files)[path];
-    return json
-      ? route.fulfill({ json, headers: { "Access-Control-Allow-Origin": "*" } })
-      : route.fulfill({ status: 404 });
+    const json = jsonAt(path);
+    return json === undefined
+      ? route.fulfill({ status: 404 })
+      : route.fulfill({
+          json,
+          headers: { "Access-Control-Allow-Origin": "*" },
+        });
   });
+
+/** What lies in the catalog from now on; `null`: it does not answer. */
+export const serve = (
+  context: BrowserContext,
+  files: CatalogFiles | null,
+  at?: string,
+) => answer(context, (path) => (files ? served(files)[path] : undefined), at);
 
 /** The moment the app has kept what the catalog holds */
 export const catalogRead = (app: App, path = "locations.json") =>
@@ -157,15 +164,10 @@ export const linkTo = (...timetables: Subject[][]) =>
     .map((subjects) => `t=${hashOf(subjects)}`)
     .join("&")}`;
 
-export const openProfileMenu = async (app: App, active: string) => {
-  await app.press(app.button(`${active}: Profil wechseln und exportieren`));
-  await expect(popup(app, "Profile")).toBeVisible();
-};
-
 export const importDialog = (app: App) => popup(app, "Profil importieren");
 
 export const openImport = async (app: App, active: string) => {
-  await openProfileMenu(app, active);
+  await openProfiles(app, active);
   await app.press(app.button("Importieren…"));
   await expect(importDialog(app)).toBeVisible();
 };

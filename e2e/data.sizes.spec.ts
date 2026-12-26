@@ -1,13 +1,7 @@
 import { expect, test } from "./app";
 import { profile, subject, timetable } from "./data";
-import {
-  FULL,
-  linkTo,
-  importDialog,
-  openImport,
-  openProfileMenu,
-  popup,
-} from "./data-tools";
+import { FULL, linkTo, importDialog, openImport, popup } from "./data-tools";
+import { openProfiles } from "./groups";
 
 const LONG = "Ein-sehr-langer-Name-ohne-Leerzeichen-".repeat(3);
 const SIZES = {
@@ -51,7 +45,7 @@ for (const [name, viewport] of Object.entries(SIZES))
         timetable(`${LONG}${i}`, [subject(`F${i}`, {})]),
       );
       await app.open({ profiles: [profile("Plan A", many)] });
-      await openProfileMenu(app, "Plan A");
+      await openProfiles(app, "Plan A");
       await app
         .button("Link", app.page.getByRole("group", { name: "Export" }))
         .click();

@@ -1,9 +1,11 @@
 import type { App } from "./app";
 import { subject, weekly, type Subject } from "./data";
 
-/** The week the bar names, as a screen reader says it: "Diese Woche KW 43 …" */
-export const weekButton = (app: App, text: string | RegExp) =>
-  app.page.getByRole("button", { name: text }).filter({ hasText: /KW \d/ });
+/** The button that names the week and opens the calendar, by its number or by what it says: "Diese Woche KW 43 …" */
+export const weekButton = (app: App, week: number | RegExp) =>
+  app.button(
+    typeof week === "number" ? new RegExp(`(KW|CW) ${week}\\b`) : week,
+  );
 
 /** The app comes back from the background at another time. */
 export async function comeBackAt(app: App, now: string) {

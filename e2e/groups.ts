@@ -120,8 +120,9 @@ export const panel = (app: App) => {
     .or(app.page.getByRole("dialog", { name }));
 };
 
-/** The focus is on something in there, or on it */
+/** Whether the focus is on something in there, or on it */
+export const hasFocusIn = (place: Locator) =>
+  place.evaluate((one) => one.contains(document.activeElement));
+
 export const expectFocusIn = (within: Locator) =>
-  expect
-    .poll(() => within.evaluate((one) => one.contains(document.activeElement)))
-    .toBe(true);
+  expect.poll(() => hasFocusIn(within)).toBe(true);

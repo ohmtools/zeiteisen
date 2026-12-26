@@ -7,7 +7,8 @@ import {
   timetable,
   type Profile,
 } from "./data";
-import { importDialog, openImport, openProfileMenu, popup } from "./data-tools";
+import { importDialog, openImport, popup } from "./data-tools";
+import { openProfiles } from "./groups";
 
 const origin = { kind: "catalog", path: "EI/BEI3.timetable" } as const;
 const SHARED = profile("Plan A", [
@@ -39,7 +40,7 @@ test("a copied link, pasted, brings the timetables with the same classes chosen"
   page,
 }) => {
   await app.open({ profiles: [SHARED] });
-  await openProfileMenu(app, "Plan A");
+  await openProfiles(app, "Plan A");
   await app.press(app.button("Link", exports(app)));
   await expect(app.toasts.getByText("Link kopiert.")).toBeVisible();
   await expect(app.button("Kopiert")).toBeVisible();
@@ -71,7 +72,7 @@ test("a profile goes out as a file and comes back beside the first", async ({
   app,
 }) => {
   await app.open({ profiles: [SHARED] });
-  await openProfileMenu(app, "Plan A");
+  await openProfiles(app, "Plan A");
   const file = await app.download(app.button(".profile"));
   expect(file.name).toBe("Plan A.profile");
   await app.page.keyboard.press("Escape");
@@ -89,7 +90,7 @@ test("a timetable that a link cannot bring is offered as a file, and the link co
   await app.open({
     profiles: [profile("Plan A", [timetable("Eigener", SUBJECTS.slice(2))])],
   });
-  await openProfileMenu(app, "Plan A");
+  await openProfiles(app, "Plan A");
   await app.press(app.button("Link", exports(app)));
   const warning = popup(app, "Diese Stundenpläne mitschicken");
   const file = await app.download(app.button(".timetable", warning));

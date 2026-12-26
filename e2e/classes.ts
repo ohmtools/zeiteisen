@@ -2,6 +2,8 @@ import type { Locator } from "@playwright/test";
 
 import { expect, type App } from "./app";
 import type { Origin, Subject, Timetable } from "./data";
+import { popup } from "./data-tools";
+import { storedProfiles } from "./groups";
 
 export const FROM_CATALOG: Origin = {
   kind: "catalog",
@@ -72,10 +74,7 @@ export class Editor {
 
   /** A box that asks, on the phone a drawer */
   asks(name: string) {
-    const { page } = this.app;
-    return page
-      .getByRole("alertdialog", { name, exact: true })
-      .or(page.getByRole("dialog", { name, exact: true }));
+    return popup(this.app, name);
   }
 
   async answer(question: string, answer: string) {
@@ -166,7 +165,7 @@ export class Editor {
 
 /** The timetables of the first profile, as they are stored */
 export const storedTimetables = async (app: App): Promise<Timetable[]> =>
-  JSON.parse((await app.stored("tt.profiles.v1"))!)[0].timetables;
+  (await storedProfiles(app))[0].timetables;
 
 export const storedClasses = async (
   app: App,
@@ -180,6 +179,3 @@ export const isInSight = (target: Locator) =>
     const at = document.elementFromPoint(left + width / 2, top + height / 2);
     return at !== null && (element.contains(at) || at.contains(element));
   });
-
-export const hasFocusIn = (place: Locator) =>
-  place.evaluate((one) => one.contains(document.activeElement));

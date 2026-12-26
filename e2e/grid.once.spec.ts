@@ -9,16 +9,8 @@ import {
   timetable,
   weekly,
 } from "./data";
-import {
-  comeBackAt,
-  CROWDED,
-  details,
-  FULL_CLASS,
-  HALVES,
-  OTHERS,
-  plan,
-  weekButton,
-} from "./grid";
+import { CROWDED, details, FULL_CLASS, HALVES, OTHERS, plan } from "./grid";
+import { comeBackAt, weekButton } from "./time";
 
 test.use(WITHOUT_MOTION);
 
@@ -201,11 +193,11 @@ test("“on now” begins with the first minute and is gone with the last", asyn
   await app.block("PHY").click();
   const running = details(app).getByText("läuft gerade");
   await expect(running).toBeVisible();
-  await comeBackAt(app.page, "2026-10-21T10:30:00+02:00");
+  await comeBackAt(app, "2026-10-21T10:30:00+02:00");
   await expect(running).toHaveCount(0);
-  await comeBackAt(app.page, "2026-10-21T09:00:00+02:00");
+  await comeBackAt(app, "2026-10-21T09:00:00+02:00");
   await expect(running).toBeVisible();
-  await comeBackAt(app.page, "2026-10-21T08:59:00+02:00");
+  await comeBackAt(app, "2026-10-21T08:59:00+02:00");
   await expect(running).toHaveCount(0);
 });
 

@@ -8,8 +8,8 @@ import {
   PLAN_A,
   popup,
   refuse,
-  storedTexts,
 } from "./data-tools";
+import { storage } from "./start";
 
 const PARTS = {
   Profile: ["tt.profiles.v1", "tt.active.v1"],
@@ -72,7 +72,7 @@ for (const [part, keys] of Object.entries(PARTS))
     await app.button("Löschen", dialog(app)).click();
     await loaded;
     await expect(page.getByRole("main")).toBeVisible();
-    const left = await storedTexts(page);
+    const left = await storage(page);
     for (const [key, text] of Object.entries(EVERYTHING))
       if (key === "tt.profiles.v1" && part !== "Profile")
         expect(JSON.parse(left[key])).toEqual([PLAN_A]);
@@ -102,7 +102,7 @@ test("everything chosen empties the storage, also of what no part names", async 
   await expect(
     page.getByRole("heading", { name: "Willkommen bei Zeiteisen" }),
   ).toBeVisible();
-  const left = await storedTexts(page);
+  const left = await storage(page);
   expect(left["tt.other"]).toBeUndefined();
   expect(left["tt.width.notes.v1"]).toBeUndefined();
   expect(JSON.stringify(left)).not.toContain("Übungsblatt");
@@ -118,14 +118,14 @@ test("a browser that refuses to delete is named, and all of it stays", async ({
   );
   await app.open(STORED);
   await choose(app, "Profile", "Notizen");
-  const before = await storedTexts(page);
+  const before = await storage(page);
   await refuse(page, { remove: ["tt.notes.v1"] });
   await app.button("Löschen", dialog(app)).click();
   await expect(
     app.toasts.getByText("Dein Browser hat das Löschen abgelehnt."),
   ).toBeVisible();
   await expect(app.block("PHY SU")).toBeVisible();
-  expect(await storedTexts(page)).toEqual(before);
+  expect(await storage(page)).toEqual(before);
 });
 
 test("a refused deletion reloads nothing and leaves the choice standing", async ({

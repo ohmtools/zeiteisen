@@ -14,8 +14,8 @@ import {
   RIGHT,
   shownDay,
   swipe,
-  weekButton,
 } from "./grid";
+import { weekButton } from "./time";
 
 test.use(WITHOUT_MOTION);
 

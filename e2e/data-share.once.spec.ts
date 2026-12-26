@@ -10,7 +10,8 @@ import {
   type Profile,
   type Stored,
 } from "./data";
-import { MISSING, openProfileMenu, PLAN_A, popup, serve } from "./data-tools";
+import { MISSING, PLAN_A, popup, serve } from "./data-tools";
+import { openProfiles } from "./groups";
 
 const origin = { kind: "catalog", path: "EI/BEI3.timetable" } as const;
 const FROM_CATALOG = timetable("BEI3", SUBJECTS, { origin });
@@ -28,7 +29,7 @@ const toast = (app: App, text: string | RegExp) =>
 
 const open = async (app: App, one: Profile, stored: Stored = {}) => {
   await app.open({ profiles: [one, profile("Andere")], ...stored });
-  await openProfileMenu(app, one.name);
+  await openProfiles(app, one.name);
 };
 
 test.use({ catalog: CATALOG });
@@ -87,7 +88,7 @@ test.describe("the link", () => {
       profiles: [profile("Leer"), profile("Plan A", [MINE])],
       active: "Leer",
     });
-    await openProfileMenu(app, "Leer");
+    await openProfiles(app, "Leer");
     await expect(link(app)).toBeDisabled();
     await expect(file(app)).toBeEnabled();
   });

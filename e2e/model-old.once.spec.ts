@@ -8,9 +8,10 @@ import {
   timetable,
   type Profile,
 } from "./data";
-import { catalogRead, storedTexts } from "./data-tools";
+import { catalogRead } from "./data-tools";
 import { openProfiles, storedProfiles } from "./groups";
 import { expectStored, reference } from "./model";
+import { storage } from "./start";
 
 // Whole storages as released versions left them. Who has one goes on without noticing anything.
 
@@ -42,7 +43,7 @@ const kept = ({
   ...texts
 }: Texts) => texts;
 
-for (const [what, storage, catalog] of [
+for (const [what, texts, catalog] of [
   ["v2.3.0, with a link imported", LINK, CATALOG],
   ["v2.3.0, with something of everything", USED, REFUSED],
   ["the first release", FIRST_RELEASE, REFUSED],
@@ -55,7 +56,7 @@ for (const [what, storage, catalog] of [
       app,
       page,
     }) => {
-      await open(app, storage);
+      await open(app, texts);
       for (const start of ["first", "second"]) {
         await test.step(`${start} start`, async () => {
           await expect(profileMenu(app, "Profil 2")).toBeVisible();
@@ -66,7 +67,7 @@ for (const [what, storage, catalog] of [
           await app.openPanel("Gruppen");
           await catalogRead(app);
           await expect(offer(app)).toHaveCount(0);
-          expect(kept(await storedTexts(page))).toEqual(kept(storage));
+          expect(kept(await storage(page))).toEqual(kept(texts));
           await page.reload();
         });
       }
@@ -85,7 +86,7 @@ test.describe("a storage of v2.3.0", () => {
       page.getByRole("heading", { name: "Willkommen bei Zeiteisen" }),
     ).toBeVisible();
     await catalogRead(app);
-    expect(kept(await storedTexts(page))).toEqual(kept(FIRST_VISIT));
+    expect(kept(await storage(page))).toEqual(kept(FIRST_VISIT));
   });
 
   test("gives the notes back, and goes on with them", async ({ app, page }) => {

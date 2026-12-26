@@ -1,10 +1,10 @@
 import type { Page } from "@playwright/test";
 
 import { expect, test as base, WITHOUT_MOTION } from "./app";
-import { Editor, hasFocusIn, isInSight, REPEATS } from "./classes";
+import { Editor, isInSight, REPEATS } from "./classes";
 import { BEI3, dated, profile, subject, timetable, weekly } from "./data";
 import { details, expectInWindow, resting } from "./grid";
-import { panel } from "./groups";
+import { expectFocusIn, hasFocusIn, panel } from "./groups";
 
 const test = base.extend<{ editor: Editor }>({
   editor: async ({ app }, provide) => provide(new Editor(app)),
@@ -274,6 +274,6 @@ test.describe("details of a class on a screen that is turned", () => {
       await expect(page.getByRole("dialog", { name: /^Termin/ })).toHaveCount(
         0,
       );
-      await expect.poll(() => hasFocusIn(panel(app))).toBe(true);
+      await expectFocusIn(panel(app));
     });
 });

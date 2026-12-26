@@ -1,7 +1,6 @@
 import { expect, test, WITHOUT_MOTION, type App } from "./app";
 import { profile, subject, SUBJECTS, timetable, type Subject } from "./data";
-import { openProfileMenu } from "./data-tools";
-import { storedProfiles } from "./groups";
+import { openProfiles, storedProfiles } from "./groups";
 
 test.use(WITHOUT_MOTION);
 
@@ -19,7 +18,7 @@ for (const [name, saved] of [
 ])
   test(`"${name}" is saved as "${saved}", unchanged`, async ({ app }) => {
     await app.open({ profiles: [profile(name, [timetable(name, PLAIN)])] });
-    await openProfileMenu(app, name);
+    await openProfiles(app, name);
     const out = await app.download(app.button(".profile"));
     expect(out.name).toBe(`${saved}.profile`);
     const [plan] = await storedProfiles(app);

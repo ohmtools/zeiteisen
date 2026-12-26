@@ -137,20 +137,8 @@ export const dayBar = (page: Page) =>
 export const shownDay = (page: Page) =>
   dayBar(page).getByRole("tab", { selected: true });
 
-/** The button that names the week and opens the calendar */
-export const weekButton = (app: App, number: number) =>
-  app.button(new RegExp(`(KW|CW) ${number}\\b`));
-
 export const details = (app: App) =>
   app.page.getByRole("dialog", { name: "Termin", exact: true });
-
-/** The clock goes on, and the app is looked at again */
-export async function comeBackAt(page: Page, time: string) {
-  await page.clock.setFixedTime(time);
-  await page.evaluate(() =>
-    document.dispatchEvent(new Event("visibilitychange")),
-  );
-}
 
 export const expectNoScrolling = async (page: Page) =>
   expect(

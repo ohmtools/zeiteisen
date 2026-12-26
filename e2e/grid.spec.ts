@@ -1,14 +1,7 @@
 import { expect, test, WITHOUT_MOTION } from "./app";
 import { BEI3, profile, subject, weekly } from "./data";
-import {
-  comeBackAt,
-  details,
-  hour,
-  hourHeight,
-  plan,
-  resting,
-  weekButton,
-} from "./grid";
+import { details, hour, hourHeight, plan, resting } from "./grid";
+import { comeBackAt, weekButton } from "./time";
 
 test.use(WITHOUT_MOTION);
 
@@ -216,11 +209,10 @@ test("an all-day event opens the list of its days, and has the focus back after"
 
 test("the grid goes on with the clock when the app is looked at again", async ({
   app,
-  page,
 }) => {
   await app.open({ profiles: PLAN_A });
   await expect(weekButton(app, 43)).toBeVisible();
-  await comeBackAt(page, "2026-10-26T08:30:00+01:00");
+  await comeBackAt(app, "2026-10-26T08:30:00+01:00");
   await expect(weekButton(app, 44)).toBeVisible();
   await expect(app.block("MA3 SU")).toBeVisible();
 });

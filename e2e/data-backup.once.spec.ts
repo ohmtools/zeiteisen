@@ -12,8 +12,8 @@ import {
   refuse,
   section,
   storedJson,
-  storedTexts,
 } from "./data-tools";
+import { storage } from "./start";
 
 const KEYS = [
   "tt.profiles.v1",
@@ -147,7 +147,7 @@ test("a file that is no whole backup is refused before any question", async ({
   await app.open(FULL);
   await catalogRead(app).catch(() => {});
   await app.openSettings("Sicherung");
-  const before = await storedTexts(page);
+  const before = await storage(page);
   for (const [which, content] of Object.entries(BROKEN)) {
     await test.step(which, async () => {
       await choose(app, content);
@@ -156,7 +156,7 @@ test("a file that is no whole backup is refused before any question", async ({
       );
       await expect(message.first()).toBeVisible();
       await expect(question(app)).toHaveCount(0);
-      expect(await storedTexts(page)).toEqual(before);
+      expect(await storage(page)).toEqual(before);
     });
   }
 });
@@ -191,14 +191,14 @@ test("whichever part the browser refuses, all of the data stays as it was", asyn
     await test.step(key, async () => {
       await app.open(FULL);
       await app.openSettings("Sicherung");
-      const { "tt.catalog.v1": _, ...before } = await storedTexts(page);
+      const { "tt.catalog.v1": _, ...before } = await storage(page);
       await refuse(page, { write: [key] });
       await choose(app, OTHER);
       await app.button("Laden und ersetzen").click();
       await expect(
         app.toasts.getByText(/Es wurde nichts geändert/),
       ).toBeVisible();
-      const { "tt.catalog.v1": __, ...after } = await storedTexts(page);
+      const { "tt.catalog.v1": __, ...after } = await storage(page);
       expect(after).toEqual(before);
     });
 });

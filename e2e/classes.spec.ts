@@ -2,7 +2,6 @@ import { expect, test as base, WITHOUT_MOTION, type App } from "./app";
 import {
   Editor,
   FROM_CATALOG,
-  hasFocusIn,
   isInSight,
   REPEATS,
   storedClasses,
@@ -17,7 +16,7 @@ import {
   weekly,
 } from "./data";
 import { details } from "./grid";
-import { panel } from "./groups";
+import { expectFocusIn, hasFocusIn, panel } from "./groups";
 
 const test = base.extend<{ editor: Editor }>({
   editor: async ({ app }, provide) => provide(new Editor(app)),
@@ -284,7 +283,7 @@ test("a class that goes to another day takes the focus along, a deleted one leav
   await editor.press("Termin löschen");
   await editor.expectClosed();
   await expect(app.block("PHY SU")).toHaveCount(0);
-  await expect.poll(() => hasFocusIn(app.grid)).toBe(true);
+  await expectFocusIn(app.grid);
 });
 
 test.describe("closed, the dialog of an update gives the focus back", () => {
@@ -457,7 +456,7 @@ test("the details of a class switched off keep what they say as they close", asy
   await expect(details(app)).toHaveCount(0);
   expect(await said.evaluate((all) => [...all])).toEqual(["PHY"]);
   await expect(app.block("PHY SU")).toHaveCount(0);
-  await expect.poll(() => hasFocusIn(app.grid)).toBe(true);
+  await expectFocusIn(app.grid);
 });
 
 test.describe("an update of long names", () => {

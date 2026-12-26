@@ -2,14 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 
 import { expect, test } from "./app";
 import { CATALOG } from "./data";
-import {
-  FULL,
-  PLAN_A,
-  popup,
-  refuse,
-  section,
-  storedTexts,
-} from "./data-tools";
+import { FULL, PLAN_A, popup, refuse, section } from "./data-tools";
+import { storage } from "./start";
 
 test.use({ catalog: CATALOG });
 
@@ -144,7 +138,7 @@ test("opening every section and dialog changes nothing stored, and axe finds not
 }) => {
   await app.open(FULL);
   await expect.poll(() => app.stored("tt.catalog.v1")).toContain("BEI5");
-  const before = await storedTexts(page);
+  const before = await storage(page);
   // Until it stands: a popup that is still fading in has too little contrast.
   const check = (where: string) =>
     expect(async () => {
@@ -175,5 +169,5 @@ test("opening every section and dialog changes nothing stored, and axe finds not
     await app.button(leave, app.dialog.last()).first().click();
     await expect(app.dialog).toHaveCount(1);
   }
-  expect(await storedTexts(page)).toEqual(before);
+  expect(await storage(page)).toEqual(before);
 });

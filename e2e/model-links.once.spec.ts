@@ -1,7 +1,7 @@
 import { expect, test, WITHOUT_MOTION, type App } from "./app";
 import { profile, type Profile, type Subject, type Timetable } from "./data";
-import { importDialog, openProfileMenu, serve } from "./data-tools";
-import { storedProfiles } from "./groups";
+import { importDialog, serve } from "./data-tools";
+import { openProfiles, storedProfiles } from "./groups";
 import { reference, serveRaw } from "./model";
 
 // Links go round for years: what a version copies, every later one has to open.
@@ -50,7 +50,7 @@ test.describe("the link that is copied", () => {
       await expect
         .poll(() => app.stored("tt.catalog.v1"), "the catalog was read")
         .toContain('"kind":"timetables"');
-      await openProfileMenu(app, given.name);
+      await openProfiles(app, given.name);
       await app
         .button("Link", page.getByRole("group", { name: "Export" }))
         .click();

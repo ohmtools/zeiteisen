@@ -7,8 +7,8 @@ import {
   leaveRoom,
   PLAN_A,
   popup,
-  storedTexts,
 } from "./data-tools";
+import { storage } from "./start";
 
 const NEW = {
   ...FULL_BACKUP,
@@ -50,7 +50,7 @@ test("a backup that does not fit into the storage changes nothing and says so", 
   await app.open(FULL);
   await expect(app.block("PHY SU")).toBeVisible();
   await expect.poll(() => app.stored("tt.catalog.v1")).not.toBeNull();
-  const before = await storedTexts(page);
+  const before = await storage(page);
   await leaveRoom(page, 500);
   await app.openSettings("Sicherung");
   await app.upload(
@@ -64,7 +64,7 @@ test("a backup that does not fit into the storage changes nothing and says so", 
     ),
   ).toBeVisible();
   await expect(popup(app, "Sicherung laden?")).toHaveCount(0);
-  expect(await storedTexts(page)).toEqual(before);
+  expect(await storage(page)).toEqual(before);
   await page.reload();
   await expect(app.block("PHY SU")).toBeVisible();
 });
