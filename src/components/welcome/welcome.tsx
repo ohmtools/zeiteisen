@@ -13,6 +13,12 @@ const RISES = `${COMES} starting:translate-y-2`;
 export function Welcome() {
   const app = useApp();
   const { open, profiles } = app;
+  /** Pressed again before its code is there, it is the same press. */
+  let adding: Promise<void> | undefined;
+  const addEmpty = async () => {
+    const { addEmptyTimetable } = await import("./empty-timetable");
+    addEmptyTimetable(app);
+  };
   return (
     <div class="flex flex-1 items-center justify-center p-4">
       <div class="flex w-full max-w-sm flex-col items-center gap-6 text-center">
@@ -44,9 +50,8 @@ export function Welcome() {
             {text("welcomeImport")}
           </FirstButton>
           <FirstButton
-            onClick={async () => {
-              const { addEmptyTimetable } = await import("./empty-timetable");
-              addEmptyTimetable(app);
+            onClick={() => {
+              adding ??= addEmpty().finally(() => (adding = undefined));
             }}
           >
             {text("welcomeEmpty")}

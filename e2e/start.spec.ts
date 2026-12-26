@@ -107,6 +107,24 @@ test("a press that comes before the rest is not lost", async ({
   await expect(page.getByRole("heading", { name: "BEI3" })).toBeVisible();
 });
 
+test("pressed twice before the rest is there, the welcome adds one timetable", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  site.hold(await lateParts(site));
+  await page.goto(site.url, { waitUntil: "commit" });
+  const empty = app.button("Leeren Stundenplan anlegen");
+  await app.press(empty);
+  await app.press(empty);
+  site.release();
+  await expect(empty).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /^Neuer/ })).toHaveText([
+    "Neuer Stundenplan",
+  ]);
+});
+
 test("nor is the key of the notes", async ({ app, page, baseURL }) => {
   test.skip(app.phone, "it has no keys");
   await using site = await Site.start(baseURL!);
