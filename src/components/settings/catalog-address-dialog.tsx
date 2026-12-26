@@ -1,4 +1,4 @@
-import { createSignal, createUniqueId } from "solid-js";
+import { createSignal, createUniqueId, untrack } from "solid-js";
 
 import type { PopupProps } from "~/components/late-popup";
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
@@ -22,7 +22,7 @@ export function CatalogAddressDialog(props: PopupProps<"catalogAddress">) {
   const formId = createUniqueId();
   let field: HTMLInputElement | undefined;
   const inUse = () => catalog.ownAddress();
-  const [typed, setTyped] = createSignal(() => inUse() ?? "");
+  const [typed, setTyped] = createSignal(untrack(inUse) ?? "");
   /** `null`: the app's catalog; `undefined`: no address that will do */
   const address = () => {
     const text = typed().trim();

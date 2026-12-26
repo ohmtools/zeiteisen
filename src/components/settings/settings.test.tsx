@@ -5,7 +5,7 @@ import { page } from "vitest/browser";
 import { renderApp } from "~/components/testing";
 import { backupIn } from "~/lib/files/backup";
 import { CATALOG_URL, DEGREES } from "~/lib/storage";
-import { createServer, refuse } from "~/state/catalog.testing";
+import { byAnotherTab, createServer, refuse } from "~/state/catalog.testing";
 import { chooseLanguage } from "~/state/language";
 import { Settings } from "./settings";
 
@@ -67,6 +67,16 @@ it("an address of a catalog that could be stored once and does not do any more i
     .toHaveTextContent(
       "Gib eine vollständige Adresse ein, die mit https:// beginnt, ohne „?“, „#“ und Zugangsdaten. http:// geht nur für diesen Computer (localhost oder 127.0.0.1).",
     );
+});
+
+it("an address that is being typed stays when another tab stores one", async () => {
+  const app = start();
+  app.open.settings.show("catalog");
+  await button(/^Katalog-URL…/).click();
+  const field = dialog("Katalog-URL").getByLabelText("URL");
+  await field.fill("https://example.org/ha");
+  byAnotherTab(CATALOG_URL, "https://example.net/catalog/")();
+  await expect.element(field).toHaveValue("https://example.org/ha");
 });
 
 it("the dialog for the names says while it moves out what it said before", async () => {
