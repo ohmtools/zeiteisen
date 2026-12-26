@@ -11,7 +11,7 @@ export function dataLines(
   const entries = open?.timetables.flatMap(({ entries }) => entries) ?? [];
   const counts = [
     `${open?.timetables.length ?? 0} timetables`,
-    `${entries.length} subjects`,
+    `${entries.length} classes`,
     `${entries.filter(({ isOn }) => isOn).length} enabled`,
     ...(open?.isLocked ? ["locked"] : []),
   ];

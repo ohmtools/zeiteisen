@@ -50,7 +50,7 @@ it("counts, and names nothing of the user's", () => {
   const lines = dataLines(backup, catalog, "https://catalog.example.org/");
   expect(lines).toEqual([
     "profiles: 2",
-    "active profile: 1 timetables, 2 subjects, 1 enabled, locked",
+    "active profile: 1 timetables, 2 classes, 1 enabled, locked",
     "catalog: auto, https://catalog.example.org/",
     "catalog on this device: 0 files listed, generated 2026-10-05, 1 files kept",
   ]);
@@ -61,7 +61,7 @@ it("says as much of a device that holds nothing", () => {
   const backup = backupIn(() => null);
   expect(dataLines(backup, NO_CATALOG, null)).toEqual([
     "profiles: 0",
-    "active profile: 0 timetables, 0 subjects, 0 enabled",
+    "active profile: 0 timetables, 0 classes, 0 enabled",
     "catalog: auto, built-in URL",
     "catalog on this device: no index, 0 files kept",
   ]);

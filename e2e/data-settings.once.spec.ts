@@ -118,7 +118,7 @@ test("the debug info counts, but names nothing of the user's", async ({
     /^## Storage$/m,
     /^ {2}tt\.profiles\.v1: [\d.]+ KB$/m,
     /^ {2}profiles: 2$/m,
-    /^ {2}active profile: 1 timetables, 7 subjects, 7 enabled$/m,
+    /^ {2}active profile: 1 timetables, 7 classes, 7 enabled$/m,
     /^ {2}catalog: freeze, built-in URL$/m,
   ])
     expect(report).toMatch(line);
