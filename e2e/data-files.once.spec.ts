@@ -29,6 +29,8 @@ const openFiles = async (app: App, stored: Stored = {}) => {
 const toast = (app: App, text: string | RegExp) =>
   expect(app.toasts.getByText(text)).toBeVisible();
 
+const load = (app: App) => app.button("Studiengänge laden…");
+
 test.use({ catalog: CATALOG });
 
 test.describe("dates", () => {
@@ -271,7 +273,6 @@ test("while the catalog is ignored there is no way back to its files, but to ano
 });
 
 test.describe("degree programs", () => {
-  const load = (app: App) => app.button("Studiengänge laden…");
   const confirm = (app: App) => app.button("Laden", app.dialog.last());
   const names = (app: App) =>
     app.page.getByRole("dialog", { name: "Namen deiner Studiengänge" });
@@ -466,6 +467,39 @@ test.describe("a browser that refuses to store", () => {
     });
     expect(await app.stored("tt.locations.v1")).toBeNull();
     expect(await storedJson(app, "tt.dates.v1")).toEqual(DATES);
+  });
+
+  test("such a file stays when another tab stores something else, and goes when it stores the same", async ({
+    app,
+    page,
+    context,
+  }) => {
+    await openFiles(app);
+    await catalogRead(app);
+    await refuse(page, { write: ["*"] });
+    await app.upload(
+      app.button("Standorte laden…"),
+      file("orte.json", LOCATIONS),
+    );
+    await toast(app, REFUSED);
+
+    const other = app.inTab(await context.newPage());
+    await other.page.goto("/");
+    await other.openSettings("Eigene Dateien");
+    await other.upload(load(other), file("B-X.degree", DEGREE));
+    await other.button("Laden", other.dialog.last()).click();
+    await expect(app.button("Eigene Studiengänge entfernen…")).toBeVisible();
+    await expect(app.button(LOCATIONS_ROW)).toBeVisible();
+
+    const theirs = { locations: [{ code: "WE", name: "Wassertor" }] };
+    await other.upload(
+      other.button("Standorte laden…"),
+      file("orte.json", theirs),
+    );
+    await toast(other, "Standorte geladen.");
+    await section(app, "Sicherung");
+    const backup = await app.download(app.button("Sicherung speichern"));
+    expect(JSON.parse(backup.text).locations).toEqual(theirs);
   });
 
   test("own dates are stored with the note that they are, or not at all", async ({

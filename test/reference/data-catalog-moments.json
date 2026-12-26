@@ -1,0 +1,18 @@
+{
+  "about": "When the catalog is read, in seconds after the app was opened. `answer`: the running read ends, well or not; `visible`: the app comes to the front; `timer`: every five minutes, only while it is visible; `online`: the connection is back; `dialog`: the timetable picker or the import opens, or \"try again\" is pressed; `setting`: another mode or address, here or in another tab",
+  "cases": [
+    {"name":"only opened","given":{"mode":"auto","events":[{"seconds":1,"event":"answer"}]},"expected":[0]},
+    {"name":"back within a minute","given":{"mode":"auto","events":[{"seconds":1,"event":"answer"},{"seconds":59,"event":"visible"}]},"expected":[0]},
+    {"name":"back after exactly a minute","given":{"mode":"auto","events":[{"seconds":1,"event":"answer"},{"seconds":60,"event":"visible"}]},"expected":[0,60]},
+    {"name":"back twice","given":{"mode":"auto","events":[{"seconds":1,"event":"answer"},{"seconds":70,"event":"visible"},{"seconds":71,"event":"answer"},{"seconds":100,"event":"visible"}]},"expected":[0,70]},
+    {"name":"five minutes in front","given":{"mode":"auto","events":[{"seconds":1,"event":"answer"},{"seconds":300,"event":"timer"},{"seconds":301,"event":"answer"},{"seconds":600,"event":"timer"}]},"expected":[0,300,600]},
+    {"name":"the timer soon after coming back","given":{"mode":"auto","events":[{"seconds":1,"event":"answer"},{"seconds":290,"event":"visible"},{"seconds":291,"event":"answer"},{"seconds":300,"event":"timer"}]},"expected":[0,290]},
+    {"name":"a read under way: nothing starts a second one","given":{"mode":"auto","events":[{"seconds":2,"event":"online"},{"seconds":3,"event":"dialog"},{"seconds":70,"event":"visible"}]},"expected":[0]},
+    {"name":"online again at once","given":{"mode":"auto","events":[{"seconds":1,"event":"answer"},{"seconds":5,"event":"online"}]},"expected":[0,5]},
+    {"name":"a dialog at once, and twice","given":{"mode":"auto","events":[{"seconds":1,"event":"answer"},{"seconds":5,"event":"dialog"},{"seconds":6,"event":"answer"},{"seconds":7,"event":"dialog"}]},"expected":[0,5,7]},
+    {"name":"another setting while a read is under way: it starts anew","given":{"mode":"auto","events":[{"seconds":2,"event":"setting"}]},"expected":[0,2]},
+    {"name":"the answer to a read that was dropped does not end the new one","given":{"mode":"auto","events":[{"seconds":2,"event":"setting"},{"seconds":3,"event":"online"},{"seconds":4,"event":"answer"},{"seconds":5,"event":"online"}]},"expected":[0,2,5]},
+    {"name":"after a failed read the minute counts, too","given":{"mode":"auto","events":[{"seconds":15,"event":"answer"},{"seconds":30,"event":"visible"},{"seconds":61,"event":"visible"}]},"expected":[0,61]},
+    {"name":"ignored","given":{"mode":"ignore","events":[{"seconds":5,"event":"online"},{"seconds":70,"event":"visible"},{"seconds":80,"event":"dialog"}]},"expected":[]}
+  ]
+}

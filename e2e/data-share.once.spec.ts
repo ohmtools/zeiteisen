@@ -192,10 +192,12 @@ test.describe("the calendar", () => {
     await end.fill("");
     await expect(confirm).toBeDisabled();
     await end.fill("2026-10-21");
-    const { text } = await app.download(confirm);
+    let files = 0;
+    app.page.on("download", () => files++);
+    await confirm.dblclick();
     await expect(range(app)).toHaveCount(0);
     await toast(app, "1 Kalendereintrag gespeichert.");
-    expect(text.match(/BEGIN:VEVENT/g)).toHaveLength(1);
+    expect(files).toBe(1);
   });
 });
 

@@ -142,15 +142,17 @@ test("opening every section and dialog changes nothing stored, and axe finds not
   await app.open(FULL);
   await expect.poll(() => app.stored("tt.catalog.v1")).toContain("BEI5");
   const before = await storedTexts(page);
-  const check = async (where: string) => {
-    const { violations } = await new AxeBuilder({ page })
-      .include("[role=dialog]")
-      .analyze();
-    expect(
-      violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`),
-      where,
-    ).toEqual([]);
-  };
+  // Until it stands: a popup that is still fading in has too little contrast.
+  const check = (where: string) =>
+    expect(async () => {
+      const { violations } = await new AxeBuilder({ page })
+        .include("[role=dialog]")
+        .analyze();
+      expect(
+        violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`),
+        where,
+      ).toEqual([]);
+    }).toPass();
   await app.button("Einstellungen").click();
   for (const name of SECTIONS) {
     await section(app, name);

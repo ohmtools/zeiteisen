@@ -275,6 +275,22 @@ test.describe("a missing timetable", () => {
     await toast(app, /^Einige Stundenpläne fehlen auf diesem Gerät/);
     await expect(rows(app)).toHaveAccessibleName("Stundenplandatei fehlt");
   });
+
+  test("is not promised online where the catalog is ignored", async ({
+    app,
+    context,
+  }) => {
+    await app.open({
+      profiles: [BEFORE],
+      raw: { "tt.catalogmode.v1": '"ignore"' },
+    });
+    await openImport(app, "Vorher");
+    await context.setOffline(true);
+    await linkField(app).fill(linkTo(SUBJECTS));
+    await linkField(app).press("Enter");
+    await expect(rows(app)).toHaveAccessibleName("Stundenplandatei fehlt");
+    await expect(app.toasts.getByText(/online verfügbar/)).toHaveCount(0);
+  });
 });
 
 test.describe("a profile file", () => {

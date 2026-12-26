@@ -14,6 +14,7 @@ import {
 } from "./data";
 import {
   catalogRead,
+  file,
   MISSING,
   OWN_DATES,
   PLAN_A,
@@ -580,5 +581,31 @@ test.describe("a second tab", () => {
       "true",
     );
     expect(await cacheOf(app)).toEqual({ index: null, files: {} });
+  });
+
+  test("leaves a mode here that could not be stored when it changes something else", async ({
+    app,
+    context,
+    page,
+  }) => {
+    await visited(app);
+    const other = app.inTab(await context.newPage());
+    await other.page.goto("/");
+    await app.openSettings("Katalog");
+    await refuse(page, { write: ["tt.catalogmode.v1"] });
+    await mode(app, "Einfrieren");
+    await toast(app, REFUSED);
+    await other.openSettings("Eigene Dateien");
+    await other.upload(
+      other.button("Termine laden…"),
+      file("termine.json", OWN_DATES),
+    );
+    await section(app, "Eigene Dateien");
+    await expect(app.button(/^Katalog-Termine verwenden/)).toBeVisible();
+    await section(app, "Katalog");
+    await expect(app.tab("Einfrieren")).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
   });
 });

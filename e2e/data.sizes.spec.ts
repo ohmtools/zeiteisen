@@ -85,3 +85,32 @@ for (const [name, viewport] of Object.entries(SIZES))
       ).toBe(true);
     });
   });
+
+test.describe("on a tablet that is turned", () => {
+  test.use({ viewport: { width: 834, height: 1194 } });
+
+  test("a dialog of the settings stays with what was typed", async ({
+    app,
+    page,
+  }) => {
+    await app.open(FULL);
+    await app.openSettings("Katalog");
+    await app.button("Katalog-URL…").click();
+    const field = popup(app, "Katalog-URL").getByLabel("URL", { exact: true });
+    await field.fill("https://catalog.example.org/");
+    for (const [width, height] of [
+      [1194, 834],
+      [834, 1194],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await expect(field).toBeVisible();
+      await expect(field).toHaveValue("https://catalog.example.org/");
+      await expect(field).toBeFocused();
+    }
+    await app.button("Abbrechen", popup(app, "Katalog-URL")).click();
+    await expect(field).toHaveCount(0);
+    await page.setViewportSize({ width: 1194, height: 834 });
+    await expect(app.button("Katalog-URL…")).toBeVisible();
+    await expect(field).toHaveCount(0);
+  });
+});

@@ -5,6 +5,7 @@ import {
   file,
   FULL,
   FULL_BACKUP,
+  leaveRoom,
   MISSING,
   OWN_DATES,
   PLAN_A,
@@ -200,6 +201,53 @@ test("whichever part the browser refuses, all of the data stays as it was", asyn
       const { "tt.catalog.v1": __, ...after } = await storedTexts(page);
       expect(after).toEqual(before);
     });
+});
+
+test("a backup that fits once the old data has gone is loaded, however full the storage", async ({
+  app,
+  page,
+}) => {
+  test.fail(!!process.env.OLD, "it writes what grows before what shrinks");
+  await app.open({ ...FULL, notes: "x".repeat(20_000) });
+  await expect(app.block("PHY SU")).toBeVisible();
+  await expect.poll(() => app.stored("tt.catalog.v1")).not.toBeNull();
+  await app.openSettings("Sicherung");
+  await leaveRoom(page, 500);
+  const long = subject("RT", { note: "y".repeat(10_000) });
+  await choose(app, {
+    ...FULL_BACKUP,
+    profiles: [profile("Neu", [timetable("NEU", [long])])],
+    active: "Neu",
+    notes: "",
+  });
+  await app.button("Laden und ersetzen").click();
+  await expect(app.block("RT SU")).toBeVisible();
+});
+
+test("a second tab does not call a backup's dates an update of the catalog", async ({
+  app,
+  context,
+}) => {
+  const from = (hash: string) => ({
+    dates: { path: "dates.json", hash },
+    datesManual: false,
+  });
+  await app.open({
+    ...FULL,
+    raw: { "tt.sources.v1": JSON.stringify(from("old")) },
+  });
+  const other = app.inTab(await context.newPage());
+  await other.page.goto("/");
+  await expect(other.page.getByText("Rückmeldung").first()).toBeVisible();
+  await app.openSettings("Sicherung");
+  await choose(app, {
+    ...FULL_BACKUP,
+    dates: OWN_DATES,
+    sources: from("new"),
+  });
+  await app.button("Laden und ersetzen").click();
+  await expect(other.page.getByText("Eigener Tag").first()).toBeVisible();
+  await expect(other.toasts.getByText(/Globale Termine/)).toHaveCount(0);
 });
 
 test.describe("the catalog's copies", () => {
