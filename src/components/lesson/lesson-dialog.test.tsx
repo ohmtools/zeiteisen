@@ -1,6 +1,6 @@
 import { cleanup } from "@solidjs/testing-library";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { type Locator, page, userEvent } from "vitest/browser";
 
 import type { Lesson } from "~/lib/model/lesson";
 import type { Profile } from "~/lib/model/profile";
@@ -146,6 +146,14 @@ it("the first date is the device's day", async () => {
   vi.useRealTimers();
 });
 
+/** UI SDK warns a second later about a press that nobody answered. */
+async function pressAndWait(pressed: Locator) {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  await pressed.click();
+  vi.advanceTimersByTime(1000);
+  vi.useRealTimers();
+}
+
 const TWINS = [lesson("MA3"), lesson("MA3")];
 
 it("a second press while the form closes adds and deletes nothing more", async () => {
@@ -182,6 +190,16 @@ it("the end follows a start that is typed through other times", async () => {
   await open(profile("Plan A", [timetable("Mine", [])]));
   for (const time of ["09:45", "08:45", "08:00"])
     await field("Beginn").fill(time);
+  await expect.element(field("Ende")).toHaveValue("09:30");
+});
+
+it("a second press on a usual time leaves it as it is", async () => {
+  await open(profile("Plan A", [timetable("Mine", [])]));
+  const usual = button("08:00-09:30");
+  await usual.click();
+  await expect.element(usual).toHaveAttribute("aria-pressed", "true");
+  await pressAndWait(usual);
+  await expect.element(usual).toHaveAttribute("aria-pressed", "true");
   await expect.element(field("Ende")).toHaveValue("09:30");
 });
 

@@ -60,7 +60,7 @@ export function SlotFields(props: {
         <ToggleGroup
           aria-label={text("usualTimes")}
           value={[writtenTimes(times())]}
-          onValueChange={(pressed) => {
+          onValueChange={(pressed, details) => {
             const now = writtenTimes(times());
             const one = props.offers
               .times()
@@ -70,6 +70,8 @@ export function SlotFields(props: {
                   pressed.includes(writtenTimes(one)),
               );
             if (one) props.onChange(one);
+            // A press on the one that is set takes nothing back.
+            else details.cancel();
           }}
           class="mt-1 gap-1"
         >
