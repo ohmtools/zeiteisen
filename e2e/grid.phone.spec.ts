@@ -45,6 +45,21 @@ test("the first picture: today's classes, the hours, the week, the days and both
   await expectNoScrolling(page);
 });
 
+test("the button of the week has room for the dates of the longest one", async ({
+  app,
+  page,
+}) => {
+  await page.clock.setFixedTime("2026-12-16T10:00:00+01:00");
+  await app.open({ profiles: PLAN_A });
+  await app.button("Nächste Woche").tap();
+  await expect(
+    app
+      .button(/^Nächste Woche ?KW 52/)
+      .getByText("21.12.–27.12.")
+      .first(),
+  ).toBeInViewport({ ratio: 0.9 });
+});
+
 test("the general view has the filter in the week's place and days without dates", async ({
   app,
   page,

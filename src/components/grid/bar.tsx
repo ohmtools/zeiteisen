@@ -182,7 +182,7 @@ function WeekButton() {
   });
   return (
     <FirstButton
-      class="narrow:min-w-0 narrow:flex-1! narrow:px-1!"
+      class="narrow:min-w-0 narrow:flex-1! narrow:px-0!"
       aria-haspopup="dialog"
       aria-expanded={isOpen() ? "true" : "false"}
       onClick={({ currentTarget }) =>
