@@ -1,0 +1,11 @@
+{
+  "about": "The names under which the user's own degree programs are looked up, once the catalog is read: classes use the catalog's spelling. Nothing is stored anew",
+  "cases": [
+    {"name":"the same","given":{"own":["B-EI"],"catalog":["B-EI"]},"expected":["B-EI"]},
+    {"name":"another case","given":{"own":["b-ei"],"catalog":["B-EI"]},"expected":["B-EI"]},
+    {"name":"the catalog has none like it","given":{"own":["b-ei"],"catalog":["B-AI"]},"expected":["b-ei"]},
+    {"name":"no catalog","given":{"own":["b-ei"],"catalog":[]},"expected":["b-ei"]},
+    {"name":"the user has both spellings: each stays","given":{"own":["b-ei","B-EI"],"catalog":["B-EI"]},"expected":["b-ei","B-EI"]},
+    {"name":"the catalog has both spellings","given":{"own":["b-ei"],"catalog":["B-EI","b-ei"]},"expected":["b-ei"]}
+  ]
+}

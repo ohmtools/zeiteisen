@@ -1,0 +1,17 @@
+{
+  "about": "Names made different from those taken and from each other, one after the other",
+  "cases": [
+    {"name":"free","given":{"taken":["B"],"wanted":["A"]},"expected":["A"]},
+    {"name":"taken","given":{"taken":["A"],"wanted":["A"]},"expected":["A 2"]},
+    {"name":"taken in another case: the wanted spelling stays","given":{"taken":["bei3"],"wanted":["BEI3"]},"expected":["BEI3 2"]},
+    {"name":"taken in another Unicode form","given":{"taken":["ü"],"wanted":["ü"]},"expected":["ü 2"]},
+    {"name":"the next number that is free","given":{"taken":["A","A 2","a 3","A 5"],"wanted":["A"]},"expected":["A 4"]},
+    {"name":"a number is not counted up","given":{"taken":["A 2"],"wanted":["A 2"]},"expected":["A 2 2"]},
+    {"name":"several that are the same","given":{"taken":[],"wanted":["A","A","a","A"]},"expected":["A","A 2","a 3","A 4"]},
+    {"name":"one takes what another would have got","given":{"taken":[],"wanted":["A","A 2","A"]},"expected":["A","A 2","A 3"]},
+    {"name":"a gap is filled","given":{"taken":["A","A 3"],"wanted":["A","A"]},"expected":["A 2","A 4"]},
+    {"name":"the longest name: cut so that the number fits","given":{"taken":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"],"wanted":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]},"expected":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2","xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 3"]},
+    {"name":"ß and SS are different, İ and i as well","given":{"taken":["ß","i"],"wanted":["SS","İ"]},"expected":["SS","İ"]},
+    {"name":"up to 10","given":{"taken":["A","A 2","A 3","A 4","A 5","A 6","A 7","A 8","A 9"],"wanted":["A"]},"expected":["A 10"]}
+  ]
+}

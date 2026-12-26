@@ -1,0 +1,11 @@
+{
+  "about": "The name proposed for a degree program, by its file",
+  "cases": [
+    {"name":"B-EI.degree","given":"B-EI.degree","expected":"B-EI"},
+    {"name":"B-EI.json","given":"B-EI.json","expected":"B-EI.json"},
+    {"name":"B-EI","given":"B-EI","expected":"B-EI"},
+    {"name":".degree","given":".degree","expected":""},
+    {"name":"B-EI.DEGREE","given":"B-EI.DEGREE","expected":"B-EI.DEGREE"},
+    {"name":"a/B-EI.degree","given":"a/B-EI.degree","expected":"a/B-EI"}
+  ]
+}

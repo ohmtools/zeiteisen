@@ -1,0 +1,15 @@
+{
+  "about": "Which file with semester dates of the catalog replaces the dates in use, by what tt.sources.v1 says. null: none. It is taken only if its content has the hash listed and can be read",
+  "cases": [
+    {"name":"none so far","given":{"sources":{"dates":null},"files":[{"path":"dates.json","kind":"dates","hash":"h1"}],"mode":"auto"},"expected":"dates.json"},
+    {"name":"the same","given":{"sources":{"dates":{"path":"dates.json","hash":"h1"},"datesManual":false},"files":[{"path":"dates.json","kind":"dates","hash":"h1"}],"mode":"auto"},"expected":null},
+    {"name":"another content","given":{"sources":{"dates":{"path":"dates.json","hash":"h0"},"datesManual":false},"files":[{"path":"dates.json","kind":"dates","hash":"h1"}],"mode":"auto"},"expected":"dates.json"},
+    {"name":"another path","given":{"sources":{"dates":{"path":"old.json","hash":"h1"},"datesManual":false},"files":[{"path":"dates.json","kind":"dates","hash":"h1"}],"mode":"auto"},"expected":"dates.json"},
+    {"name":"the user's own","given":{"sources":{"dates":null,"datesManual":true},"files":[{"path":"dates.json","kind":"dates","hash":"h1"}],"mode":"auto"},"expected":null},
+    {"name":"the user's own after the catalog's","given":{"sources":{"dates":{"path":"dates.json","hash":"h0"},"datesManual":true},"files":[{"path":"dates.json","kind":"dates","hash":"h1"}],"mode":"auto"},"expected":null},
+    {"name":"none in the catalog","given":{"sources":{"dates":{"path":"dates.json","hash":"h1"},"datesManual":false},"files":[],"mode":"auto"},"expected":null},
+    {"name":"two in the catalog: the first","given":{"sources":{"dates":null},"files":[{"path":"a.json","kind":"dates","hash":"abc"},{"path":"dates.json","kind":"dates","hash":"h1"}],"mode":"auto"},"expected":"a.json"},
+    {"name":"frozen, some are there","given":{"sources":{"dates":{"path":"dates.json","hash":"h0"},"datesManual":false},"files":[{"path":"dates.json","kind":"dates","hash":"h1"}],"mode":"freeze"},"expected":null},
+    {"name":"frozen, none are there","given":{"sources":{"dates":null},"files":[{"path":"dates.json","kind":"dates","hash":"h1"}],"mode":"freeze"},"expected":"dates.json"}
+  ]
+}

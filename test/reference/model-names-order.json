@@ -1,0 +1,9 @@
+{
+  "about": "Names in the order lists show them. What is equal keeps its place",
+  "cases": [
+    {"name":"numbers by their value","given":["BEI10","BEI2","BEI1"],"expected":["BEI1","BEI2","BEI10"]},
+    {"name":"case and accents do not count","given":["b","A","a","B","ä","Ä","z"],"expected":["A","a","ä","Ä","b","B","z"]},
+    {"name":"words and numbers","given":["Plan 2","Plan","Plan 10","plan 1","1 Plan"],"expected":["1 Plan","Plan","plan 1","Plan 2","Plan 10"]},
+    {"name":"signs","given":["B-EI","BEI","B EI","B_EI"],"expected":["B EI","B_EI","B-EI","BEI"]}
+  ]
+}

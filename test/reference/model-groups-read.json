@@ -1,0 +1,26 @@
+{
+  "about": "A group as text, as a link in the notes, a search or a field holds it",
+  "cases": [
+    {"name":"\"2.1\"","given":"2.1","expected":{"category":2,"index":1,"name":"2.1"}},
+    {"name":"\"1.1\"","given":"1.1","expected":{"category":1,"index":1,"name":"1.1"}},
+    {"name":"\"99.99\"","given":"99.99","expected":{"category":99,"index":99,"name":"99.99"}},
+    {"name":"\"02.01\"","given":"02.01","expected":{"category":2,"index":1,"name":"2.1"}},
+    {"name":"\"2.0\"","given":"2.0","expected":null},
+    {"name":"\"0.0\"","given":"0.0","expected":null},
+    {"name":"\"2.3\"","given":"2.3","expected":null},
+    {"name":"\"100.1\"","given":"100.1","expected":null},
+    {"name":"\"2\"","given":"2","expected":null},
+    {"name":"\"2.\"","given":"2.","expected":null},
+    {"name":"\".1\"","given":".1","expected":null},
+    {"name":"\"2.1.1\"","given":"2.1.1","expected":null},
+    {"name":"\" 2.1\"","given":" 2.1","expected":null},
+    {"name":"\"2.1 \"","given":"2.1 ","expected":null},
+    {"name":"\"2,1\"","given":"2,1","expected":null},
+    {"name":"\"-2.1\"","given":"-2.1","expected":null},
+    {"name":"\"+2.1\"","given":"+2.1","expected":null},
+    {"name":"\"2e0.1\"","given":"2e0.1","expected":null},
+    {"name":"\"\"","given":"","expected":null},
+    {"name":"\"a.b\"","given":"a.b","expected":null},
+    {"name":"\"٢.١\"","given":"٢.١","expected":null}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "about": "Whether the user is told that the semester dates are newer, by what tt.sources.v1 said before and after reading the catalog",
+  "cases": [
+    {"name":"newer ones came","given":{"before":{"dates":{"path":"dates.json","hash":"h0"},"datesManual":false},"after":{"dates":{"path":"dates.json","hash":"h1"},"datesManual":false},"files":[{"path":"dates.json","kind":"dates","hash":"h1"}]},"expected":true},
+    {"name":"the first ones","given":{"before":{"dates":null},"after":{"dates":{"path":"dates.json","hash":"h1"},"datesManual":false},"files":[{"path":"dates.json","kind":"dates","hash":"h1"}]},"expected":false},
+    {"name":"the same content under another path","given":{"before":{"dates":{"path":"old.json","hash":"h1"},"datesManual":false},"after":{"dates":{"path":"dates.json","hash":"h1"},"datesManual":false},"files":[{"path":"dates.json","kind":"dates","hash":"h1"}]},"expected":false},
+    {"name":"the user took their own meanwhile","given":{"before":{"dates":{"path":"dates.json","hash":"h0"},"datesManual":false},"after":{"dates":{"path":"dates.json","hash":"h1"},"datesManual":true},"files":[{"path":"dates.json","kind":"dates","hash":"h1"}]},"expected":false},
+    {"name":"the user's own were replaced on request","given":{"before":{"dates":{"path":"dates.json","hash":"h0"},"datesManual":true},"after":{"dates":{"path":"dates.json","hash":"h1"},"datesManual":false},"files":[{"path":"dates.json","kind":"dates","hash":"h1"}]},"expected":false},
+    {"name":"the index does not list them","given":{"before":{"dates":{"path":"dates.json","hash":"h0"},"datesManual":false},"after":{"dates":{"path":"dates.json","hash":"h2"},"datesManual":false},"files":[{"path":"dates.json","kind":"dates","hash":"h1"}]},"expected":false},
+    {"name":"none any more","given":{"before":{"dates":{"path":"dates.json","hash":"h0"},"datesManual":false},"after":{"dates":null},"files":[{"path":"dates.json","kind":"dates","hash":"h1"}]},"expected":false}
+  ]
+}
