@@ -65,7 +65,9 @@ export function createWriter() {
   function isTakenAsEdit(text: string) {
     if (!isInText() || text.length > MOST) return false;
     const change = changeBetween(area.value, text);
-    if (!isQuick(change.text, text)) return false;
+    const left = area.value.slice(0, change.from) + area.value.slice(change.to);
+    // In the place of all, Chromium's redo loses it.
+    if (!left.trim() || !isQuick(change.text, text)) return false;
     isTaking = true;
     area.setSelectionRange(change.from, change.to);
     document.execCommand("insertText", false, change.text);

@@ -153,7 +153,7 @@ test.describe("undo leads back through all that was typed, and redo forth again,
       if (!isWriting) await notes.read();
       for (const text of [
         "Oben eine Zeile\nBlatt eins",
-        "Oben eine Zeile\nBlatt eins\nund unten",
+        "Oben eine Zeile\nund noch eine\nBlatt eins",
       ]) {
         await other.write(text);
         await past.changed(text);
@@ -273,6 +273,22 @@ test.describe("undo and redo write nothing that nobody wrote, after", () => {
     for (let i = 0; i < 3; i++) await past.redo();
   });
 
+  test("another tab wrote something else in the place of all", async ({
+    begin,
+    notes,
+    page,
+  }) => {
+    const past = await begin();
+    await notes.write("\n\n");
+    await past.changed("\n", "\n\n");
+    const other = await otherTab(page);
+    await other.write("eins");
+    await past.changed("eins");
+    await past.expectShown();
+    for (let i = 0; i < 3; i++) await past.undo();
+    for (let i = 0; i < 3; i++) await past.redo();
+  });
+
   test("the keys are pressed while the text is read", async ({
     begin,
     notes,
@@ -306,7 +322,7 @@ function numbersFrom(seed: number) {
 const signs = (text: string) =>
   Array.from(new Intl.Segmenter().segment(text), ({ segment }) => segment);
 
-const SEEDS = [1, 2];
+const SEEDS = [1, 5, 6];
 const STEPS = 60;
 
 for (const seed of SEEDS)
@@ -423,6 +439,7 @@ for (const seed of SEEDS)
       async undo() {
         await writing();
         for (let i = below(4); i >= 0; i--) await past.undo();
+        if (below(2)) await steps.redo();
       },
       async redo() {
         await writing();
