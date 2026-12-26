@@ -4,7 +4,7 @@ import type { PopupProps } from "~/components/late-popup";
 import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import { Button } from "~/components/ui/button";
 import { Calendar } from "~/components/ui/calendar";
-import { type Day, mondayOf } from "~/lib/days";
+import { type Day, mondayOf, weekAround } from "~/lib/days";
 import { QUERIES } from "~/lib/ohmtools/steps";
 import details from "~/lib/texts/details.json";
 import { useApp } from "~/state/app";
@@ -26,7 +26,7 @@ export function WeekPicker(props: PopupProps<"calendar">) {
     if (day === now().day)
       return "bg-red text-red-foreground forced-colors:underline";
     return mondayOf(day) === plan.week()
-      ? "rounded-none bg-accent nth-2:rounded-l-md last:rounded-r-md forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
+      ? "rounded-none text-accent-foreground data-outside:text-muted-foreground bg-accent nth-2:rounded-l-md last:rounded-r-md forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
       : undefined;
   };
   return (
@@ -39,8 +39,12 @@ export function WeekPicker(props: PopupProps<"calendar">) {
     >
       <Calendar
         class="p-0"
-        value={null}
-        onValueChange={goTo}
+        // The shown week as picked days: a screen reader says so, and the keyboard begins there.
+        mode="multiple"
+        value={weekAround(plan.week())}
+        onValueChange={(days) =>
+          goTo(days.find((day) => mondayOf(day) !== plan.week()) ?? plan.week())
+        }
         defaultMonth={plan.week().slice(0, 7)}
         dayClass={lookOf}
       />

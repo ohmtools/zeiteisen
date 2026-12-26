@@ -508,6 +508,25 @@ test("today is named as the current date, a week later no day is", async ({
   await expect(today).toHaveCount(0);
 });
 
+test("the calendar of the weeks says to a screen reader which week is shown", async ({
+  app,
+  page,
+}) => {
+  await app.open({ profiles: [profile("Plan A", [BEI3])] });
+  await app.button("Nächste Woche").click();
+  await app.button("Nächste Woche").click();
+  await weekButton(app, 45).press("Enter");
+  const calendar = page.getByRole("dialog", { name: "Woche wählen" });
+  await expect(calendar.getByText("November 2026")).toBeVisible();
+  await expect(
+    calendar.getByRole("gridcell", { selected: true }).first(),
+  ).toHaveAccessibleName(/\b[2-8]\. November 2026/, { timeout: 1500 });
+  // The week that is shown can be picked, too.
+  await calendar.getByRole("gridcell", { name: /\b4\. November/ }).click();
+  await expect(calendar).toHaveCount(0);
+  await expect(weekButton(app, 45)).toBeVisible();
+});
+
 test.describe("in English", () => {
   test.use({ locale: "en-GB", catalog: CATALOG });
 
