@@ -126,7 +126,8 @@ export class App {
     for await (const chunk of await download.createReadStream())
       chunks.push(chunk as Buffer);
     return {
-      name: download.suggestedFilename(),
+      // WebKit on Ubuntu, as on GitHub, writes each space as `_`.
+      name: download.suggestedFilename().replaceAll("_", " "),
       text: Buffer.concat(chunks).toString("utf8"),
     };
   }

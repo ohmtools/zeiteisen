@@ -64,6 +64,7 @@ export default defineConfig({
           name: "logic",
           environment: "node",
           include: ["{src,scripts,vite}/**/*.test.ts"],
+          setupFiles: ["test/temporal.ts"],
         },
       },
       components(0, { browser: "chromium" }, { browser: "webkit" }),
