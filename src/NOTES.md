@@ -2,6 +2,17 @@
 
 For whoever changes the app. What neither the code nor a test says by itself.
 
+## Where things are
+
+- `lib/`: what the app knows and works out, without Solid. `model/` is what is
+  stored and sent, `storage.ts` the keys, `device.ts` the storage itself,
+  `texts/` every text of the interface.
+- `state/`: signals over it, one file for each thing. `app.ts` puts them
+  together; components get them with `useApp()`.
+- `components/`: one folder for each part of the screen. `ohmtools/`, `ui/`,
+  `lib/ohmtools/` and `styles/` are copies of the design.
+- `../worker/` is the service worker, `../vite/` what the build adds.
+
 ## The first load
 
 The first picture waits for the page and the few files that it names: one

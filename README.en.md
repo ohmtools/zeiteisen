@@ -15,27 +15,28 @@ entirely in the browser: no backend, nothing is ever sent. Data lives in
 local storage; the settings save and load backups. On iPhone and
 iPad add it to the home screen, Safari deletes site data after 7 days unused.
 
-Vite + React 19 + TypeScript + Tailwind v4 + shadcn/ui (base-vega), `paraglide-js`
-(en/de), `zod/mini`.
+Vite, Solid 2, TypeScript, Tailwind 4 and Valibot. Look and components come from
+[ohmtools/design](https://github.com/ohmtools/design).
 
 ## Development
 
+It needs [Bun](https://bun.sh).
+
 ```sh
-npm run dev                 # dev server, serves srv/catalog/ at /catalog/
-npm run build               # messages, typecheck, AI skill zip, build to dist/
-npm test                    # vitest
-npm run test:e2e            # Playwright, tests what is in dist/
-npm run lint && npm run fmt # oxlint, oxfmt
-npm run messages            # after editing messages/*.json
-npm run schema              # JSON schemas (also :timetable :dates :locations :degree :catalog)
-npm run catalog -- <dir>    # (re)write <dir>/index.json
-npm run skill               # after editing skill/
-npm run catalog-remote      # index ./catalog and copy it to the server
+bun install
+bun run dev              # dev server, serves srv/catalog/ at /catalog/
+bun run build            # typecheck, build to dist/client/ with the AI skill's ZIP
+bun run serve            # shows what is in dist/client/
+bun run test --run       # Vitest, partly in browsers
+bun run test:e2e         # builds a development version to dist/, tests it with Playwright
+bun check && bun lint && bun fmt  # types, linter, format
+bun run icons            # after editing the logo
+bun run catalog <dir>    # (re)write <dir>/index.json
+bun run catalog-remote   # index ./catalog and copy it to the server
 ```
 
-Code layout: `src/lib/primitives/` holds the domain model and core logic,
-everything else builds on it. Every directory with its own logic has a
-`NOTES.md` with the reasons behind it.
+`bunx playwright install --only-shell chromium webkit firefox` gets the browsers
+for the tests. Code layout and the reasons behind it: `src/NOTES.md`.
 
 ## Catalog (optional)
 
@@ -45,15 +46,15 @@ offline: the app keeps working.
 
 ```text
 catalog/
-  index.json                       # generated: npm run catalog -- <dir>
+  index.json                       # generated: bun run catalog <dir>
   locations.json                   # building -> name, maps link, site link
   degrees/*.degree                 # subjects of one degree programme (flat, e.g. B-EI.degree)
   dates.json                       # semester dates
   timetables/**/*.{json,timetable} # timetables offered in the picker
 ```
 
-Re-run `npm run catalog` after every change. Another origin works too
-(`VITE_CATALOG_URL=https://…/catalog/ npm run build`, needs CORS).
+Re-run `bun run catalog` after every change. Another origin works too
+(`VITE_CATALOG_URL=https://…/catalog/ bun run build`, needs CORS).
 
 ## Deployment
 
@@ -75,13 +76,13 @@ be added. The image is out before the release is published. The ZIP takes the
 origin for its link preview images from the repository variable `VITE_SITE_URL`
 (e.g. `https://zeiteisen.example.org`).
 
-The image is `dist/` and [static-web-server](https://static-web-server.net)
-(Alpine) on port 8080, running as `nobody`. It sends all headers itself (CSP,
-COOP/COEP/CORP, Permissions-Policy, caching; see `static-web-server.toml`),
-the proxy adds TLS, HSTS and compression. The only setting
-is `SITE_URL`, the origin for the link preview images, applied on every start
-(`container-start.sh`); empty = previews without an image. The same image
-works under any domain.
+The image is `dist/client/` and
+[static-web-server](https://static-web-server.net) (Alpine) on port 8080,
+running as `nobody`. It sends all headers itself (CSP, CORP, Permissions-Policy,
+caching; see `static-web-server.toml`), the proxy adds TLS, HSTS and
+compression. The only setting is `SITE_URL`, the origin for the link preview
+images, applied on every start (`container-start.sh`); empty = previews without
+an image. The same image works under any domain.
 
 Rootless Quadlet in `~/.config/containers/systemd/`, `zeiteisen.network`:
 
@@ -138,7 +139,7 @@ must be world-readable (the server runs as `nobody`). Roll back by
 pinning a tag (`zeiteisen:1.2.9`). Private package: `podman login ghcr.io
 --authfile ~/.config/containers/auth.json` with a `read:packages` token.
 
-`npm run catalog-remote` uploads `./catalog` over ssh (overwrites, never
+`bun run catalog-remote` uploads `./catalog` over ssh (overwrites, never
 deletes). It reads from `.env.local`:
 
 ```sh
