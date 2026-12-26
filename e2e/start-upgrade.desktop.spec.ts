@@ -15,7 +15,7 @@ import {
 import { isKept, lookForUpdate, NO_ANSWER, Site, storage } from "./start";
 
 // Two builds, one after the other at one address, as a device lives through a release:
-// OLD=1 OLD_BUILD=<folder> NEW_BUILD=<folder> bunx playwright test start-upgrade
+// OLD_BUILD=<folder> NEW_BUILD=<folder> bunx playwright test start-upgrade
 const { OLD_BUILD = "", NEW_BUILD = "" } = process.env;
 
 test.skip(!OLD_BUILD || !NEW_BUILD, "needs the folders of two builds");
