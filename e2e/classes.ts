@@ -176,3 +176,6 @@ export const isInSight = (target: Locator) =>
     const at = document.elementFromPoint(left + width / 2, top + height / 2);
     return at !== null && (element.contains(at) || at.contains(element));
   });
+
+export const hasFocusIn = (place: Locator) =>
+  place.evaluate((one) => one.contains(document.activeElement));

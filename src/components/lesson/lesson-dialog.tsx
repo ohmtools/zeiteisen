@@ -21,6 +21,7 @@ import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
 import type { PopupOf } from "~/state/open";
 import { LessonFields } from "./lesson-fields";
+import { keepPlace } from "./keep-place";
 import { createLessonForm } from "./lesson-form";
 import { LONG } from "./long";
 
@@ -48,6 +49,8 @@ export function LessonDialog(props: {
     edited: entry,
   });
   const formId = createUniqueId();
+  let shown!: HTMLFormElement;
+  keepPlace(() => shown);
 
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
@@ -137,6 +140,7 @@ export function LessonDialog(props: {
     >
       <div class="flex flex-col gap-4 compact:min-h-0">
         <form
+          ref={(form) => (shown = form)}
           id={formId}
           novalidate
           onSubmit={submit}
