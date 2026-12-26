@@ -2,6 +2,7 @@ import { ChevronRight, Square, SquareCheck, SquareMinus } from "@lucide/solid";
 import { Dynamic } from "@solidjs/web";
 import { Show } from "solid-js";
 
+import { SmallButton } from "~/components/small-button";
 import { pressedCategory } from "~/lib/groups/picks";
 import { type Category, isNothingOn, shareOfCategory } from "~/lib/groups/tree";
 import groups from "~/lib/texts/groups.json";
@@ -11,7 +12,6 @@ import { useLater } from "~/state/later";
 
 import { Hint } from "./hint";
 import { nameOf, PRESSED, Ruler } from "./ruler";
-import { SmallButton } from "./small-button";
 import { spots } from "./spots";
 
 const text = textsOf(groups);

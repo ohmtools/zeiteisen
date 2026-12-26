@@ -14,6 +14,7 @@ import {
   problemOf,
   type Subject,
 } from "~/lib/groups/subjects";
+import type { Cell } from "~/lib/groups/tree";
 import { writtenGroup } from "~/lib/model/groups";
 import type { Entry } from "~/lib/model/profile";
 import groups from "~/lib/texts/groups.json";
@@ -33,7 +34,7 @@ export interface OfSubject {
 
 /** A subject with the groups that are on; opened, with its classes */
 export function SubjectRow(props: OfSubject) {
-  const used = () => props.subject.cells.filter(isUsed);
+  const used = createMemo(() => props.subject.cells.filter(isUsed));
   return (
     <li>
       <Collapsible>
@@ -71,26 +72,25 @@ export function SubjectRow(props: OfSubject) {
           </span>
         </CollapsibleTrigger>
         <CollapsiblePanel class="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-(--duration-in) ease-move data-ending-style:h-0 data-ending-style:duration-(--duration-out) data-starting-style:h-0">
-          <Classes {...props} />
+          <Classes {...props} used={used()} />
         </CollapsiblePanel>
       </Collapsible>
     </li>
   );
 }
 
-function Classes(props: OfSubject) {
+function Classes(props: OfSubject & { used: Cell[] }) {
   let others: HTMLButtonElement | undefined;
   const [isShowingAll, setShowingAll] = createSignal(false);
   const hint = () => {
     const problem = problemOf(props.subject);
     return problem && text(problem);
   };
-  const used = createMemo(() => props.subject.cells.filter(isUsed));
   /** How many groups stand behind the button: those without a class on, unless none has one */
   const hidden = () =>
-    used().length > 0 ? props.subject.cells.length - used().length : 0;
+    props.used.length > 0 ? props.subject.cells.length - props.used.length : 0;
   const shown = createMemo(() =>
-    hidden() > 0 && !isShowingAll() ? used() : props.subject.cells,
+    hidden() > 0 && !isShowingAll() ? props.used : props.subject.cells,
   );
   /** The line goes with the last class of its group. */
   const keepFocus = (line: HTMLElement) => {

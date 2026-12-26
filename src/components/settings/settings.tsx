@@ -34,7 +34,6 @@ import type { CatalogState } from "~/state/catalog";
 import { chooseLanguage, language, textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
 import type { Open } from "~/state/open";
-import { ownAddressOf } from "~/state/own-address";
 
 import { version } from "../../../package.json";
 import { GroupHeading } from "./group-heading";
@@ -94,7 +93,7 @@ function CatalogSection() {
         <Row
           icon={Link}
           label={text("catalogAddress")}
-          note={ownAddressOf(catalog) !== null && text("catalogAddressOwn")}
+          note={catalog.ownAddress() !== null && text("catalogAddressOwn")}
           onClick={() => open.show({ kind: "catalogAddress" })}
         />
       </div>

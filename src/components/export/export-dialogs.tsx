@@ -3,6 +3,7 @@ import { createSignal, createUniqueId, For } from "solid-js";
 
 import type { PopupProps } from "~/components/late-popup";
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
+import { TipButton } from "~/components/tip-button";
 import { Button } from "~/components/ui/button";
 import { Field, FieldError, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
@@ -17,11 +18,9 @@ import data from "~/lib/texts/data.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
-import { ownAddressOf } from "~/state/own-address";
 
 import { copyLink } from "./copy-link";
 import { exportCalendar } from "./export-calendar";
-import { TipButton } from "./tip-button";
 
 const text = textsOf({ ...data, ...common });
 
@@ -44,7 +43,7 @@ export function SendFilesDialog(props: PopupProps<"sendFiles">) {
       open={props.isOpen}
       title={text("sendFilesTitle")}
       description={text(
-        ownAddressOf(catalog) ? "sendFilesOwnCatalogText" : "sendFilesText",
+        catalog.ownAddress() ? "sendFilesOwnCatalogText" : "sendFilesText",
       )}
       onCancel={open.hide}
       footer={

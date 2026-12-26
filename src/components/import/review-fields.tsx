@@ -2,7 +2,8 @@ import { CircleAlert, CloudDownload, Upload, User } from "@lucide/solid";
 import { Dynamic } from "@solidjs/web";
 import { For, Show } from "solid-js";
 
-import { TipButton } from "~/components/export/tip-button";
+import { refuseFile } from "~/components/refuse-file";
+import { TipButton } from "~/components/tip-button";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Field, FieldError, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
@@ -15,7 +16,6 @@ import data from "~/lib/texts/data.json";
 import groups from "~/lib/texts/groups.json";
 import { textsOf } from "~/state/language";
 
-import { refuseFile } from "./refuse-file";
 import type { Review } from "./review";
 
 const text = textsOf({ ...data, ...common });

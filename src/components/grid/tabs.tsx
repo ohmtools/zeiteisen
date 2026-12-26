@@ -1,7 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { createEffect, For } from "solid-js";
 
-import { pickedByKey } from "~/lib/day-keys";
+import { pickedByKey } from "~/lib/tab-keys";
 import { DURATION_IN, EASE, wantsLessMotion } from "~/lib/ohmtools/motion";
 
 /**

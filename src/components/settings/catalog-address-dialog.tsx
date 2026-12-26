@@ -13,7 +13,6 @@ import { useApp } from "~/state/app";
 import { appCatalog } from "~/state/catalog";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
-import { ownAddressOf } from "~/state/own-address";
 
 const text = textsOf({ ...data, ...common });
 
@@ -22,7 +21,7 @@ export function CatalogAddressDialog(props: PopupProps<"catalogAddress">) {
   const { catalog } = useLater();
   const formId = createUniqueId();
   let field: HTMLInputElement | undefined;
-  const inUse = () => ownAddressOf(catalog);
+  const inUse = () => catalog.ownAddress();
   const [typed, setTyped] = createSignal(() => inUse() ?? "");
   /** `null`: the app's catalog; `undefined`: no address that will do */
   const address = () => {

@@ -3,6 +3,7 @@ import { createEffect, createMemo, flush, For, Show } from "solid-js";
 
 import { LockButton } from "~/components/header/header-actions";
 import { Panel } from "~/components/ohmtools/panel";
+import { SmallButton } from "~/components/small-button";
 import { Button } from "~/components/ui/button";
 import type { CategoryPlace } from "~/lib/groups/places";
 import { treeOf } from "~/lib/groups/tree";
@@ -18,7 +19,6 @@ import { PANEL_COLUMNS } from "~/state/open";
 
 import { CategoryView } from "./category-view";
 import { nameOf } from "./ruler";
-import { SmallButton } from "./small-button";
 import { focusInGroups, keepFocusInGroups, spots } from "./spots";
 import { TimetableSection } from "./timetable-section";
 

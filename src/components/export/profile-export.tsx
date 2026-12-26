@@ -2,6 +2,7 @@ import { CalendarDays, Check, FileDown, Link2 } from "@lucide/solid";
 import { debounce } from "@solid-primitives/scheduled";
 import { createMemo, createSignal, Show } from "solid-js";
 
+import { TipButton } from "~/components/tip-button";
 import { periodOf } from "~/lib/calendar/period";
 import { saveFile } from "~/lib/export/save-file";
 import { profileFile } from "~/lib/files/saved";
@@ -12,11 +13,9 @@ import data from "~/lib/texts/data.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
-import { ownAddressOf } from "~/state/own-address";
 
 import { copyLink } from "./copy-link";
 import { exportCalendar } from "./export-calendar";
-import { TipButton } from "./tip-button";
 
 const text = textsOf(data);
 
@@ -47,7 +46,7 @@ export function ProfileExport() {
     const timetables = filesFor(
       profile,
       catalog.index(),
-      ownAddressOf(catalog) !== null,
+      catalog.ownAddress() !== null,
     );
     if (timetables.length)
       return open.show({

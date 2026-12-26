@@ -2,8 +2,8 @@ import { Check, Copy, Import, Lock, Pencil, Plus, Trash2 } from "@lucide/solid";
 import { For, Show } from "solid-js";
 
 import { ProfileExport } from "~/components/export/profile-export";
-import { SmallButton } from "~/components/groups/small-button";
 import { PopupPopover } from "~/components/ohmtools/popup-popover";
+import { SmallButton } from "~/components/small-button";
 import { Button } from "~/components/ui/button";
 import type { Profile } from "~/lib/model/profile";
 import groups from "~/lib/texts/groups.json";

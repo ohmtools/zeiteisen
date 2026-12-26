@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 
 import { reference } from "../../test/reference";
-import { pickedByKey } from "./day-keys";
+import { pickedByKey } from "./tab-keys";
 import { type Column, COLUMNS } from "./model/lesson";
 
 it.each(

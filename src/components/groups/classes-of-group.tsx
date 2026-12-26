@@ -1,6 +1,7 @@
 import { Pencil } from "@lucide/solid";
 import { For, Show } from "solid-js";
 
+import { SmallButton } from "~/components/small-button";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import { subjectKey } from "~/lib/groups/keys";
@@ -15,7 +16,6 @@ import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
 import { sayTime } from "~/state/say-time";
 
-import { SmallButton } from "./small-button";
 import { focusInGroups, spots } from "./spots";
 import type { OfSubject } from "./subject-row";
 

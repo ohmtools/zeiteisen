@@ -16,7 +16,6 @@ import data from "~/lib/texts/data.json";
 import { useApp } from "~/state/app";
 import { language, textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
-import { ownAddressOf } from "~/state/own-address";
 import { heldText } from "~/state/stored";
 
 import { version } from "../../../package.json";
@@ -33,7 +32,7 @@ export function DebugDialog(props: PopupProps<"debugInfo">) {
       version,
       language: language(),
       data: () =>
-        dataLines(backupIn(heldText), catalog.copies(), ownAddressOf(catalog)),
+        dataLines(backupIn(heldText), catalog.copies(), catalog.ownAddress()),
     });
     void reportOf(parts).then((report) => {
       setReport(report);

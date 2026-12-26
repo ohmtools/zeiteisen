@@ -1,3 +1,4 @@
+import { refuseFile } from "~/components/refuse-file";
 import { degreeProgramNameIn } from "~/lib/files/degree-names";
 import {
   backwardEvents,
@@ -14,8 +15,6 @@ import type { CatalogState } from "~/state/catalog";
 import { language, textsOf } from "~/state/language";
 import type { Open } from "~/state/open";
 import type { OwnFiles } from "~/state/own-files";
-
-import { refuseFile } from "../import/refuse-file";
 
 const text = textsOf({ ...data, ...common });
 const sayModel = textsOf(model);

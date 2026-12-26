@@ -8,6 +8,7 @@ import {
 } from "solid-js";
 
 import { locationsIn } from "~/lib/buildings";
+import { ownAddress } from "~/lib/catalog/addresses";
 import { areDatesNews, datesFrom } from "~/lib/catalog/dates";
 import { firstOf, readIndex } from "~/lib/catalog/entries";
 import { createReadings } from "~/lib/catalog/moments";
@@ -211,6 +212,8 @@ export function createCatalog({ dates, timetables, own }: Options) {
     isUnreachable: () => isUnreachable(setting(), asked(), index()),
     /** Another object with each; the first of anything is none. */
     news,
+    /** Where the user's own catalog is, `null`: it is the app's. */
+    ownAddress: () => ownAddress(setting().url, appCatalog()),
     /** How a timetable of the open profile stands */
     standOf: ({ name }: Pick<Timetable, "name">) => stands().get(name),
 

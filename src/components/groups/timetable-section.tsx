@@ -10,6 +10,7 @@ import {
 import { Dynamic } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
 
+import { SmallButton } from "~/components/small-button";
 import { Button } from "~/components/ui/button";
 import type { Standing } from "~/lib/catalog/state";
 import { saveFile } from "~/lib/export/save-file";
@@ -26,7 +27,6 @@ import { useLater } from "~/state/later";
 
 import { CategoryRow } from "./category-row";
 import { Hint } from "./hint";
-import { SmallButton } from "./small-button";
 import { focusInGroups, spots } from "./spots";
 
 const text = textsOf({ ...groups, ...common });
