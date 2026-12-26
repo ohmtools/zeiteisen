@@ -3,8 +3,8 @@ import { page } from "vitest/browser";
 
 import { profileOf, renderApp } from "~/components/groups/testing";
 import { PickerPopup } from "~/components/picker/picker-popup";
-import { everythingLate } from "~/lib/ohmtools/late";
 import type { Popup } from "~/state/open";
+import "./name-dialogs";
 import { ProfilePopups } from "./profile-popups";
 
 beforeEach(() => page.viewport(1000, 800));
@@ -25,7 +25,6 @@ for (const popup of POPUPS)
         <PickerPopup />
       </>
     ));
-    await everythingLate();
     app.open.show(popup);
     await dialog.getByLabelText("Name").fill("Neu");
     let isSaid = false;

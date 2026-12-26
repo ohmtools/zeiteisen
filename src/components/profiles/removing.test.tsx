@@ -2,7 +2,6 @@ import { flush } from "solid-js";
 import { beforeEach, expect, it } from "vitest";
 import { page } from "vitest/browser";
 
-import { everythingLate } from "~/lib/ohmtools/late";
 import {
   classIn,
   profileOf,
@@ -42,7 +41,6 @@ it("a timetable comes back once, however often “Rückgängig” is pressed", a
     ),
   );
   const names = () => app.profiles.open().timetables.map(({ name }) => name);
-  await everythingLate();
   await page.getByRole("button", { name: "Entfernen" }).click();
   await expect.element(page.getByText("„A“ entfernt.")).toBeVisible();
   expect(names()).toEqual(["B"]);
@@ -60,7 +58,6 @@ it("a profile whose name is taken by now does not come back, and it says so", as
   const app = renderApp([profileOf("Plan A"), PLAN_B], () => (
     <Remove remove={(removing) => removing.removeProfile("Plan A")} />
   ));
-  await everythingLate();
   await page.getByRole("button", { name: "Entfernen" }).click();
   await expect
     .element(page.getByText("Profil „Plan A“ gelöscht."))

@@ -2,6 +2,9 @@ import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/testing-library";
 
 import { AppShell } from "~/components/ohmtools/app-shell";
+// They come late in the app; here not within the time of a test.
+import "~/components/ohmtools/popup-dialog-parts";
+import "~/components/ui/toast";
 import type { Group } from "~/lib/model/groups";
 import type { Lesson } from "~/lib/model/lesson";
 import type { Profile, Timetable } from "~/lib/model/profile";
