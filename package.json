@@ -1,6 +1,6 @@
 {
   "name": "zeiteisen",
-  "version": "2.3.241",
+  "version": "2.3.242",
   "private": true,
   "license": "BSD-3-Clause",
   "type": "module",
@@ -54,7 +54,6 @@
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.6",
-    "vite-plugin-pwa": "^2.0.0",
     "vitest": "5.1.2"
   }
 }

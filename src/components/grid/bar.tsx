@@ -6,7 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "~/components/first/icons";
-import { ViewControls } from "~/components/first/view-controls";
+import { ViewControls } from "~/components/ohmtools/view-controls";
 import { addDays, type Day } from "~/lib/days";
 import type { Filter } from "~/lib/grid/grid";
 import { type Column, COLUMNS } from "~/lib/model/lesson";
