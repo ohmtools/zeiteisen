@@ -697,7 +697,7 @@ test.describe("listed dates", () => {
     await editor.press("Im Kalender wählen");
     const calendar = editor.form.getByRole("grid", { name: "Oktober 2026" });
     const pick = (name: string) =>
-      calendar.getByRole("button", { name: day(name) }).click();
+      calendar.getByRole("gridcell", { name: day(name) }).click();
     await pick("14. Oktober");
     const dates = () =>
       editor.dates.evaluateAll((rows) =>
@@ -733,7 +733,7 @@ test.describe("listed dates", () => {
     await editor.press("Im Kalender wählen");
     await editor.form
       .getByRole("grid", { name: "Oktober 2026" })
-      .getByRole("button", { name: day("30. Oktober") })
+      .getByRole("gridcell", { name: day("30. Oktober") })
       .click();
     await expect(editor.dates).toHaveCount(4);
     await expect(editor.field("Datum", editor.dates.nth(0))).toHaveValue(

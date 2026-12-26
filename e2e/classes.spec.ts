@@ -227,7 +227,7 @@ test("the calendar opens in the form, in its place", async ({
   const calendar = editor.form.getByRole("grid", { name: "Oktober 2026" });
   for (const day of ["22", "24"])
     await app.press(
-      calendar.getByRole("button", {
+      calendar.getByRole("gridcell", {
         name: new RegExp(`\\b${day}\\. Oktober`),
       }),
     );
