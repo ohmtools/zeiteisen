@@ -25,12 +25,14 @@ in everything that `App.tsx` reaches without `import()`:
   one use brings 12 kB. Lists are signals that are replaced (`lib/shared.ts`
   keeps what is the same).
 - Nothing of `components/ui/` and no `~/lib/utils`: the UI SDK, cva and
-  tailwind-merge weigh 13 to 40 kB. `components/first/` has buttons, icons and
-  the place for controls in the same look; tests compare them with the design's.
+  tailwind-merge weigh 13 to 40 kB. `components/first/` has buttons and icons
+  in the same look; tests compare them with the design's.
 - No icon of `@lucide/solid`: 7 kB for ten of them, and several signals each.
 - No `Temporal.…` at the top of a module: in browsers without it, it would run
   before the polyfill. `head-script.ts` says what goes once all have it.
 - No top-level `await`: it splits the script into eleven.
+- What has many classes and stands there often gets them as one text: Solid adds
+  a list class by class.
 
 `App.tsx` stores nothing: a start that wrote what it read would undo what
 another tab stored in between.
