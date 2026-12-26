@@ -14,7 +14,13 @@ export const nameInFull = (
   language: Language,
 ) =>
   module
-    ? [module.name[language], ...name.slice(module.code.length).split("/")]
+    ? [
+        module.name[language],
+        ...name
+          .normalize("NFC")
+          .slice(module.code.normalize("NFC").length)
+          .split("/"),
+      ]
         .filter(Boolean)
         .join(" / ")
     : name;

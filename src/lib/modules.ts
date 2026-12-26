@@ -7,7 +7,7 @@ import {
   ModulesSchema,
 } from "./model/degree-programs";
 import type { Lesson } from "./model/lesson";
-import { sameName } from "./model/names";
+import { sameName, spelled } from "./model/names";
 
 /** Lessons use the catalog's spelling: under it the user's own are found, too, unless they have both. */
 export const spelledAsIn = (catalog: string[], own: string[]): string[] =>
@@ -38,19 +38,23 @@ export function degreePrograms(
   ];
 }
 
+/** Umlauts in one part, as some files do not hold them */
+const whole = (name = "") => name.normalize("NFC");
+
 /** Without an entry of its own `TEG/B` belongs to `TEG`. */
 export function moduleOf(
   { name, degreeProgram }: Pick<Lesson, "name" | "degreeProgram">,
   programs: DegreeProgram[],
 ): Module | undefined {
   const modules =
-    programs.find(({ name }) => name === degreeProgram)?.modules ?? [];
+    programs.find(({ name }) => whole(name) === whole(degreeProgram))
+      ?.modules ?? [];
   for (
-    let code: string | undefined = name.toUpperCase();
+    let code: string | undefined = spelled(name);
     code !== undefined;
     code = /^(.+)\/[^/]+$/s.exec(code)?.[1]
   ) {
-    const module = modules.findLast((one) => one.code.toUpperCase() === code);
+    const module = modules.findLast((one) => spelled(one.code) === code);
     if (module) return module;
   }
 }
