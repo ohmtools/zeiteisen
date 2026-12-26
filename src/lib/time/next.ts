@@ -1,4 +1,4 @@
-import { addDays, type Day, mondayOf } from "~/lib/days";
+import { addDays, type Day, daysBetween, mondayOf } from "~/lib/days";
 import { isInHours } from "~/lib/grid/places";
 import { type Column, COLUMNS } from "~/lib/model/lesson";
 import type { Timetable } from "~/lib/model/profile";
@@ -55,12 +55,12 @@ export function nextAfter(
   const last = whens.some(({ rhythm }) => rhythm !== "I")
     ? (semester?.lectureEnd ?? addDays(monday, EIGHT_WEEKS))
     : sunday;
-  const isBeforeListed = (week: Day) => !listed || week <= listed;
-  let week = addDays(monday, 7);
-  while (week <= last && isBeforeListed(week)) {
-    const next = firstIn(week);
+  const weeks = Math.min(
+    ...[last, listed ?? last].map((day) => daysBetween(monday, day) / 7),
+  );
+  for (let i = 1; i <= weeks; i++) {
+    const next = firstIn(addDays(monday, i * 7));
     if (next) return next;
-    week = addDays(week, 7);
   }
   return listed ? firstIn(mondayOf(listed)) : null;
 }

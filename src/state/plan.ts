@@ -1,10 +1,11 @@
 import { type Accessor, createMemo, createSignal } from "solid-js";
 
-import type { Day, Moment } from "~/lib/days";
+import { type Day, type Moment, weekAround } from "~/lib/days";
 import { type Filter, gridOf } from "~/lib/grid/grid";
 import type { Column } from "~/lib/model/lesson";
 import type { Timetable } from "~/lib/model/profile";
 import type { Semester } from "~/lib/model/semester";
+import { eventsIn, freeColumns } from "~/lib/time/events";
 import { openingView, todayIn, type View } from "~/lib/time/opening";
 import { isOpening, type Pick, picked, placeAt } from "~/lib/time/picks";
 
@@ -28,6 +29,9 @@ export function createPlan(options: {
   const place = createMemo(() => placeAt(pick(), now()));
   const week = createMemo(() => place().week);
   const column = createMemo(() => place().column);
+  const days = createMemo(() => weekAround(week()));
+  /** "Allgemein" is no week: nothing lies in it, nothing is free. */
+  const semesterShown = () => (view() === "week" ? semester() : null);
 
   const [filter, setFilter] = createSignal<Filter>("all");
 
@@ -35,8 +39,14 @@ export function createPlan(options: {
     view,
     /** The Monday of the week, also while "Allgemein" is shown */
     week,
+    /** Monday to Sunday of that week */
+    days,
     /** The one day that a phone shows */
     column,
+    /** By column; none in "Allgemein" */
+    events: createMemo(() => eventsIn(days(), semesterShown())),
+    /** The columns without lectures; none in "Allgemein" */
+    free: createMemo(() => freeColumns(days(), semesterShown())),
     /** Of "Allgemein" */
     filter,
     setFilter,

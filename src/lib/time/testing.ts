@@ -1,7 +1,7 @@
-import { resolveTemplate } from "@solid-primitives/i18n";
 import { afterAll, beforeAll, describe } from "vitest";
 
 import type { Moment } from "~/lib/days";
+import { textIn } from "~/lib/language";
 import { lessonIn, profileIn } from "~/lib/model/stored.testing";
 import texts from "~/lib/texts/time.json";
 import lateTexts from "~/lib/texts/time-late.json";
@@ -57,10 +57,7 @@ export const timetablesOf = (stored: unknown) =>
 
 const sayIn =
   (language: "de" | "en"): SayLate =>
-  (key, values = {}) => {
-    const text = { ...texts, ...lateTexts }[key][language];
-    if (typeof text !== "string") throw new Error(`${key} depends on a number`);
-    return resolveTemplate(text, values);
-  };
+  (key, values) =>
+    textIn(language, { ...texts, ...lateTexts }[key], values);
 
 export const say = { de: sayIn("de"), en: sayIn("en") };

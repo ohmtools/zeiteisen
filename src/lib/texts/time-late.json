@@ -91,6 +91,10 @@
     "de": "Block, n. V. oder Samstag: {{ classes }}. Mit festem Datum („Termin bearbeiten“) kommen sie in die Datei.",
     "en": "Block, by arrangement or Saturday: {{ classes }}. Give them dates (“Edit class”) to include them."
   },
+  "calendarUndatedMore": {
+    "de": "… {{ count }} weitere",
+    "en": "… {{ count }} more"
+  },
   "calendarSpanTitle": {
     "de": "Kalender exportieren",
     "en": "Export calendar"

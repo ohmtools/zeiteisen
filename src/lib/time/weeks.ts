@@ -1,4 +1,10 @@
-import { type Day, daysBetween, mondayOf, weekdayOf } from "~/lib/days";
+import {
+  addMonths,
+  type Day,
+  daysBetween,
+  mondayOf,
+  weekdayOf,
+} from "~/lib/days";
 import { type Column, COLUMNS } from "~/lib/model/lesson";
 
 /** Saturday and Sunday are "other". */
@@ -14,10 +20,12 @@ const CODES = ["U1", "G1", "U2", "G2"] as const;
 
 /** The last 15.03. or 01.10. that a week holds or follows, whatever the file with the dates says */
 export function semesterBeginOf(sunday: Day): Day {
-  const year = Number(sunday.slice(0, 4));
+  // Four digits, or more: the last week of 9999 ends later.
+  const year = sunday.slice(0, -"-MM-DD".length);
+  const autumn = `${year}-10-01`;
   return (
-    [`${year}-10-01`, `${year}-03-15`].find((begin) => begin <= sunday) ??
-    `${year - 1}-10-01`
+    [autumn, `${year}-03-15`].find((begin) => begin <= sunday) ??
+    addMonths(autumn, -12)
   );
 }
 

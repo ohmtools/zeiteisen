@@ -121,6 +121,27 @@ it("shows what meets in the week, or all that the filter leaves", () => {
   expect(plan.filter()).toBe("even");
 });
 
+it("knows the days, events and free columns of the week, none in the general view", () => {
+  const holiday = {
+    title: { de: "Feiertag", en: "Holiday" },
+    startDate: "2026-10-27",
+    noLectures: true,
+  };
+  const plan = open({ semester: { ...SEMESTER, events: [holiday] } });
+  expect(plan.days()).toHaveLength(7);
+  expect([plan.days()[0], plan.days()[6]]).toEqual([
+    "2026-10-19",
+    "2026-10-25",
+  ]);
+  expect([plan.events().tuesday, plan.free()]).toEqual([[], []]);
+  plan.goTo({ week: "2026-10-26" });
+  expect(plan.days()[0]).toBe("2026-10-26");
+  expect(plan.events()).toMatchObject({ monday: [], tuesday: [holiday] });
+  expect(plan.free()).toEqual(["tuesday"]);
+  plan.goTo({ view: "general" });
+  expect([plan.events().tuesday, plan.free()]).toEqual([[], []]);
+});
+
 it("goes to a week with a day, and back to where it opens", () => {
   const plan = open();
   expect(plan.isMoved(true)).toBe(false);

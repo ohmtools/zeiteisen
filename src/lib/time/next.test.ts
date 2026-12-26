@@ -32,3 +32,28 @@ it.each(
     },
   ).toEqual(expected);
 });
+
+it("finds a class on the last day there is", () => {
+  const day = "9999-12-31";
+  const time = {
+    startTime: { hour: 8, minute: 0 },
+    endTime: { hour: 9, minute: 30 },
+  };
+  const subject = {
+    name: "END",
+    kind: ["SU"],
+    repeat: { type: "I", dates: [{ date: day, ...time }] },
+  };
+  const timetables = timetablesOf([
+    {
+      name: "T",
+      origin: { kind: "local" },
+      subjects: { subjects: [subject], extra: [{ enabled: true }] },
+    },
+  ]);
+  expect(nextAfter("2026-10-19", timetables, null)).toEqual({
+    week: "9999-12-27",
+    column: "friday",
+    day,
+  });
+});

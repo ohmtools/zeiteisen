@@ -25,6 +25,10 @@ const dateOf = (day: Day) => Temporal.PlainDate.from(day);
 export const addDays = (day: Day, days: number): Day =>
   dateOf(day).add({ days }).toString();
 
+/** The same day of a later month, or the last one of a shorter month */
+export const addMonths = (day: Day, months: number): Day =>
+  dateOf(day).add({ months }).toString();
+
 /** Positive if `to` is the later one */
 export const daysBetween = (from: Day, to: Day) => dateOf(from).until(to).days;
 
