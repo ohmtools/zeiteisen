@@ -52,3 +52,36 @@ describe.each(["de", "en"] as const)("in %s", (language) => {
     },
   );
 });
+
+/** All there grows with the text: a phone of 360 px with text of 150 and 200 percent */
+describe.each([240, 180])(
+  "on a phone with large text, as on %i px",
+  (width) => {
+    /** What is to be seen of the words, from left to right: with "…" they end at their box */
+    const wordsIn = (place: Element) =>
+      [...place.querySelectorAll("span")]
+        .filter((one) => !one.children.length && one.textContent)
+        .filter((one) => one.checkVisibility({ visibilityProperty: true }))
+        .map((one) => {
+          const range = document.createRange();
+          range.selectNodeContents(one);
+          const { left, right } = range.getBoundingClientRect();
+          const isCut =
+            one.scrollWidth > one.clientWidth && one.clientWidth > 0;
+          const end = isCut ? one.getBoundingClientRect().right : right;
+          return { text: one.textContent, left, right: end };
+        });
+
+    it("“Sonst.” is no wider than its box", async () => {
+      const app = await openBar(width, 370);
+      app.plan.goTo({ column: "other" });
+      flush();
+      const tab = page.getByRole("tab", { name: "Sonst." }).element();
+      const [text] = wordsIn(tab);
+      const box = tab.getBoundingClientRect();
+      expect(text.left).toBeGreaterThanOrEqual(box.left - 0.5);
+      expect(text.right).toBeLessThanOrEqual(box.right + 0.5);
+      expect(box.right).toBeLessThanOrEqual(width);
+    });
+  },
+);

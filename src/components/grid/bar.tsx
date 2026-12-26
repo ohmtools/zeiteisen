@@ -119,7 +119,8 @@ function Days() {
       values={COLUMNS}
       value={plan.column()}
       onPick={(column) => plan.goTo({ column })}
-      class="grid h-14 grid-cols-6 gap-1"
+      // "Sonst." is the widest and never cut, however large the text.
+      class="grid h-14 grid-cols-[repeat(5,minmax(0,1fr))_minmax(max-content,1fr)] gap-1"
       tabClass="flex min-w-0 flex-col items-center justify-center rounded-md text-sm text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring aria-selected:font-semibold aria-selected:text-red-foreground"
       markClass="rounded-md bg-red"
     >
