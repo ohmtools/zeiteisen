@@ -159,7 +159,7 @@ function Days() {
 }
 
 function Week() {
-  const { plan } = useApp();
+  const { plan, now } = useApp();
   const step = createStep();
   const goBy = (days: number) =>
     plan.goTo({ week: addDays(plan.week(), days) });
@@ -181,6 +181,10 @@ function Week() {
       <FirstIconButton name={text("weekAfter")} onClick={() => goBy(7)}>
         <ChevronRight />
       </FirstIconButton>
+      <span class="sr-only" role="status">
+        {relativeWeek(plan.week(), now().day, sayTime)}{" "}
+        {weekNumber(plan.week(), sayTime)} · {weekRange(plan.week(), sayTime)}
+      </span>
     </div>
   );
 }

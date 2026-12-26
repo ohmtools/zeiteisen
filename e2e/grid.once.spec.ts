@@ -527,6 +527,21 @@ test("the calendar of the weeks says to a screen reader which week is shown", as
   await expect(weekButton(app, 45)).toBeVisible();
 });
 
+test("who leafs through the weeks with a screen reader hears which one is shown", async ({
+  app,
+  page,
+}) => {
+  await app.open({ profiles: [profile("Plan A", [BEI3])] });
+  await app.button("Nächste Woche").press("Enter");
+  await expect(weekButton(app, 44)).toBeVisible();
+  await expect(app.button("Nächste Woche")).toBeFocused();
+  await expect(
+    page
+      .locator("[aria-live=polite], [aria-live=assertive], [role=status]")
+      .filter({ hasText: "KW 44" }),
+  ).toHaveCount(1, { timeout: 1500 });
+});
+
 test.describe("in English", () => {
   test.use({ locale: "en-GB", catalog: CATALOG });
 
