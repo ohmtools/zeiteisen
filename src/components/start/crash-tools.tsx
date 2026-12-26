@@ -4,7 +4,7 @@ import { DeleteParts } from "~/components/settings/delete-parts";
 import { Button } from "~/components/ui/button";
 import type { Part } from "~/lib/backup/parts";
 import { saveFile } from "~/lib/export/save-file";
-import { takeWaiting } from "~/lib/start/updates";
+import { takeWaiting } from "~/lib/ohmtools/updates";
 import data from "~/lib/texts/data.json";
 import start from "~/lib/texts/start-late.json";
 import { brokenBackup, remove } from "~/state/backup";

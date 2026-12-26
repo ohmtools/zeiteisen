@@ -1,8 +1,9 @@
+// ohmtools/design: solid/src/lib/ohmtools/standing-toast.ts (copied by `ohmtools-design add`, do not edit)
 import type { ToastOptions } from "@ui-sdk/core/toast";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createSignal } from "solid-js";
 
-import { toast } from "~/lib/ohmtools/toasts";
+import { toast } from "./toasts";
 
 /**
  * A toast that stays until it is used or wiped away, and so has to speak the language shown. Raised again it
