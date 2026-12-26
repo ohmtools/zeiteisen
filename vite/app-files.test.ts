@@ -19,7 +19,7 @@ afterEach(() => rmSync(folder, { recursive: true, force: true }));
 const PAGE = `<script data-temporal="/assets/temporal-1.js">x</script>
 <link rel="preload" href="/assets/geist-latin-wght-normal-1.woff2" as="font">
 <link rel="icon" href="/favicon.svg"><meta content="/og.png">
-<link rel="stylesheet" href="/assets/app-1.css"><script type="module" src="/assets/app-1.js"></script>`;
+<link rel="stylesheet" href="/assets/app-1.css"><script type="module" blocking="render" src="/assets/app-1.js"></script>`;
 
 function write(files: Record<string, string>) {
   for (const [file, text] of Object.entries(files)) {

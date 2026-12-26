@@ -50,9 +50,12 @@ async function followVersions() {
 
 /** What each start does once its first picture stands. `Later` calls it. */
 export function afterStart() {
-  createEffect(isRefusing, (isRefusing) => {
-    if (isRefusing) toast.error(text("changeNotStored"));
-  });
+  createEffect(
+    () => ({ isRefusing: isRefusing(), message: text("changeNotStored") }),
+    ({ isRefusing, message }, before) => {
+      if (isRefusing && !before?.isRefusing) toast.error(message);
+    },
+  );
   onSettled(() => {
     hintToInstall();
     void followVersions();

@@ -48,9 +48,12 @@ export default function App() {
     document.title = text("appName");
     requestAnimationFrame(() => mark("drawn"));
   });
-  createEffect(missed, (missed) => {
-    if (missed?.isAskedFor) toast.error(startText("partNotLoaded"));
-  });
+  createEffect(
+    () => ({ missed: missed(), message: startText("partNotLoaded") }),
+    ({ missed, message }, before) => {
+      if (missed?.isAskedFor && missed !== before?.missed) toast.error(message);
+    },
+  );
   return (
     <Errored
       fallback={(error) => {

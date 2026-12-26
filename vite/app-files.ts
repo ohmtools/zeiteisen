@@ -39,7 +39,7 @@ export function appFiles(folder: string, base: string): AppFiles {
   const named = [
     ...html.matchAll(/(?:src|href|data-temporal)="([^"]*\/assets\/[^"]+)"/g),
   ].map(([, address]) => address);
-  const [, script] = /<script type="module" src="([^"]+)"/.exec(html)!;
+  const [, script] = /<script type="module"[^>]* src="([^"]+)"/.exec(html)!;
   const kept = filesIn(folder).filter(isKept);
   const version = createHash("sha256").update(html);
   for (const file of kept) version.update(file).update(read(file));
@@ -51,6 +51,16 @@ export function appFiles(folder: string, base: string): AppFiles {
     first: [...pages, ...named],
     rest: kept.map((file) => base + file).filter((it) => !named.includes(it)),
   };
+}
+
+/**
+ * The browser paints nothing until the app's script has run. Else it paints an empty page first, which takes
+ * WebKit 15 of the 80 ms to the first picture.
+ */
+function paintedOnce(html: string) {
+  const script = '<script type="module"';
+  if (html.split(script).length !== 2) throw new Error("Which script?");
+  return html.replace(script, `${script} blocking="render"`);
 }
 
 /**
@@ -83,6 +93,11 @@ export const appFilesPlugin = (): Plugin => ({
       );
       mkdirSync(inClient("s"), { recursive: true });
       writeFileSync(inClient("s/index.html"), await page.text());
+      for (const file of ["index.html", "s/index.html"])
+        writeFileSync(
+          inClient(file),
+          paintedOnce(readFileSync(inClient(file), "utf8")),
+        );
       rmSync(server, { recursive: true, force: true });
       execFileSync(
         "bun",

@@ -96,7 +96,9 @@ export async function keepOffline(
     updateViaCache: "none",
   });
   const look = followUpdates(registration, {
-    ...options,
+    offer: options.offer,
+    // On the first visit no worker serves the page: there a new one gets in by itself, not because a tab wants it.
+    isAtRest: () => !!navigator.serviceWorker.controller && options.isAtRest(),
     reload: () => location.reload(),
   });
   setTimeout(look, LATER);
