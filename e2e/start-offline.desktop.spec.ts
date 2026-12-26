@@ -31,8 +31,8 @@ const PLAN: Stored = {
 };
 
 /** One visit, no more */
-async function visited(site: Site, page: Page) {
-  await site.remember(page.context(), PLAN);
+async function visited(site: Site, page: Page, stored = PLAN) {
+  await site.remember(page.context(), stored);
   await page.goto(site.url);
   await isKept(page);
 }
@@ -85,6 +85,19 @@ test("all of it comes from the app's own store, not from what the browser happen
       document.fonts.check("16px Geist Variable", "Plan"),
     ),
   ).toBe(true);
+});
+
+test("a server that does not know what a font or the manifest is keeps no app from starting offline", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  site.isTypeless = (path) => /\.(woff2|webmanifest|zip)$/.test(path);
+  await visited(site, page);
+  site.isDown = true;
+  await page.reload();
+  await showsPlan(app);
 });
 
 test("what was thrown away of the app's own store comes back with the next start", async ({

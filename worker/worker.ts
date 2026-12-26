@@ -31,15 +31,19 @@ function anew(body: BodyInit | null, answer: Response) {
   return new Response(body, { headers });
 }
 
+/** Not every server says what each file is. */
+const isPage = (answer: Response) =>
+  answer.headers.get("content-type")?.startsWith("text/html") ?? false;
+
 /** One file as it belongs to this version. Whatever is wrong with it: better none at all. */
 async function load(path: string): Promise<Response> {
   // Files with their content in the name are the ones that the page has just fetched.
   const isNamed = path.includes("/assets/");
   const answer = await fetch(path, { cache: isNamed ? "default" : "no-cache" });
   if (!answer.ok) throw new Error(`${answer.status} for ${path}`);
-  const isPage = answer.headers.get("content-type")?.startsWith("text/html");
-  if (isPage !== pages.includes(path)) throw new Error(`No page: ${path}`);
-  if (isPage) {
+  if (isPage(answer) !== pages.includes(path))
+    throw new Error(`No page: ${path}`);
+  if (isPage(answer)) {
     const html = await answer.text();
     if (!html.includes(script)) throw new Error(`Another version: ${path}`);
     // Or it might be the answer of a redirect, which no page can be
