@@ -1,0 +1,266 @@
+import { type Day, isDay } from "~/lib/days";
+import { readGroup, writtenGroup } from "~/lib/model/groups";
+import {
+  type Column,
+  inOrderOfDates,
+  type Kind,
+  KINDS,
+  type Lesson,
+  type Rhythm,
+  sameLesson,
+  type Slot,
+} from "~/lib/model/lesson";
+
+/** Times as "08:00", `""` while nothing is typed */
+export interface Times {
+  start: string;
+  end: string;
+}
+
+export interface SlotFields extends Times {
+  room: string;
+  lecturer: string;
+}
+
+export interface DateFields extends SlotFields {
+  /** `""` or, mistyped, the year 26 */
+  day: string;
+}
+
+/** What stands in the form, all of it as typed */
+export interface LessonForm {
+  name: string;
+  kinds: Kind[];
+  /** `""`: none */
+  degreeProgram: string;
+  group: string;
+  rhythm: Rhythm;
+  /** For all rhythms but the listed dates, which keep both all the same */
+  column: Column;
+  weekly: SlotFields;
+  /** For the listed dates */
+  dates: DateFields[];
+  note: string;
+  isOnDemand: boolean;
+}
+
+const EMPTY: LessonForm = {
+  name: "",
+  kinds: ["SU"],
+  degreeProgram: "",
+  group: "",
+  rhythm: "A",
+  column: "monday",
+  weekly: { start: "", end: "", room: "", lecturer: "" },
+  dates: [],
+  note: "",
+  isOnDemand: false,
+};
+
+const clock = (minutes: number) =>
+  [Math.floor(minutes / 60), minutes % 60]
+    .map((part) => String(part).padStart(2, "0"))
+    .join(":");
+
+export const timesOf = ({ start, end }: Slot): Times => ({
+  start: clock(start),
+  end: clock(end),
+});
+
+const fieldsOf = (slot: Slot): SlotFields => ({
+  ...timesOf(slot),
+  room: slot.room,
+  lecturer: slot.lecturer,
+});
+
+const byClock = (a: DateFields, b: DateFields) => {
+  const [first, second] = [a, b].map(
+    ({ day, start, end }) => `${day} ${start} ${end}`,
+  );
+  return first < second ? -1 : first > second ? 1 : 0;
+};
+
+/** The form for a lesson, or for a new one */
+export function formOf(lesson?: Lesson): LessonForm {
+  if (!lesson) return structuredClone(EMPTY);
+  const { when } = lesson;
+  const dates =
+    when.rhythm === "I"
+      ? when.dates
+          .map((date) => ({ day: date.day, ...fieldsOf(date) }))
+          .sort(byClock)
+      : [];
+  const { day: _, ...last } = dates.at(-1) ?? { day: "", ...EMPTY.weekly };
+  return {
+    name: lesson.name,
+    kinds: [...new Set(lesson.kinds)],
+    degreeProgram: lesson.degreeProgram ?? "",
+    group: lesson.group ? writtenGroup(lesson.group) : "",
+    rhythm: when.rhythm,
+    column: when.rhythm === "I" ? "monday" : when.column,
+    weekly: when.rhythm === "I" ? last : fieldsOf(when),
+    dates,
+    note: lesson.note ?? "",
+    isOnDemand: lesson.isOnDemand,
+  };
+}
+
+/** Their order is a part of the lesson: a kind put off and on again must not make another one of it. */
+export const kindsInOrder = (stored: Kind[], picked: Kind[]): Kind[] =>
+  [...new Set([...stored, ...KINDS])].filter((kind) => picked.includes(kind));
+
+/** What to choose from: the lesson's own stays, or an edit would drop it without a word. */
+export const programsFor = (known: string[], own: string, language: string) =>
+  [...new Set([...known, own])]
+    .filter(Boolean)
+    .sort(new Intl.Collator(language).compare);
+
+/** Four digits typed as two are the year 26, for which the weeks since would be counted. */
+export const isUsableDay = (text: string): text is Day =>
+  isDay(text) && text >= "2000" && text < "2100";
+
+function minutesOf(text: string) {
+  const [, hours, minutes] = /^(\d\d?):(\d\d)$/.exec(text)?.map(Number) ?? [];
+  return hours < 24 && minutes < 60 ? hours * 60 + minutes : undefined;
+}
+
+/** Keys of the texts */
+export type Problem =
+  | "nameMissing"
+  | "kindMissing"
+  | "groupInvalid"
+  | "timesInvalid"
+  | "dateMissing"
+  | "dateInvalid"
+  | "apostropheRefused";
+
+type SlotName = "weekly" | `${number}`;
+/** "2.room" is the room of the third date. */
+export type Field =
+  | "name"
+  | "degreeProgram"
+  | "kinds"
+  | "group"
+  | "dates"
+  | "note"
+  | `${SlotName}.${"times" | "room" | "lecturer"}`
+  | `${number}.day`;
+export type Problems = Partial<Record<Field, Problem>>;
+
+const textProblem = (text: string): Problem | undefined =>
+  /'[,\]}]/.test(text.trim()) ? "apostropheRefused" : undefined;
+
+function timesProblem(times: Times): Problem | undefined {
+  const [start, end] = [minutesOf(times.start), minutesOf(times.end)];
+  return start !== undefined && end !== undefined && start < end
+    ? undefined
+    : "timesInvalid";
+}
+
+const slotProblems = (name: SlotName, slot: SlotFields): Problems => ({
+  [`${name}.times`]: timesProblem(slot),
+  [`${name}.room`]: textProblem(slot.room),
+  [`${name}.lecturer`]: textProblem(slot.lecturer),
+});
+
+function whenProblems({ rhythm, weekly, dates }: LessonForm): Problems {
+  if (rhythm !== "I") return slotProblems("weekly", weekly);
+  if (dates.length === 0) return { dates: "dateMissing" };
+  return Object.assign(
+    {},
+    ...dates.map((date, i) => ({
+      [`${i}.day`]: isUsableDay(date.day) ? undefined : "dateInvalid",
+      ...slotProblems(`${i}`, date),
+    })),
+  );
+}
+
+/** What stands against storing the form, for the fields that are shown */
+export function problemsOf(form: LessonForm): Problems {
+  const group = form.group.trim();
+  const all: Problems = {
+    name: form.name.trim() ? textProblem(form.name) : "nameMissing",
+    degreeProgram: textProblem(form.degreeProgram),
+    kinds: form.kinds.length > 0 ? undefined : "kindMissing",
+    group: group && !readGroup(group) ? "groupInvalid" : undefined,
+    ...whenProblems(form),
+    note: textProblem(form.note),
+  };
+  return Object.fromEntries(
+    Object.entries(all).filter(([, problem]) => problem),
+  );
+}
+
+const slotIn = (fields: SlotFields): Slot => ({
+  start: minutesOf(fields.start)!,
+  end: minutesOf(fields.end)!,
+  room: fields.room.trim(),
+  lecturer: fields.lecturer.trim(),
+});
+
+/** The lesson a form without problems stands for */
+function lessonIn(form: LessonForm): Lesson {
+  const degreeProgram = form.degreeProgram.trim();
+  const group = readGroup(form.group.trim());
+  const note = form.note.trim();
+  return {
+    name: form.name.trim(),
+    kinds: [...form.kinds],
+    ...(degreeProgram && { degreeProgram }),
+    ...(group && { group }),
+    isOnDemand: form.isOnDemand,
+    ...(note && { note }),
+    when:
+      form.rhythm === "I"
+        ? {
+            rhythm: "I",
+            dates: inOrderOfDates(
+              form.dates.map((date) => ({ day: date.day, ...slotIn(date) })),
+            ),
+          }
+        : {
+            rhythm: form.rhythm,
+            column: form.column,
+            ...slotIn(form.weekly),
+          },
+  };
+}
+
+export type Reading =
+  | { problems: Problems; lesson?: undefined }
+  | { problems?: undefined; lesson: Lesson };
+
+export function readForm(form: LessonForm): Reading {
+  const problems = problemsOf(form);
+  return Object.keys(problems).length > 0
+    ? { problems }
+    : { lesson: lessonIn(form) };
+}
+
+export type Check = Reading & {
+  /** It would be stored as it is: spaces around a file's texts are no difference. */
+  isUnchanged: boolean;
+  /** Another lesson of the timetable is this very one. */
+  isThere: boolean;
+};
+
+/** The form beside the lessons of its timetable. `place`: of the edited one */
+export function checked(
+  form: LessonForm,
+  lessons: Lesson[],
+  place?: number,
+): Check {
+  const reading = readForm(form);
+  const { lesson } = reading;
+  if (!lesson) return { ...reading, isUnchanged: false, isThere: false };
+  const edited = place === undefined ? undefined : lessons[place];
+  const before = edited && readForm(formOf(edited)).lesson;
+  const isUnchanged = before !== undefined && sameLesson(before, lesson);
+  return {
+    ...reading,
+    isUnchanged,
+    isThere:
+      !isUnchanged &&
+      lessons.some((other, i) => i !== place && sameLesson(other, lesson)),
+  };
+}

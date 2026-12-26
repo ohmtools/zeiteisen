@@ -1,0 +1,70 @@
+import { describe, expect, it } from "vitest";
+
+import { reference } from "../../../test/reference";
+import type { Kind } from "~/lib/model/lesson";
+import { profileIn } from "~/lib/model/stored.testing";
+import { suggested } from "./suggested";
+import {
+  endAfter,
+  lessonsIn,
+  offersFor,
+  otherCodes,
+  usualTimes,
+  writtenTimes,
+} from "./suggestions";
+
+describe("what the fields suggest", () => {
+  const { cases } = reference<
+    { timetables: unknown; name: string; kinds: Kind[]; codes: string[] },
+    Record<"names" | "groups" | "lecturers" | "rooms" | "times", string[]>
+  >("classes-suggestions");
+  it.each(cases)("$name", ({ given, expected }) => {
+    const { timetables } = profileIn({
+      name: "Plan A",
+      timetables: given.timetables,
+    });
+    const lessons = lessonsIn(timetables);
+    const names = offersFor("name", lessons, given, "de");
+    expect({
+      names: [...names, ...otherCodes(given.codes, names, "de")],
+      groups: offersFor("group", lessons, given, "de"),
+      lecturers: offersFor("lecturer", lessons, given, "de"),
+      rooms: offersFor("room", lessons, given, "de"),
+      times: usualTimes(lessons).map(writtenTimes),
+    }).toEqual(expected);
+  });
+});
+
+describe("which of them are shown", () => {
+  const { cases } = reference<
+    { value: string; hint: string | null; query: string },
+    boolean
+  >("classes-found");
+  it.each(cases)("$name", ({ given, expected }) => {
+    const all = [{ value: given.value, hint: given.hint ?? undefined }];
+    expect(suggested(all, given.query)).toHaveLength(expected ? 1 : 0);
+  });
+
+  it("are fifty at most", () => {
+    const all = Array.from({ length: 60 }, (_, i) => ({ value: `A${i}` }));
+    expect(suggested(all, "a")).toEqual(all.slice(0, 50));
+  });
+});
+
+describe("the end that follows the start", () => {
+  const { cases } = reference<
+    {
+      usual: string[];
+      before: { start: string; end: string };
+      start: string;
+    },
+    { end: string }
+  >("classes-end");
+  it.each(cases)("$name", ({ given: { usual, before, start }, expected }) => {
+    const times = usual.map((text) => {
+      const [start, end] = text.split("-");
+      return { start, end };
+    });
+    expect(endAfter(start, before, times) ?? before.end).toBe(expected.end);
+  });
+});

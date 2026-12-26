@@ -1,0 +1,101 @@
+import { writtenGroup } from "~/lib/model/groups";
+import type { Lesson, Slot } from "~/lib/model/lesson";
+import type { Timetable } from "~/lib/model/profile";
+import { type LessonForm, type Times, timesOf } from "./form";
+
+/** The university's */
+const USUAL: Times[] = [
+  { start: "08:00", end: "09:30" },
+  { start: "09:45", end: "11:15" },
+  { start: "11:30", end: "13:00" },
+  { start: "14:00", end: "15:30" },
+  { start: "15:45", end: "17:15" },
+  { start: "17:30", end: "19:00" },
+];
+const MOST_OTHERS = 8;
+const LEAST_USES = 3;
+
+export const writtenTimes = ({ start, end }: Times) => `${start}-${end}`;
+
+/** How often each text stands there */
+function counted(texts: string[]) {
+  const counts = new Map<string, number>();
+  for (const text of texts) counts.set(text, (counts.get(text) ?? 0) + 1);
+  counts.delete("");
+  return counts;
+}
+
+export const lessonsIn = (timetables: Timetable[]): Lesson[] =>
+  timetables.flatMap(({ entries }) => entries.map(({ lesson }) => lesson));
+
+/** Every listed date counts. */
+const slotsOf = ({ when }: Lesson): Slot[] =>
+  when.rhythm === "I" ? when.dates : [when];
+
+/** The usual times, and the most used others, by the clock */
+export function usualTimes(lessons: Lesson[]): Times[] {
+  const usual = new Set(USUAL.map(writtenTimes));
+  const others = [
+    ...counted(lessons.flatMap(slotsOf).map(timesOf).map(writtenTimes)),
+  ]
+    .filter(([times, uses]) => uses >= LEAST_USES && !usual.has(times))
+    .sort(([a, usesA], [b, usesB]) => usesB - usesA || (a < b ? -1 : 1))
+    .slice(0, MOST_OTHERS)
+    .map(([times]) => times);
+  return [...usual, ...others].sort().map((times) => {
+    const [start, end] = times.split("-");
+    return { start, end };
+  });
+}
+
+/**
+ * The end after a new start: the usual one, unless the end was typed. `before` is what both fields held as
+ * the start got the focus. `undefined`: it stays.
+ */
+export function endAfter(start: string, before: Times, usual: Times[]) {
+  const endOf = (start: string) =>
+    usual.find((times) => times.start === start)?.end;
+  const isTyped = before.end !== "" && before.end !== endOf(before.start);
+  return isTyped ? undefined : endOf(start);
+}
+
+const OFFERS = {
+  name: ({ name }: Lesson) => [name],
+  group: ({ group }: Lesson) => (group ? [writtenGroup(group)] : []),
+  room: (lesson: Lesson) => slotsOf(lesson).map(({ room }) => room),
+  lecturer: (lesson: Lesson) => slotsOf(lesson).map(({ lecturer }) => lecturer),
+};
+export type Offered = keyof typeof OFFERS;
+
+/** What a field offers: first what this subject uses, then the most used, then by name */
+export function offersFor(
+  field: Offered,
+  lessons: Lesson[],
+  form: Pick<LessonForm, "name" | "kinds">,
+  language: string,
+): string[] {
+  const name = form.name.trim();
+  const own = lessons.filter(
+    (lesson) =>
+      lesson.name === name &&
+      (field !== "group" || lesson.kinds.join() === form.kinds.join()),
+  );
+  const textsOf = (lessons: Lesson[]) =>
+    counted(lessons.flatMap(OFFERS[field]));
+  const [ofSubject, uses] = [textsOf(own), textsOf(lessons)];
+  const { compare } = new Intl.Collator(language);
+  return [...uses.keys()].sort(
+    (a, b) =>
+      Number(ofSubject.has(b)) - Number(ofSubject.has(a)) ||
+      uses.get(b)! - uses.get(a)! ||
+      compare(a, b),
+  );
+}
+
+/** The codes of a degree program that are not among the names, however they are written */
+export function otherCodes(codes: string[], names: string[], language: string) {
+  const known = new Set(names.map((name) => name.toLowerCase()));
+  return codes
+    .filter((code) => !known.has(code.toLowerCase()))
+    .sort(new Intl.Collator(language).compare);
+}
