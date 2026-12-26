@@ -82,7 +82,8 @@ list of files into it.
 - No static routes (`addRoutes`): on an iPhone with Safari 27.2 such a start
   took the page from the server and not from the cache, so it may fail
   offline.
-- `page()` is the one place that decides where the answer to a page comes from.
+- `page()` is the one place that decides where the answer to a page of the app
+  comes from. Whatever else lies on its server opens as itself (`elsewhere()`).
 - A catalog of one's own may lie at any address. The worker knows its files by
   how the app asks for them: `cache: "no-cache"`, and nothing else asks so.
 - Kept of a catalog is only what it said itself: no error, no page (that is a

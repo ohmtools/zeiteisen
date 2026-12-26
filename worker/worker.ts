@@ -6,7 +6,15 @@ declare const APP_FILES: AppFiles;
 const ran = Date.now();
 const { version, pages, script, first, rest } = APP_FILES;
 const { scope } = self.registration;
-const [home, shared] = pages;
+const [home] = pages;
+/** All addresses of the app's two pages, by each of which a server may know them */
+const addresses = new Map(
+  pages.flatMap((page) =>
+    [page, `${page}index.html`, page.replace(/(.)\/$/, "$1")].map(
+      (address) => [address, page] as const,
+    ),
+  ),
+);
 const files = new Set(
   [...first, ...rest].filter((path) => !pages.includes(path)),
 );
@@ -20,6 +28,10 @@ const REST = cacheOf("rest");
 const CATALOG = "catalog";
 const CATALOG_ANSWERS = 200;
 const PATIENCE = 5000;
+
+/** What takes longer counts as no answer. */
+const late = () =>
+  new Promise<undefined>((resolve) => setTimeout(resolve, PATIENCE));
 
 const pathOf = ({ url }: Request) => new URL(url).pathname;
 
@@ -97,7 +109,7 @@ async function clearWorkbox() {
 /** The times of the last start, by the page that it became */
 let start: { page: string; times: WorkerTimes } | undefined;
 
-/** Where the answer to a page comes from is decided here and nowhere else. */
+/** Where the answer to a page of the app comes from is decided here and nowhere else. */
 async function page(event: FetchEvent): Promise<Response> {
   const times: WorkerTimes = {
     ran,
@@ -109,13 +121,19 @@ async function page(event: FetchEvent): Promise<Response> {
   start = { page: event.resultingClientId, times };
   const cache = await caches.open(FIRST);
   times.opened = Date.now();
-  const path = pathOf(event.request).endsWith("/s/") ? shared : home;
+  const path = addresses.get(pathOf(event.request)) ?? home;
   const found = await cache.match(path);
   times.found = Date.now();
   // Deleted by the person or the browser: the network is what is left.
   const answer = found ?? (await fetch(event.request));
   times.answered = Date.now();
   return answer;
+}
+
+/** Something else on the app's server, such as another copy below it. Without an answer the app opens. */
+async function elsewhere(event: FetchEvent): Promise<Response> {
+  const fresh = fetch(event.request).catch(() => undefined);
+  return (await Promise.race([fresh, late()])) ?? page(event);
 }
 
 async function file(request: Request): Promise<Response> {
@@ -153,11 +171,8 @@ async function catalog(event: FetchEvent): Promise<Response> {
       () => {},
     ),
   );
-  const late = new Promise<undefined>((resolve) =>
-    setTimeout(resolve, PATIENCE),
-  );
   try {
-    const answer = await Promise.race([fresh, late]);
+    const answer = await Promise.race([fresh, late()]);
     if (answer && isAnswer(answer)) return answer;
     return (await kept()) ?? (await fresh);
   } catch (error) {
@@ -179,7 +194,10 @@ self.addEventListener("fetch", (event) => {
   const isHere = origin === self.location.origin;
   if (isHere && (files.has(pathname) || pathname.includes("/assets/")))
     return event.respondWith(file(request));
-  if (request.mode === "navigate") return event.respondWith(page(event));
+  if (request.mode === "navigate")
+    return event.respondWith(
+      addresses.has(pathname) ? page(event) : elsewhere(event),
+    );
   // A catalog of the user's own, at whatever address: the app itself asks for nothing else like this.
   if (!request.destination && request.cache === "no-cache")
     event.respondWith(catalog(event));

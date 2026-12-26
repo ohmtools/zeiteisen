@@ -125,6 +125,22 @@ test("another copy of the app below the same address keeps its files", async ({
   expect(await names()).toEqual(expect.arrayContaining([...own, ...others]));
 });
 
+test("what else the server has beside the app opens as itself, not as the app", async ({
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await visited(site, page);
+  const picture = await page.goto(`${site.url}og.png`);
+  expect(picture!.headers()["content-type"]).toBe("image/png");
+  // Another copy of the app, below this one
+  site.catalogFolder = "/beta/";
+  const body = "<!doctype html><title>Beta</title><p>Beta";
+  site.beforeCatalog = { status: 200, type: "text/html", body };
+  await page.goto(`${site.url}beta/`);
+  await expect(page).toHaveTitle("Beta");
+});
+
 test("what was thrown away of the app's own store comes back with the next start", async ({
   app,
   page,
@@ -192,6 +208,33 @@ test("a link is opened without a network, whatever a messenger puts into its add
     app.button("Plan B: Profil wechseln und exportieren"),
   ).toBeVisible();
   await expect(page).toHaveURL(site.url);
+});
+
+test("every address of the app opens a link at once, also while the server never answers; any other opens the app once there is no network", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await visited(site, page);
+  site.hold(() => true);
+  for (const [address, name, subjects] of [
+    ["s/", "Plan B", WAHL],
+    ["s", "Plan A", SUBJECTS],
+    ["s/index.html", "Plan B", WAHL],
+    ["index.html", "Plan A", SUBJECTS],
+  ] as const) {
+    const { hash } = new URL(linkTo([...subjects]));
+    await page.goto(`${site.url}${address}${hash}`, { waitUntil: "commit" });
+    await expect(
+      app.button(`${name}: Profil wechseln und exportieren`),
+      address,
+    ).toBeVisible({ timeout: 4000 });
+  }
+  site.release();
+  site.isDown = true;
+  await page.goto(`${site.url}somewhere`);
+  await showsPlan(app);
 });
 
 test("the address of a catalog file opens the file, not the app", async ({
