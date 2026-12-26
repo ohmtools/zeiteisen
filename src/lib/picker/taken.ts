@@ -14,11 +14,12 @@ async function timetableOf(
   lessonsOf: LessonsOf,
   nameless: string,
 ): Promise<Timetable | undefined> {
+  const name = repaired(choice.name) || nameless;
   if (choice.kind === "profile") {
     const { timetable } = choice;
-    return { ...timetable, entries: withoutMemory(timetable.entries) };
+    return { ...timetable, name, entries: withoutMemory(timetable.entries) };
   }
-  const empty = emptyTimetable(repaired(choice.name) || nameless);
+  const empty = emptyTimetable(name);
   if (choice.kind === "empty") return empty;
   const lessons =
     choice.kind === "file"

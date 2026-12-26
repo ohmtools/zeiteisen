@@ -44,9 +44,9 @@ it("what comes is on, with where it is from; what does not is named", async () =
   expect(failed).toEqual(["EI/BEI5.timetable"]);
 });
 
-it("a copy keeps its choice, and nothing of what is remembered", async () => {
+it("a copy keeps its choice, and nothing of what is remembered; a name of old times is repaired", async () => {
   const timetable = {
-    ...emptyTimetable("A"),
+    ...emptyTimetable("a:b"),
     entries: [{ lesson: MA3, isOn: false, isRemembered: true }],
   };
   const { timetables } = await takenFrom(
@@ -54,7 +54,7 @@ it("a copy keeps its choice, and nothing of what is remembered", async () => {
       {
         kind: "profile",
         id: "a",
-        name: "A",
+        name: "a:b",
         hash: "1",
         profile: "Plan B",
         timetable,
@@ -64,6 +64,6 @@ it("a copy keeps its choice, and nothing of what is remembered", async () => {
     "Neu",
   );
   expect(timetables).toEqual([
-    { ...emptyTimetable("A"), entries: [{ lesson: MA3, isOn: false }] },
+    { ...emptyTimetable("a-b"), entries: [{ lesson: MA3, isOn: false }] },
   ]);
 });
