@@ -48,6 +48,12 @@ export function insertLine(
     : edit({ from: line.to, to: line.to }, `\n${MARKS[kind]}`);
 }
 
+/** A task of its own at the end, about a class: the caret stands behind the link. */
+export function insertMention(text: string, link: string): Edit {
+  const task = insertLine(text, "task", null);
+  return edit(task, `${task.text}${link} `);
+}
+
 /** The `@` that opened the picker, as long as it is there */
 export const typedAt = (text: string, from: number): Range => ({
   from,

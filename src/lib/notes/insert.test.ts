@@ -9,6 +9,7 @@ import {
   hasRoom,
   insertLine,
   insertLink,
+  insertMention,
   MOST,
   offeredWords,
   typedAt,
@@ -120,4 +121,13 @@ describe("an @ asks for a class", () => {
     const { before, after, caret } = given;
     expect(asksForClass(given, before, after, caret)).toBe(expected);
   });
+});
+
+it("a mention is a task of its own at the end, with the caret behind the link", () => {
+  const mentioned = (text: string) =>
+    edited(text, insertMention(text, "@[MA3]"));
+  expect(mentioned("")).toBe("- [ ] @[MA3] ");
+  expect(mentioned("a")).toBe("a\n- [ ] @[MA3] ");
+  expect(mentioned("a\n ")).toBe("a\n- [ ] @[MA3] ");
+  expect(insertMention("a", "@[MA3]").caret).toBe(mentioned("a").length);
 });
