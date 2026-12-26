@@ -28,7 +28,7 @@ import {
 } from "./caret";
 import { copiedText } from "./copied";
 import { placeOfPress } from "./pressed";
-import { Lines } from "./reading-view";
+import { createLines, Lines } from "./reading-view";
 import type { Writer } from "./writer";
 
 const text = textsOf({ ...notes, ...header });
@@ -57,7 +57,9 @@ export function NotesText(props: { writer: Writer }) {
     },
   };
 
-  // A memo runs before the document changes: the face that goes is still there to be asked.
+  const { lines, makeAll } = createLines(isWriting);
+
+  // A memo runs before the document changes: the face that goes forgets where it was.
   const scrolled = createMemo((before: number | undefined) =>
     before === undefined
       ? (isWriting(), 0)
@@ -106,7 +108,8 @@ export function NotesText(props: { writer: Writer }) {
   const endLit = debounce(() => setLit(undefined), SHOWN_FOR);
   function show(from: number) {
     props.writer.read();
-    const place = startsOf(notes.lines()).indexOf(from);
+    makeAll();
+    const place = startsOf(lines()).indexOf(from);
     const [all, line] = [view, view.children[place]].map((one) =>
       one.getBoundingClientRect(),
     );
@@ -128,14 +131,14 @@ export function NotesText(props: { writer: Writer }) {
     if (controlAt(target) !== view) return;
     if (getSelection()?.isCollapsed === false) return;
     if (detail === 0) return write();
-    const place = placeOfPress(view, notes.lines(), { x, y });
+    const place = placeOfPress(view, lines(), { x, y });
     write({ from: place, to: place }, y);
   }
 
   function copy(event: ClipboardEvent) {
     event.clipboardData!.setData(
       "text/plain",
-      copiedText(view, notes.lines(), getSelection()!),
+      copiedText(view, lines(), getSelection()!),
     );
     event.preventDefault();
   }
@@ -154,6 +157,30 @@ export function NotesText(props: { writer: Writer }) {
 
   return (
     <div class="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]">
+      <div
+        {...shared}
+        ref={(element) => {
+          view = element;
+          // On the element itself: else Safari on iOS sends no click for plain text.
+          element.addEventListener("click", press);
+        }}
+        role="textbox"
+        aria-multiline="true"
+        aria-hidden={isWriting() ? "true" : undefined}
+        tabindex={isWriting() ? -1 : 0}
+        onKeyUp={({ key }) => key === "Tab" && write()}
+        onCopy={copy}
+        // `visibility` would be reckoned anew for each line.
+        class={[
+          FACE,
+          {
+            "[content-visibility:hidden] not-supports-[content-visibility:hidden]:invisible":
+              isWriting(),
+          },
+        ]}
+      >
+        <Lines lines={lines()} lit={lit()} />
+      </div>
       <Show when={props.writer.edition()} keyed>
         <textarea
           {...shared}
@@ -167,27 +194,9 @@ export function NotesText(props: { writer: Writer }) {
           maxlength={MOST}
           onKeyDown={leave}
           onScroll={noteScroll}
-          // Not `hidden`: Firefox would forget what can be undone.
-          class={[FACE, { invisible: !isWriting() }]}
+          // Not `hidden`: Firefox would forget what can be undone. `z-0`: a face without its content lies above the other.
+          class={[FACE, "z-0", { invisible: !isWriting() }]}
         />
-      </Show>
-      <Show when={!isWriting()}>
-        <div
-          {...shared}
-          ref={(element) => {
-            view = element;
-            // On the element itself: else Safari on iOS sends no click for plain text.
-            element.addEventListener("click", press);
-          }}
-          role="textbox"
-          aria-multiline="true"
-          tabindex={0}
-          onKeyUp={({ key }) => key === "Tab" && write()}
-          onCopy={copy}
-          class={FACE}
-        >
-          <Lines lit={lit()} />
-        </div>
       </Show>
     </div>
   );

@@ -166,6 +166,16 @@ describe("another tab writes", () => {
   });
 });
 
+it("the notes stay at the place that was read as the fields of a link open", async () => {
+  await openNotes(LONG);
+  face().scrollTop = 1000;
+  await button("Link").click();
+  await expect.element(page.getByRole("dialog")).toBeVisible();
+  const written = document.querySelector("textarea")!;
+  expect(written).toBeVisible();
+  expect(written.scrollTop).toBe(1000);
+});
+
 describe("in a window of another size", () => {
   it.each([
     ["a phone is turned", PHONE, PHONE_ON_ITS_SIDE],

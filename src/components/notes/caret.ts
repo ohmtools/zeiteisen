@@ -18,29 +18,33 @@ export const sightOf = ({
   scrollTop: top,
 }: HTMLTextAreaElement): Sight => ({ width, height, top });
 
-/** Where the line of a place lies in a text area of this width: another one is laid out up to there. */
+/**
+ * Where the line of a place lies in a text area of this width: the text is laid out up to there, in an element
+ * for which browsers take a fraction of the time of another text area.
+ */
 function lineOf(area: HTMLTextAreaElement, place: number, width: number) {
   const { value } = area;
   const { lineHeight, paddingLeft, paddingRight, paddingTop } =
     getComputedStyle(area);
-  let bottom = area.scrollHeight;
-  if (place < value.length || width !== area.clientWidth) {
-    // The word goes along: too long for a line, it stands in the next one as a whole.
-    const [word] = /^\S*/.exec(value.slice(place, place + 200))!;
-    const until = area.cloneNode() as HTMLTextAreaElement;
-    until.value = value.slice(0, place) + word;
-    Object.assign(until.style, {
-      position: "absolute",
-      visibility: "hidden",
-      boxSizing: "content-box",
-      overflow: "hidden",
-      height: "0",
-      width: `${width - parseFloat(paddingLeft) - parseFloat(paddingRight)}px`,
-    });
-    area.after(until);
-    bottom = until.scrollHeight;
-    until.remove();
-  }
+  // The word goes along: too long for a line, it stands in the next one as a whole.
+  const [word] = /^\S*/.exec(value.slice(place, place + 200))!;
+  const text = value.slice(0, place) + word;
+  const until = document.createElement("div");
+  until.className = area.className;
+  // Else a last line that is empty would not count.
+  until.textContent =
+    text === "" || text.endsWith("\n") ? `${text}\u200b` : text;
+  Object.assign(until.style, {
+    position: "absolute",
+    visibility: "hidden",
+    boxSizing: "content-box",
+    overflow: "hidden",
+    height: "0",
+    width: `${width - parseFloat(paddingLeft) - parseFloat(paddingRight)}px`,
+  });
+  area.after(until);
+  const bottom = until.scrollHeight;
+  until.remove();
   const top = bottom - parseFloat(lineHeight) - 2 * parseFloat(paddingTop);
   return { top, bottom, middle: (top + bottom) / 2 };
 }

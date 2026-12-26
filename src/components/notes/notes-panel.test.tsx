@@ -17,17 +17,21 @@ const lines = (count: number) =>
 
 onWednesday();
 
-const open = (...notes: string[]) => openNotes(notes.join("\n"));
+async function open(...notes: string[]) {
+  await openNotes(notes.join("\n"));
+  await expect.poll(() => text().children.length).toBe(notes.length);
+}
 
 /** What ran, and the lines that were touched */
 async function changedBy(act: () => void) {
   const view = text();
   const changed = new Set<number>();
   const watch = new MutationObserver((all) => {
-    for (const { target } of all)
-      changed.add(
-        [...view.children].findIndex((line) => line.contains(target)),
-      );
+    for (const { target, addedNodes } of all)
+      for (const node of target === view ? addedNodes : [target])
+        changed.add(
+          [...view.children].findIndex((line) => line.contains(node)),
+        );
   });
   watch.observe(view, {
     subtree: true,

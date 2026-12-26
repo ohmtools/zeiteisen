@@ -1,5 +1,15 @@
 import { Check } from "@lucide/solid";
-import { For, Match, Show, Switch } from "solid-js";
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+  flush,
+  For,
+  Match,
+  Show,
+  Switch,
+} from "solid-js";
 
 import { plainText } from "~/lib/notes/marks";
 import {
@@ -15,15 +25,53 @@ import { ClassChip } from "./class-chip";
 
 const text = textsOf(notes);
 
-/** The lines with their boxes and links; `lit`: the one that somebody was led to */
-export function Lines(props: { lit: number | undefined }) {
+/** So many fill any screen. */
+const PORTION = 150;
+
+/**
+ * The lines to show, for notes of any length: first a screenful, then the others, with room for what somebody does
+ * in between. While they are written they stay as they were.
+ */
+export function createLines(isWriting: Accessor<boolean>) {
   const { notes } = useLater();
-  return (
-    <For each={notes.lines()} keyed={false}>
-      {(line, i) => <LineView line={line()} at={i} isLit={props.lit === i} />}
-    </For>
+  const all = createMemo<Line[]>((before) =>
+    before && isWriting() ? before : notes.lines(),
   );
+  const [count, setCount] = createSignal(PORTION);
+  const wasWritten = createMemo<boolean>((was) => was || isWriting());
+  const lines = createMemo<Line[]>((before) =>
+    // Back from writing, the line that was written has to be there.
+    before && !isWriting() && wasWritten()
+      ? all()
+      : all().slice(0, Math.max(count(), before?.length ?? 0)),
+  );
+  createEffect(
+    () => lines().length < all().length && lines().length,
+    (made) => {
+      if (made === false) return;
+      const next = setTimeout(() => void setCount(made + PORTION));
+      return () => clearTimeout(next);
+    },
+  );
+  return {
+    lines,
+    makeAll() {
+      setCount(Infinity);
+      flush();
+    },
+  };
 }
+
+/** A ticked line is the same one: its box keeps the focus, and all other lines stay when one is put in between. */
+const keyOf = ({ text, task }: Line) =>
+  task ? text.slice(0, task.box) + text.slice(task.box + 1) : text;
+
+/** The lines with their boxes and links; `lit`: the one that somebody was led to */
+export const Lines = (props: { lines: Line[]; lit: number | undefined }) => (
+  <For each={props.lines} keyed={keyOf}>
+    {(line, i) => <LineView line={line()} at={i()} isLit={props.lit === i()} />}
+  </For>
+);
 
 function LineView(props: { line: Line; at: number; isLit: boolean }) {
   const { notes } = useLater();
