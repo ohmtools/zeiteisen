@@ -1,5 +1,5 @@
 import { flush } from "solid-js";
-import { beforeEach, expect, it, vi } from "vitest";
+import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { page } from "vitest/browser";
 
 import "~/components/late-parts.testing";
@@ -42,4 +42,22 @@ it("a period that ends before it begins is spoken", async () => {
   await expect
     .element(dialog.getByRole("alert"))
     .toHaveTextContent("Das Ende liegt vor dem Beginn.");
+});
+
+it("with text at 125 % on a phone both days of the period can be read with their years", async () => {
+  await page.viewport(360, 740);
+  document.documentElement.style.fontSize = "20px";
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty("font-size");
+  });
+  start().open.show({ kind: "calendarSpan", about: { profile: "Plan A" } });
+  for (const name of ["Beginn", "Ende"]) {
+    const field = dialog.getByLabelText(name);
+    await expect.element(field).toBeVisible();
+    const input = field.element() as HTMLInputElement;
+    const { offsetWidth } = input;
+    // As wide as what it shows
+    input.style.cssText = "width: max-content; min-width: 0";
+    expect(offsetWidth, name).toBeGreaterThanOrEqual(input.offsetWidth);
+  }
 });

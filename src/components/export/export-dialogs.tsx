@@ -110,7 +110,8 @@ export function CalendarSpanDialog(props: PopupProps<"calendarSpan">) {
       <form
         id={formId}
         novalidate
-        class="grid grid-cols-2 items-start gap-3"
+        // Below each other where a date would not show its year
+        class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.8rem),1fr))] items-start gap-3"
         onSubmit={submit}
       >
         <Field class="gap-1.5">
