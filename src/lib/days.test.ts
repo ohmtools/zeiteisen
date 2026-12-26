@@ -10,7 +10,7 @@ import {
   mondayOf,
   weekdayOf,
 } from "./days";
-import { inEveryZone, setZone } from "./time/zones.testing";
+import { inEveryZone, setZone } from "./time/testing";
 
 const dates = reference<
   { date: string },
