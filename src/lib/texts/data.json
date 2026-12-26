@@ -138,8 +138,8 @@
     "en": "Remove all"
   },
   "degreeProgramRemoved": {
-    "de": "{{ file }} entfernt.",
-    "en": "{{ file }} removed."
+    "de": "„{{ file }}“ entfernt.",
+    "en": "“{{ file }}” removed."
   },
   "degreeProgramsRemoved": {
     "de": "Eigene Studiengänge entfernt; es gelten wieder die des Katalogs.",

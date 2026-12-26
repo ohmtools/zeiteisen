@@ -397,7 +397,7 @@ test.describe("degree programs", () => {
     await expect(list.getByRole("listitem")).toHaveCount(3);
     await expect(list.getByText("Fächer: 1")).toHaveCount(3);
     await app.button("B-X entfernen", list).click();
-    await toast(app, "B-X entfernt.");
+    await toast(app, "„B-X“ entfernt.");
     await expect(list.getByRole("listitem")).toHaveCount(2);
     await app.button("Alle entfernen", list).click();
     await toast(
