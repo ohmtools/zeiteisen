@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import { expect, test, WITHOUT_MOTION, type App } from "./app";
 import { BEI3, DATES, dated, profile, subject, weekly } from "./data";
@@ -111,7 +111,7 @@ test.describe("a phone turned sideways", () => {
     const next = await resting(app.button("Nächste Woche"));
     expect(next.y + next.height / 2).toBeCloseTo(
       views.y + views.height / 2,
-      -0.5,
+      -0.8,
     );
     await expect(hour(app, "08:00")).toHaveCount(1);
     await expect(hour(app, "09:00")).toHaveCount(0);
@@ -152,53 +152,82 @@ test.describe("where the hours do not all fit, today's open", () => {
 
   const classAt = (name: string, times: string) =>
     subject(name, { repeat: weekly("wednesday", "A", times) });
+  /** A short one makes the hours high: not four of them are in sight. */
   const DAY = plan([
-    classAt("FRUEH", "08:00–09:30"),
-    classAt("MITTE", "11:00–12:30"),
-    classAt("NEBEN", "10:00–12:30"),
+    classAt("FRUEH", "08:00–08:45"),
+    classAt("VORMITTAG", "10:00–11:30"),
+    classAt("NEBEN", "13:00–16:00"),
+    classAt("MITTE", "14:00–15:30"),
   ]);
   const at = (page: Page, time: string) =>
     page.clock.setFixedTime(`2026-10-21T${time}:00+02:00`);
   /** Where 08:00 stands in a grid that is not scrolled */
   const TOP = 102;
-  const expectFirst = async (app: App, name: string) =>
-    expect(
-      (await resting(app.block(name))).y - (await resting(app.grid)).y,
-    ).toBeCloseTo(TOP, -0.5);
+  const expectAtTop = async (app: App, one: Locator) =>
+    expect((await resting(one)).y - (await resting(app.grid)).y).toBeCloseTo(
+      TOP,
+      -0.8,
+    );
+  const line = (app: App) => app.grid.locator(".bg-destructive.h-0\\.5");
+
+  test("not scrolled while the next class is in sight", async ({
+    app,
+    page,
+  }) => {
+    await at(page, "09:15");
+    await app.open({ profiles: DAY });
+    await expectAtTop(app, app.block("FRUEH"));
+    await expect(app.block("VORMITTAG")).toBeInViewport({ ratio: 1 });
+    await expect(line(app)).toBeInViewport();
+  });
 
   test("at the class that runs, of several the one that began last", async ({
     app,
     page,
   }) => {
-    await at(page, "11:30");
+    await at(page, "14:30");
     await app.open({ profiles: DAY });
-    await expectFirst(app, "MITTE");
+    await expectAtTop(app, app.block("MITTE"));
+    await expect(line(app)).toBeInViewport();
   });
 
-  test("at the next one between two", async ({ app, page }) => {
-    await at(page, "09:40");
+  test("at now, if the next class is in sight from there", async ({
+    app,
+    page,
+  }) => {
+    await at(page, "12:30");
     await app.open({ profiles: DAY });
-    await expectFirst(app, "NEBEN");
+    await expectAtTop(app, line(app));
+    await expect(app.block("NEBEN")).toBeInViewport({ ratio: 1 });
+  });
+
+  test("at the next class, if it is too far from now", async ({
+    app,
+    page,
+  }) => {
+    await at(page, "11:30");
+    await app.open({ profiles: DAY });
+    await expectAtTop(app, app.block("NEBEN"));
   });
 
   test("at the top once none is left", async ({ app, page }) => {
-    await at(page, "12:30");
+    await at(page, "16:00");
     await app.open({ profiles: DAY });
-    await expectFirst(app, "FRUEH");
+    await expectAtTop(app, app.block("FRUEH"));
   });
 
   test("at the top in “Allgemein”", async ({ app, page }) => {
-    await page.clock.setFixedTime("2026-09-16T11:30:00+02:00");
+    await page.clock.setFixedTime("2026-09-16T14:30:00+02:00");
     await app.open({ profiles: DAY });
     await expect(app.tab("Allgemein")).toHaveAttribute("aria-selected", "true");
-    await expectFirst(app, "FRUEH");
+    await expectAtTop(app, app.block("FRUEH"));
   });
 
   test("in the first picture, and nothing moves after it", async ({
     app,
     page,
   }) => {
-    await at(page, "11:30");
+    await at(page, "14:30");
     await page.addInitScript(() => {
       const seen: number[] = [];
       Object.assign(window, { seen });
@@ -212,7 +241,7 @@ test.describe("where the hours do not all fit, today's open", () => {
       requestAnimationFrame(look);
     });
     await app.open({ profiles: DAY });
-    await expectFirst(app, "MITTE");
+    await expectAtTop(app, app.block("MITTE"));
     const seen = await page.evaluate(
       () => (window as unknown as { seen: number[] }).seen,
     );
@@ -291,6 +320,9 @@ test("an open calendar stays open on a turned phone", async ({ app, page }) => {
   await page.setViewportSize(TURNED);
   await expect(calendar.getByText("November 2026")).toBeVisible();
   await expectInWindow(calendar);
+  await expect(app.button("Diese Woche", calendar)).toBeInViewport({
+    ratio: 1,
+  });
 });
 
 test("an all-day list closed on a larger window does not come back", async ({

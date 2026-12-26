@@ -1,4 +1,5 @@
 import { expect, WITHOUT_MOTION } from "./app";
+import { subject } from "./data";
 import { CLASS, plan, test } from "./notes";
 
 test.use(WITHOUT_MOTION);
@@ -126,6 +127,20 @@ test.describe("on every width", () => {
         expect(x + width).toBeLessThanOrEqual(page.viewportSize()!.width);
       });
     });
+});
+
+test.describe("a phone on its side", () => {
+  test.use({ viewport: PHONE_ON_ITS_SIDE });
+
+  test("has room for three classes to choose from", async ({ notes }) => {
+    const names = ["ELK", "MCT", "REG", "SDS"];
+    await notes.open("", {
+      profiles: [plan(names.map((name) => subject(name, {})))],
+    });
+    await notes.insert("Termin");
+    for (const name of names.slice(0, 3))
+      await expect(notes.row(name)).toBeInViewport({ ratio: 1 });
+  });
 });
 
 test.describe("a window that gets lower", () => {
