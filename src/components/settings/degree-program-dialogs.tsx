@@ -114,7 +114,9 @@ export function DegreeProgramNamesDialog(
                 <FieldDescription class="text-xs empty:hidden">
                   {hintOn(judged())}
                 </FieldDescription>
-                <FieldError class="text-xs">{judged().problem}</FieldError>
+                <FieldError role="alert" class="text-xs">
+                  {judged().problem}
+                </FieldError>
               </Field>
             );
           }}
