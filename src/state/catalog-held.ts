@@ -71,13 +71,13 @@ export function createHeld(dates: Stored<Semester | null>) {
     const noted = sources.latest();
     // A note without dates, or one that could not be stored: they are still to come.
     const isThere = dates.latest() && !sources.isRefused();
-    const file = wantedDates(
+    const isWanted = wantedDates(
       isThere ? noted : { ...noted, dates: null },
       catalog.index,
       mode,
     );
-    const semester = file && datesIn(catalog);
-    if (semester) keepDates(semester, file);
+    const found = isWanted && datesIn(catalog, mode);
+    if (found) keepDates(found.semester, found.file);
   }
 
   /** `true`: there were some, and they are gone for good. The user's own stay. */

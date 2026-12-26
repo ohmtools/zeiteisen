@@ -43,12 +43,21 @@ describe("the dates of the catalog", () => {
   });
 
   it("are read from the copy", () =>
-    expect(datesIn(held(DATES))).toEqual({ ...DATES, events: [] }));
+    expect(datesIn(held(DATES), "auto")).toEqual({
+      semester: { ...DATES, events: [] },
+      file: { path: "dates.json", kind: "dates", hash: hashOfRaw(DATES) },
+    }));
+
+  it("are the kept ones of a frozen catalog, noted as what they are", () =>
+    expect(datesIn(held(DATES, "another0"), "freeze")).toMatchObject({
+      semester: DATES,
+      file: { hash: hashOfRaw(DATES) },
+    }));
 
   it("are none that the index does not announce, that cannot be read or did not come", () => {
-    expect(datesIn(held(DATES, "another0"))).toBeUndefined();
-    expect(datesIn(held({ year: "x" }))).toBeUndefined();
-    expect(datesIn({ ...held(DATES), files: {} })).toBeUndefined();
-    expect(datesIn({ index: null, files: {} })).toBeUndefined();
+    expect(datesIn(held(DATES, "another0"), "auto")).toBeUndefined();
+    expect(datesIn(held({ year: "x" }), "auto")).toBeUndefined();
+    expect(datesIn({ ...held(DATES), files: {} }, "auto")).toBeUndefined();
+    expect(datesIn({ index: null, files: {} }, "auto")).toBeUndefined();
   });
 });

@@ -7,7 +7,7 @@ import type {
 } from "~/lib/model/catalog";
 import { read } from "~/lib/model/checks";
 import { hashOfFile } from "~/lib/model/hash";
-import { type Semester, SemesterSchema } from "~/lib/model/semester";
+import { SemesterSchema } from "~/lib/model/semester";
 import { firstOf } from "./entries";
 
 /** The entry whose dates replace those in use: never the user's own */
@@ -30,10 +30,14 @@ export const datesFrom = (json: unknown, { hash }: CatalogFile) =>
     ? read(SemesterSchema, json)
     : undefined;
 
-/** The dates that the index announces, if they are among the copies */
-export function datesIn({ index, files }: Catalog): Semester | undefined {
-  const file = firstOf("dates", index);
-  return file && datesFrom(files[file.path]?.data, file);
+/** The dates among the copies with their entry: the ones that the index announces, if frozen the ones kept */
+export function datesIn({ index, files }: Catalog, mode: CatalogMode) {
+  const listed = firstOf("dates", index);
+  const copy = listed && files[listed.path];
+  if (!copy) return undefined;
+  const file = mode === "freeze" ? { ...listed, hash: copy.hash } : listed;
+  const semester = datesFrom(copy.data, file);
+  return semester && { semester, file };
 }
 
 /** Whether dates of the catalog became others that it has. The first ones are no news. */

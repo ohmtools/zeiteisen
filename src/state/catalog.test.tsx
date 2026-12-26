@@ -213,6 +213,31 @@ describe("a reading", () => {
     expect(stored()).toEqual(FROM_FIRST);
   });
 
+  it("of a frozen catalog brings the dates again once the person has deleted them, also if it has newer ones", async () => {
+    const { catalog } = await visited();
+    catalog.change({ mode: "freeze" });
+    await settled();
+    expect(stored()).toEqual(FROM_FIRST);
+    byAnotherTab(DATES, null)();
+    byAnotherTab(SOURCES, NO_DATES)();
+    await readAgain();
+    expect([FIRST, NEWER]).toContainEqual(stored().dates);
+  });
+
+  it("brings the other files, however deep one of them is nested", async () => {
+    const deep = "[".repeat(50_000) + "]".repeat(50_000);
+    const fetching = vi.mocked(globalThis.fetch);
+    const answer = fetching.getMockImplementation()!;
+    fetching.mockImplementation(async (input, init) =>
+      String(input).endsWith("dates.json")
+        ? new Response(deep)
+        : answer(input, init),
+    );
+    openTab();
+    await settled();
+    expect(stored().locations).toEqual(FILES["locations.json"]);
+  });
+
   it("leaves dates that are not what the index announces", async () => {
     await visited();
     server.serve(
