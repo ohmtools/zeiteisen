@@ -200,6 +200,7 @@ export function PickerDialog(props: PopupProps<"picker">) {
               value={typed()}
               onInput={setTyped}
               message={newName().message}
+              isReadonly={isBusy()}
             />
           </Show>
         </form>

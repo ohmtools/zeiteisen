@@ -34,6 +34,8 @@ const textOf = ({ source, found }: Row) =>
 export function ReviewFields(props: {
   review: Review;
   isOpen: boolean;
+  /** What was pressed counts: neither the name nor a box can be changed then. */
+  isImporting: boolean;
   nameField: (input: HTMLInputElement) => void;
 }) {
   const { review } = props;
@@ -63,6 +65,7 @@ export function ReviewFields(props: {
         <Input
           ref={(input) => props.nameField(input)}
           autocomplete="off"
+          readonly={props.isImporting}
           value={review.name()}
           onValueChange={review.setName}
         />
@@ -93,7 +96,7 @@ export function ReviewFields(props: {
                   <Checkbox
                     class="mt-0.5"
                     checked={row().isTicked}
-                    disabled={!row().found}
+                    disabled={!row().found || props.isImporting}
                     onCheckedChange={(isWanted) =>
                       review.choose(place, isWanted === true)
                     }

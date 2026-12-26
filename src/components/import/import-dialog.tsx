@@ -66,7 +66,9 @@ export function ImportDialog(props: PopupProps<"import">) {
     const now = linked();
     return now && createReview(now, { profiles: known, catalog });
   });
-  const [isImporting, setImporting] = createSignal(false);
+  const [importing, setImporting] = createSignal<Review>();
+  /** Whoever goes back and takes another link need not wait for this one. */
+  const isImporting = () => !!importing() && importing() === review();
 
   onSettled(() => catalog.ask());
   let warnedOf: Review | undefined;
@@ -127,13 +129,13 @@ export function ImportDialog(props: PopupProps<"import">) {
   const importLinked = async () => {
     const now = review();
     if (!now?.canImport() || isImporting()) return;
-    setImporting(true);
+    setImporting(now);
     const { timetables, missing } = await imported(
       now.rows().filter(({ isTicked }) => isTicked),
       catalog.lessonsOf,
       sayGroups("newTimetableName"),
     );
-    setImporting(false);
+    setImporting((one) => (one === now ? undefined : one));
     // Closed or left for another link meanwhile
     if (!props.isOpen || review() !== now) return;
     const { name } = now.judgedName();
@@ -254,6 +256,7 @@ export function ImportDialog(props: PopupProps<"import">) {
             <ReviewFields
               review={review}
               isOpen={props.isOpen}
+              isImporting={isImporting()}
               nameField={(input) => (nameField = input)}
             />
           )}

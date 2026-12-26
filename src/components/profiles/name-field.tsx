@@ -9,6 +9,8 @@ export const NameField = (props: {
   value: string;
   onInput: (value: string) => void;
   message: string | undefined;
+  /** While it loads: it keeps the focus. */
+  isReadonly?: boolean;
   ref?: (input: HTMLInputElement) => void;
 }) => (
   <Field invalid={props.message !== undefined} class="gap-1.5">
@@ -16,6 +18,7 @@ export const NameField = (props: {
     <Input
       ref={props.ref}
       autocomplete="off"
+      readonly={props.isReadonly}
       value={props.value}
       onValueChange={props.onInput}
     />

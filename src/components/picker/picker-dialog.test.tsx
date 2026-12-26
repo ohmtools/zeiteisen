@@ -4,11 +4,13 @@ import { page, userEvent } from "vitest/browser";
 
 import "~/components/late-parts.testing";
 import { compose, renderApp } from "~/components/testing";
+import { timetableFile } from "~/lib/files/saved";
 import { lesson, profile, timetable } from "~/lib/model/testing";
 import type { CatalogMode } from "~/lib/model/catalog";
 import { hashOf } from "~/lib/model/hash";
 import { emptyProfile } from "~/lib/profiles/held";
 import { created, timetableRenamed } from "~/lib/profiles/steps";
+import { createServer } from "~/state/catalog.testing";
 import { PickerPopup } from "./picker-popup";
 
 vi.mock("~/lib/model/hash", { spy: true });
@@ -105,6 +107,26 @@ it("a name that another tab takes while the timetables load: nothing is said to 
     .toBeChecked();
   await expect.element(page.getByText(/hinzugefügt/)).not.toBeInTheDocument();
   expect(app.profiles.all()).toHaveLength(3);
+});
+
+it("the name of a new profile cannot be changed any more while the timetables load", async () => {
+  const PATH = "timetables/BEI3.timetable";
+  const server = createServer({
+    [PATH]: JSON.parse(timetableFile(timetable("", [lesson("MA3")])).text),
+  });
+  server.hold(PATH);
+  const app = start("auto");
+  app.open.show({ kind: "picker" });
+  const name = dialog.getByLabelText("Name");
+  await name.fill("Neu");
+  await dialog.getByRole("checkbox", { name: "BEI3" }).click();
+  await button("Anlegen").click();
+  await expect.poll(() => server.asked).toContain(PATH);
+  (name.element() as HTMLInputElement).select();
+  await userEvent.keyboard("{Backspace}");
+  await expect.element(name).toHaveValue("Neu");
+  await server.letGo();
+  expect(app.profiles.all().at(-1)?.name).toBe("Neu");
 });
 
 it("a search without a hit says so", async () => {

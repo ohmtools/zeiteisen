@@ -1,11 +1,12 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
 import "~/components/late-parts.testing";
 import { renderApp } from "~/components/testing";
 import { lesson, profile, timetable } from "~/lib/model/testing";
 import { timetableFile } from "~/lib/files/saved";
 import { linkOf } from "~/lib/links/writing";
+import { toast } from "~/lib/ohmtools/toasts";
 import { PROFILES } from "~/lib/storage";
 import { byAnotherTab, createServer } from "~/state/catalog.testing";
 import { ImportPopup } from "./import-popup";
@@ -20,7 +21,11 @@ const REFUSED = "Kein gültiger Link und keine gültige Profildatei.";
 const namesIn = (app: ReturnType<typeof renderApp>) =>
   app.profiles.all().map(({ name }) => name);
 
-beforeEach(() => page.viewport(1000, 800));
+beforeEach(async () => {
+  // One of the test before would lie over the button.
+  toast.dismiss();
+  await page.viewport(1000, 800);
+});
 
 /** The dialog stands in its second step. */
 async function open() {
@@ -100,6 +105,34 @@ it("what comes after the dialog was closed does nothing", async () => {
   await server.letGo();
   expect(namesIn(app)).toEqual(["Vorher"]);
   expect(app.open.popupOf("import").isOpen()).toBe(false);
+});
+
+it("its name cannot be changed any more while the timetable loads", async () => {
+  const { app, server } = await start();
+  const name = dialog.getByRole("textbox");
+  (name.element() as HTMLInputElement).select();
+  await userEvent.keyboard("{Backspace}");
+  await expect.element(name).toHaveValue("Mias Plan");
+  await server.letGo();
+  expect(namesIn(app)).toEqual(["Vorher", "Mias Plan"]);
+});
+
+it("another link does not wait for the one that was left", async () => {
+  const { app, server } = await open();
+  app.open.show({ kind: "import" });
+  const field = dialog.getByRole("textbox");
+  const next = dialog.getByRole("button", { name: "Weiter" });
+  await field.fill(LINK!);
+  await next.click();
+  await confirm.click();
+  await expect.poll(() => server.asked).toContain(PATH);
+  await dialog.getByRole("button", { name: "Zurück" }).click();
+  await next.click();
+  await expect.element(confirm).toBeEnabled();
+  await field.fill("Mias Plan");
+  await server.letGo();
+  await expect.element(field).toHaveValue("Mias Plan");
+  expect(namesIn(app)).toEqual(["Vorher"]);
 });
 
 it("offline it says once that more may be online", async () => {
