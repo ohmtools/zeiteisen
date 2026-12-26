@@ -1,0 +1,24 @@
+{
+  "about": "A file that takes the place of the notes: its bytes in Base64 and the greatest length there may be. expected: the text, or why it is refused. `length`: what stands above the notes for so many characters, null: nothing.",
+  "length": {
+    "0": null,
+    "899999": null,
+    "900000": {"de":"900.000 / 1.000.000 Zeichen","en":"900,000 / 1,000,000 characters"},
+    "999999": {"de":"999.999 / 1.000.000 Zeichen","en":"999,999 / 1,000,000 characters"},
+    "1000000": {"de":"Grenze erreicht: 1.000.000 Zeichen.","en":"Limit reached: 1,000,000 characters."},
+    "1000001": {"de":"Grenze erreicht: 1.000.000 Zeichen.","en":"Limit reached: 1,000,000 characters."}
+  },
+  "cases": [
+    {"name":"empty","given":{"base64":"","max":100},"expected":{"text":""}},
+    {"name":"UTF-8 with umlauts and an emoji","given":{"base64":"R3LDtsOfZSDwn5OO","max":100},"expected":{"text":"Größe 📎"}},
+    {"name":"a byte order mark goes","given":{"base64":"77u/YQ==","max":100},"expected":{"text":"a"}},
+    {"name":"line ends of Windows and of old Macs","given":{"base64":"w6QNCmINYwoNCg==","max":100},"expected":{"text":"ä\nb\nc\n\n"}},
+    {"name":"the length counts afterwards","given":{"base64":"YWINCg==","max":3},"expected":{"text":"ab\n"}},
+    {"name":"one too long","given":{"base64":"YWJjZA==","max":3},"expected":{"refused":"length"}},
+    {"name":"an emoji counts two","given":{"base64":"YfCfk44=","max":3},"expected":{"text":"a📎"}},
+    {"name":"UTF-16","given":{"base64":"//5BAA==","max":100},"expected":{"refused":"encoding"}},
+    {"name":"Latin-1","given":{"base64":"R/Y=","max":100},"expected":{"refused":"encoding"}},
+    {"name":"a zero byte","given":{"base64":"YQBi","max":100},"expected":{"refused":"encoding"}},
+    {"name":"too long and no text","given":{"base64":"/0FBQQ==","max":2},"expected":{"refused":"encoding"}}
+  ]
+}

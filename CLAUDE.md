@@ -1,80 +1,90 @@
-# Zeiteisen — working notes
+# Zeiteisen: working notes
 
-Client-only PWA to try out group combinations for a university timetable: static hosting, no backend, no
-API calls; besides its own files it reads only the optional static catalog. Usage: `README.md`. Every
-directory with its own logic has a `NOTES.md` (why, user decisions, invariants): read it before touching
-code there and put what concerns more than one place there, not here.
+What the app is and how it ships: `README.md`. How the code is laid out:
+`src/NOTES.md`; read it before touching code.
 
-## Domain
+## Take special care
 
-- A subject is taught in variations (`Kind`: `SU` lecture, `Pr` laboratory, `Ue` exercise, `Tu` tutorial,
-  `S` seminar, `WF` elective), each split into classes and assigned to exactly one group category.
-- Category _n_ is the whole student body in _n_ equal parts: group `n.i` covers slice `[(i-1)/n, i/n]`.
-  Groups of two categories are compatible exactly when their slices overlap (`isOverlapping`).
-- Any combination is allowed, tinkering is the point. `warnings` only warns: exactly one group per
-  subject, at least one index of every category.
+These forms are released. They lie on people's devices, in chats, in calendars
+and on a catalog's server, and builds years apart have to agree on them:
+
+- a class (`Lesson`) and all a timetable file may hold, also what looks odd: the
+  university's timetables are made that way or could be;
+- the hash of a timetable, and with it the pinned version of `ohash`;
+- the keys and values of the storage, and that the older app can read them;
+- share links, every one ever sent;
+- `.timetable`, `.profile`, `.degree`, `.backup`, dates and locations;
+- the catalog's index and addresses, `skill/**/schema.json`;
+- what people have written into their notes;
+- the `UID`s in the calendar file;
+- the address and scope of the service worker.
+
+**Reading or writing one of them differently is the user's decision, every
+time.** `test/reference/` holds them. A case there is not changed to suit the
+code.
 
 ## Rules
 
-- **Released.** A change after which the app no longer reads what is out there is breaking: localStorage
-  (`tt.*.v1`), share link and backup (`v: 1`), `.profile` / `.timetable` / `.degree` / dates / locations
-  files, the catalog index (`version: 1`). Ask the user about a migration first, every time.
-- `src/lib/primitives/**`, code and `NOTES.md`: edit only with the user's permission, asked every time,
-  listing what changes and why. It is the one source for types, schemas, overlap math, hashing, storage
-  and catalog: import, never redefine.
-- `src/lib/` is plain TypeScript without React; logic belongs there, with a test. oxlint enforces it.
-- Validate every upload with its zod schemas; reject with a localized error.
-- Timetables are never updated by themselves: updates come from the catalog and are offered per profile.
-- Dates and notes never leave the device, except in its backup.
-- Interface texts only through paraglide: `messages/de.json` and `messages/en.json`, `npm run messages`,
-  import from `@/i18n`.
-- The first load is the shell and the grid; everything else comes from `src/components/deferred.ts`.
-
-## Design
-
-What all projects share comes from [ohmtools/design](https://github.com/ohmtools/design), the rest is
-decided here, in `DESIGN.md`. Read both before a visible change.
-
-- Never edit the copies: `components.json`, `src/styles/ohmtools.css`, `src/components/ohmtools/`,
-  `src/lib/ohmtools/`, `src/components/ui/`. Change the design, then
-  `npx --yes github:ohmtools/design add <name>`; CI checks them.
-- Build from its element groups (`AppShell`, `Views`, `Panel`, `Area`, `Popup`, `toast()`), not from
-  single elements.
-- Every step is one viewport tall: the page never scrolls, a region that scrolls is `relative`.
-- The language follows the browser; its only switch is in the settings.
-- No theme toggle (user decision).
+- The first picture comes first: what a closed app shows is in the first load,
+  what opens comes later. A test holds the size.
+- Every change works on what is stored now, never on what the screen shows:
+  other tabs are open.
+- Only `src/lib/device.ts` touches the storage, only `src/lib/days.ts` counts
+  days, only `src/lib/model/hash.ts` knows `ohash`. Accounts and a server may
+  come some day, and have to find one place to go in.
+- Timetables never change by themselves: an update from the catalog is offered.
+- Dates and notes never leave the device but in its backup.
+- Any combination of groups is allowed, trying out is the point: warnings only
+  warn.
+- No switch for light and dark. The language follows the browser, its only
+  switch is in the settings.
+- Interface texts stand in `src/lib/texts/`, none in a component.
+- `src/lib/` is plain TypeScript without Solid; logic belongs there, with a
+  test. The linter enforces it.
+- Solid 2 is neither React nor Solid 1: read
+  `node_modules/solid-js/skills/solid-2.0/SKILL.md` before writing a component.
+- What all projects share comes from
+  [ohmtools/design](https://github.com/ohmtools/design). Read its `DESIGN.md`
+  before a visible change. Colours only by their names in
+  `src/styles/colors.css`.
+- Never edit the design's copies (their first line says so): change the design,
+  then `bunx github:ohmtools/design add <name>`.
+- Tests stand beside the source: `.test.ts` runs without a browser, `.test.tsx`
+  in one. `e2e/` says what the whole app does and knows no file of the source.
+  Any message on the console fails a test.
+- The name of a browser test says where it runs. `<area>.once.spec.ts` runs
+  once, in Chromium: values, texts, links and all else that no browser and no
+  device changes. What pointer, keyboard, layout, drawing or storage decide runs
+  in Chromium, WebKit and Firefox: `<area>.spec.ts` on desktop and phone,
+  `.desktop`, `.phone` or `.sizes`.
+- Test data are invented: no names of lecturers, nobody's own timetable.
 
 ## Checks
 
 ```sh
-npm run fmt && npm run lint && npm test && npm run build && npm run test:e2e
-npm run skill                     # after editing the primitives or skill/, commit the schemas
-npm run catalog -- ./srv/catalog  # after editing it
+bun fmt && bun lint && bun run test --run && bun run build && bun run test:e2e
 ```
 
-`npm run test:e2e` runs the main flows (`e2e/`) in a browser against the build in `dist/`.
-
-Every visible change in the browser, too: 360 and 400 px, 844 × 390, 834 × 1194 and 1440 px, German and
-English, light and dark. How to: "Checking" in `src/components/NOTES.md`.
+`bun test` and `bun build` are Bun's own commands: always with `run`. Look at
+every visible change in the browser, too: 360 and 400 px, 844 × 390, 834 × 1194
+and 1440 px, German and English, light and dark.
 
 ## Language and comments
 
-Rules for every OhmTools repo: `CONVENTIONS.md` in ohmtools/design. In short:
-
-- Documents for users are German first with an English version (`README.md`, `README.en.md`), changed
-  in the same commit.
-- Code, comments, tests and script output are English. Interface texts and names already in use outside
-  the repo (storage keys, link parameters, file formats) are not affected.
-- A remark about a piece of code is a comment at that code, not a line in `NOTES.md` or `CLAUDE.md`. Only
-  what neither the code nor a test can say, in one or two lines.
+- Documents for users are German first with an English version (`README.md`,
+  `README.en.md`), changed in the same commit. Everything else is English.
+  Interface texts and names already in use outside the repo (storage keys, link
+  parameters) are not affected.
+- A comment is only for what neither the code nor a test can say, in one or two
+  lines, at its code.
 
 ## Working with agents
 
 User decisions, in Ultracode, too:
 
-- An agent solves its task, checks it itself and is done. No second agent checks it. One check of the
-  whole comes at the end; what it finds becomes new tasks.
+- An agent solves its task, checks it itself and is done. One check of the whole
+  comes at the end; what it finds becomes new tasks.
 - Never give out the same work twice: sort the tasks by cause and file first.
-- Look at the machine first (`nproc`, `free -g`): with a browser or a build, about one agent per core.
-- Fix findings, small ones too, one commit each. "Braucht eine Entscheidung" is only for large things,
-  real doubt and what breaks a rule of the user.
+- With a browser or a build, about one agent per core.
+- Fix findings, small ones too, one commit each. "Braucht eine Entscheidung" is
+  only for large things, real doubt and what breaks a rule of the user.

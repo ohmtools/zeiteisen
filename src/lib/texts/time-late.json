@@ -1,0 +1,66 @@
+{
+  "repeatsWeekly": {
+    "de": "Wöchentlich",
+    "en": "Weekly"
+  },
+  "repeatsOnDates": {
+    "de": "An einzelnen Terminen",
+    "en": "On listed dates"
+  },
+  "repeatsEvenWeeks": {
+    "de": "Gerade Kalenderwochen",
+    "en": "Even calendar weeks"
+  },
+  "repeatsOddWeeks": {
+    "de": "Ungerade Kalenderwochen",
+    "en": "Odd calendar weeks"
+  },
+  "repeatsFirstHalf": {
+    "de": "Erste Semesterhälfte",
+    "en": "First half of semester"
+  },
+  "repeatsSecondHalf": {
+    "de": "Zweite Semesterhälfte",
+    "en": "Second half of semester"
+  },
+  "repeatsG1": {
+    "de": "Alle 4 Wochen, G1-Wochen",
+    "en": "Every 4 weeks, G1 weeks"
+  },
+  "repeatsG2": {
+    "de": "Alle 4 Wochen, G2-Wochen",
+    "en": "Every 4 weeks, G2 weeks"
+  },
+  "repeatsU1": {
+    "de": "Alle 4 Wochen, U1-Wochen",
+    "en": "Every 4 weeks, U1 weeks"
+  },
+  "repeatsU2": {
+    "de": "Alle 4 Wochen, U2-Wochen",
+    "en": "Every 4 weeks, U2 weeks"
+  },
+  "dateCountFrom": {
+    "de": "{{ count }} Termine ab {{ start }}",
+    "en": "{{ count }} dates from {{ start }}"
+  },
+  "running": {
+    "de": "läuft gerade",
+    "en": "on now"
+  },
+  "collectedTitle": {
+    "de": "Termine zur selben Zeit",
+    "en": "Classes at the same time"
+  },
+  "groupNamed": {
+    "de": "Gruppe {{ group }}",
+    "en": "Group {{ group }}"
+  },
+  "noLecturesNote": {
+    "de": "Vorlesungsfrei, Vorlesungen entfallen",
+    "en": "No lectures, classes are off"
+  },
+  "calendarUndatedMore": {
+    "de": "… {{ count }} weitere",
+    "en": "… {{ count }} more"
+  }
+}

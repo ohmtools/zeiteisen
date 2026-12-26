@@ -1,0 +1,182 @@
+import { describe, expect, it } from "vitest";
+
+import { reference } from "../../../test/reference";
+import { subjectKey } from "~/lib/groups/keys";
+import { onlyIn, pressed, pressedCategory, switched } from "~/lib/groups/picks";
+import { readGroup } from "~/lib/model/groups";
+import { typedName, wrongWith } from "~/lib/model/names";
+import { numbered } from "~/lib/model/naming";
+import {
+  type Profile,
+  storedProfile,
+  type Timetable,
+} from "~/lib/model/profile";
+import { profilesIn } from "~/lib/model/testing";
+import {
+  adopted,
+  changed,
+  chosen,
+  emptyProfile,
+  type Held,
+  lockToggled,
+  openIn,
+  type Step,
+  withEntries,
+} from "./held";
+import {
+  copied,
+  created,
+  deleted,
+  renamed,
+  timetableRemoved,
+  timetableRenamed,
+  timetableReturned,
+  undeleted,
+} from "./steps";
+
+type Entries = Timetable["entries"];
+
+interface Given {
+  profiles: unknown[];
+  active: string | null;
+  steps: ({ step: string } & Partial<{
+    name: string;
+    profile: string;
+    as: string;
+    from: string;
+    to: string;
+    timetable: string;
+    group: string | null;
+    category: number;
+    subject: string;
+    index: number;
+    on: boolean;
+    last: number;
+    profiles: unknown[];
+  }>)[];
+}
+interface Shown {
+  active: string;
+  profiles: {
+    name: string;
+    locked?: true;
+    timetables: Record<string, number[]>;
+  }[];
+}
+
+const shown = ({ profiles, open }: Held): Shown => ({
+  active: open,
+  profiles: profiles.map(({ name, isLocked, timetables }) => ({
+    name,
+    ...(isLocked && { locked: true }),
+    timetables: Object.fromEntries(
+      timetables.map(({ name, entries }) => [
+        name,
+        entries.flatMap(({ isOn }, i) => (isOn ? [i] : [])),
+      ]),
+    ),
+  })),
+});
+
+const withOne = (profiles: Profile[]) =>
+  profiles.length ? profiles : [emptyProfile("Profil")];
+
+/** Does one step after the other, as the state does, and says what is there after each. */
+function after({ profiles, active, steps }: Given) {
+  const start = withOne(profilesIn(profiles));
+  let now: Held = { profiles: start, open: openIn(start, active).name };
+  const undos: Step[] = [];
+
+  const take = (step: Step, undo?: (before: Held, after: Held) => Step) => {
+    const next = step(now);
+    if (!next) return "refused";
+    if (undo) undos.push(undo(now, next));
+    now = next;
+    return shown(now);
+  };
+  /** Of the open one */
+  const change = (next: (profile: Profile) => Profile) =>
+    take(changed(now.open, next));
+  const pick = (name: string, next: (entries: Entries) => Entries) =>
+    change((profile) =>
+      withEntries(profile, (one) =>
+        one.name === name ? next(one.entries) : one.entries,
+      ),
+    );
+
+  const does = (given: Given["steps"][number]) => {
+    const { step, profile = "", from = "", timetable = "", index = 0 } = given;
+    const name = typedName(given.name ?? given.to ?? "");
+    const group = readGroup(given.group ?? "");
+    if (
+      ["create", "rename", "renameTimetable"].includes(step) &&
+      wrongWith(name)
+    )
+      return "refused";
+    switch (step) {
+      case "open":
+        return take(chosen(profile));
+      case "create":
+        return take(created(emptyProfile(name)));
+      case "duplicate": {
+        const names = now.profiles.map((one) => one.name);
+        return take(copied(profile, given.as ?? numbered(profile, names)));
+      }
+      case "rename":
+        return take(renamed(from, name));
+      case "delete":
+        return take(deleted(profile, "Profil"), (before, after) =>
+          undeleted(profile, before, after),
+        );
+      case "lock":
+        return take(lockToggled(now.open));
+      case "undo":
+        return take(undos.splice(-(given.last ?? 1), 1)[0]);
+      case "otherTab":
+        return take(() => adopted(now, withOne(profilesIn(given.profiles!))));
+      case "reload":
+        now = { ...now, profiles: profilesIn(now.profiles.map(storedProfile)) };
+        return "refused";
+      case "renameTimetable":
+        return change(timetableRenamed(from, name));
+      case "removeTimetable": {
+        const open = now.open;
+        return take(changed(open, timetableRemoved(timetable)), (before) =>
+          changed(
+            open,
+            timetableReturned(timetable, openIn(before.profiles, open)),
+          ),
+        );
+      }
+      case "removeClass":
+        return pick(timetable, (entries) => entries.toSpliced(index, 1));
+      case "class":
+        return pick(timetable, (entries) =>
+          switched(entries, index, given.on!),
+        );
+      case "group":
+        return pick(timetable, (entries) => pressed(entries, group));
+      case "category":
+        return pick(timetable, (entries) =>
+          pressedCategory(entries, given.category!),
+        );
+      case "onlyGroup": {
+        const [name, ...kinds] = given.subject!.split(" ");
+        const key = subjectKey({ name, kinds: kinds as never[] });
+        return pick(timetable, (entries) => onlyIn(entries, key, group));
+      }
+      default:
+        throw new Error(`"${step}" is no step`);
+    }
+  };
+  return { start: shown(now), steps: steps.map(does) };
+}
+
+describe.each(["groups-profiles", "groups-picks"])("%s", (file) => {
+  it.each(
+    reference<Given, { start: Shown; steps: (Shown | "refused")[] }>(file)
+      .cases,
+  )("$name", ({ given, expected }) => {
+    expect(after(given)).toEqual(expected);
+  });
+});

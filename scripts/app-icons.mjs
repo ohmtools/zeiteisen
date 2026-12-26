@@ -1,5 +1,5 @@
 // Run by hand after a change of the logo, the icons are committed. Grounds and
-// sizes: ohmtools/design, `specs/icons.md`. The watch has to stay inside the
+// sizes: assets/README.md in github.com/ohmtools/design. The watch has to stay inside the
 // maskable safe zone, a circle of 40 % radius.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -17,7 +17,10 @@ const sized = (svg, size) =>
   svg.replace(/width="512" height="512"/, `width="${size}" height="${size}"`);
 
 const onBackdrop = (fill, defs = "") =>
-  logo.replace("</defs>", `${defs}</defs>\n  <rect width="512" height="512" fill="${fill}"/>`);
+  logo.replace(
+    "</defs>",
+    `${defs}</defs>\n  <rect width="512" height="512" fill="${fill}"/>`,
+  );
 
 const apple = onBackdrop(
   "url(#backdrop)",
@@ -39,13 +42,20 @@ if (
   /id="shadow"/.test(monochrome) ||
   !/filter="url\(#monochrome\)"/.test(monochrome)
 ) {
-  throw new Error("app-icons: public/logo.svg changed shape, update the replacements");
+  throw new Error(
+    "app-icons: public/logo.svg changed shape, update the replacements",
+  );
 }
 
 const icons = [
   { file: "apple-touch-icon.png", size: 180, svg: apple },
   { file: "icon-maskable-512.png", size: 512, svg: android },
-  { file: "icon-monochrome-512.png", size: 512, svg: monochrome, transparent: true },
+  {
+    file: "icon-monochrome-512.png",
+    size: 512,
+    svg: monochrome,
+    transparent: true,
+  },
   { file: "icon-192.png", size: 192, svg: favicon, transparent: true },
   { file: "icon-512.png", size: 512, svg: favicon, transparent: true },
 ];

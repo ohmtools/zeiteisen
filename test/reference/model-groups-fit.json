@@ -1,0 +1,30 @@
+{
+  "about": "Whether one student can be in all these groups: group n.i is the i-th of n equal parts of the students, and all of them need a part in common. `first`: the one that does not fit, going by the number of parts, as given where that is the same",
+  "cases": [
+    {"name":"none","given":[],"expected":{"fits":true}},
+    {"name":"1.1","given":["1.1"],"expected":{"fits":true}},
+    {"name":"2.1 + 2.1","given":["2.1","2.1"],"expected":{"fits":true}},
+    {"name":"2.1 + 2.2","given":["2.1","2.2"],"expected":{"fits":false,"first":"2.2"}},
+    {"name":"2.2 + 2.1","given":["2.2","2.1"],"expected":{"fits":false,"first":"2.1"}},
+    {"name":"2.1 + 3.1","given":["2.1","3.1"],"expected":{"fits":true}},
+    {"name":"2.1 + 3.2","given":["2.1","3.2"],"expected":{"fits":true}},
+    {"name":"2.1 + 3.3","given":["2.1","3.3"],"expected":{"fits":false,"first":"3.3"}},
+    {"name":"2.2 + 3.2","given":["2.2","3.2"],"expected":{"fits":true}},
+    {"name":"3.2 + 2.1 + 2.2","given":["3.2","2.1","2.2"],"expected":{"fits":false,"first":"2.2"}},
+    {"name":"2.1 + 4.2","given":["2.1","4.2"],"expected":{"fits":true}},
+    {"name":"2.1 + 4.3","given":["2.1","4.3"],"expected":{"fits":false,"first":"4.3"}},
+    {"name":"2.2 + 4.3","given":["2.2","4.3"],"expected":{"fits":true}},
+    {"name":"3.1 + 6.3","given":["3.1","6.3"],"expected":{"fits":false,"first":"6.3"}},
+    {"name":"3.1 + 6.2","given":["3.1","6.2"],"expected":{"fits":true}},
+    {"name":"1.1 + 99.99","given":["1.1","99.99"],"expected":{"fits":true}},
+    {"name":"2.1 + 99.50","given":["2.1","99.50"],"expected":{"fits":true}},
+    {"name":"2.1 + 99.51","given":["2.1","99.51"],"expected":{"fits":false,"first":"99.51"}},
+    {"name":"2.1 + 99.49","given":["2.1","99.49"],"expected":{"fits":true}},
+    {"name":"7.3 + 49.21","given":["7.3","49.21"],"expected":{"fits":true}},
+    {"name":"7.3 + 49.22","given":["7.3","49.22"],"expected":{"fits":false,"first":"49.22"}},
+    {"name":"2.1 + 3.2 + 4.2","given":["2.1","3.2","4.2"],"expected":{"fits":true}},
+    {"name":"2.1 + 3.2 + 4.2 + 6.4","given":["2.1","3.2","4.2","6.4"],"expected":{"fits":false,"first":"6.4"}},
+    {"name":"2.1 + 3.2 + 4.2 + 12.6","given":["2.1","3.2","4.2","12.6"],"expected":{"fits":true}},
+    {"name":"4.2 + 3.2 + 5.2","given":["4.2","3.2","5.2"],"expected":{"fits":true}}
+  ]
+}

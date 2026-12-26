@@ -1,0 +1,45 @@
+import type { WorkerTimes } from "../../../worker/files";
+
+const PATIENCE = 2000;
+
+/**
+ * Tells the worker that the first picture is there: it completes its files if some are gone, and clears away
+ * those of versions before. It answers with the times of this start, `null` if the page did not come from it.
+ */
+export async function reportStart(
+  registration: ServiceWorkerRegistration,
+): Promise<WorkerTimes | null> {
+  const { active } = registration;
+  if (!active) return null;
+  const { port1, port2 } = new MessageChannel();
+  const answer = new Promise<WorkerTimes | null>((resolve) => {
+    port1.onmessage = ({ data }) => resolve(data);
+    // An older worker says nothing.
+    setTimeout(resolve, PATIENCE, null);
+  });
+  active.postMessage({ type: "STARTED" }, [port2]);
+  return answer;
+}
+
+const attempt = async <T>(work: () => Promise<T>): Promise<T | undefined> => {
+  try {
+    return await work();
+  } catch {
+    // The rest goes all the same.
+    return undefined;
+  }
+};
+
+/**
+ * Deletes the app's own files and their worker, before the page is loaded anew. A second tab may keep the
+ * worker alive all the same: at the next start it fetches the files again.
+ */
+export async function forgetAppFiles(): Promise<void> {
+  const registrations = await attempt(() =>
+    navigator.serviceWorker.getRegistrations(),
+  );
+  for (const registration of registrations ?? [])
+    await attempt(() => registration.unregister());
+  for (const name of (await attempt(() => caches.keys())) ?? [])
+    await attempt(() => caches.delete(name));
+}

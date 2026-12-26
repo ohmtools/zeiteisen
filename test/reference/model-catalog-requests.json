@@ -1,0 +1,12 @@
+{
+  "about": "The address a file of the catalog is asked for, by the catalog's address and the path in the index",
+  "cases": [
+    {"name":"the index","given":{"catalog":"https://example.org/catalog/","path":"index.json"},"expected":"https://example.org/catalog/index.json"},
+    {"name":"no / at the end","given":{"catalog":"https://example.org/catalog","path":"index.json"},"expected":"https://example.org/catalog/index.json"},
+    {"name":"a folder","given":{"catalog":"https://example.org/catalog/","path":"timetables/EI/BEI3.timetable"},"expected":"https://example.org/catalog/timetables/EI/BEI3.timetable"},
+    {"name":"signs that mean something in an address","given":{"catalog":"https://example.org/","path":"timetables/a b/#1 100%?.timetable"},"expected":"https://example.org/timetables/a%20b/%231%20100%25%3F.timetable"},
+    {"name":"umlauts","given":{"catalog":"https://example.org/","path":"timetables/Übung.timetable"},"expected":"https://example.org/timetables/%C3%9Cbung.timetable"},
+    {"name":"signs that need nothing","given":{"catalog":"https://example.org/","path":"timetables/a-b_c.d!e~f*g'h(i).timetable"},"expected":"https://example.org/timetables/a-b_c.d!e~f*g'h(i).timetable"},
+    {"name":"signs that are written out","given":{"catalog":"https://example.org/","path":"timetables/a+b&c=d@e,f;g:h.timetable"},"expected":"https://example.org/timetables/a%2Bb%26c%3Dd%40e%2Cf%3Bg%3Ah.timetable"}
+  ]
+}

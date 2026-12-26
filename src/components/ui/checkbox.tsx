@@ -1,32 +1,46 @@
-// ohmtools/design: shadcn/src/components/ui/checkbox.tsx (copied by `ohmtools-design add`, do not edit)
-import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
-import { cn } from "@/lib/utils";
-import { CheckIcon, MinusIcon } from "lucide-react";
+// ohmtools/design: solid/src/components/ui/checkbox.tsx (copied by `ohmtools-design add`, do not edit)
+// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
+import type { ComponentProps } from "@solidjs/web";
+import * as CheckboxPrimitive from "@ui-sdk/solid/checkbox";
+import { omit } from "solid-js";
 
-function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
+import { cn } from "~/lib/utils";
+type CheckboxProps = Omit<
+  ComponentProps<typeof CheckboxPrimitive.Checkbox>,
+  "class"
+> & {
+  class?: string;
+};
+const Checkbox = (props: CheckboxProps) => {
+  const rest = omit(props, "class", "children");
   return (
-    <CheckboxPrimitive.Root
-      data-slot="checkbox"
-      className={cn(
-        // The border is all there is to see of an empty box, and shadcn's was not seen at 1.3:1.
-        // This one has 3.1:1 or more on every ground, the glass included (WCAG 1.4.11 asks for
-        // 3:1); an invalid one is red in full in dark mode, too.
-        // `data-disabled:`: Base UI renders a `span`, which `disabled:` never matches.
-        "border-foreground/50 dark:bg-input/30 data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary data-checked:border-primary aria-invalid:aria-checked:border-primary aria-invalid:border-destructive focus-visible:border-foreground focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 flex size-4 items-center justify-center rounded-[4px] border shadow-xs transition-shadow group-has-disabled/field:opacity-50 focus-visible:ring-3 aria-invalid:ring-3 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-foreground/50 group-has-[:focus-visible]/field-label:data-checked:border-primary peer relative shrink-0 outline-none after:absolute after:-inset-x-3 after:-inset-y-2 data-disabled:cursor-not-allowed data-disabled:opacity-50",
-        className,
+    <CheckboxPrimitive.Checkbox
+      {...rest}
+      class={cn(
+        "flex size-4 items-center justify-center rounded-[4px] border border-foreground/50 shadow-xs transition-shadow group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-foreground/50 focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary dark:data-checked:bg-primary data-indeterminate:border-primary data-indeterminate:bg-primary data-indeterminate:text-primary-foreground dark:data-indeterminate:bg-primary group/checkbox peer relative shrink-0 outline-none after:absolute after:-inset-x-3 after:-inset-y-2 data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        props.class,
       )}
-      {...props}
     >
-      <CheckboxPrimitive.Indicator
-        data-slot="checkbox-indicator"
-        className="[&>svg]:size-3.5 grid place-content-center text-current transition-none"
-        // From Base UI's state, not the prop: it also knows a `CheckboxGroup`'s `parent`.
-        render={(indicatorProps, { indeterminate }) => (
-          <span {...indicatorProps}>{indeterminate ? <MinusIcon /> : <CheckIcon />}</span>
-        )}
-      />
-    </CheckboxPrimitive.Root>
+      <CheckboxPrimitive.CheckboxIndicator class="transition-none [&>svg]:size-3.5">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M20 6 9 17l-5-5"
+            class="group-data-indeterminate/checkbox:hidden"
+          />
+          <path d="M5 12h14" class="group-data-checked/checkbox:hidden" />
+        </svg>
+      </CheckboxPrimitive.CheckboxIndicator>
+    </CheckboxPrimitive.Checkbox>
   );
-}
-
-export { Checkbox };
+};
+export { Checkbox, type CheckboxProps };

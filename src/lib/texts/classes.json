@@ -1,0 +1,244 @@
+{
+  "addTitle": {
+    "de": "Fach hinzufügen",
+    "en": "Add subject"
+  },
+  "editTitle": {
+    "de": "Termin bearbeiten",
+    "en": "Edit class"
+  },
+  "changesApplyTo": {
+    "de": "Änderungen gelten nur für „{{ timetable }}“ in diesem Profil.",
+    "en": "Changes apply to “{{ timetable }}” in this profile only."
+  },
+  "name": {
+    "de": "Fach",
+    "en": "Subject"
+  },
+  "degreeProgram": {
+    "de": "Studiengang",
+    "en": "Degree program"
+  },
+  "noDegreeProgram": {
+    "de": "Keiner",
+    "en": "None"
+  },
+  "kinds": {
+    "de": "Art (mehrere möglich)",
+    "en": "Kind (several possible)"
+  },
+  "group": {
+    "de": "Gruppe",
+    "en": "Group"
+  },
+  "groupExample": {
+    "de": "z. B. 2.1, leer für keine Gruppe",
+    "en": "e.g. 2.1, empty for no group"
+  },
+  "repeats": {
+    "de": "Wiederholung",
+    "en": "Repeats"
+  },
+  "day": {
+    "de": "Tag",
+    "en": "Day"
+  },
+  "start": {
+    "de": "Beginn",
+    "en": "Start"
+  },
+  "end": {
+    "de": "Ende",
+    "en": "End"
+  },
+  "usualTimes": {
+    "de": "Übliche Zeiten",
+    "en": "Usual times"
+  },
+  "room": {
+    "de": "Raum",
+    "en": "Room"
+  },
+  "lecturer": {
+    "de": "Lehrperson",
+    "en": "Lecturer"
+  },
+  "dates": {
+    "de": "Termine",
+    "en": "Dates"
+  },
+  "date": {
+    "de": "Datum",
+    "en": "Date"
+  },
+  "removeDate": {
+    "de": "Termin entfernen",
+    "en": "Remove date"
+  },
+  "addDate": {
+    "de": "Termin hinzufügen",
+    "en": "Add date"
+  },
+  "addDateWeekLater": {
+    "de": "Eine Woche später",
+    "en": "A week later"
+  },
+  "pickInCalendar": {
+    "de": "Im Kalender wählen",
+    "en": "Pick in calendar"
+  },
+  "note": {
+    "de": "Notiz",
+    "en": "Note"
+  },
+  "deleteClass": {
+    "de": "Termin löschen",
+    "en": "Delete class"
+  },
+  "nameMissing": {
+    "de": "Gib den Namen des Fachs ein.",
+    "en": "Enter the subject's name."
+  },
+  "kindMissing": {
+    "de": "Wähle mindestens eine Art.",
+    "en": "Pick at least one kind."
+  },
+  "groupInvalid": {
+    "de": "Schreib die Gruppe als Kategorie.Index, z. B. 2.1, die Kategorie höchstens {{ max }}, oder lass sie leer.",
+    "en": "Write the group as category.index, e.g. 2.1, the category at most {{ max }}, or leave it empty."
+  },
+  "timesInvalid": {
+    "de": "Gib Beginn und Ende an, das Ende nach dem Beginn.",
+    "en": "Enter a start and an end, the end after the start."
+  },
+  "dateMissing": {
+    "de": "Füge mindestens einen Termin hinzu.",
+    "en": "Add at least one date."
+  },
+  "dateInvalid": {
+    "de": "Jeder Termin braucht einen Tag mit vollem Jahr, z. B. 2026.",
+    "en": "Every date needs a day with its full year, e.g. 2026."
+  },
+  "apostropheRefused": {
+    "de": "Ein Apostroph ' darf nicht direkt vor , ] oder } stehen.",
+    "en": "An apostrophe ' may not stand right before , ] or }."
+  },
+  "alreadyThere": {
+    "de": "Dieser Stundenplan enthält genau dieses Fach schon.",
+    "en": "This timetable already holds exactly this subject."
+  },
+  "endsUpdatesHint": {
+    "de": "„{{ timetable }}“ stammt aus dem Katalog. Sobald du eine Änderung speicherst, bekommt er keine Katalog-Updates mehr.",
+    "en": "“{{ timetable }}” comes from the catalog. Once you save a change, it no longer receives catalog updates."
+  },
+  "askEditTitle": {
+    "de": "{{ timetable }} bearbeiten?",
+    "en": "Edit {{ timetable }}?"
+  },
+  "askEditText": {
+    "de": "„{{ timetable }}“ kommt aus dem Katalog. Nach einer Änderung ist es dein eigener Stundenplan und bekommt keine Katalog-Updates mehr. Die Änderung gilt nur in „{{ profile }}“.",
+    "en": "“{{ timetable }}” comes from the catalog. After a change it is your own timetable and gets no more catalog updates. The change applies to “{{ profile }}” only."
+  },
+  "edit": {
+    "de": "Bearbeiten",
+    "en": "Edit"
+  },
+  "askAddTitle": {
+    "de": "Fach zu {{ timetable }} hinzufügen?",
+    "en": "Add a subject to {{ timetable }}?"
+  },
+  "askAddText": {
+    "de": "„{{ timetable }}“ kommt aus dem Katalog und bekäme danach keine Updates mehr. Lege eigene Fächer besser in einem leeren Stundenplan an.",
+    "en": "“{{ timetable }}” comes from the catalog and would get no more updates. Better put your own subjects in an empty timetable."
+  },
+  "addToEmptyTimetable": {
+    "de": "Leeren Stundenplan anlegen",
+    "en": "Create an empty timetable"
+  },
+  "addAnyway": {
+    "de": "Trotzdem zu {{ timetable }} hinzufügen",
+    "en": "Add to {{ timetable }} anyway"
+  },
+  "copyTitle": {
+    "de": "Termin kopieren",
+    "en": "Copy class"
+  },
+  "copyText": {
+    "de": "In welchen Stundenplan soll „{{ subject }}“ kopiert werden?",
+    "en": "Which timetable should “{{ subject }}” be copied to?"
+  },
+  "copyToOwn": {
+    "de": "Eigener Stundenplan",
+    "en": "Own timetable"
+  },
+  "copyToCatalog": {
+    "de": "Aus dem Katalog",
+    "en": "From the catalog"
+  },
+  "copyToNew": {
+    "de": "In einen neuen Stundenplan",
+    "en": "To a new timetable"
+  },
+  "askCopyTitle": {
+    "de": "Termin in {{ timetable }} kopieren?",
+    "en": "Copy class to {{ timetable }}?"
+  },
+  "classCopied": {
+    "de": "Termin in „{{ timetable }}“ kopiert.",
+    "en": "Class copied to “{{ timetable }}”."
+  },
+  "classDeleted": {
+    "de": "Termin aus „{{ timetable }}“ gelöscht.",
+    "en": "Class removed from “{{ timetable }}”."
+  },
+  "updateTitle": {
+    "de": "Update für {{ name }}",
+    "en": "Update for {{ name }}"
+  },
+  "updateText": {
+    "de": "Der Katalog bietet eine neue Version von {{ file }}.",
+    "en": "The catalog serves a new version of {{ file }}."
+  },
+  "updateLoading": {
+    "de": "Neue Version wird geladen…",
+    "en": "Downloading the new version…"
+  },
+  "updateUnchanged": {
+    "de": {
+      "one": "{{ count }} Lehrveranstaltung bleibt unverändert.",
+      "other": "{{ count }} Lehrveranstaltungen bleiben unverändert."
+    },
+    "en": {
+      "one": "{{ count }} class stays as it is.",
+      "other": "{{ count }} classes stay as they are."
+    }
+  },
+  "updateNew": {
+    "de": "Neu",
+    "en": "New"
+  },
+  "updateChanged": {
+    "de": "Geändert",
+    "en": "Changed"
+  },
+  "updateDropped": {
+    "de": "Entfällt",
+    "en": "Dropped"
+  },
+  "updateLater": {
+    "de": "Später",
+    "en": "Later"
+  },
+  "updateReject": {
+    "de": "Ablehnen",
+    "en": "Reject"
+  },
+  "updateApply": {
+    "de": "Übernehmen",
+    "en": "Apply"
+  },
+  "updateApplied": {
+    "de": "„{{ name }}“ aktualisiert.",
+    "en": "“{{ name }}” updated."
+  }
+}

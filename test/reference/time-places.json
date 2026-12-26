@@ -1,0 +1,13 @@
+{
+  "about": "Where a block stands in its column: its distances from the column's edges and its height, each a share of the column plus px.",
+  "cases": [
+    {"name":"08:00 to 19:00, lane 0 of 1","given":{"lane":0,"lanes":1,"from":"08:00","to":"19:00"},"expected":{"top":{"percent":0,"px":1},"height":{"percent":100,"px":-2},"left":{"percent":0,"px":2},"right":{"percent":0,"px":2}}},
+    {"name":"08:00 to 09:30, lane 0 of 1","given":{"lane":0,"lanes":1,"from":"08:00","to":"09:30"},"expected":{"top":{"percent":0,"px":1},"height":{"percent":13.636364,"px":-2},"left":{"percent":0,"px":2},"right":{"percent":0,"px":2}}},
+    {"name":"09:45 to 11:15, lane 0 of 2","given":{"lane":0,"lanes":2,"from":"09:45","to":"11:15"},"expected":{"top":{"percent":15.909091,"px":1},"height":{"percent":13.636364,"px":-2},"left":{"percent":0,"px":2},"right":{"percent":50,"px":1}}},
+    {"name":"09:45 to 11:15, lane 1 of 2","given":{"lane":1,"lanes":2,"from":"09:45","to":"11:15"},"expected":{"top":{"percent":15.909091,"px":1},"height":{"percent":13.636364,"px":-2},"left":{"percent":50,"px":1},"right":{"percent":0,"px":2}}},
+    {"name":"17:30 to 19:00, lane 1 of 3","given":{"lane":1,"lanes":3,"from":"17:30","to":"19:00"},"expected":{"top":{"percent":86.363636,"px":1},"height":{"percent":13.636364,"px":-2},"left":{"percent":33.333333,"px":1},"right":{"percent":33.333333,"px":1}}},
+    {"name":"13:00 to 13:05, lane 2 of 3","given":{"lane":2,"lanes":3,"from":"13:00","to":"13:05"},"expected":{"top":{"percent":45.454545,"px":1},"height":{"percent":2.272727,"px":-2},"left":{"percent":66.666667,"px":1},"right":{"percent":0,"px":2}}},
+    {"name":"18:55 to 19:00, lane 0 of 1","given":{"lane":0,"lanes":1,"from":"18:55","to":"19:00"},"expected":{"top":{"percent":99.242424,"px":1},"height":{"percent":2.272727,"px":-2},"left":{"percent":0,"px":2},"right":{"percent":0,"px":2}}},
+    {"name":"10:01 to 11:59, lane 3 of 7","given":{"lane":3,"lanes":7,"from":"10:01","to":"11:59"},"expected":{"top":{"percent":18.333333,"px":1},"height":{"percent":17.878788,"px":-2},"left":{"percent":42.857143,"px":1},"right":{"percent":42.857143,"px":1}}}
+  ]
+}

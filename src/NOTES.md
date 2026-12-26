@@ -1,98 +1,82 @@
-# src — notes
+# Notes
 
-- `src/lib/primitives/` is the model (own `NOTES.md`, edit only with
-  permission). Everything else is glue: hooks own state, components render,
-  `src/lib/*` words and wires. No second model: import types from primitives.
-- Terms: a **timetable file** is a plain `Subject[]`. A **`Timetable`** is what a
-  profile holds: name + subjects with their `enabled` flag + origin + refused
-  updates. A **profile** is one saved variant of the user's timetable, owning
-  full copies of its timetables, nothing shared between profiles. There is no
-  per-timetable grid: the grid shows every timetable of the active profile. No
-  semesters.
-- Students pick their index per category: at the first vote under the overlap
-  rule, later free per subject. That is why any combination is allowed.
-- The catalog (`VITE_CATALOG_URL`, dev copy `srv/catalog/`, mounted in
-  `npm run dev` only) is optional and read-only: missing, broken or offline
-  changes nothing; the user can also point it elsewhere or ignore it
-  (settings). Building links and subject full names live ONLY there (or in the
-  user's own files uploaded in the settings); a subject's full name comes
-  only from the degree file its `degreeProgram` names (`B-EI` ->
-  `degrees/B-EI.degree`, flat), never merged.
-- Vite 8, React 19 with the React Compiler, TypeScript, Tailwind v4; `zod/mini`,
-  never classic zod; lint and format with `oxlint` and `oxfmt`. Imports use the
-  `@/` alias without extensions. TypeScript 7 removed `baseUrl`: if a tool
-  (`shadcn init`) adds it back, delete it.
+For whoever changes the app. What neither the code nor a test says by itself.
+
+## Where things are
+
+- `lib/`: what the app knows and works out, without Solid. `model/` is what is
+  stored and sent, `storage.ts` the keys, `device.ts` the storage itself,
+  `texts/` every text of the interface: `common.json` what several parts say.
+- `state/`: signals over it, one file for each thing. `app.ts` puts them
+  together; components get them with `useApp()`.
+- `components/`: one folder for each part of the screen, beside them what
+  several use. `ohmtools/`, `ui/`, `lib/ohmtools/` and `styles/` are copies of
+  the design.
+- `../worker/` is the service worker, `../vite/` what the build adds.
 
 ## The first load
 
-- **It is the shell and the grid**: `App.tsx` imports the design's shell, the
-  header, the grid, the state hooks and what they need. What the containers show
-  (panel bodies, settings, profile menu, details' sheet, dialogs) comes from ONE
-  deferred chunk, `components/deferred.ts`, always through `lazyDeferred`, never
-  plain `lazy()`. Anything new that is not the shell or the grid goes behind that
-  import, and its fallback never shifts the layout.
-- A module of `src/lib/` is in the first load as a whole once App or the grid imports
-  it. What only the deferred chunk needs stands in a module of its own
-  (`groupToggle.ts` beside `kept.ts`, `notesEdit.ts` beside `notes.ts`,
-  `mentionTexts.ts` and `mentionPicker.ts` beside `mentions.ts`).
-- The design's groups load their drawer and dialog code with them (user
-  decision, 2026-10-25, 208 -> 238 KB gzip): the first load should not become
-  unpleasantly long, but no contortions to keep a container out of it.
-- Check it after touching anything App or `main.tsx` import statically:
-  `vite build`, then add up the scripts, `modulepreload`s and stylesheet
-  `dist/index.html` names (gzip).
-- The first render's CPU time matters as much (measured with a populated profile
-  at 6x CPU throttle; a phone is that slow). Nothing App or the grid renders at
-  startup may hash timetables. What one block costs multiplies by hundreds. The
-  debug info (settings) shows these timings on a real device.
-- "Now" is `useNow()`, never `new Date()` in render: the React Compiler caches
-  that forever. No function called during render may be named `use…` unless it is
-  a hook: the compiler then skips the whole component, silently (App was, over
-  `useCatalogDates`).
+The first picture waits for the page and the few files that it names: one
+script, one style sheet, two fonts. `vite/first-load.test.ts` holds the script
+below 66 kB (gzip) and lists its heaviest parts when it is more. A module that
+the first picture imports is in it whole, also what only a late part uses. So,
+in everything that `App.tsx` reaches without `import()`:
 
-## A new version
+- No `createStore`, `createProjection`, `reconcile`, `createOptimisticStore`:
+  one use brings 12 kB. Lists are signals that are replaced (`lib/shared.ts`
+  keeps what is the same).
+- Nothing of `components/ui/` and no `~/lib/utils`: the UI SDK, cva and
+  tailwind-merge weigh 13 to 40 kB. `components/first/` has buttons and icons
+  in the same look; tests compare them with the design's.
+- No icon of `@lucide/solid`: 7 kB for ten of them, and several signals each.
+- No `Temporal.…` at the top of a module: in browsers without it, it would run
+  before the polyfill. `head-script.ts` says what goes once all have it.
+- No top-level `await`: it splits the script into eleven.
+- What has many classes and stands there often gets them as one text: Solid adds
+  a list class by class.
 
-- It is offered, never forced (`registerType: "prompt"`): `UpdatePrompt` shows a
-  toast with "Reload" that stays until used or wiped away, and an open tab keeps
-  the files it started with. "Reload" in ANY tab lets the new worker take over all
-  of them and drops the old files. So every tab loads its remaining chunks as it
-  shows the toast (`loadLaterParts`: a new lazy chunk a form needs belongs there),
-  and the other tabs reload by themselves only if nothing is lost
-  (`reloadLosesNothing`); otherwise the toast stays, or comes back, and they reload
-  when the user asks (user decision, 2026-12-22).
-- A chunk may be missing all the same (the caches cleared, a first visit gone
-  offline before the worker had the files): `vite:preloadError` ->
-  `reloadForMissingPart`. Where that does not reload, the calendar says so in its
-  place, an upload or export in a toast, and the next click asks for the part
-  again. `ErrorBoundary` is the last way out.
+`App.tsx` stores nothing: a start that wrote what it read would undo what
+another tab stored in between.
 
-## Texts
+## Late parts
 
-- `src/i18n.ts` is the ONLY importer of paraglide; components do
-  `import { m } from "@/i18n"`.
-- Every locale change reloads the page, since that keeps the locale it started
-  with: `changeLocale`, another tab's switch, a restored backup, "Delete data…".
-- A `{count}` that can be 1 is a plural variant (`declarations`,
-  `countPlural=one` / `other`, see `picker_added`), not a second message. A name
-  inside a sentence is quoted in the message itself, not in titles, button labels
-  or file names (user decision, `DESIGN.md`).
-- `generated/paraglide/` is generated and gitignored, outside `src/` because
-  `src/` is TypeScript only; `.d.ts` are emitted so `allowJs` stays off. The
-  `@paraglide/*` alias lives in `tsconfig.app.json`, `vite.config.ts` and
-  `vitest.config.ts`: change all three together.
-- The message-format plugin is a devDependency, loaded from `./node_modules/...`
-  in `project.inlang/settings.json` (relative to the repo root). Never a URL: with
-  the CDN unreachable paraglide only warns and emits no messages at all, and
-  `tsc -b` does not catch it (`skipLibCheck` hides the broken `.d.ts`, `m` turns
-  `any`).
+`Later.tsx` comes with the first frame, everything heavy by `late(() =>
+import(…))` in the part that shows it. `late` asks again every other second
+until the file is there. If a press asked for it, `App.tsx` says so in a toast,
+and `LatePopup` closes what it cannot show (`state/missed.ts`). If the server
+has another version by now, the page is loaded anew, at most once a minute and
+only while nothing is lost by it (`state/at-rest.ts`).
 
-## Everywhere
+`PanelRoom` keeps the panel's room until the panel is there: nothing of the
+first picture moves.
 
-- Toasts only through the design's `@/lib/ohmtools/toast`, never `sonner`
-  directly. One fired before `AppShell`'s toaster subscribed is replayed by
-  sonner, so the state hooks may toast from the first render on.
-- Tests sit beside their module, pure logic only (no component tests), and reuse
-  `primitives/fixtures.test-util.ts`. What a user does in the browser is in `e2e/`.
-- The link preview's origin comes from `VITE_SITE_URL` (`.env`; empty = no
-  preview image, the build warns) or, in the container, from `SITE_URL` at every
-  start. Its images come from `scripts/og/card.mjs`.
+## Stored values
+
+`state/stored.ts` is the only way to the storage of the user's data. What the
+browser refuses holds in the tab and is stored later, together with what belongs
+to it. While something is only in the tab, the page never loads itself anew.
+Each key has one `createStored`: two in one tab do not hear of each other.
+
+## The service worker
+
+`worker/worker.ts`; `vite/app-files.ts` builds it after the app and writes the
+list of files into it.
+
+- A new version is fetched whole and waits. Nothing takes over by itself.
+- Two caches for each version: one holds what the first picture needs, so that a
+  start opens a small one.
+- No static routes (`addRoutes`): on an iPhone with Safari 27.2 such a start
+  took the page from the server and not from the cache, so it may fail
+  offline.
+- `page()` is the one place that decides where the answer to a page comes from.
+- The files of older versions stay until no tab runs them any more.
+- Files are kept as the server answered: Chromium keeps a script compiled only
+  in the server's own answer, 130 ms at each start with a CPU four times slower.
+  Only where `Vary` names the origin the answer is made anew without it: the
+  page asks for its script and fonts with an `Origin` and would never find them.
+- The names of its caches hold `-precache-` and the scope: the worker of version
+  2.3 clears them away if it ever comes back.
+- `/sw.js` never changes its address, or installed apps stay on their version
+  for ever.
+
+How the last starts went is in the debug info (`lib/start/last-starts.ts`).

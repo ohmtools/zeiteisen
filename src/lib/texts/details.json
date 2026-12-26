@@ -1,0 +1,94 @@
+{
+  "pickWeek": {
+    "de": "Woche wählen",
+    "en": "Choose week"
+  },
+  "calendarThisWeek": {
+    "de": "Diese Woche",
+    "en": "This week"
+  },
+  "classDetails": {
+    "de": "Termin",
+    "en": "Class"
+  },
+  "kindLecture": {
+    "de": "Vorlesung",
+    "en": "Lecture"
+  },
+  "kindLaboratory": {
+    "de": "Praktikum",
+    "en": "Laboratory"
+  },
+  "kindExercise": {
+    "de": "Übung",
+    "en": "Exercise"
+  },
+  "kindTutorial": {
+    "de": "Tutorium",
+    "en": "Tutorial"
+  },
+  "kindSeminar": {
+    "de": "Seminar",
+    "en": "Seminar"
+  },
+  "kindElective": {
+    "de": "Wahlfach",
+    "en": "Elective"
+  },
+  "map": {
+    "de": "Karte",
+    "en": "Map"
+  },
+  "campus": {
+    "de": "Standort",
+    "en": "Campus"
+  },
+  "moduleDescription": {
+    "de": "Modulbeschreibung",
+    "en": "Module description"
+  },
+  "switchClassOff": {
+    "de": "Termin ausschalten",
+    "en": "Switch class off"
+  },
+  "editClass": {
+    "de": "Termin bearbeiten",
+    "en": "Edit class"
+  },
+  "copyClass": {
+    "de": "Termin kopieren",
+    "en": "Copy class"
+  },
+  "moduleCode": {
+    "de": "Kürzel",
+    "en": "Code"
+  },
+  "weeklyHours": {
+    "de": "Semesterwochenstunden",
+    "en": "Weekly hours"
+  },
+  "hoursLecture": {
+    "de": "Vorlesung: {{ hours }}",
+    "en": "Lecture: {{ hours }}"
+  },
+  "hoursExercise": {
+    "de": "Übung: {{ hours }}",
+    "en": "Exercise: {{ hours }}"
+  },
+  "hoursLaboratory": {
+    "de": "Praktikum: {{ hours }}",
+    "en": "Laboratory: {{ hours }}"
+  },
+  "credits": {
+    "de": "LP / ECTS",
+    "en": "LP / ECTS"
+  },
+  "description": {
+    "de": "Beschreibung",
+    "en": "Description"
+  },
+  "exam": {
+    "de": "Prüfung",
+    "en": "Exam"
+  }
+}

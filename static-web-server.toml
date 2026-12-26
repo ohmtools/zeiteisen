@@ -16,16 +16,16 @@ max-blocking-threads = 8
 
 [advanced]
 
-# connect-src https: and http: on this computer (as in catalogUrl.ts) are for a
-# catalog the user points elsewhere, style-src 'unsafe-inline' for the <style>
-# elements libraries inject at runtime
+# script-src: the hash of the script in the page (src/head-script.ts), a test
+# compares it. connect-src https: and http: on this computer (as in
+# lib/catalog/addresses.ts) are for a catalog the user points elsewhere,
+# style-src 'unsafe-inline' for the <style> elements libraries inject at runtime.
+# No COOP and no COEP: they cost Safari two more processes at each cold start.
 [[advanced.headers]]
 source = "**"
 [advanced.headers.headers]
 Cache-Control = "no-cache"
-Content-Security-Policy = "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
-Cross-Origin-Opener-Policy = "same-origin"
-Cross-Origin-Embedder-Policy = "require-corp"
+Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-cJPZH5htfuBYySPNFzGJ2zW9PjvrS6EKv3M5Ye7/XIA='; style-src 'self' 'unsafe-inline'; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
 Cross-Origin-Resource-Policy = "same-origin"
 Permissions-Policy = "accelerometer=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), serial=(), usb=()"
 Referrer-Policy = "strict-origin-when-cross-origin"
@@ -37,7 +37,7 @@ X-Permitted-Cross-Domain-Policies = "none"
 # restored from a backup): the server answers 304 to every file that is not
 # newer than the browser's copy.
 [[advanced.headers]]
-source = "/{sw.js,sw-launch.js,sw-refill.js,catalog/**}"
+source = "/{sw.js,catalog/**}"
 [advanced.headers.headers]
 Cache-Control = "no-store"
 

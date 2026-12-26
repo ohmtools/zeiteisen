@@ -1,0 +1,23 @@
+{
+  "about": "Whether a change of the catalog's mode or address drops what the old one brought: its copies on the device, the service worker's, and the dates taken from it",
+  "cases": [
+    {"name":"auto to auto","given":{"before":{"mode":"auto","url":null},"after":{"mode":"auto","url":null}},"expected":false},
+    {"name":"auto to auto, another address","given":{"before":{"mode":"auto","url":null},"after":{"mode":"auto","url":"https://catalog.example.org/catalog/"}},"expected":true},
+    {"name":"auto to freeze","given":{"before":{"mode":"auto","url":null},"after":{"mode":"freeze","url":null}},"expected":false},
+    {"name":"auto to freeze, another address","given":{"before":{"mode":"auto","url":null},"after":{"mode":"freeze","url":"https://catalog.example.org/catalog/"}},"expected":true},
+    {"name":"auto to ignore","given":{"before":{"mode":"auto","url":null},"after":{"mode":"ignore","url":null}},"expected":true},
+    {"name":"auto to ignore, another address","given":{"before":{"mode":"auto","url":null},"after":{"mode":"ignore","url":"https://catalog.example.org/catalog/"}},"expected":true},
+    {"name":"freeze to auto","given":{"before":{"mode":"freeze","url":null},"after":{"mode":"auto","url":null}},"expected":false},
+    {"name":"freeze to auto, another address","given":{"before":{"mode":"freeze","url":null},"after":{"mode":"auto","url":"https://catalog.example.org/catalog/"}},"expected":true},
+    {"name":"freeze to freeze","given":{"before":{"mode":"freeze","url":null},"after":{"mode":"freeze","url":null}},"expected":false},
+    {"name":"freeze to freeze, another address","given":{"before":{"mode":"freeze","url":null},"after":{"mode":"freeze","url":"https://catalog.example.org/catalog/"}},"expected":true},
+    {"name":"freeze to ignore","given":{"before":{"mode":"freeze","url":null},"after":{"mode":"ignore","url":null}},"expected":true},
+    {"name":"freeze to ignore, another address","given":{"before":{"mode":"freeze","url":null},"after":{"mode":"ignore","url":"https://catalog.example.org/catalog/"}},"expected":true},
+    {"name":"ignore to auto","given":{"before":{"mode":"ignore","url":null},"after":{"mode":"auto","url":null}},"expected":false},
+    {"name":"ignore to auto, another address","given":{"before":{"mode":"ignore","url":null},"after":{"mode":"auto","url":"https://catalog.example.org/catalog/"}},"expected":true},
+    {"name":"ignore to freeze","given":{"before":{"mode":"ignore","url":null},"after":{"mode":"freeze","url":null}},"expected":false},
+    {"name":"ignore to freeze, another address","given":{"before":{"mode":"ignore","url":null},"after":{"mode":"freeze","url":"https://catalog.example.org/catalog/"}},"expected":true},
+    {"name":"ignore to ignore","given":{"before":{"mode":"ignore","url":null},"after":{"mode":"ignore","url":null}},"expected":false},
+    {"name":"ignore to ignore, another address","given":{"before":{"mode":"ignore","url":null},"after":{"mode":"ignore","url":"https://catalog.example.org/catalog/"}},"expected":true}
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "monday": {
+    "de": "Mo",
+    "en": "Mon"
+  },
+  "tuesday": {
+    "de": "Di",
+    "en": "Tue"
+  },
+  "wednesday": {
+    "de": "Mi",
+    "en": "Wed"
+  },
+  "thursday": {
+    "de": "Do",
+    "en": "Thu"
+  },
+  "friday": {
+    "de": "Fr",
+    "en": "Fri"
+  },
+  "saturday": {
+    "de": "Sa",
+    "en": "Sat"
+  },
+  "sunday": {
+    "de": "So",
+    "en": "Sun"
+  },
+  "otherDays": {
+    "de": "Sonstige",
+    "en": "Other"
+  },
+  "otherDaysShort": {
+    "de": "Sonst.",
+    "en": "Other"
+  },
+  "date": {
+    "de": "{{ day }}.{{ month }}.",
+    "en": "{{ month }}/{{ day }}"
+  },
+  "dateWithWeekday": {
+    "de": "{{ weekday }}., {{ date }}",
+    "en": "{{ weekday }}, {{ date }}"
+  },
+  "weekThis": {
+    "de": "Diese Woche",
+    "en": "This week"
+  },
+  "weekNext": {
+    "de": "Nächste Woche",
+    "en": "Next week"
+  },
+  "weekLast": {
+    "de": "Letzte Woche",
+    "en": "Last week"
+  },
+  "weeksAhead": {
+    "de": "In {{ count }} Wochen",
+    "en": "In {{ count }} weeks"
+  },
+  "weeksAgo": {
+    "de": "Vor {{ count }} Wochen",
+    "en": "{{ count }} weeks ago"
+  },
+  "weekNumber": {
+    "de": "KW {{ number }}",
+    "en": "CW {{ number }}"
+  },
+  "evenWeeksInBlock": {
+    "de": "gerade KW",
+    "en": "even weeks"
+  },
+  "evenWeeksInNarrowBlock": {
+    "de": "gerade",
+    "en": "even"
+  },
+  "oddWeeksInBlock": {
+    "de": "ungerade KW",
+    "en": "odd weeks"
+  },
+  "oddWeeksInNarrowBlock": {
+    "de": "unger.",
+    "en": "odd"
+  },
+  "periodUnclear": {
+    "de": "Zeitraum unklar",
+    "en": "dates unclear"
+  },
+  "periodUnclearShort": {
+    "de": "unklar",
+    "en": "unclear"
+  },
+  "dateCount": {
+    "de": "{{ count }} Termine",
+    "en": "{{ count }} dates"
+  },
+  "mentionedInNotes": {
+    "de": "In den Notizen erwähnt",
+    "en": "Mentioned in the notes"
+  },
+  "collectedClasses": {
+    "de": "Mehrere Termine, {{ when }}: {{ subjects }}",
+    "en": "Several classes, {{ when }}: {{ subjects }}"
+  },
+  "noLectures": {
+    "de": "Vorlesungsfrei",
+    "en": "No lectures"
+  },
+  "allDayShort": {
+    "de": "ganztg.",
+    "en": "all day"
+  },
+  "allDayNone": {
+    "de": "Keine ganztägigen Termine",
+    "en": "No all-day events"
+  },
+  "allDayGeneral": {
+    "de": "Regelmäßige Termine, unabhängig von der Woche",
+    "en": "Regular classes, whatever the week"
+  },
+  "allDayTitle": {
+    "de": "Ganztägig: {{ days }}",
+    "en": "All day: {{ days }}"
+  },
+  "allDayMore": {
+    "de": {
+      "one": "1 weiterer ganztägiger Termin",
+      "other": "{{ count }} weitere ganztägige Termine"
+    },
+    "en": {
+      "one": "1 more all-day event",
+      "other": "{{ count }} more all-day events"
+    }
+  },
+  "emptyWeekTitle": {
+    "de": "Keine Termine in dieser Woche",
+    "en": "No classes this week"
+  },
+  "emptyWeekNextDate": {
+    "de": "Die nächsten Termine sind ab {{ date }}",
+    "en": "The next classes start {{ date }}"
+  },
+  "emptyWeekNextWeek": {
+    "de": "Die nächsten Termine sind in der Woche ab {{ date }}",
+    "en": "The next classes are in the week of {{ date }}"
+  },
+  "emptyWeekNoneFollow": {
+    "de": "Danach folgen keine Termine mehr.",
+    "en": "No classes follow."
+  },
+  "emptyWeekJump": {
+    "de": "Zur Woche ab {{ date }}",
+    "en": "To the week of {{ date }}"
+  }
+}

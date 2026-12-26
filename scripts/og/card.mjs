@@ -8,7 +8,10 @@ const here = import.meta.dirname;
 const root = path.resolve(here, "../..");
 const font = path.relative(
   here,
-  path.join(root, "node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2"),
+  path.join(
+    root,
+    "node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
+  ),
 );
 
 // From `src/styles/ohmtools.css`; kinds are [fill, border].
@@ -45,7 +48,10 @@ const themes = {
 
 const logo = fs.readFileSync(path.join(root, "public", "logo.svg"), "utf8");
 function glyph(t, x, y, size) {
-  let svg = logo.replace(/viewBox="[^"]*" width="512" height="512"/, 'viewBox="56 60 400 400"');
+  let svg = logo.replace(
+    /viewBox="[^"]*" width="512" height="512"/,
+    'viewBox="56 60 400 400"',
+  );
   if (t === themes.light) {
     svg = svg
       .replace(
@@ -110,8 +116,16 @@ function grid(t, box, days) {
 }
 
 const layouts = {
-  card: { glyph: [64, 72, 112], name: [192, 152, 60], art: { x: 628, y: 92, w: 500, h: 446 } },
-  banner: { glyph: [56, 56, 96], name: [168, 124, 52], art: { x: 700, y: 56, w: 524, h: 288 } },
+  card: {
+    glyph: [64, 72, 112],
+    name: [192, 152, 60],
+    art: { x: 628, y: 92, w: 500, h: 446 },
+  },
+  banner: {
+    glyph: [56, 56, 96],
+    name: [168, 124, 52],
+    art: { x: 700, y: 56, w: 524, h: 288 },
+  },
 };
 
 // lines: [y, size, weight, "text" | "muted", value]
@@ -192,7 +206,13 @@ function banner(theme, language, name) {
 // [svg, size, PNG path]
 const cards = {
   og: [
-    card({ size: [1200, 630], theme: "dark", layout: "card", lines: ogLines, days: weekdays.de }),
+    card({
+      size: [1200, 630],
+      theme: "dark",
+      layout: "card",
+      lines: ogLines,
+      days: weekdays.de,
+    }),
     "1200x630",
     path.join(root, "public", "og.png"),
   ],
@@ -218,7 +238,10 @@ const cards = {
       theme: "dark",
       layout: "card",
       days: weekdays.de,
-      lines: [...ogLines, [540, 26, 500, "muted", "github.com/ohmtools/zeiteisen"]],
+      lines: [
+        ...ogLines,
+        [540, 26, 500, "muted", "github.com/ohmtools/zeiteisen"],
+      ],
     }),
     "1280x640",
     path.join(here, "social-preview.png"),
@@ -232,5 +255,7 @@ const cards = {
 for (const [name, [svg, size, png]] of Object.entries(cards)) {
   const source = path.join(here, `${name}.svg`);
   fs.writeFileSync(source, svg);
-  execFileSync("web-shot", ["-t", "-s", size, source, png], { stdio: "inherit" });
+  execFileSync("web-shot", ["-t", "-s", size, source, png], {
+    stdio: "inherit",
+  });
 }

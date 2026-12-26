@@ -1,0 +1,19 @@
+{
+  "about": "The way of one finger, in CSS px from touchstart over every touchmove to touchend: does the grid go on?",
+  "cases": [
+    {"name":"to the left","given":{"points":[[300,400],[280,400],[200,400]]},"expected":"next"},
+    {"name":"to the right","given":{"points":[[100,400],[120,400],[200,400]]},"expected":"previous"},
+    {"name":"50 px are enough","given":{"points":[[300,400],[280,400],[250,400]]},"expected":"next"},
+    {"name":"49 px are not","given":{"points":[[300,400],[280,400],[251,400]]},"expected":null},
+    {"name":"10 px are no direction yet, the next move decides","given":{"points":[[300,400],[290,410],[270,410],[200,410]]},"expected":"next"},
+    {"name":"11 px down first is a scroll, however it ends","given":{"points":[[300,400],[300,411],[100,411]]},"expected":null},
+    {"name":"11 px up first is a scroll","given":{"points":[[300,400],[299,389],[100,389]]},"expected":null},
+    {"name":"at 45° it counts as sideways","given":{"points":[[300,400],[288,412],[200,412]]},"expected":"next"},
+    {"name":"1.5 times as wide as high is enough","given":{"points":[[300,400],[280,400],[240,440]]},"expected":"next"},
+    {"name":"less than 1.5 times is not","given":{"points":[[300,400],[280,400],[240,441]]},"expected":null},
+    {"name":"there and back again","given":{"points":[[300,400],[200,400],[290,400]]},"expected":null},
+    {"name":"there and back beyond the start","given":{"points":[[200,400],[150,400],[260,400]]},"expected":"previous"},
+    {"name":"in one jump","given":{"points":[[300,400],[100,400]]},"expected":"next"},
+    {"name":"a tap","given":{"points":[[300,400],[302,401]]},"expected":null}
+  ]
+}

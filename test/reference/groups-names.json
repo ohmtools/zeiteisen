@@ -1,0 +1,208 @@
+{
+ "about": "What is typed as the name of a new profile, with “Plan A”, “Größe” and “Profil” on the device. `name`: what counts, `message`: the text at the field, `valid`: whether the button works. Empty is not valid and says nothing",
+ "cases": [
+  {
+   "name": "\"Plan B\"",
+   "given": {
+    "typed": "Plan B"
+   },
+   "expected": {
+    "name": "Plan B",
+    "valid": true,
+    "message": null
+   }
+  },
+  {
+   "name": "\" Plan B \"",
+   "given": {
+    "typed": " Plan B "
+   },
+   "expected": {
+    "name": "Plan B",
+    "valid": true,
+    "message": null
+   }
+  },
+  {
+   "name": "\"plan a\"",
+   "given": {
+    "typed": "plan a"
+   },
+   "expected": {
+    "name": "plan a",
+    "valid": false,
+    "message": {
+     "de": "Es gibt schon ein Profil mit diesem Namen.",
+     "en": "A profile with this name already exists."
+    }
+   }
+  },
+  {
+   "name": "\"PLAN A \"",
+   "given": {
+    "typed": "PLAN A "
+   },
+   "expected": {
+    "name": "PLAN A",
+    "valid": false,
+    "message": {
+     "de": "Es gibt schon ein Profil mit diesem Namen.",
+     "en": "A profile with this name already exists."
+    }
+   }
+  },
+  {
+   "name": "\"GRÖSSE\"",
+   "given": {
+    "typed": "GRÖSSE"
+   },
+   "expected": {
+    "name": "GRÖSSE",
+    "valid": true,
+    "message": null
+   }
+  },
+  {
+   "name": "\"größe\"",
+   "given": {
+    "typed": "größe"
+   },
+   "expected": {
+    "name": "größe",
+    "valid": false,
+    "message": {
+     "de": "Es gibt schon ein Profil mit diesem Namen.",
+     "en": "A profile with this name already exists."
+    }
+   }
+  },
+  {
+   "name": "\"Größe\"",
+   "given": {
+    "typed": "Größe"
+   },
+   "expected": {
+    "name": "Größe",
+    "valid": false,
+    "message": {
+     "de": "Es gibt schon ein Profil mit diesem Namen.",
+     "en": "A profile with this name already exists."
+    }
+   }
+  },
+  {
+   "name": "\"\"",
+   "given": {
+    "typed": ""
+   },
+   "expected": {
+    "name": "",
+    "valid": false,
+    "message": null
+   }
+  },
+  {
+   "name": "\"   \"",
+   "given": {
+    "typed": "   "
+   },
+   "expected": {
+    "name": "",
+    "valid": false,
+    "message": null
+   }
+  },
+  {
+   "name": "\"Plan.\"",
+   "given": {
+    "typed": "Plan."
+   },
+   "expected": {
+    "name": "Plan.",
+    "valid": false,
+    "message": {
+     "de": "Namen dürfen nicht auf einen Punkt enden.",
+     "en": "Names cannot end with a dot."
+    }
+   }
+  },
+  {
+   "name": "\"a/b\"",
+   "given": {
+    "typed": "a/b"
+   },
+   "expected": {
+    "name": "a/b",
+    "valid": false,
+    "message": {
+     "de": "Namen dürfen < > : \" / \\ | ? * nicht enthalten: Sie werden zu Dateinamen.",
+     "en": "Names cannot contain < > : \" / \\ | ? *: they become file names."
+    }
+   }
+  },
+  {
+   "name": "\"CON\"",
+   "given": {
+    "typed": "CON"
+   },
+   "expected": {
+    "name": "CON",
+    "valid": false,
+    "message": {
+     "de": "„CON“ ist unter Windows ein reservierter Dateiname.",
+     "en": "“CON” is a reserved file name on Windows."
+    }
+   }
+  },
+  {
+   "name": "\"Profil 2\"",
+   "given": {
+    "typed": "Profil 2"
+   },
+   "expected": {
+    "name": "Profil 2",
+    "valid": true,
+    "message": null
+   }
+  },
+  {
+   "name": "\"x × 245\"",
+   "given": {
+    "typed": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "expected": {
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "valid": true,
+    "message": null
+   }
+  },
+  {
+   "name": "\"x × 246\"",
+   "given": {
+    "typed": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "expected": {
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "valid": false,
+    "message": {
+     "de": "Dieser Name ist für einen Dateinamen zu lang.",
+     "en": "This name is too long for a file name."
+    }
+   }
+  },
+  {
+   "name": "\"ü × 123\"",
+   "given": {
+    "typed": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüü"
+   },
+   "expected": {
+    "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüü",
+    "valid": false,
+    "message": {
+     "de": "Dieser Name ist für einen Dateinamen zu lang.",
+     "en": "This name is too long for a file name."
+    }
+   }
+  }
+ ]
+}

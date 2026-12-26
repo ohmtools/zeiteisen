@@ -1,0 +1,16 @@
+{
+  "about": "What becomes of the names typed for degree programs that were loaded together. `held`: the user's own, `catalog`: the catalog's. `replaces`: what is said to be replaced. An empty name has no problem to say, but does not count",
+  "cases": [
+    {"name":"a new one","given":{"typed":["B-EI"],"held":[],"catalog":[]},"expected":[{"name":"B-EI"}]},
+    {"name":"spaces around it go","given":{"typed":["  B-EI "],"held":[],"catalog":[]},"expected":[{"name":"B-EI"}]},
+    {"name":"empty","given":{"typed":[""," "],"held":[],"catalog":[]},"expected":[{"name":""},{"name":""}],"corrected":"The second said that another file has this name already"},
+    {"name":"no name for a file","given":{"typed":["B/EI","con","B-EI."],"held":[],"catalog":[]},"expected":[{"name":"B/EI","problem":{"de":"Namen dürfen < > : \" / \\ | ? * nicht enthalten: Sie werden zu Dateinamen.","en":"Names cannot contain < > : \" / \\ | ? *: they become file names."}},{"name":"con","problem":{"de":"„con“ ist unter Windows ein reservierter Dateiname.","en":"“con” is a reserved file name on Windows."}},{"name":"B-EI.","problem":{"de":"Namen dürfen nicht auf einen Punkt enden.","en":"Names cannot end with a dot."}}]},
+    {"name":"the user has it","given":{"typed":["B-EI"],"held":["B-EI"],"catalog":[]},"expected":[{"name":"B-EI","replaces":"own"}]},
+    {"name":"the user has it in another case: the name typed counts","given":{"typed":["b-ei"],"held":["B-EI"],"catalog":[]},"expected":[{"name":"b-ei","replaces":"own"}]},
+    {"name":"the catalog has it","given":{"typed":["B-EI"],"held":[],"catalog":["B-EI"]},"expected":[{"name":"B-EI","replaces":"catalog"}]},
+    {"name":"the catalog has it in another case: its spelling counts, classes use it","given":{"typed":["b-ei"],"held":[],"catalog":["B-AI","B-EI"]},"expected":[{"name":"B-EI","replaces":"catalog"}]},
+    {"name":"both have it","given":{"typed":["b-ei"],"held":["B-EI"],"catalog":["B-EI"]},"expected":[{"name":"B-EI","replaces":"own"}]},
+    {"name":"the catalog has it in two spellings","given":{"typed":["B-ei","b-ei"],"held":[],"catalog":["B-EI","B-ei"]},"expected":[{"name":"B-ei","replaces":"catalog"},{"name":"B-EI","problem":{"de":"Eine andere Datei hat schon diesen Namen.","en":"Another file already has this name."},"replaces":"catalog"}]},
+    {"name":"one name for two files: said at the second","given":{"typed":["B-EI","B-AI","b-ei"],"held":[],"catalog":[]},"expected":[{"name":"B-EI"},{"name":"B-AI"},{"name":"b-ei","problem":{"de":"Eine andere Datei hat schon diesen Namen.","en":"Another file already has this name."}}]}
+  ]
+}

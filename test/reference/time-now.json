@@ -1,0 +1,14 @@
+{
+  "about": "How far down the hours the now-line stands, 0 to 1; null: not there. Whole minutes.",
+  "cases": [
+    {"name":"00:00","given":{"now":"00:00"},"expected":null},
+    {"name":"07:59","given":{"now":"07:59"},"expected":null},
+    {"name":"08:00","given":{"now":"08:00"},"expected":0},
+    {"name":"08:01","given":{"now":"08:01"},"expected":0.0015151515151515152},
+    {"name":"13:30","given":{"now":"13:30"},"expected":0.5},
+    {"name":"18:59","given":{"now":"18:59"},"expected":0.9984848484848485},
+    {"name":"19:00","given":{"now":"19:00"},"expected":1},
+    {"name":"19:01","given":{"now":"19:01"},"expected":null},
+    {"name":"23:59","given":{"now":"23:59"},"expected":null}
+  ]
+}

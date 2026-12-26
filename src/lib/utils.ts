@@ -1,2 +1,4 @@
-// For the design's copies (`components.json`): the app imports the package.
-export { cn } from "cn";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export const cn = (...classes: ClassValue[]) => twMerge(clsx(classes));

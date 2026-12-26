@@ -1,0 +1,2977 @@
+{
+ "about": "Timetables of one profile as stored; the tree they give, from top to bottom. `classes`: positions in the file. `switch`: the button for a whole category, null: there is none. `partly`: the groups the line below names. `nothing`: the warning that nothing of the category is on",
+ "cases": [
+  {
+   "name": "no timetable",
+   "given": {
+    "timetables": []
+   },
+   "expected": []
+  },
+  {
+   "name": "a timetable without classes",
+   "given": {
+    "timetables": [
+     {
+      "name": "Leer",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [],
+       "extra": []
+      }
+     }
+    ]
+   },
+   "expected": [
+    {
+     "name": "Leer",
+     "categories": []
+    }
+   ]
+  },
+  {
+   "name": "only classes without a group",
+   "given": {
+    "timetables": [
+     {
+      "name": "P",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "SU"
+         ],
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "PHY",
+         "kind": [
+          "SU"
+         ],
+         "onDemand": false
+        }
+       ],
+       "extra": [
+        {
+         "enabled": true
+        },
+        {
+         "enabled": true
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": [
+    {
+     "name": "P",
+     "categories": [
+      {
+       "category": null,
+       "switch": null,
+       "cells": [
+        {
+         "group": null,
+         "classes": [
+          0,
+          1
+         ],
+         "state": "all"
+        }
+       ],
+       "partly": [],
+       "nothing": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "only classes without a group, one off",
+   "given": {
+    "timetables": [
+     {
+      "name": "P",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "SU"
+         ],
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "PHY",
+         "kind": [
+          "SU"
+         ],
+         "onDemand": false
+        }
+       ],
+       "extra": [
+        {
+         "enabled": true
+        },
+        {
+         "enabled": false
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": [
+    {
+     "name": "P",
+     "categories": [
+      {
+       "category": null,
+       "switch": null,
+       "cells": [
+        {
+         "group": null,
+         "classes": [
+          0,
+          1
+         ],
+         "state": "partial"
+        }
+       ],
+       "partly": [],
+       "nothing": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "only classes without a group, all off",
+   "given": {
+    "timetables": [
+     {
+      "name": "P",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "SU"
+         ],
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "PHY",
+         "kind": [
+          "SU"
+         ],
+         "onDemand": false
+        }
+       ],
+       "extra": [
+        {
+         "enabled": false
+        },
+        {
+         "enabled": false
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": [
+    {
+     "name": "P",
+     "categories": [
+      {
+       "category": null,
+       "switch": null,
+       "cells": [
+        {
+         "group": null,
+         "classes": [
+          0,
+          1
+         ],
+         "state": "none"
+        }
+       ],
+       "partly": [],
+       "nothing": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "classes without a group first, then the categories by size, every group of a category",
+   "given": {
+    "timetables": [
+     {
+      "name": "P",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [
+        {
+         "repeat": {
+          "type": "G",
+          "day": "wednesday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "ET",
+         "kind": [
+          "Pr"
+         ],
+         "group": {
+          "category": 2,
+          "index": 1
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "PHY",
+         "kind": [
+          "Pr"
+         ],
+         "group": {
+          "category": 3,
+          "index": 3
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "PHY",
+         "kind": [
+          "Pr"
+         ],
+         "group": {
+          "category": 3,
+          "index": 1
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "tuesday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 10,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 11,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "Ue"
+         ],
+         "group": {
+          "category": 2,
+          "index": 2
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "friday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "Ue"
+         ],
+         "group": {
+          "category": 2,
+          "index": 1
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "tuesday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "Ue"
+         ],
+         "group": {
+          "category": 2,
+          "index": 1
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "SU"
+         ],
+         "onDemand": false
+        }
+       ],
+       "extra": [
+        {
+         "enabled": true
+        },
+        {
+         "enabled": true
+        },
+        {
+         "enabled": true
+        },
+        {
+         "enabled": true
+        },
+        {
+         "enabled": true
+        },
+        {
+         "enabled": true
+        },
+        {
+         "enabled": true
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": [
+    {
+     "name": "P",
+     "categories": [
+      {
+       "category": null,
+       "switch": null,
+       "cells": [
+        {
+         "group": null,
+         "classes": [
+          6
+         ],
+         "state": "all"
+        }
+       ],
+       "partly": [],
+       "nothing": false
+      },
+      {
+       "category": 2,
+       "switch": "all",
+       "cells": [
+        {
+         "group": "2.1",
+         "classes": [
+          0,
+          4,
+          5
+         ],
+         "state": "all"
+        },
+        {
+         "group": "2.2",
+         "classes": [
+          3
+         ],
+         "state": "all"
+        }
+       ],
+       "partly": [],
+       "nothing": false
+      },
+      {
+       "category": 3,
+       "switch": "all",
+       "cells": [
+        {
+         "group": "3.1",
+         "classes": [
+          2
+         ],
+         "state": "all"
+        },
+        {
+         "group": "3.2",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "3.3",
+         "classes": [
+          1
+         ],
+         "state": "all"
+        }
+       ],
+       "partly": [],
+       "nothing": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "category 1 has one group and no switch",
+   "given": {
+    "timetables": [
+     {
+      "name": "P",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "Ue"
+         ],
+         "group": {
+          "category": 1,
+          "index": 1
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "PHY",
+         "kind": [
+          "Pr"
+         ],
+         "group": {
+          "category": 2,
+          "index": 2
+         },
+         "onDemand": false
+        }
+       ],
+       "extra": [
+        {
+         "enabled": true
+        },
+        {
+         "enabled": true
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": [
+    {
+     "name": "P",
+     "categories": [
+      {
+       "category": 1,
+       "switch": null,
+       "cells": [
+        {
+         "group": "1.1",
+         "classes": [
+          0
+         ],
+         "state": "all"
+        }
+       ],
+       "partly": [],
+       "nothing": false
+      },
+      {
+       "category": 2,
+       "switch": null,
+       "cells": [
+        {
+         "group": "2.1",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "2.2",
+         "classes": [
+          1
+         ],
+         "state": "all"
+        }
+       ],
+       "partly": [],
+       "nothing": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a category with classes in one group only has no switch",
+   "given": {
+    "timetables": [
+     {
+      "name": "P",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "Ue"
+         ],
+         "group": {
+          "category": 3,
+          "index": 2
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "PHY",
+         "kind": [
+          "Pr"
+         ],
+         "group": {
+          "category": 3,
+          "index": 2
+         },
+         "onDemand": false
+        }
+       ],
+       "extra": [
+        {
+         "enabled": true
+        },
+        {
+         "enabled": true
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": [
+    {
+     "name": "P",
+     "categories": [
+      {
+       "category": 3,
+       "switch": null,
+       "cells": [
+        {
+         "group": "3.1",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "3.2",
+         "classes": [
+          0,
+          1
+         ],
+         "state": "all"
+        },
+        {
+         "group": "3.3",
+         "classes": [],
+         "state": "none"
+        }
+       ],
+       "partly": [],
+       "nothing": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "partly picked: one of two, two of three",
+   "given": {
+    "timetables": [
+     {
+      "name": "P",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "SU"
+         ],
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "tuesday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "Ue"
+         ],
+         "group": {
+          "category": 2,
+          "index": 1
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "friday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "Ue"
+         ],
+         "group": {
+          "category": 2,
+          "index": 1
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "tuesday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 10,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 11,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "Ue"
+         ],
+         "group": {
+          "category": 2,
+          "index": 2
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "PHY",
+         "kind": [
+          "Pr"
+         ],
+         "group": {
+          "category": 3,
+          "index": 1
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "PHY",
+         "kind": [
+          "Pr"
+         ],
+         "group": {
+          "category": 3,
+          "index": 3
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "G",
+          "day": "wednesday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "ET",
+         "kind": [
+          "Pr"
+         ],
+         "group": {
+          "category": 2,
+          "index": 1
+         },
+         "onDemand": false
+        }
+       ],
+       "extra": [
+        {
+         "enabled": true
+        },
+        {
+         "enabled": true
+        },
+        {
+         "enabled": false
+        },
+        {
+         "enabled": true
+        },
+        {
+         "enabled": true
+        },
+        {
+         "enabled": true
+        },
+        {
+         "enabled": false
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": [
+    {
+     "name": "P",
+     "categories": [
+      {
+       "category": null,
+       "switch": null,
+       "cells": [
+        {
+         "group": null,
+         "classes": [
+          0
+         ],
+         "state": "all"
+        }
+       ],
+       "partly": [],
+       "nothing": false
+      },
+      {
+       "category": 2,
+       "switch": "all",
+       "cells": [
+        {
+         "group": "2.1",
+         "classes": [
+          1,
+          2,
+          6
+         ],
+         "state": "partial"
+        },
+        {
+         "group": "2.2",
+         "classes": [
+          3
+         ],
+         "state": "all"
+        }
+       ],
+       "partly": [
+        "2.1"
+       ],
+       "nothing": false
+      },
+      {
+       "category": 3,
+       "switch": "all",
+       "cells": [
+        {
+         "group": "3.1",
+         "classes": [
+          4
+         ],
+         "state": "all"
+        },
+        {
+         "group": "3.2",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "3.3",
+         "classes": [
+          5
+         ],
+         "state": "all"
+        }
+       ],
+       "partly": [],
+       "nothing": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "one group off, one partly on: some",
+   "given": {
+    "timetables": [
+     {
+      "name": "P",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "SU"
+         ],
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "tuesday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "Ue"
+         ],
+         "group": {
+          "category": 2,
+          "index": 1
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "friday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "Ue"
+         ],
+         "group": {
+          "category": 2,
+          "index": 1
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "tuesday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 10,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 11,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "Ue"
+         ],
+         "group": {
+          "category": 2,
+          "index": 2
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "PHY",
+         "kind": [
+          "Pr"
+         ],
+         "group": {
+          "category": 3,
+          "index": 1
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "PHY",
+         "kind": [
+          "Pr"
+         ],
+         "group": {
+          "category": 3,
+          "index": 3
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "G",
+          "day": "wednesday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "ET",
+         "kind": [
+          "Pr"
+         ],
+         "group": {
+          "category": 2,
+          "index": 1
+         },
+         "onDemand": false
+        }
+       ],
+       "extra": [
+        {
+         "enabled": true
+        },
+        {
+         "enabled": true
+        },
+        {
+         "enabled": false
+        },
+        {
+         "enabled": false
+        },
+        {
+         "enabled": true
+        },
+        {
+         "enabled": true
+        },
+        {
+         "enabled": true
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": [
+    {
+     "name": "P",
+     "categories": [
+      {
+       "category": null,
+       "switch": null,
+       "cells": [
+        {
+         "group": null,
+         "classes": [
+          0
+         ],
+         "state": "all"
+        }
+       ],
+       "partly": [],
+       "nothing": false
+      },
+      {
+       "category": 2,
+       "switch": "some",
+       "cells": [
+        {
+         "group": "2.1",
+         "classes": [
+          1,
+          2,
+          6
+         ],
+         "state": "partial"
+        },
+        {
+         "group": "2.2",
+         "classes": [
+          3
+         ],
+         "state": "none"
+        }
+       ],
+       "partly": [
+        "2.1"
+       ],
+       "nothing": false
+      },
+      {
+       "category": 3,
+       "switch": "all",
+       "cells": [
+        {
+         "group": "3.1",
+         "classes": [
+          4
+         ],
+         "state": "all"
+        },
+        {
+         "group": "3.2",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "3.3",
+         "classes": [
+          5
+         ],
+         "state": "all"
+        }
+       ],
+       "partly": [],
+       "nothing": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "every group on, some partly: the switch says all",
+   "given": {
+    "timetables": [
+     {
+      "name": "P",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "SU"
+         ],
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "tuesday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "Ue"
+         ],
+         "group": {
+          "category": 2,
+          "index": 1
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "friday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "Ue"
+         ],
+         "group": {
+          "category": 2,
+          "index": 1
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "tuesday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 10,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 11,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "Ue"
+         ],
+         "group": {
+          "category": 2,
+          "index": 2
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "PHY",
+         "kind": [
+          "Pr"
+         ],
+         "group": {
+          "category": 3,
+          "index": 1
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "PHY",
+         "kind": [
+          "Pr"
+         ],
+         "group": {
+          "category": 3,
+          "index": 3
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "G",
+          "day": "wednesday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "ET",
+         "kind": [
+          "Pr"
+         ],
+         "group": {
+          "category": 2,
+          "index": 1
+         },
+         "onDemand": false
+        }
+       ],
+       "extra": [
+        {
+         "enabled": true
+        },
+        {
+         "enabled": true
+        },
+        {
+         "enabled": false
+        },
+        {
+         "enabled": true
+        },
+        {
+         "enabled": true
+        },
+        {
+         "enabled": true
+        },
+        {
+         "enabled": true
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": [
+    {
+     "name": "P",
+     "categories": [
+      {
+       "category": null,
+       "switch": null,
+       "cells": [
+        {
+         "group": null,
+         "classes": [
+          0
+         ],
+         "state": "all"
+        }
+       ],
+       "partly": [],
+       "nothing": false
+      },
+      {
+       "category": 2,
+       "switch": "all",
+       "cells": [
+        {
+         "group": "2.1",
+         "classes": [
+          1,
+          2,
+          6
+         ],
+         "state": "partial"
+        },
+        {
+         "group": "2.2",
+         "classes": [
+          3
+         ],
+         "state": "all"
+        }
+       ],
+       "partly": [
+        "2.1"
+       ],
+       "nothing": false
+      },
+      {
+       "category": 3,
+       "switch": "all",
+       "cells": [
+        {
+         "group": "3.1",
+         "classes": [
+          4
+         ],
+         "state": "all"
+        },
+        {
+         "group": "3.2",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "3.3",
+         "classes": [
+          5
+         ],
+         "state": "all"
+        }
+       ],
+       "partly": [],
+       "nothing": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "everything off",
+   "given": {
+    "timetables": [
+     {
+      "name": "P",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "SU"
+         ],
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "tuesday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "Ue"
+         ],
+         "group": {
+          "category": 2,
+          "index": 1
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "friday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "Ue"
+         ],
+         "group": {
+          "category": 2,
+          "index": 1
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "tuesday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 10,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 11,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "Ue"
+         ],
+         "group": {
+          "category": 2,
+          "index": 2
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "PHY",
+         "kind": [
+          "Pr"
+         ],
+         "group": {
+          "category": 3,
+          "index": 1
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "PHY",
+         "kind": [
+          "Pr"
+         ],
+         "group": {
+          "category": 3,
+          "index": 3
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "G",
+          "day": "wednesday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "ET",
+         "kind": [
+          "Pr"
+         ],
+         "group": {
+          "category": 2,
+          "index": 1
+         },
+         "onDemand": false
+        }
+       ],
+       "extra": [
+        {
+         "enabled": false
+        },
+        {
+         "enabled": false
+        },
+        {
+         "enabled": false
+        },
+        {
+         "enabled": false
+        },
+        {
+         "enabled": false
+        },
+        {
+         "enabled": false
+        },
+        {
+         "enabled": false
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": [
+    {
+     "name": "P",
+     "categories": [
+      {
+       "category": null,
+       "switch": null,
+       "cells": [
+        {
+         "group": null,
+         "classes": [
+          0
+         ],
+         "state": "none"
+        }
+       ],
+       "partly": [],
+       "nothing": true
+      },
+      {
+       "category": 2,
+       "switch": "none",
+       "cells": [
+        {
+         "group": "2.1",
+         "classes": [
+          1,
+          2,
+          6
+         ],
+         "state": "none"
+        },
+        {
+         "group": "2.2",
+         "classes": [
+          3
+         ],
+         "state": "none"
+        }
+       ],
+       "partly": [],
+       "nothing": true
+      },
+      {
+       "category": 3,
+       "switch": "none",
+       "cells": [
+        {
+         "group": "3.1",
+         "classes": [
+          4
+         ],
+         "state": "none"
+        },
+        {
+         "group": "3.2",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "3.3",
+         "classes": [
+          5
+         ],
+         "state": "none"
+        }
+       ],
+       "partly": [],
+       "nothing": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "the largest category",
+   "given": {
+    "timetables": [
+     {
+      "name": "P",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "Ue"
+         ],
+         "group": {
+          "category": 99,
+          "index": 1
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "MA3",
+         "kind": [
+          "Ue"
+         ],
+         "group": {
+          "category": 99,
+          "index": 99
+         },
+         "onDemand": false
+        }
+       ],
+       "extra": [
+        {
+         "enabled": true
+        },
+        {
+         "enabled": false
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": [
+    {
+     "name": "P",
+     "categories": [
+      {
+       "category": 99,
+       "switch": "some",
+       "cells": [
+        {
+         "group": "99.1",
+         "classes": [
+          0
+         ],
+         "state": "all"
+        },
+        {
+         "group": "99.2",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.3",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.4",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.5",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.6",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.7",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.8",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.9",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.10",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.11",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.12",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.13",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.14",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.15",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.16",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.17",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.18",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.19",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.20",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.21",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.22",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.23",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.24",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.25",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.26",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.27",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.28",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.29",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.30",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.31",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.32",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.33",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.34",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.35",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.36",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.37",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.38",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.39",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.40",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.41",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.42",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.43",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.44",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.45",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.46",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.47",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.48",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.49",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.50",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.51",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.52",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.53",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.54",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.55",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.56",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.57",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.58",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.59",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.60",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.61",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.62",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.63",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.64",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.65",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.66",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.67",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.68",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.69",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.70",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.71",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.72",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.73",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.74",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.75",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.76",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.77",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.78",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.79",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.80",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.81",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.82",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.83",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.84",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.85",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.86",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.87",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.88",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.89",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.90",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.91",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.92",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.93",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.94",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.95",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.96",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.97",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.98",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "99.99",
+         "classes": [
+          1
+         ],
+         "state": "none"
+        }
+       ],
+       "partly": [],
+       "nothing": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "categories 2, 10 and 9 by number",
+   "given": {
+    "timetables": [
+     {
+      "name": "P",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "A",
+         "kind": [
+          "SU"
+         ],
+         "group": {
+          "category": 10,
+          "index": 10
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "A",
+         "kind": [
+          "SU"
+         ],
+         "group": {
+          "category": 9,
+          "index": 1
+         },
+         "onDemand": false
+        },
+        {
+         "repeat": {
+          "type": "A",
+          "day": "monday",
+          "professor": "",
+          "location": "",
+          "startTime": {
+           "hour": 8,
+           "minute": 0
+          },
+          "endTime": {
+           "hour": 9,
+           "minute": 0
+          }
+         },
+         "name": "A",
+         "kind": [
+          "SU"
+         ],
+         "group": {
+          "category": 2,
+          "index": 1
+         },
+         "onDemand": false
+        }
+       ],
+       "extra": [
+        {
+         "enabled": true
+        },
+        {
+         "enabled": true
+        },
+        {
+         "enabled": true
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expected": [
+    {
+     "name": "P",
+     "categories": [
+      {
+       "category": 2,
+       "switch": null,
+       "cells": [
+        {
+         "group": "2.1",
+         "classes": [
+          2
+         ],
+         "state": "all"
+        },
+        {
+         "group": "2.2",
+         "classes": [],
+         "state": "none"
+        }
+       ],
+       "partly": [],
+       "nothing": false
+      },
+      {
+       "category": 9,
+       "switch": null,
+       "cells": [
+        {
+         "group": "9.1",
+         "classes": [
+          1
+         ],
+         "state": "all"
+        },
+        {
+         "group": "9.2",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "9.3",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "9.4",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "9.5",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "9.6",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "9.7",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "9.8",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "9.9",
+         "classes": [],
+         "state": "none"
+        }
+       ],
+       "partly": [],
+       "nothing": false
+      },
+      {
+       "category": 10,
+       "switch": null,
+       "cells": [
+        {
+         "group": "10.1",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "10.2",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "10.3",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "10.4",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "10.5",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "10.6",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "10.7",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "10.8",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "10.9",
+         "classes": [],
+         "state": "none"
+        },
+        {
+         "group": "10.10",
+         "classes": [
+          0
+         ],
+         "state": "all"
+        }
+       ],
+       "partly": [],
+       "nothing": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "timetables by name, digits as numbers, whatever the case",
+   "given": {
+    "timetables": [
+     {
+      "name": "BEI10",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [],
+       "extra": []
+      }
+     },
+     {
+      "name": "b",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [],
+       "extra": []
+      }
+     },
+     {
+      "name": "BEI9",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [],
+       "extra": []
+      }
+     },
+     {
+      "name": "Ärger",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [],
+       "extra": []
+      }
+     },
+     {
+      "name": "a",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [],
+       "extra": []
+      }
+     },
+     {
+      "name": "BEI 9",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [],
+       "extra": []
+      }
+     },
+     {
+      "name": "Zebra",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [],
+       "extra": []
+      }
+     },
+     {
+      "name": "Übung",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [],
+       "extra": []
+      }
+     },
+     {
+      "name": "10",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [],
+       "extra": []
+      }
+     },
+     {
+      "name": "9",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [],
+       "extra": []
+      }
+     },
+     {
+      "name": "bei9b",
+      "origin": {
+       "kind": "local"
+      },
+      "rejected": [],
+      "subjects": {
+       "subjects": [],
+       "extra": []
+      }
+     }
+    ]
+   },
+   "expected": [
+    {
+     "name": "9",
+     "categories": []
+    },
+    {
+     "name": "10",
+     "categories": []
+    },
+    {
+     "name": "a",
+     "categories": []
+    },
+    {
+     "name": "Ärger",
+     "categories": []
+    },
+    {
+     "name": "b",
+     "categories": []
+    },
+    {
+     "name": "BEI 9",
+     "categories": []
+    },
+    {
+     "name": "BEI9",
+     "categories": []
+    },
+    {
+     "name": "bei9b",
+     "categories": []
+    },
+    {
+     "name": "BEI10",
+     "categories": []
+    },
+    {
+     "name": "Übung",
+     "categories": []
+    },
+    {
+     "name": "Zebra",
+     "categories": []
+    }
+   ]
+  }
+ ]
+}

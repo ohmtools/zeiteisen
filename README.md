@@ -7,78 +7,87 @@ English version: [README.en.md](README.en.md)
 
 # Zeiteisen
 
-> **Hinweis:** Dieses Projekt wurde größtenteils mit KI generiert: Code, Konfiguration und
-> Dokumentation sind mit [Claude Code](https://claude.com/claude-code) entstanden.
+> **Hinweis:** Dieses Projekt wurde größtenteils mit KI generiert: Code,
+> Konfiguration und Dokumentation sind mit
+> [Claude Code](https://claude.com/claude-code) entstanden.
 
-PWA, mit der man Gruppenkombinationen für den eigenen Stundenplan im Studium ausprobiert.
-Läuft komplett im Browser: kein Backend, nichts wird je gesendet. Die Daten liegen im lokalen
-Speicher des Browsers; Sicherungen speichert und lädt man in den Einstellungen. Auf iPhone und
-iPad die App zum Home-Bildschirm hinzufügen: Safari löscht Websitedaten, die 7 Tage lang nicht
-benutzt wurden.
+PWA, mit der man Gruppenkombinationen für den eigenen Stundenplan im Studium
+ausprobiert. Läuft komplett im Browser: kein Backend, nichts wird je gesendet.
+Die Daten liegen im lokalen Speicher des Browsers; Sicherungen speichert und
+lädt man in den Einstellungen. Auf iPhone und iPad die App zum Home-Bildschirm
+hinzufügen: Safari löscht Websitedaten, die 7 Tage lang nicht benutzt wurden.
 
-Vite + React 19 + TypeScript + Tailwind v4 + shadcn/ui (base-vega), `paraglide-js`
-(en/de), `zod/mini`.
+Vite, Solid 2, TypeScript, Tailwind 4 und Valibot. Aussehen und Bausteine kommen
+aus [ohmtools/design](https://github.com/ohmtools/design).
 
 ## Entwicklung
 
+Gebraucht wird [Bun](https://bun.sh).
+
 ```sh
-npm run dev                 # Entwicklungsserver, liefert srv/catalog/ unter /catalog/ aus
-npm run build               # Texte, Typprüfung, ZIP des KI-Skills, Build nach dist/
-npm test                    # Vitest
-npm run test:e2e            # Playwright, prüft den Stand in dist/
-npm run lint && npm run fmt # oxlint, oxfmt
-npm run messages            # nach Änderungen an messages/*.json
-npm run schema              # JSON-Schemas (auch :timetable :dates :locations :degree :catalog)
-npm run catalog -- <dir>    # schreibt <dir>/index.json (neu)
-npm run skill               # nach Änderungen an skill/
-npm run catalog-remote      # indiziert ./catalog und kopiert ihn auf den Server
+bun install
+bun run dev              # Entwicklungsserver, liefert srv/catalog/ unter /catalog/ aus
+bun run build            # Typprüfung, Build nach dist/client/ samt ZIP des KI-Skills
+bun run serve            # zeigt den Stand in dist/client/
+bun run test --run       # Vitest, teils im Browser
+bun run test:e2e         # baut eine Entwicklungsversion nach dist/ und prüft sie mit Playwright
+bun check && bun lint && bun fmt  # Typen, Linter, Formatierung
+bun run icons            # nach Änderungen am Logo
+bun run catalog <dir>    # schreibt <dir>/index.json (neu)
+bun run catalog-remote   # indiziert ./catalog und kopiert ihn auf den Server
 ```
 
-Aufbau des Codes: `src/lib/primitives/` enthält das Datenmodell und die Kernlogik, alles andere
-baut darauf auf. Jedes Verzeichnis mit eigener Logik hat eine `NOTES.md` mit den Gründen dahinter.
+Die Browser für die Tests holt
+`bunx playwright install --only-shell chromium webkit firefox`. Aufbau des Codes
+und die Gründe dahinter: `src/NOTES.md`.
 
 ## Katalog (optional)
 
-Statische JSON-Dateien neben der App, damit man Standorte, Fachnamen, Semestertermine und fertige
-Stundenpläne nicht von Hand zusammentragen muss. Fehlt der Katalog, ist er fehlerhaft oder das
-Gerät offline, funktioniert die App trotzdem.
+Statische JSON-Dateien neben der App, damit man Standorte, Fachnamen,
+Semestertermine und fertige Stundenpläne nicht von Hand zusammentragen muss.
+Fehlt der Katalog, ist er fehlerhaft oder das Gerät offline, funktioniert die
+App trotzdem.
 
 ```text
 catalog/
-  index.json                       # generiert: npm run catalog -- <dir>
+  index.json                       # generiert: bun run catalog <dir>
   locations.json                   # Gebäude -> Name, Link zur Karte, Link zum Standort
   degrees/*.degree                 # Fächer eines Studiengangs (ohne Unterordner, z. B. B-EI.degree)
   dates.json                       # Semestertermine
   timetables/**/*.{json,timetable} # Stundenpläne, die in der Auswahl angeboten werden
 ```
 
-Nach jeder Änderung `npm run catalog` neu ausführen. Ein anderer Origin geht auch
-(`VITE_CATALOG_URL=https://…/catalog/ npm run build`, braucht CORS).
+Nach jeder Änderung `bun run catalog` neu ausführen. Ein anderer Origin geht
+auch (`VITE_CATALOG_URL=https://…/catalog/ bun run build`, braucht CORS).
 
 ## Deployment
 
-Ein Release startet man auf GitHub: Actions → Release → „Run workflow“. `current` veröffentlicht die
-Version aus `package.json` oder, wenn es sie schon als Release gibt, die nächste Patch-Version
-(nach einer Vorabversion die nächste Vorabversion: auf `1.3.0-rc.1` folgt `1.3.0-rc.2`, weiter ohne
-`latest`-Image; die fertige `1.3.0` macht `patch`); `patch`, `minor` und `major` erhöhen sie vorher,
-der Workflow committet die neue Version auf `main`.
-Er testet, setzt den Tag `v<version>`, baut `zeiteisen-<tag>.zip` und das Image
-`ghcr.io/ohmtools/zeiteisen` (`<tag>`, `1.2`, `latest`) und verlinkt dann in der Zusammenfassung des
-Laufs einen Release-Entwurf: dort die Beschreibung schreiben und „Publish release“ drücken. Das Feld
-`notes` bleibt dort leer: es verschluckt Zeilenumbrüche, und mit nur einer Zeile bleibt es immer
-beim Entwurf. Mehrzeiliges Markdown aus einer Datei veröffentlicht der Workflow selbst als
-Beschreibung: `gh workflow run release.yml -f version=minor -F notes=@notes.md` (im Absatz keine
-Zeilenumbrüche, GitHub zeigt sie an). Nie mit „Draft a new release“ auf der Releases-Seite anfangen:
-Releases sind unveränderlich, das ZIP ließe sich nicht mehr anhängen. Das Image ist schon vor dem
-Veröffentlichen da. Den Origin für die Bilder der Linkvorschau nimmt das ZIP aus der
+Ein Release startet man auf GitHub: Actions → Release → „Run workflow“.
+`current` veröffentlicht die Version aus `package.json` oder, wenn es sie schon
+als Release gibt, die nächste Patch-Version (nach einer Vorabversion die nächste
+Vorabversion: auf `1.3.0-rc.1` folgt `1.3.0-rc.2`, weiter ohne `latest`-Image;
+die fertige `1.3.0` macht `patch`); `patch`, `minor` und `major` erhöhen sie
+vorher, der Workflow committet die neue Version auf `main`. Er testet, setzt den
+Tag `v<version>`, baut `zeiteisen-<tag>.zip` und das Image
+`ghcr.io/ohmtools/zeiteisen` (`<tag>`, `1.2`, `latest`) und verlinkt dann in der
+Zusammenfassung des Laufs einen Release-Entwurf: dort die Beschreibung schreiben
+und „Publish release“ drücken. Das Feld `notes` bleibt dort leer: es verschluckt
+Zeilenumbrüche, und mit nur einer Zeile bleibt es immer beim Entwurf.
+Mehrzeiliges Markdown aus einer Datei veröffentlicht der Workflow selbst als
+Beschreibung: `gh workflow run release.yml -f version=minor -F notes=@notes.md`
+(im Absatz keine Zeilenumbrüche, GitHub zeigt sie an). Nie mit „Draft a new
+release“ auf der Releases-Seite anfangen: Releases sind unveränderlich, das ZIP
+ließe sich nicht mehr anhängen. Das Image ist schon vor dem Veröffentlichen da.
+Den Origin für die Bilder der Linkvorschau nimmt das ZIP aus der
 Repository-Variable `VITE_SITE_URL` (z. B. `https://zeiteisen.example.org`).
 
-Das Image enthält nur `dist/` und [static-web-server](https://static-web-server.net) (Alpine) auf
-Port 8080 und läuft als `nobody`. Es sendet alle Header selbst (CSP, COOP/COEP/CORP,
-Permissions-Policy, Caching; siehe `static-web-server.toml`), der Proxy ergänzt TLS, HSTS und
-Komprimierung. Die einzige Einstellung ist `SITE_URL`, der Origin für die Bilder der Linkvorschau;
-sie wird bei jedem Start angewendet (`container-start.sh`), leer = Vorschau ohne Bild. Dasselbe
-Image funktioniert unter jeder Domain.
+Das Image enthält nur `dist/client/` und
+[static-web-server](https://static-web-server.net) (Alpine) auf Port 8080 und
+läuft als `nobody`. Es sendet alle Header selbst (CSP, CORP, Permissions-Policy,
+Caching; siehe `static-web-server.toml`), der Proxy ergänzt TLS, HSTS und
+Komprimierung. Die einzige Einstellung ist `SITE_URL`, der Origin für die Bilder
+der Linkvorschau; sie wird bei jedem Start angewendet (`container-start.sh`),
+leer = Vorschau ohne Bild. Dasselbe Image funktioniert unter jeder Domain.
 
 Rootless-Quadlet in `~/.config/containers/systemd/`, `zeiteisen.network`:
 
@@ -130,13 +139,14 @@ zeiteisen.example.org {
 }
 ```
 
-Den Port auf `[::1]` lassen, der Proxy ist der einzige Zugang. Der Katalog muss für alle lesbar
-sein (der Server läuft als `nobody`). Rollback: festen Tag eintragen (`zeiteisen:1.2.9`). Bei einem
-privaten Image: `podman login ghcr.io --authfile ~/.config/containers/auth.json` mit einem Token
+Den Port auf `[::1]` lassen, der Proxy ist der einzige Zugang. Der Katalog muss
+für alle lesbar sein (der Server läuft als `nobody`). Rollback: festen Tag
+eintragen (`zeiteisen:1.2.9`). Bei einem privaten Image:
+`podman login ghcr.io --authfile ~/.config/containers/auth.json` mit einem Token
 mit `read:packages`.
 
-`npm run catalog-remote` lädt `./catalog` per ssh hoch (überschreibt, löscht nie). Die Angaben zum
-Server kommen aus `.env.local`:
+`bun run catalog-remote` lädt `./catalog` per ssh hoch (überschreibt, löscht
+nie). Die Angaben zum Server kommen aus `.env.local`:
 
 ```sh
 ZEITEISEN_SSH=ssh://root@example.org:2222

@@ -1,44 +1,65 @@
-import { defineConfig, type ViewportSize } from "@playwright/test";
+import {
+  defineConfig,
+  type PlaywrightTestProject,
+  type ViewportSize,
+} from "@playwright/test";
 
-const PORT = 4171;
+const PORT = Number(process.env.PORT ?? 4173);
 const DESKTOP: ViewportSize = { width: 1440, height: 900 };
 const PHONE: ViewportSize = { width: 390, height: 844 };
 
-const PHONE_ONLY = "**/phone.spec.ts";
-const DESKTOP_ONLY = "**/desktop*.spec.ts";
-const SETS_ITS_OWN_SIZES = "**/sizes.spec.ts";
+// The name of a file says where its tests run: `<area>.once.spec.ts` holds what neither a browser
+// nor a device changes, `<area>.sizes.spec.ts` sets its own sizes.
+const DEVICES: PlaywrightTestProject[] = [
+  {
+    name: "desktop",
+    use: { viewport: DESKTOP },
+    testIgnore: "**/*.{once,phone,sizes}.spec.ts",
+  },
+  {
+    name: "phone",
+    use: { viewport: PHONE, hasTouch: true },
+    testIgnore: "**/*.{once,desktop,sizes}.spec.ts",
+  },
+  { name: "sizes", testMatch: "**/*.sizes.spec.ts" },
+];
 
-// Chromium only: WebKit has not been run with these tests
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  workers: 2,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     locale: "de-DE",
     timezoneId: "Europe/Berlin",
     trace: "on-first-retry",
-    // Takes half the time; phone.spec.ts and sizes.spec.ts keep the motion
-    contextOptions: { reducedMotion: "reduce" },
     // Else every test fetches the whole app a second time, for offline use
     serviceWorkers: "block",
   },
   webServer: {
-    // The lock is still held for a moment after a run, the next one would find no server
-    command: `npx vite preview --host 127.0.0.1 --port ${PORT} --strictPort --bypass-lock`,
+    command: `bun run serve --host 127.0.0.1 --port ${PORT} --strictPort`,
     url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: !process.env.CI,
   },
   projects: [
-    { name: "desktop", use: { viewport: DESKTOP }, testIgnore: [PHONE_ONLY, SETS_ITS_OWN_SIZES] },
     {
-      name: "phone",
-      use: { viewport: PHONE, isMobile: true, hasTouch: true },
-      testIgnore: [DESKTOP_ONLY, SETS_ITS_OWN_SIZES],
+      name: "once",
+      use: { viewport: DESKTOP },
+      testMatch: "**/*.once.spec.ts",
     },
-    { name: "sizes", testMatch: SETS_ITS_OWN_SIZES },
+    ...(["chromium", "webkit", "firefox"] as const).flatMap((browserName) =>
+      DEVICES.map((device) => ({
+        ...device,
+        name: `${browserName}-${device.name}`,
+        use: {
+          browserName,
+          ...device.use,
+          // In Firefox it leaves out the pointer events of a mouse and hangs when turned.
+          isMobile: device.name === "phone" && browserName !== "firefox",
+        },
+      })),
+    ),
   ],
 });

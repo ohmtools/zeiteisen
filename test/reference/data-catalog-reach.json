@@ -1,0 +1,15 @@
+{
+  "about": "Whether timetables are still looked for (`searching`) and whether the user is told that the catalog cannot be reached, while online. `asked`: the last answer and the address it came from, null: none yet; `indexHeld`: an index from an earlier time is on the device. A site without a catalog looks like one that cannot be reached, so only the user's own address is called that",
+  "cases": [
+    {"name":"nothing asked yet","given":{"mode":"auto","url":null,"asked":null,"indexHeld":false},"expected":{"searching":true,"unreachable":false}},
+    {"name":"an index is held, nothing asked yet","given":{"mode":"auto","url":null,"asked":null,"indexHeld":true},"expected":{"searching":true,"unreachable":false}},
+    {"name":"it answered","given":{"mode":"auto","url":null,"asked":{"url":null,"ok":true},"indexHeld":true},"expected":{"searching":false,"unreachable":false}},
+    {"name":"the app's own does not answer","given":{"mode":"auto","url":null,"asked":{"url":null,"ok":false},"indexHeld":false},"expected":{"searching":false,"unreachable":false}},
+    {"name":"an own one, the answer is still the app's own's","given":{"mode":"auto","url":"https://catalog.example.org/catalog/","asked":{"url":null,"ok":true},"indexHeld":false},"expected":{"searching":true,"unreachable":false}},
+    {"name":"an own one does not answer","given":{"mode":"auto","url":"https://catalog.example.org/catalog/","asked":{"url":"https://catalog.example.org/catalog/","ok":false},"indexHeld":false},"expected":{"searching":false,"unreachable":true}},
+    {"name":"an own one does not answer, an index is held","given":{"mode":"auto","url":"https://catalog.example.org/catalog/","asked":{"url":"https://catalog.example.org/catalog/","ok":false},"indexHeld":true},"expected":{"searching":false,"unreachable":false}},
+    {"name":"frozen, an own one does not answer","given":{"mode":"freeze","url":"https://catalog.example.org/catalog/","asked":{"url":"https://catalog.example.org/catalog/","ok":false},"indexHeld":false},"expected":{"searching":false,"unreachable":true}},
+    {"name":"ignored","given":{"mode":"ignore","url":"https://catalog.example.org/catalog/","asked":{"url":"https://catalog.example.org/catalog/","ok":false},"indexHeld":false},"expected":{"searching":false,"unreachable":false}},
+    {"name":"ignored, nothing asked","given":{"mode":"ignore","url":null,"asked":null,"indexHeld":false},"expected":{"searching":false,"unreachable":false}}
+  ]
+}

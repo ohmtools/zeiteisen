@@ -1,0 +1,223 @@
+import type { Page } from "@playwright/test";
+
+import { expect, test, WITHOUT_MOTION, type App } from "./app";
+import {
+  BEI3,
+  CATALOG,
+  profile,
+  served,
+  SUBJECTS,
+  timetable,
+  type Stored,
+} from "./data";
+import { linkTo } from "./data-tools";
+import { isKept, NO_ANSWER, Site } from "./start";
+import { exportCalendar } from "./time";
+
+test.use({
+  ...WITHOUT_MOTION,
+  serviceWorkers: "allow",
+  expectedErrors: NO_ANSWER,
+});
+
+const WAHL = [{ ...SUBJECTS[3], name: "WAHL" }];
+const PLAN: Stored = {
+  profiles: [
+    profile("Plan A", [BEI3]),
+    profile("Plan B", [timetable("Wahlfach", WAHL)]),
+  ],
+  active: "Plan A",
+  notes: "Blatt 3",
+};
+
+/** One visit, no more */
+async function visited(site: Site, page: Page) {
+  await site.remember(page.context(), PLAN);
+  await page.goto(site.url);
+  await isKept(page);
+}
+
+const showsPlan = (app: App) => expect(app.block("PHY SU")).toBeVisible();
+
+test("one visit is enough: afterwards the app starts without a network, with all that belongs to it", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await visited(site, page);
+  site.isDown = true;
+  await page.reload();
+  await showsPlan(app);
+  await expect(page.getByText("Blatt 3")).toBeVisible();
+
+  await app.button("Gruppen").click();
+  await expect(page.getByRole("heading", { name: "BEI3" })).toBeVisible();
+  await app.button("Fach hinzufügen").click();
+  await expect(app.dialog.getByRole("textbox").first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await app.button(/KW 43/).click();
+  await expect(page.getByRole("grid")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await app.openSettings("Sicherung");
+  const backup = await app.download(app.button("Sicherung speichern"));
+  expect(JSON.parse(backup.text)).toMatchObject({ notes: "Blatt 3" });
+  await page.keyboard.press("Escape");
+  const calendar = await exportCalendar(app, "Plan A");
+  expect(calendar.text).toMatch(/^BEGIN:VCALENDAR/);
+});
+
+test("all of it comes from the app's own store, not from what the browser happens to keep", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  // A page asks for its script and its fonts with an `Origin`, the worker without one.
+  site.headers = { "cache-control": "no-store", vary: "Origin" };
+  await visited(site, page);
+  site.isDown = true;
+  await page.reload();
+  await showsPlan(app);
+  await expect(page.getByText("Blatt 3")).toBeVisible();
+  expect(
+    await page.evaluate(() =>
+      document.fonts.check("16px Geist Variable", "Plan"),
+    ),
+  ).toBe(true);
+});
+
+test("what was thrown away of the app's own store comes back with the next start", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await visited(site, page);
+  const kept = () =>
+    page.evaluate(async () => {
+      const files: string[] = [];
+      for (const name of await caches.keys())
+        if (name.includes("precache"))
+          for (const { url } of await (await caches.open(name)).keys())
+            files.push(new URL(url).pathname);
+      return files.toSorted();
+    });
+  const all = await kept();
+  await page.evaluate(async () => {
+    const script = document.querySelector("script[type=module]")!;
+    for (const name of await caches.keys()) {
+      const cache = await caches.open(name);
+      if (await cache.match("/")) {
+        await cache.delete("/");
+        await cache.delete(script.getAttribute("src")!);
+      } else if (name.includes("precache")) await caches.delete(name);
+    }
+  });
+  expect(await kept()).not.toEqual(all);
+  await page.reload();
+  await showsPlan(app);
+  await expect.poll(kept).toEqual(all);
+  site.isDown = true;
+  await page.reload();
+  await showsPlan(app);
+  await app.button("Gruppen").click();
+  await expect(page.getByRole("heading", { name: "BEI3" })).toBeVisible();
+});
+
+test("a server that never answers does not keep the app from starting", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await visited(site, page);
+  site.hold(() => true);
+  await page.goto(site.url, { waitUntil: "commit" });
+  await showsPlan(app);
+  await expect(
+    app.button("Plan A: Profil wechseln und exportieren"),
+  ).toBeEnabled();
+  site.release();
+});
+
+test("a link is opened without a network, whatever a messenger puts into its address", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await visited(site, page);
+  site.isDown = true;
+  await page.goto(`${site.url}s/?utm_source=chat${new URL(linkTo(WAHL)).hash}`);
+  await expect(
+    app.button("Plan B: Profil wechseln und exportieren"),
+  ).toBeVisible();
+  await expect(page).toHaveURL(site.url);
+});
+
+test("the address of a catalog file opens the file, not the app", async ({
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await visited(site, page);
+  const answer = await page.goto(`${site.url}catalog/index.json`);
+  expect(await answer!.json()).toMatchObject({ version: 1 });
+});
+
+test("a timetable of the catalog that was read before can be added without a network", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  site.catalog = null;
+  await visited(site, page);
+  site.catalog = served(CATALOG);
+  // The catalog is kept for later once the page belongs to the worker.
+  await page.reload();
+  await showsPlan(app);
+  const pick = async () => {
+    await app.button("Gruppen").click();
+    await app.button("Stundenpläne hinzufügen").first().click();
+    await app.dialog.getByRole("checkbox", { name: "BEI5" }).click();
+  };
+  await pick();
+  await app.button("Hinzufügen", app.dialog).click();
+  await expect(page.getByRole("heading", { name: "BEI5" })).toBeVisible();
+  await page.evaluate(
+    (profiles) => localStorage.setItem("tt.profiles.v1", profiles),
+    JSON.stringify(PLAN.profiles),
+  );
+  site.isDown = true;
+  await page.goto(site.url);
+  await showsPlan(app);
+  await pick();
+  await app.button("Hinzufügen", app.dialog).click();
+  await expect(page.getByRole("heading", { name: "BEI5" })).toBeVisible();
+});
+
+test("the debug info has a line for each of the last starts", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await visited(site, page);
+  const starts = () =>
+    page.evaluate(async () => {
+      const answer = await caches.match("/starts.json");
+      return ((await answer?.json()) ?? []) as unknown[];
+    });
+  await expect.poll(async () => (await starts()).length).toBe(1);
+  await page.reload();
+  await expect.poll(async () => (await starts()).length).toBe(2);
+
+  await app.openSettings("Über");
+  await app.button("Debug-Info").click();
+  // The tests' clock stands still, for the browser's own times, too.
+  await expect(page.getByRole("textbox", { name: "Debug-Infos" })).toHaveValue(
+    /## Last starts.*\n( {2}\S+Z: .*page received \d+.*\n){2}\n/,
+  );
+});

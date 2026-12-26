@@ -1,0 +1,356 @@
+{
+  "unlock": {
+    "de": "Entsperren",
+    "en": "Unlock"
+  },
+  "profiles": {
+    "de": "Profile",
+    "en": "Profiles"
+  },
+  "locked": {
+    "de": "gesperrt",
+    "en": "locked"
+  },
+  "renameNamed": {
+    "de": "„{{ name }}“ umbenennen",
+    "en": "Rename “{{ name }}”"
+  },
+  "duplicateNamed": {
+    "de": "„{{ name }}“ duplizieren",
+    "en": "Duplicate “{{ name }}”"
+  },
+  "deleteNamed": {
+    "de": "„{{ name }}“ löschen",
+    "en": "Delete “{{ name }}”"
+  },
+  "newProfile": {
+    "de": "Neues Profil",
+    "en": "New profile"
+  },
+  "importProfile": {
+    "de": "Importieren…",
+    "en": "Import…"
+  },
+  "exportNamed": {
+    "de": "{{ name }} exportieren",
+    "en": "Export {{ name }}"
+  },
+  "name": {
+    "de": "Name",
+    "en": "Name"
+  },
+  "profileNameTaken": {
+    "de": "Es gibt schon ein Profil mit diesem Namen.",
+    "en": "A profile with this name already exists."
+  },
+  "renameProfileTitle": {
+    "de": "Umbenennen",
+    "en": "Rename"
+  },
+  "renameProfileText": {
+    "de": "Der Name erscheint in der Profilliste, in Namen heruntergeladener Dateien und als Kalendername beim Export.",
+    "en": "The name appears in the profile list, in downloaded file names and as the calendar name of the export."
+  },
+  "duplicateProfileTitle": {
+    "de": "Profil duplizieren",
+    "en": "Duplicate profile"
+  },
+  "duplicateProfileText": {
+    "de": "Die Kopie erhält alle Stundenpläne und die ganze Gruppenauswahl dieses Profils. Sie ist nicht gesperrt.",
+    "en": "The copy gets every timetable and the whole group selection of this profile. It starts unlocked."
+  },
+  "duplicate": {
+    "de": "Duplizieren",
+    "en": "Duplicate"
+  },
+  "createProfile": {
+    "de": "Anlegen",
+    "en": "Create"
+  },
+  "addTimetables": {
+    "de": "Stundenpläne hinzufügen",
+    "en": "Add timetables"
+  },
+  "profileDeleted": {
+    "de": "Profil „{{ name }}“ gelöscht.",
+    "en": "Profile “{{ name }}” deleted."
+  },
+  "timetableRemoved": {
+    "de": "„{{ name }}“ entfernt.",
+    "en": "“{{ name }}” removed."
+  },
+  "statusOwn": {
+    "de": "Eigener Stundenplan · keine Updates",
+    "en": "Own timetable · no updates"
+  },
+  "statusCurrent": {
+    "de": "Aus dem Katalog · aktuell",
+    "en": "From the catalog · current"
+  },
+  "statusOutdated": {
+    "de": "Aus dem Katalog · veraltet",
+    "en": "From the catalog · outdated"
+  },
+  "statusGone": {
+    "de": "Nicht mehr im Katalog",
+    "en": "No longer in the catalog"
+  },
+  "statusLoading": {
+    "de": "Aus dem Katalog · wird geladen…",
+    "en": "From the catalog · loading…"
+  },
+  "statusUnreachable": {
+    "de": "Aus dem Katalog · Katalog nicht erreichbar",
+    "en": "From the catalog · catalog unreachable"
+  },
+  "statusIgnored": {
+    "de": "Aus dem Katalog · Katalog ignoriert",
+    "en": "From the catalog · catalog ignored"
+  },
+  "profileIsLocked": {
+    "de": "Das Profil ist gesperrt. Gruppen und Termine lassen sich erst nach dem Entsperren ändern.",
+    "en": "The profile is locked. Groups and classes can be changed once it is unlocked."
+  },
+  "noTimetableYet": {
+    "de": "Gruppen erscheinen hier, sobald das Profil einen Stundenplan hat.",
+    "en": "Groups show here once the profile has a timetable."
+  },
+  "classesWithoutGroup": {
+    "de": "Termine ohne Gruppe",
+    "en": "Classes without a group"
+  },
+  "allClasses": {
+    "de": "Alle Termine",
+    "en": "All classes"
+  },
+  "allClassesWithoutGroup": {
+    "de": "Alle Termine ohne Gruppe",
+    "en": "All classes without a group"
+  },
+  "category": {
+    "de": "Kategorie {{ category }}",
+    "en": "Category {{ category }}"
+  },
+  "openCategory": {
+    "de": "Kategorie {{ category }} öffnen",
+    "en": "Open category {{ category }}"
+  },
+  "openClassesWithoutGroup": {
+    "de": "Termine ohne Gruppe öffnen",
+    "en": "Open classes without a group"
+  },
+  "selectAllGroups": {
+    "de": "Alle Gruppen in Kategorie {{ category }} wählen",
+    "en": "Select all groups in category {{ category }}"
+  },
+  "deselectAllGroups": {
+    "de": "Alle Gruppen in Kategorie {{ category }} abwählen",
+    "en": "Deselect all groups in category {{ category }}"
+  },
+  "noGroupPicked": {
+    "de": "Noch keine Gruppe gewählt",
+    "en": "No group picked yet"
+  },
+  "partlyPicked": {
+    "de": "{{ groups }} teilweise gewählt",
+    "en": "{{ groups }} partly picked"
+  },
+  "addSubject": {
+    "de": "Fach hinzufügen",
+    "en": "Add subject"
+  },
+  "manageTimetable": {
+    "de": "{{ name }} umbenennen oder entfernen",
+    "en": "Rename or remove {{ name }}"
+  },
+  "downloadTimetable": {
+    "de": "{{ name }} herunterladen",
+    "en": "Download {{ name }}"
+  },
+  "updateAvailable": {
+    "de": "Aktualisierung für {{ name }} verfügbar",
+    "en": "Update available for {{ name }}"
+  },
+  "editClass": {
+    "de": "{{ subject }} bearbeiten",
+    "en": "Edit {{ subject }}"
+  },
+  "groupsOfCategory": {
+    "de": "Gruppen",
+    "en": "Groups"
+  },
+  "searchSubjectsExample": {
+    "de": "Fach suchen, z. B. {{ example }}",
+    "en": "Search subjects, e.g. {{ example }}"
+  },
+  "searchSubjects": {
+    "de": "Fach suchen",
+    "en": "Search subjects"
+  },
+  "severalGroupsPicked": {
+    "de": "In mehreren Gruppen gewählt. Pro Fach gilt eine Gruppe.",
+    "en": "Picked in several groups. One group per subject."
+  },
+  "everyClassOff": {
+    "de": "Alle Termine sind ausgeschaltet.",
+    "en": "Every class is switched off."
+  },
+  "onlyThisGroup": {
+    "de": "Nur diese",
+    "en": "Only this one"
+  },
+  "showOtherGroups": {
+    "de": "Andere Gruppen anzeigen · {{ count }}",
+    "en": "Show other groups · {{ count }}"
+  },
+  "hideOtherGroups": {
+    "de": "Andere Gruppen ausblenden",
+    "en": "Hide other groups"
+  },
+  "group": {
+    "de": "Gruppe {{ group }}",
+    "en": "Group {{ group }}"
+  },
+  "quoted": {
+    "de": "„{{ text }}“",
+    "en": "“{{ text }}”"
+  },
+  "warnSeveralGroups": {
+    "de": "{{ subjects }} in mehreren Gruppen gewählt: {{ groups }}. Pro Fach gilt eine Gruppe.",
+    "en": "{{ subjects }} picked in several groups: {{ groups }}. One group per subject."
+  },
+  "warnNoOverlap": {
+    "de": "„{{ group }}“ überschneidet sich nicht mit den anderen gewählten Gruppen.",
+    "en": "“{{ group }}” does not overlap with the other picked groups."
+  },
+  "warnEveryClassOff": {
+    "de": "Bei {{ subjects }} sind alle Termine ausgeschaltet.",
+    "en": "Every class of {{ subjects }} is switched off."
+  },
+  "warnHalfUnknown": {
+    "de": "Zeitraum der Semesterhälfte nicht bekannt: SH1/SH2-Termine stehen in jeder Woche und in der Ansicht „Allgemein“ unter „Sonstige“.",
+    "en": "The half of the semester is not known: SH1/SH2 classes show in every week and in the “General” view under “Other”."
+  },
+  "manageTimetableTitle": {
+    "de": "Stundenplan verwalten",
+    "en": "Manage timetable"
+  },
+  "removeTimetable": {
+    "de": "Stundenplan entfernen",
+    "en": "Remove timetable"
+  },
+  "nameEmpty": {
+    "de": "Der Name darf nicht leer sein.",
+    "en": "The name cannot be empty."
+  },
+  "timetableNameTaken": {
+    "de": "Dieses Profil hat schon einen Stundenplan mit diesem Namen.",
+    "en": "This profile already holds a timetable with that name."
+  },
+  "newTimetableName": {
+    "de": "Neuer Stundenplan",
+    "en": "New timetable"
+  },
+  "pickerAddText": {
+    "de": "Die gewählten Stundenpläne werden in dieses Profil kopiert. Updates aus dem Katalog werden dir nur angeboten.",
+    "en": "The picked timetables are copied into this profile. Catalog updates are only ever offered."
+  },
+  "pickerNewText": {
+    "de": "Wähle die Stundenpläne, mit denen das neue Profil startet. Es bekommt von jedem eine eigene Kopie.",
+    "en": "Choose the timetables the new profile starts with. It gets its own copy of each one."
+  },
+  "timetablesAdded": {
+    "de": {
+      "one": "{{ count }} Stundenplan hinzugefügt.",
+      "other": "{{ count }} Stundenpläne hinzugefügt."
+    },
+    "en": {
+      "one": "{{ count }} timetable added.",
+      "other": "{{ count }} timetables added."
+    }
+  },
+  "catalogUnreachable": {
+    "de": "Katalog nicht erreichbar",
+    "en": "Catalog unreachable"
+  },
+  "catalogUnreachableText": {
+    "de": "Du bist offline oder der Katalog antwortet gerade nicht. Eigene Dateien funktionieren weiterhin.",
+    "en": "You are offline or the catalog does not answer right now. Your own files still work."
+  },
+  "tryAgain": {
+    "de": "Erneut versuchen",
+    "en": "Try again"
+  },
+  "searchTimetablesExample": {
+    "de": "Stundenplan suchen, z. B. BEI5",
+    "en": "Search timetables, e.g. BEI5"
+  },
+  "searchTimetables": {
+    "de": "Stundenplan suchen",
+    "en": "Search timetables"
+  },
+  "noTimetables": {
+    "de": "Noch keine Stundenpläne zur Auswahl. Lade hier einen hoch.",
+    "en": "No timetables to choose from yet. Upload one here."
+  },
+  "offlineWarning": {
+    "de": "Du bist offline. Stundenpläne aus dem Katalog erscheinen erst wieder, wenn du online bist.",
+    "en": "You are offline. Catalog timetables are not listed until you are back online."
+  },
+  "sourceCatalog": {
+    "de": "Katalog",
+    "en": "Catalog"
+  },
+  "sourceCatalogFolder": {
+    "de": "Katalog · {{ folder }}",
+    "en": "Catalog · {{ folder }}"
+  },
+  "fromOtherProfiles": {
+    "de": "Aus anderen Profilen",
+    "en": "From other profiles"
+  },
+  "sourceProfile": {
+    "de": "Kopie aus „{{ name }}“",
+    "en": "Copy from “{{ name }}”"
+  },
+  "sourceUpload": {
+    "de": "Hochgeladene Datei",
+    "en": "Uploaded file"
+  },
+  "sourceEmpty": {
+    "de": "Leer, zum selbst Befüllen",
+    "en": "Empty, fill it in yourself"
+  },
+  "alreadyInProfile": {
+    "de": "Schon im Profil",
+    "en": "Already in the profile"
+  },
+  "pickedOf": {
+    "de": "{{ enabled }} von {{ total }} gewählt",
+    "en": "{{ enabled }} of {{ total }} picked"
+  },
+  "changedOn": {
+    "de": "geändert {{ date }}",
+    "en": "changed {{ date }}"
+  },
+  "addedAs": {
+    "de": "wird hinzugefügt als „{{ name }}“",
+    "en": "added as “{{ name }}”"
+  },
+  "emptyTimetable": {
+    "de": "Leerer Stundenplan",
+    "en": "Empty timetable"
+  },
+  "uploadFile": {
+    "de": "Datei hochladen…",
+    "en": "Upload file…"
+  },
+  "createWithAI": {
+    "de": "Mit KI erstellen lassen…",
+    "en": "Let an AI create it…"
+  },
+  "nothingFound": {
+    "de": "Nichts gefunden.",
+    "en": "Nothing found."
+  }
+}

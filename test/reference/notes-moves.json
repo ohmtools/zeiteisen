@@ -1,0 +1,31 @@
+{
+  "about": "Another tab changes the notes while something is marked here (from, to; equal: a caret). expected: `selection`, what is marked afterwards while the text has the focus; `popup`, the place an open popup writes to, null: its own text has changed, it writes to a line of its own at the end.",
+  "cases": [
+    {"name":"nothing changed","given":{"before":"ab","after":"ab","from":1,"to":1},"expected":{"popup":{"from":1,"to":1},"selection":{"from":1,"to":1}}},
+    {"name":"a line below","given":{"before":"one\ntwo","after":"one\ntwo\nthree","from":2,"to":2},"expected":{"popup":{"from":2,"to":2},"selection":{"from":2,"to":2}}},
+    {"name":"a line above","given":{"before":"one\ntwo","after":"zero\none\ntwo","from":4,"to":7},"expected":{"popup":{"from":9,"to":12},"selection":{"from":9,"to":12}}},
+    {"name":"a line above, the caret at the start of its line","given":{"before":"one\ntwo","after":"one\nnew\ntwo","from":4,"to":4},"expected":{"popup":{"from":8,"to":8},"selection":{"from":8,"to":8}}},
+    {"name":"a line above, the caret at the very start","given":{"before":"one","after":"new\none","from":0,"to":0},"expected":{"popup":{"from":4,"to":4},"selection":{"from":4,"to":4}}},
+    {"name":"an alike line above","given":{"before":"- [ ] b","after":"- [ ] x\n- [ ] b","from":0,"to":7},"expected":{"popup":{"from":8,"to":15},"selection":{"from":8,"to":15}}},
+    {"name":"an alike line above, a caret in the mark","given":{"before":"- [ ] b","after":"- [ ] x\n- [ ] b","from":6,"to":6},"expected":{"popup":{"from":14,"to":14},"selection":{"from":14,"to":14}}},
+    {"name":"an alike line above goes","given":{"before":"- [ ] x\n- [ ] b","after":"- [ ] b","from":14,"to":15},"expected":{"popup":{"from":6,"to":7},"selection":{"from":6,"to":7}}},
+    {"name":"a word before it in its line","given":{"before":"see this now","after":"please see this now","from":4,"to":8},"expected":{"popup":{"from":11,"to":15},"selection":{"from":11,"to":15}}},
+    {"name":"a word behind it in its line","given":{"before":"see this now","after":"see this then","from":4,"to":8},"expected":{"popup":{"from":4,"to":8},"selection":{"from":4,"to":8}}},
+    {"name":"its own text changed","given":{"before":"first words","after":"first other","from":6,"to":11},"expected":{"popup":null,"selection":{"from":6,"to":6}}},
+    {"name":"its own text went","given":{"before":"one two three","after":"one three","from":4,"to":7},"expected":{"popup":null,"selection":{"from":4,"to":4}}},
+    {"name":"the text around a caret grew","given":{"before":"one two three","after":"one twentytwo three","from":6,"to":6},"expected":{"popup":{"from":6,"to":6},"selection":{"from":6,"to":6}}},
+    {"name":"everything went","given":{"before":"first words","after":"","from":6,"to":11},"expected":{"popup":null,"selection":{"from":0,"to":0}}},
+    {"name":"its line went, the caret goes to the next line's start","given":{"before":"one\ntwo\nthree","after":"one\nthree","from":5,"to":5},"expected":{"popup":null,"selection":{"from":4,"to":4}}},
+    {"name":"its line went, the last one","given":{"before":"one\ntwo","after":"one","from":6,"to":6},"expected":{"popup":null,"selection":{"from":3,"to":3}}},
+    {"name":"its link went, the next line begins alike","given":{"before":"one\n@[2026-10-19 08:00 MA3 SU]\n@[2026-10-19 09:45 MA3 SU]\nlast","after":"one\n@[2026-10-19 09:45 MA3 SU]\nlast","from":11,"to":11},"expected":{"popup":null,"selection":{"from":4,"to":4}}},
+    {"name":"between two links that move at once","given":{"before":"a @[2026-10-19 08:00 MA3 SU]\nmy words\n@[2026-10-26 08:00 MA3 SU] b","after":"a @[2026-10-19 09:45 MA3 SU]\nmy words\n@[2026-10-26 09:45 MA3 SU] b","from":32,"to":37},"expected":{"popup":{"from":32,"to":37},"selection":{"from":32,"to":37}}},
+    {"name":"between two links in one line","given":{"before":"a @[2026-10-19 08:00 MA3 SU] my words @[2026-10-26 08:00 MA3 SU] b","after":"a @[2026-10-19 9:45 MA3 SU] my words @[2026-10-26 9:45 MA3 SU] b","from":32,"to":37},"expected":{"popup":null,"selection":{"from":31,"to":36}}},
+    {"name":"within a link that moves with others","given":{"before":"a 08:00\nb 08:00\nc 08:00","after":"a 09:45\nb 09:45\nc 09:45","from":13,"to":13},"expected":{"popup":null,"selection":{"from":11,"to":11}}},
+    {"name":"marked over lines, a change above and below","given":{"before":"08:00\na\nb\n08:00","after":"09:45\na\nb\n09:45","from":6,"to":9},"expected":{"popup":{"from":6,"to":9},"selection":{"from":6,"to":9}}},
+    {"name":"marked over a line that changed","given":{"before":"08:00\na\nb\nc\n08:00","after":"09:45\na\nX\nc\n09:45","from":6,"to":11},"expected":{"popup":null,"selection":{"from":6,"to":6}}},
+    {"name":"the @ of an open picker, its line stays","given":{"before":"Sheet 3 @\nExam","after":"New\nSheet 3 @\nExam","from":8,"to":9},"expected":{"popup":{"from":12,"to":13},"selection":{"from":12,"to":13}}},
+    {"name":"the @ of an open picker went","given":{"before":"a @ b","after":"a b","from":2,"to":3},"expected":{"popup":null,"selection":{"from":2,"to":2}}},
+    {"name":"two lines changed place","given":{"before":"one\ntwo","after":"two\none","from":0,"to":0},"expected":{"popup":{"from":0,"to":0},"selection":{"from":0,"to":0}}},
+    {"name":"into an empty text","given":{"before":"","after":"new","from":0,"to":0},"expected":{"popup":{"from":0,"to":0},"selection":{"from":0,"to":0}}}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "about": "The kind whose colour a class with several kinds has.",
+  "cases": [
+    {"name":"SU","given":{"kinds":["SU"]},"expected":"SU"},
+    {"name":"Ue","given":{"kinds":["Ue"]},"expected":"Ue"},
+    {"name":"Pr","given":{"kinds":["Pr"]},"expected":"Pr"},
+    {"name":"Tu","given":{"kinds":["Tu"]},"expected":"Tu"},
+    {"name":"S","given":{"kinds":["S"]},"expected":"S"},
+    {"name":"WF","given":{"kinds":["WF"]},"expected":"WF"},
+    {"name":"SU and Ue and Pr","given":{"kinds":["SU","Ue","Pr"]},"expected":"Pr"},
+    {"name":"SU and Tu and Ue","given":{"kinds":["SU","Tu","Ue"]},"expected":"Ue"},
+    {"name":"SU and S","given":{"kinds":["SU","S"]},"expected":"S"},
+    {"name":"WF and S","given":{"kinds":["WF","S"]},"expected":"S"},
+    {"name":"SU and WF","given":{"kinds":["SU","WF"]},"expected":"WF"},
+    {"name":"Tu and S and WF","given":{"kinds":["Tu","S","WF"]},"expected":"Tu"},
+    {"name":"Pr and Ue","given":{"kinds":["Pr","Ue"]},"expected":"Pr"}
+  ]
+}

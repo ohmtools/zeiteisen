@@ -1,0 +1,11 @@
+{
+  "about": "The order in which picked kinds are stored: those of the class first, in its order, then SU, Pr, Ue, Tu, S, WF",
+  "cases": [
+    {"name":"WF,SU,Pr of nothing","given":{"stored":[],"picked":["WF","SU","Pr"]},"expected":["SU","Pr","WF"]},
+    {"name":"SU,Ue of Ue,SU","given":{"stored":["Ue","SU"],"picked":["SU","Ue"]},"expected":["Ue","SU"]},
+    {"name":"SU,Pr,Ue of Ue,SU","given":{"stored":["Ue","SU"],"picked":["SU","Pr","Ue"]},"expected":["Ue","SU","Pr"]},
+    {"name":"SU of Ue,SU","given":{"stored":["Ue","SU"],"picked":["SU"]},"expected":["SU"]},
+    {"name":"S,Tu of Ue,SU","given":{"stored":["Ue","SU"],"picked":["S","Tu"]},"expected":["Tu","S"]},
+    {"name":" of Ue,SU","given":{"stored":["Ue","SU"],"picked":[]},"expected":[]}
+  ]
+}

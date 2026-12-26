@@ -1,0 +1,29 @@
+{
+  "about": "Where a swipe leads on a phone: the day, and by how many weeks. null: it stays.",
+  "cases": [
+    {"name":"monday, week, next","given":{"day":"monday","view":"week","direction":"next"},"expected":{"day":"tuesday","weeks":0}},
+    {"name":"monday, week, previous","given":{"day":"monday","view":"week","direction":"previous"},"expected":{"day":"other","weeks":-1}},
+    {"name":"monday, general, next","given":{"day":"monday","view":"general","direction":"next"},"expected":{"day":"tuesday","weeks":0}},
+    {"name":"monday, general, previous","given":{"day":"monday","view":"general","direction":"previous"},"expected":null},
+    {"name":"tuesday, week, next","given":{"day":"tuesday","view":"week","direction":"next"},"expected":{"day":"wednesday","weeks":0}},
+    {"name":"tuesday, week, previous","given":{"day":"tuesday","view":"week","direction":"previous"},"expected":{"day":"monday","weeks":0}},
+    {"name":"tuesday, general, next","given":{"day":"tuesday","view":"general","direction":"next"},"expected":{"day":"wednesday","weeks":0}},
+    {"name":"tuesday, general, previous","given":{"day":"tuesday","view":"general","direction":"previous"},"expected":{"day":"monday","weeks":0}},
+    {"name":"wednesday, week, next","given":{"day":"wednesday","view":"week","direction":"next"},"expected":{"day":"thursday","weeks":0}},
+    {"name":"wednesday, week, previous","given":{"day":"wednesday","view":"week","direction":"previous"},"expected":{"day":"tuesday","weeks":0}},
+    {"name":"wednesday, general, next","given":{"day":"wednesday","view":"general","direction":"next"},"expected":{"day":"thursday","weeks":0}},
+    {"name":"wednesday, general, previous","given":{"day":"wednesday","view":"general","direction":"previous"},"expected":{"day":"tuesday","weeks":0}},
+    {"name":"thursday, week, next","given":{"day":"thursday","view":"week","direction":"next"},"expected":{"day":"friday","weeks":0}},
+    {"name":"thursday, week, previous","given":{"day":"thursday","view":"week","direction":"previous"},"expected":{"day":"wednesday","weeks":0}},
+    {"name":"thursday, general, next","given":{"day":"thursday","view":"general","direction":"next"},"expected":{"day":"friday","weeks":0}},
+    {"name":"thursday, general, previous","given":{"day":"thursday","view":"general","direction":"previous"},"expected":{"day":"wednesday","weeks":0}},
+    {"name":"friday, week, next","given":{"day":"friday","view":"week","direction":"next"},"expected":{"day":"other","weeks":0}},
+    {"name":"friday, week, previous","given":{"day":"friday","view":"week","direction":"previous"},"expected":{"day":"thursday","weeks":0}},
+    {"name":"friday, general, next","given":{"day":"friday","view":"general","direction":"next"},"expected":{"day":"other","weeks":0}},
+    {"name":"friday, general, previous","given":{"day":"friday","view":"general","direction":"previous"},"expected":{"day":"thursday","weeks":0}},
+    {"name":"other, week, next","given":{"day":"other","view":"week","direction":"next"},"expected":{"day":"monday","weeks":1}},
+    {"name":"other, week, previous","given":{"day":"other","view":"week","direction":"previous"},"expected":{"day":"friday","weeks":0}},
+    {"name":"other, general, next","given":{"day":"other","view":"general","direction":"next"},"expected":null},
+    {"name":"other, general, previous","given":{"day":"other","view":"general","direction":"previous"},"expected":{"day":"friday","weeks":0}}
+  ]
+}

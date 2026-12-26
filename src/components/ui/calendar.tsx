@@ -1,207 +1,118 @@
-// ohmtools/design: shadcn/src/components/ui/calendar.tsx (copied by `ohmtools-design add`, do not edit)
-import * as React from "react";
-import { cn } from "@/lib/utils";
-import {
-  DayPicker,
-  getDefaultClassNames,
-  useDayPicker,
-  type CustomComponents,
-  type DayButton,
-  type Locale,
-} from "react-day-picker";
+// ohmtools/design: solid/src/components/ui/calendar.tsx (copied by `ohmtools-design add`, do not edit)
+import { ChevronLeft, ChevronRight } from "@lucide/solid";
+import * as CalendarPrimitive from "@ui-sdk/solid/calendar";
+import { weekday } from "@ui-sdk/solid/date";
+import { Show, useContext } from "solid-js";
 
-import { Button, buttonVariants } from "@/components/ui/button";
-import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { buttonVariants } from "~/components/ui/button";
+import { isoWeek } from "~/lib/ohmtools/iso-week";
+import { WordsContext } from "~/lib/ohmtools/words-context";
+import { cn } from "~/lib/utils";
 
-function Calendar({
-  className,
-  classNames,
-  showOutsideDays = true,
-  captionLayout = "label",
-  buttonVariant = "ghost",
-  locale,
-  formatters,
-  components,
-  ...props
-}: React.ComponentProps<typeof DayPicker> & {
-  buttonVariant?: React.ComponentProps<typeof Button>["variant"];
-}) {
-  const defaultClassNames = getDefaultClassNames();
-
-  return (
-    <DayPicker
-      showOutsideDays={showOutsideDays}
-      className={cn(
-        // No ground of its own: on the glass of a popup it was an opaque square. On a `muted`
-        // ground give it `bg-background`, or its marks for today and a range do not show.
-        "p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(8)] group/calendar",
-        String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
-        String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
-        className,
-      )}
-      captionLayout={captionLayout}
-      locale={locale}
-      formatters={{
-        // Without a `locale` English like react-day-picker's texts, not the browser's language.
-        formatMonthDropdown: (date) =>
-          date.toLocaleString(locale?.code ?? "en-US", { month: "short" }),
-        ...formatters,
-      }}
-      classNames={{
-        root: cn("w-fit", defaultClassNames.root),
-        months: cn("relative flex flex-col gap-4 md:flex-row", defaultClassNames.months),
-        month: cn("flex w-full flex-col gap-4", defaultClassNames.month),
-        nav: cn(
-          "absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1",
-          defaultClassNames.nav,
-        ),
-        button_previous: cn(
-          buttonVariants({ variant: buttonVariant }),
-          "size-(--cell-size) p-0 select-none aria-disabled:opacity-50",
-          defaultClassNames.button_previous,
-        ),
-        button_next: cn(
-          buttonVariants({ variant: buttonVariant }),
-          "size-(--cell-size) p-0 select-none aria-disabled:opacity-50",
-          defaultClassNames.button_next,
-        ),
-        month_caption: cn(
-          "flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)",
-          defaultClassNames.month_caption,
-        ),
-        dropdowns: cn(
-          "flex h-(--cell-size) w-full items-center justify-center gap-1.5 text-sm font-medium",
-          defaultClassNames.dropdowns,
-        ),
-        dropdown_root: cn(
-          "has-focus:border-ring border-input has-focus:ring-ring/50 border shadow-xs has-focus:ring-3 relative rounded-(--cell-radius)",
-          defaultClassNames.dropdown_root,
-        ),
-        dropdown: cn("absolute inset-0 bg-popover opacity-0", defaultClassNames.dropdown),
-        caption_label: cn(
-          "font-medium select-none",
-          captionLayout === "label"
-            ? "text-sm"
-            : "h-8 pr-1 pl-2 flex items-center gap-1 rounded-(--cell-radius) text-sm [&>svg]:size-3.5 [&>svg]:text-muted-foreground",
-          defaultClassNames.caption_label,
-        ),
-        month_grid: cn("w-full border-collapse", defaultClassNames.month_grid),
-        weekdays: cn("flex", defaultClassNames.weekdays),
-        weekday: cn(
-          "flex-1 rounded-(--cell-radius) text-xs font-normal text-muted-foreground select-none",
-          defaultClassNames.weekday,
-        ),
-        week: cn("mt-2 flex w-full", defaultClassNames.week),
-        week_number_header: cn("w-(--cell-size) select-none", defaultClassNames.week_number_header),
-        week_number: cn("text-xs text-muted-foreground select-none", defaultClassNames.week_number),
-        day: cn(
-          "group/day relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center select-none [&:last-child[data-selected=true]_button]:rounded-r-(--cell-radius)",
-          props.showWeekNumber
-            ? "[&:nth-child(2)[data-selected=true]_button]:rounded-l-(--cell-radius)"
-            : "[&:first-child[data-selected=true]_button]:rounded-l-(--cell-radius)",
-          defaultClassNames.day,
-        ),
-        // No strip beside a range of one day: a grey corner showed behind the day.
-        range_start: cn(
-          "relative isolate z-0 rounded-l-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:right-0 after:w-4 after:bg-muted has-data-[range-end=true]:after:hidden",
-          defaultClassNames.range_start,
-        ),
-        // Like `today` without shadcn's square corners: grey ones showed behind a chosen today.
-        range_middle: defaultClassNames.range_middle,
-        range_end: cn(
-          "relative isolate z-0 rounded-r-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:left-0 after:w-4 after:bg-muted",
-          defaultClassNames.range_end,
-        ),
-        today: cn("rounded-(--cell-radius) bg-muted text-foreground", defaultClassNames.today),
-        outside: cn(
-          "text-muted-foreground aria-selected:text-muted-foreground",
-          defaultClassNames.outside,
-        ),
-        disabled: cn("text-muted-foreground opacity-50", defaultClassNames.disabled),
-        hidden: cn("invisible", defaultClassNames.hidden),
-        ...classNames,
-      }}
-      components={{
-        ...calendarComponents,
-        ...components,
-      }}
-      {...props}
-    />
-  );
-}
-
-// Defined once: in the render, each one of the app built the calendar anew and lost the focus.
-const calendarComponents: Partial<CustomComponents> = {
-  Root: ({ className, rootRef, ...props }) => {
-    return <div data-slot="calendar" ref={rootRef} className={cn(className)} {...props} />;
-  },
-  Chevron: ({ className, orientation, ...props }) => {
-    if (orientation === "left") {
-      return <ChevronLeftIcon className={cn("size-4", className)} {...props} />;
+/** Days are written like `2026-12-10`, months like `2026-12` */
+type CalendarProps = (
+  | {
+      mode?: "single";
+      value: string | null;
+      onValueChange: (day: string) => void;
     }
-
-    if (orientation === "right") {
-      return <ChevronRightIcon className={cn("size-4", className)} {...props} />;
+  | {
+      mode: "multiple";
+      value: string[];
+      onValueChange: (days: string[]) => void;
     }
-
-    return <ChevronDownIcon className={cn("size-4", className)} {...props} />;
-  },
-  DayButton: (props) => {
-    const { dayPickerProps } = useDayPicker();
-    return <CalendarDayButton locale={dayPickerProps.locale} {...props} />;
-  },
-  WeekNumber: ({ children, ...props }) => {
-    return (
-      <td {...props}>
-        <div className="flex size-(--cell-size) items-center justify-center text-center">
-          {children}
-        </div>
-      </td>
-    );
-  },
+) & {
+  /** The month shown first; without it that of the picked day, or today's */
+  defaultMonth?: string;
+  /** A look of its own for a day, with a ground */
+  dayClass?: (day: string) => string | undefined;
+  class?: string;
 };
 
-function CalendarDayButton({
-  className,
-  day,
-  modifiers,
-  locale,
-  ...props
-}: React.ComponentProps<typeof DayButton> & { locale?: Partial<Locale> }) {
-  const defaultClassNames = getDefaultClassNames();
-
-  // shadcn's Base UI version forgets it on the button: the arrow keys moved the day but not the
-  // focus, and Enter picked the day the focus had stayed on.
-  const ref = React.useRef<HTMLButtonElement>(null);
-  React.useEffect(() => {
-    if (modifiers.focused) ref.current?.focus();
-  }, [modifiers.focused]);
-
+const Calendar = (props: CalendarProps) => {
+  const words = useContext(WordsContext);
   return (
-    <Button
-      ref={ref}
-      variant="ghost"
-      size="icon"
-      data-day={day.date.toLocaleDateString(locale?.code)}
-      data-selected-single={
-        modifiers.selected &&
-        !modifiers.range_start &&
-        !modifiers.range_end &&
-        !modifiers.range_middle
+    <CalendarPrimitive.Calendar
+      mode={props.mode}
+      value={props.value}
+      onValueChange={(value) =>
+        (props.onValueChange as (value: unknown) => void)(value)
       }
-      data-range-start={modifiers.range_start}
-      data-range-end={modifiers.range_end}
-      data-range-middle={modifiers.range_middle}
-      className={cn(
-        // In dark mode the ghost button's colours under the pointer won over those of a chosen day
-        // and a range.
-        "relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 border-0 leading-none font-normal group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-[3px] group-data-[focused=true]/day:ring-ring/50 data-[range-end=true]:rounded-(--cell-radius) data-[range-end=true]:rounded-r-(--cell-radius) data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-muted data-[range-middle=true]:text-foreground data-[range-start=true]:rounded-(--cell-radius) data-[range-start=true]:rounded-l-(--cell-radius) data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground dark:hover:text-foreground dark:data-[range-end=true]:hover:bg-primary dark:data-[range-end=true]:hover:text-primary-foreground dark:data-[range-middle=true]:hover:bg-muted dark:data-[range-start=true]:hover:bg-primary dark:data-[range-start=true]:hover:text-primary-foreground dark:data-[selected-single=true]:hover:bg-primary dark:data-[selected-single=true]:hover:text-primary-foreground [&>span]:text-xs [&>span]:opacity-70",
-        defaultClassNames.day,
-        className,
+      defaultMonth={props.defaultMonth}
+      locale={words().locale}
+      weekStartsOn={1}
+      weekdayFormat="two-letter"
+      class={cn(
+        "p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(8)] w-fit",
+        props.class,
       )}
-      {...props}
-    />
+    >
+      <div class="flex items-center">
+        <CalendarPrimitive.CalendarPrevious
+          aria-label={words().previousMonth}
+          class={buttonVariants({ variant: "ghost", size: "icon-sm" })}
+        >
+          <ChevronLeft />
+        </CalendarPrimitive.CalendarPrevious>
+        <CalendarPrimitive.CalendarHeading
+          render={(month) => <div {...month} />}
+          class="flex-1 text-center text-sm font-medium"
+        />
+        <CalendarPrimitive.CalendarNext
+          aria-label={words().nextMonth}
+          class={buttonVariants({ variant: "ghost", size: "icon-sm" })}
+        >
+          <ChevronRight />
+        </CalendarPrimitive.CalendarNext>
+      </div>
+      <CalendarPrimitive.CalendarGrid class="-mb-2 w-full min-w-[calc(8*var(--cell-size))] table-fixed border-separate border-spacing-x-0 border-spacing-y-2">
+        <CalendarPrimitive.CalendarWeekdays>
+          {(index) => (
+            <>
+              <Show when={index === 0}>
+                <td />
+              </Show>
+              <CalendarPrimitive.CalendarWeekday
+                index={index}
+                class="text-center text-xs font-normal text-muted-foreground"
+              />
+            </>
+          )}
+        </CalendarPrimitive.CalendarWeekdays>
+        <CalendarPrimitive.CalendarWeeks>
+          {(cell) => (
+            <>
+              <Show when={weekday(cell.date) === 1}>
+                <th
+                  scope="row"
+                  aria-label={`${words().week} ${isoWeek(cell.date)}`}
+                  class="text-center text-xs font-normal text-muted-foreground"
+                >
+                  {isoWeek(cell.date)}
+                </th>
+              </Show>
+              <CalendarPrimitive.CalendarDay
+                value={cell.date}
+                class={(day) => dayLook(day, props.dayClass?.(cell.date))}
+              />
+            </>
+          )}
+        </CalendarPrimitive.CalendarWeeks>
+      </CalendarPrimitive.CalendarGrid>
+    </CalendarPrimitive.Calendar>
   );
-}
+};
 
-export { Calendar, CalendarDayButton };
+const dayLook = (day: CalendarPrimitive.CalendarDayState, own?: string) =>
+  cn(
+    "h-(--cell-size) rounded-(--cell-radius) border border-transparent p-0 text-center text-sm outline-none select-none focus-visible:relative focus-visible:z-10 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
+    day.outside && "text-muted-foreground",
+    day.today && "bg-muted text-foreground",
+    day.selected && "bg-primary text-primary-foreground",
+    day.disabled && "opacity-50",
+    own ??
+      (!day.selected &&
+        "hover:bg-muted hover:text-foreground dark:hover:bg-muted/50"),
+  );
+
+export { Calendar, type CalendarProps };

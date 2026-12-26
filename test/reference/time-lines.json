@@ -1,0 +1,27 @@
+{
+  "about": "How many lines of text fit into a block (at least one): `hour` the height of an hour in px, `rem` the text size of the page.",
+  "cases": [
+    {"name":"60 min at 60 px an hour, text 16","given":{"minutes":60,"hour":60,"rem":16},"expected":3},
+    {"name":"60 min at 59 px an hour, text 16","given":{"minutes":60,"hour":59,"rem":16},"expected":2},
+    {"name":"90 min at 40 px an hour, text 16","given":{"minutes":90,"hour":40,"rem":16},"expected":3},
+    {"name":"45 min at 80 px an hour, text 16","given":{"minutes":45,"hour":80,"rem":16},"expected":3},
+    {"name":"15 min at 240 px an hour, text 16","given":{"minutes":15,"hour":240,"rem":16},"expected":3},
+    {"name":"15 min at 100 px an hour, text 16","given":{"minutes":15,"hour":100,"rem":16},"expected":1},
+    {"name":"90 min at 24 px an hour, text 16","given":{"minutes":90,"hour":24,"rem":16},"expected":1},
+    {"name":"195 min at 40 px an hour, text 16","given":{"minutes":195,"hour":40,"rem":16},"expected":7},
+    {"name":"300 min at 71.5 px an hour, text 16","given":{"minutes":300,"hour":71.5,"rem":16},"expected":21},
+    {"name":"60 min at 75.999 px an hour, text 16","given":{"minutes":60,"hour":75.999,"rem":16},"expected":4},
+    {"name":"60 min at 76 px an hour, text 16","given":{"minutes":60,"hour":76,"rem":16},"expected":4},
+    {"name":"60 min at 60 px an hour, text 20","given":{"minutes":60,"hour":60,"rem":20},"expected":2},
+    {"name":"60 min at 59 px an hour, text 20","given":{"minutes":60,"hour":59,"rem":20},"expected":2},
+    {"name":"90 min at 40 px an hour, text 20","given":{"minutes":90,"hour":40,"rem":20},"expected":2},
+    {"name":"45 min at 80 px an hour, text 20","given":{"minutes":45,"hour":80,"rem":20},"expected":2},
+    {"name":"15 min at 240 px an hour, text 20","given":{"minutes":15,"hour":240,"rem":20},"expected":2},
+    {"name":"15 min at 100 px an hour, text 20","given":{"minutes":15,"hour":100,"rem":20},"expected":1},
+    {"name":"90 min at 24 px an hour, text 20","given":{"minutes":90,"hour":24,"rem":20},"expected":1},
+    {"name":"195 min at 40 px an hour, text 20","given":{"minutes":195,"hour":40,"rem":20},"expected":5},
+    {"name":"300 min at 71.5 px an hour, text 20","given":{"minutes":300,"hour":71.5,"rem":20},"expected":17},
+    {"name":"60 min at 75.999 px an hour, text 20","given":{"minutes":60,"hour":75.999,"rem":20},"expected":3},
+    {"name":"60 min at 76 px an hour, text 20","given":{"minutes":60,"hour":76,"rem":20},"expected":3}
+  ]
+}

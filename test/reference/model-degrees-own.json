@@ -1,0 +1,9 @@
+{
+  "about": "The user's own degree programs after some are added: `old` and `new` say which file it is",
+  "cases": [
+    {"name":"the first","given":{"held":[],"added":["B-EI"]},"expected":["B-EI: new"]},
+    {"name":"another one stands last","given":{"held":["B-EI"],"added":["B-AI"]},"expected":["B-EI: old","B-AI: new"]},
+    {"name":"the same name is replaced and stands last","given":{"held":["B-EI","B-AI"],"added":["B-EI"]},"expected":["B-AI: old","B-EI: new"]},
+    {"name":"whatever the case","given":{"held":["B-EI","B-AI"],"added":["b-ei"]},"expected":["B-AI: old","b-ei: new"]}
+  ]
+}

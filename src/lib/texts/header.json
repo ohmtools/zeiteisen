@@ -1,0 +1,34 @@
+{
+  "appName": {
+    "de": "Zeiteisen",
+    "en": "Zeiteisen"
+  },
+  "profileMenu": {
+    "de": "{{ name }}: Profil wechseln und exportieren",
+    "en": "{{ name }}: Switch and export profiles"
+  },
+  "defaultProfileName": {
+    "de": "Profil",
+    "en": "Profile"
+  },
+  "lockProfile": {
+    "de": "Profil gegen Änderungen sperren",
+    "en": "Lock the profile against changes"
+  },
+  "unlockProfile": {
+    "de": "Profil für Änderungen entsperren",
+    "en": "Unlock the profile for changes"
+  },
+  "groups": {
+    "de": "Gruppen",
+    "en": "Groups"
+  },
+  "notes": {
+    "de": "Notizen",
+    "en": "Notes"
+  },
+  "settings": {
+    "de": "Einstellungen",
+    "en": "Settings"
+  }
+}

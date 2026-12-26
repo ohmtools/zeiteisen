@@ -1,0 +1,6388 @@
+{
+ "about": "Presses in the panel one after the other. `group`: a cell (null: the one for classes without a group), `category`: the switch of a category, `class`: a checkbox in the category's view, `onlyGroup`: “Nur diese”, `otherTab`: another tab has stored these profiles, `reload`: the page is loaded anew. `expected.steps`: after each step the classes that are on, by position in the file; \"refused\": nothing changed",
+ "cases": [
+  {
+   "name": "a full group goes off and on as a whole",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "D",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "T": [
+         0,
+         1,
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          1,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a partly picked group goes off and comes back as it was",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "D",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 1,
+      "on": false
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "T": [
+         0,
+         1,
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the classes without a group remember, too",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 1,
+      "on": false
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": null
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": null
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "T": [
+         0,
+         1,
+         2
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          2
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the switch of a category: all, none, and back with the part that was picked",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "D",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 1,
+      "on": false
+     },
+     {
+      "step": "category",
+      "timetable": "T",
+      "category": 2
+     },
+     {
+      "step": "category",
+      "timetable": "T",
+      "category": 2
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "T": [
+         0,
+         1,
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": []
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the switch at some switches on what is off and leaves a part as it is",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "D",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 1,
+      "on": false
+     },
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 3,
+      "on": false
+     },
+     {
+      "step": "category",
+      "timetable": "T",
+      "category": 2
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "T": [
+         0,
+         1,
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the switch at some brings a remembered part back",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "D",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 1,
+      "on": false
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     },
+     {
+      "step": "category",
+      "timetable": "T",
+      "category": 2
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "T": [
+         0,
+         1,
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "switched off by hand, class by class, nothing is remembered",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "D",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 1,
+      "on": false
+     },
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 0,
+      "on": false
+     },
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 2,
+      "on": false
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "T": [
+         0,
+         1,
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          1,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class of it switched on by itself: the part is forgotten",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "D",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 1,
+      "on": false
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     },
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 1,
+      "on": true
+     },
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 1,
+      "on": false
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "T": [
+         0,
+         1,
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          1,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          1,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a reload forgets",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "D",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 1,
+      "on": false
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     },
+     {
+      "step": "reload"
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "T": [
+         0,
+         1,
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     "refused",
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          1,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "“only this one” keeps the part picked of its group",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA3",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "tuesday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA3",
+           "kind": [
+            "Ue"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "friday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA3",
+           "kind": [
+            "Ue"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "tuesday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 10,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 11,
+             "minute": 0
+            }
+           },
+           "name": "MA3",
+           "kind": [
+            "Ue"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "PHY",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 3,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "PHY",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 3,
+            "index": 3
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "G",
+            "day": "wednesday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "ET",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 2,
+      "on": false
+     },
+     {
+      "step": "onlyGroup",
+      "timetable": "T",
+      "subject": "MA3 Ue",
+      "group": "2.1"
+     },
+     {
+      "step": "onlyGroup",
+      "timetable": "T",
+      "subject": "MA3 Ue",
+      "group": "2.2"
+     },
+     {
+      "step": "onlyGroup",
+      "timetable": "T",
+      "subject": "MA3 Ue",
+      "group": "2.1"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "T": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          6
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          1,
+          4,
+          5,
+          6
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          3,
+          4,
+          5,
+          6
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "“only this one” leaves other subjects of the group alone",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA3",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "tuesday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA3",
+           "kind": [
+            "Ue"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "friday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "MA3",
+           "kind": [
+            "Ue"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "tuesday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 10,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 11,
+             "minute": 0
+            }
+           },
+           "name": "MA3",
+           "kind": [
+            "Ue"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "PHY",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 3,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "PHY",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 3,
+            "index": 3
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "G",
+            "day": "wednesday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "ET",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": false
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "onlyGroup",
+      "timetable": "T",
+      "subject": "MA3 Ue",
+      "group": "2.2"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "T": [
+         0,
+         1,
+         2,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          3,
+          4,
+          5,
+          6
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the part follows a new name of its timetable",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "D",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 1,
+      "on": false
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     },
+     {
+      "step": "renameTimetable",
+      "from": "T",
+      "to": "U"
+     },
+     {
+      "step": "group",
+      "timetable": "U",
+      "group": "2.1"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "T": [
+         0,
+         1,
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "U": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "U": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the part follows a new name of its profile",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "D",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 1,
+      "on": false
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     },
+     {
+      "step": "rename",
+      "from": "P",
+      "to": "Q"
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "T": [
+         0,
+         1,
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "Q",
+      "profiles": [
+       {
+        "name": "Q",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "Q",
+      "profiles": [
+       {
+        "name": "Q",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the part follows new names given in another tab",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "D",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 1,
+      "on": false
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     },
+     {
+      "step": "otherTab",
+      "profiles": [
+       {
+        "name": "Q",
+        "locked": false,
+        "timetables": [
+         {
+          "name": "U",
+          "origin": {
+           "kind": "local"
+          },
+          "rejected": [],
+          "subjects": {
+           "subjects": [
+            {
+             "repeat": {
+              "type": "A",
+              "day": "monday",
+              "professor": "",
+              "location": "",
+              "startTime": {
+               "hour": 8,
+               "minute": 0
+              },
+              "endTime": {
+               "hour": 9,
+               "minute": 0
+              }
+             },
+             "name": "A",
+             "kind": [
+              "Pr"
+             ],
+             "group": {
+              "category": 2,
+              "index": 1
+             },
+             "onDemand": false
+            },
+            {
+             "repeat": {
+              "type": "A",
+              "day": "monday",
+              "professor": "",
+              "location": "",
+              "startTime": {
+               "hour": 8,
+               "minute": 0
+              },
+              "endTime": {
+               "hour": 9,
+               "minute": 0
+              }
+             },
+             "name": "B",
+             "kind": [
+              "Pr"
+             ],
+             "group": {
+              "category": 2,
+              "index": 1
+             },
+             "onDemand": false
+            },
+            {
+             "repeat": {
+              "type": "A",
+              "day": "monday",
+              "professor": "",
+              "location": "",
+              "startTime": {
+               "hour": 8,
+               "minute": 0
+              },
+              "endTime": {
+               "hour": 9,
+               "minute": 0
+              }
+             },
+             "name": "C",
+             "kind": [
+              "Pr"
+             ],
+             "group": {
+              "category": 2,
+              "index": 1
+             },
+             "onDemand": false
+            },
+            {
+             "repeat": {
+              "type": "A",
+              "day": "monday",
+              "professor": "",
+              "location": "",
+              "startTime": {
+               "hour": 8,
+               "minute": 0
+              },
+              "endTime": {
+               "hour": 9,
+               "minute": 0
+              }
+             },
+             "name": "D",
+             "kind": [
+              "Pr"
+             ],
+             "group": {
+              "category": 2,
+              "index": 2
+             },
+             "onDemand": false
+            }
+           ],
+           "extra": [
+            {
+             "enabled": false
+            },
+            {
+             "enabled": false
+            },
+            {
+             "enabled": false
+            },
+            {
+             "enabled": true
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "step": "group",
+      "timetable": "U",
+      "group": "2.1"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "T": [
+         0,
+         1,
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "Q",
+      "profiles": [
+       {
+        "name": "Q",
+        "timetables": {
+         "U": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "Q",
+      "profiles": [
+       {
+        "name": "Q",
+        "timetables": {
+         "U": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "another tab switches a class of it on: forgotten",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "D",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 1,
+      "on": false
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     },
+     {
+      "step": "otherTab",
+      "profiles": [
+       {
+        "name": "P",
+        "locked": false,
+        "timetables": [
+         {
+          "name": "T",
+          "origin": {
+           "kind": "local"
+          },
+          "rejected": [],
+          "subjects": {
+           "subjects": [
+            {
+             "repeat": {
+              "type": "A",
+              "day": "monday",
+              "professor": "",
+              "location": "",
+              "startTime": {
+               "hour": 8,
+               "minute": 0
+              },
+              "endTime": {
+               "hour": 9,
+               "minute": 0
+              }
+             },
+             "name": "A",
+             "kind": [
+              "Pr"
+             ],
+             "group": {
+              "category": 2,
+              "index": 1
+             },
+             "onDemand": false
+            },
+            {
+             "repeat": {
+              "type": "A",
+              "day": "monday",
+              "professor": "",
+              "location": "",
+              "startTime": {
+               "hour": 8,
+               "minute": 0
+              },
+              "endTime": {
+               "hour": 9,
+               "minute": 0
+              }
+             },
+             "name": "B",
+             "kind": [
+              "Pr"
+             ],
+             "group": {
+              "category": 2,
+              "index": 1
+             },
+             "onDemand": false
+            },
+            {
+             "repeat": {
+              "type": "A",
+              "day": "monday",
+              "professor": "",
+              "location": "",
+              "startTime": {
+               "hour": 8,
+               "minute": 0
+              },
+              "endTime": {
+               "hour": 9,
+               "minute": 0
+              }
+             },
+             "name": "C",
+             "kind": [
+              "Pr"
+             ],
+             "group": {
+              "category": 2,
+              "index": 1
+             },
+             "onDemand": false
+            },
+            {
+             "repeat": {
+              "type": "A",
+              "day": "monday",
+              "professor": "",
+              "location": "",
+              "startTime": {
+               "hour": 8,
+               "minute": 0
+              },
+              "endTime": {
+               "hour": 9,
+               "minute": 0
+              }
+             },
+             "name": "D",
+             "kind": [
+              "Pr"
+             ],
+             "group": {
+              "category": 2,
+              "index": 2
+             },
+             "onDemand": false
+            }
+           ],
+           "extra": [
+            {
+             "enabled": false
+            },
+            {
+             "enabled": false
+            },
+            {
+             "enabled": true
+            },
+            {
+             "enabled": true
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "T": [
+         0,
+         1,
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the part belongs to one profile, not to a timetable of the same name in another",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "D",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "Q",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "D",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": false
+          },
+          {
+           "enabled": false
+          },
+          {
+           "enabled": false
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 1,
+      "on": false
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     },
+     {
+      "step": "open",
+      "profile": "Q"
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     },
+     {
+      "step": "open",
+      "profile": "P"
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "T": [
+         0,
+         1,
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "name": "Q",
+       "timetables": {
+        "T": [
+         3
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       },
+       {
+        "name": "Q",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       },
+       {
+        "name": "Q",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "Q",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       },
+       {
+        "name": "Q",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "Q",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       },
+       {
+        "name": "Q",
+        "timetables": {
+         "T": [
+          0,
+          1,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       },
+       {
+        "name": "Q",
+        "timetables": {
+         "T": [
+          0,
+          1,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       },
+       {
+        "name": "Q",
+        "timetables": {
+         "T": [
+          0,
+          1,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a copy of the profile does not inherit the part",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "D",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 1,
+      "on": false
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     },
+     {
+      "step": "duplicate",
+      "profile": "P"
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     },
+     {
+      "step": "open",
+      "profile": "P"
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "T": [
+         0,
+         1,
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P 2",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       },
+       {
+        "name": "P 2",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P 2",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       },
+       {
+        "name": "P 2",
+        "timetables": {
+         "T": [
+          0,
+          1,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       },
+       {
+        "name": "P 2",
+        "timetables": {
+         "T": [
+          0,
+          1,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       },
+       {
+        "name": "P 2",
+        "timetables": {
+         "T": [
+          0,
+          1,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a copy that takes over the name does not inherit it, either",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "D",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 1,
+      "on": false
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     },
+     {
+      "step": "duplicate",
+      "profile": "P"
+     },
+     {
+      "step": "delete",
+      "profile": "P"
+     },
+     {
+      "step": "rename",
+      "from": "P 2",
+      "to": "P"
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "T": [
+         0,
+         1,
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P 2",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       },
+       {
+        "name": "P 2",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P 2",
+      "profiles": [
+       {
+        "name": "P 2",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          1,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a timetable removed and brought back remembers",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "D",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 1,
+      "on": false
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     },
+     {
+      "step": "removeTimetable",
+      "timetable": "T"
+     },
+     {
+      "step": "undo"
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "T": [
+         0,
+         1,
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a profile deleted and brought back remembers",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "D",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 1,
+      "on": false
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     },
+     {
+      "step": "delete",
+      "profile": "P"
+     },
+     {
+      "step": "undo"
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "T": [
+         0,
+         1,
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "Profil",
+      "profiles": [
+       {
+        "name": "Profil",
+        "timetables": {}
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a remembered class that is removed no longer counts, the rest comes back",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "D",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 0,
+      "on": false
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     },
+     {
+      "step": "removeClass",
+      "timetable": "T",
+      "index": 2
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "T": [
+         0,
+         1,
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          1,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          2
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          1,
+          2
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class in front is removed: the part comes back whole",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "X",
+           "kind": [
+            "SU"
+           ],
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "D",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 2,
+      "on": false
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     },
+     {
+      "step": "removeClass",
+      "timetable": "T",
+      "index": 0
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "T": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          1,
+          3,
+          4
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          4
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corrected": "The old version remembered positions in the list: after a class in front of them is removed it switches on the whole group or a wrong part"
+  },
+  {
+   "name": "a class between them is removed: the part comes back whole",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": false,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "D",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 1,
+      "on": false
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     },
+     {
+      "step": "removeClass",
+      "timetable": "T",
+      "index": 1
+     },
+     {
+      "step": "group",
+      "timetable": "T",
+      "group": "2.1"
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "timetables": {
+        "T": [
+         0,
+         1,
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          2
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          1,
+          2
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corrected": "As above: only the class in front of the removed one came back"
+  },
+  {
+   "name": "nothing changes in a locked profile",
+   "given": {
+    "profiles": [
+     {
+      "name": "P",
+      "locked": true,
+      "timetables": [
+       {
+        "name": "T",
+        "origin": {
+         "kind": "local"
+        },
+        "rejected": [],
+        "subjects": {
+         "subjects": [
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "A",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "B",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "C",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 1
+           },
+           "onDemand": false
+          },
+          {
+           "repeat": {
+            "type": "A",
+            "day": "monday",
+            "professor": "",
+            "location": "",
+            "startTime": {
+             "hour": 8,
+             "minute": 0
+            },
+            "endTime": {
+             "hour": 9,
+             "minute": 0
+            }
+           },
+           "name": "D",
+           "kind": [
+            "Pr"
+           ],
+           "group": {
+            "category": 2,
+            "index": 2
+           },
+           "onDemand": false
+          }
+         ],
+         "extra": [
+          {
+           "enabled": true
+          },
+          {
+           "enabled": false
+          },
+          {
+           "enabled": true
+          },
+          {
+           "enabled": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "active": "P",
+    "steps": [
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 1,
+      "on": true
+     },
+     {
+      "step": "renameTimetable",
+      "from": "T",
+      "to": "U"
+     },
+     {
+      "step": "removeTimetable",
+      "timetable": "T"
+     },
+     {
+      "step": "lock"
+     },
+     {
+      "step": "class",
+      "timetable": "T",
+      "index": 1,
+      "on": true
+     }
+    ]
+   },
+   "expected": {
+    "start": {
+     "active": "P",
+     "profiles": [
+      {
+       "name": "P",
+       "locked": true,
+       "timetables": {
+        "T": [
+         0,
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    "steps": [
+     "refused",
+     "refused",
+     "refused",
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "active": "P",
+      "profiles": [
+       {
+        "name": "P",
+        "timetables": {
+         "T": [
+          0,
+          1,
+          2,
+          3
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "about": "Whether a class shown in the week of `monday` is running (“läuft gerade” in its details), by the device's clock.",
+  "cases": [
+    {"name":"a Wednesday class at 2026-10-21T07:59","given":{"repeat":{"type":"A","day":"wednesday","professor":"","location":"","startTime":{"hour":8,"minute":0},"endTime":{"hour":9,"minute":30}},"monday":"2026-10-19","now":"2026-10-21T07:59"},"expected":false},
+    {"name":"a Wednesday class at 2026-10-21T08:00","given":{"repeat":{"type":"A","day":"wednesday","professor":"","location":"","startTime":{"hour":8,"minute":0},"endTime":{"hour":9,"minute":30}},"monday":"2026-10-19","now":"2026-10-21T08:00"},"expected":true},
+    {"name":"a Wednesday class at 2026-10-21T09:29","given":{"repeat":{"type":"A","day":"wednesday","professor":"","location":"","startTime":{"hour":8,"minute":0},"endTime":{"hour":9,"minute":30}},"monday":"2026-10-19","now":"2026-10-21T09:29"},"expected":true},
+    {"name":"a Wednesday class at 2026-10-21T09:30","given":{"repeat":{"type":"A","day":"wednesday","professor":"","location":"","startTime":{"hour":8,"minute":0},"endTime":{"hour":9,"minute":30}},"monday":"2026-10-19","now":"2026-10-21T09:30"},"expected":false},
+    {"name":"a Wednesday class at 2026-10-20T08:30","given":{"repeat":{"type":"A","day":"wednesday","professor":"","location":"","startTime":{"hour":8,"minute":0},"endTime":{"hour":9,"minute":30}},"monday":"2026-10-19","now":"2026-10-20T08:30"},"expected":false},
+    {"name":"a Wednesday class at 2026-10-28T08:30","given":{"repeat":{"type":"A","day":"wednesday","professor":"","location":"","startTime":{"hour":8,"minute":0},"endTime":{"hour":9,"minute":30}},"monday":"2026-10-19","now":"2026-10-28T08:30"},"expected":false},
+    {"name":"a Saturday date runs, too","given":{"repeat":{"type":"I","dates":[{"date":"2026-10-24","professor":"","location":"","startTime":{"hour":8,"minute":0},"endTime":{"hour":9,"minute":30}}]},"monday":"2026-10-19","now":"2026-10-24T08:30"},"expected":true},
+    {"name":"a weekly class on `other` never says so","given":{"repeat":{"type":"A","day":"other","professor":"","location":"","startTime":{"hour":8,"minute":0},"endTime":{"hour":9,"minute":30}},"monday":"2026-10-19","now":"2026-10-24T08:30"},"expected":false},
+    {"name":"a class in the evening","given":{"repeat":{"type":"A","day":"wednesday","professor":"","location":"","startTime":{"hour":19,"minute":0},"endTime":{"hour":21,"minute":0}},"monday":"2026-10-19","now":"2026-10-21T20:00"},"expected":true}
+  ]
+}
