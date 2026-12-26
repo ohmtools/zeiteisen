@@ -81,3 +81,18 @@ it("a search without a hit says so", async () => {
   await expect.element(dialog.getByText("Neuer Stundenplan")).toBeVisible();
   await expect.element(dialog.getByText("Nichts gefunden.")).toBeVisible();
 });
+
+it("its buttons stay in sight on a phone held sideways", async () => {
+  await page.viewport(844, 390);
+  const app = start();
+  app.open.show({ kind: "picker" });
+  const cancel = button("Abbrechen");
+  await expect.element(cancel).toBeVisible();
+  await expect
+    .poll(() => {
+      const { top, right, bottom } = cancel.element().getBoundingClientRect();
+      const there = document.elementFromPoint(right - 8, (top + bottom) / 2);
+      return cancel.element().contains(there);
+    })
+    .toBe(true);
+});

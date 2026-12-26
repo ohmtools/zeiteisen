@@ -180,7 +180,7 @@ export function PickerDialog(props: PopupProps<"picker">) {
     >
       <div
         aria-busy={isBusy() ? "true" : undefined}
-        class="flex flex-col gap-4"
+        class="relative flex flex-col gap-4 compact:-mx-6 compact:-my-1 compact:overflow-y-auto compact:px-6 compact:py-1"
       >
         {/* Around the name alone: Enter in the search adds nothing. */}
         <form
