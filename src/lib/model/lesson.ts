@@ -69,7 +69,10 @@ export interface Lesson {
 }
 
 /** Without an apostrophe that would make two lessons one in the text that is hashed */
-const hashable = v.regex(/^(?:[^']|'(?![,\]}]))*$/, "apostropheBeforeSign");
+export const isHashable = (text: string) =>
+  /^(?:[^']|'(?![,\]}]))*$/.test(text);
+
+const hashable = v.check(isHashable, "apostropheBeforeSign");
 const text = v.pipe(v.string(), hashable);
 
 const wholeFrom = (least: number, most: number) =>

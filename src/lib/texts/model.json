@@ -1,0 +1,154 @@
+{
+  "nameHasForbiddenCharacters": {
+    "de": "Namen dürfen {{ characters }} nicht enthalten: Sie werden zu Dateinamen.",
+    "en": "Names cannot contain {{ characters }}: they become file names."
+  },
+  "nameEndsWithDot": {
+    "de": "Namen dürfen nicht auf einen Punkt enden.",
+    "en": "Names cannot end with a dot."
+  },
+  "nameReservedOnWindows": {
+    "de": "„{{ name }}“ ist unter Windows ein reservierter Dateiname.",
+    "en": "“{{ name }}” is a reserved file name on Windows."
+  },
+  "nameTooLong": {
+    "de": "Dieser Name ist für einen Dateinamen zu lang.",
+    "en": "This name is too long for a file name."
+  },
+  "fileUnreadable": {
+    "de": "kann nicht gelesen werden.",
+    "en": "cannot be read."
+  },
+  "fileNameEmpty": {
+    "de": "der Dateiname ist leer.",
+    "en": "the file name is empty."
+  },
+  "notATimetable": {
+    "de": "entspricht nicht dem erwarteten Stundenplan-Format:",
+    "en": "does not match the expected timetable format:"
+  },
+  "notSemesterDates": {
+    "de": "entspricht nicht dem erwarteten Format für globale Termine:",
+    "en": "does not match the expected global dates format:"
+  },
+  "notLocations": {
+    "de": "entspricht nicht dem erwarteten Format für Standorte:",
+    "en": "does not match the expected locations format:"
+  },
+  "noLocationsInFile": {
+    "de": "enthält keine Standorte.",
+    "en": "contains no locations."
+  },
+  "notADegreeProgram": {
+    "de": "entspricht nicht dem erwarteten Format für Studiengänge:",
+    "en": "does not match the expected degree program format:"
+  },
+  "noSubjectsInFile": {
+    "de": "enthält keine Fächer.",
+    "en": "contains no subjects."
+  },
+  "endBeforeStart": {
+    "de": "muss nach startTime liegen",
+    "en": "must be after startTime"
+  },
+  "lectureEndBeforeStart": {
+    "de": "darf nicht vor lectureStart liegen",
+    "en": "must not be before lectureStart"
+  },
+  "groupIndexTooLarge": {
+    "de": "index darf nicht größer als category sein",
+    "en": "index must not be greater than category"
+  },
+  "apostropheBeforeSign": {
+    "de": "darf kein ' direkt vor , ] oder } enthalten",
+    "en": "must not contain ' right before , ] or }"
+  },
+  "andMoreProblems": {
+    "de": "…und {{ count }} weitere",
+    "en": "…and {{ count }} more"
+  },
+  "wrongType": {
+    "de": "Ungültige Eingabe: erwartet {{ expected }}, erhalten {{ received }}",
+    "en": "Invalid input: expected {{ expected }}, received {{ received }}"
+  },
+  "wrongOption": {
+    "de": "Ungültige Option: erwartet eine von {{ options }}",
+    "en": "Invalid option: expected one of {{ options }}"
+  },
+  "wrongDate": {
+    "de": "Ungültig: ISO-Datum",
+    "en": "Invalid ISO date"
+  },
+  "wrongAddress": {
+    "de": "Ungültig: URL",
+    "en": "Invalid URL"
+  },
+  "textEmpty": {
+    "de": "Zu klein: erwartet, dass string >=1 Zeichen hat",
+    "en": "Too small: expected string to have >=1 characters"
+  },
+  "listEmpty": {
+    "de": "Zu klein: erwartet, dass array >=1 Elemente hat",
+    "en": "Too small: expected array to have >=1 items"
+  },
+  "numberTooSmall": {
+    "de": "Zu klein: erwartet, dass number {{ limit }} ist",
+    "en": "Too small: expected number to be {{ limit }}"
+  },
+  "numberTooLarge": {
+    "de": "Zu groß: erwartet, dass number {{ limit }} ist",
+    "en": "Too big: expected number to be {{ limit }}"
+  },
+  "backwardEvents": {
+    "de": "Nicht angezeigt, weil das Ende vor dem Beginn liegt:",
+    "en": "Not shown, because the end is before the start:"
+  },
+  "degreeProgramNameTwice": {
+    "de": "Eine andere Datei hat schon diesen Namen.",
+    "en": "Another file already has this name."
+  },
+  "replacesOwnDegreeProgram": {
+    "de": "Ersetzt deinen unter diesem Namen geladenen Studiengang.",
+    "en": "Replaces your degree program loaded under this name."
+  },
+  "replacesDegreeProgramOfCatalog": {
+    "de": "Ersetzt den Studiengang „{{ name }}“ des Katalogs.",
+    "en": "Replaces the catalog's degree program “{{ name }}”."
+  },
+  "changedFromTo": {
+    "de": "{{ from }} → {{ to }}",
+    "en": "{{ from }} → {{ to }}"
+  },
+  "changedRoom": {
+    "de": "Raum {{ from }} → {{ to }}",
+    "en": "Room {{ from }} → {{ to }}"
+  },
+  "changedLecturer": {
+    "de": "Lehrperson {{ from }} → {{ to }}",
+    "en": "Lecturer {{ from }} → {{ to }}"
+  },
+  "changedDates": {
+    "de": "Termine geändert",
+    "en": "Dates changed"
+  },
+  "changedNote": {
+    "de": "Notiz geändert",
+    "en": "Note changed"
+  },
+  "changedOnDemand": {
+    "de": "„Nur auf Anfrage“ geändert",
+    "en": "“On request only” changed"
+  },
+  "changedDegreeProgram": {
+    "de": "Studiengang {{ from }} → {{ to }}",
+    "en": "Degree program {{ from }} → {{ to }}"
+  },
+  "noLinkNorProfileFile": {
+    "de": "Kein gültiger Link und keine gültige Profildatei.",
+    "en": "Not a valid share link or profile file."
+  },
+  "noBackup": {
+    "de": "Das ist keine Sicherung dieser App, oder sie ist beschädigt. Nichts wurde geändert.",
+    "en": "This is no backup of this app, or it is damaged. Nothing was changed."
+  }
+}

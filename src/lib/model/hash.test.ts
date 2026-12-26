@@ -32,13 +32,10 @@ describe("the order and the hash of lessons", () => {
 });
 
 /** As a store of Solid gives it: every object behind a proxy */
-const proxied = <T extends object>(value: T): T =>
-  new Proxy(value, {
-    get: (target, key) => {
-      const found = Reflect.get(target, key);
-      return typeof found === "object" ? proxied(found) : found;
-    },
-  });
+const proxied = <T>(value: T): T =>
+  typeof value === "object" && value
+    ? new Proxy(value, { get: (...read) => proxied(Reflect.get(...read)) })
+    : value;
 
 it("the hash is the same for fields in another order, left out as undefined, and for a store", () => {
   const lessons = lessonsIn([
