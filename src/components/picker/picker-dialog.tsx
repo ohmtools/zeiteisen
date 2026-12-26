@@ -10,6 +10,7 @@ import {
   untrack,
 } from "solid-js";
 
+import { closePopup } from "~/components/closing";
 import type { PopupProps } from "~/components/late-popup";
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
 import { NameField } from "~/components/profiles/name-field";
@@ -142,9 +143,7 @@ export function PickerDialog(props: PopupProps<"picker">) {
     if (failed.length > 0 && count === 0) return;
     // Refused, because another tab was faster: the dialog has followed it.
     if (!store(timetables)) return;
-    open.hide();
-    flush();
-    props.popup.onStored?.();
+    closePopup(open, () => props.popup.onStored?.());
     if (count > 0) toast.success(text("timetablesAdded", { count }));
   }
 

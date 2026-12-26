@@ -1,5 +1,6 @@
-import { flush, untrack } from "solid-js";
+import { untrack } from "solid-js";
 
+import { closePopup } from "~/components/closing";
 import { focusInGroups, spots } from "~/components/groups/spots";
 import type { PopupProps } from "~/components/late-popup";
 import { Button } from "~/components/ui/button";
@@ -88,10 +89,8 @@ export function ManageTimetableDialog(props: PopupProps<"manageTimetable">) {
       confirm={text("save")}
       onConfirm={(name) => {
         const { profile, timetable } = about();
-        open.hide();
         profiles.apply(changed(profile, timetableRenamed(timetable, name)));
-        flush();
-        focusInGroups(spots.manage(name));
+        closePopup(open, () => focusInGroups(spots.manage(name)));
       }}
       beside={
         <Button
@@ -99,10 +98,8 @@ export function ManageTimetableDialog(props: PopupProps<"manageTimetable">) {
           class="text-destructive hover:text-destructive compact:mr-auto"
           onClick={() => {
             const { profile, timetable } = about();
-            open.hide();
             removeTimetable(profile, timetable);
-            flush();
-            focusInGroups();
+            closePopup(open, focusInGroups);
           }}
         >
           {text("removeTimetable")}

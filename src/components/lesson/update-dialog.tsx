@@ -50,6 +50,7 @@ export function UpdateDialog(props: PopupProps<"update">) {
   const { open, profiles } = useApp();
   const { catalog, notes } = useLater();
   const { about, onStored } = props.popup;
+  const close = () => closePopup(open, () => onStored?.());
 
   // Once it is closed it keeps what it showed.
   const profile = createMemo<Profile | undefined>((before) =>
@@ -75,10 +76,8 @@ export function UpdateDialog(props: PopupProps<"update">) {
     (now) => {
       if (!now) return;
       const { file } = now;
-      if (!file) {
-        open.hide();
-        return queueMicrotask(() => onStored?.());
-      }
+      // An effect must not flush.
+      if (!file) return queueMicrotask(close);
       let isAwaited = true;
       void catalog.lessonsOf(file).then((lessons) => {
         if (!isAwaited) return;
@@ -103,7 +102,6 @@ export function UpdateDialog(props: PopupProps<"update">) {
 
   const answer = (change: (profile: Profile) => Profile) =>
     profiles.apply(changed(about.profile, change));
-  const close = () => closePopup(open, () => onStored?.());
   const reject = ({ file }: Came) => {
     answer(updateRefused(about.timetable, file));
     close();

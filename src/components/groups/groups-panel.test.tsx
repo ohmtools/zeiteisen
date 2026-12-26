@@ -2,21 +2,22 @@ import { flush } from "solid-js";
 import { beforeEach, expect, it } from "vitest";
 import { page } from "vitest/browser";
 
+import { closePopup } from "~/components/closing";
+import "~/components/late-parts.testing";
 import { PickerPopup } from "~/components/picker/picker-popup";
 import "~/components/picker/picker-dialog";
 import "~/components/profiles/name-dialogs";
 import { ProfilePopups } from "~/components/profiles/profile-popups";
+import { renderApp } from "~/components/testing";
 import { lessonEdited } from "~/lib/lesson/changes";
 import type { Lesson } from "~/lib/model/lesson";
 import type { Profile } from "~/lib/model/profile";
+import { lesson, profile, timetable } from "~/lib/model/testing";
 import { changed } from "~/lib/profiles/held";
 import { timetableRenamed } from "~/lib/profiles/steps";
 import { PROFILES } from "~/lib/storage";
 import type { App } from "~/state/app";
 import { GroupsPanel } from "./groups-panel";
-import "~/components/late-parts.testing";
-import { renderApp } from "~/components/testing";
-import { lesson, profile, timetable } from "~/lib/model/testing";
 
 beforeEach(() => page.viewport(1440, 900));
 
@@ -91,9 +92,9 @@ function rename(app: App, lesson: Lesson) {
   app.profiles.apply(
     changed(profile, lessonEdited({ timetable, entry: entry! }, lesson)),
   );
-  app.open.hide();
-  flush();
-  popup.onStored?.({ timetable, place: entry!.place });
+  closePopup(app.open, () =>
+    popup.onStored?.({ timetable, place: entry!.place }),
+  );
 }
 
 it("a class that another subject has now: the focus goes to its row", async () => {

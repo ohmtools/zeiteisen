@@ -19,22 +19,19 @@ const GROUPS = "[data-groups]";
 
 /** Focuses the first of these that is there, else the panel: never the page. */
 export function focusInGroups(...wanted: string[]) {
-  // After a popup that closes just now, which gives the focus back itself.
-  queueMicrotask(() => {
-    const panel = document.querySelector(GROUPS);
-    if (!panel) return;
-    const there = [...panel.querySelectorAll<HTMLElement>("[data-spot]")];
-    const spot = wanted
-      .map((name) => there.find(({ dataset }) => dataset.spot === name))
-      .find((one) => one && canHaveFocus(one));
-    if (spot) {
-      focusQuietly(spot);
-      spot.scrollIntoView({ block: "nearest" });
-    } else {
-      const all = panel.closest<HTMLElement>("[data-cover-scroller]");
-      if (all) focusQuietly(all);
-    }
-  });
+  const panel = document.querySelector(GROUPS);
+  if (!panel) return;
+  const there = [...panel.querySelectorAll<HTMLElement>("[data-spot]")];
+  const spot = wanted
+    .map((name) => there.find(({ dataset }) => dataset.spot === name))
+    .find((one) => one && canHaveFocus(one));
+  if (spot) {
+    focusQuietly(spot);
+    spot.scrollIntoView({ block: "nearest" });
+  } else {
+    const all = panel.closest<HTMLElement>("[data-cover-scroller]");
+    if (all) focusQuietly(all);
+  }
 }
 
 const isInPanel = (one: Element | null | undefined) =>
