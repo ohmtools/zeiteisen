@@ -4,7 +4,7 @@ import { page } from "vitest/browser";
 
 import { renderApp } from "~/components/testing";
 import { backupIn } from "~/lib/files/backup";
-import { CATALOG_URL, DEGREES } from "~/lib/storage";
+import { CATALOG_URL, DATES, DEGREES, SOURCES } from "~/lib/storage";
 import { byAnotherTab, createServer, refuse } from "~/state/catalog.testing";
 import { chooseLanguage } from "~/state/language";
 import { Settings } from "./settings";
@@ -17,6 +17,12 @@ beforeEach(() => page.viewport(1200, 800));
 
 const start = (texts: Record<string, string> = {}) =>
   renderApp({ texts }, Settings);
+const SEMESTER = {
+  year: 2026,
+  lectureStart: "2026-10-05",
+  lectureEnd: "2027-01-22",
+  events: [],
+};
 const programs = (...names: string[]) => ({
   [DEGREES.key]: DEGREES.write(names.map((name) => ({ name, modules: [] }))),
 });
@@ -77,6 +83,33 @@ it("an address that is being typed stays when another tab stores one", async () 
   await field.fill("https://example.org/ha");
   byAnotherTab(CATALOG_URL, "https://example.net/catalog/")();
   await expect.element(field).toHaveValue("https://example.org/ha");
+});
+
+it("the way back to the catalog's dates shows that they are on their way", async () => {
+  const server = createServer({ "dates.json": SEMESTER });
+  server.hold("dates.json");
+  const app = renderApp(
+    {
+      mode: "freeze",
+      semester: { ...SEMESTER, lectureEnd: "2027-02-05" },
+      texts: {
+        [SOURCES.key]: SOURCES.write({ dates: null, datesManual: true }),
+      },
+    },
+    Settings,
+  );
+  app.open.settings.show("ownFiles");
+  const row = button(/^Katalog-Termine verwenden/);
+  await row.click();
+  await expect.element(row).toHaveAttribute("aria-busy", "true");
+  await expect.element(row).toBeDisabled();
+  await expect.element(row).toHaveFocus();
+  await server.letGo();
+  const next = button("Termine laden…");
+  await expect.element(next).toHaveFocus();
+  await expect.element(next).toBeEnabled();
+  await expect.element(next).not.toHaveAttribute("aria-busy");
+  expect(DATES.read(localStorage.getItem(DATES.key))).toEqual(SEMESTER);
 });
 
 it("the dialog for the names says while it moves out what it said before", async () => {

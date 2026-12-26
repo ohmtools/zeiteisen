@@ -6,7 +6,7 @@ import {
   Trash2,
   Upload,
 } from "@lucide/solid";
-import { Show } from "solid-js";
+import { createSignal, Show } from "solid-js";
 
 import { focusQuietly } from "~/lib/ohmtools/last-used";
 import data from "~/lib/texts/data.json";
@@ -33,6 +33,12 @@ export function OwnFilesSection() {
   const hasLocations = () => ownFiles.locations() !== null;
   const programs = () => ownFiles.degreePrograms().length;
   let programsRow: HTMLElement | undefined;
+  const [isTaking, setTaking] = createSignal(false);
+  const takeDates = async () => {
+    setTaking(true);
+    await takeCatalogDates(catalog);
+    setTaking(false);
+  };
   return (
     <>
       <div class={GROUP}>
@@ -42,9 +48,8 @@ export function OwnFilesSection() {
           label={text(hasDates() ? "useCatalogDates" : "loadDates")}
           note={hasDates() && text("ownFile")}
           disabled={hasDates() && catalog.isIgnored()}
-          onClick={() =>
-            void (hasDates() ? takeCatalogDates(catalog) : loadDates(catalog))
-          }
+          isBusy={isTaking()}
+          onClick={() => void (hasDates() ? takeDates() : loadDates(catalog))}
         />
         <Show when={hasDates()}>
           <Row

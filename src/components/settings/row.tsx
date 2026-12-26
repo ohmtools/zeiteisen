@@ -1,3 +1,4 @@
+import { LoaderCircle } from "@lucide/solid";
 import { Dynamic, type JSX } from "@solidjs/web";
 import { type Component, omit, Show } from "solid-js";
 
@@ -11,14 +12,20 @@ export const Row = (
     label: string;
     /** What is set now, at the right end */
     note?: JSX.Element;
+    /** What it does is under way. */
+    isBusy?: boolean;
   },
 ) => (
   <Button
     variant="ghost"
-    {...omit(props, "icon", "label", "note", "class")}
+    aria-busy={props.isBusy ? "true" : undefined}
+    aria-disabled={props.isBusy ? "true" : undefined}
+    {...omit(props, "icon", "label", "note", "isBusy", "class")}
     class={cn("-mx-2.5 max-w-none justify-start px-2.5", props.class)}
   >
-    <Dynamic component={props.icon} />
+    <Show when={props.isBusy} fallback={<Dynamic component={props.icon} />}>
+      <LoaderCircle class="animate-spin motion-reduce:animate-none" />
+    </Show>
     <span class="truncate">{props.label}</span>
     <Show when={props.note}>
       <span class="ml-auto shrink-0 pl-4 text-xs font-normal text-muted-foreground">
