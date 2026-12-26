@@ -14,7 +14,12 @@ async function hasOtherVersion() {
       signal: AbortSignal.timeout(PATIENCE),
     });
     const html = await answer.text();
-    return answer.ok && !html.includes(script!.getAttribute("src")!);
+    // The login page of a Wi-Fi names no such script.
+    return (
+      answer.ok &&
+      /<script type="module"[^>]* src=/.test(html) &&
+      !html.includes(script!.getAttribute("src")!)
+    );
   } catch {
     return false;
   }

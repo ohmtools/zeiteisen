@@ -60,6 +60,10 @@ test.each<[string, () => Promise<Response>]>([
   ["does not answer", () => Promise.reject(new TypeError("offline"))],
   ["answers with an error", async () => new Response("", { status: 502 })],
   ["has this version, too", async () => page("/a.js")],
+  [
+    "is behind a login page",
+    async () => new Response("<title>Free Wi-Fi</title><form></form>"),
+  ],
 ])("not where the server %s", async (_, answer) => {
   ask.mockImplementation(answer);
   await miss();
