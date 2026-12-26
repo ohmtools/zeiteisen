@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createMemo, Show } from "solid-js";
+import { createEffect, createMemo, Show } from "solid-js";
 
 import type { PopupProps } from "~/components/late-popup";
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
@@ -19,6 +19,13 @@ export function ModuleDialog(props: PopupProps<"module">) {
   const { catalog } = useLater();
   const lesson = () => props.popup.about.entry.lesson;
   const module = createMemo(() => moduleOf(lesson(), catalog.degreePrograms()));
+  // Else it would open again by itself once the module is back.
+  createEffect(
+    () => props.isOpen && module() === undefined,
+    (isGone) => {
+      if (isGone) open.hide();
+    },
+  );
   const number = (value: number) =>
     new Intl.NumberFormat(language()).format(value);
   return (
