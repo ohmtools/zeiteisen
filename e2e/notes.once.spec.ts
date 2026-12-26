@@ -4,6 +4,7 @@ import { expect, WITHOUT_MOTION } from "./app";
 import { Editor } from "./classes";
 import { profile, subject, SUBJECTS, timetable, weekly } from "./data";
 import { CLASS, later, LIMIT, Notes, plan, test } from "./notes";
+import { NO_ANSWER } from "./start";
 
 test.use(WITHOUT_MOTION);
 
@@ -733,4 +734,35 @@ test("a long link in a class's note wraps in its details, as do a long name, roo
       element.clientWidth > 0 && element.scrollWidth > element.clientWidth + 1;
     expect(await one.evaluate(isCut)).toBe(false);
   }
+});
+
+test.describe("as long as the fields of the insert bar do not load", () => {
+  test.use({ expectedErrors: NO_ANSWER });
+
+  for (const what of ["Link", "Termin"] as const)
+    test(`${what}: it closes and says so, and one writes on`, async ({
+      app,
+      notes,
+      page,
+    }) => {
+      let isGone = true;
+      await page.route("**/assets/popups-*", (route) =>
+        isGone ? route.abort() : route.fallback(),
+      );
+      await notes.open("eins");
+      await notes.write();
+      await notes.insert(what);
+      await expect(
+        app.toasts.getByText(/^Ein Teil der App konnte nicht geladen werden/),
+      ).toHaveCount(1);
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await page.keyboard.type(" zwei");
+      await notes.expectStored("eins zwei");
+      isGone = false;
+      const field = what === "Link" ? notes.field("Adresse") : notes.search;
+      await expect(async () => {
+        await notes.insert(what);
+        await expect(field).toBeVisible({ timeout: 1000 });
+      }).toPass();
+    });
 });

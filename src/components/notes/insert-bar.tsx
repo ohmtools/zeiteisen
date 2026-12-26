@@ -3,6 +3,7 @@ import { createMediaQuery } from "@solid-primitives/media";
 import { type ComponentProps, Dynamic, type JSX } from "@solidjs/web";
 import { flush, omit } from "solid-js";
 
+import { hideMissed } from "~/components/late-popup";
 import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import { Button } from "~/components/ui/button";
 import { late } from "~/lib/ohmtools/late";
@@ -16,50 +17,56 @@ const text = textsOf(notes);
 const popups = late(() => import("./popups"));
 
 /** Inserts at the caret; a press takes neither it nor the focus from the text. */
-export const InsertBar = (props: { writer: Writer }) => (
-  <div
-    role="toolbar"
-    aria-label={text("insert")}
-    onFocusOut={({ currentTarget, relatedTarget }) => {
-      if (!currentTarget.contains(relatedTarget as Node | null))
-        props.writer.forgetPlace();
-    }}
-    class="@container shrink-0 narrow:order-last narrow:-mx-4 narrow:border-t narrow:px-4 narrow:pt-2"
-  >
-    <div class="grid grid-cols-2 gap-1 @min-[15.75rem]:grid-cols-4">
-      <BarButton
-        icon={SquareCheck}
-        onClick={() => props.writer.startLine("task")}
-      >
-        {text("insertTask")}
-      </BarButton>
-      <BarButton
-        icon={Heading}
-        onClick={() => props.writer.startLine("heading")}
-      >
-        {text("insertHeading")}
-      </BarButton>
-      <BarPopup
-        writer={props.writer}
-        kind="notesLink"
-        icon={Link}
-        name={text("insertLink")}
-        title={text("linkTitle")}
-      >
-        <Dynamic component={popups()?.LinkFields} writer={props.writer} />
-      </BarPopup>
-      <BarPopup
-        writer={props.writer}
-        kind="notesClass"
-        icon={AtSign}
-        name={text("insertClass")}
-        title={text("pickerTitle")}
-      >
-        <Dynamic component={popups()?.ClassPicker} writer={props.writer} />
-      </BarPopup>
+export function InsertBar(props: { writer: Writer }) {
+  hideMissed(
+    () => props.writer.popup() !== undefined && !popups(),
+    () => props.writer.closePopup(),
+  );
+  return (
+    <div
+      role="toolbar"
+      aria-label={text("insert")}
+      onFocusOut={({ currentTarget, relatedTarget }) => {
+        if (!currentTarget.contains(relatedTarget as Node | null))
+          props.writer.forgetPlace();
+      }}
+      class="@container shrink-0 narrow:order-last narrow:-mx-4 narrow:border-t narrow:px-4 narrow:pt-2"
+    >
+      <div class="grid grid-cols-2 gap-1 @min-[15.75rem]:grid-cols-4">
+        <BarButton
+          icon={SquareCheck}
+          onClick={() => props.writer.startLine("task")}
+        >
+          {text("insertTask")}
+        </BarButton>
+        <BarButton
+          icon={Heading}
+          onClick={() => props.writer.startLine("heading")}
+        >
+          {text("insertHeading")}
+        </BarButton>
+        <BarPopup
+          writer={props.writer}
+          kind="notesLink"
+          icon={Link}
+          name={text("insertLink")}
+          title={text("linkTitle")}
+        >
+          <Dynamic component={popups()?.LinkFields} writer={props.writer} />
+        </BarPopup>
+        <BarPopup
+          writer={props.writer}
+          kind="notesClass"
+          icon={AtSign}
+          name={text("insertClass")}
+          title={text("pickerTitle")}
+        >
+          <Dynamic component={popups()?.ClassPicker} writer={props.writer} />
+        </BarPopup>
+      </div>
     </div>
-  </div>
-);
+  );
+}
 
 const BarButton = (
   props: Omit<ComponentProps<typeof Button>, "class"> & { icon: typeof Link },
