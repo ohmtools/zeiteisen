@@ -131,7 +131,7 @@ export function PickerDialog(props: PopupProps<"picker">) {
   async function confirm() {
     const wanted = chosen();
     setBusy(true);
-    const { timetables, failed } = await takenFrom(
+    const { timetables: taken, failed } = await takenFrom(
       wanted,
       catalog.lessonsOf,
       text("newTimetableName"),
@@ -140,10 +140,16 @@ export function PickerDialog(props: PopupProps<"picker">) {
     setBusy(false);
     for (const file of failed)
       toast.error(text("catalogFileNotLoaded", { file }));
+    // Another tab may have added the same meanwhile.
+    const timetables = taken.filter((one) => {
+      const hash = contentOf(one);
+      return hash === null || !held().includes(hash);
+    });
     const count = timetables.length;
     if (failed.length > 0 && count === 0) return;
     // Refused, because another tab was faster: the dialog has followed it.
-    if (!store(timetables)) return;
+    const isNothingNew = count === 0 && target() !== undefined;
+    if (!isNothingNew && !store(timetables)) return;
     closePopup(open, () => props.popup.onStored?.());
     if (count > 0) toast.success(text("timetablesAdded", { count }));
   }
