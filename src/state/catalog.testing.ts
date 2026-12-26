@@ -10,6 +10,7 @@ import { DATES, type Form, NOTES } from "~/lib/storage";
 import { type CatalogState, createCatalog } from "./catalog";
 import { createOwnFiles, type OwnFiles } from "./own-files";
 import { createStored, type Stored } from "./stored";
+import { hearStorage } from "./storage.testing";
 
 type Files = Record<string, unknown>;
 
@@ -125,7 +126,7 @@ export const storedIn = <T>({ key, read }: Form<T>) =>
 export function byAnotherTab<T>({ key, write }: Form<T>, value: T) {
   localStorage.setItem(key, write(value));
   return () => {
-    dispatchEvent(new StorageEvent("storage", { key }));
+    hearStorage(key);
     flush();
   };
 }

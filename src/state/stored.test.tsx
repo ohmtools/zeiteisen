@@ -1,5 +1,12 @@
 import { createRoot, flush } from "solid-js";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  expect,
+  onTestFinished,
+  test,
+  vi,
+} from "vitest";
 
 import type { Catalog } from "~/lib/model/catalog";
 import { CATALOG, type Form } from "~/lib/storage";
@@ -11,6 +18,7 @@ import {
   heldText,
   isRefusing,
 } from "./stored";
+import { hearStorage } from "./storage.testing";
 
 const list = (key: string): Form<string[]> => ({
   key,
@@ -49,7 +57,7 @@ const stored = (
 function elsewhere(key: string, text: string | null) {
   if (text === null) localStorage.removeItem(key);
   else setItem.call(localStorage, key, text);
-  dispatchEvent(new StorageEvent("storage", { key }));
+  hearStorage(key);
   flush();
 }
 
@@ -215,4 +223,25 @@ test("another tab takes a refused change away only by storing the same key", () 
   expect(a.value()).toEqual(["8"]);
   expect(hasUnstored()).toBe(false);
   expect(isRefusing()).toBe(false);
+});
+
+test("a refused change does not go over what another tab has stored since, even before this one heard of it", () => {
+  const { change } = stored("a");
+  full = ["a"];
+  change(add("mine"));
+  full = [];
+  setItem.call(localStorage, "a", "theirs");
+  stored("b").change(add("1"));
+  expect(localStorage.getItem("a")).toContain("theirs");
+});
+
+test("what was refused together goes together when another tab stores a part of it", () => {
+  const a = stored("a");
+  const b = stored("b");
+  full = ["a"];
+  changeTogether(a.step(add("mine")), b.step(add("mine")));
+  elsewhere("b", "theirs");
+  expect(a.value()).toEqual([]);
+  expect(b.value()).toEqual(["theirs"]);
+  expect(hasUnstored()).toBe(false);
 });

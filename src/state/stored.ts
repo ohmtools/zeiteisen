@@ -2,7 +2,7 @@ import { type Accessor, createRoot, createSignal, onCleanup } from "solid-js";
 
 import { onOtherText, onReplaced, readText, storeTogether } from "~/lib/device";
 import { shared } from "~/lib/shared";
-import { CATALOG_KEY, type Form } from "~/lib/storage-first";
+import { ACTIVE, CATALOG_KEY, type Form, PROFILES } from "~/lib/storage-first";
 
 /** One of several changes that are stored together or not at all */
 export interface Step {
@@ -34,8 +34,15 @@ const hold = (texts: readonly Texts[]) => {
   held = texts;
   setUnstored(texts);
 };
-const without = (key: string, texts: Texts): Texts =>
-  Object.fromEntries(Object.entries(texts).filter(([one]) => one !== key));
+const refusedOf = (groups: readonly Texts[]) =>
+  groups.filter((texts) => !storeTogether(texts));
+
+/** By key: `look` for what another tab has stored, `take` what is stored */
+const readers = new Map<string, { look: () => void; take: () => void }>();
+/** Before a refused change is tried again: it must not go over what another tab has stored since. */
+const lookAtHeld = () => {
+  for (const key of held.flatMap(Object.keys)) readers.get(key)?.look();
+};
 const isHeld = (key: string) => held.some((texts) => key in texts);
 
 /** Whether a reload would lose any of it: the catalog's files are a copy, and come again. */
@@ -73,11 +80,7 @@ export function changeTogether(...steps: Step[]): boolean {
   );
   const others = held.filter((texts) => !isTouched(texts));
   const isStored = storeTogether(texts);
-  hold(
-    isStored
-      ? others.filter((texts) => !storeTogether(texts))
-      : [...others, texts],
-  );
+  hold(isStored ? refusedOf(others) : [...others, texts]);
   for (const { settle } of changes) settle(isStored);
   setRefusing((before) =>
     isLoss(texts) ? !isStored : before && held.some(isLoss),
@@ -103,28 +106,37 @@ export function createStored<T>(
     setValue(() => next);
   };
 
-  const take = (found: string | null) => {
-    text = found;
-    if (isHeld(key)) {
-      setRefusing(false);
-      hold(
-        held
-          .map((texts) => without(key, texts))
-          .filter((texts) => Object.keys(texts).length > 0),
-      );
+  const take = () => {
+    text = readText(key);
+    // What was to be stored together goes together.
+    const gone = held.filter((texts) => key in texts);
+    if (gone.length) {
+      hold(held.filter((texts) => !gone.includes(texts)));
+      setRefusing((before) => before && held.some(isLoss));
     }
-    show(shared(now, adopt(now, read(found))));
+    show(shared(now, adopt(now, read(text))));
+    for (const other of gone.flatMap(Object.keys))
+      if (other !== key) readers.get(other)?.take();
   };
   const look = () => {
     const found = readText(key);
-    if (found !== text) take(found);
+    if (found === text) return;
+    // Another tab only opened another profile: the changes held here stay, and this tab's name with them.
+    if (
+      key === ACTIVE.key &&
+      held.some((texts) => key in texts && PROFILES.key in texts)
+    )
+      text = found;
+    else take();
   };
+  readers.set(key, { look, take });
   onCleanup(onOtherText(key, look));
   /** Only from the first refused write on: no start waits for it. */
   let stopHearing: (() => void) | undefined;
   onCleanup(() => stopHearing?.());
 
   const step = (change: (now: T) => T): Step => {
+    lookAtHeld();
     look();
     const next = change(now);
     const written = write(next);
@@ -134,7 +146,7 @@ export function createStored<T>(
       isChange: next !== now || isHeld(key),
       settle: (isStored) => {
         if (isStored) text = written;
-        else stopHearing ??= onReplaced(key, () => take(readText(key)));
+        else stopHearing ??= onReplaced(key, take);
         show(next);
       },
     };

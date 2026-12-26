@@ -9,6 +9,7 @@ import type { Profile } from "~/lib/model/profile";
 import { lesson, profile, SEMESTER, timetable } from "~/lib/model/testing";
 import { NOTES } from "~/lib/storage";
 import type { Notes } from "~/state/notes";
+import { hearStorage } from "~/state/storage.testing";
 import { NotesPanel } from "./notes-panel";
 import "./popups";
 
@@ -51,7 +52,7 @@ export const stored = () => NOTES.read(localStorage.getItem(NOTES.key));
 /** `flush` is left to the test: changes may come before the last one is shown. */
 export function writeInAnotherTab(text: string) {
   localStorage.setItem(NOTES.key, NOTES.write(text));
-  dispatchEvent(new StorageEvent("storage", { key: NOTES.key }));
+  hearStorage(NOTES.key);
 }
 
 /** Somebody has set larger letters in the browser. */

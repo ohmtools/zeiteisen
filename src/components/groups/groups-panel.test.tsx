@@ -17,6 +17,8 @@ import { changed } from "~/lib/profiles/held";
 import { timetableRenamed } from "~/lib/profiles/steps";
 import { PROFILES } from "~/lib/storage";
 import type { App } from "~/state/app";
+import { hearStorage } from "~/state/storage.testing";
+
 import { GroupsPanel } from "./groups-panel";
 
 beforeEach(() => page.viewport(1440, 900));
@@ -46,7 +48,7 @@ const inAnotherTab = (app: App, change: (profile: Profile) => Profile) => {
     PROFILES.key,
     PROFILES.write(app.profiles.all().map(change)),
   );
-  dispatchEvent(new StorageEvent("storage", { key: PROFILES.key }));
+  hearStorage(PROFILES.key);
   flush();
 };
 const focusIsInPanel = () =>

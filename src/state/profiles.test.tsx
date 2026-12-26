@@ -12,10 +12,11 @@ import {
   renamed,
   undeleted,
 } from "~/lib/profiles/steps";
-import { ACTIVE, PROFILES } from "~/lib/storage";
+import { ACTIVE, NOTES, PROFILES } from "~/lib/storage";
 
 import { createProfiles, type Profiles } from "./profiles";
-import { isRefusing } from "./stored";
+import { createStored, hasUnstored, isRefusing } from "./stored";
+import { hearStorage } from "./storage.testing";
 
 const planOf = (name: string): Profile => {
   const [on, off] = ["MA3", "TM"].map((name) => lesson(name, { group: "2.1" }));
@@ -40,7 +41,7 @@ const stored = () => {
 };
 const asAnotherTab = (profiles: Profile[]) => {
   store(profiles);
-  dispatchEvent(new StorageEvent("storage", { key: PROFILES.key }));
+  hearStorage(PROFILES.key);
   flush();
 };
 
@@ -199,3 +200,44 @@ it.each([PROFILES.key, ACTIVE.key])(
     expect(stored()).toMatchObject({ names: ["B", "B 2"], open: "B" });
   },
 );
+
+it("a new profile that another tab's changes have taken away leaves no name behind as the open one", () => {
+  store([planOf("A"), planOf("B")], "B");
+  const profiles = start();
+  const { setItem } = Storage.prototype;
+  let isFull = true;
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (
+    this: Storage,
+    key,
+    value,
+  ) {
+    if (isFull) throw new Error("full");
+    setItem.call(this, key, value);
+  });
+  profiles.apply(created(planOf("New")));
+  expect(shown(profiles).open).toBe("New");
+
+  isFull = false;
+  asAnotherTab([planOf("A"), planOf("B"), planOf("C")]);
+  const notes = createRoot(() => createStored(NOTES));
+  notes.change(() => "Sheet 3");
+  expect(stored().names).toContain(stored().open);
+});
+
+it("a refused change of a profile stays when another tab only opens another one", () => {
+  store([planOf("A"), planOf("B")], "A");
+  const profiles = start();
+  const { setItem } = Storage.prototype;
+  const full = vi.spyOn(Storage.prototype, "setItem");
+  full.mockImplementation(() => {
+    throw new Error("full");
+  });
+  profiles.apply(created(planOf("New")));
+  full.mockImplementation(setItem);
+  localStorage.setItem(ACTIVE.key, ACTIVE.write("B"));
+  hearStorage(ACTIVE.key);
+  expect(shown(profiles)).toEqual({ names: ["A", "B", "New"], open: "New" });
+  expect(hasUnstored()).toBe(true);
+  createRoot(() => createStored(NOTES)).change(() => "Sheet 4");
+  expect(stored()).toMatchObject({ names: ["A", "B", "New"], open: "New" });
+});

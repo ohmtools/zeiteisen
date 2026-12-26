@@ -14,6 +14,7 @@ import { chooseLanguage } from "./language";
 import { createNotes } from "./notes";
 import { createPlan } from "./plan";
 import { createStored } from "./stored";
+import { hearStorage } from "./storage.testing";
 
 vi.mock("~/lib/ohmtools/toasts", () => ({
   toast: Object.assign(vi.fn(), {
@@ -44,7 +45,7 @@ afterEach(() => {
 
 const asAnotherTab = (text: string) => {
   localStorage.setItem(NOTES.key, NOTES.write(text));
-  dispatchEvent(new StorageEvent("storage", { key: NOTES.key }));
+  hearStorage(NOTES.key);
   flush();
 };
 const stored = () => NOTES.read(localStorage.getItem(NOTES.key));
