@@ -1,0 +1,198 @@
+import { readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { createServer, type ServerResponse } from "node:http";
+import type { AddressInfo } from "node:net";
+import path from "node:path";
+import type { BrowserContext, Page } from "@playwright/test";
+
+import {
+  CATALOG,
+  served,
+  storedEntries,
+  type CatalogFiles,
+  type Stored,
+} from "./data";
+
+const TYPES: Record<string, string> = {
+  ".css": "text/css",
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript",
+  ".json": "application/json",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".webmanifest": "application/manifest+json",
+  ".woff2": "font/woff2",
+  ".zip": "application/zip",
+};
+
+type HeaderRule = { matches: RegExp; headers: [string, string][] };
+
+/** A pattern of the server's configuration, as `/assets/**` or `/{sw.js,catalog/**}` */
+const matcher = (source: string) =>
+  new RegExp(
+    `^${source
+      .replace(/[.+^$()|[\]\\]/g, "\\$&")
+      .replace(/\*\*|\*/g, (stars) => (stars === "**" ? ".*" : "[^/]*"))
+      .replaceAll("{", "(")
+      .replaceAll("}", ")")
+      .replaceAll(",", "|")}$`,
+  );
+
+/** What `static-web-server.toml` sends with which file; a later rule wins */
+const headerRules = (): HeaderRule[] =>
+  readFileSync(
+    path.resolve(import.meta.dirname, "../static-web-server.toml"),
+    "utf8",
+  )
+    .split("[[advanced.headers]]")
+    .slice(1)
+    .map((rule) => ({
+      matches: matcher(/^source = "(.*)"$/m.exec(rule)![1]),
+      headers: [...rule.matchAll(/^([\w-]+) = "(.*)"$/gm)]
+        .filter(([, name]) => name !== "source")
+        // There is no certificate here
+        .map(([, name, value]): [string, string] => [
+          name,
+          value.replace("; upgrade-insecure-requests", ""),
+        ]),
+    }));
+
+export const headersOf = (file: string): Record<string, string> =>
+  Object.fromEntries(
+    headerRules()
+      .filter(({ matches }) => matches.test(file))
+      .flatMap(({ headers }) => headers),
+  );
+
+type Answer = { status: number; type: string | null; body: Buffer };
+
+/** The app at an address of its own, with the headers of its real server and a catalog. All of it may change while it runs. */
+export class Site {
+  /** The address of a running server or the folder of a build */
+  from: string;
+  catalog: CatalogFiles | null = served(CATALOG);
+  /** The server does not answer, as without a network */
+  isDown = false;
+  /** What to add to the end of a file, by its path */
+  added = (_path: string) => "";
+  isMissing = (_path: string) => false;
+  /** Everything it was asked for, by path */
+  readonly requests: string[] = [];
+  #held: ((path: string) => boolean) | undefined;
+  #waiting: (() => void)[] = [];
+  #server = createServer((request, response) => {
+    const { pathname } = new URL(request.url!, "http://here");
+    this.requests.push(pathname);
+    if (this.isDown) return request.socket.destroy();
+    void this.#answer(decodeURIComponent(pathname), response);
+  });
+
+  constructor(from: string) {
+    this.from = from;
+  }
+
+  static async start(from: string) {
+    const site = new Site(from);
+    await new Promise<void>((resolve) =>
+      site.#server.listen(0, "127.0.0.1", resolve),
+    );
+    return site;
+  }
+
+  get origin() {
+    return `http://127.0.0.1:${(this.#server.address() as AddressInfo).port}`;
+  }
+
+  get url() {
+    return `${this.origin}/`;
+  }
+
+  /** Lets what is named wait until `release` */
+  hold(held: (path: string) => boolean) {
+    this.#held = held;
+  }
+
+  release() {
+    this.#held = undefined;
+    for (const go of this.#waiting.splice(0)) go();
+  }
+
+  async #answer(name: string, response: ServerResponse) {
+    if (this.#held?.(name))
+      await new Promise<void>((go) => this.#waiting.push(go));
+    const { status, type, body } = await this.#find(name).catch(() => ({
+      status: 404,
+      type: null,
+      body: Buffer.from("not found"),
+    }));
+    response.writeHead(status, {
+      ...headersOf(name),
+      ...(type && { "content-type": type }),
+    });
+    response.end(
+      status === 200
+        ? Buffer.concat([body, Buffer.from(this.added(name))])
+        : body,
+    );
+  }
+
+  async #find(name: string): Promise<Answer> {
+    if (this.isMissing(name)) throw new Error(`no ${name}`);
+    if (name.startsWith("/catalog/")) {
+      const file = this.catalog?.[name.slice("/catalog/".length)];
+      if (file === undefined) throw new Error(`no ${name}`);
+      return {
+        status: 200,
+        type: TYPES[".json"],
+        body: Buffer.from(JSON.stringify(file)),
+      };
+    }
+    if (URL.canParse(this.from)) {
+      const answer = await fetch(new URL(name, this.from));
+      return {
+        status: answer.status,
+        type: answer.headers.get("content-type"),
+        body: Buffer.from(await answer.arrayBuffer()),
+      };
+    }
+    const file = name.endsWith("/") ? `${name}index.html` : name;
+    return {
+      status: 200,
+      type: TYPES[path.extname(file)] ?? null,
+      body: await readFile(path.join(this.from, path.posix.normalize(file))),
+    };
+  }
+
+  /** The storage of a browser that was here before */
+  async remember(context: BrowserContext, stored: Stored) {
+    await context.setStorageState({
+      cookies: [],
+      origins: [{ origin: this.origin, localStorage: storedEntries(stored) }],
+    });
+  }
+
+  async [Symbol.asyncDispose]() {
+    this.isDown = true;
+    this.release();
+    this.#server.closeAllConnections();
+    await new Promise((resolve) => this.#server.close(resolve));
+  }
+}
+
+/** The app is on the device, for a start without a network. */
+export const isKept = (page: Page) =>
+  page.evaluate(async () => void (await navigator.serviceWorker.ready));
+
+/** Asks the server for a new version, as each start of the app does and later every hour. Without a reload: a worker that is just ready would take over in the middle of it. */
+export const lookForUpdate = (page: Page) =>
+  page.evaluate(
+    async () => void (await (await navigator.serviceWorker.ready).update()),
+  );
+
+/** What browsers write to the console about a server that does not answer */
+export const NO_ANSWER =
+  /interactive-widget|ERR_|Failed to load resource|Load failed|NetworkError|network connection was lost|Could not connect|due to access control checks|service worker/i;
+
+/** All that lies in the storage of the browser */
+export const storage = (page: Page) =>
+  page.evaluate(() => ({ ...localStorage }) as Record<string, string>);
