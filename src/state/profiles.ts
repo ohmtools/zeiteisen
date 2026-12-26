@@ -1,5 +1,12 @@
-import { type Accessor, createMemo, createSignal, untrack } from "solid-js";
+import {
+  type Accessor,
+  createMemo,
+  createSignal,
+  onSettled,
+  untrack,
+} from "solid-js";
 
+import { readText, storeTogether } from "~/lib/device";
 import type { Profile } from "~/lib/model/profile";
 import {
   adopted,
@@ -40,10 +47,17 @@ export interface Profiles {
 }
 
 export function createProfiles(): Profiles {
-  const first = createMemo(() => emptyProfile(text("defaultProfileName")));
-  /** The empty one is stored once something is in it or another one stands beside it. */
+  const first = untrack(() => emptyProfile(text("defaultProfileName")));
   const withFirst = (profiles: Profile[]) =>
-    profiles.length ? profiles : [first()];
+    profiles.length ? profiles : [first];
+  // A new device gets it at once. What cannot be read stays as it is until the first change.
+  onSettled(() => {
+    if (readText(PROFILES.key) === null)
+      storeTogether({
+        [PROFILES.key]: PROFILES.write([first]),
+        [ACTIVE.key]: ACTIVE.write(first.name),
+      });
+  });
 
   // Signals follow later: a second change of the same press builds on this.
   const active = createStored(ACTIVE);

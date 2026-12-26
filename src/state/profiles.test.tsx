@@ -92,14 +92,31 @@ it("opens the stored one, else the first", () => {
   expect(start().open().name).toBe("A");
 });
 
-it("stores the empty profile only once something stands beside it", () => {
+it("a new device gets an empty profile, stored at once", () => {
   const profiles = start();
   const [{ name }] = profiles.all();
-  profiles.choose(name);
-  expect(localStorage.getItem(PROFILES.key)).toBeNull();
+  expect(stored()).toMatchObject({ names: [name], open: name });
   profiles.apply(created(profile("A")));
   expect(shown(profiles)).toEqual({ names: [name, "A"], open: "A" });
   expect(stored()).toMatchObject({ names: [name, "A"], open: "A" });
+});
+
+it("what cannot be read is not written over before the first change", () => {
+  localStorage.setItem(PROFILES.key, "{");
+  const profiles = start();
+  const [{ name }] = profiles.all();
+  profiles.choose(name);
+  expect(localStorage.getItem(PROFILES.key)).toBe("{");
+  profiles.change((one) => ({ ...one, timetables: profile("A").timetables }));
+  expect(stored().names).toEqual([name]);
+});
+
+it("a storage that refuses is no news at the start", () => {
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new Error("denied");
+  });
+  expect(start().all()).toHaveLength(1);
+  expect(isRefusing()).toBe(false);
 });
 
 it("does several things in one press, each on what the one before made", () => {
