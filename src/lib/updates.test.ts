@@ -5,7 +5,8 @@ import { indexOfTimetables } from "./catalog/testing";
 import { lessonsIn } from "./catalog/timetables";
 import { hashOf } from "./model/hash";
 import { storedTimetable, type Timetable } from "./model/profile";
-import { timetablesIn } from "./model/testing";
+import { pressed } from "./groups/picks";
+import { lesson, timetable, timetablesIn } from "./model/testing";
 import { refusing, updated, updateFor } from "./updates";
 
 interface Given {
@@ -41,3 +42,18 @@ it.each(reference<Given, Expected>("model-updates").cases)(
     expect(updateFor(refused, hash, index)).toBeUndefined();
   },
 );
+
+it("an update keeps what is remembered of a group, unless one of its classes is changed", () => {
+  const [a, b] = [true, false].map((isOn, i) => ({
+    lesson: lesson("AB"[i], { group: "2.1" }),
+    isOn,
+  }));
+  const { group } = a.lesson;
+  const off = timetable("T", [], { entries: pressed([a, b], group) });
+  const after = updated(off, [lesson("New"), b.lesson, a.lesson]);
+  expect(pressed(after.entries, group).map(({ isOn }) => isOn)).toEqual([
+    true,
+    false,
+    true,
+  ]);
+});

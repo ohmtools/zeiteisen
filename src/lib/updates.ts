@@ -30,7 +30,9 @@ export function updated(timetable: Timetable, lessons: Lesson[]): Timetable {
     ...timetable,
     entries: lessons.map((lesson, i) => {
       const place = places[i];
-      return { lesson, isOn: place === undefined || before[place].isOn };
+      return place === undefined
+        ? { lesson, isOn: true }
+        : { ...before[place], lesson };
     }),
   };
 }
