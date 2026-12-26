@@ -74,7 +74,7 @@ const Calendar = (props: CalendarProps) => {
               </Show>
               <CalendarPrimitive.CalendarWeekday
                 index={index}
-                class="text-xs font-normal text-muted-foreground"
+                class="text-center text-xs font-normal text-muted-foreground"
               />
             </>
           )}
@@ -86,7 +86,7 @@ const Calendar = (props: CalendarProps) => {
                 <th
                   scope="row"
                   aria-label={`${words().week} ${isoWeek(cell.date)}`}
-                  class="text-xs font-normal text-muted-foreground"
+                  class="text-center text-xs font-normal text-muted-foreground"
                 >
                   {isoWeek(cell.date)}
                 </th>
