@@ -164,8 +164,11 @@ export const test = base.extend<{
         if (!expectedErrors.test(message)) errors.push(message);
       });
       context.on("console", (message) => {
-        if (message.type() === "error" && !expectedErrors.test(message.text()))
-          errors.push(message.text());
+        const text = message.text();
+        const isSolids =
+          message.type() === "warning" && /^\[[A-Z_]+\]/.test(text);
+        if (message.type() === "error" ? !expectedErrors.test(text) : isSolids)
+          errors.push(text);
       });
       await provide();
       expect(errors, "errors in the console").toEqual([]);

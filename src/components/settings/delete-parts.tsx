@@ -1,4 +1,4 @@
-import { createEffect, createMemo, For, Show } from "solid-js";
+import { createEffect, For, Show } from "solid-js";
 
 import { Checkbox } from "~/components/ui/checkbox";
 import { type Part, PARTS } from "~/lib/backup/parts";
@@ -27,20 +27,19 @@ export function DeleteParts(props: {
 }) {
   const isOnline = createOnline();
   const isLocked = (part: Part) => part === "appFiles" && !isOnline();
-  const choose = (part: Part, isChosen: boolean) =>
-    props.onChange(
-      new Set(
-        PARTS.filter((one) =>
-          one === part ? isChosen : props.chosen.has(one),
-        ),
-      ),
+  const changed = (part: Part, isChosen: boolean) =>
+    new Set(
+      PARTS.filter((one) => (one === part ? isChosen : props.chosen.has(one))),
     );
-  const isTooLate = createMemo(
-    () => props.chosen.has("appFiles") && isLocked("appFiles"),
+  createEffect(
+    () =>
+      props.chosen.has("appFiles") && isLocked("appFiles")
+        ? changed("appFiles", false)
+        : undefined,
+    (left) => {
+      if (left) props.onChange(left);
+    },
   );
-  createEffect(isTooLate, (isTooLate) => {
-    if (isTooLate) choose("appFiles", false);
-  });
   return (
     <>
       <ul class="min-h-48 divide-y overflow-y-auto">
@@ -53,7 +52,7 @@ export function DeleteParts(props: {
                   checked={props.chosen.has(part)}
                   disabled={isLocked(part)}
                   onCheckedChange={(isChosen) =>
-                    choose(part, isChosen === true)
+                    props.onChange(changed(part, isChosen === true))
                   }
                 />
                 <span class="min-w-0">
