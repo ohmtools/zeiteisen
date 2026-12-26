@@ -7,7 +7,7 @@ import {
   type Sources,
   SourcesSchema,
 } from "~/lib/model/catalog";
-import { filledText, read, record } from "~/lib/model/checks";
+import { filledText, parsed, read, record } from "~/lib/model/checks";
 import {
   type DegreeProgram,
   DegreeProgramsSchema,
@@ -50,6 +50,25 @@ const NAMES = Object.keys(FORMS) as (keyof Backup)[];
 const writtenPart = <Name extends keyof Backup>(backup: Backup, name: Name) =>
   FORMS[name].write(backup[name]);
 
+/** The text under a key of the storage. `null`: nothing is there. */
+type TextOf = (key: string) => string | null;
+
+const partIn = <Name extends keyof Backup>(textOf: TextOf, name: Name) =>
+  FORMS[name].read(textOf(FORMS[name].key));
+
+/** What the app reads in the storage */
+export const backupIn = (textOf: TextOf): Backup => ({
+  profiles: partIn(textOf, "profiles"),
+  active: partIn(textOf, "active"),
+  dates: partIn(textOf, "dates"),
+  locations: partIn(textOf, "locations"),
+  degrees: partIn(textOf, "degrees"),
+  sources: partIn(textOf, "sources"),
+  catalogMode: partIn(textOf, "catalogMode"),
+  catalogUrl: partIn(textOf, "catalogUrl"),
+  notes: partIn(textOf, "notes"),
+});
+
 /** What the storage holds once the backup is restored, by key */
 export const textsOf = (backup: Backup): Record<string, string> =>
   Object.fromEntries(
@@ -57,17 +76,26 @@ export const textsOf = (backup: Backup): Record<string, string> =>
   );
 
 /** [format] The text of the file */
-export const writtenBackup = (backup: Backup) =>
+const written = (valueOf: (name: keyof Backup) => unknown) =>
   JSON.stringify(
-    {
-      v: 1,
-      ...Object.fromEntries(
-        NAMES.map((name) => [name, JSON.parse(writtenPart(backup, name))]),
-      ),
-    },
+    { v: 1, ...Object.fromEntries(NAMES.map((name) => [name, valueOf(name)])) },
     null,
     2,
   );
+
+export const writtenBackup = (backup: Backup) =>
+  written((name) => JSON.parse(writtenPart(backup, name)));
+
+/** With all that lies there, also what the app cannot read: such a file saves the data, but may not be restored. */
+export const rawBackup = (textOf: TextOf) => {
+  const nothing = backupIn(() => null);
+  return written((name) => {
+    const text = textOf(FORMS[name].key);
+    if (text === null) return JSON.parse(writtenPart(nothing, name));
+    const value = parsed(text);
+    return value === undefined ? text : value;
+  });
+};
 
 const isEachNameOnce = (named: { name: string }[]) =>
   eachNameOnce(named).length === named.length;

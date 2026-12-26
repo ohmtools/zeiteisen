@@ -28,7 +28,11 @@ export const day = v.pipe(v.string(), v.check(isDay, "wrongDate"));
 export const both = record({ de: filledText, en: filledText });
 
 function isAddress(text: string) {
-  return /^https?:\/\//i.test(text) && URL.canParse(text);
+  try {
+    return /^https?:\/\//i.test(text) && Boolean(new URL(text));
+  } catch {
+    return false;
+  }
 }
 
 /** Kept as written, but for what a browser leaves out */
