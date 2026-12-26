@@ -49,10 +49,14 @@ export function mondayOf(day: Day): Day {
 /** ISO 8601: week 1 holds the year's first Thursday. */
 export const isoWeekOf = (day: Day) => dateOf(day).weekOfYear!;
 
+/** Without Temporal: where that is what does not come, a backup can still be saved. */
 export function momentNow(): Moment {
-  const now = Temporal.Now.plainDateTimeISO();
+  const now = new Date();
+  const [month, date] = [now.getMonth() + 1, now.getDate()].map((part) =>
+    String(part).padStart(2, "0"),
+  );
   return {
-    day: now.toPlainDate().toString(),
-    minutes: now.hour * 60 + now.minute,
+    day: `${now.getFullYear()}-${month}-${date}`,
+    minutes: now.getHours() * 60 + now.getMinutes(),
   };
 }

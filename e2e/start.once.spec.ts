@@ -447,6 +447,28 @@ test.describe("an app that cannot start", () => {
     expect(await app.stored("tt.profiles.v1")).toContain("Plan A");
   });
 
+  test("saves a backup also where the stand-in for `Temporal` is what does not come", async ({
+    app,
+    page,
+    baseURL,
+  }) => {
+    await using site = await Site.start(baseURL!);
+    await site.remember(page.context(), PLAN);
+    const html = await (await fetch(site.url)).text();
+    const [, file] = /data-temporal="([^"]+)"/.exec(html)!;
+    site.isMissing = (path) => path === file;
+    await page.addInitScript(() => {
+      delete (globalThis as { Temporal?: unknown }).Temporal;
+    });
+    await page.goto(site.url);
+    await expect(page.getByText("Etwas ist schiefgelaufen")).toBeVisible();
+    const { name, text } = await app.download(
+      app.button("Sicherung speichern"),
+    );
+    expect(name).toMatch(/^zeiteisen-\d{4}-\d\d-\d\d\.backup$/);
+    expect(JSON.parse(text)).toMatchObject({ profiles: [{ name: "Plan A" }] });
+  });
+
   test("says so if the browser refuses to delete, and all of it stays", async ({
     app,
     page,
