@@ -90,7 +90,11 @@ export function AddHere(props: {
         </Button>
       </div>
       <Show when={refused().length > 0}>
-        <div role="alert" ref={(div) => void (reasons = div)}>
+        <div
+          role="alert"
+          ref={(div) => void (reasons = div)}
+          class="scroll-mb-4"
+        >
           <ul class="flex flex-col gap-2 text-sm wrap-anywhere text-destructive">
             <For each={refused()}>
               {({ text, details }) => (
