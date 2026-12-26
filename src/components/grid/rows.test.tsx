@@ -56,6 +56,7 @@ it("an all-day event shows its title alone, its days are for the screen reader",
 it.each([
   { width: 360, height: 740 },
   { width: 844, height: 390 },
+  { width: 568, height: 320 },
 ])(
   "a long name breaks inside the card at $width × $height, and its button is in reach",
   async (size) => {

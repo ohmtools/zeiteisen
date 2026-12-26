@@ -85,6 +85,22 @@ describe("only what changes is drawn anew", () => {
     );
   });
 
+  it("the rings go with a class that leaves under a resting mouse", async () => {
+    const app = await open([
+      lesson("PHY", { group: "2.1", rhythm: "U" }),
+      lesson("PHY", { group: "2.2", column: "tuesday" }),
+    ]);
+    const isRinged = () => block("PHY").className.includes("ring-1");
+    block("PHY").dispatchEvent(
+      new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" }),
+    );
+    flush();
+    expect(isRinged()).toBe(true);
+    app.plan.goTo({ week: "2026-10-26" });
+    flush();
+    expect(isRinged()).toBe(false);
+  });
+
   it("another week keeps its columns, and the classes that are in both", async () => {
     const app = await open(WEEK);
     const [physics, column] = [

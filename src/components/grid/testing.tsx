@@ -26,6 +26,13 @@ export const onWednesday = () => {
   afterEach(() => vi.useRealTimers());
 };
 
+/** Text has another width in the font that is still on its way. */
+const drawn = async () => {
+  await frames();
+  await document.fonts.ready;
+  await frames();
+};
+
 export const frames = () =>
   new Promise((shown) =>
     requestAnimationFrame(() => requestAnimationFrame(shown)),
@@ -83,7 +90,7 @@ export async function open(
       </AppContext>
     );
   });
-  await frames();
+  await drawn();
   return app;
 }
 
@@ -109,7 +116,7 @@ export async function openWhole(
       </AppContext>
     );
   });
-  await frames();
+  await drawn();
   return app;
 }
 

@@ -42,13 +42,14 @@ export function FirstTabs<Value extends string>(props: {
     const tabs = list.querySelectorAll<HTMLElement>("[role=tab]");
     tabs[props.values.indexOf(picked)].focus();
   }
+  // Classes as text: Solid adds those of a list one by one, which the first picture would wait for.
   return (
     <div
       ref={list}
       role="tablist"
       aria-label={props.name}
       onKeyDown={onKeyDown}
-      class={["isolate", props.class]}
+      class={`isolate ${props.class}`}
     >
       <For each={props.values}>
         {(value) => {
@@ -60,14 +61,11 @@ export function FirstTabs<Value extends string>(props: {
               aria-selected={isPicked() ? "true" : "false"}
               tabindex={isPicked() ? 0 : -1}
               onClick={() => props.onPick(value)}
-              class={["relative select-none", props.tabClass]}
+              class={`relative select-none ${props.tabClass}`}
             >
               <span
                 aria-hidden="true"
-                class={[
-                  "absolute inset-0 -z-10",
-                  isPicked() && props.markClass,
-                ]}
+                class={`absolute inset-0 -z-10 ${isPicked() ? props.markClass : ""}`}
               />
               {props.children(value)}
             </button>

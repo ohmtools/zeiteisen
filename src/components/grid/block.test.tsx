@@ -69,6 +69,16 @@ it("a room wider than its block runs out on both sides alike and is not cut", as
   expect(text.x + text.width / 2).toBeCloseTo(x + width / 2, 0);
 });
 
+it("the kinds give way in a narrow block, the group is not cut", async () => {
+  const crowded = lesson("ELT", { kinds: ["SU", "Ue", "Pr"], group: "12.10" });
+  await open([crowded, lesson("PHY")], TABLET);
+  const [kinds, group] = block("ELT").querySelectorAll(".text-block-kind > *");
+  expect(group.textContent).toBe(" · 12.10");
+  await expectWhole("ELT", " · 12.10");
+  expect(group.scrollWidth).toBeLessThanOrEqual(group.clientWidth);
+  expect(kinds.scrollWidth).toBeGreaterThan(kinds.clientWidth);
+});
+
 it("a word wider than its block ends in “…”, the others stand on their own lines", async () => {
   await open(
     [lesson("Regelungstechnik und Mess Technik"), lesson("PHY")],

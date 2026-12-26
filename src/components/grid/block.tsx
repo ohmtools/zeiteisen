@@ -31,6 +31,9 @@ const detailsOf = ({ meetings }: Block<Meeting>) => ({
   picked: meetings.length === 1 ? meetings[0] : null,
 });
 
+const BLOCK =
+  "flex flex-col items-center overflow-y-clip rounded-sm border px-[3px] py-1 text-center text-xs leading-4 select-none [-webkit-tap-highlight-color:transparent] transition-[opacity,scale] duration-200 hover:brightness-97 focus-visible:ring-2 focus-visible:ring-ring active:scale-97 dark:hover:brightness-125";
+
 /** One class or several that share a lane, as a button at its hours; under "Sonstige" in the list */
 export function BlockButton(props: {
   block: Block<Meeting>;
@@ -59,6 +62,21 @@ export function BlockButton(props: {
     return linesIn(Math.max(end - start, SHORTEST), hour, rem);
   });
 
+  // Text like `BLOCK`: Solid adds the classes of a list one by one, which the first picture would wait for.
+  const look = () =>
+    [
+      isOther() ? "relative" : "absolute",
+      isCollected()
+        ? "border-dashed border-muted-foreground/50 bg-surface"
+        : KIND_COLOURS[colourOf(first().lesson.kinds)],
+      isOpen()
+        ? "outline-2 -outline-offset-1 outline-foreground"
+        : "outline-none",
+      isLit() ? "z-3 ring-2 ring-foreground" : "z-2",
+      isRinged() && !isLit() ? "ring-1 ring-foreground/40" : "",
+      isDimmed() ? "opacity-30" : "",
+    ].join(" ");
+
   return (
     <button
       type="button"
@@ -68,23 +86,7 @@ export function BlockButton(props: {
       aria-expanded={isOpen() ? "true" : "false"}
       onClick={(event) => grid.press(detailsOf(props.block), event)}
       style={isOther() ? undefined : placeOf(props.block)}
-      class={[
-        "flex flex-col items-center overflow-y-clip rounded-sm border px-[3px] py-1 text-center text-xs leading-4 select-none [-webkit-tap-highlight-color:transparent]",
-        "transition-[opacity,scale] duration-200 hover:brightness-97 focus-visible:ring-2 focus-visible:ring-ring active:scale-97 dark:hover:brightness-125",
-        isOther() ? "relative" : "absolute",
-        isCollected()
-          ? "border-dashed border-muted-foreground/50 bg-surface"
-          : KIND_COLOURS[colourOf(first().lesson.kinds)],
-        {
-          "outline-2 -outline-offset-1 outline-foreground": isOpen(),
-          "outline-none": !isOpen(),
-          "ring-1 ring-foreground/40": isRinged() && !isLit(),
-          "ring-2 ring-foreground": isLit(),
-          "z-2": !isLit(),
-          "z-3": isLit(),
-          "opacity-30": isDimmed(),
-        },
-      ]}
+      class={`${BLOCK} ${look()}`}
     >
       <Show when={isMarked()}>
         <StickyNote
