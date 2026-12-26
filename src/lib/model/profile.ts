@@ -48,12 +48,13 @@ const storedEntries = (entries: Entry[]) => ({
   extra: entries.map(({ isOn }) => ({ enabled: isOn })),
 });
 
+/** [format] What a file with a profile says of a timetable */
+export const sharedFields = { name: filledText, origin, subjects: entries };
+
 const timetable = v.pipe(
   record({
-    name: filledText,
-    origin,
+    ...sharedFields,
     rejected: v.optional(v.array(v.string()), () => []),
-    subjects: entries,
   }),
   v.transform(({ subjects, ...rest }): Timetable => ({
     ...rest,

@@ -68,13 +68,16 @@ function reasonOf(issue: Issue): Omit<Problem, "at"> {
   }
 }
 
-/** The JSON of a file. `otherForm` is what is said where it holds something else. */
+/** The JSON of a file, which may begin with a byte order mark. `undefined`: it is none. */
+export const jsonIn = (text: string) => parsed(text.replace(/^\uFEFF/, ""));
+
+/** `otherForm`: what is said of a file that holds something else */
 export function readJson<T>(
   text: string,
   schema: v.GenericSchema<unknown, T>,
   otherForm: TextKey,
 ): Reading<T> {
-  const json = parsed(text.replace(/^\uFEFF/, ""));
+  const json = jsonIn(text);
   if (json === undefined) return refused("fileUnreadable");
   const { success, output, issues } = v.safeParse(schema, json);
   return success
