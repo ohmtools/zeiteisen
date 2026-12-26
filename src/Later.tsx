@@ -13,7 +13,7 @@ import { createLater, LaterContext } from "~/state/later";
  */
 export default function Later() {
   const app = useApp();
-  const later = createLater();
+  const later = createLater(app);
   onSettled(() => app.setLater(later));
   return (
     <LaterContext value={later}>

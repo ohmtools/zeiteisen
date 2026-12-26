@@ -1,10 +1,12 @@
 import type {
   Catalog,
+  CatalogFile,
   CatalogIndex,
   CatalogMode,
   Sources,
 } from "~/lib/model/catalog";
 import { read } from "~/lib/model/checks";
+import { hashOfRaw } from "~/lib/model/hash";
 import { type Semester, SemesterSchema } from "~/lib/model/semester";
 import { firstOf } from "./entries";
 
@@ -22,13 +24,16 @@ export function wantedDates(
   return datesManual || isThere ? undefined : file;
 }
 
-/** The dates that the index announces, if the copy is just these and can be read */
+/** What came for this entry, if it is just that and can be read */
+export const datesFrom = (json: unknown, { hash }: CatalogFile) =>
+  json !== undefined && hashOfRaw(json) === hash
+    ? read(SemesterSchema, json)
+    : undefined;
+
+/** The dates that the index announces, if they are among the copies */
 export function datesIn({ index, files }: Catalog): Semester | undefined {
   const file = firstOf("dates", index);
-  const copy = file && files[file.path];
-  return copy?.hash === file?.hash
-    ? read(SemesterSchema, copy?.data)
-    : undefined;
+  return file && datesFrom(files[file.path]?.data, file);
 }
 
 /** Whether dates of the catalog became others that it has. The first ones are no news. */

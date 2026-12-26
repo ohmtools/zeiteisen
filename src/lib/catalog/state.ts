@@ -9,6 +9,9 @@ export interface Setting {
   url: string | null;
 }
 
+export const isSameSetting = (one: Setting, other: Setting) =>
+  one.mode === other.mode && one.url === other.url;
+
 /** Whether a change takes away what the old catalog brought */
 export const dropsCatalog = (before: Setting, after: Setting) =>
   before.url !== after.url ||
