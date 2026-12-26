@@ -33,6 +33,11 @@ const isMarked = (page: Page) =>
     // It is being loaded.
     .catch(() => false);
 
+const isWaiting = (page: Page) =>
+  page.evaluate(
+    async () => !!(await navigator.serviceWorker.getRegistration())?.waiting,
+  );
+
 let version = 0;
 function publish(site: Site) {
   version += 1;
@@ -188,5 +193,38 @@ test.describe("a second tab", () => {
       other.button("Profil für Änderungen entsperren"),
     ).toBeVisible();
     expect(await isMarked(other.page)).toBe(true);
+  });
+});
+
+test.describe("a version that does not even start", () => {
+  test.use({ expectedErrors: /./ });
+
+  test("lets the next one in", async ({ page, context, baseURL }) => {
+    await using site = await Site.start(baseURL!);
+    await installed(site, page);
+    await page.evaluate(async () => {
+      const script = document.querySelector<HTMLScriptElement>(
+        "script[type=module]",
+      )!.src;
+      const headers = { "content-type": "text/javascript" };
+      for (const name of await caches.keys()) {
+        const cache = await caches.open(name);
+        if (await cache.match(script))
+          await cache.put(
+            script,
+            new Response("throw new Error()", { headers }),
+          );
+      }
+    });
+    publish(site);
+    await lookForUpdate(page);
+    await expect.poll(() => isWaiting(page)).toBe(true);
+    // While the tab before is open, nothing lets it in by itself.
+    const other = await context.newPage();
+    await other.goto(site.url);
+    await expect(other.getByRole("main")).toContainText(
+      "Zeiteisen startet nicht.",
+    );
+    await expect.poll(() => isWaiting(other)).toBe(false);
   });
 });

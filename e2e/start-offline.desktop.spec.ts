@@ -81,7 +81,9 @@ test("all of it comes from the app's own store, not from what the browser happen
   await showsPlan(app);
   await expect(page.getByText("Blatt 3")).toBeVisible();
   expect(
-    await page.evaluate(() => document.fonts.check("16px Geist Variable")),
+    await page.evaluate(() =>
+      document.fonts.check("16px Geist Variable", "Plan"),
+    ),
   ).toBe(true);
 });
 

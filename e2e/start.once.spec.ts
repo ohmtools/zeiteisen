@@ -11,6 +11,7 @@ import {
   type Stored,
 } from "./data";
 import { refuse } from "./data-tools";
+import { Site } from "./start";
 
 test.use(WITHOUT_MOTION);
 
@@ -449,6 +450,37 @@ test.describe("an app that cannot start", () => {
     await loaded;
     expect(await app.stored("tt.notes.v1")).toBeNull();
     expect(await app.stored("tt.profiles.v1")).toContain("Plan A");
+  });
+
+  const isScript = (path: string) => /^\/assets\/.*entry.*\.js$/.test(path);
+  const SAYS =
+    "Zeiteisen startet nicht.Zeiteisen does not start.Neu laden · Reload";
+
+  test("the page itself says so if the app's script does not come, and loads it again", async ({
+    app,
+    page,
+    baseURL,
+  }) => {
+    await using site = await Site.start(baseURL!);
+    await site.remember(page.context(), PLAN);
+    site.isMissing = isScript;
+    // What stands behind the `#` may be a link: the page has to keep it.
+    await page.goto(`${site.url}#anything`);
+    await expect(page.getByRole("main")).toHaveText(SAYS);
+    site.isMissing = () => false;
+    await app.button("Neu laden · Reload").click();
+    await expect(app.block("MA3 SU")).toBeVisible();
+    await expect(page.getByRole("main")).toHaveCount(1);
+  });
+
+  test("the page itself says so if the app's script breaks", async ({
+    page,
+    baseURL,
+  }) => {
+    await using site = await Site.start(baseURL!);
+    site.added = (path) => (isScript(path) ? "\n)no script(" : "");
+    await page.goto(site.url);
+    await expect(page.getByRole("main")).toHaveText(SAYS);
   });
 });
 
