@@ -2,8 +2,9 @@ import { cleanup } from "@solidjs/testing-library";
 import { expect, it } from "vitest";
 import { page } from "vitest/browser";
 
+import { onWednesday } from "~/components/testing";
 import { lesson } from "~/lib/model/testing";
-import { block, onWednesday, open } from "./testing";
+import { block, open } from "./testing";
 
 onWednesday();
 

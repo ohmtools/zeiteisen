@@ -1,8 +1,11 @@
+import { createMediaQuery } from "@solid-primitives/media";
+
 import type { PopupProps } from "~/components/late-popup";
 import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import { Button } from "~/components/ui/button";
 import { Calendar } from "~/components/ui/calendar";
 import { type Day, mondayOf } from "~/lib/days";
+import { QUERIES } from "~/lib/ohmtools/steps";
 import details from "~/lib/texts/details.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
@@ -12,6 +15,7 @@ const text = textsOf(details);
 /** The calendar at the button that names the week */
 export function WeekPicker(props: PopupProps<"calendar">) {
   const { open, plan, now } = useApp();
+  const isShort = createMediaQuery(QUERIES.short);
   const thisWeek = () => mondayOf(now().day);
   const goTo = (day: Day) => {
     if (!props.isOpen) return;
@@ -31,6 +35,7 @@ export function WeekPicker(props: PopupProps<"calendar">) {
       onOpenChange={(isOpen) => !isOpen && open.hide()}
       anchor={props.popup.anchor}
       title={text("pickWeek")}
+      side={isShort() ? "right" : "bottom"}
     >
       <Calendar
         class="p-0"

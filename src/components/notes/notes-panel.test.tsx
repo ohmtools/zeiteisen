@@ -3,14 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import { captureArtifact } from "../../../test/capture";
-import {
-  face as text,
-  frames,
-  onWednesday,
-  openNotes,
-  stored,
-  writeInAnotherTab,
-} from "./testing";
+import { frames, onWednesday } from "~/components/testing";
+import { face as text, openNotes, stored, writeInAnotherTab } from "./testing";
 
 /** Every tenth line is a heading, a task or has a link to a class. */
 const lines = (count: number) =>

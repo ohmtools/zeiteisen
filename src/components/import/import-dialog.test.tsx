@@ -1,22 +1,18 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
-import {
-  classIn,
-  profileOf,
-  renderApp,
-  timetableOf,
-} from "~/components/groups/testing";
+import "~/components/late-parts.testing";
+import { renderApp } from "~/components/testing";
+import { lesson, profile, timetable } from "~/lib/model/testing";
 import { timetableFile } from "~/lib/files/saved";
 import { linkOf } from "~/lib/links/writing";
 import { PROFILES } from "~/lib/storage";
 import { byAnotherTab, createServer } from "~/state/catalog.testing";
-import { useLater } from "~/state/later";
 import { ImportPopup } from "./import-popup";
 
 const PATH = "timetables/BEI3.timetable";
-const LINKED = timetableOf("BEI3", [classIn()]);
-const LINK = linkOf(profileOf("", [LINKED]), "https://zeiteisen.example.org/");
+const LINKED = timetable("BEI3", [lesson("MA3")]);
+const LINK = linkOf(profile("", [LINKED]), "https://zeiteisen.example.org/");
 
 const dialog = page.getByRole("dialog", { name: "Profil importieren" });
 const confirm = dialog.getByRole("button", { name: "Importieren" });
@@ -32,12 +28,8 @@ async function open() {
     [PATH]: JSON.parse(timetableFile(LINKED).text),
   });
   server.hold(PATH);
-  let later!: ReturnType<typeof useLater>;
-  const app = renderApp([profileOf("Vorher")], () => {
-    later = useLater();
-    return <ImportPopup />;
-  });
-  later.catalog.change({ mode: "auto" });
+  const app = renderApp({ profiles: [profile("Vorher")] }, ImportPopup);
+  app.later()!.catalog.change({ mode: "auto" });
   app.open.show({ kind: "import", link: LINK });
   await expect.element(dialog).toBeVisible();
   return { app, server };
@@ -68,7 +60,7 @@ function pick(...files: { name: string; text: string }[]) {
 }
 
 it("a refused profile file is said at its button, the link stays as good as it was", async () => {
-  const app = renderApp([profileOf("Vorher")], () => <ImportPopup />);
+  const app = renderApp({ profiles: [profile("Vorher")] }, ImportPopup);
   app.open.show({ kind: "import" });
   pick({ name: "Kaputt.profile", text: "{" });
   const choose = dialog.getByRole("button", { name: "Profildatei wählen…" });
@@ -124,7 +116,7 @@ it("offline it says once that more may be online", async () => {
 
 it("a name that another tab takes at the last moment is refused, and the dialog stays", async () => {
   const { app, server } = await start();
-  byAnotherTab(PROFILES, [profileOf("Vorher"), profileOf("Mias Plan")])();
+  byAnotherTab(PROFILES, [profile("Vorher"), profile("Mias Plan")])();
   await server.letGo();
   await expect
     .element(

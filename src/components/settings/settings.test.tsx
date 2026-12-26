@@ -2,11 +2,12 @@ import { flush } from "solid-js";
 import { beforeEach, expect, it } from "vitest";
 import { page } from "vitest/browser";
 
+import { renderApp } from "~/components/testing";
 import { backupIn } from "~/lib/files/backup";
-import { CATALOG_MODE, CATALOG_URL, DEGREES } from "~/lib/storage";
+import { CATALOG_URL, DEGREES } from "~/lib/storage";
 import { createServer, refuse } from "~/state/catalog.testing";
 import { chooseLanguage } from "~/state/language";
-import { renderSettings } from "./testing";
+import { Settings } from "./settings";
 
 const button = (name: string | RegExp) =>
   page.getByRole("button", { name, exact: true });
@@ -14,12 +15,14 @@ const dialog = (name: string) => page.getByRole("dialog", { name });
 
 beforeEach(() => page.viewport(1200, 800));
 
+const start = (texts: Record<string, string> = {}) =>
+  renderApp({ texts }, Settings);
 const programs = (...names: string[]) => ({
   [DEGREES.key]: DEGREES.write(names.map((name) => ({ name, modules: [] }))),
 });
 
 it("the second press on “Alle entfernen”, while the dialog moves out, says nothing more", async () => {
-  const { app } = renderSettings(programs("B-X", "B-Y"));
+  const app = start(programs("B-X", "B-Y"));
   app.open.settings.show("ownFiles");
   await button("Eigene Studiengänge entfernen…").click();
   const all = button("Alle entfernen");
@@ -34,7 +37,7 @@ it("the second press on “Alle entfernen”, while the dialog moves out, says n
 });
 
 it("a backup that is refused is refused once, also after a double press", async () => {
-  const { app } = renderSettings({});
+  const app = start();
   const backup = backupIn(() => null);
   app.open.show({ kind: "loadBackup", backup });
   const load = button("Laden und ersetzen");
@@ -51,7 +54,7 @@ it("a backup that is refused is refused once, also after a double press", async 
 
 it("an address of a catalog that could be stored once and does not do any more is refused at its field", async () => {
   const address = "https://example.org/catalog/?token=1";
-  const { app } = renderSettings({
+  const app = start({
     [CATALOG_URL.key]: CATALOG_URL.write(address),
   });
   app.open.settings.show("catalog");
@@ -67,7 +70,7 @@ it("an address of a catalog that could be stored once and does not do any more i
 });
 
 it("a name that does not do for a degree program is spoken", async () => {
-  const { app } = renderSettings({});
+  const app = start();
   app.open.show({
     kind: "degreeProgramNames",
     files: [{ name: "B-X", modules: [] }],
@@ -89,7 +92,7 @@ it.each([
   "the last own degree program leaves the focus to the row that loads new ones on %s",
   async (_, width) => {
     await page.viewport(width, 800);
-    const { app } = renderSettings(programs("B-X"));
+    const app = start(programs("B-X"));
     app.open.settings.show("ownFiles");
     await button("Eigene Studiengänge entfernen…").click();
     await button("B-X entfernen").click();
@@ -103,15 +106,12 @@ it("says once what the catalog has anew, also when the language changes then", a
     "locations.json": { locations: [{ code: "KA", name }] },
   });
   const server = createServer(places("Kesslerplatz"));
-  const { app, later } = renderSettings({
-    [CATALOG_MODE.key]: CATALOG_MODE.write("auto"),
-  });
-  later.catalog.ask();
-  await expect
-    .poll(() => later.catalog.locations()[0]?.name)
-    .toBe("Kesslerplatz");
+  const app = renderApp({ mode: "auto" }, Settings);
+  const { catalog } = app.later()!;
+  catalog.ask();
+  await expect.poll(() => catalog.locations()[0]?.name).toBe("Kesslerplatz");
   server.serve(places("Keßlerplatz"));
-  later.catalog.ask();
+  catalog.ask();
   const news = page.getByText(/aus dem Katalog aktualisiert|from the catalog/);
   await expect.element(news).toBeVisible();
   app.open.settings.show("general");

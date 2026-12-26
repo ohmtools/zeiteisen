@@ -4,7 +4,8 @@ import { page, userEvent } from "vitest/browser";
 
 import type { Lesson } from "~/lib/model/lesson";
 import type { Profile } from "~/lib/model/profile";
-import { lesson, profile, renderDialogs, seenBy, timetable } from "./testing";
+import { lesson, profile, timetable } from "~/lib/model/testing";
+import { renderDialogs, seenBy } from "./testing";
 
 const form = page.getByRole("dialog", {
   name: /^(Fach hinzufügen|Termin bearbeiten)$/,
@@ -34,7 +35,7 @@ const closed = () => expect.element(form).not.toBeInTheDocument();
 
 it("a class is written and stored at the end", async () => {
   const { stored, onStored } = await open(
-    profile([timetable("Mine", [lesson("MA3")])]),
+    profile("Plan A", [timetable("Mine", [lesson("MA3")])]),
   );
   await field("Fach").fill("PHY");
   await button("08:00-09:30").click();
@@ -47,7 +48,7 @@ it("a class is written and stored at the end", async () => {
 
 it("an edited class keeps its place, and its opener hears of it", async () => {
   const PHY = lesson("PHY");
-  const given = profile([timetable("Mine", [lesson("MA3"), PHY])]);
+  const given = profile("Plan A", [timetable("Mine", [lesson("MA3"), PHY])]);
   const { stored, onStored } = await open(given, { place: 1, lesson: PHY });
   await expect.element(button("Speichern")).toBeDisabled();
   await field("Fach").fill("CHE");
@@ -59,10 +60,13 @@ it("an edited class keeps its place, and its opener hears of it", async () => {
 
 it("a deleted class is told to its opener, too", async () => {
   const MA3 = lesson("MA3");
-  const { stored, onStored } = await open(profile([timetable("Mine", [MA3])]), {
-    place: 0,
-    lesson: MA3,
-  });
+  const { stored, onStored } = await open(
+    profile("Plan A", [timetable("Mine", [MA3])]),
+    {
+      place: 0,
+      lesson: MA3,
+    },
+  );
   await button("Termin löschen").click();
   await closed();
   expect(stored()).toEqual([]);
@@ -70,7 +74,7 @@ it("a deleted class is told to its opener, too", async () => {
 });
 
 it("a refused press leads to the first field that is wrong", async () => {
-  await open(profile([timetable("Mine", [])]));
+  await open(profile("Plan A", [timetable("Mine", [])]));
   await field("Notiz").fill("a',b");
   const press = () => button("Hinzufügen").click();
   await press();
@@ -100,7 +104,10 @@ it("a date that is half typed keeps what stands there", async () => {
       ],
     },
   });
-  await open(profile([timetable("Mine", [SEM])]), { place: 0, lesson: SEM });
+  await open(profile("Plan A", [timetable("Mine", [SEM])]), {
+    place: 0,
+    lesson: SEM,
+  });
   const date = field("Datum");
   await date.click({ position: { x: 14, y: 18 } });
   await userEvent.keyboard("{Backspace}");
@@ -111,7 +118,7 @@ it("a date that is half typed keeps what stands there", async () => {
 
 it("the first date is the device's day", async () => {
   vi.setSystemTime(new Date(2026, 9, 21, 23, 30));
-  await open(profile([timetable("Mine", [])]));
+  await open(profile("Plan A", [timetable("Mine", [])]));
   await field("Wiederholung").click();
   await page.getByRole("option", { name: "An einzelnen Terminen" }).click();
   await button("Termin hinzufügen").click();
@@ -122,7 +129,7 @@ it("the first date is the device's day", async () => {
 const TWINS = [lesson("MA3"), lesson("MA3")];
 
 it("a second press while the form closes adds and deletes nothing more", async () => {
-  const added = await open(profile([timetable("Mine", [])]));
+  const added = await open(profile("Plan A", [timetable("Mine", [])]));
   await field("Fach").fill("PHY");
   await button("08:00-09:30").click();
   await button("Hinzufügen").dblClick();
@@ -130,7 +137,7 @@ it("a second press while the form closes adds and deletes nothing more", async (
   expect(added.stored()).toHaveLength(1);
   cleanup();
 
-  const deleted = await open(profile([timetable("Mine", TWINS)]), {
+  const deleted = await open(profile("Plan A", [timetable("Mine", TWINS)]), {
     place: 0,
     lesson: TWINS[0],
   });
@@ -140,7 +147,7 @@ it("a second press while the form closes adds and deletes nothing more", async (
 });
 
 it("while it closes, what was just added is not called there already", async () => {
-  await open(profile([timetable("Mine", [])]));
+  await open(profile("Plan A", [timetable("Mine", [])]));
   await field("Fach").fill("PHY");
   await button("08:00-09:30").click();
   const alerts = seenBy(
@@ -152,7 +159,7 @@ it("while it closes, what was just added is not called there already", async () 
 });
 
 it("the end follows a start that is typed through other times", async () => {
-  await open(profile([timetable("Mine", [])]));
+  await open(profile("Plan A", [timetable("Mine", [])]));
   for (const time of ["09:45", "08:45", "08:00"])
     await field("Beginn").fill(time);
   await expect.element(field("Ende")).toHaveValue("09:30");
@@ -160,7 +167,7 @@ it("the end follows a start that is typed through other times", async () => {
 
 describe("a timetable from the catalog", () => {
   const MA3 = lesson("MA3");
-  const given = profile([
+  const given = profile("Plan A", [
     timetable("Mine", [MA3], {
       origin: { kind: "catalog", path: "EI/BEI3.timetable" },
     }),

@@ -1,30 +1,15 @@
 import { render } from "@solidjs/testing-library";
-import { onSettled } from "solid-js";
-import { afterEach, beforeEach, expect, vi } from "vitest";
+import { expect } from "vitest";
 import { page } from "vitest/browser";
 
-import { AppShell } from "~/components/ohmtools/app-shell";
-import { timetable } from "~/lib/model/testing";
+import { frames, renderApp, store, type Stored } from "~/components/testing";
 import type { Lesson } from "~/lib/model/lesson";
 import type { SemesterEvent } from "~/lib/model/semester";
-import { emptyProfile } from "~/lib/profiles/held";
-import { CATALOG_MODE, DATES, NOTES, PROFILES } from "~/lib/storage";
+import { profile, SEMESTER, timetable } from "~/lib/model/testing";
 import { type App, AppContext, createApp } from "~/state/app";
-import { chooseLanguage } from "~/state/language";
-import { createLater, LaterContext } from "~/state/later";
 import { Grid } from "./grid";
 import { LateGrid } from "./late";
 import { shownBlocks } from "./shown-blocks";
-
-/** A Wednesday in calendar week 43 */
-const WEDNESDAY = new Date(2026, 9, 21, 10, 0, 20);
-
-export const onWednesday = () => {
-  beforeEach(() =>
-    vi.useFakeTimers({ now: WEDNESDAY, toFake: ["Date", "Temporal"] }),
-  );
-  afterEach(() => vi.useRealTimers());
-};
 
 /** Text has another width in the font that is still on its way. */
 const drawn = async () => {
@@ -32,11 +17,6 @@ const drawn = async () => {
   await document.fonts.ready;
   await frames();
 };
-
-export const frames = () =>
-  new Promise((shown) =>
-    requestAnimationFrame(() => requestAnimationFrame(shown)),
-  );
 
 interface Given {
   width?: number;
@@ -46,31 +26,17 @@ interface Given {
   notes?: string;
 }
 
-async function store(lessons: Lesson[] | null, given: Given) {
+async function storedOf(
+  lessons: Lesson[] | null,
+  given: Given,
+): Promise<Stored> {
   const { width = 1440, height = 900, name = "Plan A", events = [] } = given;
   await page.viewport(width, height);
-  localStorage.clear();
-  localStorage.setItem(
-    PROFILES.key,
-    PROFILES.write([
-      {
-        ...emptyProfile(name),
-        timetables: lessons ? [timetable("A", lessons)] : [],
-      },
-    ]),
-  );
-  localStorage.setItem(
-    DATES.key,
-    DATES.write({
-      year: 2026,
-      lectureStart: "2026-10-01",
-      lectureEnd: "2027-01-22",
-      events,
-    }),
-  );
-  if (given.notes) localStorage.setItem(NOTES.key, NOTES.write(given.notes));
-  localStorage.setItem(CATALOG_MODE.key, CATALOG_MODE.write("ignore"));
-  chooseLanguage("de");
+  return {
+    profiles: [profile(name, lessons ? [timetable("A", lessons)] : [])],
+    semester: { ...SEMESTER, events },
+    notes: given.notes,
+  };
 }
 
 /** The grid in a window of that size, on the day above; `null`: a profile without a timetable */
@@ -78,7 +44,7 @@ export async function open(
   lessons: Lesson[] | null,
   given: Given = {},
 ): Promise<App> {
-  await store(lessons, given);
+  store(await storedOf(lessons, given));
   let app!: App;
   render(() => {
     app = createApp();
@@ -99,23 +65,12 @@ export async function openWhole(
   lessons: Lesson[],
   given: Given = {},
 ): Promise<App> {
-  await store(lessons, given);
-  let app!: App;
-  render(() => {
-    app = createApp();
-    const later = createLater(app);
-    onSettled(() => app.setLater(later));
-    return (
-      <AppContext value={app}>
-        <AppShell locale="de" title="Zeiteisen" brand="Zeiteisen">
-          <Grid />
-          <LaterContext value={later}>
-            <LateGrid />
-          </LaterContext>
-        </AppShell>
-      </AppContext>
-    );
-  });
+  const app = renderApp(await storedOf(lessons, given), () => (
+    <>
+      <Grid />
+      <LateGrid />
+    </>
+  ));
   await drawn();
   return app;
 }

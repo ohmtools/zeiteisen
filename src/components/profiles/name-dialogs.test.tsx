@@ -2,13 +2,9 @@ import { flush } from "solid-js";
 import { beforeEach, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
-import {
-  classIn,
-  compose,
-  profileOf,
-  renderApp,
-  timetableOf,
-} from "~/components/groups/testing";
+import "~/components/late-parts.testing";
+import { compose, renderApp } from "~/components/testing";
+import { lesson, profile, timetable } from "~/lib/model/testing";
 import { PickerPopup } from "~/components/picker/picker-popup";
 import type { Popup } from "~/state/open";
 import "./name-dialogs";
@@ -17,7 +13,7 @@ import { ProfilePopups } from "./profile-popups";
 beforeEach(() => page.viewport(1000, 800));
 
 const dialog = page.getByRole("dialog");
-const PROFILES = [profileOf("Plan A"), profileOf("Plan B")];
+const PROFILES = [profile("Plan A"), profile("Plan B")];
 
 const POPUPS: Popup[] = [
   { kind: "renameProfile", about: { profile: "Plan A", isChange: true } },
@@ -26,7 +22,7 @@ const POPUPS: Popup[] = [
 ];
 for (const popup of POPUPS)
   it(`${popup.kind}: the new name is not called taken while the dialog moves out`, async () => {
-    const app = renderApp(PROFILES, () => (
+    const app = renderApp({ profiles: PROFILES }, () => (
       <>
         <ProfilePopups />
         <PickerPopup />
@@ -47,7 +43,7 @@ for (const popup of POPUPS)
   });
 
 it("why a name is refused is spoken", async () => {
-  const app = renderApp(PROFILES, () => <ProfilePopups />);
+  const app = renderApp({ profiles: PROFILES }, ProfilePopups);
   app.open.show(POPUPS[0]!);
   await dialog.getByLabelText("Name").fill("Plan B");
   await expect
@@ -55,14 +51,14 @@ it("why a name is refused is spoken", async () => {
     .toHaveTextContent("Es gibt schon ein Profil mit diesem Namen.");
 });
 
-const FILLED = [profileOf("Plan A", [timetableOf("T", [classIn()])])];
+const FILLED = [profile("Plan A", [timetable("T", [lesson("MA3")])])];
 const MANAGE: Popup = {
   kind: "manageTimetable",
   about: { profile: "Plan A", timetable: "T", isChange: true },
 };
 for (const popup of [...POPUPS, MANAGE])
   it(`${popup.kind}: Enter that ends an input method's composition does not submit it`, async () => {
-    const app = renderApp(FILLED, () => (
+    const app = renderApp({ profiles: FILLED }, () => (
       <>
         <ProfilePopups />
         <PickerPopup />

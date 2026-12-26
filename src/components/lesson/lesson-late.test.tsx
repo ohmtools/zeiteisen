@@ -1,7 +1,8 @@
 import { expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
-import { lesson, profile, renderDialogs, seenBy, timetable } from "./testing";
+import { lesson, profile, timetable } from "~/lib/model/testing";
+import { renderDialogs, seenBy } from "./testing";
 
 const form = vi.hoisted(() => Promise.withResolvers<void>());
 vi.mock(
@@ -16,16 +17,18 @@ it("the question waits for the form behind it, and then leads right on to it", a
   await page.viewport(1000, 800);
   const MA3 = lesson("MA3");
   const origin = { kind: "catalog", path: "EI/BEI3.timetable" } as const;
-  renderDialogs(profile([timetable("BEI3", [MA3], { origin })]), ({ open }) =>
-    open.show({
-      kind: "lesson",
-      about: {
-        profile: "Plan A",
-        timetable: "BEI3",
-        entry: { place: 0, lesson: MA3 },
-        isChange: true,
-      },
-    }),
+  renderDialogs(
+    profile("Plan A", [timetable("BEI3", [MA3], { origin })]),
+    ({ open }) =>
+      open.show({
+        kind: "lesson",
+        about: {
+          profile: "Plan A",
+          timetable: "BEI3",
+          entry: { place: 0, lesson: MA3 },
+          isChange: true,
+        },
+      }),
   );
   await page.getByRole("button", { name: "Öffnen" }).click();
   const question = page.getByRole("alertdialog");

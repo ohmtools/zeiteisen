@@ -1,16 +1,9 @@
 import { flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 
+import { frames, onWednesday } from "~/components/testing";
 import { lesson } from "~/lib/model/testing";
-import {
-  block,
-  expectWhole,
-  frames,
-  onWednesday,
-  open,
-  openWhole,
-  seenIn,
-} from "./testing";
+import { block, expectWhole, open, openWhole, seenIn } from "./testing";
 
 onWednesday();
 

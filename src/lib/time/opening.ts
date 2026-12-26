@@ -44,18 +44,13 @@ export function openingView(
     : "general";
 }
 
-/**
- * Where the hours of today begin on a screen too low for all: at the class that runs, of several the one
- * that began last, else at the next one. `null`: none is left, and they begin at the top.
- */
-export function openingMinute(
+/** What today opens at on a screen too low for all hours: the class that began last of those that run, else the next */
+export function openingClass(
   today: Pick<Slot, "start" | "end">[],
   minutes: number,
-): number | null {
-  const starts = today
+): Pick<Slot, "start" | "end"> | null {
+  const left = today
     .filter(({ end }) => minutes < end)
-    .map(({ start }) => start);
-  const running = starts.filter((start) => start <= minutes);
-  if (running.length) return Math.max(...running);
-  return starts.length ? Math.min(...starts) : null;
+    .sort((a, b) => a.start - b.start);
+  return left.findLast(({ start }) => start <= minutes) ?? left[0] ?? null;
 }

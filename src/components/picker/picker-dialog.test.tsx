@@ -2,13 +2,9 @@ import { flush } from "solid-js";
 import { beforeEach, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
-import {
-  classIn,
-  compose,
-  profileOf,
-  renderApp,
-  timetableOf,
-} from "~/components/groups/testing";
+import "~/components/late-parts.testing";
+import { compose, renderApp } from "~/components/testing";
+import { lesson, profile, timetable } from "~/lib/model/testing";
 import type { CatalogMode } from "~/lib/model/catalog";
 import { hashOf } from "~/lib/model/hash";
 import { emptyProfile } from "~/lib/profiles/held";
@@ -25,15 +21,17 @@ const button = (name: string) =>
 
 const start = (mode?: CatalogMode) =>
   renderApp(
-    [
-      profileOf("Plan A"),
-      profileOf("Plan B", [
-        timetableOf("A", [classIn(undefined, "TM")]),
-        timetableOf("B", [classIn(undefined, "CAD")]),
-      ]),
-    ],
-    () => <PickerPopup />,
-    mode,
+    {
+      profiles: [
+        profile("Plan A"),
+        profile("Plan B", [
+          timetable("A", [lesson("TM")]),
+          timetable("B", [lesson("CAD")]),
+        ]),
+      ],
+      mode,
+    },
+    PickerPopup,
   );
 type App = ReturnType<typeof start>;
 const add = (app: App) =>

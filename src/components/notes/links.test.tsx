@@ -2,16 +2,10 @@ import { flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
+import { frames, onWednesday } from "~/components/testing";
 import { lesson } from "~/lib/model/testing";
 import { chooseLanguage } from "~/state/language";
-import {
-  face,
-  frames,
-  onWednesday,
-  openNotes,
-  profile,
-  stored,
-} from "./testing";
+import { face, openNotes, planOf, stored } from "./testing";
 
 onWednesday();
 
@@ -35,7 +29,7 @@ describe.each([
     it("linked again: at the link", async () => {
       await openNotes(`Blatt ${LINK}`, {
         size,
-        profiles: [profile("A", later)],
+        profiles: [planOf("A", later)],
       });
       await button(/^MA3/).click();
       await button(/^Neu verknüpfen/).click();
@@ -46,7 +40,7 @@ describe.each([
     it("kept as text: at the notes", async () => {
       await openNotes(`Blatt ${LINK}`, {
         size,
-        profiles: [profile("A", later)],
+        profiles: [planOf("A", later)],
       });
       await button(/^MA3/).click();
       await button("Als Text behalten").click();
@@ -58,7 +52,7 @@ describe.each([
     it("in the other profile: at the link", async () => {
       await openNotes(`Blatt @[2026-10-22 10:00 MA3 SU]`, {
         size,
-        profiles: [profile("A"), profile("B", later)],
+        profiles: [planOf("A"), planOf("B", later)],
       });
       await button(/^MA3/).click();
       await button(/^Zu „B“ wechseln/).click();
@@ -72,7 +66,7 @@ describe.each([
     await openNotes("Blatt", {
       size,
       profiles: [
-        profile("A", ...NAMES.map((name) => lesson(name, { group: "2.1" }))),
+        planOf("A", ...NAMES.map((name) => lesson(name, { group: "2.1" }))),
       ],
     });
     const picker = page.getByRole("dialog", { name: "Termin verknüpfen" });
@@ -105,7 +99,7 @@ describe.each([
         "- [ ] Blatt",
         "Zeile",
       ].join("\n"),
-      { size, profiles: [profile("A", lesson(NAMES[2]))] },
+      { size, profiles: [planOf("A", lesson(NAMES[2]))] },
     );
     await frames();
     const heights = [...face().children].map(

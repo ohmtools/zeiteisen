@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
 import { storedLesson } from "~/lib/model/lesson";
+import { lesson, profile, timetable } from "~/lib/model/testing";
 import { PROFILES } from "~/lib/storage";
 import {
   byAnotherTab,
@@ -10,11 +11,11 @@ import {
   indexFor,
   settled,
 } from "~/state/catalog.testing";
-import { lesson, profile, renderDialogs, seenBy, timetable } from "./testing";
+import { renderDialogs, seenBy } from "./testing";
 
 const PATH = "timetables/EI/BEI3.timetable";
 const NEWER = [lesson("MA3"), lesson("PHY")].map(storedLesson);
-const given = profile([
+const given = profile("Plan A", [
   timetable("BEI3", [lesson("MA3")], {
     origin: { kind: "catalog", path: "EI/BEI3.timetable" },
   }),
@@ -112,7 +113,7 @@ it("taken in another tab it closes, and stays closed when that is undone", async
   const { app } = await open(createServer({ [PATH]: NEWER }));
   await expect.element(button("Übernehmen")).toBeEnabled();
   byAnotherTab(PROFILES, [
-    profile([
+    profile("Plan A", [
       timetable("BEI3", [lesson("MA3"), lesson("PHY")], {
         origin: given.timetables[0].origin,
       }),

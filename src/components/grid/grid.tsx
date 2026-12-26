@@ -7,7 +7,7 @@ import { HOURS as SPAN } from "~/lib/grid/places";
 import type { Column } from "~/lib/model/lesson";
 import { type Direction, stepFrom } from "~/lib/swipes";
 import { clockText } from "~/lib/time/labels";
-import { openingMinute } from "~/lib/time/opening";
+import { openingClass } from "~/lib/time/opening";
 import { createStep } from "~/lib/ohmtools/steps";
 import { useApp } from "~/state/app";
 import { DayColumn, HOURS, OtherColumn } from "./column";
@@ -34,16 +34,25 @@ export function Grid() {
   const [track, setTrack] = createSignal<HTMLElement>();
   let scroller!: HTMLDivElement;
 
-  /** Where the hours do not all fit it opens at the class that runs or comes next. */
-  function open(height: number) {
+  /** Scrolls only if the class that runs or comes next is out of sight, and leaves now in sight if both fit. */
+  function open(track: HTMLElement, height: number) {
     const today = plan.today();
     if (!today || !columns().includes(today)) return;
-    const minute = openingMinute(plan.grid().columns[today], now().minutes);
-    if (minute !== null) scroller.scrollTop = shareOf(minute) * height;
+    const { minutes } = now();
+    const first = openingClass(plan.grid().columns[today], minutes);
+    if (!first) return;
+    const placeOf = (minute: number) => shareOf(minute) * height;
+    const inSight =
+      scroller.getBoundingClientRect().bottom -
+      track.getBoundingClientRect().top;
+    const from = [SPAN.start, Math.min(minutes, first.start)].find(
+      (minute) => placeOf(first.end) - placeOf(minute) <= inSight,
+    );
+    scroller.scrollTop = placeOf(from ?? first.start);
   }
   // It speaks for the first time once the empty grid is laid out, before that is painted.
-  createResizeObserver(track, ({ width, height }) => {
-    if (!grid.size()) open(height);
+  createResizeObserver(track, ({ width, height }, hours) => {
+    if (!grid.size()) open(hours, height);
     grid.measure({ width, height });
   });
 

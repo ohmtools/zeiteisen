@@ -4,8 +4,8 @@ import { reference } from "../../../test/reference";
 import { type Day, type Moment, momentNow, mondayOf } from "~/lib/days";
 import type { Column } from "~/lib/model/lesson";
 import {
+  openingClass,
   openingColumn,
-  openingMinute,
   openingView,
   openingWeek,
   todayIn,
@@ -66,22 +66,20 @@ it("begins with the week while there are lectures ahead in it", () => {
 
 it.each([
   ["07:00", [], null],
-  ["07:00", ["08:00-09:30", "10:00-11:30"], "08:00"],
-  ["08:00", ["08:00-09:30", "10:00-11:30"], "08:00"],
-  ["09:29", ["08:00-09:30", "10:00-11:30"], "08:00"],
-  ["09:30", ["08:00-09:30", "10:00-11:30"], "10:00"],
-  ["09:45", ["14:00-15:30", "10:00-11:30"], "10:00"],
-  ["16:00", ["08:00-18:00", "15:45-17:15", "17:30-19:00"], "15:45"],
-  ["17:20", ["08:00-18:00", "15:45-17:15", "17:30-19:00"], "08:00"],
+  ["07:00", ["08:00-09:30", "10:00-11:30"], "08:00-09:30"],
+  ["08:00", ["08:00-09:30", "10:00-11:30"], "08:00-09:30"],
+  ["09:29", ["08:00-09:30", "10:00-11:30"], "08:00-09:30"],
+  ["09:30", ["08:00-09:30", "10:00-11:30"], "10:00-11:30"],
+  ["09:45", ["14:00-15:30", "10:00-11:30"], "10:00-11:30"],
+  ["16:00", ["08:00-18:00", "15:45-17:15", "17:30-19:00"], "15:45-17:15"],
+  ["17:20", ["08:00-18:00", "15:45-17:15", "17:30-19:00"], "08:00-18:00"],
   ["15:30", ["08:00-09:30", "14:00-15:30"], null],
-] as const)("at %s with %j the hours begin at %s", (now, classes, expected) =>
-  expect(
-    openingMinute(
-      classes.map((times) => {
-        const [start, end] = times.split("-").map(minutesOf);
-        return { start, end };
-      }),
-      minutesOf(now),
-    ),
-  ).toBe(expected && minutesOf(expected)),
-);
+] as const)("at %s with %j it opens at %s", (now, classes, expected) => {
+  const spanOf = (times: string) => {
+    const [start, end] = times.split("-").map(minutesOf);
+    return { start, end };
+  };
+  expect(openingClass(classes.map(spanOf), minutesOf(now))).toEqual(
+    expected && spanOf(expected),
+  );
+});

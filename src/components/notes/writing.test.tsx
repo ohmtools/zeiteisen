@@ -2,11 +2,10 @@ import { flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
+import { frames, onWednesday } from "~/components/testing";
 import {
   area,
   face,
-  frames,
-  onWednesday,
   openNotes,
   stored,
   writeAt,

@@ -2,21 +2,19 @@ import { flush } from "solid-js";
 import { beforeEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
-import {
-  classIn,
-  profileOf,
-  renderApp,
-  timetableOf,
-} from "~/components/groups/testing";
+import "~/components/late-parts.testing";
+import { renderApp } from "~/components/testing";
+import { lesson, profile, timetable } from "~/lib/model/testing";
 import "./export-dialogs";
 import { ExportPopups } from "./export-popups";
 
-const TIMETABLE = timetableOf("Meiner", [classIn()]);
+const TIMETABLE = timetable("Meiner", [lesson("MA3")]);
 const dialog = page.getByRole("dialog");
 
 beforeEach(() => page.viewport(1000, 800));
 
-const start = () => renderApp([profileOf("Plan A", [TIMETABLE])], ExportPopups);
+const start = () =>
+  renderApp({ profiles: [profile("Plan A", [TIMETABLE])] }, ExportPopups);
 
 it("the second press on “Link trotzdem kopieren”, while the dialog moves out, copies nothing more", async () => {
   const copied = vi

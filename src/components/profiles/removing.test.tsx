@@ -2,17 +2,14 @@ import { flush } from "solid-js";
 import { beforeEach, expect, it } from "vitest";
 import { page } from "vitest/browser";
 
-import {
-  classIn,
-  profileOf,
-  renderApp,
-  timetableOf,
-} from "~/components/groups/testing";
+import "~/components/late-parts.testing";
+import { renderApp } from "~/components/testing";
+import { lesson, profile, timetable } from "~/lib/model/testing";
 import { useRemoving } from "./removing";
 
 beforeEach(() => page.viewport(1000, 800));
 
-const PLAN_B = profileOf("Plan B", [timetableOf("B", [classIn()])]);
+const PLAN_B = profile("Plan B", [timetable("B", [lesson("MA3")])]);
 
 const undo = () =>
   page.getByRole("button", { name: "Rückgängig" }).element() as HTMLElement;
@@ -30,12 +27,14 @@ function Remove(props: {
 
 it("a timetable comes back once, however often “Rückgängig” is pressed", async () => {
   const app = renderApp(
-    [
-      profileOf("Plan A", [
-        timetableOf("A", [classIn()]),
-        timetableOf("B", [classIn()]),
-      ]),
-    ],
+    {
+      profiles: [
+        profile("Plan A", [
+          timetable("A", [lesson("MA3")]),
+          timetable("B", [lesson("MA3")]),
+        ]),
+      ],
+    },
     () => (
       <Remove remove={(removing) => removing.removeTimetable("Plan A", "A")} />
     ),
@@ -55,7 +54,7 @@ it("a timetable comes back once, however often “Rückgängig” is pressed", a
 });
 
 it("a profile whose name is taken by now does not come back, and it says so", async () => {
-  const app = renderApp([profileOf("Plan A"), PLAN_B], () => (
+  const app = renderApp({ profiles: [profile("Plan A"), PLAN_B] }, () => (
     <Remove remove={(removing) => removing.removeProfile("Plan A")} />
   ));
   await page.getByRole("button", { name: "Entfernen" }).click();
@@ -64,7 +63,7 @@ it("a profile whose name is taken by now does not come back, and it says so", as
     .toBeVisible();
   app.profiles.apply((now) => ({
     ...now,
-    profiles: [...now.profiles, profileOf("plan a")],
+    profiles: [...now.profiles, profile("plan a")],
   }));
   undo().click();
   await expect.element(page.getByText(/Lässt sich nicht mehr/)).toBeVisible();

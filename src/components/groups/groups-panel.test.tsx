@@ -14,7 +14,9 @@ import { timetableRenamed } from "~/lib/profiles/steps";
 import { PROFILES } from "~/lib/storage";
 import type { App } from "~/state/app";
 import { GroupsPanel } from "./groups-panel";
-import { classIn, profileOf, renderApp, timetableOf } from "./testing";
+import "~/components/late-parts.testing";
+import { renderApp } from "~/components/testing";
+import { lesson, profile, timetable } from "~/lib/model/testing";
 
 beforeEach(() => page.viewport(1440, 900));
 
@@ -25,7 +27,7 @@ const button = (name: string | RegExp) =>
 
 /** What was used before is beside the panel, as the header is. */
 function start(...given: Profile[]) {
-  const app = renderApp(given, () => (
+  const app = renderApp({ profiles: given }, () => (
     <>
       <button type="button">Kopfzeile</button>
       <GroupsPanel />
@@ -51,7 +53,7 @@ const focusIsInPanel = () =>
     .poll(() => panel.element().contains(document.activeElement))
     .toBe(true);
 
-const FILLED = profileOf("Plan A", [timetableOf("T", [classIn()])]);
+const FILLED = profile("Plan A", [timetable("T", [lesson("MA3")])]);
 const locked = (profile: Profile) => ({ ...profile, isLocked: true });
 
 it.each<[string, Profile, string, (profile: Profile) => Profile]>([
@@ -62,16 +64,11 @@ it.each<[string, Profile, string, (profile: Profile) => Profile]>([
     timetableRenamed("T", "Neu"),
   ],
   ["locks it", FILLED, "T umbenennen oder entfernen", locked],
-  [
-    "locks the empty one",
-    profileOf("Plan A"),
-    "Stundenpläne hinzufügen",
-    locked,
-  ],
+  ["locks the empty one", profile("Plan A"), "Stundenpläne hinzufügen", locked],
 ])(
   "another tab %s: the dialog closes, the focus is in the panel",
-  async (_, profile, opener, change) => {
-    const app = start(profile, profileOf("Plan B"));
+  async (_, given, opener, change) => {
+    const app = start(given, profile("Plan B"));
     await page.getByRole("button", { name: "Kopfzeile" }).click();
     await button(opener).last().click();
     await expect
@@ -84,7 +81,7 @@ it.each<[string, Profile, string, (profile: Profile) => Profile]>([
 );
 
 const LINE = "Mo 08:00 bearbeiten";
-const group = { category: 2, index: 1 };
+const inGroup = (name: string) => lesson(name, { kinds: ["Ue"], group: "2.1" });
 
 /** Renames a class as its form does, and says so. */
 function rename(app: App, lesson: Lesson) {
@@ -101,28 +98,24 @@ function rename(app: App, lesson: Lesson) {
 
 it("a class that another subject has now: the focus goes to its row", async () => {
   const app = start(
-    profileOf("Plan A", [
-      timetableOf("T", [
-        classIn(group),
-        classIn(group, "TM"),
-        classIn(group, "TM"),
-      ]),
+    profile("Plan A", [
+      timetable("T", [inGroup("MA3"), inGroup("TM"), inGroup("TM")]),
     ]),
   );
   await button("Kategorie 2 öffnen").click();
   await button(/^TM Ue/).click();
   await button(`TM ${LINE}`).first().click();
-  rename(app, classIn(group, "MA3"));
+  rename(app, inGroup("MA3"));
   await expect.element(button(/^MA3 Ue/)).toHaveFocus();
   await button(/^TM Ue/).click();
   await button(/^TM Ue/).click();
   await button(`TM ${LINE}`).click();
-  rename(app, classIn(group, "PHY"));
+  rename(app, inGroup("PHY"));
   await expect.element(button(/^PHY Ue/)).toHaveFocus();
 });
 
 it("a search in a category without a hit says so", async () => {
-  start(profileOf("Plan A", [timetableOf("T", [classIn(group)])]));
+  start(profile("Plan A", [timetable("T", [inGroup("MA3")])]));
   await button("Kategorie 2 öffnen").click();
   await panel.getByRole("searchbox").fill("xyz");
   await expect.element(panel.getByText("Nichts gefunden.")).toBeVisible();

@@ -1,10 +1,12 @@
 import { AtSign, Heading, Link, SquareCheck } from "@lucide/solid";
+import { createMediaQuery } from "@solid-primitives/media";
 import { type ComponentProps, Dynamic, type JSX } from "@solidjs/web";
 import { flush, omit } from "solid-js";
 
 import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import { Button } from "~/components/ui/button";
 import { late } from "~/lib/ohmtools/late";
+import { QUERIES } from "~/lib/ohmtools/steps";
 import notes from "~/lib/texts/notes.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
@@ -77,6 +79,7 @@ function BarPopup(props: {
   children: JSX.Element;
 }) {
   const { open } = useApp();
+  const isShort = createMediaQuery(QUERIES.short);
   const change = (isOpen: boolean, event?: Event) => {
     if (isOpen) {
       props.writer.openPopup(props.kind);
@@ -89,6 +92,7 @@ function BarPopup(props: {
       title={props.title}
       open={props.writer.popup() === props.kind}
       onOpenChange={change}
+      side={isShort() ? "left" : "bottom"}
       class="compact:w-80"
       trigger={(trigger) => (
         <BarButton {...trigger} icon={props.icon}>
