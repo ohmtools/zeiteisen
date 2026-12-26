@@ -87,6 +87,44 @@ test("all of it comes from the app's own store, not from what the browser happen
   ).toBe(true);
 });
 
+test("what was thrown away of the app's own store comes back with the next start", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await visited(site, page);
+  const kept = () =>
+    page.evaluate(async () => {
+      const files: string[] = [];
+      for (const name of await caches.keys())
+        if (name.includes("precache"))
+          for (const { url } of await (await caches.open(name)).keys())
+            files.push(new URL(url).pathname);
+      return files.toSorted();
+    });
+  const all = await kept();
+  await page.evaluate(async () => {
+    const script = document.querySelector("script[type=module]")!;
+    for (const name of await caches.keys()) {
+      const cache = await caches.open(name);
+      if (await cache.match("/")) {
+        await cache.delete("/");
+        await cache.delete(script.getAttribute("src")!);
+      } else if (name.includes("precache")) await caches.delete(name);
+    }
+  });
+  expect(await kept()).not.toEqual(all);
+  await page.reload();
+  await showsPlan(app);
+  await expect.poll(kept).toEqual(all);
+  site.isDown = true;
+  await page.reload();
+  await showsPlan(app);
+  await app.button("Gruppen").click();
+  await expect(page.getByRole("heading", { name: "BEI3" })).toBeVisible();
+});
+
 test("a server that never answers does not keep the app from starting", async ({
   app,
   page,

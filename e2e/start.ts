@@ -66,6 +66,16 @@ export const headersOf = (file: string): Record<string, string> =>
 
 type Answer = { status: number; type: string | null; body: Buffer };
 
+const otherVersion = (worker: Buffer) => {
+  const text = worker.toString();
+  const other = text.replace(
+    /(version:\W?)[\da-f]{12}/,
+    "$1".concat("0".repeat(12)),
+  );
+  if (other === text) throw new Error("The worker names no version");
+  return Buffer.from(other);
+};
+
 /** The app at an address of its own, with the headers of its real server and a catalog. All of it may change while it runs. */
 export class Site {
   /** The address of a running server or the folder of a build */
@@ -75,6 +85,8 @@ export class Site {
   isDown = false;
   /** Beyond those of the real server */
   headers: Record<string, string> = {};
+  /** Another build, but for the names of its files: its worker has caches of its own. */
+  isOtherVersion = false;
   /** What to add to the end of a file, by its path */
   added = (_path: string) => "";
   isMissing = (_path: string) => false;
@@ -133,10 +145,13 @@ export class Site {
       ...(type && { "content-type": type }),
       ...this.headers,
     });
+    if (status !== 200) return response.end(body);
+    const isNew = this.isOtherVersion && name === "/sw.js";
     response.end(
-      status === 200
-        ? Buffer.concat([body, Buffer.from(this.added(name))])
-        : body,
+      Buffer.concat([
+        isNew ? otherVersion(body) : body,
+        Buffer.from(this.added(name)),
+      ]),
     );
   }
 

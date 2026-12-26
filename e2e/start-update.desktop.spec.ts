@@ -85,6 +85,43 @@ test("a new version waits until it is wanted, then the page is the new one", asy
   await expect(offer(app)).toHaveCount(0);
 });
 
+test("without a network the version in use starts while a new one waits, and the new one once it is let in", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await installed(site, page);
+  await showsPlan(app);
+  const caches = () =>
+    page.evaluate(async () =>
+      (await window.caches.keys()).filter((name) => /precache/.test(name)),
+    );
+  const before = await caches();
+  site.isOtherVersion = true;
+  await lookForUpdate(page);
+  await expect(offer(app)).toBeVisible();
+  expect(await caches()).toHaveLength(2 * before.length);
+  site.isDown = true;
+  await page.reload();
+  await showsPlan(app);
+  await expect(offer(app)).toBeVisible();
+  expect(await caches()).toHaveLength(2 * before.length);
+
+  await mark(page);
+  await accept(app);
+  await expect.poll(() => isMarked(page)).toBe(false);
+  await showsPlan(app);
+  await expect
+    .poll(async () => (await caches()).filter((name) => before.includes(name)))
+    .toEqual([]);
+  expect(await caches()).toHaveLength(before.length);
+  await page.reload();
+  await showsPlan(app);
+  await app.button("Gruppen").click();
+  await expect(page.getByRole("heading", { name: "BEI3" })).toBeVisible();
+});
+
 test("a new version is offered on the very first visit, too", async ({
   app,
   page,
