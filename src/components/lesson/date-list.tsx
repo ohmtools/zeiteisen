@@ -2,6 +2,7 @@ import { CalendarPlus, CalendarRange, Trash2 } from "@lucide/solid";
 import { Dynamic } from "@solidjs/web";
 import { createUniqueId, flush, For, Show } from "solid-js";
 
+import { hideMissed } from "~/components/late-popup";
 import { Expand } from "~/components/ohmtools/expand";
 import { IconButton } from "~/components/ohmtools/icon-button";
 import { Button } from "~/components/ui/button";
@@ -20,6 +21,29 @@ import { SlotFields } from "./slot-fields";
 const text = textsOf(classes);
 const calendar = late(() => import("~/components/ui/calendar"));
 
+/** The calendar. Where it does not come, its place folds up again. */
+function Days(props: {
+  picked: string[];
+  onPick: (days: string[], place: HTMLElement) => void;
+  fold: () => void;
+}) {
+  let place!: HTMLDivElement;
+  hideMissed(() => !calendar(), props.fold);
+  return (
+    <div ref={place} class="min-h-64">
+      <Dynamic
+        component={calendar()?.Calendar}
+        mode="multiple"
+        value={props.picked}
+        onValueChange={(days: string[]) => props.onPick(days, place)}
+        defaultMonth={props.picked.at(-1)?.slice(0, 7)}
+        // Its eight columns fit the page with large text, too.
+        class="p-0 whitespace-nowrap [--cell-size:min(--spacing(8),calc((100vw-2rem)/8))]"
+      />
+    </div>
+  );
+}
+
 export function DateList(props: { form: Form; offers: Offers }) {
   const { now } = useApp();
   const problemId = createUniqueId();
@@ -30,7 +54,6 @@ export function DateList(props: { form: Form; offers: Offers }) {
     });
   const problem = () => props.form.problem("dates");
   let list: HTMLDivElement | undefined;
-  let calendarPlace!: HTMLDivElement;
 
   /** The rows grow and shrink above what is pressed: it stays under the finger. */
   const changeAbove = (pressed: HTMLElement, dates: DateFields[]) => {
@@ -116,19 +139,18 @@ export function DateList(props: { form: Form; offers: Offers }) {
         {text(dates().length > 0 ? "addDateWeekLater" : "addDate")}
       </Button>
       <Expand title={text("pickInCalendar")} icon={<CalendarRange />}>
-        <div ref={calendarPlace} class="min-h-64">
-          <Dynamic
-            component={calendar()?.Calendar}
-            mode="multiple"
-            value={daysOf(dates())}
-            onValueChange={(picked: string[]) =>
-              changeAbove(calendarPlace, withDays(props.form.fields(), picked))
-            }
-            defaultMonth={daysOf(dates()).at(-1)?.slice(0, 7)}
-            // Its eight columns fit the page with large text, too.
-            class="p-0 whitespace-nowrap [--cell-size:min(--spacing(8),calc((100vw-2rem)/8))]"
-          />
-        </div>
+        <Days
+          picked={daysOf(dates())}
+          onPick={(days, place) =>
+            changeAbove(place, withDays(props.form.fields(), days))
+          }
+          // `Expand` keeps to itself whether it is open.
+          fold={() =>
+            list!
+              .querySelector<HTMLElement>("button[aria-expanded=true]")
+              ?.click()
+          }
+        />
       </Expand>
     </div>
   );
