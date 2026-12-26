@@ -231,7 +231,7 @@ test.describe("a part that cannot be loaded", () => {
       await expect(shown(page)).toBeVisible();
     });
 
-  test("that nobody asked for is not spoken of, however often one presses elsewhere", async ({
+  test("that nobody asked for is no failed press: the app only offers, once, to load the page anew", async ({
     app,
     page,
     baseURL,
@@ -249,7 +249,10 @@ test.describe("a part that cannot be loaded", () => {
       await app.grid.click({ position: { x: 2, y: 2 } });
       await expect.poll(tries, { timeout: 10_000 }).toBeGreaterThan(before + 1);
     }
-    await expect(app.toasts.getByRole("listitem")).toHaveCount(0);
+    await expect(app.toasts.getByRole("listitem")).toHaveText([
+      /^Ein Teil der App fehlt/,
+    ]);
+    await expect(app.toasts.getByText(NOT_LOADED)).toHaveCount(0);
   });
 });
 
