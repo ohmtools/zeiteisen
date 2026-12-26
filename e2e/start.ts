@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer, type ServerResponse } from "node:http";
@@ -64,7 +65,21 @@ export const headersOf = (file: string): Record<string, string> =>
       .flatMap(({ headers }) => headers),
   );
 
-type Answer = { status: number; type: string | null; body: Buffer };
+/** A build of another commit has another script in its page than the one whose hash the rules name. */
+const allowScriptsOf = (html: string, rules: Record<string, string>) =>
+  Object.fromEntries(
+    Object.entries(rules).map(([name, value]) => [
+      name,
+      value.replace(/'sha256-[^']*'/, () =>
+        [...html.matchAll(/<script(?![^>]* src=)[^>]*>(.*?)<\/script>/gs)]
+          .map(([, script]) => createHash("sha256").update(script))
+          .map((hash) => `'sha256-${hash.digest("base64")}'`)
+          .join(" "),
+      ),
+    ]),
+  );
+
+type Answer = { status: number; type: string | null; body: string | Buffer };
 
 const otherVersion = (worker: Buffer) => {
   const text = worker.toString();
@@ -81,15 +96,22 @@ export class Site {
   /** The address of a running server or the folder of a build */
   from: string;
   catalog: CatalogFiles | null = served(CATALOG);
+  catalogFolder = "/catalog/";
+  /** What answers in place of the catalog, such as a proxy before it */
+  beforeCatalog: Answer | undefined;
   /** The server does not answer, as without a network */
   isDown = false;
   /** Beyond those of the real server */
   headers: Record<string, string> = {};
   /** Another build, but for the names of its files: its worker has caches of its own. */
   isOtherVersion = false;
+  /** What stands at `/` now, in place of the app's page */
+  page: string | undefined;
   /** What to add to the end of a file, by its path */
   added = (_path: string) => "";
   isMissing = (_path: string) => false;
+  /** Of what the server does not say what it is */
+  isTypeless = (_path: string) => false;
   /** Everything it was asked for, by path */
   readonly requests: string[] = [];
   #held: ((path: string) => boolean) | undefined;
@@ -139,17 +161,19 @@ export class Site {
       type: null,
       body: Buffer.from("not found"),
     }));
+    // The real server's rule for /assets/ names the files that exist: a 404 is not kept for a year.
+    const rules = headersOf(status === 200 ? name : "/not-found");
+    const isBuild = !URL.canParse(this.from) && type === TYPES[".html"];
     response.writeHead(status, {
-      // The real server's rule for /assets/ names the files that exist: a 404 is not kept for a year.
-      ...headersOf(status === 200 ? name : "/not-found"),
-      ...(type && { "content-type": type }),
+      ...(isBuild ? allowScriptsOf(String(body), rules) : rules),
+      ...(type && !this.isTypeless(name) && { "content-type": type }),
       ...this.headers,
     });
     if (status !== 200) return response.end(body);
     const isNew = this.isOtherVersion && name === "/sw.js";
     response.end(
       Buffer.concat([
-        isNew ? otherVersion(body) : body,
+        isNew ? otherVersion(Buffer.from(body)) : Buffer.from(body),
         Buffer.from(this.added(name)),
       ]),
     );
@@ -157,8 +181,11 @@ export class Site {
 
   async #find(name: string): Promise<Answer> {
     if (this.isMissing(name)) throw new Error(`no ${name}`);
-    if (name.startsWith("/catalog/")) {
-      const file = this.catalog?.[name.slice("/catalog/".length)];
+    if (name === "/" && this.page !== undefined)
+      return { status: 200, type: TYPES[".html"], body: this.page };
+    if (name.startsWith(this.catalogFolder)) {
+      if (this.beforeCatalog) return this.beforeCatalog;
+      const file = this.catalog?.[name.slice(this.catalogFolder.length)];
       if (file === undefined) throw new Error(`no ${name}`);
       return {
         status: 200,
@@ -211,7 +238,7 @@ export const lookForUpdate = (page: Page) =>
 
 /** What browsers write to the console about a server that does not answer */
 export const NO_ANSWER =
-  /interactive-widget|ERR_|Failed to load resource|Load failed|NetworkError|network connection was lost|Could not connect|due to access control checks|service worker|module script|dynamically imported module|disallowed MIME type|FetchEvent|Fetch API cannot load/i;
+  /interactive-widget|ERR_|Failed to load resource|Load failed|NetworkError|network connection was lost|Could not connect|due to access control checks|service ?worker|module script|dynamically imported module|disallowed MIME type|FetchEvent|Fetch API cannot load/i;
 
 /** All that lies in the storage of the browser */
 export const storage = (page: Page) =>

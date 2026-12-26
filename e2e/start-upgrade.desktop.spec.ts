@@ -140,10 +140,14 @@ test("a device goes on with the new version and all its data, offline too, and b
       await showsPlan(app);
       expect(await ownData(page)).toEqual(data);
       await expect(app.toasts.getByText(UPDATE)).toHaveCount(0);
-      expect(
-        (await keptFiles(page)).filter((file) => !isIn(to)(file)),
-        "files of the version before",
-      ).toEqual([]);
+      await expect
+        .poll(
+          async () => (await keptFiles(page)).filter((file) => !isIn(to)(file)),
+          {
+            message: "files of the version before",
+          },
+        )
+        .toEqual([]);
 
       site.isDown = true;
       await page.reload();
