@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createSignal, createUniqueId, untrack } from "solid-js";
+import { createMemo, createSignal, createUniqueId, untrack } from "solid-js";
 
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
 import { Button } from "~/components/ui/button";
@@ -30,7 +30,10 @@ export function NameDialog(props: {
   const formId = createUniqueId();
   let field: HTMLInputElement | undefined;
   const [typed, setTyped] = createSignal(untrack(() => props.name));
-  const judged = () => props.judge(typed());
+  // Once it is closed the new name is taken, by what has got it.
+  const judged = createMemo<Judged>((left) =>
+    left && !props.isOpen ? left : props.judge(typed()),
+  );
   return (
     <PopupDialog
       open={props.isOpen}

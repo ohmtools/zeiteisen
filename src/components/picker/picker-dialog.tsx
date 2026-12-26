@@ -31,7 +31,7 @@ import {
 import { statusOf } from "~/lib/picker/rows";
 import { takenFrom } from "~/lib/picker/taken";
 import { emptyProfile } from "~/lib/profiles/held";
-import { judged } from "~/lib/profiles/names";
+import { type Judged, judged } from "~/lib/profiles/names";
 import { created, timetablesAdded } from "~/lib/profiles/steps";
 import groups from "~/lib/texts/groups.json";
 import header from "~/lib/texts/header.json";
@@ -67,21 +67,24 @@ export function PickerDialog(props: PopupProps<"picker">) {
   const [typed, setTyped] = createSignal(
     untrack(() => numbered(text("defaultProfileName"), names())),
   );
-  const newName = createMemo(() =>
-    judged(typed(), names(), sayModel, { taken: text("profileNameTaken") }),
+  const newName = createMemo<Judged>((left) =>
+    left && !props.isOpen
+      ? left
+      : judged(typed(), names(), sayModel, { taken: text("profileNameTaken") }),
   );
 
   const isOffline = () => !catalog.isOnline() && !catalog.isIgnored();
   onSettled(() => catalog.ask());
+  let isWarned = false;
   createEffect(
     () => props.isOpen && isOffline(),
-    (isOffline, wasOffline) => {
-      if (isOffline && wasOffline === undefined)
-        toast.warning(text("offlineWarning"));
+    (isOffline) => {
+      if (isOffline && !isWarned) toast.warning(text("offlineWarning"));
+      isWarned ||= isOffline;
     },
   );
 
-  // It hashes every timetable: not while the dialog is closed, where it stays as it was left.
+  // Closed it stays as it was left, while it moves out, and hashes nothing any more.
   const choices = createMemo<Choice[]>((left = []) =>
     props.isOpen
       ? choicesOf({
