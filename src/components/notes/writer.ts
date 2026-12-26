@@ -3,12 +3,14 @@ import { createEffect, createMemo, createSignal, flush } from "solid-js";
 import {
   asksForClass,
   type Edit,
+  edited,
   insertLine,
   insertLink,
+  MOST,
   offeredWords,
   typedAt,
 } from "~/lib/notes/insert";
-import { moved, type Range } from "~/lib/notes/moves";
+import { changeBetween, isQuick, moved, type Range } from "~/lib/notes/moves";
 import { useApp } from "~/state/app";
 import { useLater } from "~/state/later";
 import { isCaretIn, markedIn, showCaret, sightOf } from "./caret";
@@ -41,41 +43,92 @@ export function createWriter() {
   let leadsBack = false;
   const place = () => (isInText() ? markedIn(area) : kept);
 
-  // Another tab, or links that follow a class: what is marked stays with its words.
+  /** The text that `kept` is a place in */
+  let known = "";
   createEffect(notes.text, (text) => {
-    const before = area.value;
-    if (before === text) return;
-    kept = kept && moved(before, text, kept).popup;
-    if (area.hidden) {
-      area.value = text;
-      return;
-    }
-    const sight = sightOf(area);
-    const wasSeen = isCaretIn(area, sight);
-    const { from, to } = moved(before, text, markedIn(area)).selection;
-    area.value = text;
-    area.setSelectionRange(from, to);
-    area.scrollTop = sight.top;
-    if (wasSeen) showCaret(area);
+    kept = kept && moved(known, text, kept).popup;
+    known = text;
   });
 
-  const atEnd = () => ({ from: area.value.length, to: area.value.length });
+  /** Each number is a text area of its own, which begins with nothing to undo. */
+  const [edition, setEdition] = createSignal(1);
+  let canUndo = false;
+  let isTaking = false;
+  let inNewArea: (() => void) | undefined;
+
+  function isTakenAsEdit(text: string) {
+    if (!isInText() || text.length > MOST) return false;
+    const change = changeBetween(area.value, text);
+    if (!isQuick(change.text, text)) return false;
+    isTaking = true;
+    area.setSelectionRange(change.from, change.to);
+    document.execCommand("insertText", false, change.text);
+    isTaking = false;
+    return area.value === text;
+  }
+  /**
+   * What was not typed here goes in like typing, too, or into a new text area: after a new `value` the browser's old
+   * steps would undo in other places of the text.
+   */
+  function take(text: string, then: () => void) {
+    if (canUndo && !isTakenAsEdit(text)) {
+      inNewArea = then;
+      setEdition((number) => number + 1);
+      return;
+    }
+    if (!canUndo) area.value = text;
+    then();
+  }
+
+  /** What is marked stays with its words. */
+  function stay(text: string) {
+    const isIn = isInText();
+    const sight = sightOf(area);
+    const wasSeen = isCaretIn(area, sight);
+    const { from, to } = moved(area.value, text, markedIn(area)).selection;
+    return () => {
+      if (isIn) focus();
+      area.setSelectionRange(from, to);
+      area.scrollTop = sight.top;
+      if (wasSeen) showCaret(area);
+    };
+  }
+  // While it is read, it stays as it is: only a text area with the focus takes something like typing.
+  createEffect(
+    () => (edition(), isWriting() ? notes.text() : undefined),
+    (text) => {
+      if (text === undefined) return;
+      const then = inNewArea;
+      inNewArea = undefined;
+      if (area.value === text) then?.();
+      else take(text, then ?? stay(text));
+    },
+  );
+
+  const focus = () => area.focus({ preventScroll: true });
+  const atEnd = () => {
+    const { length } = notes.text();
+    return { from: length, to: length };
+  };
   /** Without a range at the end of the notes */
   function write({ from, to }: Range = atEnd()) {
-    // Hidden it takes no focus.
-    setFocus(true);
+    // Invisible it takes no focus.
+    const { style } = area;
+    style.visibility = "visible";
+    focus();
+    setFocus(isInText());
+    if (area.value !== notes.text()) take(notes.text(), focus);
     flush();
-    area.focus({ preventScroll: true });
+    style.visibility = "";
     area.setSelectionRange(from, to);
-    if (!isInText()) setFocus(false);
   }
 
   /** Like typing, so that the browser's own keys undo it */
   function put(edit: Edit) {
     write(edit);
-    if (!document.execCommand("insertText", false, edit.text)) {
-      area.setRangeText(edit.text, edit.from, edit.to, "end");
-      notes.change(() => area.value);
+    if (!isInText() || !document.execCommand("insertText", false, edit.text)) {
+      notes.change((now) => edited(now, edit));
+      flush();
     }
     area.setSelectionRange(edit.caret, edit.caret);
     showCaret(area);
@@ -95,6 +148,7 @@ export function createWriter() {
   return {
     popup,
     isWriting,
+    edition,
     write,
     /** Shows the text for reading, whatever was open. */
     read() {
@@ -127,11 +181,14 @@ export function createWriter() {
     },
 
     area: {
-      ref: (element: HTMLTextAreaElement) => void (area = element),
+      ref(element: HTMLTextAreaElement) {
+        area = element;
+        canUndo = false;
+      },
       onFocus: () => void setFocus(true),
       onBlur({ relatedTarget }: FocusEvent) {
-        // The window alone has lost it.
-        if (isInText()) return;
+        // The window alone has lost it, or a new text area is about to have it.
+        if (isInText() || inNewArea) return;
         const isInBar =
           relatedTarget instanceof Element &&
           relatedTarget.closest("[role=toolbar]");
@@ -143,8 +200,11 @@ export function createWriter() {
         if (!isInText()) event.preventDefault();
       },
       onInput(event: InputEvent) {
-        const before = notes.text();
+        canUndo = true;
+        if (isTaking || !isWriting()) return;
+        const before = known;
         const after = area.value;
+        known = after;
         notes.change(() => after);
         const { from: caret } = markedIn(area);
         if (isInText() && asksForClass(event, before, after, caret))

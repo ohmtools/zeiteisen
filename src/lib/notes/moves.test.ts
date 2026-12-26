@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 
 import { reference } from "../../../test/reference";
-import { type Moved, moved } from "./moves";
+import { changeBetween, isQuick, type Moved, moved } from "./moves";
 
 const { cases } = reference<
   { before: string; after: string; from: number; to: number },
@@ -12,8 +12,33 @@ it.each(cases)("$name", ({ given: { before, after, from, to }, expected }) => {
   expect(moved(before, after, { from, to })).toEqual(expected);
 });
 
+const texts = ["", "\n", "a", "a\n", "\na", "a\nb", "a\n\nb", "b\nab\na"];
+
+it("one edit makes any text out of any other", () => {
+  for (const before of texts)
+    for (const after of texts) {
+      const { from, to, text } = changeBetween(before, after);
+      expect(to).toBeGreaterThanOrEqual(from);
+      expect(before.slice(0, from) + text + before.slice(to)).toBe(after);
+    }
+});
+
+it("an edit is no larger than what differs", () => {
+  expect(changeBetween("- [ ] a\nb", "- [x] a\nb")).toEqual({
+    from: 3,
+    to: 4,
+    text: "x",
+  });
+});
+
+it("many new lines in a long text are too much to be put in like typing", () => {
+  const lines = (count: number) => "Zeile\n".repeat(count);
+  expect(isQuick("x", lines(20_000))).toBe(true);
+  expect(isQuick(lines(100), lines(200))).toBe(true);
+  expect(isQuick(lines(100), lines(2000))).toBe(false);
+});
+
 it("never leaves the text", () => {
-  const texts = ["", "\n", "a", "a\n", "\na", "a\nb", "a\n\nb", "b\nab\na"];
   for (const before of texts)
     for (const after of texts)
       for (let from = 0; from <= before.length; from++)

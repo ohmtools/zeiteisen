@@ -30,6 +30,24 @@ function commonEnd(a: string[] | string, b: string[] | string, most: number) {
   return count;
 }
 
+/** The one range that differs: `text` stands there afterwards. */
+export function changeBetween(before: string, after: string) {
+  const most = Math.min(before.length, after.length);
+  const from = commonStart(before, after, most);
+  const end = commonEnd(before, after, most - from);
+  return {
+    from,
+    to: before.length - end,
+    text: after.slice(from, after.length - end),
+  };
+}
+
+const linesIn = (text: string) => text.split("\n").length;
+
+/** Whether a browser puts it in like typing in no time: for each new line it lays out the whole text again. */
+export const isQuick = (put: string, whole: string) =>
+  (linesIn(put) - 1) * linesIn(whole) <= 50_000;
+
 const lengthOf = (lines: string[]) =>
   lines.reduce((sum, line) => sum + line.length + 1, 0);
 

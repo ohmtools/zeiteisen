@@ -115,6 +115,17 @@ describe("in a window of another size", () => {
     expect(area().scrollTop).toBe(200);
   });
 
+  it("somebody has scrolled away from the caret, which is not brought back", async () => {
+    const notes = await openNotes(LONG);
+    writeAt(notes, 3);
+    await frames();
+    area().scrollTop = 1000;
+    await frames();
+    await page.viewport(1440, 500);
+    await frames();
+    expect(area().scrollTop).toBe(1000);
+  });
+
   it("Ctrl+Z takes back also what was typed before", async () => {
     const notes = await openNotes("a", { size: PHONE });
     writeAt(notes, 1);

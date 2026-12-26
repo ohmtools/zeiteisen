@@ -77,6 +77,10 @@ export class Notes {
     await expect(this.text).toHaveJSProperty("tagName", "TEXTAREA");
   }
 
+  async isWriting() {
+    return (await this.text.evaluate(({ tagName }) => tagName)) === "TEXTAREA";
+  }
+
   /** Writes at the end of the text. */
   async write(text = "") {
     const { width, height } = (await this.text.boundingBox())!;

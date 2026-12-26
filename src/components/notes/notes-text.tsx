@@ -31,7 +31,7 @@ const SHOWN_FOR = 1600;
 
 /** Both faces have the same box, type and line breaks: no line moves as one becomes the other. */
 const FACE =
-  "min-h-0 flex-1 resize-none overflow-y-auto rounded-lg border border-transparent px-2.5 py-2 text-base wrap-break-word whitespace-pre-wrap outline-none md:text-sm short:pointer-coarse:text-base";
+  "col-start-1 row-start-1 resize-none overflow-y-auto rounded-lg border border-transparent px-2.5 py-2 text-base wrap-break-word whitespace-pre-wrap outline-none md:text-sm short:pointer-coarse:text-base";
 
 export function NotesText(props: { writer: Writer }) {
   const { open } = useApp();
@@ -65,14 +65,15 @@ export function NotesText(props: { writer: Writer }) {
 
   let sight: Sight | undefined;
   const { observe } = makeResizeObserver(() => {
-    if (
-      document.activeElement === area &&
-      sight?.height &&
-      isCaretIn(area, sight)
-    )
+    if (document.activeElement === area && sight && isCaretIn(area, sight))
       showCaret(area);
     sight = sightOf(area);
   });
+  function noteScroll() {
+    const { width, height, top } = sightOf(area);
+    // In a box of another size the browser may have scrolled by itself.
+    if (sight?.width === width && sight.height === height) sight.top = top;
+  }
 
   const [lit, setLit] = createSignal<number>();
   const endLit = debounce(() => setLit(undefined), SHOWN_FOR);
@@ -117,21 +118,24 @@ export function NotesText(props: { writer: Writer }) {
   }
 
   return (
-    <>
-      <textarea
-        {...shared}
-        {...props.writer.area}
-        ref={[
-          (element) => (area = element),
-          (element) => observe(element),
-          props.writer.area.ref,
-        ]}
-        hidden={!isWriting()}
-        placeholder={text("placeholder")}
-        maxlength={MOST}
-        onKeyDown={leave}
-        class={FACE}
-      />
+    <div class="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]">
+      <Show when={props.writer.edition()} keyed>
+        <textarea
+          {...shared}
+          {...props.writer.area}
+          ref={[
+            (element) => (area = element),
+            (element) => observe(element),
+            props.writer.area.ref,
+          ]}
+          placeholder={text("placeholder")}
+          maxlength={MOST}
+          onKeyDown={leave}
+          onScroll={noteScroll}
+          // Not `hidden`: Firefox would forget what can be undone.
+          class={[FACE, { invisible: !isWriting() }]}
+        />
+      </Show>
       <Show when={!isWriting()}>
         <div
           {...shared}
@@ -149,6 +153,6 @@ export function NotesText(props: { writer: Writer }) {
           <Lines lit={lit()} />
         </div>
       </Show>
-    </>
+    </div>
   );
 }
