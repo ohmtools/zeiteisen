@@ -125,11 +125,17 @@ const nearest = (days: Day[], today: Day): Day | undefined =>
     (a, b) => Math.abs(daysBetween(today, a)) - Math.abs(daysBetween(today, b)),
   )[0];
 
-/** "5.11.", "5.11", "05.11.2026": without a year the nearest such day */
+const DAYS = [
+  /^(?<day>\d?\d)\.(?<month>\d?\d)(\.(?<year>\d{4})?)?$/,
+  /^(?<month>\d?\d)\/(?<day>\d?\d)(\/(?<year>\d{4}))?$/,
+  /^(?<year>\d{4})-(?<month>\d\d)-(?<day>\d\d)$/,
+];
+
+/** "5.11.", "5.11", "05.11.2026", "11/5", "11/5/2026", "2026-11-05": without a year the nearest such day */
 function dayIn(word: string, today: Day): Day | undefined {
-  const [, day, month, year] =
-    /^(\d?\d)\.(\d?\d)(?:\.(\d{4})?)?$/.exec(word) ?? [];
-  if (!day) return;
+  const parts = DAYS.map((form) => form.exec(word)).find(Boolean)?.groups;
+  if (!parts) return;
+  const { day, month, year } = parts;
   const thisYear = Number(today.slice(0, 4));
   const years = year ? [year] : [thisYear - 1, thisYear, thisYear + 1];
   return nearest(

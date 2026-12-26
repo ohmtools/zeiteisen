@@ -97,6 +97,14 @@ describe("a search", () => {
     expect(rowsFor("kw")).toEqual([]);
   });
 
+  it("knows a day as English and the links write it, too", () => {
+    expect(rowsFor("10/26")).not.toEqual([]);
+    for (const day of ["10/26", "Mon 10/26", "10/26/2026", "2026-10-26"])
+      expect(rowsFor(day)).toEqual(rowsFor("26.10."));
+    for (const none of ["26/10", "10/26/", "10/26/26", "2026-10", "2026-02-30"])
+      expect(rowsFor(none)).toEqual([]);
+  });
+
   it("takes a day, whatever its weekday", () => {
     expect(rowsFor("di 26.10.")).toEqual(rowsFor("26.10."));
   });
