@@ -94,17 +94,27 @@ export function storeTogether(texts: Texts): boolean {
   return true;
 }
 
+/** In ms */
+const SETTLES = 50;
+
 /**
  * Tells that a key may have another text: another tab stored it or emptied everything, or the page comes back
- * from the browser's history, where it heard nothing. The returned function ends it.
+ * from the browser's history, where it heard nothing. A little later: what the other tab wrote and took back in
+ * one go, as the browser refused a part of it, is not seen. The returned function ends it.
  */
 export function onOtherText(key: string, heard: () => void): () => void {
   const listening = new AbortController();
   const { signal } = listening;
+  let waiting: ReturnType<typeof setTimeout> | undefined;
+  const hear = () => {
+    waiting = undefined;
+    heard();
+  };
   addEventListener(
     "storage",
     (event) => {
-      if (event.key === key || event.key === null) heard();
+      if (event.key === key || event.key === null)
+        waiting ??= setTimeout(hear, SETTLES);
     },
     { signal },
   );
@@ -115,5 +125,8 @@ export function onOtherText(key: string, heard: () => void): () => void {
     },
     { signal },
   );
-  return () => listening.abort();
+  return () => {
+    listening.abort();
+    clearTimeout(waiting);
+  };
 }

@@ -245,3 +245,19 @@ test("what was refused together goes together when another tab stores a part of 
   expect(b.value()).toEqual(["theirs"]);
   expect(hasUnstored()).toBe(false);
 });
+
+test("what another tab writes and takes back in one go is not seen", () => {
+  vi.useFakeTimers();
+  onTestFinished(() => void vi.useRealTimers());
+  const { change, value } = stored("z");
+  full = ["z"];
+  change(add("mine"));
+  setItem.call(localStorage, "z", "for a moment");
+  dispatchEvent(new StorageEvent("storage", { key: "z" }));
+  localStorage.removeItem("z");
+  dispatchEvent(new StorageEvent("storage", { key: "z" }));
+  vi.runAllTimers();
+  flush();
+  expect(value()).toEqual(["mine"]);
+  expect(hasUnstored()).toBe(true);
+});

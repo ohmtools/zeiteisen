@@ -144,3 +144,28 @@ test("a second tab keeps its profiles when a backup is refused", async ({
   ]);
   expect(profiles[0].timetables[0].subjects.subjects).toHaveLength(7);
 });
+
+test("a second tab keeps the profile that it has open when a backup is refused", async ({
+  app,
+  context,
+  page,
+}) => {
+  await app.open({ ...FULL, active: "Plan B" });
+  const other = app.inTab(await context.newPage());
+  await other.page.goto("/");
+  const planB = other.button("Plan B: Profil wechseln und exportieren");
+  await expect(planB).toBeVisible();
+  await leaveRoom(page, 500);
+  await app.openSettings("Sicherung");
+  await app.upload(
+    app.button("Sicherung laden…"),
+    file("voll.backup", { ...NEW, notes: "x".repeat(20_000) }),
+  );
+  await app.press(app.button("Laden und ersetzen"));
+  await expect(app.toasts.getByText(/Es wurde nichts geändert/)).toBeVisible();
+  // What it is told of afterwards comes after all of the refused backup.
+  await page.evaluate(() => localStorage.setItem("tt.notes.v1", '"Blatt 9"'));
+  await other.openPanel("Notizen");
+  await expect(other.page.getByText("Blatt 9")).toBeVisible();
+  await expect(planB).toBeVisible();
+});
