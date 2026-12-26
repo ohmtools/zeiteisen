@@ -20,7 +20,7 @@ it("a reading that ends while a restore waits for the reload writes nothing", as
 
   localStorage.clear();
   localStorage.setItem("tt.notes.v1", '"restored"');
-  closeStorage();
+  closeStorage([]);
   await server.letGo();
   dispatchEvent(new Event("online"));
   await settled();

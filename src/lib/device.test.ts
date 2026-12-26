@@ -46,7 +46,7 @@ describe("several texts at once", () => {
 test("after it was closed nothing is written, and nobody hears of a failure", () => {
   const storage = storageOf(12, { a: "1" });
   useStorage(storage);
-  device.closeStorage();
+  device.closeStorage(["a"]);
   expect(device.storeText("a", "2")).toBe(true);
   expect(device.storeTogether({ a: null, b: "a text without room" })).toBe(
     true,

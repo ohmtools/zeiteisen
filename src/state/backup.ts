@@ -36,12 +36,13 @@ const dropsCopies = ({ catalogMode, catalogUrl }: Backup) =>
  */
 export function restore(backup: Backup): boolean {
   const drops = dropsCopies(backup);
-  if (!storeTogether(textsOf(backup))) return false;
+  const texts = textsOf(backup);
+  if (!storeTogether(texts)) return false;
   if (drops) {
     storeText(CATALOG.key, CATALOG.write({ index: null, files: {} }));
     void forgetCopies();
   }
-  closeStorage();
+  closeStorage(Object.keys(texts));
   location.reload();
   return true;
 }
@@ -51,7 +52,7 @@ export async function remove(parts: ReadonlySet<Part>): Promise<boolean> {
   const keys = keysOf(parts, Object.keys(allTexts()));
   if (!storeTogether(Object.fromEntries(keys.map((key) => [key, null]))))
     return false;
-  if (keys.length) closeStorage();
+  if (keys.length) closeStorage(keys);
   if (hasCopies(parts)) void forgetCopies();
   if (parts.has("appFiles")) await forgetAppFiles();
   location.reload();

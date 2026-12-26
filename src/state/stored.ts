@@ -1,6 +1,6 @@
 import { type Accessor, createRoot, createSignal, onCleanup } from "solid-js";
 
-import { onOtherText, readText, storeTogether } from "~/lib/device";
+import { onOtherText, onReplaced, readText, storeTogether } from "~/lib/device";
 import { shared } from "~/lib/shared";
 import type { Form } from "~/lib/storage";
 
@@ -18,7 +18,7 @@ export interface Stored<T> {
   latest: () => T;
   /**
    * Works on what is stored now; who returns the same changes nothing. `false`: the browser refused. Then
-   * the change holds in this tab, until a write works or another tab stores the same key.
+   * the change holds in this tab, until a write works, another tab stores the same key or a backup is loaded.
    */
   change: (next: (now: T) => T) => boolean;
   /** The same as a part of `changeTogether` */
@@ -97,9 +97,7 @@ export function createStored<T>(
     setValue(() => next);
   };
 
-  const look = () => {
-    const found = readText(key);
-    if (found === text) return;
+  const take = (found: string | null) => {
     text = found;
     if (isHeld(key)) {
       setRefusing(false);
@@ -111,7 +109,14 @@ export function createStored<T>(
     }
     show(shared(now, adopt(now, read(found))));
   };
+  const look = () => {
+    const found = readText(key);
+    if (found !== text) take(found);
+  };
   onCleanup(onOtherText(key, look));
+  /** Only from the first refused write on: no start waits for it. */
+  let stopHearing: (() => void) | undefined;
+  onCleanup(() => stopHearing?.());
 
   const step = (change: (now: T) => T): Step => {
     look();
@@ -123,6 +128,7 @@ export function createStored<T>(
       isChange: next !== now || isHeld(key),
       settle: (isStored) => {
         if (isStored) text = written;
+        else stopHearing ??= onReplaced(key, () => take(readText(key)));
         show(next);
       },
     };
