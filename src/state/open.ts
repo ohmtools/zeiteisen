@@ -17,7 +17,13 @@ export type Popup = { about?: About } & (
   | { kind: "profiles"; anchor: Element }
   | { kind: "picker" }
   | { kind: "import"; link?: string }
+  /** The form: for a new class or, with `entry`, for one there is. It asks first by itself. */
+  | { kind: "lesson"; about: AboutLesson; isAgreed?: boolean }
+  | { kind: "copy"; about: Required<About> }
+  /** What the catalog has for this timetable: it stays while the profile is locked. */
+  | { kind: "update"; about: About & { timetable: string } }
 );
+type AboutLesson = About & { timetable: string; isChange: true };
 export type PopupKind = Popup["kind"];
 export type PopupOf<Kind extends PopupKind> = Extract<Popup, { kind: Kind }>;
 
