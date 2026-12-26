@@ -1,8 +1,9 @@
 // Run by hand, what it writes is committed. Sizes, contents and where each
 // image goes: ohmtools/design, `assets/README.md`.
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+
+import { draw } from "../drawing.mjs";
 
 const here = import.meta.dirname;
 const root = path.resolve(here, "../..");
@@ -252,10 +253,9 @@ const cards = {
   "banner-light.en": banner("light", "en", "banner-light.en"),
 };
 
-for (const [name, [svg, size, png]] of Object.entries(cards)) {
+const pictures = Object.entries(cards).map(([name, [svg, size, png]]) => {
   const source = path.join(here, `${name}.svg`);
   fs.writeFileSync(source, svg);
-  execFileSync("web-shot", ["-t", "-s", size, source, png], {
-    stdio: "inherit",
-  });
-}
+  return [source, png, size];
+});
+await draw(pictures);

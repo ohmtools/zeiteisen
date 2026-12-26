@@ -1,10 +1,11 @@
 // Run by hand after a change of the logo, the icons are committed. Grounds and
 // sizes: assets/README.md in github.com/ohmtools/design. The watch has to stay inside the
 // maskable safe zone, a circle of 40 % radius.
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+
+import { draw } from "./drawing.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 // User decisions (2026-12-17): a pocket watch as a line that ends in a red
@@ -54,26 +55,16 @@ const icons = [
     file: "icon-monochrome-512.png",
     size: 512,
     svg: monochrome,
-    transparent: true,
   },
-  { file: "icon-192.png", size: 192, svg: favicon, transparent: true },
-  { file: "icon-512.png", size: 512, svg: favicon, transparent: true },
+  { file: "icon-192.png", size: 192, svg: favicon },
+  { file: "icon-512.png", size: 512, svg: favicon },
 ];
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "app-icons-"));
-for (const { file, size, svg, transparent } of icons) {
+const pictures = icons.map(({ file, size, svg }) => {
   const source = path.join(dir, `${file}.svg`);
   fs.writeFileSync(source, sized(svg, size));
-  execFileSync(
-    "web-shot",
-    [
-      ...(transparent ? ["-t"] : []),
-      "-s",
-      `${size}x${size}`,
-      source,
-      path.join(root, "public", file),
-    ],
-    { stdio: "inherit" },
-  );
-}
+  return [source, path.join(root, "public", file), `${size}x${size}`];
+});
+await draw(pictures);
 fs.rmSync(dir, { recursive: true });
