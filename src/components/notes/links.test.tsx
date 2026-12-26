@@ -70,6 +70,35 @@ describe.each([
     });
   });
 
+  it("the picker says names in full, also above their dates", async () => {
+    await openNotes("Blatt", {
+      size,
+      profiles: [
+        profile("A", ...NAMES.map((name) => lesson(name, { group: "2.1" }))),
+      ],
+    });
+    const picker = page.getByRole("dialog", { name: "Termin verknüpfen" });
+    const expectWhole = (name: string) => {
+      const said = picker
+        .getByText(`${name} SU 2.1`, { exact: true })
+        .element();
+      expect(said.scrollWidth, name).toBeLessThanOrEqual(said.clientWidth);
+      const { left, right } = said.getBoundingClientRect();
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(right).toBeLessThanOrEqual(size[0]);
+    };
+    await button("Termin").click();
+    for (const [i, name] of NAMES.entries()) {
+      const row = picker.getByRole("listitem").filter({ hasText: name });
+      await expect.element(row).toBeVisible();
+      expectWhole(name);
+      await row.getByRole("button", { name: "Weitere Termine" }).click();
+      await expect.element(button("Alle wählen")).toBeVisible();
+      expectWhole(name);
+      if (i < NAMES.length - 1) await button("Zurück").last().click();
+    }
+  });
+
   it("a long name in a link gives way to its date, and no line gets higher", async () => {
     await openNotes(
       [
