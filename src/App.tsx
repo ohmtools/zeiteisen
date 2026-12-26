@@ -4,10 +4,7 @@ import { createEffect, Show } from "solid-js";
 import { Bar } from "~/components/grid/bar";
 import { Grid } from "~/components/grid/grid";
 import { Brand } from "~/components/header/brand";
-import {
-  HeaderActions,
-  LockButton,
-} from "~/components/header/header-actions";
+import { HeaderActions, LockButton } from "~/components/header/header-actions";
 import { ProfileButton } from "~/components/header/profile-button";
 import { AppShell } from "~/components/ohmtools/app-shell";
 import { followColorScheme } from "~/lib/ohmtools/color-scheme";

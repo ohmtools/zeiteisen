@@ -1,6 +1,6 @@
 import { type Accessor, createRoot, createSignal, onCleanup } from "solid-js";
 
-import { onOtherText, readText, storeTogether } from "~/lib/device";
+import { onOtherText, readText, storeText, storeTogether } from "~/lib/device";
 import { shared } from "~/lib/shared";
 import type { Form } from "~/lib/storage";
 
@@ -24,24 +24,29 @@ export interface Stored<T> {
   isRefused: Accessor<boolean>;
 }
 
-const [unstored, setUnstored] = createRoot(() =>
-  createSignal<ReadonlySet<string>>(new Set()),
-);
+/** What the browser refused to store, under its keys */
+let held: ReadonlyMap<string, string> = new Map();
+const [unstored, setUnstored] = createRoot(() => createSignal(held));
+
+function hold(key: string, text: string | undefined) {
+  if (held.get(key) === text) return;
+  const next = new Map(held);
+  if (text === undefined) next.delete(key);
+  else next.set(key, text);
+  held = next;
+  setUnstored(next);
+}
+
 /** Something is in this tab only: it must not be loaded anew by itself. */
 export const hasUnstored = () => unstored().size > 0;
+
+/** What this tab has under a key, stored or not */
+export const heldText = (key: string): string | null =>
+  held.get(key) ?? readText(key);
 
 const [isRefusing, setRefusing] = createRoot(() => createSignal(false));
 /** The last write was refused. It is said once, each time this begins. */
 export { isRefusing };
-
-const mark = (key: string, isStored: boolean) =>
-  void setUnstored((keys) =>
-    keys.has(key) !== isStored
-      ? keys
-      : new Set(
-          isStored ? [...keys].filter((one) => one !== key) : [...keys, key],
-        ),
-  );
 
 /** After the person's first own change, not at the start: Firefox asks. */
 let isAskedToKeep = false;
@@ -60,12 +65,22 @@ export function changeTogether(...steps: Step[]): boolean {
   );
   for (const { settle } of changes) settle(isStored);
   setRefusing(!isStored);
-  if (isStored) askToKeep();
-  return isStored;
+  if (!isStored) return false;
+  // There may be room again for what was refused before.
+  for (const [key, text] of held)
+    if (storeText(key, text)) hold(key, undefined);
+  askToKeep();
+  return true;
 }
 
-/** What stands under a key, as a signal. What only was read is never written. */
-export function createStored<T>({ key, read, write }: Form<T>): Stored<T> {
+/**
+ * What stands under a key, as a signal. What only was read is never written. `adopt` sees what another tab
+ * stored before it is shown.
+ */
+export function createStored<T>(
+  { key, read, write }: Form<T>,
+  adopt: (before: T, found: T) => T = (_, found) => found,
+): Stored<T> {
   // Signals follow later: a second change of the same press builds on these.
   let text = readText(key);
   let now = read(text);
@@ -79,9 +94,9 @@ export function createStored<T>({ key, read, write }: Form<T>): Stored<T> {
     const found = readText(key);
     if (found === text) return;
     text = found;
-    if (unstored().has(key)) setRefusing(false);
-    mark(key, true);
-    show(shared(now, read(found)));
+    if (held.has(key)) setRefusing(false);
+    hold(key, undefined);
+    show(shared(now, adopt(now, read(found))));
   };
   onCleanup(onOtherText(key, look));
 
@@ -92,10 +107,10 @@ export function createStored<T>({ key, read, write }: Form<T>): Stored<T> {
     return {
       key,
       text: written,
-      isChange: next !== now,
+      isChange: next !== now || held.has(key),
       settle: (isStored) => {
         if (isStored) text = written;
-        mark(key, isStored);
+        hold(key, isStored ? undefined : written);
         show(next);
       },
     };

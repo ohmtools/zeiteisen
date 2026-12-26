@@ -10,8 +10,25 @@ export function readText(key: string): string | null {
   }
 }
 
+/** Everything under this address, also what the app does not know */
+export function allTexts(): Texts {
+  try {
+    return Object.fromEntries(Object.entries<string>(localStorage));
+  } catch {
+    return {};
+  }
+}
+
+let isClosed = false;
+/**
+ * From now on nothing is written: other data was put into the storage, the page is about to load anew, and
+ * whatever it still holds or gets must not go over them.
+ */
+export const closeStorage = () => void (isClosed = true);
+
 /** `false`: the browser refused, and the old text is still there. */
 export function storeText(key: string, text: string | null): boolean {
+  if (isClosed) return true;
   try {
     if (text === null) localStorage.removeItem(key);
     else localStorage.setItem(key, text);
@@ -41,6 +58,7 @@ function changesTo(texts: Texts) {
  * the way but what `texts` removes, or another tab would take it for deleted.
  */
 export function storeTogether(texts: Texts): boolean {
+  if (isClosed) return true;
   const before: Texts = {};
   for (const change of changesTo(texts)) {
     if (!storeText(change.key, change.text)) {
