@@ -45,6 +45,12 @@ const lookAtHeld = () => {
 };
 const isHeld = (key: string) => held.some((texts) => key in texts);
 
+/** What the browser refused is tried again, but for these keys. */
+export function storeHeld(but: string[]) {
+  lookAtHeld();
+  hold(refusedOf(held.filter((texts) => !but.some((key) => key in texts))));
+}
+
 /** Whether a reload would lose any of it: the catalog's files are a copy, and come again. */
 const isLoss = (texts: Texts) =>
   Object.keys(texts).some((key) => key !== CATALOG_KEY);

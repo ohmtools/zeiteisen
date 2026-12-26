@@ -319,6 +319,30 @@ describe("deleting", () => {
     expect(reload).not.toHaveBeenCalled();
   });
 
+  it("stores what the browser refused before, now that there is room", async () => {
+    const files = { "locations.json": { hash: "a", data: "x".repeat(2000) } };
+    fill({ ...BEFORE, [CATALOG.key]: JSON.stringify({ index: null, files }) });
+    storage.limit = Object.entries(storage.all()).flat().join("").length + 10;
+    vi.stubGlobal("addEventListener", vi.fn());
+    const { createStored } = await import("./stored");
+    const notes = createStored(NOTES);
+    expect(notes.change(() => "Blatt 3 und 4, Fragen dazu")).toBe(false);
+    expect(await remove("catalogCopies")).toBe(true);
+    expect(NOTES.read(storage.getItem(NOTES.key))).toBe(
+      "Blatt 3 und 4, Fragen dazu",
+    );
+  });
+
+  it("does not store what goes, also if the browser refused it before", async () => {
+    storage.limit = 0;
+    vi.stubGlobal("addEventListener", vi.fn());
+    const { createStored } = await import("./stored");
+    createStored(NOTES).change(() => "Blatt 3 und 4, Fragen dazu");
+    storage.limit = Infinity;
+    expect(await remove("notes")).toBe(true);
+    expect(storage.getItem(NOTES.key)).toBeNull();
+  });
+
   const fail = () => {
     throw new Error("no");
   };

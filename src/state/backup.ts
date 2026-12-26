@@ -7,7 +7,7 @@ import { backupFile, type SavedFile } from "~/lib/files/saved";
 import { forgetAppFiles } from "~/lib/start/app-files";
 import { CATALOG, CATALOG_URL } from "~/lib/storage";
 
-import { heldText } from "./stored";
+import { heldText, storeHeld } from "./stored";
 
 /** Everything of the user's as this tab holds it, also what the browser refused to store */
 export const heldBackup = (): SavedFile =>
@@ -48,6 +48,8 @@ export async function remove(parts: ReadonlySet<Part>): Promise<boolean> {
   const keys = keysOf(parts, Object.keys(allTexts()));
   if (!storeTogether(Object.fromEntries(keys.map((key) => [key, null]))))
     return false;
+  // There may be room now, and the page is about to load anew.
+  storeHeld(keys);
   if (keys.length) closeStorage(keys);
   if (hasCopies(parts)) void forgetCopies();
   if (parts.has("appFiles"))
