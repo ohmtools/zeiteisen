@@ -33,11 +33,11 @@ export function copiedText(view: Element, lines: Line[], selection: Selection) {
     marked.intersectsNode(view.children[i]);
   const from = lines.findIndex(isMarked);
   const to = lines.findLastIndex(isMarked);
-  const texts = lines.slice(from, to + 1).map(({ pieces }, i) => {
-    const elements = view.children[from + i].querySelectorAll(PIECE);
-    return pieces.map((piece, j) => said(piece, elements[j])).join("");
-  });
-  // Three clicks mark a line up to the start of the next one.
-  if (from < to && !texts.at(-1) && lines[to].text) texts.pop();
-  return texts.join("\n");
+  return lines
+    .slice(from, to + 1)
+    .map(({ pieces }, i) => {
+      const elements = view.children[from + i].querySelectorAll(PIECE);
+      return pieces.map((piece, j) => said(piece, elements[j])).join("");
+    })
+    .join("\n");
 }

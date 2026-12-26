@@ -130,19 +130,10 @@ test.describe("text copied out of the view", () => {
       getSelection()!.selectAllChildren(view),
     );
     await page.keyboard.press(`${CONTROL}+c`);
-    await notes.write("\n");
+    await notes.goToEnd();
+    await page.keyboard.press("Enter");
     await page.keyboard.press(`${CONTROL}+v`);
     await notes.expectStored([...TEXT, ...SHOWN].join("\n"));
-  });
-
-  test("is one line after three clicks", async ({ notes, page }) => {
-    await notes.open("eins zwei\ndrei");
-    const { left, y } = await placeOf(notes, "zwei");
-    await page.mouse.click(left + 1, y, { clickCount: 3 });
-    await page.keyboard.press(`${CONTROL}+c`);
-    await notes.write("\n");
-    await page.keyboard.press(`${CONTROL}+v`);
-    await notes.expectStored("eins zwei\ndrei\neins zwei");
   });
 
   test("holds no more of a line than was marked with the mouse", async ({
