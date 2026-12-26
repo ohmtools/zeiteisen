@@ -58,7 +58,7 @@ export interface News {
 }
 
 /** What the catalog says of a timetable */
-export interface Stand {
+interface Stand {
   standing: Standing;
   /** The version that is offered */
   update?: CatalogFile;

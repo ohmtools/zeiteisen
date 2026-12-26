@@ -47,7 +47,7 @@ const LONG = 8000;
 const PULSE = 1600;
 
 /** What the text shall do */
-export type Wish =
+type Wish =
   /** The caret at the end */
   | { kind: "write" }
   | { kind: "insert"; edit: Edit }

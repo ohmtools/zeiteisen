@@ -63,7 +63,7 @@ export const typedAt = (text: string, from: number): Range => ({
 });
 
 /** What a link takes the place of: neither spaces at the ends nor the mark of a task or heading */
-export function replacedBy(text: string, { from, to }: Range): Range {
+function replacedBy(text: string, { from, to }: Range): Range {
   const behindSpaces = (place: number) => {
     const rest = text.slice(place, to);
     return isBlank(rest)

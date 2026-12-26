@@ -100,7 +100,7 @@ export const firstOf = (lines: string[], say: SayModel) =>
     : lines;
 
 /** Each problem as `place: reason` */
-export const problemLines = ({ problems }: Refusal, say: SayModel) =>
+const problemLines = ({ problems }: Refusal, say: SayModel) =>
   firstOf(
     problems.map(({ at, key, values }) =>
       [at, say(key, values)].filter(Boolean).join(": "),

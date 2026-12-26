@@ -10,7 +10,7 @@ import { createStep, QUERIES } from "~/lib/ohmtools/steps";
 import { useApp } from "~/state/app";
 
 /** In px, by which the blocks are laid out: none of them is measured. */
-export interface Size {
+interface Size {
   /** Of a day */
   column: number;
   /** Of an hour */

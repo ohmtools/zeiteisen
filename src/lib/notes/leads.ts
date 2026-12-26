@@ -16,7 +16,7 @@ export interface Held extends Entry {
 }
 
 /** What can take the place of a link that leads nowhere */
-export interface Instead {
+interface Instead {
   link: string;
   /** What the button says of it */
   detail: string;

@@ -3,12 +3,7 @@ import * as v from "valibot";
 import { isDay } from "~/lib/days";
 import { address, filledText, record } from "./checks";
 
-export const FILE_KINDS = [
-  "locations",
-  "dates",
-  "degrees",
-  "timetables",
-] as const;
+const FILE_KINDS = ["locations", "dates", "degrees", "timetables"] as const;
 export type FileKind = (typeof FILE_KINDS)[number];
 
 /** `path`: below the catalog's address */
@@ -82,7 +77,7 @@ export const SourcesSchema: v.GenericSchema<unknown, Sources> = record({
   datesManual: v.optional(v.boolean(), false),
 });
 
-export const CATALOG_MODES = ["auto", "freeze", "ignore"] as const;
+const CATALOG_MODES = ["auto", "freeze", "ignore"] as const;
 export type CatalogMode = (typeof CATALOG_MODES)[number];
 
 /** [format] */

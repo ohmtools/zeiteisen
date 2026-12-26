@@ -7,7 +7,7 @@ import { spelledAsIn } from "~/lib/modules";
 export const degreeProgramNameIn = (file: string) =>
   file.replace(/\.degree$/, "");
 
-export interface DegreeProgramName {
+interface DegreeProgramName {
   /** As it will be stored */
   name: string;
   /** Said below the field; nothing for an empty name, which does not do either */

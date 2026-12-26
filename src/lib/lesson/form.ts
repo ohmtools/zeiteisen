@@ -146,7 +146,7 @@ export type Field =
   | "note"
   | `${SlotName}.${"times" | "room" | "lecturer"}`
   | `${number}.day`;
-export type Problems = Partial<Record<Field, Problem>>;
+type Problems = Partial<Record<Field, Problem>>;
 
 const textProblem = (text: string): Problem | undefined =>
   isHashable(text.trim()) ? undefined : "apostropheRefused";

@@ -26,11 +26,10 @@ export const PANEL_COLUMNS: Record<
   groups: { storageKey: GROUPS_WIDTH_KEY, width: { min: 300, max: 560 } },
   notes: { storageKey: NOTES_WIDTH_KEY, width: { min: 300, max: 640 } },
 };
-export type SettingsSection =
-  "general" | "ownFiles" | "catalog" | "backup" | "about";
+type SettingsSection = "general" | "ownFiles" | "catalog" | "backup" | "about";
 
 /** A file that was read, and its name without the ending */
-export interface DegreeProgramFile {
+interface DegreeProgramFile {
   name: string;
   modules: Module[];
 }

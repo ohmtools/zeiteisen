@@ -7,7 +7,7 @@ import { entriesOf } from "./entries";
 import type { Period } from "./period";
 import { writtenCalendar, writtenEntry } from "./written";
 
-export interface CalendarFile extends SavedFile {
+interface CalendarFile extends SavedFile {
   /** How many entries it holds */
   count: number;
 }

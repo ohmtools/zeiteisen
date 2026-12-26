@@ -14,7 +14,7 @@ export interface PlainPiece extends Part {
   shows: string;
 }
 
-export interface WebPiece extends Part {
+interface WebPiece extends Part {
   kind: "web";
   shows: string;
   /** Where in the line the words stand that are shown */

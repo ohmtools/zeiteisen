@@ -16,7 +16,7 @@ export interface Change {
 }
 
 /** Between two versions of a timetable, in the order of the new one */
-export interface Differences {
+interface Differences {
   /** How many stay as they are */
   same: number;
   added: Lesson[];
@@ -80,7 +80,7 @@ export function differencesOf(before: Lesson[], after: Lesson[]): Differences {
 }
 
 /** Both in the language of the app: `lib/texts/model.json` and the late texts of the time */
-export interface SayDifferences {
+interface SayDifferences {
   model: SayModel;
   time: SayLate;
 }

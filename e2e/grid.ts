@@ -66,7 +66,7 @@ export const HALVES = {
   ],
 };
 
-export type Box = { x: number; y: number; width: number; height: number };
+type Box = { x: number; y: number; width: number; height: number };
 
 /** Where it is once it no longer moves */
 export async function resting(one: Locator): Promise<Box> {

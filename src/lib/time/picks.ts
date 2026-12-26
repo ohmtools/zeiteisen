@@ -12,7 +12,7 @@ export interface Pick {
   leftAt: Moment;
 }
 
-export interface Place {
+interface Place {
   /** Its Monday */
   week: Day;
   /** The one day a phone shows */

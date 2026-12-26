@@ -15,7 +15,7 @@ export const spots = {
 };
 
 /** Around what the panel shows */
-export const GROUPS = "[data-groups]";
+const GROUPS = "[data-groups]";
 
 /** Focuses the first of these that is there, else the panel: never the page. */
 export function focusInGroups(...wanted: string[]) {

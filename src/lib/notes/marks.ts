@@ -7,7 +7,7 @@ import { type Line, type Piece, startsOf } from "./read";
 /** Of the grid: in "Allgemein" only links to every date count. */
 export type View = "week" | "general";
 
-export type Means = (meeting: Meeting) => boolean;
+type Means = (meeting: Meeting) => boolean;
 
 /** Whether a link means a block of the grid */
 export function isMeant(link: ClassLink, meeting: Meeting, view: View) {
