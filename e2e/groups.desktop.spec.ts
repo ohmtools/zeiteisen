@@ -123,3 +123,13 @@ test("names of buttons without a text show as a tooltip", async ({ app }) => {
   ])
     await expect(app.button(name)).toHaveAttribute("title", name);
 });
+
+test("a panel open since the start gives the focus to its button, too, once it is closed with the keyboard", async ({
+  app,
+}) => {
+  await app.open({ profiles: [profile("Plan A", [bme1()])] });
+  const notes = app.page.getByRole("region", { name: "Notizen" });
+  await app.button("Schließen", notes).press("Enter");
+  await expect(notes).toHaveCount(0);
+  await expect(app.button("Notizen")).toBeFocused();
+});

@@ -4,12 +4,14 @@ import { page, userEvent } from "vitest/browser";
 
 import {
   classIn,
+  compose,
   profileOf,
   renderApp,
   timetableOf,
 } from "~/components/groups/testing";
 import { hashOf } from "~/lib/model/hash";
-import { timetableRenamed } from "~/lib/profiles/steps";
+import { emptyProfile } from "~/lib/profiles/held";
+import { created, timetableRenamed } from "~/lib/profiles/steps";
 import { PickerPopup } from "./picker-popup";
 
 vi.mock("~/lib/model/hash", { spy: true });
@@ -70,6 +72,39 @@ it("Enter in the search adds nothing", async () => {
   await button("Hinzufügen").click();
   await expect.element(dialog).not.toBeInTheDocument();
   expect(app.profiles.all()[0].timetables).toHaveLength(1);
+});
+
+it("Enter that ends an input method's composition in the search adds nothing", async () => {
+  const app = start();
+  add(app);
+  await dialog.getByRole("checkbox", { name: "A" }).click();
+  await dialog.getByRole("searchbox").click();
+  await compose();
+  await expect.element(button("Hinzufügen")).toBeEnabled();
+  expect(app.profiles.all()[0].timetables).toEqual([]);
+});
+
+it("a name that another tab takes while the timetables load: nothing is said to be added, the dialog stays", async () => {
+  const app = start();
+  app.open.show({ kind: "picker" });
+  await dialog.getByLabelText("Name").fill("Neu");
+  await dialog.getByRole("checkbox", { name: "A" }).click();
+  await expect.element(button("Anlegen")).toBeEnabled();
+  (button("Anlegen").element() as HTMLElement).click();
+  app.profiles.apply(created(emptyProfile("neu")));
+  await expect
+    .element(dialog.getByText("Es gibt schon ein Profil mit diesem Namen."))
+    .toBeVisible();
+  // No longer busy
+  await expect
+    .element(dialog.getByRole("checkbox", { name: "A" }))
+    .toBeEnabled();
+  expect(app.open.popup()?.kind).toBe("picker");
+  await expect
+    .element(dialog.getByRole("checkbox", { name: "A" }))
+    .toBeChecked();
+  await expect.element(page.getByText(/hinzugefügt/)).not.toBeInTheDocument();
+  expect(app.profiles.all()).toHaveLength(3);
 });
 
 it("a search without a hit says so", async () => {

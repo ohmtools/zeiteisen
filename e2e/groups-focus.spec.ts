@@ -61,6 +61,22 @@ test("a category takes the focus into its view and gives it back to its button",
   await expect(app.button("Kategorie 2 öffnen")).toBeFocused();
 });
 
+test("closed with the keyboard, the panel gives the focus to its button, also after the notes", async ({
+  app,
+}) => {
+  await app.open({ profiles: [profile("Plan A", [bme1()])] });
+  await app.openPanel("Notizen");
+  await app.backToGrid();
+  await app.button("Gruppen").press("Enter");
+  await expect(panel(app)).toBeVisible();
+  await app.button("2.1").press("Enter");
+  await app
+    .button(app.phone ? "Zurück" : "Schließen", panel(app))
+    .press("Enter");
+  await expect(panel(app)).toHaveCount(0);
+  await expect(app.button("Gruppen")).toBeFocused();
+});
+
 test("“Entsperren” goes with the press, the focus stays in the panel", async ({
   app,
 }) => {

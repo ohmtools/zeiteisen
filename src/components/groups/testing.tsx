@@ -1,5 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/testing-library";
+import { cdp, server } from "vitest/browser";
 
 import { AppShell } from "~/components/ohmtools/app-shell";
 // They come late in the app; here not within the time of a test.
@@ -59,4 +60,32 @@ export function renderApp(given: Profile[], part: () => JSX.Element): App {
     );
   });
   return app;
+}
+
+/** Types “あ” with an input method into what has the focus; the Enter that ends it is no Enter of the page. */
+export async function compose(): Promise<void> {
+  const field = document.activeElement as HTMLInputElement;
+  if (server.browser !== "chromium") {
+    const enter = { key: "Enter", isComposing: true, bubbles: true };
+    field.dispatchEvent(new KeyboardEvent("keydown", enter));
+    // What it would have begun
+    return new Promise((done) => setTimeout(done));
+  }
+  let isComposing = false;
+  field.addEventListener("keydown", (event) => ({ isComposing } = event), {
+    once: true,
+  });
+  const text = "あ";
+  const enter = { key: "Enter", code: "Enter", windowsVirtualKeyCode: 229 };
+  const { send } = cdp();
+  await send("Input.imeSetComposition", {
+    text,
+    selectionStart: 1,
+    selectionEnd: 1,
+  });
+  await send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...enter });
+  await send("Input.insertText", { text });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", ...enter });
+  if (!isComposing || !field.value.endsWith(text))
+    throw new Error("nothing was composed");
 }

@@ -124,6 +124,53 @@ test("long names wrap, nothing sticks out at the side", async ({ app }) => {
   expect(sideways).toBe(false);
 });
 
+test.describe("a folder of the catalog with a long name", () => {
+  const folder = "O".repeat(120);
+  test.use({ catalog: { [`timetables/${folder}/BEI3.timetable`]: OTHER } });
+
+  test("wraps", async ({ app }) => {
+    await app.open({ profiles: EMPTY });
+    await openAdd(app);
+    const heading = app.dialog.getByText(`Katalog · ${folder}`);
+    const { height, right } = await heading.evaluate((one) => ({
+      height: one.clientHeight,
+      right: one.scrollWidth - one.clientWidth,
+    }));
+    expect(height).toBeGreaterThan(30);
+    expect(right).toBeLessThanOrEqual(0);
+  });
+});
+
+test.describe("an update with long names", () => {
+  const long = "U".repeat(120);
+  const path = `${long}/${long}.timetable`;
+  test.use({ catalog: { [`timetables/${path}`]: [subject(long, {})] } });
+
+  test("wraps them in its dialog", async ({ app }) => {
+    await app.open({
+      profiles: [
+        profile("Plan A", [
+          timetable(long, OTHER, { origin: { kind: "catalog", path } }),
+        ]),
+      ],
+    });
+    await app.openPanel("Gruppen");
+    await app.press(app.button(`Aktualisierung für ${long} verfügbar`));
+    await expect(app.dialog.getByText(/^TI:SU/)).toBeVisible();
+    const cut = await app.dialog.evaluate((dialog) => {
+      const { right } = dialog.getBoundingClientRect();
+      return [dialog, ...dialog.querySelectorAll("*")]
+        .filter(
+          (one) =>
+            one.getBoundingClientRect().right > right + 1 ||
+            (one.clientWidth > 1 && one.scrollWidth > one.clientWidth + 1),
+        )
+        .map((one) => one.textContent);
+    });
+    expect(cut).toEqual([]);
+  });
+});
+
 test("a new profile: the name has the focus on a computer, on a phone no keyboard comes up", async ({
   app,
 }) => {

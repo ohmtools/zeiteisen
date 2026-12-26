@@ -1,7 +1,14 @@
+import { flush } from "solid-js";
 import { beforeEach, expect, it } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
-import { profileOf, renderApp } from "~/components/groups/testing";
+import {
+  classIn,
+  compose,
+  profileOf,
+  renderApp,
+  timetableOf,
+} from "~/components/groups/testing";
 import { PickerPopup } from "~/components/picker/picker-popup";
 import type { Popup } from "~/state/open";
 import "./name-dialogs";
@@ -37,4 +44,29 @@ for (const popup of POPUPS)
     said.disconnect();
     expect(app.profiles.open().name).toBe("Neu");
     expect(isSaid).toBe(false);
+  });
+
+const FILLED = [profileOf("Plan A", [timetableOf("T", [classIn()])])];
+const MANAGE: Popup = {
+  kind: "manageTimetable",
+  about: { profile: "Plan A", timetable: "T", isChange: true },
+};
+for (const popup of [...POPUPS, MANAGE])
+  it(`${popup.kind}: Enter that ends an input method's composition does not submit it`, async () => {
+    const app = renderApp(FILLED, () => (
+      <>
+        <ProfilePopups />
+        <PickerPopup />
+      </>
+    ));
+    const before = app.profiles.all();
+    app.open.show(popup);
+    await dialog.getByLabelText("Name").fill("Neu");
+    await compose();
+    flush();
+    expect(app.open.popup()).toBe(popup);
+    expect(app.profiles.all()).toBe(before);
+    await userEvent.keyboard("{Enter}");
+    await expect.element(dialog).not.toBeInTheDocument();
+    expect(app.profiles.all()).not.toBe(before);
   });
