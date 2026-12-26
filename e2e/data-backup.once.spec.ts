@@ -208,7 +208,7 @@ test("a backup that fits once the old data has gone is loaded, however full the 
   page,
 }) => {
   test.fail(!!process.env.OLD, "it writes what grows before what shrinks");
-  await app.open({ ...FULL, notes: "x".repeat(20_000) });
+  await app.open({ ...FULL, notes: "abc ".repeat(5_000) });
   await expect(app.block("PHY SU")).toBeVisible();
   await expect.poll(() => app.stored("tt.catalog.v1")).not.toBeNull();
   await app.openSettings("Sicherung");
