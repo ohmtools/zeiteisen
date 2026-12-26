@@ -9,7 +9,7 @@ import { treeOf } from "./tree";
 const byNumber = (a: Group, b: Group) =>
   a.category - b.category || a.index - b.index;
 
-/** "2.1, 2.2; 3.1, 3.3": subjects that begin with the same category share a list. */
+/** "2.1, 2.2; 3.1, 3.3": subjects that begin with the same category share a list, and each group is named once. */
 function written(groups: Group[][]) {
   const lists = new Map<number, Map<string, Group>>();
   for (const ofSubject of groups) {
@@ -18,10 +18,16 @@ function written(groups: Group[][]) {
     for (const group of ofSubject) list.set(writtenGroup(group), group);
     lists.set(category, list);
   }
+  const named = new Set<string>();
   return [...lists.values()]
     .map((list) =>
-      [...list.values()].sort(byNumber).map(writtenGroup).join(", "),
+      [...list.values()]
+        .sort(byNumber)
+        .map(writtenGroup)
+        .filter((group) => named.size < named.add(group).size)
+        .join(", "),
     )
+    .filter(Boolean)
     .join("; ");
 }
 
