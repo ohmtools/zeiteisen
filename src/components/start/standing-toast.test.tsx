@@ -56,6 +56,8 @@ test("a toast that stays follows the language, once, and still does its work", a
   screen.getByRole("button", { name: "Los" }).click();
   await expect.poll(() => toast.toasts()).toHaveLength(0);
   expect(work).toHaveBeenCalledOnce();
+  speak("de");
+  expect(toast.toasts()).toHaveLength(0);
 });
 
 test("wiped away it does not come back with another language, only when it is raised again", async () => {
