@@ -83,6 +83,12 @@ describe("names made different", () => {
   });
 });
 
+it("many of one name do not stop the app", () => {
+  const all = allNumbered(Array<string>(2000).fill("a"));
+  expect(all.slice(0, 2)).toEqual(["a", "a 2"]);
+  expect(all.at(-1)).toBe("a 2000");
+});
+
 describe("the order of names", () => {
   it.each(reference<string[], string[]>("model-names-order").cases)(
     "$name",

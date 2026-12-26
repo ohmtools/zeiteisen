@@ -1,7 +1,7 @@
 // A name becomes a file's name, so Windows, Linux, Android and iOS have to take it.
 
 /** Two names that differ in this are the same to people and to most file systems. */
-const spelled = (name: string) => name.normalize("NFC").toLowerCase();
+export const spelled = (name: string) => name.normalize("NFC").toLowerCase();
 
 export const sameName = (a: string, b: string) => spelled(a) === spelled(b);
 

@@ -6,7 +6,7 @@ import {
   FORBIDDEN_CHARACTERS,
   MOST_BYTES,
   RESERVED,
-  sameName,
+  spelled,
   wrongWith,
 } from "./names";
 
@@ -49,24 +49,27 @@ export function repaired(name: string) {
   return cut(short.replace(RESERVED, "$1_"), MOST_BYTES);
 }
 
-/** The name itself or, if it is taken, with the first number from 2 on that is free */
-export function numbered(name: string, taken: readonly string[]) {
-  const isTaken = (name: string) =>
-    taken.some((other) => sameName(name, other));
-  let free = name;
-  for (let number = 2; isTaken(free); number++) {
-    const end = ` ${number}`;
-    free = cut(name, MOST_BYTES - end.length) + end;
-  }
-  return free;
-}
-
 /** Several, one after the other: none is as another or as one of those taken. */
 export function allNumbered(names: string[], taken: readonly string[] = []) {
-  const all = [...taken];
-  for (const name of names) all.push(numbered(name, all));
-  return all.slice(taken.length);
+  const all = new Set(taken.map(spelled));
+  /** Where the next one of the same name begins: all numbers before are taken. */
+  const numbers = new Map<string, number>();
+  return names.map((name) => {
+    let free = name;
+    let number = numbers.get(name) ?? 2;
+    for (; all.has(spelled(free)); number++) {
+      const end = ` ${number}`;
+      free = cut(name, MOST_BYTES - end.length) + end;
+    }
+    numbers.set(name, number);
+    all.add(spelled(free));
+    return free;
+  });
 }
+
+/** The name itself or, if it is taken, with the first number from 2 on that is free */
+export const numbered = (name: string, taken: readonly string[]) =>
+  allNumbered([name], taken)[0];
 
 /** What a file is called, without its folders and its ending; not repaired yet */
 export const nameInFile = (file: string) =>
