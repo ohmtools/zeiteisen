@@ -1,0 +1,322 @@
+{
+  "notesOnlyHere": {
+    "de": "Nur auf diesem Gerät, nie in einem Link oder einer Profildatei.",
+    "en": "On this device only, never in a link or a profile file."
+  },
+  "placeholder": {
+    "de": "Notizen hier eingeben…",
+    "en": "Type notes here…"
+  },
+  "downloadNotes": {
+    "de": "Notizen als Textdatei herunterladen",
+    "en": "Download notes as text file"
+  },
+  "uploadNotes": {
+    "de": "Notizen aus einer Textdatei hochladen",
+    "en": "Upload notes from a text file"
+  },
+  "notATextFile": {
+    "de": "Keine Textdatei (UTF-8).",
+    "en": "Not a text file (UTF-8)."
+  },
+  "fileTooLong": {
+    "de": "Länger als {{ max }} Zeichen.",
+    "en": "Longer than {{ max }} characters."
+  },
+  "fileUnreadable": {
+    "de": "kann nicht gelesen werden.",
+    "en": "cannot be read."
+  },
+  "fileName": {
+    "de": "zeiteisen-notizen-{{ date }}.txt",
+    "en": "zeiteisen-notes-{{ date }}.txt"
+  },
+  "notesReplaced": {
+    "de": "Notizen durch {{ file }} ersetzt.",
+    "en": "Notes replaced by {{ file }}."
+  },
+  "undo": {
+    "de": "Rückgängig",
+    "en": "Undo"
+  },
+  "undoRefused": {
+    "de": "Lässt sich nicht mehr rückgängig machen: Inzwischen wurde etwas geändert.",
+    "en": "Cannot be undone any more: something was changed since."
+  },
+  "savingRefused": {
+    "de": "Dein Browser hat das Speichern der Notizen abgelehnt; die Änderung ist nach dem Neuladen weg.",
+    "en": "Your browser refused to save the notes; the change will be gone after a reload."
+  },
+  "task": {
+    "de": "Aufgabe: {{ text }}",
+    "en": "Task: {{ text }}"
+  },
+  "length": {
+    "de": "{{ count }} / {{ max }} Zeichen",
+    "en": "{{ count }} / {{ max }} characters"
+  },
+  "limitReached": {
+    "de": "Grenze erreicht: {{ max }} Zeichen.",
+    "en": "Limit reached: {{ max }} characters."
+  },
+  "insertBar": {
+    "de": "Einfügen",
+    "en": "Insert"
+  },
+  "insertTask": {
+    "de": "Aufgabe",
+    "en": "Task"
+  },
+  "insertHeading": {
+    "de": "Überschrift",
+    "en": "Heading"
+  },
+  "insertLink": {
+    "de": "Link",
+    "en": "Link"
+  },
+  "insertClass": {
+    "de": "Termin",
+    "en": "Class"
+  },
+  "linkTitle": {
+    "de": "Link einfügen",
+    "en": "Insert link"
+  },
+  "linkWords": {
+    "de": "Text",
+    "en": "Text"
+  },
+  "linkWordsHint": {
+    "de": "Wird statt der Adresse angezeigt; ohne Text die Adresse selbst.",
+    "en": "Shown instead of the address; without text, the address itself."
+  },
+  "linkAddress": {
+    "de": "Adresse",
+    "en": "Address"
+  },
+  "linkAddressInvalid": {
+    "de": "Nur Webadressen (http oder https).",
+    "en": "Only web addresses (http or https)."
+  },
+  "linkInsert": {
+    "de": "Einfügen",
+    "en": "Insert"
+  },
+  "pickerTitle": {
+    "de": "Termin verknüpfen",
+    "en": "Link a class"
+  },
+  "searchPlaceholder": {
+    "de": "Fach, Art, Datum …",
+    "en": "Subject, kind, date …"
+  },
+  "search": {
+    "de": "Termin suchen",
+    "en": "Search classes"
+  },
+  "pressPicksNext": {
+    "de": "Antippen wählt den nächsten Termin, der Kalender weitere",
+    "en": "A press picks the next date, the calendar more"
+  },
+  "classesOnDay": {
+    "de": {
+      "one": "{{ count }} Termin am {{ date }}",
+      "other": "{{ count }} Termine am {{ date }}"
+    },
+    "en": {
+      "one": "{{ count }} class on {{ date }}",
+      "other": "{{ count }} classes on {{ date }}"
+    }
+  },
+  "classesInWeek": {
+    "de": {
+      "one": "{{ count }} Termin in KW {{ week }}",
+      "other": "{{ count }} Termine in KW {{ week }}"
+    },
+    "en": {
+      "one": "{{ count }} class in CW {{ week }}",
+      "other": "{{ count }} classes in CW {{ week }}"
+    }
+  },
+  "noClassFound": {
+    "de": "Kein Termin gefunden",
+    "en": "No class found"
+  },
+  "noClasses": {
+    "de": "Im Stundenplan sind noch keine Termine.",
+    "en": "The timetable has no classes yet."
+  },
+  "addDateHint": {
+    "de": "Datum dazutippen, z. B. „ma3 9.11“",
+    "en": "Add a date, e.g. “ma3 9.11”"
+  },
+  "moreDates": {
+    "de": "Weitere Termine",
+    "en": "More dates"
+  },
+  "backToClasses": {
+    "de": "Zurück",
+    "en": "Back"
+  },
+  "countOfDates": {
+    "de": {
+      "one": "{{ count }} Termin",
+      "other": "{{ count }} Termine"
+    },
+    "en": {
+      "one": "{{ count }} date",
+      "other": "{{ count }} dates"
+    }
+  },
+  "pickAll": {
+    "de": "Alle wählen",
+    "en": "Pick all"
+  },
+  "datePast": {
+    "de": "vergangen",
+    "en": "past"
+  },
+  "dateNext": {
+    "de": "nächster Termin",
+    "en": "next date"
+  },
+  "dateInNotes": {
+    "de": "Schon in den Notizen",
+    "en": "Already in the notes"
+  },
+  "nothingPicked": {
+    "de": "Noch nichts gewählt",
+    "en": "Nothing picked yet"
+  },
+  "datesPicked": {
+    "de": {
+      "one": "{{ count }} Termin gewählt",
+      "other": "{{ count }} Termine gewählt"
+    },
+    "en": {
+      "one": "{{ count }} date picked",
+      "other": "{{ count }} dates picked"
+    }
+  },
+  "pickerInsert": {
+    "de": "Einfügen",
+    "en": "Insert"
+  },
+  "showClass": {
+    "de": "Im Stundenplan zeigen",
+    "en": "Show in the timetable"
+  },
+  "showNextDate": {
+    "de": "Nächsten Termin im Stundenplan zeigen",
+    "en": "Show the next date in the timetable"
+  },
+  "everyDate": {
+    "de": "jeder Termin",
+    "en": "every date"
+  },
+  "fromDay": {
+    "de": "ab {{ date }}",
+    "en": "from {{ date }}"
+  },
+  "untilDay": {
+    "de": "bis {{ date }}",
+    "en": "until {{ date }}"
+  },
+  "goneTitle": {
+    "de": "Termin nicht gefunden",
+    "en": "Class not found"
+  },
+  "goneText": {
+    "de": "Am {{ date }} gibt es diesen Termin nicht mehr: geändert oder gelöscht.",
+    "en": "On {{ date }} this class no longer exists: changed or removed."
+  },
+  "movedText": {
+    "de": "Am {{ date }} ist {{ label }} um {{ time }} statt {{ old }}.",
+    "en": "On {{ date }}, {{ label }} is at {{ time }} instead of {{ old }}."
+  },
+  "noDateFitsTitle": {
+    "de": "Kein passender Termin",
+    "en": "No matching date"
+  },
+  "noDateFitsText": {
+    "de": "{{ label }} gibt es noch, aber keinen Termin, der zu diesem Link passt.",
+    "en": "{{ label }} still exists, but none of its dates fits this link."
+  },
+  "subjectGoneTitle": {
+    "de": "Fach nicht gefunden",
+    "en": "Subject not found"
+  },
+  "subjectGoneText": {
+    "de": "{{ label }} steht in keinem Profil mehr: geändert oder gelöscht.",
+    "en": "{{ label }} is in no profile any more: changed or removed."
+  },
+  "switchedOffTitle": {
+    "de": "Termin ausgeschaltet",
+    "en": "Class switched off"
+  },
+  "switchedOffText": {
+    "de": "{{ label }} ist in diesem Profil ausgeschaltet.",
+    "en": "{{ label }} is switched off in this profile."
+  },
+  "otherProfileTitle": {
+    "de": "Nicht in diesem Profil",
+    "en": "Not in this profile"
+  },
+  "otherProfileText": {
+    "de": "{{ label }} steht im Profil „{{ profile }}“.",
+    "en": "{{ label }} is in the profile “{{ profile }}”."
+  },
+  "linkAgain": {
+    "de": "Neu verknüpfen",
+    "en": "Link again"
+  },
+  "keepAsText": {
+    "de": "Als Text behalten",
+    "en": "Keep as text"
+  },
+  "switchProfile": {
+    "de": "Zu „{{ profile }}“ wechseln",
+    "en": "Switch to “{{ profile }}”"
+  },
+  "showInGroups": {
+    "de": "In der Gruppenwahl zeigen",
+    "en": "Show in groups"
+  },
+  "detailsNotes": {
+    "de": "In den Notizen",
+    "en": "In the notes"
+  },
+  "goToNote": {
+    "de": "Zur Notiz",
+    "en": "Go to note"
+  },
+  "mentionInNotes": {
+    "de": "In den Notizen erwähnen",
+    "en": "Mention in the notes"
+  },
+  "mentionedInNotes": {
+    "de": "In den Notizen erwähnt",
+    "en": "Mentioned in the notes"
+  },
+  "linksMoved": {
+    "de": {
+      "one": "{{ count }} Link in den Notizen angepasst.",
+      "other": "{{ count }} Links in den Notizen angepasst."
+    },
+    "en": {
+      "one": "{{ count }} link in the notes updated.",
+      "other": "{{ count }} links in the notes updated."
+    }
+  },
+  "linksLost": {
+    "de": {
+      "one": "{{ count }} Link in den Notizen zeigt jetzt ins Leere.",
+      "other": "{{ count }} Links in den Notizen zeigen jetzt ins Leere."
+    },
+    "en": {
+      "one": "{{ count }} link in the notes now points nowhere.",
+      "other": "{{ count }} links in the notes now point nowhere."
+    }
+  }
+}
