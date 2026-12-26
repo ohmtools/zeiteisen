@@ -93,3 +93,24 @@ describe("a subject with groups in two categories", () => {
       expect(saidOf(on, size)).toEqual([problem, groups]);
   });
 });
+
+it("the search finds a name with its umlauts in one part or in two", () => {
+  const [composed, parted] = ["NFC", "NFD"].map((form) =>
+    "Übertragung".normalize(form),
+  );
+  for (const [name, search] of [
+    [parted, composed],
+    [composed, parted],
+  ]) {
+    const { entries } = timetable("T", [lesson(name)]);
+    expect(found(listed(treeOf(entries)[0], entries), search)).toHaveLength(1);
+  }
+});
+
+it("classes whose name is stored in one part and in two are one subject", () => {
+  const { entries } = timetable(
+    "T",
+    ["NFC", "NFD"].map((form) => lesson("Übertragung".normalize(form))),
+  );
+  expect(listed(treeOf(entries)[0], entries)).toHaveLength(1);
+});

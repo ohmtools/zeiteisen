@@ -7,4 +7,4 @@ export const groupKey = ({ group }: Pick<Lesson, "group">) =>
 
 /** Tells its subjects apart: the same name and the same kinds in the same order */
 export const subjectKey = ({ name, kinds }: Pick<Lesson, "name" | "kinds">) =>
-  `${kinds.join()} ${name}`;
+  `${kinds.join()} ${name.normalize("NFC")}`;

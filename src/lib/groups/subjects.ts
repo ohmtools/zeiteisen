@@ -1,6 +1,7 @@
 import { rhythmInBlock } from "~/lib/grid/texts";
 import type { Group } from "~/lib/model/groups";
 import type { Kind, Lesson } from "~/lib/model/lesson";
+import { spelled } from "~/lib/model/names";
 import type { Entry } from "~/lib/model/profile";
 import { clockText, columnText, dateWithWeekday } from "~/lib/time/labels";
 import type { SayLate } from "~/lib/time/say";
@@ -66,9 +67,9 @@ export function listed({ size }: Category, entries: Entry[]): Listed[] {
 }
 
 export function found(subjects: Listed[], search: string) {
-  const wanted = search.trim().toLowerCase();
+  const wanted = spelled(search.trim());
   return subjects.filter((subject) =>
-    `${subject.name} ${kindsOf(subject)}`.toLowerCase().includes(wanted),
+    spelled(`${subject.name} ${kindsOf(subject)}`).includes(wanted),
   );
 }
 
