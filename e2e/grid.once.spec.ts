@@ -319,9 +319,7 @@ test.describe("an all-day event", () => {
     });
     await expect(app.grid.getByText("Keine ganztägigen Termine")).toBeVisible();
     await app.tab("Allgemein").click();
-    await expect(
-      app.grid.getByText("Regelmäßige Termine, unabhängig von der Woche"),
-    ).toBeVisible();
+    await expect(app.grid.getByText("Unabhängig von der Woche")).toBeVisible();
   });
 });
 

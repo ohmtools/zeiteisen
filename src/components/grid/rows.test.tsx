@@ -1,9 +1,11 @@
 import { cleanup } from "@solidjs/testing-library";
+import { flush } from "solid-js";
 import { expect, it } from "vitest";
 import { page } from "vitest/browser";
 
 import { onWednesday } from "~/components/testing";
 import { lesson } from "~/lib/model/testing";
+import { chooseLanguage } from "~/state/language";
 import { block, open, shareOf } from "./testing";
 
 onWednesday();
@@ -68,5 +70,20 @@ it.each([
       // WebKit rounds what the box around it cuts off.
       expect(await shareOf(one)).toBeGreaterThan(0.99);
     }
+  },
+);
+
+it.each([
+  ["de", "Unabhängig von der Woche"],
+  ["en", "Regular classes, whatever the week"],
+] as const)(
+  "the general view says on every phone what it is, in %s",
+  async (language, says) => {
+    const app = await open([lesson("MA3")], { width: 320, height: 568 });
+    chooseLanguage(language);
+    app.plan.goTo({ view: "general" });
+    flush();
+    const line = page.getByText(says).element();
+    expect(line.scrollWidth).toBeLessThanOrEqual(line.clientWidth);
   },
 );
