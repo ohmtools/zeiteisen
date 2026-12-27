@@ -2,7 +2,8 @@ import { expect, it } from "vitest";
 import { page } from "vitest/browser";
 
 import { onWednesday } from "~/components/testing";
-import { openNotes, withLetters } from "./testing";
+import { lesson } from "~/lib/model/testing";
+import { openNotes, planOf, withLetters } from "./testing";
 
 onWednesday();
 
@@ -38,3 +39,28 @@ it.each([
     expect(date.right).toBeLessThanOrEqual(row.getBoundingClientRect().right);
   },
 );
+
+it("with letters of 32 px on a phone the class whose dates are shown is named in one line", async () => {
+  withLetters(32);
+  await openNotes("", { size: [360, 740] });
+  await button("Termin").click();
+  await button("Weitere Termine").click();
+  await expect.element(button("Alle wählen")).toBeVisible();
+  const name = page
+    .getByRole("dialog", { name: "Termin verknüpfen" })
+    .getByText("MA3", { exact: true });
+  expect(name.element().getBoundingClientRect().height).toBeLessThan(64);
+});
+
+it("the times of a class that is held twice a day are as large as the smallest text", async () => {
+  const twice = ["08:00-09:30", "14:00-15:30"].map((times) =>
+    lesson("MA3", { column: "thursday", times }),
+  );
+  await openNotes("", { profiles: [planOf("Plan A", ...twice)] });
+  await button("Termin").click();
+  await button("Weitere Termine").first().click();
+  const time = button(/^Do 29\.10\. 14:00/).getByText("14:00");
+  await expect.element(time).toBeVisible();
+  const size = parseFloat(getComputedStyle(time.element()).fontSize);
+  expect(size).toBeGreaterThanOrEqual(12);
+});

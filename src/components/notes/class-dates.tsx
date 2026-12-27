@@ -82,7 +82,7 @@ export function ClassDates(props: {
 
   return (
     <>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <Button
           variant="ghost"
           size="icon"
@@ -93,7 +93,7 @@ export function ClassDates(props: {
         >
           <ChevronLeft />
         </Button>
-        <div class="min-w-0 flex-1">
+        <div class="min-w-0 flex-1 basis-24">
           <p class="wrap-anywhere">
             <ClassName lesson={lesson()} />
           </p>
@@ -109,7 +109,7 @@ export function ClassDates(props: {
             all().every((pick) => props.picks.has(pick)) ? "true" : "false"
           }
           onClick={() => props.onPick(...all())}
-          class="narrow:h-11"
+          class="ml-auto narrow:h-11"
         >
           {text("pickAll")}
         </Button>
@@ -152,7 +152,9 @@ function Month(props: { name: string; children: JSX.Element }) {
       >
         {props.name}
       </p>
-      <div class="grid flex-1 grid-cols-5 gap-1">{props.children}</div>
+      <div class="grid flex-1 grid-cols-[repeat(auto-fill,minmax(max(18%,2.5rem),1fr))] gap-1">
+        {props.children}
+      </div>
     </div>
   );
 }
@@ -204,7 +206,7 @@ function DateButton(props: {
         </Show>
       </span>
       <Show when={props.saysTime}>
-        <span class="text-[0.625rem]">{clockText(props.date.start)}</span>
+        <span class="text-xs">{clockText(props.date.start)}</span>
       </Show>
       <Show when={props.isInNotes}>
         <StickyNote
