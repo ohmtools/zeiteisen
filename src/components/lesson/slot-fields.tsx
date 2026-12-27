@@ -8,7 +8,7 @@ import { textsOf } from "~/state/language";
 import { Labelled, Problem } from "./labelled";
 import type { Form } from "./lesson-form";
 import type { Offers } from "./offers";
-import { PartedInput } from "~/components/parted-input";
+import { Input } from "~/components/ui/input";
 import { SuggestInput } from "./suggest-input";
 
 const text = textsOf(classes);
@@ -31,7 +31,7 @@ export function SlotFields(props: {
       <div class="flex flex-col gap-1">
         <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7rem),1fr))] gap-4">
           <Labelled label={text("start")} isInvalid={problem() !== undefined}>
-            <PartedInput
+            <Input
               type="time"
               value={props.slot.start}
               aria-describedby={problemId}
@@ -48,7 +48,7 @@ export function SlotFields(props: {
             />
           </Labelled>
           <Labelled label={text("end")} isInvalid={problem() !== undefined}>
-            <PartedInput
+            <Input
               type="time"
               value={props.slot.end}
               aria-describedby={problemId}

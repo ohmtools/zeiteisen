@@ -8,7 +8,9 @@ import {
   SelectItem,
   SelectList,
 } from "~/components/ui/select";
-import { scrollToPicked } from "./popup-focus";
+import { lastInput } from "~/lib/ohmtools/last-used";
+import type { Opening } from "~/lib/ohmtools/opening";
+import { scrollToMiddle } from "./popup-focus";
 import { DrawerTitle, LIST, PopupFrame, PopupPlace } from "./popup-frame";
 import { createPopup } from "./popup-root";
 import type { SelectOption, SelectProps } from "./popup-select";
@@ -25,7 +27,14 @@ export function List(
     onOpenChange: (open, event) => props.onOpenChange(open, event),
     anchor: trigger,
   });
-  let list: HTMLElement | undefined;
+  let scrolledFor: Opening | undefined;
+  /** UI SDK gives the first focus to the picked entry, the first or the last: that one goes to the middle. */
+  const scrollOnce = ({ target }: { target: EventTarget | null }) => {
+    if (scrolledFor === popup.opening()) return;
+    scrolledFor = popup.opening();
+    if (target instanceof HTMLElement && target.matches("[role=option]"))
+      scrollToMiddle(target);
+  };
   return (
     <Select
       {...popup.root}
@@ -44,13 +53,18 @@ export function List(
           {...popup.content}
           align="start"
           sideOffset={4}
-          initialFocus={() => list && scrollToPicked(list)}
+          // A finger needs no entry to go on from, and it would look picked.
+          initialFocus={
+            props.value === undefined && lastInput() === "touch"
+              ? "content"
+              : undefined
+          }
+          onFocusIn={scrollOnce}
           class="compact:min-w-[max(9rem,var(--anchor-width))]"
         >
           <PopupFrame popup={popup} list class={LIST}>
             <DrawerTitle>{props.title}</DrawerTitle>
             <SelectList
-              ref={(element) => (list = element)}
               aria-label={props.title}
               class="flex flex-col narrow:-mx-2"
             >

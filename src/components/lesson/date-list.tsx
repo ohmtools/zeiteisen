@@ -18,7 +18,7 @@ import { textsOf } from "~/state/language";
 import { Labelled, Problem } from "./labelled";
 import type { Form } from "./lesson-form";
 import type { Offers } from "./offers";
-import { PartedInput } from "~/components/parted-input";
+import { Input } from "~/components/ui/input";
 import { SlotFields } from "./slot-fields";
 
 const text = textsOf(classes);
@@ -106,7 +106,7 @@ export function DateList(props: { form: Form; offers: Offers }) {
                     label={text("date")}
                     problem={props.form.problem(`${i}.day`)}
                   >
-                    <PartedInput
+                    <Input
                       type="date"
                       value={date().day}
                       onValueChange={(day) => change(i, { day })}

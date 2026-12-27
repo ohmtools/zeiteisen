@@ -17,7 +17,7 @@ type CalendarProps = (
     }
   | {
       mode: "multiple";
-      value: string[];
+      value: readonly string[];
       onValueChange: (days: string[]) => void;
     }
 ) & {
@@ -35,7 +35,7 @@ const Calendar = (props: CalendarProps) => {
   return (
     <CalendarPrimitive.Calendar
       mode={props.mode}
-      value={props.value}
+      value={props.value as string | string[] | null}
       onValueChange={(value) =>
         (props.onValueChange as (value: unknown) => void)(value)
       }
