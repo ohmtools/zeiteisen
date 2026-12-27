@@ -117,8 +117,12 @@ export function BlockButton(props: {
  * With the mark of the notes at its end. There is as much room before the text, so that it stands in the middle;
  * where that is too little, this room goes first, and only then the end of the text.
  */
-const Line = (props: { isMarked: boolean; children: JSX.Element }) => (
-  <span class="flex shrink-0 self-stretch">
+const Line = (props: {
+  isMarked: boolean;
+  class?: string;
+  children: JSX.Element;
+}) => (
+  <span class={["flex shrink-0 self-stretch", props.class]}>
     <Show when={props.isMarked}>
       <span class="w-3.5 shrink-999" />
     </Show>
@@ -158,17 +162,28 @@ function OneClass(props: {
   isMarked: boolean;
   isInGeneral: boolean;
 }) {
-  const { isShort } = useGrid();
+  const { isPaper, isShort } = useGrid();
   const lesson = () => props.meeting.lesson;
   const isOther = () => props.meeting.column === "other";
   const aside = createMemo(() => asideOf(lesson(), props.isInGeneral));
   const linesOfOther = () => linesUnderOther(props.meeting, sayTime);
+  /** On a sheet the block itself says how many lines its name has: all but one. */
+  const fits = () => isPaper() && !isOther();
   return (
     <>
-      <Line isMarked={props.isMarked}>
+      <Line
+        isMarked={props.isMarked}
+        class={
+          fits()
+            ? "max-h-[max(1rem,round(down,100%-1rem+0.5px,1rem))] overflow-y-clip"
+            : undefined
+        }
+      >
         <span
           // Without any number a word that is too wide would end without its "…".
-          style={{ "-webkit-line-clamp": isOther() ? 99 : props.lines - 1 }}
+          style={{
+            "-webkit-line-clamp": isOther() || fits() ? 99 : props.lines - 1,
+          }}
           class={`line-clamp-1 font-semibold text-ellipsis wrap-normal text-foreground ${IN_LINE}`}
         >
           {lesson().name}

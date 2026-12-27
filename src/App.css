@@ -16,6 +16,10 @@
 
 /* Nobody scrolls on paper: what is too high for one sheet goes on on the next. The hours fill the first one. */
 @media print {
+  /* Only the week: a panel beside it goes before the browser counts the sheets. */
+  [data-vt="panel"] {
+    display: none;
+  }
   :has([data-grid]),
   [data-grid],
   [data-grid] > :first-child {
@@ -25,5 +29,9 @@
   }
   [data-grid] {
     --sheet: calc(100dvh - 10rem);
+  }
+  /* Without the browser's grounds they would be white. */
+  .bg-grid {
+    print-color-adjust: exact;
   }
 }

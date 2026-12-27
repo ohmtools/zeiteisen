@@ -19,7 +19,7 @@ export const TRACKS =
 export function Rows() {
   const { isOneDay } = useGrid();
   return (
-    <div class="sticky top-0 z-30 bg-background">
+    <div class="sticky top-0 z-30 bg-background print:static">
       <Show when={!isOneDay()}>
         <Heads />
       </Show>
