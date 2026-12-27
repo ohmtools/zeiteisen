@@ -3,7 +3,7 @@ import { createMemo, For, Show } from "solid-js";
 
 import { StickyNote } from "~/components/first/icons";
 import type { Meeting } from "~/lib/grid/grid";
-import { type Block, SHORTEST } from "~/lib/grid/lanes";
+import { type Block, lengthOf } from "~/lib/grid/lanes";
 import { linesIn, placeOf } from "~/lib/grid/places";
 import {
   collectedNames,
@@ -58,9 +58,8 @@ export function BlockButton(props: {
 
   /** How many lines of text it holds */
   const lines = createMemo(() => {
-    const { start, end } = props.block;
     const { hour, rem } = grid.size()!;
-    return linesIn(Math.max(end - start, SHORTEST), hour, rem);
+    return linesIn(lengthOf(props.block), hour, rem);
   });
 
   const look = () =>

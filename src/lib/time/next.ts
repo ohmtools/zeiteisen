@@ -1,5 +1,5 @@
 import { addDays, type Day, daysBetween, mondayOf } from "~/lib/days";
-import { isInHours } from "~/lib/grid/places";
+import { columnOf } from "~/lib/grid/places";
 import { type Column, COLUMNS } from "~/lib/model/lesson";
 import type { Timetable } from "~/lib/model/profile";
 import type { Semester } from "~/lib/model/semester";
@@ -41,8 +41,7 @@ export function nextAfter(
       .flatMap((when) => occurrencesIn(week, when))
       .sort(byTime);
     if (!first) return null;
-    const column = isInHours(first) ? first.column : "other";
-    return { week: monday, column, day: first.day };
+    return { week: monday, column: columnOf(first), day: first.day };
   };
 
   const sunday = addDays(monday, 6);

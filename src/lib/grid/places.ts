@@ -1,40 +1,41 @@
-import { type Block, SHORTEST, type Span } from "./lanes";
+import type { Column } from "~/lib/model/lesson";
+import { type Block, endOf, lengthOf, type Span } from "./lanes";
 
 /** The hours of the grid: 08:00 to 19:00 */
 export const HOURS: Span = { start: 8 * 60, end: 19 * 60 };
 
-export const isInHours = ({ start, end }: Span) =>
-  start >= HOURS.start && end <= HOURS.end;
+/** Where a class stands: under "other" also with times outside the hours */
+export const columnOf = (slot: Span & { column: Column }): Column =>
+  slot.start >= HOURS.start && slot.end <= HOURS.end ? slot.column : "other";
 
 const LENGTH = HOURS.end - HOURS.start;
+
+export const HOUR_COUNT = LENGTH / 60;
+
+/** How far down the hours a time stands, from 0 to 1 */
+export const shareOf = (minutes: number) => (minutes - HOURS.start) / LENGTH;
 
 const part = (share: number, px: number) =>
   `calc(${+(share * 100).toFixed(4)}% + ${px}px)`;
 
 /** Where a block stands in its column, as CSS: a gap of 2 px between any two */
-export function placeOf({
-  start,
-  end,
-  lane,
-  lanes,
-}: Omit<Block<Span>, "meetings">) {
+export function placeOf(block: Omit<Block<Span>, "meetings">) {
+  const { lane, lanes } = block;
   return {
-    top: part((start - HOURS.start) / LENGTH, 1),
-    height: part(Math.max(end - start, SHORTEST) / LENGTH, -2),
+    top: part(shareOf(block.start), 1),
+    height: part(lengthOf(block) / LENGTH, -2),
     left: part(lane / lanes, lane === 0 ? 2 : 1),
     right: part((lanes - lane - 1) / lanes, lane === lanes - 1 ? 2 : 1),
   };
 }
 
 /** How much of the hours the shortest blocks stick out below 19:00 */
-export const overhang = (starts: number[]) =>
-  Math.max(0, ...starts.map((start) => start + SHORTEST - HOURS.end)) / LENGTH;
+export const overhang = (spans: Span[]) =>
+  Math.max(0, ...spans.map((span) => endOf(span) - HOURS.end)) / LENGTH;
 
-/** How far down the hours the line of now stands, from 0 to 1 */
+/** How far down the hours the line of now stands */
 export const nowLine = (minutes: number) =>
-  minutes < HOURS.start || minutes > HOURS.end
-    ? null
-    : (minutes - HOURS.start) / LENGTH;
+  minutes < HOURS.start || minutes > HOURS.end ? null : shareOf(minutes);
 
 /**
  * The least height of an hour in px: three lines of the shortest class stay whole, on a low screen two.

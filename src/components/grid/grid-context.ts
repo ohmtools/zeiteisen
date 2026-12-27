@@ -11,7 +11,7 @@ import {
 import type { Meeting } from "~/lib/grid/grid";
 import type { Block } from "~/lib/grid/lanes";
 import type { OpenAllDay, OpenDetails, Page } from "~/lib/grid/opened";
-import { hourHeight } from "~/lib/grid/places";
+import { HOUR_COUNT, hourHeight } from "~/lib/grid/places";
 import { type Column, COLUMNS, type Lesson } from "~/lib/model/lesson";
 import { composed } from "~/lib/model/names";
 import { createStep, QUERIES } from "~/lib/ohmtools/steps";
@@ -75,7 +75,7 @@ export function createGrid() {
     return {
       // Less the line at its left
       column: measured.width / columns().length - 1,
-      hour: measured.height / 11,
+      hour: measured.height / HOUR_COUNT,
       rem: rem(),
     };
   });

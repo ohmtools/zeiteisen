@@ -13,12 +13,16 @@ export interface Block<M extends Span> extends Span {
 }
 
 /** A shorter class takes as much room, or nobody could read or press it. */
-export const SHORTEST = 15;
+const SHORTEST = 15;
+
+/** In minutes, what it takes in the grid */
+export const lengthOf = ({ start, end }: Span) =>
+  Math.max(end - start, SHORTEST);
+
+export const endOf = (span: Span) => span.start + lengthOf(span);
 
 /** In px, for text of 16 px or less; it grows with larger text. */
 const NARROWEST = 48;
-
-const endOf = ({ start, end }: Span) => Math.max(end, start + SHORTEST);
 
 /** Each in the leftmost lane that is free; what overlaps, also through others, is one cluster. */
 function clustersOf<M extends Span>(meetings: M[]) {

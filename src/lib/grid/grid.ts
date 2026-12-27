@@ -4,8 +4,8 @@ import { COLUMNS } from "~/lib/model/lesson";
 import type { Timetable } from "~/lib/model/profile";
 import type { Semester } from "~/lib/model/semester";
 import { occurrencesIn, weekOf } from "~/lib/time/occurrences";
-import { SHORTEST } from "./lanes";
-import { isInHours } from "./places";
+import { lengthOf } from "./lanes";
+import { columnOf } from "./places";
 
 /** Of "Allgemein": hides the classes of the other calendar weeks */
 export type Filter = "all" | "even" | "odd";
@@ -106,19 +106,19 @@ export function gridOf(timetables: Timetable[], shown: Shown): Grid {
     other: [],
   };
   let shortest = Infinity;
-  const count = (column: Column, slot: Slot) => {
-    if (column !== "other" && isInHours(slot))
-      shortest = Math.min(shortest, Math.max(SHORTEST, slot.end - slot.start));
+  const count = (slot: Slot & { column: Column }) => {
+    if (columnOf(slot) !== "other")
+      shortest = Math.min(shortest, lengthOf(slot));
   };
   for (const { name, entries } of timetables)
     for (const [place, { lesson, isOn }] of entries.entries()) {
       if (!isOn) continue;
       const { when } = lesson;
       // Shown or not: the hours have to stay as high from week to week.
-      if (when.rhythm !== "I") count(when.column, when);
+      if (when.rhythm !== "I") count(when);
       for (const [number, found] of find(when).entries()) {
-        const column = isInHours(found) ? found.column : "other";
-        count(column, found);
+        const column = columnOf(found);
+        count(found);
         columns[column].push({
           ...found,
           id: `${place}.${number} ${name}`,

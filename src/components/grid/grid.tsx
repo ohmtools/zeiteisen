@@ -9,7 +9,12 @@ import {
 
 import { addDays } from "~/lib/days";
 import { emptyBecause } from "~/lib/grid/empty";
-import { HOURS as SPAN, overhang } from "~/lib/grid/places";
+import {
+  HOUR_COUNT,
+  HOURS as SPAN,
+  overhang,
+  shareOf,
+} from "~/lib/grid/places";
 import type { Column } from "~/lib/model/lesson";
 import { type Direction, stepFrom } from "~/lib/swipes";
 import { clockText } from "~/lib/time/labels";
@@ -26,10 +31,11 @@ import { swiped } from "./touches";
 // Of what the grid opens, but alone it would be one more file to load.
 import "./sheet.css";
 
-/** In minutes: 08:00 to 19:00 */
-const FULL_HOURS = Array.from({ length: 12 }, (_, i) => SPAN.start + i * 60);
-const shareOf = (minute: number) =>
-  (minute - SPAN.start) / (SPAN.end - SPAN.start);
+/** In minutes, the first and the last included */
+const FULL_HOURS = Array.from(
+  { length: HOUR_COUNT + 1 },
+  (_, i) => SPAN.start + i * 60,
+);
 
 export function Grid() {
   const { plan, now, profiles } = useApp();
@@ -88,8 +94,7 @@ export function Grid() {
     overhang(
       columns()
         .filter((column) => column !== "other")
-        .flatMap((column) => plan.grid().columns[column])
-        .map(({ start }) => start),
+        .flatMap((column) => plan.grid().columns[column]),
     ),
   );
 
@@ -126,7 +131,7 @@ export function Grid() {
             <Rows />
             <div
               style={{
-                "--hours": `max(var(--sheet, 100cqh) - var(--rows) - 1.25rem, ${11 * grid.leastHour()}px)`,
+                "--hours": `max(var(--sheet, 100cqh) - var(--rows) - 1.25rem, ${HOUR_COUNT * grid.leastHour()}px)`,
                 "--overhang": below(),
               }}
               class={[
