@@ -30,12 +30,30 @@ const attempt = async <T>(work: () => Promise<T>): Promise<T | undefined> => {
   }
 };
 
+const SERVER_PATIENCE = 5000;
+/** Being online says nothing: a Wi-Fi may lead nowhere. The worker does not answer a `HEAD`. */
+export const isServerThere = (home: string): Promise<boolean> =>
+  fetch(home, {
+    method: "HEAD",
+    cache: "no-store",
+    signal: AbortSignal.timeout(SERVER_PATIENCE),
+  }).then(
+    ({ ok }) => ok,
+    () => false,
+  );
+
 /**
  * Deletes the app's own files and their worker, before the page is loaded anew. A second tab may keep the
  * worker alive all the same: at the next start it fetches the files again. `home`: the app's address. Another
- * app below the same origin keeps its own.
+ * app below the same origin keeps its own. A broken browser may never answer: that is not waited for.
  */
-export async function forgetAppFiles(home: string): Promise<void> {
+export const forgetAppFiles = (home: string): Promise<void> =>
+  Promise.race([
+    forgetAll(home),
+    new Promise<void>((over) => setTimeout(over, PATIENCE)),
+  ]);
+
+async function forgetAll(home: string) {
   const registrations = await attempt(() =>
     navigator.serviceWorker.getRegistrations(),
   );

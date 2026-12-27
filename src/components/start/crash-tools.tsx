@@ -6,7 +6,7 @@ import type { Part } from "~/lib/backup/parts";
 import { saveFile } from "~/lib/export/save-file";
 import data from "~/lib/texts/data.json";
 import start from "~/lib/texts/start-late.json";
-import { brokenBackup, remove } from "~/state/backup";
+import { brokenBackup, type Removed, remove } from "~/state/backup";
 import { textsOf } from "~/state/language";
 
 const text = textsOf(start);
@@ -16,8 +16,19 @@ const sayData = textsOf(data);
 export function CrashTools() {
   const [isDeleting, setDeleting] = createSignal(false);
   const [chosen, setChosen] = createSignal<ReadonlySet<Part>>(new Set<Part>());
-  const [result, setResult] =
-    createSignal<Awaited<ReturnType<typeof remove>>>();
+  const [result, setResult] = createSignal<Removed>();
+  const said = () => {
+    switch (result()) {
+      case "refused":
+        return sayData("deleteRefused");
+      case "noServer":
+        return sayData("deleteNoServer");
+      case "unstored":
+        return text("changeNotStored");
+      default:
+        return undefined;
+    }
+  };
   const deleteChosen = async () => void setResult(await remove(chosen()));
   return (
     <>
@@ -47,12 +58,13 @@ export function CrashTools() {
           >
             {sayData("deleteConfirm")}
           </Button>
-          <Show when={result() !== undefined && result() !== "done"}>
+          <Show when={said()}>
             <p role="alert" class="text-sm text-destructive">
-              {result() === "refused"
-                ? sayData("deleteRefused")
-                : text("changeNotStored")}
+              {said()}
             </p>
+          </Show>
+          <Show when={result() === "done"}>
+            <p class="text-sm">{sayData("startsAnew")}</p>
           </Show>
         </div>
       </Show>

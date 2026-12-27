@@ -9,7 +9,7 @@ import {
   popup,
   refuse,
 } from "./data-tools";
-import { storage } from "./start";
+import { isKept, NO_ANSWER, Site, storage } from "./start";
 
 const PARTS = {
   Profile: ["tt.profiles.v1", "tt.active.v1"],
@@ -226,6 +226,77 @@ test.describe("the offline app files", () => {
     await context.setOffline(true);
     await page.reload();
     await expect(app.block("PHY SU")).toBeVisible();
+  });
+
+  test.describe("with a server that is out of reach although the device is online", () => {
+    test.use({ expectedErrors: NO_ANSWER });
+
+    test("are not deleted for nothing: the app starts afterwards", async ({
+      app,
+      page,
+      baseURL,
+    }) => {
+      await using site = await Site.start(baseURL!);
+      await site.remember(page.context(), FULL);
+      await page.goto(site.url);
+      await isKept(page);
+      await page.reload();
+      await choose(app, "Offline-App-Dateien");
+      site.isDown = true;
+      await app.button("Löschen", dialog(app)).click();
+      // Time to delete them, or to find out that the server does not answer
+      await page.waitForTimeout(1000);
+      await page.reload().catch(() => {});
+      await expect(app.block("PHY SU")).toBeVisible();
+    });
+  });
+
+  test("gone, nothing that still can be typed until the page comes anew on a slow line is lost", async ({
+    app,
+    page,
+    baseURL,
+  }) => {
+    await using site = await Site.start(baseURL!);
+    await site.remember(page.context(), FULL);
+    await page.goto(site.url);
+    await isKept(page);
+    await page.reload();
+    await choose(app, "Offline-App-Dateien", "Katalog-Zwischenspeicher");
+    // What the person sees at last. While a page is awaited only the page itself can tell.
+    await page.evaluate(() => {
+      const look = () => {
+        // While nobody writes, the text stands beside the empty field.
+        const area = document.querySelector("textarea")!;
+        sessionStorage.seen =
+          area.value || area.parentElement!.innerText.trim();
+        sessionStorage.said = document.body.innerText;
+      };
+      setInterval(look, 20);
+    });
+    // The first time it is asked only whether it is there.
+    let asked = 0;
+    site.hold((path) => path === "/" && ++asked > 1);
+    const pause = (ms: number) => new Promise((over) => setTimeout(over, ms));
+    // `click` would wait for the new page.
+    await app.button("Löschen", dialog(app)).focus();
+    await page.keyboard.press("Enter");
+    await pause(1000);
+    for (const key of ["Escape", "Escape", "n", "Control+End"]) {
+      await page.keyboard.press(key);
+      await pause(400);
+    }
+    await page.keyboard.type(" und 4", { delay: 60 });
+    await pause(400);
+    const loaded = page.waitForEvent("load");
+    site.release();
+    await loaded;
+    const seen = await page.evaluate(() => sessionStorage.seen as string);
+    expect(await app.stored("tt.notes.v1")).toBe(JSON.stringify(seen));
+    expect(await page.evaluate(() => sessionStorage.said as string)).toContain(
+      "Die App startet neu…",
+    );
+    // Each letter took the place of the one before.
+    expect(["Übungsblatt 3", "Übungsblatt 3 und 4"]).toContain(seen);
   });
 
   for (const [locale, settings, section, open, part, reason] of [

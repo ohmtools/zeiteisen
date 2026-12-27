@@ -104,6 +104,8 @@ const unregister = vi.fn(async () => true);
 /** Of another app below the same address */
 const unregisterOther = vi.fn(async () => true);
 const reload = vi.fn();
+const server = vi.fn<() => Promise<{ ok: boolean }>>();
+const body = { inert: false };
 let state: typeof import("./backup");
 let device: typeof import("~/lib/device");
 
@@ -137,6 +139,12 @@ beforeEach(async () => {
     },
   });
   vi.stubGlobal("location", { href: `${HOME}s/`, reload });
+  server.mockImplementation(async () => ({ ok: true }));
+  vi.stubGlobal("fetch", server);
+  body.inert = false;
+  vi.stubGlobal("document", { body, activeElement: null });
+  vi.stubGlobal("HTMLElement", class {});
+  vi.stubGlobal("addEventListener", vi.fn());
   await open();
 });
 
@@ -296,6 +304,38 @@ describe("deleting", () => {
     expect(storage.getItem(NOTES.key)).toBe('"noch getippt"');
   });
 
+  it.each([
+    ["fails", () => Promise.reject(new Error("no network"))],
+    ["is not the app's", async () => ({ ok: false })],
+  ])(
+    "leaves everything where the server's answer %s: the app could not start",
+    async (_, answer) => {
+      server.mockImplementation(answer);
+      expect(await remove("notes", "appFiles")).toBe("noServer");
+      expectUntouched(BEFORE);
+      expect(cacheNames.size).toBe(2);
+      expect(unregister).not.toHaveBeenCalled();
+      expect(body.inert).toBe(false);
+    },
+  );
+
+  it("lets nothing be used from the press on, and tries again where the page does not come", async () => {
+    vi.useFakeTimers();
+    const removed = remove("notes", "appFiles");
+    expect(body.inert).toBe(true);
+    expect(await removed).toBe("done");
+    expect(body.inert).toBe(true);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(reload).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
+  });
+
+  it("can be used again after a refusal", async () => {
+    storage.refuses = () => true;
+    expect(await remove("notes")).toBe("refused");
+    expect(body.inert).toBe(false);
+  });
+
   it("leaves another app below the same address its files", async () => {
     const others = [`a-precache-1-${HOME}beta/`, "b-precache-https://b.org/b/"];
     cacheNames = new Set([...cacheNames, `a-precache-1-${HOME}`, ...others]);
@@ -323,7 +363,6 @@ describe("deleting", () => {
     const files = { "locations.json": { hash: "a", data: "x".repeat(2000) } };
     fill({ ...BEFORE, [CATALOG.key]: JSON.stringify({ index: null, files }) });
     storage.limit = Object.entries(storage.all()).flat().join("").length + 10;
-    vi.stubGlobal("addEventListener", vi.fn());
     const { createStored } = await import("./stored");
     const notes = createStored(NOTES);
     expect(notes.change(() => "Blatt 3 und 4, Fragen dazu")).toBe(false);
@@ -335,7 +374,6 @@ describe("deleting", () => {
 
   it("goes on while something that the browser refused still finds no room, without what was deleted", async () => {
     storage.limit = Object.entries(storage.all()).flat().join("").length;
-    vi.stubGlobal("addEventListener", vi.fn());
     const { createStored, heldText } = await import("./stored");
     const { flush } = await import("solid-js");
     const url = createStored(CATALOG_URL);
@@ -355,7 +393,6 @@ describe("deleting", () => {
 
   it("does not store what goes, also if the browser refused it before", async () => {
     storage.limit = 0;
-    vi.stubGlobal("addEventListener", vi.fn());
     const { createStored } = await import("./stored");
     createStored(NOTES).change(() => "Blatt 3 und 4, Fragen dazu");
     storage.limit = Infinity;
@@ -373,6 +410,17 @@ describe("deleting", () => {
     vi.stubGlobal("caches", broken);
     vi.stubGlobal("navigator", { serviceWorker: broken });
     expect(await remove(...PARTS)).toBe("done");
+    expect(storage.all()).toEqual({});
+    expect(reload).toHaveBeenCalledOnce();
+  });
+
+  it("starts anew also where the browser's store for files never answers", async () => {
+    vi.useFakeTimers();
+    const hang = () => new Promise(() => {});
+    vi.stubGlobal("caches", { keys: hang, delete: hang });
+    void remove(...PARTS);
+    await vi.advanceTimersByTimeAsync(20_000);
+    vi.useRealTimers();
     expect(storage.all()).toEqual({});
     expect(reload).toHaveBeenCalledOnce();
   });

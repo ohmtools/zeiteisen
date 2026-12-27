@@ -1,5 +1,5 @@
-import { Save } from "@lucide/solid";
-import { createSignal } from "solid-js";
+import { LoaderCircle, Save } from "@lucide/solid";
+import { createSignal, Show } from "solid-js";
 
 import type { PopupProps } from "~/components/late-popup";
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
@@ -19,6 +19,10 @@ import { DeleteParts } from "./delete-parts";
 
 const text = textsOf({ ...data, ...common, ...startLate });
 
+/** For a slow line: mostly the new page is there before it. */
+const sayStartsAnew = () =>
+  setTimeout(() => toast(text("startsAnew"), { duration: 30_000 }), 500);
+
 const SaveFirst = () => (
   <Button
     variant="outline"
@@ -35,7 +39,8 @@ export function LoadBackupQuestion(props: PopupProps<"loadBackup">) {
   const load = () => {
     if (!props.isOpen) return;
     open.hide();
-    if (!restore(props.popup.backup)) toast.error(text("loadBackupRefused"));
+    if (restore(props.popup.backup)) sayStartsAnew();
+    else toast.error(text("loadBackupRefused"));
   };
   return (
     <PopupQuestion
@@ -59,8 +64,13 @@ export function LoadBackupQuestion(props: PopupProps<"loadBackup">) {
 export function DeleteDataDialog(props: PopupProps<"deleteData">) {
   const { open } = useApp();
   const [chosen, setChosen] = createSignal<ReadonlySet<Part>>(new Set<Part>());
+  const [isBusy, setBusy] = createSignal(false);
   const confirm = async () => {
+    setBusy(true);
     const result = await remove(chosen());
+    if (result === "done") return sayStartsAnew();
+    setBusy(false);
+    if (result === "noServer") toast.error(text("deleteNoServer"));
     if (result === "refused") toast.error(text("deleteRefused"));
     if (result === "unstored") {
       open.hide();
@@ -81,8 +91,12 @@ export function DeleteDataDialog(props: PopupProps<"deleteData">) {
           <Button
             variant="destructive"
             disabled={chosen().size === 0}
+            aria-busy={isBusy() ? "true" : undefined}
             onClick={() => void confirm()}
           >
+            <Show when={isBusy()}>
+              <LoaderCircle class="animate-spin motion-reduce:animate-none" />
+            </Show>
             {text("deleteConfirm")}
           </Button>
         </>

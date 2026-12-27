@@ -11,9 +11,10 @@ import { momentNow } from "~/lib/days";
 import { type Backup, backupIn, rawBackup, textsOf } from "~/lib/files/backup";
 import { backupFile, type SavedFile } from "~/lib/files/saved";
 import { NOTHING } from "~/lib/model/catalog";
-import { forgetAppFiles } from "~/lib/start/app-files";
+import { forgetAppFiles, isServerThere } from "~/lib/start/app-files";
 import { CATALOG, CATALOG_URL } from "~/lib/storage";
 
+import { holdStill, startAnew } from "./start-anew";
 import { heldText, storeHeld, takeStored } from "./stored";
 
 /** Everything of the user's as this tab holds it, also what the browser refused to store */
@@ -46,17 +47,30 @@ export function restore(backup: Backup): boolean {
   if (!(drops && storeTogether(emptied)) && !storeTogether(texts)) return false;
   if (drops) void forgetCopies();
   closeStorage(Object.keys(drops ? emptied : texts));
-  location.reload();
+  holdStill();
+  startAnew();
   return true;
 }
 
+/** `refused`, `noServer`: all is as it was. */
+export type Removed = "done" | "refused" | "noServer" | "unstored";
+
 /**
- * Deletes these parts and starts the app anew. `refused`: all is as it was. `unstored`: they are gone, but the
- * app goes on, as a change that the browser had refused still finds no room and would be lost.
+ * Deletes these parts and starts the app anew; from the press on nothing can be used. `noServer`: it could not
+ * bring the app's files again. `unstored`: they are gone, but the app goes on, as a change that the browser had
+ * refused still finds no room and would be lost.
  */
-export async function remove(
-  parts: ReadonlySet<Part>,
-): Promise<"done" | "refused" | "unstored"> {
+export async function remove(parts: ReadonlySet<Part>): Promise<Removed> {
+  const letGo = holdStill();
+  const removed = await removeAll(parts);
+  if (removed === "done") startAnew();
+  else letGo();
+  return removed;
+}
+
+async function removeAll(parts: ReadonlySet<Part>): Promise<Removed> {
+  const home = new URL(import.meta.env.BASE_URL, location.href).href;
+  if (parts.has("appFiles") && !(await isServerThere(home))) return "noServer";
   const keys = keysOf(parts, Object.keys(allTexts()));
   if (!storeTogether(Object.fromEntries(keys.map((key) => [key, null]))))
     return "refused";
@@ -66,9 +80,6 @@ export async function remove(
     tellReplaced(keys);
   } else if (keys.length) closeStorage(keys);
   if (hasCopies(parts)) void forgetCopies();
-  if (parts.has("appFiles"))
-    await forgetAppFiles(new URL(import.meta.env.BASE_URL, location.href).href);
-  if (!isAllStored) return "unstored";
-  location.reload();
-  return "done";
+  if (parts.has("appFiles")) await forgetAppFiles(home);
+  return isAllStored ? "done" : "unstored";
 }
