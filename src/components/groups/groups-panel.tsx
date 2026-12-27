@@ -10,6 +10,7 @@ import { treeOf } from "~/lib/groups/tree";
 import { byName } from "~/lib/model/naming";
 import { slideIn } from "~/lib/ohmtools/motion";
 import { createStep } from "~/lib/ohmtools/steps";
+import { timetableIn } from "~/lib/profiles/timetables";
 import groups from "~/lib/texts/groups.json";
 import header from "~/lib/texts/header.json";
 import { useApp } from "~/state/app";
@@ -133,10 +134,7 @@ function Content() {
 
 function OpenCategory(props: { place: CategoryPlace }) {
   const { profiles } = useApp();
-  const timetable = () =>
-    profiles
-      .open()
-      .timetables.find(({ name }) => name === props.place.timetable);
+  const timetable = () => timetableIn(profiles.open(), props.place.timetable);
   const category = createMemo(() =>
     treeOf(timetable()?.entries ?? []).find(
       ({ size }) => size === props.place.size,
