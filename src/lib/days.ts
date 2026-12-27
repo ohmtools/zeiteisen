@@ -18,6 +18,13 @@ export function isDay(text: string) {
   return !Number.isNaN(+date) && date.toISOString().startsWith(text);
 }
 
+/** Outside of these a year is mistyped, as the year 26 is: the weeks since would be counted. */
+export const FIRST_DAY: Day = "2000-01-01";
+export const LAST_DAY: Day = "2099-12-31";
+
+export const isUsableDay = (text: string): text is Day =>
+  isDay(text) && FIRST_DAY <= text && text <= LAST_DAY;
+
 const dateOf = (day: Day) => Temporal.PlainDate.from(day);
 
 export const addDays = (day: Day, days: number): Day =>

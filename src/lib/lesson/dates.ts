@@ -1,5 +1,5 @@
-import { addDays, type Day } from "~/lib/days";
-import { type DateFields, isUsableDay, type LessonForm } from "./form";
+import { addDays, type Day, isUsableDay } from "~/lib/days";
+import type { DateFields, LessonForm } from "./form";
 
 type Rows = Pick<LessonForm, "weekly" | "dates">;
 

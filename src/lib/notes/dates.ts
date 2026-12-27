@@ -1,4 +1,11 @@
-import { addDays, type Day, mondayOf } from "~/lib/days";
+import {
+  addDays,
+  type Day,
+  FIRST_DAY,
+  isUsableDay,
+  LAST_DAY,
+  mondayOf,
+} from "~/lib/days";
 import type { Lesson, SingleDate } from "~/lib/model/lesson";
 import type { Semester } from "~/lib/model/semester";
 import { occurrencesIn, type Week, weekOf } from "~/lib/time/occurrences";
@@ -10,10 +17,6 @@ export interface Dates {
   /** On any day, however far */
   on: (lesson: Lesson, day: Day) => SingleDate[];
 }
-
-// Dates far off are mistyped, and a period of centuries would take minutes.
-const FIRST: Day = "2000-01-01";
-const LAST: Day = "2099-12-31";
 
 export const byTime = (a: SingleDate, b: SingleDate) =>
   a.day === b.day ? a.start - b.start : a.day < b.day ? -1 : 1;
@@ -37,9 +40,10 @@ export function createDates(semester: Semester | null, today: Day): Dates {
     mondays = [];
     const from = semester?.lectureStart ?? addDays(today, -8 * 7);
     const to = semester?.lectureEnd ?? addDays(today, 26 * 7);
-    const last = to < LAST ? to : LAST;
+    // A period of centuries would take minutes.
+    const last = to < LAST_DAY ? to : LAST_DAY;
     for (
-      let monday = mondayOf(from > FIRST ? from : FIRST);
+      let monday = mondayOf(from > FIRST_DAY ? from : FIRST_DAY);
       monday <= last;
       monday = addDays(monday, 7)
     )
@@ -50,9 +54,7 @@ export function createDates(semester: Semester | null, today: Day): Dates {
   const known = new WeakMap<Lesson, SingleDate[]>();
   const find = (lesson: Lesson) =>
     lesson.when.rhythm === "I"
-      ? lesson.when.dates
-          .filter(({ day }) => FIRST <= day && day <= LAST)
-          .toSorted(byTime)
+      ? lesson.when.dates.filter(({ day }) => isUsableDay(day)).toSorted(byTime)
       : mondaysOfRange().flatMap((monday) => inWeek(lesson, monday));
   return {
     of: (lesson) => {

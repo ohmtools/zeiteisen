@@ -1,4 +1,4 @@
-import { type Day, isDay } from "~/lib/days";
+import { isUsableDay } from "~/lib/days";
 import { readGroup, writtenGroup } from "~/lib/model/groups";
 import {
   type Column,
@@ -115,10 +115,6 @@ export const programsFor = (known: string[], own: string, language: string) =>
   eachTextOnce([own, ...known])
     .filter(Boolean)
     .sort(new Intl.Collator(language).compare);
-
-/** Four digits typed as two are the year 26, for which the weeks since would be counted. */
-export const isUsableDay = (text: string): text is Day =>
-  isDay(text) && text >= "2000" && text < "2100";
 
 function minutesOf(text: string) {
   const [, hours, minutes] = /^(\d\d?):(\d\d)$/.exec(text)?.map(Number) ?? [];
