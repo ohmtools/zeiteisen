@@ -24,6 +24,7 @@ import model from "~/lib/texts/model.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
+import { OFFERED_FOR, undoAction } from "~/state/undo";
 
 const text = textsOf({ ...data, ...common });
 const sayModel = textsOf(model);
@@ -118,7 +119,7 @@ export function OwnDegreeProgramsDialog(
   props: PopupProps<"ownDegreePrograms">,
 ) {
   const { open } = useApp();
-  const { ownFiles } = useLater();
+  const { catalog, ownFiles } = useLater();
   const shown = createMemo<DegreeProgram[]>((before = []) => {
     const now = ownFiles.degreePrograms();
     return now.length ? now : before;
@@ -130,15 +131,26 @@ export function OwnDegreeProgramsDialog(
   createEffect(isEmptied, (isEmptied) => {
     if (isEmptied) open.hide();
   });
+  const take = (gone: DegreeProgram[], title: string) => {
+    const before = ownFiles.degreePrograms();
+    if (!ownFiles.removeDegreePrograms(gone)) return;
+    toast.success(title, {
+      duration: OFFERED_FOR,
+      action: undoAction(() => ownFiles.returnDegreePrograms(gone, before)),
+    });
+  };
   const removeAll = () => {
     if (!props.isOpen) return;
-    if (ownFiles.removeDegreePrograms())
-      toast.success(text("degreeProgramsRemoved"));
+    const said = catalog.isIgnored()
+      ? "degreeProgramsRemovedIgnored"
+      : "degreeProgramsRemoved";
+    take(ownFiles.degreePrograms(), text(said));
   };
   const remove = (name: string) => {
-    if (ownFiles.degreePrograms().length === 1) return removeAll();
-    if (ownFiles.removeDegreeProgram(name))
-      toast.success(text("degreeProgramRemoved", { file: name }));
+    const programs = ownFiles.degreePrograms();
+    if (programs.length === 1) return removeAll();
+    const gone = programs.filter((one) => one.name === name);
+    take(gone, text("degreeProgramRemoved", { file: name }));
   };
   return (
     <PopupDialog

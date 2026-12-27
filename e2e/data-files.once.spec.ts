@@ -517,3 +517,19 @@ test.describe("a browser that refuses to store", () => {
     await expect(app.button(DATES_ROW)).toBeVisible();
   });
 });
+
+test("removing the own degree programs does not promise the catalog's while the catalog is ignored", async ({
+  app,
+}) => {
+  await openFiles(app, {
+    raw: {
+      "tt.catalogmode.v1": '"ignore"',
+      "tt.degrees.v1": JSON.stringify([{ name: "B-EI", data: DEGREE }]),
+    },
+  });
+  await app.button("Eigene Studiengänge entfernen…").click();
+  await app.button("Alle entfernen").click();
+  const said = app.toasts.getByText(/Eigene Studiengänge entfernt/);
+  await expect(said).toBeVisible();
+  await expect(said).not.toContainText("gelten wieder die des Katalogs");
+});

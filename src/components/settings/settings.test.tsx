@@ -5,7 +5,7 @@ import { page } from "vitest/browser";
 import { renderApp } from "~/components/testing";
 import { backupIn } from "~/lib/files/backup";
 import { toast } from "~/lib/ohmtools/toasts";
-import { CATALOG_URL, DATES, DEGREES, SOURCES } from "~/lib/storage";
+import { CATALOG_URL, DATES, DEGREES, LOCATIONS, SOURCES } from "~/lib/storage";
 import { byAnotherTab, createServer, refuse } from "~/state/catalog.testing";
 import { chooseLanguage } from "~/state/language";
 import { Settings } from "./settings";
@@ -322,4 +322,55 @@ it("with text at 200 % on a phone the version and the link to the source stand w
     expect
       .soft(one.getBoundingClientRect().right)
       .toBeLessThanOrEqual(innerWidth);
+});
+
+it("own degree programs that are removed can be brought back, one and all", async () => {
+  const app = start(programs("B-X", "B-Y"));
+  app.open.show({ kind: "ownDegreePrograms" });
+  const kept = () => app.later()!.ownFiles.degreePrograms().length;
+  await button("B-X entfernen").click();
+  await button("Rückgängig").click();
+  expect(kept()).toBe(2);
+  await expect.element(button("Rückgängig")).not.toBeInTheDocument();
+  await button("Alle entfernen").click();
+  expect(kept()).toBe(0);
+  await button("Rückgängig").click();
+  expect(kept()).toBe(2);
+});
+
+it("own degree programs come back where they stood", async () => {
+  const app = start(programs("B-X", "B-Y"));
+  app.open.show({ kind: "ownDegreePrograms" });
+  await button("B-X entfernen").click();
+  await button("Rückgängig").click();
+  const { degreePrograms } = app.later()!.ownFiles;
+  expect(degreePrograms().map(({ name }) => name)).toEqual(["B-X", "B-Y"]);
+});
+
+it("own locations can be brought back from the catalog's", async () => {
+  const own = LOCATIONS.write([]);
+  const texts = { [LOCATIONS.key]: own };
+  const app = renderApp({ mode: "freeze", texts }, Settings);
+  app.open.settings.show("ownFiles");
+  await button(/^Katalog-Standorte verwenden/).click();
+  expect(localStorage.getItem(LOCATIONS.key)).toBe("null");
+  await button("Rückgängig").click();
+  expect(localStorage.getItem(LOCATIONS.key)).toBe(own);
+});
+
+it("own dates can be brought back from the catalog's", async () => {
+  createServer({ "dates.json": SEMESTER });
+  const own = { ...SEMESTER, lectureEnd: "2027-02-05" };
+  const sources = SOURCES.write({ dates: null, datesManual: true });
+  const app = renderApp(
+    { mode: "freeze", semester: own, texts: { [SOURCES.key]: sources } },
+    Settings,
+  );
+  app.open.settings.show("ownFiles");
+  await button(/^Katalog-Termine verwenden/).click();
+  await button("Rückgängig").click();
+  expect(DATES.read(localStorage.getItem(DATES.key))).toEqual(own);
+  expect(SOURCES.read(localStorage.getItem(SOURCES.key)).datesManual).toBe(
+    true,
+  );
 });
