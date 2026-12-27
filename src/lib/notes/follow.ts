@@ -2,7 +2,7 @@ import { type Lesson, sameLesson } from "~/lib/model/lesson";
 import type { Entry, Profile } from "~/lib/model/profile";
 import { clockText } from "~/lib/time/labels";
 import type { Dates } from "./dates";
-import { datesNamed, leadsTo } from "./leads";
+import { datesNamed, heldIn, leadsTo } from "./leads";
 import {
   type ClassLink,
   labelOf,
@@ -111,16 +111,14 @@ function linkAfter(link: ClassLink, changes: Became[], dates: Dates) {
 
 /** Whether a link leads anywhere, on or off */
 function leadingIn(profiles: Profile[], dates: Dates) {
-  const byName = new Map<string, Lesson[]>();
-  for (const { timetables } of profiles)
-    for (const { entries } of timetables)
-      for (const { lesson } of entries) {
-        const name = spelled(lesson.name);
-        byName.set(name, [...(byName.get(name) ?? []), lesson]);
-      }
+  const byName = Map.groupBy(profiles.flatMap(heldIn), ({ lesson }) =>
+    spelled(lesson.name),
+  );
   return (link: ClassLink) =>
     link.readings.some(({ name }) =>
-      byName.get(spelled(name))?.some((lesson) => leadsTo(link, lesson, dates)),
+      byName
+        .get(spelled(name))
+        ?.some(({ lesson }) => leadsTo(link, lesson, dates)),
     );
 }
 

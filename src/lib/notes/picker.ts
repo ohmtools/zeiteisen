@@ -256,14 +256,9 @@ export const monthText = (month: string, language: Language) =>
   }).format(new Date(month));
 
 /** "2026-10" and its dates */
-export function byMonth(dates: SingleDate[]): [string, SingleDate[]][] {
-  const months = new Map<string, SingleDate[]>();
-  for (const date of dates) {
-    const month = date.day.slice(0, 7);
-    months.set(month, [...(months.get(month) ?? []), date]);
-  }
-  return [...months];
-}
+export const byMonth = (dates: SingleDate[]) => [
+  ...Map.groupBy(dates, ({ day }) => day.slice(0, 7)),
+];
 
 /** One link that names these dates and no other of the class, or one for each start */
 function linksTo(label: string, picked: SingleDate[], all: SingleDate[]) {

@@ -105,21 +105,17 @@ function onThatDay(link: ClassLink, classes: Held[], dates: Dates) {
 
 /** The same days for each other class of the name; with the time of the link, or else with its own */
 function onThoseDays(link: ClassLink, classes: Held[], dates: Dates) {
-  const byLabel = new Map<string, { label: string; lessons: Lesson[] }>();
-  for (const { lesson } of classes.toSorted(
-    (a, b) => placeInWeek(a.lesson) - placeInWeek(b.lesson),
-  )) {
-    const label = labelOf(lesson);
-    const same = byLabel.get(spelled(label)) ?? { label, lessons: [] };
-    same.lessons.push(lesson);
-    byLabel.set(spelled(label), same);
-  }
+  const byLabel = Map.groupBy(
+    classes.toSorted((a, b) => placeInWeek(a.lesson) - placeInWeek(b.lesson)),
+    ({ lesson }) => spelled(labelOf(lesson)),
+  );
   const written = (
     named: ClassLink,
     timeOf: (starts: Set<string>) => string | undefined,
   ) =>
-    [...byLabel.values()].flatMap(({ label, lessons }): Instead[] => {
-      const found = lessons.flatMap((lesson) =>
+    [...byLabel.values()].flatMap((same): Instead[] => {
+      const label = labelOf(same[0].lesson);
+      const found = same.flatMap(({ lesson }) =>
         datesNamed(named, lesson, dates),
       );
       if (!found.length) return [];
