@@ -13,6 +13,7 @@ import { pathToFileURL } from "node:url";
 import { build, type Plugin } from "vite";
 
 import type { AppFiles } from "../worker/files";
+import { LICENCES, licencesPlugin } from "./licences.ts";
 
 /** What is for installing, for the preview of a link or for whoever looks for mistakes, but not for the app */
 const NOT_ASKED_FOR =
@@ -21,7 +22,9 @@ const NOT_ASKED_FOR =
 const FONTS = /geist-(mono-)?(latin|extra)-wght-/;
 
 export const isKept = (file: string) =>
-  !NOT_ASKED_FOR.test(file) && (!file.endsWith(".woff2") || FONTS.test(file));
+  !NOT_ASKED_FOR.test(file) &&
+  !LICENCES.includes(file) &&
+  (!file.endsWith(".woff2") || FONTS.test(file));
 
 /** The files below a folder, as "assets/x.js" */
 const filesIn = (folder: string) =>
@@ -68,7 +71,7 @@ function paintedOnce(html: string) {
  * The files that only the pages name (fonts, `Temporal`) come out of the build that renders them, which
  * nobody needs afterwards.
  */
-export const appFilesPlugin = (): Plugin => ({
+const lastFilesPlugin = (): Plugin => ({
   name: "app-files",
   apply: "build",
   config: () => ({
@@ -124,3 +127,5 @@ export const appFilesPlugin = (): Plugin => ({
     },
   },
 });
+
+export const appFilesPlugin = () => [licencesPlugin(), lastFilesPlugin()];

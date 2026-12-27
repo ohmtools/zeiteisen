@@ -162,4 +162,6 @@ ZEITEISEN_CATALOG_USER=zeiteisen
 
 ## Lizenz
 
-BSD-3-Clause, siehe [LICENSE](LICENSE).
+BSD-3-Clause, siehe [LICENSE](LICENSE). Sie und die Lizenzen der enthaltenen
+Bibliotheken und Schriften (`licenses.md`) liegen im ZIP und im Image neben der
+App.

@@ -49,6 +49,8 @@ test("the worker keeps every file that the app can ask for, and no other", () =>
     "icon-maskable-512.png": "",
     "apple-touch-icon.png": "",
     "logo.svg": "",
+    "licenses.md": "",
+    LICENSE: "",
     "sw.js": "",
   });
   const files = appFiles(folder, "/");

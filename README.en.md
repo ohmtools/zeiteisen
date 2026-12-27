@@ -156,4 +156,5 @@ ZEITEISEN_CATALOG_USER=zeiteisen
 
 ## License
 
-BSD-3-Clause, see [LICENSE](LICENSE).
+BSD-3-Clause, see [LICENSE](LICENSE). It and the licences of the libraries and
+fonts within (`licenses.md`) lie beside the app in the ZIP and the image.
