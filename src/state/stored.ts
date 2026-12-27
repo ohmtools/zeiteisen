@@ -34,11 +34,22 @@ const hold = (texts: readonly Texts[]) => {
   held = texts;
   setUnstored(texts);
 };
-const refusedOf = (groups: readonly Texts[]) =>
-  groups.filter((texts) => !storeTogether(texts));
 
-/** By key: `look` for what another tab has stored, `take` what is stored */
-const readers = new Map<string, { look: () => void; take: () => void }>();
+/** By key: `look` for what another tab has stored, `take` what is stored, `note` what this tab has stored */
+const readers = new Map<
+  string,
+  { look: () => void; take: () => void; note: (text: string) => void }
+>();
+const store = (texts: Texts) => {
+  const isStored = storeTogether(texts);
+  if (isStored)
+    for (const [key, text] of Object.entries(texts))
+      readers.get(key)?.note(text);
+  return isStored;
+};
+const refusedOf = (groups: readonly Texts[]) =>
+  groups.filter((texts) => !store(texts));
+
 /** Before a refused change is tried again: it must not go over what another tab has stored since. */
 const lookAtHeld = () => {
   for (const key of held.flatMap(Object.keys)) readers.get(key)?.look();
@@ -91,7 +102,7 @@ export function changeTogether(...steps: Step[]): boolean {
     Object.fromEntries(changes.map(({ key, text }) => [key, text])),
   );
   const others = held.filter((texts) => !isTouched(texts));
-  const isStored = storeTogether(texts);
+  const isStored = store(texts);
   hold(isStored ? refusedOf(others) : [...others, texts]);
   for (const { settle } of changes) settle(isStored);
   setRefusing((before) =>
@@ -141,7 +152,7 @@ export function createStored<T>(
       text = found;
     else take();
   };
-  readers.set(key, { look, take });
+  readers.set(key, { look, take, note: (stored) => (text = stored) });
   onCleanup(onOtherText(key, look));
   /** Only from the first refused write on: no start waits for it. */
   let stopHearing: (() => void) | undefined;
@@ -151,14 +162,12 @@ export function createStored<T>(
     lookAtHeld();
     look();
     const next = change(now);
-    const written = write(next);
     return {
       key,
-      text: written,
+      text: write(next),
       isChange: next !== now || isHeld(key),
       settle: (isStored) => {
-        if (isStored) text = written;
-        else stopHearing ??= onReplaced(key, take);
+        if (!isStored) stopHearing ??= onReplaced(key, take);
         show(next);
       },
     };

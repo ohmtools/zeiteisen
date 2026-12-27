@@ -261,3 +261,16 @@ test("what another tab writes and takes back in one go is not seen", () => {
   expect(value()).toEqual(["mine"]);
   expect(hasUnstored()).toBe(true);
 });
+
+test("after a refused change was stored later, another tab may still put back what was there before", () => {
+  const { value, change } = stored("a");
+  full = ["a"];
+  change(add("mine"));
+  full = [];
+  stored("b").change(add("1"));
+  expect(localStorage.getItem("a")).toBe("mine");
+  elsewhere("a", null);
+  expect.soft(value()).toEqual([]);
+  change(add("later"));
+  expect(localStorage.getItem("a")).toBe("later");
+});
