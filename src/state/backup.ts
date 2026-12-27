@@ -12,7 +12,7 @@ import { type Backup, backupIn, rawBackup, textsOf } from "~/lib/files/backup";
 import { backupFile, type SavedFile } from "~/lib/files/saved";
 import { NOTHING } from "~/lib/model/catalog";
 import { forgetAppFiles, isServerThere } from "~/lib/start/app-files";
-import { CATALOG, CATALOG_URL } from "~/lib/storage";
+import { CATALOG, CATALOG_URL, DATES, SOURCES } from "~/lib/storage";
 
 import { holdStill, startAnew } from "./start-anew";
 import { heldText, storeHeld, takeStored } from "./stored";
@@ -52,6 +52,13 @@ export function restore(backup: Backup): boolean {
   return true;
 }
 
+/** They go with its address, as with every change of it. */
+function hasDatesOfOwnCatalog() {
+  const { dates, datesManual } = SOURCES.read(heldText(SOURCES.key));
+  const address = CATALOG_URL.read(heldText(CATALOG_URL.key));
+  return address !== null && dates !== null && !datesManual;
+}
+
 /** `refused`, `noServer`: all is as it was. */
 export type Removed = "done" | "refused" | "noServer" | "unstored";
 
@@ -72,6 +79,8 @@ async function removeAll(parts: ReadonlySet<Part>): Promise<Removed> {
   const home = new URL(import.meta.env.BASE_URL, location.href).href;
   if (parts.has("appFiles") && !(await isServerThere(home))) return "noServer";
   const keys = keysOf(parts, Object.keys(allTexts()));
+  if (parts.has("settings") && hasDatesOfOwnCatalog())
+    keys.push(DATES.key, SOURCES.key);
   if (!storeTogether(Object.fromEntries(keys.map((key) => [key, null]))))
     return "refused";
   const isAllStored = storeHeld(keys);

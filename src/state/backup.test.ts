@@ -293,6 +293,41 @@ describe("deleting", () => {
     },
   );
 
+  it("with the address of one's own catalog its dates go, as with every change of the address", async () => {
+    const semester = {
+      year: 2026,
+      lectureStart: "2026-10-05",
+      lectureEnd: "2027-01-22",
+      events: [],
+    };
+    fill({
+      ...BEFORE,
+      [CATALOG_URL.key]: '"https://catalog.example.org/"',
+      [DATES.key]: JSON.stringify(semester),
+      "tt.sources.v1":
+        '{"dates":{"path":"dates.json","hash":"a"},"datesManual":false}',
+    });
+    expect(DATES.read(storage.getItem(DATES.key))).not.toBeNull();
+    expect(await remove("settings")).toBe("done");
+    expect(DATES.read(storage.getItem(DATES.key))).toBeNull();
+  });
+
+  it.each([
+    ["the app's catalog", "null", '{"path":"dates.json","hash":"a"}', false],
+    ["the user", '"https://catalog.example.org/"', "null", true],
+  ])("dates of %s stay", async (_, address, dates, isManual) => {
+    const texts = {
+      ...BEFORE,
+      [CATALOG_URL.key]: address,
+      [DATES.key]: "{}",
+      "tt.sources.v1": `{"dates":${dates},"datesManual":${isManual}}`,
+    };
+    fill(texts);
+    await remove("settings");
+    expect(storage.getItem(DATES.key)).toBe("{}");
+    expect(storage.getItem("tt.sources.v1")).toBe(texts["tt.sources.v1"]);
+  });
+
   it("leaves the storage as it is, and open, if only the app's files go", async () => {
     await remove("appFiles");
     expect(storage.all()).toEqual(BEFORE);
