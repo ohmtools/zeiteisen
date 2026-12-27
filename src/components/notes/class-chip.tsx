@@ -17,7 +17,7 @@ const text = textsOf(notes);
 const LOOKS = {
   off: "border-dashed border-muted-foreground/50 text-muted-foreground",
   elsewhere: "border-dashed border-muted-foreground/50 text-muted-foreground",
-  gone: "border-dashed border-red bg-red/10 text-destructive",
+  gone: "border-dashed border-red bg-red/4 text-destructive",
 };
 
 export function ClassChip(props: { line: Line; piece: ClassPiece; at: Spot }) {

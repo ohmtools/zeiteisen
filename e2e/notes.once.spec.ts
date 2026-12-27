@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import type { Locator } from "@playwright/test";
 
 import { expect, WITHOUT_MOTION } from "./app";
@@ -374,6 +375,20 @@ test.describe("links to a class", () => {
           expect(await scrolls.jsonValue()).toEqual([behavior]);
         });
       });
+  });
+
+  test("that lead nowhere can be read as well as any text", async ({
+    notes,
+    page,
+  }) => {
+    await notes.open("@[2026-10-27 10:00 XYZ Ue 2.1]");
+    await expect(notes.chip(/^XYZ/)).toBeVisible();
+    const { violations } = await new AxeBuilder({ page })
+      .withRules("color-contrast")
+      .analyze();
+    expect(
+      violations.flatMap(({ nodes }) => nodes.map((one) => one.failureSummary)),
+    ).toEqual([]);
   });
 
   test("to a class that is switched off lead to its group", async ({
