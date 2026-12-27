@@ -2,6 +2,7 @@ import { withoutMemory } from "~/lib/groups/memory";
 import { sameName } from "~/lib/model/names";
 import { allNumbered } from "~/lib/model/naming";
 import type { Profile, Timetable } from "~/lib/model/profile";
+import { noteOrder, putBack } from "~/lib/put-back";
 import {
   type Change,
   emptyProfile,
@@ -57,6 +58,8 @@ function standIn(name: string) {
   return profile;
 }
 
+const timetablesOf = ({ name }: Profile) => `timetables of ${name}`;
+
 /** `empty`: the name of the one that stands in for the last */
 export const deleted =
   (name: string, empty: string): Step =>
@@ -96,22 +99,24 @@ export const timetableRemoved =
   (name: string): Change =>
   (profile) => {
     const timetables = profile.timetables.filter((one) => one.name !== name);
-    return timetables.length < profile.timetables.length
-      ? { ...profile, timetables }
-      : profile;
+    if (timetables.length === profile.timetables.length) return profile;
+    noteOrder(timetablesOf(profile), profile.timetables);
+    return { ...profile, timetables };
   };
 
 /** Back to its place in the profile it was removed from, which was `before` */
 export const timetableReturned =
   (name: string, before: Profile): Change =>
   (profile) => {
-    const place = before.timetables.findIndex((one) => one.name === name);
-    if (!isFree(name, profile.timetables)) return profile;
-    const returned = before.timetables[place];
-    return {
-      ...profile,
-      timetables: profile.timetables.toSpliced(place, 0, returned),
-    };
+    const former = timetableIn(before, name);
+    if (!former || !isFree(name, profile.timetables)) return profile;
+    const timetables = putBack(
+      timetablesOf(profile),
+      profile.timetables,
+      former,
+      before.timetables,
+    );
+    return { ...profile, timetables };
   };
 
 export const emptyTimetable = (name: string): Timetable => ({

@@ -27,6 +27,7 @@ import {
   copied,
   created,
   deleted,
+  emptyTimetable,
   renamed,
   timetableRemoved,
   timetableRenamed,
@@ -208,4 +209,36 @@ it("a stand-in's name is free for the profile that it stands in for", () => {
   const back = undeleted("Profil", start, once)(twice)!;
   expect(back.profiles[0]).toBe(start.profiles[0]);
   expect(back.profiles).toHaveLength(1);
+});
+
+it("two removed timetables that are taken back in the order they went stand where they stood", () => {
+  const timetables = ["A", "B", "C"].map(emptyTimetable);
+  const start: Profile = { ...emptyProfile("Profil"), timetables };
+  const withoutA = timetableRemoved("A")(start);
+  const withoutBoth = timetableRemoved("B")(withoutA);
+  const withA = timetableReturned("A", start)(withoutBoth);
+  const withBoth = timetableReturned("B", withoutA)(withA);
+  expect(withBoth.timetables.map(({ name }) => name)).toEqual(["A", "B", "C"]);
+});
+
+it("what was removed earlier and is back stands on its side of what comes back after it", () => {
+  const start: Profile = {
+    ...emptyProfile("Profil"),
+    timetables: ["A", "B", "C", "D"].map(emptyTimetable),
+  };
+  for (const [first, second] of [
+    ["B", "C"],
+    ["C", "B"],
+  ]) {
+    const one = timetableRemoved(first)(start);
+    const both = timetableRemoved(second)(one);
+    const back = timetableReturned(first, start)(both);
+    const all = timetableReturned(second, one)(back);
+    expect(all.timetables.map(({ name }) => name)).toEqual([
+      "A",
+      "B",
+      "C",
+      "D",
+    ]);
+  }
 });
