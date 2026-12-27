@@ -61,7 +61,7 @@ function Logo(props: { class?: string }) {
 /** The name gives way to the profile's where there is little room. */
 export const Brand = (props: { isAlone: boolean }) => (
   <>
-    <Logo class={props.isAlone ? "" : "max-[18rem]:hidden"} />
+    <Logo class={props.isAlone ? "" : "max-[20rem]:hidden"} />
     <span
       class={[
         "font-heading text-base font-semibold whitespace-nowrap",

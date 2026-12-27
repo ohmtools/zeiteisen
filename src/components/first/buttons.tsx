@@ -23,7 +23,7 @@ const LOOKS = {
 const TEXT =
   "h-fit min-h-9 gap-1.5 px-2.5 py-1.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2";
 /** With large text on a phone a row of them would leave no room for names: there they grow with the page alone. */
-const ICON = "size-9 max-[18rem]:w-[7.5vw]";
+const ICON = "size-9 max-[20rem]:w-[7.5vw]";
 
 /** `class` is added and not merged: nothing in it may contradict the button's own */
 type Props = Omit<ComponentProps<"button">, "class"> & { class?: string };

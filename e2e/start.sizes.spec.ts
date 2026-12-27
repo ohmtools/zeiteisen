@@ -171,6 +171,7 @@ test.describe("the header", () => {
   });
 
   for (const [percent, viewport] of [
+    [125, { width: 288, height: 592 }],
     [150, { width: 240, height: 493 }],
     [200, { width: 180, height: 370 }],
   ] as const)
