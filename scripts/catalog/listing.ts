@@ -5,7 +5,7 @@ import * as v from "valibot";
 
 import type { CatalogFile, CatalogIndex, FileKind } from "~/lib/model/catalog";
 import { type DegreeProgram, ModulesSchema } from "~/lib/model/degree-programs";
-import { hashOf, hashOfRaw } from "~/lib/model/hash";
+import { hashOf, hashOfFile } from "~/lib/model/hash";
 import { type Lesson, LessonSchema } from "~/lib/model/lesson";
 import { LocationsSchema } from "~/lib/model/locations";
 import { SemesterSchema } from "~/lib/model/semester";
@@ -52,7 +52,12 @@ export function listed(folder: string, say: Say): CatalogIndex | undefined {
   ): T | undefined {
     const found = reader.read(path);
     if (!found) return;
-    list(kind, found, hashOfRaw(found.json));
+    const hash = hashOfFile(found.json);
+    if (hash === undefined) {
+      say(`skipped ${path}: nested too deep, or names a "constructor"`);
+      return;
+    }
+    list(kind, found, hash);
     const form = checked(schema, found.json);
     if ("problem" in form) {
       say(`warning: ${path} does not match the format (${form.problem})`);

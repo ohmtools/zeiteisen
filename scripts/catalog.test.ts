@@ -140,6 +140,25 @@ describe("the index of a catalog", () => {
     expect(said.join("\n")).toContain("skipped timetables/latin1.timetable");
   });
 
+  it.each([
+    ["is nested too deep", "[".repeat(50_000) + "]".repeat(50_000)],
+    ["names a constructor", '{"constructor":null}'],
+  ])("lists the others where one file %s, and names that one", (_, text) => {
+    const folder = catalogOf({
+      files: { "dates.json": text, "timetables/a.timetable": "[]" },
+      args: [],
+    });
+    const { exit, stdout, said } = runScript("catalog.ts", [
+      folder,
+      "--stdout",
+    ]);
+    expect(exit, said.join("\n")).toBe(0);
+    expect(
+      JSON.parse(stdout).files.map(({ path }: { path: string }) => path),
+    ).toContain("timetables/a.timetable");
+    expect(said.join("\n")).toContain("dates.json");
+  });
+
   it("of a folder that is not there is none", () => {
     const folder = path.join(temporaryFolder(), "gone");
     for (const args of [[folder], [folder, "--stdout"]])
