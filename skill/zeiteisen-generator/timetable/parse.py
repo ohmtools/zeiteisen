@@ -264,10 +264,20 @@ def inside(line, box):
 
 def direction(line, others):
     """Which way a line is read: "right", "up" or "down" (rotated text). A short word ("Li") is
-    as high as it is wide: it is read like the longest of the `others` in its box."""
-    longest = max([line, *others], key=lambda l: len(l["text"])) if len(line["text"]) < 4 else line
-    if longest["y1"] - longest["y0"] <= longest["x1"] - longest["x0"]:
+    as high as it is wide: it is read like the longest of the `others` in its box. Up or down
+    only a line of several words tells."""
+
+    def is_turned(l):
+        return l["y1"] - l["y0"] > l["x1"] - l["x0"]
+
+    def length(l):
+        return len(l["text"])
+
+    longest = max([line, *others], key=length) if length(line) < 4 else line
+    if not is_turned(longest):
         return "right"
+    if len(longest["words"]) < 2:
+        longest = max((l for l in others if is_turned(l) and len(l["words"]) > 1), key=length, default=longest)
     return "down" if longest["words"][0]["y0"] < longest["words"][-1]["y0"] else "up"
 
 
@@ -590,9 +600,15 @@ def without_shared_edges(box, boxes, cells, words, is_title, img, issues):
 def texts_in(box, lines):
     """The text of a box, line by line as it is read."""
     found = [l for l in lines if inside(l, box)]
-    # rotated boxes: pdftotext reports each rotated line as its own column; order by x instead
-    rotated = all(l["y1"] - l["y0"] > l["x1"] - l["x0"] for l in found)
-    found.sort(key=lambda l: (l["x0"], l["y0"]) if rotated else (l["y0"], l["x0"]))
+    if not found:
+        return []
+    way = direction(max(found, key=lambda l: len(l["text"])), found)
+    order = {
+        "right": lambda l: (l["y0"], l["x0"]),
+        "up": lambda l: (l["x0"], -l["y1"]),
+        "down": lambda l: (-l["x1"], l["y0"]),
+    }
+    found.sort(key=order[way])
     return joined_wraps([l["text"] for l in found])
 
 

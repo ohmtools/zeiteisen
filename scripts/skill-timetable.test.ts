@@ -177,3 +177,28 @@ print(json.dumps(len(asked) > 0))`,
   );
   expect(isAsked).toBe(true);
 });
+
+it("the lines of a turned box are read from the first to the last, whichever way it is turned", () => {
+  /** Its lines side by side, `isDown`: each from top to bottom, so the first at the right */
+  const readTurned = (isDown: boolean, ...lines: string[]) =>
+    run(
+      `down, texts = json.loads(sys.argv[1]), sys.argv[2:]
+lines = []
+for i, text in enumerate(texts):
+    left = 100 - 20 * i if down else 20 * i
+    words, y = [], 10 if down else 190
+    for word in text.split():
+        end = y + 8 * len(word) * (1 if down else -1)
+        words.append({"text": word, "x0": left, "x1": left + 18, "y0": min(y, end), "y1": max(y, end)})
+        y = end + (5 if down else -5)
+    lines.append(parse.line_of(words))
+print(json.dumps(parse.texts_in((-5, 0, 125, 200), lines)))`,
+      JSON.stringify(isDown),
+      ...lines,
+    );
+  const lines = ["MOD1:Pr:10.2", "Muster Max", "Beispiel Erika", "XY.123"];
+  const withShort = ["MOD1:Pr:10.2", "Li", "Muster Max", "XY.123"];
+  expect(readTurned(false, ...lines)).toEqual(lines);
+  expect(readTurned(false, ...withShort)).toEqual(withShort);
+  expect(readTurned(true, ...lines)).toEqual(lines);
+});
