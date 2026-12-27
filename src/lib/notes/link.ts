@@ -1,6 +1,7 @@
 import { type Day, isDay } from "~/lib/days";
 import { type Group, readGroup, writtenGroup } from "~/lib/model/groups";
 import { type Kind, KINDS, type Lesson } from "~/lib/model/lesson";
+import { spelled as spelledName } from "~/lib/model/names";
 
 /** What names a class: a `Lesson` is one, too. */
 export type Label = Pick<Lesson, "name" | "kinds" | "group">;
@@ -133,6 +134,6 @@ const SPELLED = new Map<string, string>();
 export function spelled(name: string) {
   let known = SPELLED.get(name);
   if (known === undefined)
-    SPELLED.set(name, (known = writtenName(name).toLowerCase()));
+    SPELLED.set(name, (known = spelledName(writtenName(name))));
   return known;
 }

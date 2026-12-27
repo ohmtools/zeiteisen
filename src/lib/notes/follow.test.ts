@@ -61,6 +61,21 @@ describe("links follow a class", () => {
     });
   });
 
+  it("however its umlauts are stored, and keep them as they were typed", () => {
+    const [name, inTwo] = ["ÜT", "ÜT".normalize("NFD")];
+    const link = (clock: string) => `@[2026-10-26 ${clock} ${inTwo} Ue 2.1]`;
+    const change = {
+      before: changed({ name }),
+      after: changed({ name, when: { ...when, start: 570 } }),
+      editedIn: "Main",
+    };
+    expect(follow(link("08:00"), change, dates)).toEqual({
+      text: link("09:30"),
+      moved: 1,
+      lost: 0,
+    });
+  });
+
   it("as long as it is held at the new time on all of the days", () => {
     const { start: _, ...slot } = when;
     const at = (day: string, start: number) => ({ ...slot, day, start });
