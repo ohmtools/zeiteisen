@@ -471,3 +471,44 @@ it("a sign that stands for nothing in a PDF's text, as some fonts have it for a 
   const ligature = tableOf("Katalog", [], [["1", "Sto\u000Fe", "5"]]);
   expect(read(ligature).isAsked).toBe(true);
 });
+
+it("a module over two semesters keeps the credits of both, or is asked about, however the column of the semesters is headed", () => {
+  const plan = (heading: string) =>
+    modulesIn([
+      [[40, "Studienverlaufsplan"]],
+      [
+        [40, heading],
+        [80, "Nr."],
+        [140, "Modulname"],
+        [400, "SWS"],
+        [440, "LP"],
+      ],
+      ...["1", "2"].map((semester): Line => [
+        [40, semester],
+        [80, "7"],
+        [140, "Statik"],
+        [405, "4"],
+        [442, "5"],
+      ]),
+    ]);
+  expect(plan("Sem.").modules).toMatchObject([{ id: "7", lp: 10 }]);
+  for (const heading of ["FS", "Fachsem.", "Studiensemester"]) {
+    const { modules, isAsked } = plan(heading);
+    expect(modules[0].lp === 10 || isAsked).toBe(true);
+  }
+});
+
+it("a table with a sum that lists a module twice is asked about where its first column is not known", () => {
+  const rows: [string, string, string][] = [
+    ["7", "Statik", "5"],
+    ["7", "Statik", "5"],
+  ];
+  const plan = tableOf("Übersicht", [[40, "Zeit"]], rows);
+  expect(modulesIn(plan).isAsked).toBe(false);
+  const sum: Line = [
+    [140, "Summe"],
+    [405, "8"],
+    [442, "10"],
+  ];
+  expect(modulesIn([...plan, sum]).isAsked).toBe(true);
+});

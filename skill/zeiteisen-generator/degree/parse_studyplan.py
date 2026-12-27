@@ -31,17 +31,17 @@ What it does (rules: instructions.md in this folder, step 1b):
      without numbers and parts, which can be a module. A row with LP whose
      identifier has no digit (`ABC`) is an issue: it can't be told from a
      label, so it is not in the working file.
-  3. Tables whose header starts with "Sem" are the semester plan: rows of one
-     identifier in several semesters are summed (a module taught over two
-     semesters). Where a header holds LP more than once (columns per semester),
-     that is an issue, and a module with several numbers gets no LP. A second
-     plan in the PDF (its semesters start anew below a header) is not added to
-     the first; rows that can't be told to be of different semesters of one
-     plan leave the module without LP (an issue). All other tables are
-     catalogues (electives); an identifier repeated there is the same module
-     and must carry the same LP. Different names under one identifier, in any
-     two tables, are an issue: they can be two modules, and only the first is
-     in the working file.
+  3. Tables whose header starts with "Sem", "FS", "Fachsemester" or the like
+     are the semester plan: rows of one identifier in several semesters are
+     summed (a module taught over two semesters). Where a header holds LP more
+     than once (columns per semester), that is an issue, and a module with
+     several numbers gets no LP. A second plan in the PDF (its semesters start
+     anew below a header) is not added to the first; rows that can't be told to
+     be of different semesters of one plan leave the module without LP (an
+     issue). All other tables are catalogues (electives); an identifier
+     repeated there is the same module and must carry the same LP. Different
+     names under one identifier, in any two tables, are an issue: they can be
+     two modules, and only the first is in the working file.
   4. Cross-checks every "Summe" line of the semester plan against the rows
      above it, up to the last "Summe" line or a header in between (a
      COMPLETENESS issue means a row was missed or misread).
@@ -88,6 +88,8 @@ LP_HEADER_RE = re.compile(r"\W*(ECTS|LP|CP|Credits?|Leistungs(punkte)?)(?![^\W\d
 JOIN_WORDS = ("und", "u.", "oder", "bzw.", "sowie", "&")
 HEADER_JOINS = ("/", *JOIN_WORDS)
 NUMBER_HEADER_RE = re.compile(r"(Nr|Nummer|ID)\b")  # "Modul Nr." heads the identifiers
+# "Sem.", "Semester", "FS", "Fachsemester", "Studiensem.", "1. Sem."
+SEMESTER_RE = re.compile(r"FS|\w*sem(\.|ester)?", re.IGNORECASE)
 DASHES = ("-", "--", "–")
 FORBIDDEN_NAME = re.compile(r'[<>:"/\\|?*\x00-\x1f\x7f]+')  # what no file name may hold on Windows
 COL_TOL = 16  # points: max distance of a number from its header column centre
@@ -288,7 +290,8 @@ def header_of(line):
              if w["x0"] > name_end["x0"] and (apart(v, w) or w["t"] in ("SWS", "LP"))]
     lp = next(w for w in line if w["t"] == "LP")
     # a number starting left of `sem_x1` is the semester, never an identifier
-    sem_x1 = line[0]["x1"] if texts[0].lower() in ("sem", "sem.", "semester") else 0
+    semester = next((w for w in cells_of(line)[0] if w["x0"] < name["x0"] and SEMESTER_RE.fullmatch(w["t"])), None)
+    sem_x1 = min([semester["x1"], *(w["x0"] for w in line if w["x0"] > semester["x0"])]) if semester else 0
     id_column = any(sem_x1 <= w["x0"] < name["x0"] for w in line)
     return {
         "sws": centre(next(w for w in line if w["t"] == "SWS")),
@@ -299,7 +302,7 @@ def header_of(line):
         "more_lp": [centre(w) for w in line if w["t"] == "LP"][1:],
         "name_x0": name["x0"],
         "name_x1": min(right) if right else 10_000,
-        "timeline": texts[0].lower().startswith("sem"),
+        "timeline": semester is not None or texts[0].lower().startswith("sem"),
         "sem_x1": sem_x1,
         "id_column": id_column,
         # where the names of its rows start, corrected by every row read; None
@@ -786,6 +789,14 @@ class Reader:
                     f"{got:g} LP, the plan says {lp:g}; a row was missed or misread"
                 )
             self.checked += 1
+        elif lp is not None and not self.table["timeline"]:
+            ids = [r["id"] for r in rows if r["block"]["table"] is self.table and has_numbers(r)]
+            twice = sorted({i for i in ids if ids.count(i) > 1})
+            if twice:
+                self.issues.append(
+                    f"p.{self.page}: a table with a 'Summe' line was read as a catalogue, but lists {', '.join(twice)} "
+                    f"more than once; if it is a semester plan, add up the LP of its semesters by hand"
+                )
         self.sums += 1
         self.starts = [len(rows)]
         self.start_block(cut=False)

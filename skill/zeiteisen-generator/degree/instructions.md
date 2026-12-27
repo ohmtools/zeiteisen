@@ -219,14 +219,15 @@ tables by hand (`no-shell.md`, section 3).
 Study plan rules (already decided, don't ask):
 
 - **Semester plan vs. catalogue.** In the semester plan (header starting with
-  `Sem.`), one identifier in several semesters is one module taught over several
-  semesters: its LP are **summed** (`6` with 5 LP in semester 1 and 2 LP in
-  semester 2 = 7 LP; study plans often state this in a reading aid such as
-  "Lesehilfe"). Only the semesters of **one** plan add up: a study plan can hold
-  several (start in winter / summer, a dual or part-time variant, specialisation
-  plans with a `Sem.` column), and a module listed in each has its LP once. In
-  the catalogues, an identifier printed again with the same name (the same
-  elective in two specialisation plans) is the same module; don't add it up.
+  `Sem.`, `FS`, `Fachsemester` or the like), one identifier in several semesters
+  is one module taught over several semesters: its LP are **summed** (`6` with 5
+  LP in semester 1 and 2 LP in semester 2 = 7 LP; study plans often state this
+  in a reading aid such as "Lesehilfe"). Only the semesters of **one** plan add
+  up: a study plan can hold several (start in winter / summer, a dual or
+  part-time variant, specialisation plans with a `Sem.` column), and a module
+  listed in each has its LP once. In the catalogues, an identifier printed again
+  with the same name (the same elective in two specialisation plans) is the same
+  module; don't add it up.
 - **Parts.** A part with its own row (`15a`, `15b`; `MOD2/1`, `MOD2/2` under
   the group heading `MOD2`) has its own LP. A whole module whose parts are
   listed separately gets the sum of its parts (`derived`), for a list or
