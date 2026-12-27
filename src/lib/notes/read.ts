@@ -152,6 +152,13 @@ export function linesOf(text: string, before: Line[] = []): Line[] {
   });
 }
 
+/** Of those that are equal to it, the nearest to a place */
+export const placeOf = (lines: Line[], { text }: Line, place: number) =>
+  lines
+    .flatMap((line, i) => (line.text === text ? i : []))
+    .sort((a, b) => Math.abs(a - place) - Math.abs(b - place))
+    .at(0);
+
 /** Where each line begins in the text */
 export function startsOf(lines: Line[]): number[] {
   let next = 0;

@@ -5,7 +5,14 @@ import { page, userEvent } from "vitest/browser";
 import { frames, onWednesday } from "~/components/testing";
 import { lesson } from "~/lib/model/testing";
 import { chooseLanguage } from "~/state/language";
-import { face, openNotes, planOf, stored, withLetters } from "./testing";
+import {
+  face,
+  openNotes,
+  planOf,
+  stored,
+  withLetters,
+  writeInAnotherTab,
+} from "./testing";
 
 onWednesday();
 
@@ -127,6 +134,17 @@ describe.each([
       Math.abs(box.top + box.bottom - line.top - line.bottom) / 2,
     ).toBeLessThanOrEqual(1);
   });
+});
+
+it("the answer to a link that leads nowhere counts, too, if another tab wrote above it meanwhile", async () => {
+  const text = "Blatt @[2026-10-22 08:00 XYZ SU]";
+  await openNotes(text);
+  await button(/^XYZ/).click();
+  await expect.element(button("Als Text behalten")).toBeVisible();
+  writeInAnotherTab(`oben\n${text}`);
+  flush();
+  await button("Als Text behalten").click();
+  await expect.poll(stored).toBe("oben\nBlatt XYZ SU, Do 22.10. 08:00");
 });
 
 it.each(["de", "en"] as const)(

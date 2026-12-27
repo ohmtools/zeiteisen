@@ -17,7 +17,13 @@ import {
 import { type Lead, leadOf } from "~/lib/notes/leads";
 import { type ClassLink, labelOf, writtenLink } from "~/lib/notes/link";
 import { isMeant, isOnScreen, meansAny, mentionsOf } from "~/lib/notes/marks";
-import { classLinksIn, type Line, linesOf, startsOf } from "~/lib/notes/read";
+import {
+  classLinksIn,
+  type Line,
+  linesOf,
+  placeOf,
+  startsOf,
+} from "~/lib/notes/read";
 import type { SayNotes } from "~/lib/notes/say";
 import { currentStep } from "~/lib/ohmtools/steps";
 import { toast } from "~/lib/ohmtools/toasts";
@@ -117,12 +123,15 @@ export function createNotes(app: Shared) {
     today,
     dates,
     change,
-    /** Of the line at this place, unless another tab has written there in between */
+    /** Where a line is by now that was at this place: another tab may have written above it. */
+    placeOf: (line: Line, place: number) => placeOf(lines(), line, place),
+    /** Of the line that was at this place, unless another tab has changed it in between */
     changeLine: (place: number, line: Line, next: (text: string) => string) =>
       stored.change((now) => {
         const all = linesOf(now, lines());
-        if (all[place] !== line) return now;
-        const start = startsOf(all)[place];
+        const at = placeOf(all, line, place);
+        if (at === undefined) return now;
+        const start = startsOf(all)[at];
         const { length } = line.text;
         return edited(now, {
           from: start,
