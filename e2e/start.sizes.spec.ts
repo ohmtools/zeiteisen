@@ -280,3 +280,16 @@ test.describe("a window that changes its size", () => {
     await expect(notes, "it does not come back by itself").toHaveCount(0);
   });
 });
+
+test.describe("in a window at 400 %", () => {
+  test.use({ viewport: { width: 320, height: 256 } });
+
+  test("a long name of the profile leaves the last button whole", async ({
+    app,
+  }) => {
+    await app.open({
+      profiles: [profile("Mein Stundenplan für das dritte Semester", [BEI3])],
+    });
+    await expect(app.button("Einstellungen")).toBeInViewport({ ratio: 1 });
+  });
+});

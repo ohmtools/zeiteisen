@@ -12,7 +12,7 @@ export function ProfileButton() {
   const isOpen = () => open.popup()?.kind === "profiles";
   return (
     <FirstButton
-      class="-ml-2 min-w-0 shrink! px-2! compact:max-w-56 wide:max-w-80 short:max-w-28"
+      class="-ml-2 min-w-0 shrink! px-2! compact:max-w-56 wide:max-w-80 short:max-w-[min(7rem,25vw)]"
       aria-label={text("profileMenu", { name: profiles.open().name })}
       aria-haspopup="dialog"
       aria-expanded={isOpen() ? "true" : "false"}
