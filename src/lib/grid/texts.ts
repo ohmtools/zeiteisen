@@ -11,7 +11,7 @@ export const colourOf = (kinds: Kind[]) =>
   COLOURS.find((kind) => kinds.includes(kind))!;
 
 /** A half of the semester, and nobody has said when the second one begins */
-export const isUnclear = ({ when: { rhythm } }: Lesson) =>
+export const isUnclear = ({ when: { rhythm } }: Pick<Lesson, "when">) =>
   rhythm === "SH1" || rhythm === "SH2";
 
 /** "gerade KW", in a narrow block "gerade"; `null` for every week and single dates */

@@ -6,6 +6,7 @@ import type { Semester } from "~/lib/model/semester";
 import { occurrencesIn, weekOf } from "~/lib/time/occurrences";
 import { lengthOf } from "./lanes";
 import { columnOf } from "./places";
+import { isUnclear } from "./texts";
 
 /** Of "Allgemein": hides the classes of the other calendar weeks */
 export type Filter = "all" | "even" | "odd";
@@ -66,8 +67,8 @@ const inGeneral =
     if (when.rhythm !== "I") {
       const { rhythm, ...slot } = when;
       if (rhythm === HIDDEN[filter]) return [];
-      const isHalf = rhythm === "SH1" || rhythm === "SH2";
-      return [{ ...slot, column: isHalf ? "other" : slot.column, dates: [] }];
+      const column = isUnclear({ when }) ? "other" : slot.column;
+      return [{ ...slot, column, dates: [] }];
     }
     const found = new Map<string, Found>();
     for (const { day, ...slot } of when.dates) {

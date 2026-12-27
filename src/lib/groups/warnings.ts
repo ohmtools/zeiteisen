@@ -1,3 +1,4 @@
+import { isUnclear } from "~/lib/grid/texts";
 import type { Language } from "~/lib/ohmtools/language";
 import { type Group, writtenGroup } from "~/lib/model/groups";
 import type { Entry } from "~/lib/model/profile";
@@ -52,9 +53,7 @@ export function warningsOf(
   const alone = misfitting(single.flat());
   const several = subjects.filter((subject) => groupsOn(subject).length > 1);
   const off = subjects.filter(({ cells }) => !cells.some(isUsed));
-  const isHalf = entries.some(
-    ({ isOn, lesson: { when } }) => isOn && when.rhythm.startsWith("SH"),
-  );
+  const isHalf = entries.some(({ isOn, lesson }) => isOn && isUnclear(lesson));
   return [
     alone && say("warnNoOverlap", { group: writtenGroup(alone) }),
     several.length > 0 &&
