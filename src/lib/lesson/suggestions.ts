@@ -76,6 +76,9 @@ const OFFERS = {
 };
 export type Offered = keyof typeof OFFERS;
 
+/** As a field holds it, without a file's stray spaces */
+const shown = (text: string) => inOneLine(text).trim();
+
 /** What a field offers: first what this subject uses, then the most used, then by name */
 export function offersFor(
   field: Offered,
@@ -83,14 +86,14 @@ export function offersFor(
   form: Pick<LessonForm, "name" | "kinds">,
   language: string,
 ): string[] {
-  const name = composed(form.name.trim());
+  const name = composed(shown(form.name));
   const own = lessons.filter(
     (lesson) =>
-      composed(lesson.name) === name &&
+      composed(shown(lesson.name)) === name &&
       (field !== "group" || lesson.kinds.join() === form.kinds.join()),
   );
   const textsOf = (lessons: Lesson[]) =>
-    counted(lessons.flatMap(OFFERS[field]).map(inOneLine));
+    counted(lessons.flatMap(OFFERS[field]).map(shown));
   const [ofSubject, uses] = [textsOf(own), textsOf(lessons)];
   const { compare } = new Intl.Collator(language);
   return [...uses]
@@ -106,7 +109,9 @@ export function offersFor(
 /** The codes of a degree program that are not among the names, however they are written */
 export function otherCodes(codes: string[], names: string[], language: string) {
   const known = new Set(names.map(spelled));
-  return codes
+  // A code twice: the last counts, as `moduleOf` finds it.
+  const once = new Map(codes.map((code) => [spelled(code), code]));
+  return [...once.values()]
     .filter((code) => !known.has(spelled(code)))
     .sort(new Intl.Collator(language).compare);
 }

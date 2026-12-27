@@ -20,6 +20,10 @@ it("an umlaut in two parts is the same, as some files hold it", () => {
   expect(otherCodes(["Übung"], [name], "de")).toEqual([]);
 });
 
+it("a code that a degree file holds twice is offered once", () => {
+  expect(otherCodes(["MA3", "PHY", "MA3"], [], "de")).toEqual(["MA3", "PHY"]);
+});
+
 it("what a subject itself uses comes first, however its umlauts are stored", () => {
   const name = "Übung";
   const lessons = [
@@ -62,6 +66,22 @@ describe("what the fields suggest", () => {
       times: usualTimes(lessons).map(writtenTimes),
     }).toEqual(expected);
   });
+});
+
+it("a text with a file's stray space is no second offer, and its subject is known", () => {
+  const lessons = [
+    lesson("PHY", { lecturer: "Prof. A" }),
+    lesson("PHY", { lecturer: "Prof. A" }),
+    lesson("PHY", { lecturer: "Prof. A " }),
+    lesson("MA3 ", { lecturer: "Prof. B" }),
+  ];
+  const offers = offersFor(
+    "lecturer",
+    lessons,
+    { name: "MA3", kinds: [] },
+    "de",
+  );
+  expect(offers).toEqual(["Prof. B", "Prof. A"]);
 });
 
 describe("which of them are shown", () => {
