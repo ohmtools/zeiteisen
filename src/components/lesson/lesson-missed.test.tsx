@@ -22,7 +22,8 @@ vi.mock(
   },
 );
 
-const said = page.getByText(/^Ein Teil der App konnte/);
+// A screen reader is told it in a place of its own.
+const said = page.getByText(/^Ein Teil der App konnte/).first();
 const pause = () => new Promise((over) => setTimeout(over, 500));
 
 const MA3 = lesson("MA3", { days: ["2026-10-07"] });
