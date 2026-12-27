@@ -136,9 +136,14 @@ export class Editor {
 
   async pick(field: string, value: string) {
     await this.app.press(this.field(field));
-    await this.app.press(
-      this.options(field).filter({ hasText: new RegExp(`^${value}$`) }),
-    );
+    const option = this.options(field).filter({
+      hasText: new RegExp(`^${value}$`),
+    });
+    // Not where the field was pressed: two quick presses on one spot are a double press.
+    const position = { x: 20, y: 10 };
+    await (this.app.phone
+      ? option.tap({ position })
+      : option.click({ position }));
     await this.expectPicked(field, value);
     await expect(this.options(field)).toHaveCount(0);
   }
