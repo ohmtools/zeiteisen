@@ -133,6 +133,21 @@ it("the dialog for the names says while it moves out what it said before", async
   expect([...seen].filter((text) => text !== said)).toEqual([]);
 });
 
+it("the second press on “Laden” below the names, while the dialog moves out, loads nothing more", async () => {
+  start().open.show({
+    kind: "degreeProgramNames",
+    files: ["B-X", "B-Y"].map((name) => ({ name, modules: [] })),
+  });
+  await expect.element(button("Laden")).toBeVisible();
+  const press = button("Laden").element() as HTMLButtonElement;
+  press.click();
+  flush();
+  press.click();
+  const said = page.getByText("2 Studiengänge geladen.");
+  await expect.element(said.first()).toBeVisible();
+  expect(said.elements()).toHaveLength(1);
+});
+
 it("a name that does not do for a degree program is spoken", async () => {
   const app = start();
   app.open.show({
