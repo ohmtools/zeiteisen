@@ -44,12 +44,35 @@ const saidLine = ({ task, isHeading, pieces }: Line, from: number) => ({
 
 const { cases } = reference<string, unknown>("notes-read");
 
+const addressesIn = (text: string) =>
+  linesOf(text)
+    .flatMap(({ pieces }) => pieces)
+    .flatMap((piece) => (piece.kind === "web" ? piece.address : []));
+
 describe("reading", () => {
   it.each(cases)("$name", ({ given, expected }) => {
     const lines = linesOf(given);
     const starts = startsOf(lines);
     expect(lines.map((line, i) => saidLine(line, starts[i]))).toEqual(expected);
   });
+
+  // Versions up to 2.3.0 read them so, and people have written them.
+  it.each([
+    [
+      "(https://a.de)[Script](https://b.de/x)",
+      ["https://a.de/", "https://b.de/x"],
+    ],
+    [
+      "https://a.de/[Script](https://b.de/x)",
+      ["https://a.de/", "https://b.de/x"],
+    ],
+    [
+      "www.a.de/x,[1](https://b.de/x)",
+      ["https://www.a.de/x", "https://b.de/x"],
+    ],
+  ])("a named link begins right behind an address: %s", (text, addresses) =>
+    expect(addressesIn(text)).toEqual(addresses),
+  );
 
   it("loses no character of the text", () => {
     for (const { given } of cases) {
@@ -76,6 +99,8 @@ describe("reading", () => {
       "@[",
       "(www.a.de",
       "[x](https://a.de/(",
+      "https://a.de/[x](https://a.de/(",
+      "www.a.de/[x",
       "@[a ",
       "[a",
       "[x](www.a()",

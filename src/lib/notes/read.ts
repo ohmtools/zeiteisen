@@ -43,8 +43,13 @@ export interface Line {
 const TASK = /^(\s*)[-*] \[([ xX])\] /;
 const HEADING = /^#{1,3} /;
 const CLASS = /@\[((?:[^\]@]|@(?!\[))*)\]/g;
-const WEB =
-  /\[(?!\s*\])([^[\]]+)\]\(((?:https?:\/\/|www\.)(?:[^\s()]|\([^\s()]*\))+)\)|\b(https?:\/\/|www\.)[^\s<>"]+/gi;
+const WORDS = String.raw`(?!\s*\])[^[\]]+`;
+const ADDRESS = String.raw`(?:https?:\/\/|www\.)(?:[^\s()]|\([^\s()]*\))+`;
+/** A named link or a bare address, which ends where a named link begins */
+const WEB = new RegExp(
+  String.raw`\[(${WORDS})\]\((${ADDRESS})\)|\b(https?:\/\/|www\.)(?:(?!\[${WORDS}\]\(${ADDRESS}\))[^\s<>"])+`,
+  "gi",
+);
 
 /** How long the mark of a task or heading is that a line begins with */
 export const markOf = (line: string) =>
