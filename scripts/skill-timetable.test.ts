@@ -137,3 +137,19 @@ it("a timetable's codes and names are read as those of a faculty's list, however
     ),
   ).toEqual(["MOD2-NZ:SU", "M\u00FCller", "Stoff", "m\u00B2"]);
 });
+
+it("a sign that stands for nothing in a timetable's PDF does not stop the reading", () => {
+  const xml = `<doc><page><line>${["\u000F", "Muster", "Ste\u000Fen"]
+    .map((text) => `<word xMin="1" yMin="1" xMax="9" yMax="9">${text}</word>`)
+    .join("")}</line></page></doc>`;
+  expect(
+    run(
+      `parse.subprocess.run = lambda *_, **options: parse.subprocess.CompletedProcess([], 0, sys.argv[1])
+print(json.dumps([line["text"] for line in parse.text_lines("a.pdf")]))`,
+      xml,
+    ),
+  ).toEqual(["Muster Ste\uFFFDen"]);
+  expect(readClass("MOD1:SU", "Muster Ste\uFFFDen", "XY.123").isAsked).toBe(
+    true,
+  );
+});

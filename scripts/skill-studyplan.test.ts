@@ -464,3 +464,10 @@ it("a name that goes on below the repeated header of the next page is not cut wi
   );
   expect(modules[1].name === "Optik der festen Stoffe" || isAsked).toBe(true);
 });
+
+it("a sign that stands for nothing in a PDF's text, as some fonts have it for a bullet, does not stop the reading", () => {
+  const lines = tableOf("\u000F Katalog", [], [["1", "Statik", "5"]]);
+  expect(read(lines)).toEqual({ names: ["Statik"], isAsked: false });
+  const ligature = tableOf("Katalog", [], [["1", "Sto\u000Fe", "5"]]);
+  expect(read(ligature).isAsked).toBe(true);
+});

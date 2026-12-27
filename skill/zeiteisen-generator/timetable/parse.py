@@ -210,6 +210,9 @@ def plain(text):
     return re.sub("[\u00ad\u2010\u2011]", "-", unicodedata.normalize("NFC", text))
 
 
+UNREAD = "\ufffd"  # a sign of which the PDF does not tell what it stands for
+
+
 def text_lines(pdf):
     xml = subprocess.run(
         ["pdftotext", "-enc", "UTF-8", "-bbox-layout", "-f", "1", "-l", "1", str(pdf), "-"],
@@ -217,14 +220,16 @@ def text_lines(pdf):
         encoding="utf-8",
         check=True,
     ).stdout
+    # pdftotext leaves in signs without a meaning, which no XML may hold
+    xml = re.sub("[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]", UNREAD, xml)
     root = ET.fromstring(re.sub(r'xmlns="[^"]+"', "", xml))
     lines = []
     for ln in root.iter("line"):
-        ws = list(ln.iter("word"))
+        ws = [w for w in ln.iter("word") if (w.text or "").strip(UNREAD)]
         if not ws:
             continue
         words = [
-            {"text": plain(w.text or ""), **{b: float(w.get(k)) * SCALE for b, k in BOUNDS.items()}}
+            {"text": plain(w.text), **{b: float(w.get(k)) * SCALE for b, k in BOUNDS.items()}}
             for w in ws
         ]
         lines.append(line_of(words))
@@ -452,6 +457,8 @@ def parse_box(line_texts, issues, where, prefixes=PREFIXES, kinds=KINDS, room=RO
     rooms = room.findall(full)
     if len(rooms) != 1:
         issues.append(f"{where}: expected exactly one room, found {rooms}: {full!r}")
+    if UNREAD in full:
+        issues.append(f"{where}: a sign could not be read ({UNREAD}); correct it by the image: {full!r}")
     dated = PRINTED_DATE.search(room.sub(" ", full))
     if dated:
         issues.append(

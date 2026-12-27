@@ -47,7 +47,7 @@ from statistics import median
 
 sys.dont_write_bytecode = True  # no cache file in the skill's folder
 from parse_studyplan import (  # noqa: E402
-    FORBIDDEN_NAME, JOIN_WORDS, join_name, lines_above, plain, text_of, without_text, words_by_page
+    FORBIDDEN_NAME, JOIN_WORDS, ask_about_signs, join_name, lines_above, plain, text_of, without_text, words_by_page
 )
 
 # The endings of an adjective before a course-type word, each with the words it needs before it:
@@ -598,6 +598,8 @@ def main():
             f"{code:14} {name!r:60} <- "
             + " | ".join(f"{r['type']}: {r['raw']}" for r in rs)
         )
+
+    ask_about_signs([s[key] for s in subjects for key in ("code", "de")], issues)
 
     # completeness: recount codes from the plain text layout, independent of the column logic
     layout = subprocess.run(

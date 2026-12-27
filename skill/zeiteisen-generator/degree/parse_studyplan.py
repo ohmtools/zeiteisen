@@ -100,18 +100,34 @@ def plain(text):
     return re.sub("[\u00ad\u2010\u2011]", "-", unicodedata.normalize("NFC", text))
 
 
+UNREAD = "\ufffd"  # a sign of which the PDF does not tell what it stands for
+
+
+def xml_of(text):
+    """What pdftotext writes as XML. It leaves in signs without a meaning, which no XML may hold."""
+    return ET.fromstring(re.sub("[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]", UNREAD, re.sub(r'xmlns="[^"]+"', "", text)))
+
+
+def ask_about_signs(names, issues):
+    """Ask about names of which a sign could not be read, such as a ligature."""
+    found = [n for n in names if n and UNREAD in n]
+    if found:
+        issues.append(f"a sign could not be read ({UNREAD}): {found}; look at the page and correct it")
+
+
 def words_by_page(pdf):
     """Every page's number and its words: text, left and right edge, top and height."""
     xml = subprocess.run(
         ["pdftotext", "-enc", "UTF-8", "-bbox", str(pdf), "-"],
         capture_output=True, encoding="utf-8", check=True,
     ).stdout
-    root = ET.fromstring(re.sub(r'xmlns="[^"]+"', "", xml))
-    for n, page in enumerate(root.iter("page"), 1):
+    for n, page in enumerate(xml_of(xml).iter("page"), 1):
         ws = []
         for w in page.iter("word"):
+            if not (w.text or "").strip(UNREAD):
+                continue  # a bullet
             x0, y0, x1, y1 = (float(w.get(k)) for k in ("xMin", "yMin", "xMax", "yMax"))
-            ws.append({"t": plain(w.text or ""), "x0": x0, "x1": x1, "y": y0, "h": y1 - y0})
+            ws.append({"t": plain(w.text), "x0": x0, "x1": x1, "y": y0, "h": y1 - y0})
         yield n, ws
 
 
@@ -1084,6 +1100,7 @@ def main():
         issues.append("INFO no 'Summe' line found: LP not cross-checked, compare with the PDF by hand")
 
     records = [record_of(mod) for mod in modules.values()]
+    ask_about_signs([rec[key] for rec in records for key in ("id", "name")], issues)
     print(f"tables: {reader.tables}, rows: {len(rows)}, modules: {len(records)}, "
           f"'Summe' lines checked: {reader.checked}")
     for rec in records:

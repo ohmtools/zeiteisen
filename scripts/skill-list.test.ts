@@ -173,3 +173,14 @@ it("a code in the middle of its rows in a faculty's list is asked about", () => 
     isAsked: true,
   });
 });
+
+it("a sign that stands for nothing in the PDF of a faculty's list does not stop the reading", () => {
+  const listWith = (name: string) =>
+    readList([
+      rowOf(70, "Fachkürzel", "Typ", "Fach"),
+      rowOf(100, "MOD1", "SU", name),
+    ]);
+  const read = { names: ["Statik"], isAsked: false };
+  expect(listWith("\u000F Statik")).toMatchObject(read);
+  expect(listWith("Sto\u000Fe").isAsked).toBe(true);
+});
