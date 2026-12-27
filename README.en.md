@@ -123,6 +123,7 @@ WantedBy=default.target
 ```
 
 ```sh
+mkdir -p ~/.local/share/zeiteisen/catalog               # needed, may stay empty
 systemctl --user daemon-reload && systemctl --user start zeiteisen
 systemctl --user enable --now podman-auto-update.timer  # daily updates
 loginctl enable-linger zeiteisen                        # as root
