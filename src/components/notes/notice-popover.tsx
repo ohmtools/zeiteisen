@@ -105,7 +105,7 @@ const Action = (props: { onClick: () => void; children: JSX.Element }) => (
   <Button
     variant="outline"
     onClick={props.onClick}
-    class="justify-between gap-3 text-left narrow:min-h-11"
+    class="justify-between gap-3 text-left narrow:min-h-11 pointer-coarse:min-h-11"
   >
     {props.children}
   </Button>

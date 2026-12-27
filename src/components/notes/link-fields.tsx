@@ -16,7 +16,7 @@ import type { Writer } from "./writer";
 
 const text = textsOf(notes);
 const LABEL = "font-normal text-muted-foreground";
-const FIELD = "narrow:h-11";
+const FIELD = "narrow:h-11 pointer-coarse:h-11";
 
 export function LinkFields(props: { writer: Writer }) {
   let wordsField!: HTMLInputElement;
@@ -82,7 +82,10 @@ export function LinkFields(props: { writer: Writer }) {
         </FieldError>
       </Field>
       <Button
-        class={["self-end narrow:h-11", { "short:-mt-6": isRefused() }]}
+        class={[
+          "self-end narrow:h-11 pointer-coarse:h-11",
+          { "short:-mt-6": isRefused() },
+        ]}
         disabled={isRefused()}
         onClick={insert}
       >

@@ -142,7 +142,7 @@ export function ClassPicker(props: { writer: Writer }) {
             : text("nothingPicked")}
         </p>
         <Button
-          class="narrow:h-11"
+          class="narrow:h-11 pointer-coarse:h-11"
           disabled={!picks().size}
           onClick={() => insert(picks())}
         >
@@ -176,7 +176,7 @@ function Search(props: {
       autocomplete="off"
       autocapitalize="off"
       spellcheck={false}
-      class="narrow:h-11"
+      class="narrow:h-11 pointer-coarse:h-11"
     />
   );
 }
@@ -246,7 +246,7 @@ function ClassRow(props: {
         aria-label={more()}
         title={more()}
         onClick={props.onOpen}
-        class="text-muted-foreground narrow:size-11"
+        class="text-muted-foreground narrow:size-11 pointer-coarse:size-11"
       >
         <CalendarDays />
       </Button>

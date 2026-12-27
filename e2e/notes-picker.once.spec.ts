@@ -1,3 +1,5 @@
+import type { Locator } from "@playwright/test";
+
 import { expect, WITHOUT_MOTION } from "./app";
 import { SUBJECTS } from "./data";
 import { CLASS, plan, test, TWICE_A_DAY } from "./notes";
@@ -195,4 +197,39 @@ test("a screen reader and voice control tell the buttons for more dates apart", 
   const more = list.match(/button "[^"]*Weitere Termine[^"]*"/g) ?? [];
   expect(more).toHaveLength(7);
   expect(new Set(more).size).toBe(7);
+});
+
+test.describe("on a tablet", () => {
+  test.use({
+    viewport: { width: 834, height: 1194 },
+    hasTouch: true,
+    isMobile: true,
+  });
+
+  test("what a finger hits in the popups of the notes is as high as on a phone", async ({
+    app,
+    notes,
+  }) => {
+    await notes.open();
+    const expectHigh = async (one: Locator, name: string) =>
+      expect
+        .soft((await one.boundingBox())!.height, name)
+        .toBeGreaterThanOrEqual(44);
+    await notes.insert("Termin");
+    await expect(notes.picker).toBeVisible();
+    await expectHigh(notes.insertIn(notes.picker), "insert the classes");
+    await expectHigh(notes.dates(0), "more dates");
+    await app.press(notes.dates(0));
+    const back = app.button("Zurück", notes.picker);
+    await expect(back).toBeVisible();
+    await expectHigh(back, "back");
+    const all = app.button("Alle wählen", notes.picker);
+    await expectHigh(all, "pick all");
+    const date = notes.picker.getByRole("button", { name: /^\w\w \d+\.\d+\./ });
+    await expectHigh(date.first(), "a date");
+    await app.page.keyboard.press("Escape");
+    await expect(notes.picker).toBeHidden();
+    await notes.insert("Link");
+    await expectHigh(notes.insertIn(notes.link), "insert the link");
+  });
 });

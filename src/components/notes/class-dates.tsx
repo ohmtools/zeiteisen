@@ -89,7 +89,7 @@ export function ClassDates(props: {
           data-back=""
           aria-label={text("backToClasses")}
           onClick={props.onBack}
-          class="-ml-2 narrow:size-11"
+          class="-ml-2 narrow:size-11 pointer-coarse:size-11"
         >
           <ChevronLeft />
         </Button>
@@ -109,7 +109,7 @@ export function ClassDates(props: {
             all().every((pick) => props.picks.has(pick)) ? "true" : "false"
           }
           onClick={() => props.onPick(...all())}
-          class="ml-auto narrow:h-11"
+          class="ml-auto narrow:h-11 pointer-coarse:h-11"
         >
           {text("pickAll")}
         </Button>
@@ -148,7 +148,7 @@ function Month(props: { name: string; children: JSX.Element }) {
     <div role="group" aria-labelledby={id} class="flex gap-2">
       <p
         id={id}
-        class="flex h-8 w-8 shrink-0 items-center font-mono text-xs text-muted-foreground narrow:h-11"
+        class="flex h-8 w-8 shrink-0 items-center font-mono text-xs text-muted-foreground narrow:h-11 pointer-coarse:h-11"
       >
         {props.name}
       </p>
@@ -185,7 +185,7 @@ function DateButton(props: {
       aria-pressed={props.isPicked ? "true" : "false"}
       onClick={props.onPick}
       class={[
-        "relative flex flex-col items-center justify-center rounded-md font-mono leading-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 narrow:h-11",
+        "relative flex flex-col items-center justify-center rounded-md font-mono leading-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 narrow:h-11 pointer-coarse:h-11",
         props.isTall ? "h-11" : "h-8",
         props.isPicked
           ? "bg-primary text-primary-foreground"
