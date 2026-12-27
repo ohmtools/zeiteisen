@@ -4,10 +4,10 @@ import { createSignal, For } from "solid-js";
 import { FormDialog } from "~/components/form-dialog";
 import type { PopupProps } from "~/components/late-popup";
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
+import { PartedInput } from "~/components/parted-input";
 import { TipButton } from "~/components/tip-button";
 import { Button } from "~/components/ui/button";
 import { Field, FieldError, FieldLabel } from "~/components/ui/field";
-import { Input } from "~/components/ui/input";
 import { firstPeriod, wrongWithPeriod } from "~/lib/calendar/period";
 import { momentNow } from "~/lib/days";
 import { saveFile } from "~/lib/export/save-file";
@@ -101,7 +101,7 @@ export function CalendarSpanDialog(props: PopupProps<"calendarSpan">) {
     >
       <Field class="gap-1.5">
         <FieldLabel>{text("calendarSpanStart")}</FieldLabel>
-        <Input
+        <PartedInput
           type="date"
           value={period().from}
           onValueChange={(from) => setPeriod((now) => ({ ...now, from }))}
@@ -109,7 +109,7 @@ export function CalendarSpanDialog(props: PopupProps<"calendarSpan">) {
       </Field>
       <Field class="gap-1.5" invalid={problem() === "endBeforeStart"}>
         <FieldLabel>{text("calendarSpanEnd")}</FieldLabel>
-        <Input
+        <PartedInput
           type="date"
           value={period().to}
           onValueChange={(to) => setPeriod((now) => ({ ...now, to }))}

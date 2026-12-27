@@ -8,7 +8,7 @@ import { textsOf } from "~/state/language";
 import { Labelled, Problem } from "./labelled";
 import type { Form } from "./lesson-form";
 import type { Offers } from "./offers";
-import { PartedInput } from "./parted-input";
+import { PartedInput } from "~/components/parted-input";
 import { SuggestInput } from "./suggest-input";
 
 const text = textsOf(classes);

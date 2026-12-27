@@ -1,6 +1,6 @@
 import { flush } from "solid-js";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
 import "~/components/late-parts.testing";
 import { renderApp } from "~/components/testing";
@@ -78,4 +78,15 @@ it("with text at 200 % on a phone the timetables to send along are there to save
   await expect.element(list).toBeInTheDocument();
   const row = list.getByRole("listitem").first().element();
   expect(list.element().clientHeight).toBeGreaterThanOrEqual(row.clientHeight);
+});
+
+it("a day of the period that is half typed keeps what stands there", async () => {
+  start().open.show({ kind: "calendarSpan", about: { profile: "Plan A" } });
+  const begin = dialog.getByLabelText("Beginn");
+  await begin.fill("2026-10-21");
+  await begin.click({ position: { x: 14, y: 18 } });
+  await userEvent.keyboard("{Backspace}");
+  await expect.element(begin).toHaveValue("");
+  await userEvent.keyboard("03");
+  await expect.element(begin).toHaveValue("2026-03-21");
 });
