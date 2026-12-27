@@ -106,6 +106,7 @@ PRINTED_DATE = re.compile(
     r"|\b\d{1,2}\.\s?(?:\d{1,2}\.\s?(?:\d{4}|\d{2})?(?!\d)"
     r"|(?:Jan|Feb|Mär|Apr|Mai\b|Jun|Jul|Aug|Sep|Okt|Nov|Dez))"
 )
+BORDER = 5  # px of a box's outline below its content, compensates label vs box edge
 # an instructor's name whose rest stands on the next line; a text layer can hold its hyphen as
 # U+2010, U+2011 or a soft hyphen
 BROKEN_OFF = re.compile(r"\w[-\u2010\u2011\u00ad]$")
@@ -339,8 +340,8 @@ def area(box):
     return (box[2] - box[0]) * (box[3] - box[1])
 
 
-def to_min(h, m):
-    return int(h) * 60 + int(m)
+def to_min(hour, minute):
+    return int(hour) * 60 + int(minute)
 
 
 def edge_to_time(y, rows, starts, tol=8):
@@ -525,6 +526,90 @@ def parse_box(line_texts, issues, where, prefixes=PREFIXES, kinds=KINDS, room=RO
     )
 
 
+def read_header(header):
+    """Code, half and year of a timetable; None for what its header does not tell."""
+    # "Winter 26/27", "Winter 2026/27", "Sommer 2027", "Wintersemester 2026/27"
+    semester = re.search(r"(Winter|Sommer|Summer)(?:\s*[Ss]emester)?\s*(\d{4}|\d{2})(?!\d)", header)
+    # the code is printed at the right end of the header, after "Fakultät <faculty>"
+    code = re.search(r"Fakultät\s+\S+\s+([A-Z]\S*)\s*$", header)
+    half = year = None
+    if semester:
+        half = "winter" if semester[1] == "Winter" else "summer"
+        year = int(semester[2]) if len(semester[2]) == 4 else 2000 + int(semester[2])
+    return code and code[1], half, year
+
+
+def without_shared_edges(box, boxes, cells, words, is_title, img, issues):
+    """The boxes one outline holds: its `cells`, if all its text is in one with a title. Those without
+    any text are reported: a picture of a class, or blank space that the others enclose."""
+    within = [b for b in boxes if area(b) < area(box) and holds(box, b)]
+    own = [w for w in words if inside(w, box) and not any(inside(w, b) for b in within)]
+    titles = [w for w in own if is_title(w["text"] or "")]
+    parts = [c for c in cells if any(inside(t, c) for t in titles)]
+    if len(parts) < 2 or not all(any(inside(w, p) for p in parts) for w in own):
+        return [box]
+    for cell in cells:
+        if cell in parts or any(holds(cell, b) for b in within):
+            continue
+        x0, y0, x1, y1 = cell
+        has_print = (img[y0 + 8 : y1 - 8, x0 + 8 : x1 - 8].max(axis=2) < 90).any()
+        issues.append(
+            f"box@x{x0},y{y0}: "
+            + ("" if has_print else "INFO looks blank: ")
+            + "no text in the text layer, but it shares its lines with classes; "
+            "a class may be missing, check the image"
+        )
+    return parts
+
+
+def texts_in(box, lines):
+    """The text of a box, line by line as it is read."""
+    found = [l for l in lines if inside(l, box)]
+    # rotated boxes: pdftotext reports each rotated line as its own column; order by x instead
+    rotated = all(l["y1"] - l["y0"] > l["x1"] - l["x0"] for l in found)
+    found.sort(key=lambda l: (l["x0"], l["y0"]) if rotated else (l["y0"], l["x0"]))
+    return joined_wraps([l["text"] for l in found])
+
+
+def read_times(box, rows, touches, names, where, issues):
+    """Start and end of the classes `names` from the edges of their box; `touches`: whether it shares some."""
+    times = []
+    for y, starts in ((box[1], True), (box[3] - BORDER, False)):
+        # boxes that share an edge cover the break between them: the edge is no time there
+        between = break_beside(y, rows, starts) if touches else None
+        if between:
+            y, *pause = between
+            since, until = (f"{t // 60}:{t % 60:02d}" for t in pause)
+            # on the 15-minute grid only a longer break holds a time of its own
+            issues.append(
+                f"{where}: {'INFO ' if pause[1] - pause[0] <= 15 else ''}"
+                f"{'top' if starts else 'bottom'} edge in the break {since}-{until}, "
+                f"read as {until if starts else since} ({names}); re-check edges"
+            )
+        times.append(edge_to_time(y, rows, starts))
+    start, end = times
+    dur = to_min(**end) - to_min(**start)
+    if dur <= 0:
+        issues.append(
+            f"{where}: end {end['hour']}:{end['minute']:02d} is not after "
+            f"start ({names}); the app refuses it - re-check edges"
+        )
+    elif dur not in (90, 195):
+        issues.append(f"{where}: INFO unusual duration {dur} min ({names}); re-check edges")
+    return start, end
+
+
+def review_line(e):
+    rp = e["repeat"]
+    grp = f"{e['group']['category']}.{e['group']['index']}" if "group" in e else "-"
+    return (
+        f"{rp['type']:3} {rp['day'][:3]} {rp['startTime']['hour']:02}:{rp['startTime']['minute']:02}-"
+        f"{rp['endTime']['hour']:02}:{rp['endTime']['minute']:02}  {e['name']}:{'/'.join(e['kind'])}:{grp}"
+        f"  | {rp.get('professor', '')} | {rp.get('location', '')}"
+        f"{' | onDemand' if e['onDemand'] else ''}{' | note: ' + e['note'] if 'note' in e else ''}"
+    )
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("pdf")
@@ -584,24 +669,16 @@ def main():
             key=lambda l: l["x0"],
         )
         header = " ".join(l["text"] for l in head)
-        # "Winter 26/27", "Winter 2026/27", "Sommer 2027", "Wintersemester 2026/27"
-        m = re.search(
-            r"(Winter|Sommer|Summer)(?:\s*[Ss]emester)?\s*(\d{4}|\d{2})(?!\d)", header
-        )
-        # the code is printed at the right end of the header, after "Fakultät <faculty>"
-        code_m = re.search(r"Fakultät\s+\S+\s+([A-Z]\S*)\s*$", header)
+        code, half, year = read_header(header)
         if semester:
             half, year = semester.group(1), int(semester.group(2))
-        elif m:
-            half = "winter" if m.group(1) == "Winter" else "summer"
-            year = int(m.group(2)) if len(m.group(2)) == 4 else 2000 + int(m.group(2))
-        else:
+        if not half:
             print(
                 f"No Winter/Sommer semester in header {header!r}; read it from the image "
                 f"and rerun with --semester (ask the user if it is not printed)."
             )
             return 1
-        code = args.code or (code_m.group(1) if code_m else None)
+        code = args.code or code
         if not code:
             print(
                 f"Could not find the timetable code in header {header!r}; read it from the image "
@@ -624,29 +701,6 @@ def main():
                 )
 
         words = [w for l in lines for w in l["words"]]
-
-        def classes_sharing_edges(box):
-            """The boxes one outline holds, if all its text is in one with a title. Those without any
-            text are reported: a picture of a class, or blank space that the others enclose."""
-            within = [b for b in boxes + solid if area(b) < area(box) and holds(box, b)]
-            own = [w for w in words if inside(w, box) and not any(inside(w, b) for b in within)]
-            titles = [w for w in own if class_title.search(w["text"] or "")]
-            parts = [p for p in shared.get(box, []) if any(inside(t, p) for t in titles)]
-            if len(parts) < 2 or not all(any(inside(w, p) for p in parts) for w in own):
-                return [box]
-            for cell in shared[box]:
-                if cell in parts or any(holds(cell, b) for b in within):
-                    continue
-                x0, y0, x1, y1 = cell
-                has_print = (img[y0 + 8 : y1 - 8, x0 + 8 : x1 - 8].max(axis=2) < 90).any()
-                issues.append(
-                    f"box@x{x0},y{y0}: "
-                    + ("" if has_print else "INFO looks blank: ")
-                    + "no text in the text layer, but it shares its lines with classes; "
-                    "a class may be missing, check the image"
-                )
-            return parts
-
         # Classify boxes: time labels, day headers, subjects
         rows, days, subjects = [], [], []
         for b in boxes:
@@ -664,7 +718,9 @@ def main():
                     f"them are wrong, measure those rows by hand (instructions rule 3)"
                 )
             else:
-                subjects += [(part, txt) for part in classes_sharing_edges(b)]
+                subjects += without_shared_edges(
+                    b, boxes + solid, shared.get(b, []), words, class_title.search, img, issues
+                )
         rows.sort()
         dnames = [d for _, _, d in days]
         if len(rows) < 2 or len(days) < 5 or len(set(dnames)) != len(dnames):
@@ -678,8 +734,10 @@ def main():
         if len(days) != 6:
             issues.append(f"INFO {len(days)} day columns found: {dnames}")
 
-        def columns(box):
-            return [d for a, e, d in days if a - 10 <= box[0] and box[2] <= e + 10]
+        def day_at(box):
+            """The day of the one column that holds a box, or None."""
+            found = [d for a, e, d in days if a - 10 <= box[0] and box[2] <= e + 10]
+            return found[0] if len(found) == 1 else None
 
         grid = (
             min(a for a, _, _ in days),
@@ -689,14 +747,13 @@ def main():
         )
         # a solid box is a class unless it is a marker in an outlined box or the
         # ground behind some; a frame around the whole grid is no such box
-        outlined = [b for b, _ in subjects if len(columns(b)) == 1]
+        outlined = [b for b in subjects if day_at(b)]
         subjects += [
-            (s, "")
-            for s in solid
+            s for s in solid
             if holds(grid, s) and not any(holds(b, s) or holds(s, b) for b in outlined)
         ]
         subjects.sort()
-        found = [b for b, _ in subjects if len(columns(b)) == 1]
+        found = [b for b in subjects if day_at(b)]
         lines = lines_by_box(lines, found, issues)
         for l in lines:
             if inside(l, grid) and not any(inside(l, b) for b in found):
@@ -707,27 +764,14 @@ def main():
 
         r, g, bl = img[..., 0], img[..., 1], img[..., 2]
         red = (r > 200) & (g < 80) & (bl < 80)
-        border = (
-            5  # px of the box outline below the content, compensates label vs box edge
-        )
         result = []
-        for b, _ in subjects:
+        for b in subjects:
             x0, y0, x1, y1 = b
-            col = columns(b)
-            where = f"box@x{x0},y{y0}"
-            if len(col) != 1:
+            day, where = day_at(b), f"box@x{x0},y{y0}"
+            if not day:
                 issues.append(f"{where}: cannot assign to one day column")
                 continue
-            box_lines = sorted(
-                (l for l in lines if inside(l, b)), key=lambda l: (l["y0"], l["x0"])
-            )
-            # rotated boxes: pdftotext reports each rotated line as its own column; order by x instead
-            if box_lines and all(
-                l["y1"] - l["y0"] > l["x1"] - l["x0"] for l in box_lines
-            ):
-                box_lines.sort(key=lambda l: l["x0"])
-            texts = joined_wraps([l["text"] for l in box_lines])
-            where = f"{col[0]} {where}"
+            texts, where = texts_in(b, lines), f"{day} {where}"
             classes = split_at_titles(texts, starts_class)
             if len(classes) > 1:
                 issues.append(
@@ -743,7 +787,6 @@ def main():
             parsed = [p for p in parsed if p]
             if not parsed:
                 continue
-            names = ", ".join(entry["name"] for _, entry, *_ in parsed)
             marked = [rtype for rtype, *_ in parsed if rtype != "A"]
             # repeat markers are red in the reference layout; skip if the outlines themselves are red
             has_red = red[y0 + 6 : y1 - 6, x0 + 6 : x1 - 6].sum() > 50
@@ -751,36 +794,11 @@ def main():
                 issues.append(
                     f"{where}: red pixels={has_red} but prefix={', '.join(marked) or 'A'}; check the image"
                 )
+            names = ", ".join(entry["name"] for _, entry, *_ in parsed)
             touches = any(b in parts for parts in shared.values())
-            times = []
-            for y, starts in ((y0, True), (y1 - border, False)):
-                # boxes that share an edge cover the break between them: the edge is no time there
-                between = break_beside(y, rows, starts) if touches else None
-                if between:
-                    y, *pause = between
-                    since, until = (f"{t // 60}:{t % 60:02d}" for t in pause)
-                    # on the 15-minute grid only a longer break holds a time of its own
-                    issues.append(
-                        f"{where}: {'INFO ' if pause[1] - pause[0] <= 15 else ''}"
-                        f"{'top' if starts else 'bottom'} edge in the break {since}-{until}, "
-                        f"read as {until if starts else since} ({names}); re-check edges"
-                    )
-                times.append(edge_to_time(y, rows, starts))
-            start, end = times
-            dur = to_min(end["hour"], end["minute"]) - to_min(
-                start["hour"], start["minute"]
-            )
-            if dur <= 0:
-                issues.append(
-                    f"{where}: end {end['hour']}:{end['minute']:02d} is not after "
-                    f"start ({names}); the app refuses it - re-check edges"
-                )
-            elif dur not in (90, 195):
-                issues.append(
-                    f"{where}: INFO unusual duration {dur} min ({names}); re-check edges"
-                )
+            start, end = read_times(b, rows, touches, names, where, issues)
             for rtype, entry, prof, room, od, brackets in parsed:
-                rep = {"type": rtype, "day": col[0]}
+                rep = {"type": rtype, "day": day}
                 if prof:
                     rep["professor"] = prof
                 if room:
@@ -795,25 +813,15 @@ def main():
 
         Image.open(png).save(outdir / f"{code}_page.png")
 
-    order = DAY_ORDER
     result.sort(
         key=lambda e: (
-            order.index(e["repeat"]["day"]),
-            to_min(
-                e["repeat"]["startTime"]["hour"], e["repeat"]["startTime"]["minute"]
-            ),
+            DAY_ORDER.index(e["repeat"]["day"]),
+            to_min(**e["repeat"]["startTime"]),
         )
     )
     print(f"{code}, {half} {year}: {len(result)} subjects\n")
     for e in result:
-        rp = e["repeat"]
-        grp = f"{e['group']['category']}.{e['group']['index']}" if "group" in e else "-"
-        print(
-            f"{rp['type']:3} {rp['day'][:3]} {rp['startTime']['hour']:02}:{rp['startTime']['minute']:02}-"
-            f"{rp['endTime']['hour']:02}:{rp['endTime']['minute']:02}  {e['name']}:{'/'.join(e['kind'])}:{grp}"
-            f"  | {rp.get('professor', '')} | {rp.get('location', '')}"
-            f"{' | onDemand' if e['onDemand'] else ''}{' | note: ' + e['note'] if 'note' in e else ''}"
-        )
+        print(review_line(e))
     out = outdir / f"timetable_{code}_{half}{year}.timetable"
     out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\nwrote {out}")

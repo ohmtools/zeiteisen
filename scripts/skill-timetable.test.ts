@@ -9,8 +9,8 @@ const FOLDER = path.resolve(
   "../skill/zeiteisen-generator/timetable",
 );
 
-/** What the skill reads from the text of one class, and what it asks about it */
-function readClass(...lines: string[]) {
+/** What this Python code writes as JSON, with the skill's script as `parse` */
+function run(code: string, ...args: string[]) {
   const packages = temporaryFolder();
   // They look at the picture of the page, not at the text.
   writeFiles(packages, {
@@ -22,22 +22,24 @@ function readClass(...lines: string[]) {
   });
   const { stdout, stderr } = spawnSync(
     "python3",
-    [
-      "-B",
-      "-c",
-      `import json, sys, parse
-asked = []
-_, _, lecturers, room, on_demand, _ = parse.parse_box(parse.joined_wraps(sys.argv[1:]), asked, "here")
-print(json.dumps([lecturers, room, on_demand, len(asked) > 0]))`,
-      ...lines,
-    ],
+    ["-B", "-c", `import json, sys, parse\n${code}`, ...args],
     {
       encoding: "utf8",
       env: { ...process.env, PYTHONPATH: `${packages}:${FOLDER}` },
     },
   );
   expect(stderr).toBe("");
-  const [lecturers, room, isOnDemand, isAsked] = JSON.parse(stdout);
+  return JSON.parse(stdout);
+}
+
+/** What the skill reads from the text of one class, and what it asks about it */
+function readClass(...lines: string[]) {
+  const [lecturers, room, isOnDemand, isAsked] = run(
+    `asked = []
+_, _, lecturers, room, on_demand, _ = parse.parse_box(parse.joined_wraps(sys.argv[1:]), asked, "here")
+print(json.dumps([lecturers, room, on_demand, len(asked) > 0]))`,
+    ...lines,
+  );
   return { lecturers, room, isOnDemand, isAsked };
 }
 
@@ -77,3 +79,17 @@ it("a class is on demand where “bei Bedarf” goes on in the next line, too", 
       onDemand,
     );
 });
+
+it.each([
+  ["Stand: 03.07.2026 Winter26/27 Fakultät abc ABC3", "ABC3", "winter", 2026],
+  ["Wintersemester 2026/27 Fakultät abc ABC3/4", "ABC3/4", "winter", 2026],
+  ["Sommer 2027 Fakultät abc ABC3", "ABC3", "summer", 2027],
+  ["Fakultät abc", null, null, null],
+])(
+  "a timetable's code and semester stand in its header: %s",
+  (header, code, half, year) => {
+    expect(
+      run("print(json.dumps(parse.read_header(sys.argv[1])))", header),
+    ).toEqual([code, half, year]);
+  },
+);
