@@ -96,17 +96,16 @@ input layouts change between semesters.
     prefer (e.g. `SU` and `SU/Pr` rows with different names), stay a question
     for the user. Don't add further tie-breakers (like "prefer the row whose
     Typ is exactly `SU`"): which name is right can't be told from the list.
-  - LP come only from the study plan (Studienplan), the binding document;
-    a different handbook value is reported, not used. In the semester plan
-    one identifier over several semesters is summed, never over several plans; in catalogues a
-    repeated identifier is the same module. Parts keep their own LP; a
-    whole module listed only as parts gets their sum. Elective-slot rows
-    never pass their LP to catalogue modules or numbered electives. Course-
-    type / group variants of one module (`MOD/A`, lab-only `MOD`, `MOD2-NZ`)
-    all get the module's LP (no split by `Typ`, unlike SWS). A part code
-    whose plan module is listed only as a whole, and any code without a
-    plan module, gets no `lp` key (never `0`). The study plan adds no
-    entries.
+  - LP come only from the study plan (Studienplan), the binding document; a
+    different handbook value is reported, not used. In the semester plan one
+    identifier over several semesters is summed, never over several plans; in
+    catalogues a repeated identifier is the same module. Parts keep their own
+    LP; a whole module listed only as parts gets their sum. Elective-slot rows
+    never pass their LP to catalogue modules or numbered electives. Course- type
+    / group variants of one module (`MOD/A`, lab-only `MOD`, `MOD2-NZ`) all get
+    the module's LP (no split by `Typ`, unlike SWS). A part code whose plan
+    module is listed only as a whole, and any code without a plan module, gets
+    no `lp` key (never `0`). The study plan adds no entries.
   - SWS without a stated category go to `lecture`. A code's SWS are limited
     to the course types of its list rows (`MOD/A` `SU`, `MOD` `Pr` → lecture
     for one, laboratory for the other), so one module's hours are not
@@ -209,14 +208,14 @@ deciding when to ask).
   (`Beispiel- Praktikum`) is part of a compound: as printed. So is a name that
   lists several codes (`ABC / DEF Technik`).
 
-- `parse_studyplan.py`: a cell under `LP` that is no plain number (`24*`, `12+3`)
-  is an issue, also in a row without SWS, which was taken for a group heading
-  without a word; so is a heading without any parts. No number is picked out of
-  such a cell.
+- `parse_studyplan.py`: a cell under `LP` that is no plain number (`24*`,
+  `12+3`) is an issue, also in a row without SWS, which was taken for a group
+  heading without a word; so is a heading without any parts. No number is picked
+  out of such a cell.
 
-- `parse.py` no longer takes every text it doesn't know for an instructor without
-  a word: text above the title, a title ending with `:` and digits among the
-  instructors are issues. It doesn't join wrapped titles itself.
+- `parse.py` no longer takes every text it doesn't know for an instructor
+  without a word: text above the title, a title ending with `:` and digits among
+  the instructors are issues. It doesn't join wrapped titles itself.
 
 - `parse.py` assigns words, not whole `pdftotext` lines, to the boxes they start
   in: a name as wide as its box was one line with the neighbour's, which then

@@ -7,7 +7,8 @@ description: "Extract structured JSON data for a university timetable app (TH NÃ
 
 This skill produces JSON data files for a timetable app. Timetables are saved
 with the extension `.timetable`, degree files with `.degree` (the content is
-still plain JSON); all other outputs are `.json` files. There are four tasks, each in its own folder:
+still plain JSON); all other outputs are `.json` files. There are four tasks,
+each in its own folder:
 
 | Folder | Input | Output |
 |---|---|---|
@@ -145,14 +146,14 @@ into the expected pattern.
    `/mnt/user-data/outputs/` until nothing is open, so the user never sees a
    half-finished set.
 4. **Validate.** Run `python3 <skill-dir>/scripts/validate.py <task> <file>` on
-   every file (for degree add `--list <list_<faculty>.json>`: every
-   list code must be in the file, this matters most; and `--plan
-   <plan_<major>.json>`: every `lp` must come from the study plan) (without a shell: check by
-   hand as in `no-shell.md`, section 4). On failure, fix your output. You may
-   never fix the schema. If the output cannot be made valid without inventing
-   data, treat it as an open question (see above) and delete the file. If the
-   script reports a SCHEMA ERROR, tell the user the schema file is broken and
-   deliver nothing for that task.
+   every file (for degree add `--list <list_<faculty>.json>`: every list code
+   must be in the file, this matters most; and `--plan <plan_<major>.json>`:
+   every `lp` must come from the study plan) (without a shell: check by hand as
+   in `no-shell.md`, section 4). On failure, fix your output. You may never fix
+   the schema. If the output cannot be made valid without inventing data, treat
+   it as an open question (see above) and delete the file. If the script reports
+   a SCHEMA ERROR, tell the user the schema file is broken and deliver nothing
+   for that task.
 5. **Deliver.** Once every question is answered, apply the answers, re-validate,
    copy the files to `/mnt/user-data/outputs/` and present all valid files
    together (without a shell or file system: see `no-shell.md`, section 5). In

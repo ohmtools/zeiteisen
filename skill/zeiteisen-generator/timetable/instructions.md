@@ -76,10 +76,10 @@ the boxes you see.
    python3 <skill-dir>/timetable/parse.py <pdf> --outdir <drafts-dir>
    ```
 
-   It detects outlined or filled boxes of any colour, finds the time rows and day columns
-   from their labels (German or English), maps box edges to times, parses cells
-   in the reference syntax, and prints a review table, the rendered page
-   (`<code>_page.png`) and a list of ISSUES. Exit code 0 = no issues, 2 =
+   It detects outlined or filled boxes of any colour, finds the time rows and
+   day columns from their labels (German or English), maps box edges to times,
+   parses cells in the reference syntax, and prints a review table, the rendered
+   page (`<code>_page.png`) and a list of ISSUES. Exit code 0 = no issues, 2 =
    something needs a decision (lines marked `INFO` are already decided but worth
    a glance), 1 = the layout was not recognised, 3 = a Python package or
    poppler-utils is missing (install what it names and run it again). An issue
@@ -89,22 +89,21 @@ the boxes you see.
    needs its times measured by hand (rule 3). An issue about text that ran from
    one box into the next asks for a look at the image: a name wider than its box
    may stand in the neighbour's. Boxes that share an edge are told apart where
-   each has a title. One of them without any text is an issue (`INFO` if it looks
-   blank): if the image shows a class there, add it by hand. Several titles in
-   what it reads as one box are an issue: the draft has an entry for each, but all
-   with the times of the whole box and the lines below the title, so check times,
-   instructors and room by hand. It doesn't join a title wrapped onto two lines:
-   text above a title, a title that ends with `:` and digits or a `:` among the
-   instructors are issues, the entry is then drafted wrong (rule 4). It was built
-   on the reference layout. On a different layout it may fail (exit 1) or, worse,
-   succeed with wrong assumptions, so always compare the review table with the
-   image. If the layout differs, use its output only where it is clearly right and
-   do the rest by hand (steps 1-4).
-   Allowed kinds and repeat types are read from
-   `schema.json`. Options `--prefixes`, `--kinds` and `--room-regex` adapt it to
-   other cell conventions once you know them (see `--help`); `--code` and
-   `--semester` (`winter2026`, `summer2027`) supply what it can't read from the
-   header (take it from the image or the user's answer);
+   each has a title. One of them without any text is an issue (`INFO` if it
+   looks blank): if the image shows a class there, add it by hand. Several
+   titles in what it reads as one box are an issue: the draft has an entry for
+   each, but all with the times of the whole box and the lines below the title,
+   so check times, instructors and room by hand. It doesn't join a title wrapped
+   onto two lines: text above a title, a title that ends with `:` and digits or
+   a `:` among the instructors are issues, the entry is then drafted wrong (rule
+   4). It was built on the reference layout. On a different layout it may fail
+   (exit 1) or, worse, succeed with wrong assumptions, so always compare the
+   review table with the image. If the layout differs, use its output only where
+   it is clearly right and do the rest by hand (steps 1-4). Allowed kinds and
+   repeat types are read from `schema.json`. Options `--prefixes`, `--kinds` and
+   `--room-regex` adapt it to other cell conventions once you know them (see
+   `--help`); `--code` and `--semester` (`winter2026`, `summer2027`) supply what
+   it can't read from the header (take it from the image or the user's answer);
    `--degree-program <name>` sets `degreeProgram` on every entry (rule 10).
 1. Render the PDF at high resolution (e.g. `pdftoppm -r 300 -png`).
 2. Crop each day column (morning and afternoon separately) and inspect it.
@@ -200,11 +199,11 @@ intent (see "Layouts differ" above).
      reference for each row's top and bottom, measured in the same image. An
      edge in a gap between rows (a break) snaps to the nearer row boundary.
      Boxes that touch there cover the break: the class above ends with the upper
-     row, the one below starts with the lower row (`9:30` and `9:45`); in a break
-     longer than 15 minutes, ask.
-     Where the rows stand right below each other and the break isn't drawn, a
-     box's top edge there is the start of the lower row and a bottom edge the
-     end of the upper one (`9:45` and `9:30`, never the other way round).
+     row, the one below starts with the lower row (`9:30` and `9:45`); in a
+     break longer than 15 minutes, ask. Where the rows stand right below each
+     other and the break isn't drawn, a box's top edge there is the start of the
+     lower row and a bottom edge the end of the upper one (`9:45` and `9:30`,
+     never the other way round).
    - Sanity check: in the reference layout durations are typically 90 or
      195 minutes. If a duration is unusual, measure again, but keep the
      measured times if they hold up.
@@ -229,11 +228,11 @@ intent (see "Layouts differ" above).
    - In small boxes instructor and room may follow on the same line as the
      title (e.g. `MOD1:Pr:10.5 Muster Max XY.123`); split them off.
    - A title can wrap onto the next line (`MOD2-` / `NZ:Ue`, `MOD1:Pr:` /
-     `10.5`): join it (`MOD2-NZ:Ue`, `MOD1:Pr:10.5`) when the image shows that it
-     is one. Times or weeks printed in a cell (`10:00-14:00 Uhr`, `KW 41-44`)
+     `10.5`): join it (`MOD2-NZ:Ue`, `MOD1:Pr:10.5`) when the image shows that
+     it is one. Times or weeks printed in a cell (`10:00-14:00 Uhr`, `KW 41-44`)
      are no instructor: ask what they mean for the entry.
-   - A second title in a box (`MOD1:SU` … `MOD2:SU` …) is a second class, never an
-     instructor. If the image shows two boxes that touch, measure each one's
+   - A second title in a box (`MOD1:SU` … `MOD2:SU` …) is a second class, never
+     an instructor. If the image shows two boxes that touch, measure each one's
      times; if it is one box without a line between them, ask which times and
      which room belong to which.
    - Examples: `MOD/B:SU:2.2` -> `"MOD/B"`, `["SU"]`, group 2/2;

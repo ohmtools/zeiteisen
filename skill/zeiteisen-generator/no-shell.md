@@ -14,9 +14,10 @@ get wrong, so be more conservative: when in doubt, ask.
   the user pasted). If you can't read the schema for a task, tell the user
   and don't produce that task's file; the format can't be guaranteed without
   it.
-- Web tasks (dates, locations, handbook / study plan via website) need `web_search` /
-  `web_fetch`, which work without a shell. Without web tools, say which tasks
-  can't be done and ask the user to attach or paste the pages instead.
+- Web tasks (dates, locations, handbook / study plan via website) need
+  `web_search` / `web_fetch`, which work without a shell. Without web tools, say
+  which tasks can't be done and ask the user to attach or paste the pages
+  instead.
 
 ## 1. Reading PDFs
 
@@ -62,13 +63,13 @@ adjustments, since you can't render, crop or measure pixels:
    Eva`): give each box its own. A name broken at its hyphen (`Beispiel-` /
    `Mustermann Eva`) is one instructor.
 5. **Count check before writing JSON.** In the reference layout every box has
-   exactly one room code, so the number of room codes in the text layer
-   should equal your number of boxes (compare per room, e.g. three times
-   `XY.123` in the text means three boxes with that room). A title can wrap
-   onto two lines (`MOD2-` / `NZ:Ue`); no instructor has digits or a `:`. A second
-   title is a second class: often two boxes that touch. Also count titles
-   per code (`MOD1:SU:2.1` appears twice -> two boxes). Resolve every
-   mismatch by looking at the image again; if it stays unresolved, ask.
+   exactly one room code, so the number of room codes in the text layer should
+   equal your number of boxes (compare per room, e.g. three times `XY.123` in
+   the text means three boxes with that room). A title can wrap onto two lines
+   (`MOD2-` / `NZ:Ue`); no instructor has digits or a `:`. A second title is a
+   second class: often two boxes that touch. Also count titles per code
+   (`MOD1:SU:2.1` appears twice -> two boxes). Resolve every mismatch by looking
+   at the image again; if it stays unresolved, ask.
 6. Prefix check: in the text layer a repeat prefix appears right before its
    title (`G MOD1:Pr:10.2`); in the image it is red. Every box with a prefix
    in one source should have it in the other.
@@ -84,14 +85,14 @@ when to ask), reading the table from the text layer:
   (`Fachkürzel Typ Fach`), the semester/`Stand` line and the footer: the `Seite
   N Fakultät: …` line (it can be glued to the next page's title), or a line
   without `Seite` at one height on every page (faculty, date, page number).
-- A row starts with a code followed by a type (`SU`, `Pr`, `Ue`, `Tu`, `S`,
-  `V`, `WF`, another short type, or combinations with `/`), then the name. A
-  code can hold a space (`MOD 2` is one code). A
-  line without a code and type continues the previous row's name (wrapped
-  names), unless the cells are centred vertically: then a name starts above its
-  code (look at the row lines in the image; ask if they don't tell). Join a line ending in `-` without a space, unless the next one
-  starts with `und`, `oder` or the like (`Beispiel-` / `und Musterkunde` =
-  `Beispiel- und Musterkunde`).
+- A row starts with a code followed by a type (`SU`, `Pr`, `Ue`, `Tu`, `S`, `V`,
+  `WF`, another short type, or combinations with `/`), then the name. A code can
+  hold a space (`MOD 2` is one code). A line without a code and type continues
+  the previous row's name (wrapped names), unless the cells are centred
+  vertically: then a name starts above its code (look at the row lines in the
+  image; ask if they don't tell). Join a line ending in `-` without a space,
+  unless the next one starts with `und`, `oder` or the like (`Beispiel-` /
+  `und Musterkunde` = `Beispiel- und Musterkunde`).
 - Work through the list in order and in chunks (e.g. one page at a time),
   and keep a running count of rows and codes so nothing is skipped or
   duplicated. Mention the counts in the chat summary.
@@ -107,20 +108,20 @@ when to ask), reading the table from the text layer:
   ("Studienverlaufsplan") and the elective catalogues. Skip the change log
   ("Änderungsdienst"), abbreviations, footnotes and captions between the rows,
   also with a number in front (`2 Module sind zu wählen`).
-- Per row note identifier (`Nr.` / `Modul-ID`), name and the number in the
-  `LP` column. A row whose identifier has no digit (`ABC`) counts too; the
-  semester's number is no identifier. An `LP` cell that is no plain number (`24*`,
-  `12+3`) is looked up on the page (footnote, sum) and asked about if that
-  doesn't tell. In the semester plan, sum the LP of an
-  identifier that appears in several semesters, but only within one plan: where
-  the semesters start anew it is a second plan (another start, a variant), and
-  its LP are not added. A plan can have an `LP` column per semester side by
-  side: then a module's LP are the sum of its row. In the same semester twice: ask. In catalogues, a repeated
-  identifier is the same module. Rows without LP under a group heading are
-  the heading's parts, within the same table and semester; the heading can
-  stand in the name column (`MOD2 Beispielgruppe` below row `1`), and its LP
-  is the sum of its parts. Parts listed without LP below a module that has its
-  own get none. Mark elective-slot rows.
+- Per row note identifier (`Nr.` / `Modul-ID`), name and the number in the `LP`
+  column. A row whose identifier has no digit (`ABC`) counts too; the semester's
+  number is no identifier. An `LP` cell that is no plain number (`24*`, `12+3`)
+  is looked up on the page (footnote, sum) and asked about if that doesn't tell.
+  In the semester plan, sum the LP of an identifier that appears in several
+  semesters, but only within one plan: where the semesters start anew it is a
+  second plan (another start, a variant), and its LP are not added. A plan can
+  have an `LP` column per semester side by side: then a module's LP are the sum
+  of its row. In the same semester twice: ask. In catalogues, a repeated
+  identifier is the same module. Rows without LP under a group heading are the
+  heading's parts, within the same table and semester; the heading can stand in
+  the name column (`MOD2 Beispielgruppe` below row `1`), and its LP is the sum
+  of its parts. Parts listed without LP below a module that has its own get
+  none. Mark elective-slot rows.
 - **Count check:** add up the LP of the rows between two `Summe` lines (or
   from a plan's header to its first one) and compare with the `Summe` value
   (e.g. 30 per semester). Every mismatch means a missed or misread row;
@@ -175,11 +176,11 @@ following steps 2-4 of `degree/instructions.md`:
 - **Dates file:** `lectureEnd` is not before `lectureStart`, and no event's
   `endDate` before its `startDate` (check ranges over New Year).
 - **Locations file:** at least one entry; every code only once, in any case.
-- **Degree file:** at least one entry; every code only once; each description at most
-  100 words per language (count them); all texts one line, no Markdown.
-  `lp`, when present, is a number (not a string), equals the LP of the
-  matched study plan module, and never comes from an elective slot; entries
-  without a plan module have no `lp` key at all (not `0`).
+- **Degree file:** at least one entry; every code only once; each description at
+  most 100 words per language (count them); all texts one line, no Markdown.
+  `lp`, when present, is a number (not a string), equals the LP of the matched
+  study plan module, and never comes from an elective slot; entries without a
+  plan module have no `lp` key at all (not `0`).
 - **Consistency:** end time after start time; the entry count matches your
   count check; nothing invented to satisfy the schema (missing data is a
   question, not a guess).

@@ -90,20 +90,21 @@ user").
 python3 <skill-dir>/degree/parse_list.py <list.pdf> --outdir <drafts-dir>
 ```
 
-It rebuilds the table rows (including wrapped names, also in vertically
-centred cells, where a name starts above its code), groups them by code,
-applies the rules below, prints each code with its chosen name, recounts the
-codes from the plain PDF text (a `COMPLETENESS` issue means codes were missed:
-add them by hand from the PDF), and lists ISSUES (exit code 2 = something needs
-a decision; `INFO` lines are already decided). It writes the working file
+It rebuilds the table rows (including wrapped names, also in vertically centred
+cells, where a name starts above its code), groups them by code, applies the
+rules below, prints each code with its chosen name, recounts the codes from the
+plain PDF text (a `COMPLETENESS` issue means codes were missed: add them by hand
+from the PDF), and lists ISSUES (exit code 2 = something needs a decision;
+`INFO` lines are already decided). It writes the working file
 `list_<faculty>.json` (`code`, `de`, `types` per entry). Four issues you decide
-yourself, correcting the working file by hand: a name whose type word may or
-may not belong to it (`name 'X' or 'Y'?`; the type word rule below), a
-line below a table that can be a row, the end of a name or the page footer,
-a name line between two codes that can belong to either, and a row whose code
-can be two (`MOD1 MOD2`; both then get an entry) or has no name (look at the page;
-the issue says how it was read; ask the user where the page doesn't tell). Spot-check the file against
-the PDF. Without a shell, read the table by hand (`no-shell.md`, section 3).
+yourself, correcting the working file by hand: a name whose type word may or may
+not belong to it (`name 'X' or 'Y'?`; the type word rule below), a line below a
+table that can be a row, the end of a name or the page footer, a name line
+between two codes that can belong to either, and a row whose code can be two
+(`MOD1 MOD2`; both then get an entry) or has no name (look at the page; the
+issue says how it was read; ask the user where the page doesn't tell).
+Spot-check the file against the PDF. Without a shell, read the table by hand
+(`no-shell.md`, section 3).
 
 List rules (already decided, don't ask):
 
@@ -119,16 +120,16 @@ List rules (already decided, don't ask):
   trailing course-type words (`Praktikum`, `Pr`, `Übung`, `Übungen`, `Uebung`,
   `Seminar`, `Vorlesung`), unless an adjective makes them the name
   (`Experimentelles Praktikum`, `Begleitendes Seminar`, `Freies Praktikum`,
-  `Beispielfach mit begleitender Übung`); a noun that only ends like one
-  doesn't (`Beispielkalender Seminar`, `Propeller Übung`). An adjective's
-  ending fits the type word. Where a noun's does too (`Begleitende Übung`,
-  `Legende Übung`), the parser can't tell and keeps the type word: decide by
-  the word's meaning. After `mit`, `inkl.`, `und`, `+` and the like it always stays
+  `Beispielfach mit begleitender Übung`); a noun that only ends like one doesn't
+  (`Beispielkalender Seminar`, `Propeller Übung`). An adjective's ending fits
+  the type word. Where a noun's does too (`Begleitende Übung`, `Legende Übung`),
+  the parser can't tell and keeps the type word: decide by the word's meaning.
+  After `mit`, `inkl.`, `und`, `+` and the like it always stays
   (`Beispielfach mit Übung`), as it does after an ordinal or where no letter is
   left without it (`1. Praktikum`). A dash, colon, comma or slash between the
   name and the dropped code or type word goes too (`MOD3 - Beispielfach`,
-  `Beispielfach: Übung` = `Beispielfach`).
-  Type words in the middle stay (`Beispielfach Praktikum Nachzügler`).
+  `Beispielfach: Übung` = `Beispielfach`). Type words in the middle stay
+  (`Beispielfach Praktikum Nachzügler`).
 - Pick the name per code: if all cleaned names agree, use it; otherwise the
   name of the one row whose `Typ` contains `SU`.
 - A name that starts with a different code (`mMOD5/2` named `mMOD5/2B
@@ -180,20 +181,16 @@ hand. More issues ask for a look at the page:
   the rest of that row's name, but can be a group heading or a caption: then
   take it out of the name, and give a heading its own entry and its parts. Or
   it was read as the heading of parts with another code, but can be a caption.
-
 - a module with several rows in the semester plan that are not surely in
   different semesters of one plan (the same semester twice, no semester
   readable, plans that disagree) has no LP in the working file: read the pages
   and write it there; ask the user if they don't tell, e.g. when two plans give
   different LP.
-
 - a module whose cell under `LP` is no plain number (`24*`, `12+3`, `siehe 3.3`)
   has no LP in the working file: look up what the mark or the sum means on the
   page, write the LP there, and ask the user if the page doesn't tell;
-
 - a row without LP, SWS and parts was read as a group heading, but can be a
   module whose LP the parser didn't find: then write them there;
-
 - a table whose header holds `LP` more than once (columns `SWS`, `LP` per
   semester side by side, or per variant of the plan): a module with a number in
   one of them has it in the working file, one with several has no LP. Read the
@@ -362,12 +359,12 @@ types to the three categories:
   Timetables often give one module several codes, e.g. `MOD/A` and `MOD/B`
   (`SU`: two lecture groups) and `MOD` (`Pr`: the lab), or `MOD2-NZ` (`Ue`
   only). Keep only the module's SWS in the categories the code's rows name
-  (`SU`, `S`, `V`, `WF` → lecture, `Ue`, `Tu` → exercise, `Pr` →
-  laboratory; combined types like `SU/Ue` name both). A type not in this mapping doesn't restrict
-  anything: keep the module's values for that code. If the restriction would
-  leave all three at `0`, keep the module's values. Otherwise one module's hours
-  would be counted once per code. Start the description of a lab-only code with
-  a short note ("Praktikum zu diesem Modul." / "Lab of this module.").
+  (`SU`, `S`, `V`, `WF` → lecture, `Ue`, `Tu` → exercise, `Pr` → laboratory;
+  combined types like `SU/Ue` name both). A type not in this mapping doesn't
+  restrict anything: keep the module's values for that code. If the restriction
+  would leave all three at `0`, keep the module's values. Otherwise one module's
+  hours would be counted once per code. Start the description of a lab-only code
+  with a short note ("Praktikum zu diesem Modul." / "Lab of this module.").
 - Categories without SWS are `0`. No handbook module, or no SWS in it: all
   three `0`.
 - A handbook that gives only contact hours, never SWS: ask once per handbook
