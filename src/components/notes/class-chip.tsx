@@ -4,6 +4,7 @@ import { createMemo, flush, Show } from "solid-js";
 import { elementOf } from "~/components/grid/focus";
 import { KIND_COLOURS } from "~/components/grid/kind-colours";
 import { colourOf } from "~/lib/grid/texts";
+import { isDateOf } from "~/lib/notes/marks";
 import type { ClassPiece } from "~/lib/notes/read";
 import { chipOf, noticeOf } from "~/lib/notes/say";
 import { focusQuietly } from "~/lib/ohmtools/last-used";
@@ -68,7 +69,7 @@ export function ClassChip(props: { piece: ClassPiece; at: Spot }) {
           notes.show(link(), now);
           flush();
           // Whoever does not see the light is led there, too.
-          const block = elementOf(lit());
+          const block = elementOf(isDateOf(now)) ?? elementOf(lit());
           if (block) focusQuietly(block);
         } else
           open.show({

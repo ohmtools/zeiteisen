@@ -881,3 +881,22 @@ test("a heading in the notes is one to a screen reader, too, which can jump to i
     notes.app.page.getByRole("heading", { name: "Klausuren" }),
   ).toHaveCount(1);
 });
+
+test("a link to every date of a class held twice a week leads the focus to the next one, not to one that is over", async ({
+  app,
+  notes,
+}) => {
+  // Today is Wednesday.
+  const twice = [
+    subject("PHY", { repeat: weekly("monday", "A", "08:00–09:30") }),
+    subject("PHY", { repeat: weekly("thursday", "A", "10:00–11:30") }),
+  ];
+  await notes.open("Protokoll @[PHY SU]", { profiles: [plan(twice)] });
+  const chip = notes.chip("PHY SU jeder Termin");
+  await expect(chip).toHaveAttribute(
+    "title",
+    "Nächsten Termin im Stundenplan zeigen",
+  );
+  await chip.press("Enter");
+  await expect(app.grid.locator(":focus")).toHaveAccessibleName(/^PHY SU Do/);
+});
