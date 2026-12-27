@@ -196,7 +196,7 @@ test("where a part of the version in use is gone, the page loads itself anew as 
   site.isOtherVersion = true;
   await lookForUpdate(page);
   await expect(offer(app)).toBeVisible();
-  site.page = "A later version";
+  site.page = '<script type="module" src="/assets/later.js"></script>';
   const html = await (await fetch(`${baseURL}/`)).text();
   site.isMissing = (path) =>
     path.startsWith("/assets/") && !html.includes(path);
