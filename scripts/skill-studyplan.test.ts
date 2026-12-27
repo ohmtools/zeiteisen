@@ -346,3 +346,30 @@ it.each(["FWPM der Gruppe 1", "WPM der Gruppe 1", "Freies WPF"])(
     expect(modules).toMatchObject([{ name, slot: true }]);
   },
 );
+
+it("a whole module stays, also when a part of it stood in another group before", () => {
+  const [title, header, part] = tableOf(
+    "3.1 Katalog",
+    [],
+    [["MOD2/1", "Optik", "5"]],
+  );
+  const group: Line = [
+    [80, "MOD1"],
+    [140, "Gruppe"],
+  ];
+  const lines = [
+    ...[title, header, group, part],
+    ...tableOf(
+      "3.2 Katalog",
+      [],
+      [
+        ["MOD2/1", "Optik", "5"],
+        ["MOD2", "Statik", "5"],
+      ],
+    ),
+  ];
+  expect(read(lines)).toEqual({
+    names: ["Gruppe", "Optik", "Statik"],
+    isAsked: false,
+  });
+});

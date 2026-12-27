@@ -170,6 +170,10 @@ deciding when to ask).
 
 ## 10. Change log
 
+- `parse_studyplan.py` keeps a whole module whose part stood in another group
+  before (`MOD2/1` under `MOD1`, then again in the table of `MOD2`). It was
+  missing in the working file without a word.
+
 - `validate.py` refuses a `--list` or `--plan` file without codes or modules.
   With the two swapped it checked nothing and said `VALID`.
 

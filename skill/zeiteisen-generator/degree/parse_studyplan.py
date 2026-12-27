@@ -799,7 +799,7 @@ def main():
             heading, group = key, None
             if key not in modules:
                 modules[key] = {"id": key, "name": r["name"], "lp": None, "sws": None,
-                                "rows": [], "parts": [], "heading": True}
+                                "rows": [], "parts": [], "parents": [], "heading": True}
                 order.append(key)
             continue
         parent = None
@@ -827,17 +827,14 @@ def main():
             heading = group = None
         if key not in modules:
             modules[key] = {"id": key, "name": r["name"], "lp": None, "sws": None,
-                            "rows": [], "parts": [], "parent": parent}
+                            "rows": [], "parts": [], "parents": []}
             order.append(key)
         mod = modules[key]
         mod["name"] = mod["name"] or r["name"]
-        if mod.get("parent") and parent and mod["parent"] != parent:
-            issues.append(f"INFO {key}: listed under {mod['parent']} and {parent}")
-            if key not in modules.setdefault(parent, {"id": parent, "name": None, "lp": None,
-                                                         "sws": None, "rows": [], "parts": [],
-                                                         "heading": True})["parts"]:
-                modules[parent]["parts"].append(key)
-        mod.setdefault("parent", parent)
+        if parent and parent not in mod["parents"]:
+            mod["parents"].append(parent)
+        if parent and parent != mod["parents"][0]:
+            issues.append(f"INFO {key}: listed under {mod['parents'][0]} and {parent}")
         mod["rows"].append({k: r[k] for k in ("page", "lp", "sws", "timeline", "name", "sem", "plan", "run", "several", "unread")})
 
     for key, found in names.items():
@@ -908,17 +905,16 @@ def main():
         for key, name in r["parts"]:
             if key not in modules:  # listed without numbers, so without LP
                 at = order.index(r["id"]) + 1
-                while at < len(order) and modules[order[at]].get("parent") == r["id"]:
+                while at < len(order) and r["id"] in modules[order[at]]["parents"][:1]:
                     at += 1
                 order.insert(at, key)
                 modules[key] = {"id": key, "name": name, "lp": None, "sws": None, "rows": [],
-                                "parts": [], "heading": True, "parent": r["id"]}
+                                "parts": [], "parents": [r["id"]], "heading": True}
     for key in order:
-        p = modules[key].get("parent")
-        if p:
+        for p in modules[key]["parents"]:
             if p not in modules:
                 modules[p] = {"id": p, "name": None, "lp": None, "sws": None, "rows": [],
-                              "parts": [], "heading": True}
+                              "parts": [], "parents": [], "heading": True}
                 order.insert(order.index(key), p)
             if key not in modules[p]["parts"]:
                 modules[p]["parts"].append(key)
@@ -939,7 +935,7 @@ def main():
 
     empty = [
         f"{key} ({mod['name']})" for key, mod in modules.items()
-        if mod.get("heading") and not mod["rows"] and not mod["parts"] and not mod.get("parent") and key not in asked
+        if mod.get("heading") and not mod["rows"] and not mod["parts"] and not mod["parents"] and key not in asked
     ]
     if empty:
         issues.append(
@@ -952,7 +948,9 @@ def main():
         mod = modules[key]
         rec = {"id": key, "name": mod["name"], "lp": mod["lp"], "sws": mod["sws"],
                "rows": len(mod["rows"])}
-        for k in ("parent", "slot", "derived"):
+        if mod["parents"]:
+            rec["parent"] = mod["parents"][0]
+        for k in ("slot", "derived"):
             if mod.get(k):
                 rec[k] = mod[k]
         if mod["parts"]:
