@@ -8,8 +8,8 @@
     "en": "You already have what this link holds: switched to profile “{{ name }}”."
   },
   "addToHomeScreen": {
-    "de": "Füge Zeiteisen zum Home-Bildschirm hinzu: Safari löscht die Daten von Websites, die du 7 Tage nicht geöffnet hast.",
-    "en": "Add Zeiteisen to your home screen: Safari deletes the data of websites you have not opened for 7 days."
+    "de": "Füge Zeiteisen zum Home-Bildschirm hinzu: Safari löscht die Daten von Websites, die du 7 Tage nicht geöffnet hast. Die App dort beginnt leer: Nimm deine Daten mit einer Sicherung mit.",
+    "en": "Add Zeiteisen to your home screen: Safari deletes the data of websites you have not opened for 7 days. The app there starts empty: take your data along in a backup."
   },
   "updateReady": {
     "de": "Eine neue Version ist verfügbar.",

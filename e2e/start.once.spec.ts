@@ -725,7 +725,7 @@ const IPHONE =
 const MAC =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15";
 const HINT =
-  "Füge Zeiteisen zum Home-Bildschirm hinzu: Safari löscht die Daten von Websites, die du 7 Tage nicht geöffnet hast.";
+  "Füge Zeiteisen zum Home-Bildschirm hinzu: Safari löscht die Daten von Websites, die du 7 Tage nicht geöffnet hast. Die App dort beginnt leer: Nimm deine Daten mit einer Sicherung mit.";
 
 for (const { what, userAgent, fingers = 5, installed, says } of [
   { what: "an iPhone", userAgent: IPHONE, says: true },
@@ -796,6 +796,19 @@ test.describe("while the hint to install stands", () => {
     await expect(page.getByText(HINT)).toHaveCount(0);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     expect(warnings).toEqual([]);
+  });
+});
+
+test.describe("with a timetable on an iPhone", () => {
+  test.use({ userAgent: IPHONE });
+  test("the hint to install says to take the data along, as the app on the home screen begins without them", async ({
+    app,
+    page,
+  }) => {
+    await app.open(PLAN);
+    await expect(app.toasts.getByText(/Home-Bildschirm/)).toBeVisible();
+    await expect(app.toasts).toContainText(/Sicherung|mitnehmen|leer/);
+    await expect(page.getByText("MA3").first()).toBeVisible();
   });
 });
 

@@ -11,9 +11,13 @@ Deutsche Fassung: [README.md](README.md)
 > documentation were written with [Claude Code](https://claude.com/claude-code).
 
 PWA to try out group combinations for a personal university timetable. Runs
-entirely in the browser: no backend, nothing is ever sent. Data lives in
-local storage; the settings save and load backups. On iPhone and
-iPad add it to the home screen, Safari deletes site data after 7 days unused.
+entirely in the browser: no backend, nothing is ever sent. Data lives in local
+storage; the settings save and load backups. On iPhone and iPad add it to the
+home screen, Safari deletes site data after 7 days unused. There it starts
+empty, a backup brings the data along.
+
+In the text of the notes, Ctrl+Enter (⌘+Enter on a Mac) opens the link that the
+caret stands in.
 
 Vite, Solid 2, TypeScript, Tailwind 4 and Valibot. Look and components come from
 [ohmtools/design](https://github.com/ohmtools/design).

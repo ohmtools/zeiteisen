@@ -16,6 +16,10 @@ ausprobiert. Läuft komplett im Browser: kein Backend, nichts wird je gesendet.
 Die Daten liegen im lokalen Speicher des Browsers; Sicherungen speichert und
 lädt man in den Einstellungen. Auf iPhone und iPad die App zum Home-Bildschirm
 hinzufügen: Safari löscht Websitedaten, die 7 Tage lang nicht benutzt wurden.
+Dort beginnt sie leer, die Daten bringt eine Sicherung mit.
+
+Im Text der Notizen öffnet Strg+Eingabe (am Mac ⌘+Eingabe) den Link, in dem der
+Cursor steht.
 
 Vite, Solid 2, TypeScript, Tailwind 4 und Valibot. Aussehen und Bausteine kommen
 aus [ohmtools/design](https://github.com/ohmtools/design).
