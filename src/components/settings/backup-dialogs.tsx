@@ -10,13 +10,14 @@ import { saveFile } from "~/lib/export/save-file";
 import { toast } from "~/lib/ohmtools/toasts";
 import common from "~/lib/texts/common.json";
 import data from "~/lib/texts/data.json";
+import startLate from "~/lib/texts/start-late.json";
 import { useApp } from "~/state/app";
 import { heldBackup, remove, restore } from "~/state/backup";
 import { textsOf } from "~/state/language";
 
 import { DeleteParts } from "./delete-parts";
 
-const text = textsOf({ ...data, ...common });
+const text = textsOf({ ...data, ...common, ...startLate });
 
 const SaveFirst = () => (
   <Button
@@ -59,7 +60,12 @@ export function DeleteDataDialog(props: PopupProps<"deleteData">) {
   const { open } = useApp();
   const [chosen, setChosen] = createSignal<ReadonlySet<Part>>(new Set<Part>());
   const confirm = async () => {
-    if (!(await remove(chosen()))) toast.error(text("deleteRefused"));
+    const result = await remove(chosen());
+    if (result === "refused") toast.error(text("deleteRefused"));
+    if (result === "unstored") {
+      open.hide();
+      toast.error(text("changeNotStored"));
+    }
   };
   return (
     <PopupDialog

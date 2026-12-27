@@ -267,7 +267,7 @@ describe("deleting", () => {
   const remove = (...parts: Part[]) => state.remove(new Set(parts));
 
   it("takes what was chosen and nothing else", async () => {
-    expect(await remove("notes")).toBe(true);
+    expect(await remove("notes")).toBe("done");
     expect(storage.all()).toEqual(without(BEFORE, NOTES.key));
     expect(cacheNames).toContain("catalog");
     expect(unregister).not.toHaveBeenCalled();
@@ -313,7 +313,7 @@ describe("deleting", () => {
 
   it("brings back all that had gone if one key is refused", async () => {
     storage.refuses = (key) => key === ACTIVE.key;
-    expect(await remove("profiles", "notes", "appFiles")).toBe(false);
+    expect(await remove("profiles", "notes", "appFiles")).toBe("refused");
     expect(storage.all()).toEqual(BEFORE);
     expect(cacheNames.size).toBe(2);
     expect(reload).not.toHaveBeenCalled();
@@ -327,10 +327,30 @@ describe("deleting", () => {
     const { createStored } = await import("./stored");
     const notes = createStored(NOTES);
     expect(notes.change(() => "Blatt 3 und 4, Fragen dazu")).toBe(false);
-    expect(await remove("catalogCopies")).toBe(true);
+    expect(await remove("catalogCopies")).toBe("done");
     expect(NOTES.read(storage.getItem(NOTES.key))).toBe(
       "Blatt 3 und 4, Fragen dazu",
     );
+  });
+
+  it("goes on while something that the browser refused still finds no room, without what was deleted", async () => {
+    storage.limit = Object.entries(storage.all()).flat().join("").length;
+    vi.stubGlobal("addEventListener", vi.fn());
+    const { createStored, heldText } = await import("./stored");
+    const { flush } = await import("solid-js");
+    const url = createStored(CATALOG_URL);
+    url.change(() => "https://catalog.example.org/");
+    storage.limit = Object.entries(storage.all()).flat().join("").length;
+    const long = "Blatt 3 und 4, Fragen dazu. ".repeat(100);
+    expect(createStored(NOTES).change(() => long)).toBe(false);
+    expect(await remove("settings")).toBe("unstored");
+    expect(NOTES.read(heldText(NOTES.key))).toBe(long);
+    expect(reload).not.toHaveBeenCalled();
+    flush();
+    expect(url.value()).toBeNull();
+    storage.limit = Infinity;
+    url.change(() => "https://other.example.org/");
+    expect(NOTES.read(storage.getItem(NOTES.key))).toBe(long);
   });
 
   it("does not store what goes, also if the browser refused it before", async () => {
@@ -339,7 +359,7 @@ describe("deleting", () => {
     const { createStored } = await import("./stored");
     createStored(NOTES).change(() => "Blatt 3 und 4, Fragen dazu");
     storage.limit = Infinity;
-    expect(await remove("notes")).toBe(true);
+    expect(await remove("notes")).toBe("done");
     expect(storage.getItem(NOTES.key)).toBeNull();
   });
 
@@ -352,7 +372,7 @@ describe("deleting", () => {
   ])("takes the rest also where caches and workers %s", async (_, broken) => {
     vi.stubGlobal("caches", broken);
     vi.stubGlobal("navigator", { serviceWorker: broken });
-    expect(await remove(...PARTS)).toBe(true);
+    expect(await remove(...PARTS)).toBe("done");
     expect(storage.all()).toEqual({});
     expect(reload).toHaveBeenCalledOnce();
   });
@@ -389,8 +409,8 @@ describe("without access to the storage", () => {
   });
 
   it("deleting says no, part by part and all at once", async () => {
-    expect(await state.remove(new Set(["notes"]))).toBe(false);
-    expect(await state.remove(new Set(PARTS))).toBe(false);
+    expect(await state.remove(new Set(["notes"]))).toBe("refused");
+    expect(await state.remove(new Set(PARTS))).toBe("refused");
     expect(reload).not.toHaveBeenCalled();
   });
 });

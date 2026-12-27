@@ -29,16 +29,18 @@ function replacements(): BroadcastChannel | undefined {
   }
 }
 
+/** Other data was put into the storage under these keys: what a tab still holds must not go over them. */
+export function tellReplaced(keys: string[]) {
+  const channel = replacements();
+  channel?.postMessage(keys);
+  channel?.close();
+}
+
 let isClosed = false;
-/**
- * From now on nothing is written: other data was put into the storage, under the keys `replaced`, the page is
- * about to load anew, and whatever it or another tab still holds or gets must not go over them.
- */
+/** From now on nothing is written: these keys were `replaced`, and the page is about to load anew. */
 export function closeStorage(replaced: string[]) {
   isClosed = true;
-  const channel = replacements();
-  channel?.postMessage(replaced);
-  channel?.close();
+  tellReplaced(replaced);
 }
 
 /** Tells that a tab has put other data, or the same again, under this key. The returned function ends it. */

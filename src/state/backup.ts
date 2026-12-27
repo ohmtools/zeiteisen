@@ -1,13 +1,19 @@
 import { hasCopies, keysOf, type Part } from "~/lib/backup/parts";
 import { forgetCopies } from "~/lib/catalog/worker";
-import { allTexts, closeStorage, readText, storeTogether } from "~/lib/device";
+import {
+  allTexts,
+  closeStorage,
+  readText,
+  storeTogether,
+  tellReplaced,
+} from "~/lib/device";
 import { momentNow } from "~/lib/days";
 import { type Backup, backupIn, rawBackup, textsOf } from "~/lib/files/backup";
 import { backupFile, type SavedFile } from "~/lib/files/saved";
 import { forgetAppFiles } from "~/lib/start/app-files";
 import { CATALOG, CATALOG_URL } from "~/lib/storage";
 
-import { heldText, storeHeld } from "./stored";
+import { heldText, storeHeld, takeStored } from "./stored";
 
 /** Everything of the user's as this tab holds it, also what the browser refused to store */
 export const heldBackup = (): SavedFile =>
@@ -43,17 +49,25 @@ export function restore(backup: Backup): boolean {
   return true;
 }
 
-/** Deletes these parts and starts the app anew. `false`: the browser refused, and all is as it was. */
-export async function remove(parts: ReadonlySet<Part>): Promise<boolean> {
+/**
+ * Deletes these parts and starts the app anew. `refused`: all is as it was. `unstored`: they are gone, but the
+ * app goes on, as a change that the browser had refused still finds no room and would be lost.
+ */
+export async function remove(
+  parts: ReadonlySet<Part>,
+): Promise<"done" | "refused" | "unstored"> {
   const keys = keysOf(parts, Object.keys(allTexts()));
   if (!storeTogether(Object.fromEntries(keys.map((key) => [key, null]))))
-    return false;
-  // There may be room now, and the page is about to load anew.
-  storeHeld(keys);
-  if (keys.length) closeStorage(keys);
+    return "refused";
+  const isAllStored = storeHeld(keys);
+  if (!isAllStored) {
+    takeStored(keys);
+    tellReplaced(keys);
+  } else if (keys.length) closeStorage(keys);
   if (hasCopies(parts)) void forgetCopies();
   if (parts.has("appFiles"))
     await forgetAppFiles(new URL(import.meta.env.BASE_URL, location.href).href);
+  if (!isAllStored) return "unstored";
   location.reload();
-  return true;
+  return "done";
 }

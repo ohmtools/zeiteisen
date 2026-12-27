@@ -45,15 +45,21 @@ const lookAtHeld = () => {
 };
 const isHeld = (key: string) => held.some((texts) => key in texts);
 
-/** What the browser refused is tried again, but for these keys. */
-export function storeHeld(but: string[]) {
-  lookAtHeld();
-  hold(refusedOf(held.filter((texts) => !but.some((key) => key in texts))));
-}
-
 /** Whether a reload would lose any of it: the catalog's files are a copy, and come again. */
 const isLoss = (texts: Texts) =>
   Object.keys(texts).some((key) => key !== CATALOG_KEY);
+
+/** What the browser refused is tried again, but for these keys. `false`: a reload would still lose some of it. */
+export function storeHeld(but: string[]): boolean {
+  lookAtHeld();
+  hold(refusedOf(held.filter((texts) => !but.some((key) => key in texts))));
+  return !held.some(isLoss);
+}
+
+/** Shows what is stored under these keys now, without a reload. */
+export const takeStored = (keys: string[]) => {
+  for (const key of keys) readers.get(key)?.take();
+};
 
 /** Something is in this tab only: it must not be loaded anew by itself. */
 export const hasUnstored = () => unstored().some(isLoss);

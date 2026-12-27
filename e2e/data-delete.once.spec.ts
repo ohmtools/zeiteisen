@@ -141,6 +141,30 @@ test("a refused deletion reloads nothing and leaves the choice standing", async 
   expect(await app.stored("tt.notes.v1")).toBe('"Übungsblatt 3"');
 });
 
+test("what still cannot be stored afterwards stays in this tab, and the app says so again", async ({
+  app,
+  page,
+}) => {
+  await app.open(STORED);
+  await refuse(page, { write: ["tt.profiles.v1"] });
+  const refused = app.toasts.getByText(
+    "Dein Browser hat das Speichern abgelehnt",
+  );
+  await app.button("Profil gegen Änderungen sperren").click();
+  await expect(refused).toHaveCount(1);
+  await expect(refused, "it goes by itself").toHaveCount(0, {
+    timeout: 15_000,
+  });
+  await choose(app, "Notizen");
+  await app.button("Löschen", dialog(app)).click();
+  await expect(refused).toHaveCount(1);
+  await expect(dialog(app)).toHaveCount(0);
+  expect(await app.stored("tt.notes.v1")).toBeNull();
+  await page.keyboard.press("Escape");
+  await expect(app.button("Profil für Änderungen entsperren")).toBeVisible();
+  await expect(app.notes).toHaveValue("");
+});
+
 test("one can save first, and the choice starts empty each time", async ({
   app,
 }) => {

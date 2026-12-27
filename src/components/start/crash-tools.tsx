@@ -16,8 +16,9 @@ const sayData = textsOf(data);
 export function CrashTools() {
   const [isDeleting, setDeleting] = createSignal(false);
   const [chosen, setChosen] = createSignal<ReadonlySet<Part>>(new Set<Part>());
-  const [isRefused, setRefused] = createSignal(false);
-  const deleteChosen = async () => setRefused(!(await remove(chosen())));
+  const [result, setResult] =
+    createSignal<Awaited<ReturnType<typeof remove>>>();
+  const deleteChosen = async () => void setResult(await remove(chosen()));
   return (
     <>
       <p class="text-sm text-muted-foreground">{text("crashedHelp")}</p>
@@ -46,9 +47,11 @@ export function CrashTools() {
           >
             {sayData("deleteConfirm")}
           </Button>
-          <Show when={isRefused()}>
+          <Show when={result() !== undefined && result() !== "done"}>
             <p role="alert" class="text-sm text-destructive">
-              {sayData("deleteRefused")}
+              {result() === "refused"
+                ? sayData("deleteRefused")
+                : text("changeNotStored")}
             </p>
           </Show>
         </div>
