@@ -32,10 +32,10 @@ const tableOf = (
   ]),
 ];
 
-function read(lines: Line[]) {
+function read(lines: Line[], tops = lines.map((_, i) => 60 + 20 * i)) {
   const folder = temporaryFolder();
   const words = lines.flatMap((line, i) =>
-    line.map(([left, text]) => word(left, 60 + 20 * i, text)),
+    line.map(([left, text]) => word(left, tops[i], text)),
   );
   writeFiles(folder, {
     // Stands in for the program of poppler, which not every machine has.
@@ -98,4 +98,22 @@ it("an elective that two lists of a study plan name alike is one module, without
     ...tableOf("3.2 Katalog", [], [["1", "Muster-optik", "5"]]),
   ];
   expect(read(lines)).toEqual({ names: ["Muster-Optik"], isAsked: false });
+});
+
+it.each([
+  ["Beispielfach -", "Praktikum", "Beispielfach - Praktikum"],
+  ["Muster-", "technik", "Mustertechnik"],
+  ["Beispiel-", "Fach", "Beispiel-Fach"],
+])("a name in two lines of a study plan: %s %s", (first, second, whole) => {
+  const [title, head, row, next] = tableOf(
+    "3.1 Katalog",
+    [],
+    [
+      ["1", first, "5"],
+      ["2", "Optik", "5"],
+    ],
+  );
+  const lines = [title, head, row, [[140, second]] as Line, next];
+  const { names } = read(lines, [60, 80, 100, 111, 140]);
+  expect(names).toEqual([whole, "Optik"]);
 });
