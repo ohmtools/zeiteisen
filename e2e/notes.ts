@@ -149,7 +149,7 @@ export class Notes {
   }
 
   dates(row: number) {
-    return this.app.button("Weitere Termine", this.picker).nth(row);
+    return this.app.button(/^Weitere Termine von/, this.picker).nth(row);
   }
 
   insertIn(popup: Locator) {

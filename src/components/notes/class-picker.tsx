@@ -191,6 +191,7 @@ function ClassRow(props: {
   onOpen: () => void;
 }) {
   const date = () => props.row.date;
+  const more = () => text("moreDates", { name: props.row.label });
   return (
     <li class="flex items-center gap-1 pr-2">
       <button
@@ -242,8 +243,8 @@ function ClassRow(props: {
         variant="ghost"
         size="icon"
         data-dates=""
-        aria-label={text("moreDates")}
-        title={text("moreDates")}
+        aria-label={more()}
+        title={more()}
         onClick={props.onOpen}
         class="text-muted-foreground narrow:size-11"
       >

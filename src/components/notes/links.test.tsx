@@ -91,7 +91,7 @@ describe.each([
       const row = picker.getByRole("listitem").filter({ hasText: name });
       await expect.element(row).toBeVisible();
       expectWhole(name);
-      await row.getByRole("button", { name: "Weitere Termine" }).click();
+      await row.getByRole("button", { name: /^Weitere Termine von/ }).click();
       await expect.element(button("Alle wählen")).toBeVisible();
       expectWhole(name);
       if (i < NAMES.length - 1) await button("Zurück").last().click();

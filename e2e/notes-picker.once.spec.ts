@@ -25,7 +25,7 @@ test("offers the classes that are on, in the order of the week, each with its ne
     "PHY Pr 2.2Do 10:00Do 29.10.",
     "SEM SSonstige 08:00Sa 24.10.",
   ]);
-  await expect(app.button("Weitere Termine", notes.picker)).toHaveCount(6);
+  await expect(app.button(/^Weitere Termine von/, notes.picker)).toHaveCount(6);
   await expect(notes.picker).toContainText("Noch nichts gewählt");
   await expect(notes.insertIn(notes.picker)).toBeDisabled();
 });
@@ -184,4 +184,15 @@ test.describe("with the colours of a contrast theme", () => {
     await expect(next).toHaveAttribute("aria-pressed", "true");
     await expect(next).toHaveCSS("outline-style", "solid");
   });
+});
+
+test("a screen reader and voice control tell the buttons for more dates apart", async ({
+  notes,
+}) => {
+  await notes.open();
+  await notes.insert("Termin");
+  const list = await notes.picker.getByRole("list").ariaSnapshot();
+  const more = list.match(/button "[^"]*Weitere Termine[^"]*"/g) ?? [];
+  expect(more).toHaveLength(7);
+  expect(new Set(more).size).toBe(7);
 });

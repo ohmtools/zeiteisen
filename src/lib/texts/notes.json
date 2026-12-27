@@ -128,8 +128,8 @@
     "en": "The timetable has no classes yet."
   },
   "moreDates": {
-    "de": "Weitere Termine",
-    "en": "More dates"
+    "de": "Weitere Termine von {{ name }}",
+    "en": "More dates of {{ name }}"
   },
   "backToClasses": {
     "de": "Zurück",
@@ -254,6 +254,14 @@
   "detailsNotes": {
     "de": "In den Notizen",
     "en": "In the notes"
+  },
+  "taskOpen": {
+    "de": "Offen",
+    "en": "Open"
+  },
+  "taskDone": {
+    "de": "Erledigt",
+    "en": "Done"
   },
   "goToNote": {
     "de": "Zur Notiz",

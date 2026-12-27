@@ -36,7 +36,13 @@ export function LinesInNotes(props: { meeting: Meeting }) {
                   >
                     <Show when={mention().task}>
                       {(task) => (
-                        <span class="flex h-lh shrink-0 items-center text-muted-foreground">
+                        <span
+                          role="img"
+                          aria-label={text(
+                            task() === "done" ? "taskDone" : "taskOpen",
+                          )}
+                          class="flex h-lh shrink-0 items-center text-muted-foreground"
+                        >
                           <Show
                             when={task() === "done"}
                             fallback={<Square class="size-4" />}

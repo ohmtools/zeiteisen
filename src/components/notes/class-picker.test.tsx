@@ -44,7 +44,7 @@ it("with letters of 32 px on a phone the class whose dates are shown is named in
   withLetters(32);
   await openNotes("", { size: [360, 740] });
   await button("Termin").click();
-  await button("Weitere Termine").click();
+  await button(/^Weitere Termine von/).click();
   await expect.element(button("Alle wählen")).toBeVisible();
   const name = page
     .getByRole("dialog", { name: "Termin verknüpfen" })
@@ -58,7 +58,9 @@ it("the times of a class that is held twice a day are as large as the smallest t
   );
   await openNotes("", { profiles: [planOf("Plan A", ...twice)] });
   await button("Termin").click();
-  await button("Weitere Termine").first().click();
+  await button(/^Weitere Termine von/)
+    .first()
+    .click();
   const time = button(/^Do 29\.10\. 14:00/).getByText("14:00");
   await expect.element(time).toBeVisible();
   const size = parseFloat(getComputedStyle(time.element()).fontSize);

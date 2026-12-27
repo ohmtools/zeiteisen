@@ -280,7 +280,7 @@ test.describe("a class and its notes", () => {
     await app.open({ profiles: [plan()], notes: text });
     await app.showDay("Di");
     await app.press(app.block("MA3 Ue · 2.1"));
-    await app.press(app.button(/^Blatt.*Zur Notiz$/));
+    await app.press(app.button(/^\w+ Blatt.*Zur Notiz$/));
     await notes.isRead();
     await expect(notes.task("Blatt MA3 Ue 2.1")).toBeInViewport();
     await expect(app.dialog).toHaveCount(0);

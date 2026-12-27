@@ -227,7 +227,10 @@ for (const [name, viewport] of [
       await app.button("Termin").press("Enter");
       await expect(app.dialog.getByLabel("Termin suchen")).toBeVisible();
       await expectRoom("the picker of a class");
-      await app.button("Weitere Termine", app.dialog).first().press("Enter");
+      await app
+        .button(/^Weitere Termine von/, app.dialog)
+        .first()
+        .press("Enter");
       await expectRoom("the dates of a class");
       await openAnew();
       await app.openSettings("Sicherung");
