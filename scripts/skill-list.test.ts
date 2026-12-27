@@ -25,12 +25,12 @@ const lineOf = (top: number, columns: [number, string][]) =>
     .join("");
 
 /** The names that the skill reads from a faculty's list; a name of two lines stands in two. */
-function namesOf(rows: [code: string, ...name: string[]][]) {
+function namesOf(rows: [code: string, ...name: string[]][], apart = 11) {
   const folder = temporaryFolder();
   const table = [["Fachkürzel", "Fach"], ...rows].flatMap(
     ([code, ...lines], row) =>
       lines.map((text, line) => ({
-        top: 70 + 30 * row + 11 * line,
+        top: 70 + 30 * row + apart * line,
         code: line ? "" : code,
         type: line ? "" : row ? "SU" : "Typ",
         text,
@@ -84,4 +84,10 @@ it("a word divided at the end of a line in a faculty's list is one word again", 
     "Grundlagen der Mustertechnik",
     "ABC-gestützte Musterkunde",
   ]);
+});
+
+it("a hyphen in a faculty's list divides no word where the next text is hardly lower", () => {
+  const rows: Parameters<typeof namesOf>[0] = [["MOD1", "Muster-", "technik"]];
+  expect(namesOf(rows, 3)).toEqual(["Muster- technik"]);
+  expect(namesOf(rows, 4)).toEqual(["Mustertechnik"]);
 });

@@ -277,9 +277,13 @@ def read_rows(t, issues):
     rows = []
     for (i, k), end in zip(above.items(), starts[1:]):
         code = one_code([w for w in lines[i] if w["x0"] < x_type], t["page"], issues)
-        name = ""
-        for line in [*lines[i - k : i], [w for w in lines[i] if w["x0"] >= x_name], *lines[i + 1 : end]]:
-            name = join_name(name, text_of(line)) if line else name
+        name, y = "", 0
+        named = [w for w in lines[i] if w["x0"] >= x_name]
+        for line in filter(None, [*lines[i - k : i], named, *lines[i + 1 : end]]):
+            # text that is hardly lower goes on in the same line, where a hyphen divides no word
+            lower = not name or abs(line[0]["y"] - y) > 3
+            name = join_name(name, text_of(line)) if lower else f"{name} {text_of(line)}"
+            y = line[-1]["y"]
         typ = "".join(w["t"] for w in lines[i] if x_type <= w["x0"] < x_name)
         rows.append({"code": code, "type": typ, "raw": name})
         # where cells are centred, equal distances tell nothing
