@@ -177,6 +177,19 @@ for (const viewport of [
       await expect(weekButton(app, 43)).toBeInViewport({ ratio: 1 });
     });
 
+    test("shows the calendar of the weeks from edge to edge", async ({
+      app,
+      page,
+    }) => {
+      await app.open({ profiles: PLAN_A });
+      await weekButton(app, 43).click();
+      const calendar = page.getByRole("dialog", { name: "Woche wählen" });
+      await expect(calendar).toBeVisible();
+      const { x, width } = await resting(calendar);
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(x + width).toBeLessThanOrEqual(viewport.width);
+    });
+
     test("keeps the tab with the focus in sight", async ({ app }) => {
       await app.open({ profiles: PLAN_A });
       await app.tab("Woche").press("ArrowRight");
