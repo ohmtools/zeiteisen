@@ -166,6 +166,7 @@ export function createWriter() {
     write,
     /** Shows the text for reading, whatever was open. */
     read() {
+    hasFocus,
       if (popup()) open.hide();
       area.blur();
       setFocus(false);

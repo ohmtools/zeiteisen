@@ -1,7 +1,7 @@
 import { AtSign, Heading, Link, SquareCheck } from "@lucide/solid";
 import { createMediaQuery } from "@solid-primitives/media";
 import { type ComponentProps, Dynamic, type JSX } from "@solidjs/web";
-import { flush, omit } from "solid-js";
+import { createEffect, flush, omit } from "solid-js";
 
 import { hideMissed } from "~/components/late-popup";
 import { PopupPopover } from "~/components/ohmtools/popup-popover";
@@ -21,6 +21,11 @@ export function InsertBar(props: { writer: Writer }) {
   hideMissed(
     () => props.writer.popup() !== undefined && !popups(),
     () => props.writer.closePopup(),
+  );
+  // Behind an @ somebody types on at once: the field has to be there with its frame.
+  createEffect(
+    () => props.writer.hasFocus() && popups(),
+    () => {},
   );
   return (
     <div

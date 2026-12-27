@@ -75,6 +75,18 @@ test("Tab goes into the text and back to the bar", async ({ notes, page }) => {
   await notes.expectMarked(4);
 });
 
+test("letters typed at once behind an @ go into the search for a class, also the first time", async ({
+  notes,
+  page,
+}) => {
+  await notes.open();
+  await notes.write();
+  await page.waitForLoadState("networkidle");
+  await page.keyboard.type("@PHY");
+  await expect(notes.search).toBeFocused();
+  await expect(notes.search).toHaveValue("PHY");
+});
+
 test("closing the fields of a link gives the caret back its place", async ({
   notes,
   page,
@@ -162,18 +174,6 @@ test.describe("text copied out of the view", () => {
   });
 });
 
-test("a web link opens beside the app and does not begin to write", async ({
-  context,
-  notes,
-}) => {
-  await context.route("https://example.org/**", (route) =>
-    route.fulfill({ contentType: "text/html", body: "Plan" }),
-  );
-  await notes.open("[Plan](https://example.org/plan)");
-  const [opened] = await Promise.all([
-    context.waitForEvent("page"),
-    notes.text.getByRole("link", { name: "Plan" }).click(),
-  ]);
 test("Ctrl+C while nothing is marked in the view leaves the clipboard as it was", async ({
   notes,
   page,
@@ -190,6 +190,18 @@ test("Ctrl+C while nothing is marked in the view leaves the clipboard as it was"
   await notes.expectStored("- [x] eins\nzweizwei");
 });
 
+test("a web link opens beside the app and does not begin to write", async ({
+  context,
+  notes,
+}) => {
+  await context.route("https://example.org/**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "Plan" }),
+  );
+  await notes.open("[Plan](https://example.org/plan)");
+  const [opened] = await Promise.all([
+    context.waitForEvent("page"),
+    notes.text.getByRole("link", { name: "Plan" }).click(),
+  ]);
   await expect(opened).toHaveURL("https://example.org/plan");
   await notes.isRead();
 });
