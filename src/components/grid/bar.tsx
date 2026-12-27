@@ -134,17 +134,20 @@ function Days() {
       value={plan.column()}
       onPick={(column) => plan.goTo({ column })}
       // "Sonst." is the widest and never cut, however large the text.
-      class="grid h-14 grid-cols-[repeat(5,minmax(0,1fr))_minmax(max-content,1fr)] gap-1"
+      class="grid h-14 grid-cols-[repeat(5,minmax(0,1fr))_minmax(max-content,1fr)] gap-1 max-[13rem]:gap-0"
       tabClass="flex min-w-0 flex-col items-center justify-center rounded-md text-sm text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring aria-selected:font-semibold aria-selected:text-red-foreground"
       markClass="rounded-md bg-red"
     >
       {(column) => (
         <>
-          <span>
-            {column === "other"
-              ? sayTime("otherDaysShort")
-              : columnText(column, sayTime)}
-          </span>
+          <DayName
+            name={
+              column === "other"
+                ? sayTime("otherDaysShort")
+                : columnText(column, sayTime)
+            }
+            isDay={column !== "other"}
+          />
           <Show when={plan.dayOf(column)}>
             {(day) => (
               <span class="font-mono text-base max-[13rem]:text-sm text-foreground in-aria-selected:text-red-foreground">
@@ -157,6 +160,19 @@ function Days() {
     </FirstTabs>
   );
 }
+
+/** Two letters where large text leaves no room for the English three */
+const DayName = (props: { name: string; isDay: boolean }) => (
+  <Show
+    when={props.isDay && props.name.length > 2}
+    fallback={<span>{props.name}</span>}
+  >
+    <span class="max-[15rem]:sr-only">{props.name}</span>
+    <span aria-hidden="true" class="hidden max-[15rem]:inline">
+      {props.name.slice(0, 2)}
+    </span>
+  </Show>
+);
 
 function Week() {
   const { plan, now } = useApp();

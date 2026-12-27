@@ -53,8 +53,8 @@ describe.each(["de", "en"] as const)("in %s", (language) => {
   );
 });
 
-/** All there grows with the text: a phone of 360 px with text of 150 and 200 percent */
-describe.each([240, 180])(
+/** All there grows with the text: a phone of 360 px with text of 150, 170 and 200 percent */
+describe.each([240, 210, 180])(
   "on a phone with large text, as on %i px",
   (width) => {
     /** What is to be seen of the words, from left to right: with "…" they end at their box */
@@ -62,6 +62,8 @@ describe.each([240, 180])(
       [...place.querySelectorAll("span")]
         .filter((one) => !one.children.length && one.textContent)
         .filter((one) => one.checkVisibility({ visibilityProperty: true }))
+        // For screen readers alone
+        .filter((one) => getComputedStyle(one).clipPath === "none")
         .map((one) => {
           const range = document.createRange();
           range.selectNodeContents(one);
@@ -112,6 +114,26 @@ describe.each([240, 180])(
       for (const [i, { left }] of numbers.entries())
         if (i) expect(left - numbers[i - 1].right).toBeGreaterThan(3);
     });
+
+    it.each(["de", "en"] as const)(
+      "the names of the days stand apart, in %s",
+      async (language) => {
+        await openBar(width, 370);
+        chooseLanguage(language);
+        flush();
+        const name = language === "de" ? "Tag" : "Day";
+        const days = page.getByRole("tablist", { name }).element();
+        const names = wordsIn(days).filter(({ text }) => !/\d/.test(text));
+        expect(names).toHaveLength(6);
+        for (const [i, { left }] of names.entries())
+          if (i) expect(left).toBeGreaterThanOrEqual(names[i - 1].right);
+        const picked = days.querySelector("[aria-selected=true]")!;
+        const ground = picked.getBoundingClientRect();
+        const [word] = wordsIn(picked);
+        expect(word.left).toBeGreaterThanOrEqual(ground.left);
+        expect(word.right).toBeLessThanOrEqual(ground.right);
+      },
+    );
 
     it("“Sonst.” is no wider than its box", async () => {
       const app = await openBar(width, 370);
