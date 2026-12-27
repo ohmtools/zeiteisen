@@ -251,6 +251,24 @@ describe("in a window of another size", () => {
     },
   );
 
+  it.each([
+    ["two apps beside each other become one", [507, 834], [1194, 834]],
+    ["a small tablet is turned", [744, 1133], [1133, 744]],
+  ] as const)(
+    "%s: the line of the caret stays in sight, though the letters get smaller",
+    async (_, from, to) => {
+      const notes = await openNotes(LONG, { size: from });
+      writeAt(notes, LONG.indexOf("Zeile 150") + 3);
+      const line = parseFloat(getComputedStyle(area()).lineHeight);
+      area().scrollTop = 8 + 150 * line - 200;
+      expect(isCaretSeen()).toBe(true);
+      await frames();
+      await page.viewport(to[0], to[1]);
+      await frames();
+      await expect.poll(isCaretSeen).toBe(true);
+    },
+  );
+
   it("the place somebody has scrolled to stays, away from the caret", async () => {
     const notes = await openNotes(LONG);
     writeAt(notes, LONG.length);
