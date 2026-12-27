@@ -117,3 +117,21 @@ it.each([
   const { names } = read(lines, [60, 80, 100, 111, 140]);
   expect(names).toEqual([whole, "Optik"]);
 });
+
+it("the sum of the whole degree is no module that lacks its number", () => {
+  const [title, header, row] = tableOf(
+    "3.1 Katalog",
+    [],
+    [["1", "Optik", "5"]],
+  );
+  const sum: Line = [
+    [300, "Gesamtes"],
+    [345, "Studium"],
+    [404, "149"],
+    [441, "210"],
+  ];
+  expect(read([title, header, row, sum])).toEqual({
+    names: ["Optik"],
+    isAsked: false,
+  });
+});

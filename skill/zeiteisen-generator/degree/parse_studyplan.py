@@ -75,7 +75,7 @@ SLOT_RE = re.compile(r"wahlpflicht|\bFWPM\b|\bAWPM\b", re.IGNORECASE)
 STOP_RE = re.compile(r"^(\d+\)|Fußnote|Lesehilfe|Legende)", re.IGNORECASE)
 SECTION_RE = re.compile(r"^\d+(\.\d+)+$")
 SUM_RE = re.compile(r"summen?(?![a-zäöüß])", re.IGNORECASE)  # not "Summer"
-TOTAL_RE = re.compile(r"((ins)?gesamt|\w*summen?)(?![a-zäöüß])|Σ", re.IGNORECASE)
+TOTAL_RE = re.compile(r"(?<!\w)((ins)?gesamt|gesamte[srnm]? studi\w+|\w*summen?)(?![a-zäöüß])|Σ", re.IGNORECASE)
 # "Beispiel-" / "und Musterkunde": the hyphen is part of the name, a space follows
 JOIN_WORDS = ("und", "u.", "oder", "bzw.", "sowie", "&")
 DASHES = ("-", "--", "–")
@@ -591,7 +591,7 @@ def main():
             text = " ".join(w["t"] for w in name)
             if ident is None:
                 if lp is not None:
-                    if name and is_cell(line, hd) and not any(TOTAL_RE.match(w["t"]) for w in line):
+                    if name and is_cell(line, hd) and not TOTAL_RE.search(" ".join(w["t"] for w in line)):
                         issues.append(
                             f"p.{page}: a row with {lp:g} LP has no identifier with a digit: "
                             f"{wrapped['text']!r}; read the page and add it by hand"
