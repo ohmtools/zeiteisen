@@ -241,3 +241,19 @@ it("a refused change of a profile stays when another tab only opens another one"
   createRoot(() => createStored(NOTES)).change(() => "Sheet 4");
   expect(stored()).toMatchObject({ names: ["A", "B", "New"], open: "New" });
 });
+
+it("a choice that was refused is not stored under the name that another tab has changed since", () => {
+  store([planOf("A"), planOf("B")], "A");
+  const profiles = start();
+  const { setItem } = Storage.prototype;
+  const full = vi.spyOn(Storage.prototype, "setItem");
+  full.mockImplementation(() => {
+    throw new Error("full");
+  });
+  profiles.choose("B");
+  full.mockImplementation(setItem);
+  asAnotherTab([planOf("A"), planOf("New")]);
+  expect(shown(profiles).open).toBe("New");
+  createRoot(() => createStored(NOTES)).change(() => "Sheet 3");
+  expect(stored().names).toContain(stored().open);
+});

@@ -22,7 +22,7 @@ import { ACTIVE, PROFILES } from "~/lib/storage-first";
 import header from "~/lib/texts/header.json";
 
 import { textsOf } from "./language";
-import { changeTogether, createStored } from "./stored";
+import { changeTogether, createStored, heldText } from "./stored";
 
 const text = textsOf(header);
 
@@ -75,6 +75,9 @@ export function createProfiles(): Profiles {
   const stored = createStored(PROFILES, (before, found) => {
     const now = adopted(held(before), withFirst(found));
     show(now.open);
+    // A name that the browser refused would be stored later although no profile has it any more.
+    if (heldText(ACTIVE.key) !== readText(ACTIVE.key))
+      active.change(() => now.open);
     return found.length ? now.profiles : found;
   });
 
