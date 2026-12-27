@@ -100,6 +100,54 @@ describe("the line that is written stays where it is", () => {
     expect(Math.abs(middleOf(word) - y)).toBeLessThan(12);
   });
 
+  it("once it is read again, also if it begins above what is seen", async () => {
+    const words = Array.from({ length: 150 }, (_, i) => `Wort ${i}`).join(", ");
+    const text = [TASKS, words, TASKS].join("\n");
+    const notes = await openNotes(text);
+    const place = text.indexOf("Wort 100,");
+    writeAt(notes, place);
+    area().scrollTop += rowOf(place) - area().getBoundingClientRect().top - 30;
+    const y = rowOf(place);
+    area().blur();
+    flush();
+    const texts = document.createTreeWalker(
+      face().children[60],
+      NodeFilter.SHOW_TEXT,
+    );
+    const line = texts.nextNode()!;
+    const word = new Range();
+    word.setStart(line, words.indexOf("Wort 100,"));
+    word.setEnd(line, words.indexOf("Wort 100,") + 1);
+    const { top, bottom } = word.getBoundingClientRect();
+    expect(Math.abs((top + bottom) / 2 - y)).toBeLessThan(12);
+  });
+
+  it("from a press right before a link whose address takes several rows", async () => {
+    const address = `https://example.org/${"a1b2c3d4".repeat(25)}`;
+    const text = Array.from(
+      { length: 60 },
+      (_, i) => `vor ${i} [Plan](${address})`,
+    ).join("\n");
+    await openNotes(text);
+    const word = page.getByText("vor 57").element();
+    face().scrollTop = face().scrollHeight;
+    const y = middleOf(word);
+    const clientX = word.getBoundingClientRect().right - 1;
+    word.dispatchEvent(
+      new MouseEvent("click", {
+        bubbles: true,
+        detail: 1,
+        clientX,
+        clientY: y,
+      }),
+    );
+    flush();
+    const place = text.indexOf("vor 57");
+    expect(area().selectionEnd).toBe(place + "vor 57 ".length);
+    // The caret may stand at the end of this row or at the start of the next one.
+    expect(Math.abs(rowOf(place) - y)).toBeLessThan(30);
+  });
+
   it("the end of the notes is in sight as writing begins there, also above a phone's keyboard", async () => {
     const notes = await openNotes(LONG, { size: PHONE });
     notes.ask({ kind: "write" });

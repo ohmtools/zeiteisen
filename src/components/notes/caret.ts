@@ -26,14 +26,12 @@ function lineOf(area: HTMLTextAreaElement, place: number, width: number) {
   const { value } = area;
   const { lineHeight, paddingLeft, paddingRight, paddingTop } =
     getComputedStyle(area);
-  // The word goes along: too long for a line, it stands in the next one as a whole.
-  const [word] = /^\S*/.exec(value.slice(place, place + 200))!;
-  const text = value.slice(0, place) + word;
+  // The word goes along: too long for a row, it stands in the next one. Without one something has to be measured.
+  const word = /^\S+/.exec(value.slice(place, place + 200))?.[0] ?? "\u200b";
   const until = document.createElement("div");
   until.className = area.className;
-  // Else a last line that is empty would not count.
-  until.textContent =
-    text === "" || text.endsWith("\n") ? `${text}\u200b` : text;
+  const text = new Text(value.slice(0, place) + word);
+  until.append(text);
   Object.assign(until.style, {
     position: "absolute",
     visibility: "hidden",
@@ -43,10 +41,18 @@ function lineOf(area: HTMLTextAreaElement, place: number, width: number) {
     width: `${width - parseFloat(paddingLeft) - parseFloat(paddingRight)}px`,
   });
   area.after(until);
-  const bottom = until.scrollHeight;
+  // The row of the caret itself: a word longer than that goes on below it.
+  const letter = new Range();
+  letter.setStart(text, place);
+  letter.setEnd(text, place + 1);
+  const box = letter.getBoundingClientRect();
+  const middle =
+    (box.top + box.bottom) / 2 -
+    until.getBoundingClientRect().top -
+    until.clientTop;
   until.remove();
-  const top = bottom - parseFloat(lineHeight) - 2 * parseFloat(paddingTop);
-  return { top, bottom, middle: (top + bottom) / 2 };
+  const half = parseFloat(lineHeight) / 2 + parseFloat(paddingTop);
+  return { top: middle - half, bottom: middle + half, middle };
 }
 
 /** Whether the line of the caret was to be seen */
@@ -78,14 +84,23 @@ export function showCaretAt(area: HTMLTextAreaElement, y: number) {
     area.scrollTop += away;
 }
 
-/** The line of the text with the caret, and how far below the upper edge its middle lies: unless all or none of it is seen */
-export function writtenLine(area: HTMLTextAreaElement) {
+/** The line of the text with the caret, and how far below the upper edge of the sight the middle of its first row lies */
+export interface Written {
+  line: number;
+  below: number;
+}
+
+/** Unless all or none of it is seen */
+export function writtenLine(area: HTMLTextAreaElement): Written | undefined {
   if (isAllSeen(area)) return;
   const { value, selectionEnd, clientWidth, clientHeight, scrollTop } = area;
   const before = value.slice(0, selectionEnd).split("\n");
   const from = selectionEnd - before.at(-1)!.length;
-  const below = lineOf(area, from, clientWidth).middle - scrollTop;
-  return below > 0 && below < clientHeight
+  const belowEdge = (place: number) =>
+    lineOf(area, place, clientWidth).middle - scrollTop;
+  const isSeen = (below: number) => below > 0 && below < clientHeight;
+  const below = belowEdge(from);
+  return isSeen(below) || isSeen(belowEdge(selectionEnd))
     ? { line: before.length - 1, below }
     : undefined;
 }
