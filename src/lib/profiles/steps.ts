@@ -2,13 +2,15 @@ import { withoutMemory } from "~/lib/groups/memory";
 import { sameName } from "~/lib/model/names";
 import { allNumbered } from "~/lib/model/naming";
 import type { Profile, Timetable } from "~/lib/model/profile";
-import { noteOrder, putBack } from "~/lib/put-back";
+import { followList, putBack, renameList } from "~/lib/put-back";
 import {
   type Change,
   emptyProfile,
   type Held,
   openIn,
+  PROFILES,
   type Step,
+  timetablesOf,
 } from "./held";
 import { timetableIn, withTimetable } from "./timetables";
 
@@ -42,6 +44,7 @@ export const renamed =
     const profile = profiles.find(({ name }) => name === from);
     const others = profiles.filter((one) => one !== profile);
     if (!profile || profile.isLocked || !isFree(to, others)) return;
+    if (from !== to) renameList(timetablesOf(from), timetablesOf(to));
     return {
       profiles: profiles.map((one) =>
         one === profile ? { ...profile, name: to } : one,
@@ -58,9 +61,6 @@ function standIn(name: string) {
   return profile;
 }
 
-const PROFILES = "profiles";
-const timetablesOf = ({ name }: Profile) => `timetables of ${name}`;
-
 /** `empty`: the name of the one that stands in for the last */
 export const deleted =
   (name: string, empty: string): Step =>
@@ -68,7 +68,7 @@ export const deleted =
     const profile = profiles.find((one) => one.name === name);
     if (!profile || profile.isLocked) return;
     const others = profiles.filter((one) => one !== profile);
-    noteOrder(PROFILES, profiles);
+    followList(PROFILES, profiles, others);
     const left = others.length ? others : [standIn(empty)];
     return { profiles: left, open: open === name ? left[0].name : open };
   };
@@ -80,6 +80,7 @@ export const undeleted =
     const former = before.profiles.find((one) => one.name === name)!;
     const others = now.profiles.filter((one) => !standIns.has(one));
     if (!isFree(name, others)) return;
+    followList(PROFILES, now.profiles, others);
     // Whatever opened by itself in its stead is still open.
     const isStill =
       now.open === after.open && now.profiles[0].name === after.open;
@@ -102,7 +103,7 @@ export const timetableRemoved =
   (profile) => {
     const timetables = profile.timetables.filter((one) => one.name !== name);
     if (timetables.length === profile.timetables.length) return profile;
-    noteOrder(timetablesOf(profile), profile.timetables);
+    followList(timetablesOf(profile.name), profile.timetables, timetables);
     return { ...profile, timetables };
   };
 
@@ -113,7 +114,7 @@ export const timetableReturned =
     const former = timetableIn(before, name);
     if (!former || !isFree(name, profile.timetables)) return profile;
     const timetables = putBack(
-      timetablesOf(profile),
+      timetablesOf(profile.name),
       profile.timetables,
       former,
       before.timetables,
