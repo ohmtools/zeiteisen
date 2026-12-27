@@ -1,7 +1,3 @@
-import { flush } from "solid-js";
-import { expect, onTestFinished } from "vitest";
-import type { Locator } from "vitest/browser";
-
 import { renderApp } from "~/components/testing";
 import type { CatalogMode } from "~/lib/model/catalog";
 import type { Profile } from "~/lib/model/profile";
@@ -43,18 +39,4 @@ export function seenBy<Seen>(read: () => Seen) {
       return [...seen];
     },
   };
-}
-
-/** The second time while what it is in moves out, which it does here alone: tests go without motion. */
-export function pressTwice(pressed: Locator) {
-  const motion = document.createElement("style");
-  motion.textContent =
-    "[data-popup] { transition-property: opacity !important }";
-  document.head.append(motion);
-  onTestFinished(() => motion.remove());
-  const button = pressed.element() as HTMLButtonElement;
-  button.click();
-  flush();
-  expect(button.isConnected).toBe(true);
-  button.click();
 }

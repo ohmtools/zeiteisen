@@ -54,7 +54,6 @@ export function LessonDialog(props: {
 
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
-    if (!props.isOpen) return;
     const { lesson } = form.check();
     if (!lesson) {
       form.refuse();
@@ -79,7 +78,6 @@ export function LessonDialog(props: {
   };
 
   const remove = (found: Found) => {
-    if (!props.isOpen) return;
     const done = profiles.apply(changed(profile, lessonRemoved(found)));
     if (!done) return open.hide();
     closePopup(open, () => onStored?.());
