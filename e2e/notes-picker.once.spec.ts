@@ -246,3 +246,13 @@ test.describe("on a tablet", () => {
     await expectHigh(notes.insertIn(notes.link), "insert the link");
   });
 });
+
+test("the choice of a class says that a date can be typed, too", async ({
+  notes,
+}) => {
+  await notes.open();
+  await notes.app.press(notes.app.button("Termin", notes.bar));
+  await expect(
+    notes.picker.getByText("Datum dazutippen, z. B. „ma3 9.11“"),
+  ).toBeVisible();
+});

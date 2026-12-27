@@ -127,6 +127,10 @@
     "de": "Im Stundenplan sind noch keine Termine.",
     "en": "The timetable has no classes yet."
   },
+  "addDateHint": {
+    "de": "Datum dazutippen, z. B. „ma3 9.11“",
+    "en": "Add a date, e.g. “ma3 9.11”"
+  },
   "moreDates": {
     "de": "Weitere Termine von {{ name }}",
     "en": "More dates of {{ name }}"

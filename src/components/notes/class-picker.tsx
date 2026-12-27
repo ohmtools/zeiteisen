@@ -120,6 +120,9 @@ export function ClassPicker(props: { writer: Writer }) {
                 )}
               </For>
             </ul>
+            <Show when={offers.length > 0}>
+              <p class="text-xs text-muted-foreground">{text("addDateHint")}</p>
+            </Show>
           </>
         }
       >
