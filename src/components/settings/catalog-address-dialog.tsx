@@ -83,7 +83,7 @@ export function CatalogAddressDialog(props: PopupProps<"catalogAddress">) {
             value={typed()}
             onValueChange={setTyped}
           />
-          <FieldError role="alert" class="text-xs">
+          <FieldError class="text-xs">
             {text("catalogAddressInvalid")}
           </FieldError>
         </Field>

@@ -77,7 +77,7 @@ export function LinkFields(props: { writer: Writer }) {
           placeholder="https://"
           class={FIELD}
         />
-        <FieldError role="alert" class="text-xs">
+        <FieldError class="text-xs">
           {isRefused() && text("linkAddressInvalid")}
         </FieldError>
       </Field>

@@ -129,7 +129,7 @@ export function CalendarSpanDialog(props: PopupProps<"calendarSpan">) {
             value={period().to}
             onValueChange={(to) => setPeriod((now) => ({ ...now, to }))}
           />
-          <FieldError role="alert" class="text-xs">
+          <FieldError class="text-xs">
             {problem() === "endBeforeStart"
               ? text("calendarSpanInvalid")
               : undefined}

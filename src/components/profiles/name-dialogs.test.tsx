@@ -1,5 +1,5 @@
 import { flush } from "solid-js";
-import { beforeEach, expect, it } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import "~/components/late-parts.testing";
@@ -47,8 +47,22 @@ it("why a name is refused is spoken", async () => {
   app.open.show(POPUPS[0]!);
   await dialog.getByLabelText("Name").fill("Plan B");
   await expect
-    .element(dialog.getByRole("alert"))
-    .toHaveTextContent("Es gibt schon ein Profil mit diesem Namen.");
+    .element(dialog.getByLabelText("Name"))
+    .toHaveAccessibleDescription("Es gibt schon ein Profil mit diesem Namen.");
+});
+
+it("why a name is refused is spoken once", async () => {
+  const app = renderApp({ profiles: PROFILES }, ProfilePopups);
+  app.open.show(POPUPS[0]!);
+  await dialog.getByLabelText("Name").fill("Plan B");
+  const spoken = () =>
+    [...document.querySelectorAll("[aria-live], [role=alert]")].filter(
+      ({ textContent }) => textContent.includes("Es gibt schon"),
+    );
+  await vi.waitFor(() => expect(spoken()).not.toEqual([]));
+  // The fields' own voice waits a moment before it speaks
+  await new Promise((done) => setTimeout(done, 1000));
+  expect(spoken()).toHaveLength(1);
 });
 
 const FILLED = [profile("Plan A", [timetable("T", [lesson("MA3")])])];

@@ -225,7 +225,7 @@ export function ImportDialog(props: PopupProps<"import">) {
                     </FieldDescription>
                   )}
                 </Show>
-                <FieldError role="alert" class="text-xs">
+                <FieldError class="text-xs">
                   {sayModel("noLinkNorProfileFile")}
                 </FieldError>
               </Field>

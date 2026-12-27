@@ -165,11 +165,11 @@ test.describe("a web link", () => {
     await address.fill("javascript:alert(1)");
     await expect(notes.link.getByText(reason)).toHaveCount(0);
     await address.press("Enter");
-    await expect(notes.link.getByRole("alert")).toHaveText(reason);
+    await expect(notes.link.getByText(reason)).toBeVisible();
     await expect(address).toHaveAccessibleDescription(reason);
     await expect(notes.insertIn(notes.link)).toBeDisabled();
     await address.fill("https://example.org");
-    await expect(notes.link.getByRole("alert")).toHaveCount(0);
+    await expect(notes.link.getByText(reason)).toHaveCount(0);
     await app.press(notes.insertIn(notes.link));
     await notes.expectStored("https://example.org/ ");
   });

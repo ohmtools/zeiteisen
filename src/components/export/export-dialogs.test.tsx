@@ -40,8 +40,8 @@ it("a period that ends before it begins is spoken", async () => {
   start().open.show({ kind: "calendarSpan", about: { profile: "Plan A" } });
   await dialog.getByLabelText("Ende").fill("2020-01-01");
   await expect
-    .element(dialog.getByRole("alert"))
-    .toHaveTextContent("Das Ende liegt vor dem Beginn.");
+    .element(dialog.getByLabelText("Ende"))
+    .toHaveAccessibleDescription("Das Ende liegt vor dem Beginn.");
 });
 
 it("with text at 125 % on a phone both days of the period can be read with their years", async () => {

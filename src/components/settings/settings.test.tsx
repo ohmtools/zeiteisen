@@ -69,8 +69,8 @@ it("an address of a catalog that could be stored once and does not do any more i
   await expect.element(field).toHaveValue(address);
   await expect.element(field).toHaveAttribute("aria-invalid", "true");
   await expect
-    .element(dialog("Katalog-URL").getByRole("alert"))
-    .toHaveTextContent(
+    .element(field)
+    .toHaveAccessibleDescription(
       "Gib eine vollständige Adresse ein, die mit https:// beginnt, ohne „?“, „#“ und Zugangsdaten. http:// geht nur für diesen Computer (localhost oder 127.0.0.1).",
     );
 });
@@ -142,8 +142,8 @@ it("a name that does not do for a degree program is spoken", async () => {
   const names = dialog("Namen deiner Studiengänge");
   await names.getByRole("textbox").fill("a/b");
   await expect
-    .element(names.getByRole("alert"))
-    .toHaveTextContent(
+    .element(names.getByRole("textbox"))
+    .toHaveAccessibleDescription(
       'Namen dürfen < > : " / \\ | ? * nicht enthalten: Sie werden zu Dateinamen.',
     );
 });

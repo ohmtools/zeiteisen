@@ -78,15 +78,15 @@ it("a refused profile file is said at its button, the link stays as good as it w
   await expect.element(dialog.getByRole("alert")).not.toBeInTheDocument();
   await dialog.getByRole("button", { name: "Weiter" }).click();
   await expect.element(link).toHaveAttribute("aria-invalid", "true");
-  await expect.element(dialog.getByRole("alert")).toHaveTextContent(REFUSED);
+  await expect.element(link).toHaveAccessibleDescription(REFUSED);
 });
 
 it("a name that is taken is spoken", async () => {
   await open();
   await dialog.getByRole("textbox").fill("vorher");
   await expect
-    .element(dialog.getByRole("alert"))
-    .toHaveTextContent("Es gibt schon ein Profil mit diesem Namen.");
+    .element(dialog.getByRole("textbox"))
+    .toHaveAccessibleDescription("Es gibt schon ein Profil mit diesem Namen.");
 });
 
 it("a refused timetable file says what is wrong with it", async () => {

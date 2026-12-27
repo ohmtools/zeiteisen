@@ -22,6 +22,6 @@ export const NameField = (props: {
       value={props.value}
       onValueChange={props.onInput}
     />
-    <FieldError role="alert">{props.message}</FieldError>
+    <FieldError>{props.message}</FieldError>
   </Field>
 );
