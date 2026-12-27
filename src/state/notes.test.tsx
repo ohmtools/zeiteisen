@@ -236,9 +236,12 @@ it("where a link leads is asked again on another day, with other classes", () =>
 
 it("a file that the browser refuses to store in place of the notes is not told as loaded", () => {
   const { notes } = start("eins");
-  refuse(NOTES.key);
+  const refusal = refuse(NOTES.key);
   notes.replace("zwei", "notizen.txt");
+  flush();
   expect(notes.text()).toBe("zwei");
   expect(stored()).toBe("eins");
   expect(toast.success).not.toHaveBeenCalled();
+  refusal.mockRestore();
+  notes.change((now) => `${now}!`);
 });
