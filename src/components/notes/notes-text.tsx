@@ -20,17 +20,19 @@ import notes from "~/lib/texts/notes.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
+import { copiedText } from "./copied";
+import { placeOfPress } from "./pressed";
+import { createLines, Lines } from "./reading-view";
 import {
   isCaretIn,
+  putRow,
+  rowInView,
   showCaret,
   type Sight,
   sightOf,
   type Written,
   writtenPlace,
-} from "./caret";
-import { copiedText } from "./copied";
-import { placeOfPress, rowOf } from "./pressed";
-import { createLines, Lines } from "./reading-view";
+} from "./rows";
 import type { Writer } from "./writer";
 
 const text = textsOf({ ...notes, ...header });
@@ -84,20 +86,11 @@ export function NotesText(props: { writer: Writer }) {
   let awaited: (Written & { top: number }) | undefined;
   /** Links take fewer rows here: the same `scrollTop` may be another line. */
   function keepPlace(written: Written) {
-    const line = view.children[written.line];
-    if (!line) {
-      view.scrollTop = view.scrollHeight;
-      awaited = { ...written, top: view.scrollTop };
-      return;
-    }
+    const row = rowInView(view, untrack(lines), written);
     awaited = undefined;
-    const row = parseFloat(getComputedStyle(view).lineHeight);
-    const middle =
-      rowOf(line, untrack(lines)[written.line], written.at) -
-      view.getBoundingClientRect().top -
-      view.clientTop;
-    if (Math.abs(middle - written.below) > row / 2)
-      view.scrollTop += middle - written.below;
+    if (row !== undefined) return putRow(view, row, written.below);
+    view.scrollTop = view.scrollHeight;
+    awaited = { ...written, top: view.scrollTop };
   }
   createEffect(lines, () => {
     // Whoever has scrolled since stays there.

@@ -19,13 +19,18 @@ import {
 } from "~/lib/notes/moves";
 import { useApp } from "~/state/app";
 import { useLater } from "~/state/later";
-import { isCaretIn, markedIn, showCaret, showCaretAt, sightOf } from "./caret";
+import { isCaretIn, showCaret, showCaretAt, sightOf } from "./rows";
 import { closePopup } from "~/components/closing";
 
 export type InsertPopup = "notesLink" | "notesClass";
 
 /** WebKit takes a step for undone also if the page has refused it, and nothing tells: "redo" may be enabled anyway. */
 const COUNTS_REFUSED = navigator.vendor.startsWith("Apple");
+
+const markedIn = ({
+  selectionStart: from,
+  selectionEnd: to,
+}: HTMLTextAreaElement): Range => ({ from, to });
 
 /** What the text area and the bar share: who has the caret, and where an insert goes to */
 export function createWriter() {
@@ -187,7 +192,7 @@ export function createWriter() {
     },
     openPopup,
     closePopup() {
-      if (leadsBack) closeInto(() => area.focus({ preventScroll: true }));
+      if (leadsBack) closeInto(focus);
       else open.hide();
     },
     /** The words that a web link takes the place of */
