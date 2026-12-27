@@ -31,7 +31,7 @@ test("without notes there is a field that says what to do, and nothing to downlo
     "placeholder",
     "Notizen hier eingeben…",
   );
-  await expect(notes.text).toHaveAttribute("aria-keyshortcuts", "n");
+  await expect(notes.text).toHaveAttribute("aria-keyshortcuts", /^n( |$)/);
   await expect(
     page.getByText(
       "Nur auf diesem Gerät, nie in einem Link oder einer Profildatei.",
@@ -236,7 +236,10 @@ test.describe("files", () => {
     await notes.open(text);
     expect(
       await app.download(app.button("Notizen als Textdatei herunterladen")),
-    ).toEqual({ name: "zeiteisen-notizen-2026-10-21.txt", text });
+    ).toEqual({
+      name: "zeiteisen-notizen-2026-10-21.txt",
+      text,
+    });
   });
 
   test("an upload takes the place of the notes and can be undone", async ({
@@ -653,7 +656,7 @@ test.describe("a class and its notes", () => {
     await expect(app.dialog).toContainText("In den Notizen");
     await expect(linesIn(notes)).toHaveCount(2);
     await expect(linesIn(notes).first()).toHaveAccessibleName(
-      /^Blatt 3, mit MA3 Ue 2\.1 ?Übungen ?Zur Notiz$/,
+      /^Erledigt Blatt 3, mit MA3 Ue 2\.1 ?Übungen ?Zur Notiz$/,
     );
     await expect(linesIn(notes).last()).toHaveAccessibleName(
       /^lesen ?Übungen ?Zur Notiz$/,
@@ -844,4 +847,37 @@ test.describe("with the colours of a contrast theme", () => {
       .poll(async () => (await page.screenshot({ clip })).equals(before))
       .toBe(false);
   });
+});
+
+test("the details of a class say which of the tasks that mention it is done, not only by a line through it", async ({
+  app,
+  notes,
+}) => {
+  await notes.open("- [ ] Blatt @[MA3 SU]\n- [x] Blatt @[MA3 SU]");
+  await app.block("MA3 SU").click();
+  const lines = app.dialog.getByRole("listitem");
+  await expect(lines).toHaveText([/^Blatt/, /^Blatt/]);
+  const [open, done] = await Promise.all(
+    [0, 1].map((i) => lines.nth(i).ariaSnapshot()),
+  );
+  expect(done).not.toBe(open);
+});
+
+test("a link that shows a class leads the focus there, too, for whoever does not see its light", async ({
+  app,
+  notes,
+}) => {
+  await notes.open("Protokoll @[PHY Pr 2.1]");
+  await notes.chip("PHY Pr 2.1 jeder Termin").press("Enter");
+  await expect(app.block("PHY Pr")).toBeFocused();
+});
+
+test("a heading in the notes is one to a screen reader, too, which can jump to it", async ({
+  notes,
+}) => {
+  await notes.open("# Klausuren\nLernen");
+  await notes.isRead();
+  await expect(
+    notes.app.page.getByRole("heading", { name: "Klausuren" }),
+  ).toHaveCount(1);
 });

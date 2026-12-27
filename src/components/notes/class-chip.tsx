@@ -1,10 +1,12 @@
 import { CircleSlash, Repeat, Unlink } from "@lucide/solid";
-import { createMemo, Show } from "solid-js";
+import { createMemo, flush, Show } from "solid-js";
 
+import { elementOf } from "~/components/grid/focus";
 import { KIND_COLOURS } from "~/components/grid/kind-colours";
 import { colourOf } from "~/lib/grid/texts";
 import type { ClassPiece } from "~/lib/notes/read";
 import { chipOf, noticeOf } from "~/lib/notes/say";
+import { focusQuietly } from "~/lib/ohmtools/last-used";
 import notes from "~/lib/texts/notes.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
@@ -21,7 +23,7 @@ const LOOKS = {
 };
 
 export function ClassChip(props: { piece: ClassPiece; at: Spot }) {
-  const { open } = useApp();
+  const { open, lit } = useApp();
   const { notes } = useLater();
   const link = () => props.piece.link;
   const lead = createMemo(() => notes.leadOf(link()));
@@ -62,8 +64,13 @@ export function ClassChip(props: { piece: ClassPiece; at: Spot }) {
       title={title()}
       onClick={(event) => {
         const now = lead();
-        if (now.kind === "found") notes.show(link(), now);
-        else
+        if (now.kind === "found") {
+          notes.show(link(), now);
+          flush();
+          // Whoever does not see the light is led there, too.
+          const block = elementOf(lit());
+          if (block) focusQuietly(block);
+        } else
           open.show({
             kind: "notesNotice",
             text: notes.text(),

@@ -77,6 +77,8 @@ function LineView(props: { line: Line; at: number; isLit: boolean }) {
     notes.changeLine(notes.text(), props.at, (text) => ticked(text, box));
   return (
     <div
+      role={props.line.isHeading ? "heading" : undefined}
+      aria-level={props.line.isHeading ? 3 : undefined}
       class={[
         "min-h-lh rounded-sm transition-colors duration-500",
         {
