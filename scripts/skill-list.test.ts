@@ -1,0 +1,87 @@
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { expect, it } from "vitest";
+
+import { temporaryFolder, writeFiles } from "./testing";
+
+const SCRIPT = path.resolve(
+  import.meta.dirname,
+  "../skill/zeiteisen-generator/degree/parse_list.py",
+);
+
+/** The words of a line, each at its place on the page: [left, text] for each column */
+const lineOf = (top: number, columns: [number, string][]) =>
+  columns
+    .flatMap(([left, text]) => {
+      let x = left;
+      return text.split(" ").map((word) => {
+        const right = x + 5 * word.length;
+        const box = `xMin="${x}" yMin="${top}" xMax="${right}" yMax="${top + 10}"`;
+        x = right + 2.7;
+        return `<word ${box}>${word}</word>`;
+      });
+    })
+    .join("");
+
+/** The names that the skill reads from a faculty's list; a name of two lines stands in two. */
+function namesOf(rows: [code: string, ...name: string[]][]) {
+  const folder = temporaryFolder();
+  const table = [["Fachkürzel", "Fach"], ...rows].flatMap(
+    ([code, ...lines], row) =>
+      lines.map((text, line) => ({
+        top: 70 + 30 * row + 11 * line,
+        code: line ? "" : code,
+        type: line ? "" : row ? "SU" : "Typ",
+        text,
+      })),
+  );
+  const words = table.map(({ top, code, type, text }) =>
+    lineOf(top, [
+      ...(code ? ([[50, code]] as [number, string][]) : []),
+      ...(type ? ([[150, type]] as [number, string][]) : []),
+      [200, text],
+    ]),
+  );
+  const layout = table.map(
+    ({ code, type, text }) => code.padEnd(20) + type.padEnd(10) + text,
+  );
+  writeFiles(folder, {
+    // Stands in for the program of poppler, which not every machine has.
+    "bin/pdftotext": `#!/bin/sh\ncase "$*" in *-layout*) cat "${folder}/layout" ;; *) cat "${folder}/words" ;; esac\n`,
+    words: `<doc><page>${words.join("")}</page></doc>`,
+    layout: layout.join("\n"),
+  });
+  fs.chmodSync(path.join(folder, "bin/pdftotext"), 0o755);
+  const { stderr } = spawnSync(
+    "python3",
+    ["-B", SCRIPT, "list.pdf", "--outdir", folder],
+    {
+      encoding: "utf8",
+      env: { ...process.env, PATH: `${folder}/bin:${process.env.PATH}` },
+    },
+  );
+  expect(stderr).toBe("");
+  const { entries } = JSON.parse(
+    fs.readFileSync(path.join(folder, "list_faculty.json"), "utf8"),
+  );
+  return entries.map(({ de }: { de: string }) => de);
+}
+
+it("a word divided at the end of a line in a faculty's list is one word again", () => {
+  expect(
+    namesOf([
+      ["MOD1", "Statik"],
+      ["MOD2", "Beispiel-", "Fach"],
+      ["MOD3", "Beispiel-", "und Musterkunde"],
+      ["MOD4", "Grundlagen der Muster-", "technik"],
+      ["MOD5", "ABC-", "gestützte Musterkunde"],
+    ]),
+  ).toEqual([
+    "Statik",
+    "Beispiel-Fach",
+    "Beispiel- und Musterkunde",
+    "Grundlagen der Mustertechnik",
+    "ABC-gestützte Musterkunde",
+  ]);
+});

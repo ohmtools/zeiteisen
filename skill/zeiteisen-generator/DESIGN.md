@@ -170,6 +170,11 @@ deciding when to ask).
 
 ## 10. Change log
 
+- `parse_list.py`: a word divided at the end of a line loses its hyphen
+  (`Muster-` / `technik`), by the same function as in `parse_studyplan.py`. The
+  hyphen stood in the app's subject name. In both it stays after a capital or a
+  digit (`ABC-` / `gestützt`), and a dash with a space before it stays a dash.
+
 - `handbook_digest.py` keeps a line that starts with `Voraussetzung für`: in a
   narrow label column `Voraussetzung für die Vergabe von Leistungspunkten`
   wraps, and the line dropped with its value was often the exam form.

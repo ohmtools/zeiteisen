@@ -130,6 +130,11 @@ List rules (already decided, don't ask):
   name and the dropped code or type word goes too (`MOD3 - Beispielfach`,
   `Beispielfach: Übung` = `Beispielfach`). Type words in the middle stay
   (`Beispielfach Praktikum Nachzügler`).
+- A name divided at a `-` at the end of a line is joined without a space, and
+  between two small letters without the hyphen, too (`Beispiel-` / `Fach` =
+  `Beispiel-Fach`, `ABC-` / `gestützt` = `ABC-gestützt`, but `Muster-` /
+  `technik` = `Mustertechnik`), but not before `und`, `oder` or the like
+  (`Beispiel-` / `und Musterkunde` = `Beispiel- und Musterkunde`).
 - Pick the name per code: if all cleaned names agree, use it; otherwise the
   name of the one row whose `Typ` contains `SU`.
 - A name that starts with a different code (`mMOD5/2` named `mMOD5/2B

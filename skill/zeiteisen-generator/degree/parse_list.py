@@ -44,7 +44,7 @@ from statistics import median
 from xml.etree import ElementTree as ET
 
 sys.dont_write_bytecode = True  # no cache file in the skill's folder
-from parse_studyplan import lines_above  # noqa: E402
+from parse_studyplan import JOIN_WORDS, join_name, lines_above  # noqa: E402
 
 # The endings of an adjective before a course-type word, each with the words it needs before it:
 # "Begleitendes Seminar" stands alone, "begleitender Übung" only after "mit" and the like.
@@ -85,8 +85,6 @@ HEADER = ("Fachkürzel", "Typ", "Fach")
 # never seen still makes a row.
 TYPE = r"[A-ZÄÖÜ][A-Za-zÄÖÜäöü]{0,3}(?:/[A-ZÄÖÜ][A-Za-zÄÖÜäöü]{0,3})*"
 
-# "Beispiel-" / "und Musterkunde": the hyphen is part of the name, a space follows
-JOIN_WORDS = ("und", "u.", "oder", "bzw.", "sowie", "&")
 # no name ends with these: "Beispielfach mit Übung" stays whole
 LINKS = (
     *JOIN_WORDS,
@@ -499,7 +497,7 @@ def main():
             elif x0 < x_name and abs(y0 - current["y"]) < 3 and not current["name"]:
                 current["type"] += text_
             else:
-                # wrapped names: join a line ending in "-" without a space ("Beispiel-" + "Fach")
+                # wrapped names: join a line ending in "-" ("Beispiel-" + "Fach", "Muster-" + "technik")
                 if (
                     current["name"]
                     and current["ly"] is not None
@@ -508,7 +506,7 @@ def main():
                     and current["name"][-1] != "-"  # a dash: "Beispielfach -" / "Praktikum"
                     and text_.lower() not in JOIN_WORDS
                 ):
-                    current["name"][-1] += text_
+                    current["name"][-1] = join_name(current["name"][-1], text_)
                 else:
                     current["name"].append(text_)
                 current["ly"] = y0

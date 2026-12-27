@@ -90,9 +90,11 @@ when to ask), reading the table from the text layer:
   hold a space (`MOD 2` is one code). A line without a code and type continues
   the previous row's name (wrapped names), unless the cells are centred
   vertically: then a name starts above its code (look at the row lines in the
-  image; ask if they don't tell). Join a line ending in `-` without a space,
-  unless the next one starts with `und`, `oder` or the like (`Beispiel-` /
-  `und Musterkunde` = `Beispiel- und Musterkunde`).
+  image; ask if they don't tell). Join a line ending in `-` without a space, and
+  between two small letters without the hyphen, too (`Beispiel-` / `Fach` =
+  `Beispiel-Fach`, but `Muster-` / `technik` = `Mustertechnik`), unless it
+  starts with `und`, `oder` or the like (`Beispiel-` / `und Musterkunde` =
+  `Beispiel- und Musterkunde`).
 - Work through the list in order and in chunks (e.g. one page at a time),
   and keep a running count of rows and codes so nothing is skipped or
   duplicated. Mention the counts in the chat summary.

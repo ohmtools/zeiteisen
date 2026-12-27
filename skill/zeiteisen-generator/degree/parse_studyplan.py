@@ -305,9 +305,10 @@ def caption_kind(line, ident, no_numbers, hd):
 
 
 def join_name(name, text):
-    """A name and its next line."""
-    if name.endswith("-") and text.split()[0].lower() not in JOIN_WORDS:
-        return (name[:-1] if text[0].islower() else name) + text  # hyphenated line break
+    """A name and its next line. A hyphen between two small letters divides a word; it stays in
+    "Beispiel-" / "Fach" and "ABC-" / "gestützt". After a space it is a dash."""
+    if re.search(r"\S-$", name) and text.split()[0].lower() not in JOIN_WORDS:
+        return (name[:-1] if name[-2].islower() and text[0].islower() else name) + text
     return f"{name} {text}".strip()
 
 
