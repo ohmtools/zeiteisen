@@ -116,12 +116,13 @@ function lineWith(detail: Detail, { when }: Lesson, say: SayLate) {
   const start = `${dateWithWeekday(first.day, say)} ${clock(first)}`;
   return joined(
     count > 1 ? say("dateCountFrom", { count, start }) : start,
-    detail > 1
-      ? later
-          .map((date) => `${dateText(date.day, say)} ${clock(date)}`)
-          .join(", ")
-      : "",
     first.room,
+    ...(detail > 1
+      ? later.flatMap((date) => [
+          `${dateText(date.day, say)} ${clock(date)}`,
+          date.room,
+        ])
+      : []),
   );
 }
 

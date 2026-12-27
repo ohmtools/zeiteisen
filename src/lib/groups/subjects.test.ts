@@ -172,3 +172,20 @@ it("two classes that differ only in their end or in later dates read differently
     /^2 Termine ab Sa\., 24\.10\. 08:00–09:30 · 7\.11\. 10:00–11:30/,
   );
 });
+
+it("two classes that differ only in the room of a later date read differently", () => {
+  const inRooms = (...rooms: string[]) =>
+    lesson("X", {
+      when: {
+        rhythm: "I",
+        dates: rooms.flatMap((room, i) => {
+          const days = [`2026-10-${10 + 7 * i}`];
+          const { when } = lesson("X", { days, times: "08:00-09:30", room });
+          return when.rhythm === "I" ? when.dates : [];
+        }),
+      },
+    });
+  const lessons = [inRooms("KA.1", "KA.1"), inRooms("KA.1", "WE.2")];
+  const lines = lessons.map((one) => lineOf(one, sayTime.de, lessons));
+  expect(new Set(lines).size, lines.join("\n")).toBe(2);
+});
