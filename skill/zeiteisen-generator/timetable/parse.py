@@ -397,7 +397,7 @@ def break_beside(y, rows, starts, tol=8):
 
 def parse_title(src):
     parts = src.split(":")
-    if len(parts) < 2:
+    if len(parts) < 2 or any(parts[3:]):
         return None
     entry = {"name": parts[0], "kind": parts[1].split("/")}
     if len(parts) > 2 and parts[2]:

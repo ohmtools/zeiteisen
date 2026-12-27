@@ -138,6 +138,18 @@ it("a timetable's codes and names are read as those of a faculty's list, however
   ).toEqual(["MOD2-NZ:SU", "M\u00FCller", "Stoff", "m\u00B2"]);
 });
 
+it("no part of a class's title is left out without a word", () => {
+  const isAsked = run(
+    `asked = []
+parse.parse_box(sys.argv[1:], asked, "here")
+print(json.dumps(len(asked) > 0))`,
+    "MOD1:SU:2.1:A",
+    "Muster Max",
+    "XY.123",
+  );
+  expect(isAsked).toBe(true);
+});
+
 it("a sign that stands for nothing in a timetable's PDF does not stop the reading", () => {
   const xml = `<doc><page><line>${["\u000F", "Muster", "Ste\u000Fen"]
     .map((text) => `<word xMin="1" yMin="1" xMax="9" yMax="9">${text}</word>`)
@@ -152,4 +164,16 @@ print(json.dumps([line["text"] for line in parse.text_lines("a.pdf")]))`,
   expect(readClass("MOD1:SU", "Muster Ste\uFFFDen", "XY.123").isAsked).toBe(
     true,
   );
+});
+
+it("no part of a class's title is left out without a word", () => {
+  const isAsked = run(
+    `asked = []
+parse.parse_box(sys.argv[1:], asked, "here")
+print(json.dumps(len(asked) > 0))`,
+    "MOD1:SU:2.1:A",
+    "Muster Max",
+    "XY.123",
+  );
+  expect(isAsked).toBe(true);
 });
