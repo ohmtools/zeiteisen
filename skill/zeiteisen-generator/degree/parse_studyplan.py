@@ -46,7 +46,7 @@ What it does (rules: instructions.md in this folder, step 1b):
      deliverable.
 
 `slot` marks placeholder rows for an elective slot (names containing
-"Wahlpflicht", "FWPM", "AWPM"): their LP belong to the slot, never to a
+"Wahlpflicht", "WPM", "FWPM", "WPF"): their LP belong to the slot, never to a
 single catalogue module. `parent` / `parts` link parts (`15a`, `MOD2/1`) to
 their whole module; a parent's `lp` is the sum of its parts when the plan
 gives no own value ("derived": true).
@@ -71,7 +71,7 @@ ID_RE = re.compile(r"^[A-Za-z]{0,8}-?\d+[A-Za-z]?(?:[/.]\d+[A-Za-z]?)?$")
 NAMED_ID_RE = re.compile(rf"((?:[a-z]?[A-Z]{{1,7}} )?{ID_RE.pattern[1:-1]}):? (.+)")
 CODE_RE = re.compile(r"^[a-z]?[A-Z]{1,7}$")  # the letters of an identifier such as "WPM 1"
 NUM_RE = re.compile(r"^\d+(?:[.,]\d+)?$")
-SLOT_RE = re.compile(r"wahlpflicht|\bFWPM\b|\bAWPM\b", re.IGNORECASE)
+SLOT_RE = re.compile(r"wahlpflicht|\b[a-z]{0,2}WP[MF]\b", re.IGNORECASE)
 STOP_RE = re.compile(r"^(\d+\)|Fußnote|Lesehilfe|Legende)", re.IGNORECASE)
 SECTION_RE = re.compile(r"^\d+(\.\d+)+$")
 SUM_RE = re.compile(r"summen?(?![a-zäöüß])", re.IGNORECASE)  # not "Summer"

@@ -32,7 +32,7 @@ const tableOf = (
   ]),
 ];
 
-function read(lines: Line[], tops = lines.map((_, i) => 60 + 20 * i)) {
+function modulesIn(lines: Line[], tops = lines.map((_, i) => 60 + 20 * i)) {
   const folder = temporaryFolder();
   const words = lines.flatMap((line, i) =>
     line.map(([left, text]) => word(left, tops[i], text)),
@@ -55,8 +55,12 @@ function read(lines: Line[], tops = lines.map((_, i) => 60 + 20 * i)) {
   const { modules } = JSON.parse(
     fs.readFileSync(path.join(folder, "plan_plan.json"), "utf8"),
   );
-  const names = modules.map(({ name }: { name: string }) => name);
-  return { names, isAsked: status === 2 };
+  return { modules, isAsked: status === 2 };
+}
+
+function read(lines: Line[], tops?: number[]) {
+  const { modules, isAsked } = modulesIn(lines, tops);
+  return { names: modules.map(({ name }: { name: string }) => name), isAsked };
 }
 
 it.each([
@@ -135,3 +139,13 @@ it("the sum of the whole degree is no module that lacks its number", () => {
     isAsked: false,
   });
 });
+
+it.each(["FWPM der Gruppe 1", "WPM der Gruppe 1", "Freies WPF"])(
+  "a place for an elective is no module of its own: %s",
+  (name) => {
+    const { modules } = modulesIn(
+      tableOf("Studienverlaufsplan", [[40, "Sem."]], [["24", name, "10"]]),
+    );
+    expect(modules).toMatchObject([{ name, slot: true }]);
+  },
+);
