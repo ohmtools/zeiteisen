@@ -6,6 +6,7 @@ import type { Block } from "~/lib/grid/lanes";
 import type { OpenAllDay, OpenDetails, Page } from "~/lib/grid/opened";
 import { hourHeight } from "~/lib/grid/places";
 import { type Column, COLUMNS, type Lesson } from "~/lib/model/lesson";
+import { composed } from "~/lib/model/names";
 import { createStep, QUERIES } from "~/lib/ohmtools/steps";
 import { useApp } from "~/state/app";
 
@@ -28,9 +29,8 @@ const PRESS = 10;
 type Pressed =
   Omit<OpenDetails, "page" | "at"> | Omit<OpenAllDay, "page" | "at">;
 
-/** What the mouse rings has it in common, however its umlauts are stored. */
-export const ringName = ({ name }: Pick<Lesson, "name">) =>
-  name.normalize("NFC");
+/** What the mouse rings has it in common. */
+export const ringName = ({ name }: Pick<Lesson, "name">) => composed(name);
 
 export function createGrid() {
   const { plan, open } = useApp();

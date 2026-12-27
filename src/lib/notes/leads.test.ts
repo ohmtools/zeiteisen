@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { reference } from "../../../test/reference";
 import type { Day } from "~/lib/days";
 import type { Semester } from "~/lib/model/semester";
+import { lesson, profile, timetable } from "~/lib/model/testing";
 import { clockText } from "~/lib/time/labels";
 import { createDates } from "./dates";
 import { leadOf } from "./leads";
@@ -70,4 +71,26 @@ it.each(cases)("$name", ({ given, expected }) => {
       .map((piece) => saidOf(given, text.slice(piece.from, piece.to), piece)),
   );
   expect(said).toEqual(expected);
+});
+
+it("a class that can take a link's place is offered once, however its umlauts are stored", () => {
+  const plan = profile("Plan A", [
+    timetable(
+      "Eigene",
+      ["Übung", "Übung".normalize("NFD")].map((name) =>
+        lesson(name, { kinds: ["SU"] }),
+      ),
+    ),
+  ]);
+  const today = "2026-10-25";
+  const dates = createDates(SEMESTER, today);
+  for (const text of [
+    "@[2026-10-26 07:00 Übung Pr]",
+    "@[2026-10-26+ Übung Pr]",
+  ]) {
+    const [{ pieces }] = linesOf(text);
+    const { link } = pieces.find((piece) => piece.kind === "class")!;
+    const lead = leadOf(link, plan, [plan], dates, today);
+    expect(lead.kind === "gone" && lead.instead, text).toHaveLength(1);
+  }
 });

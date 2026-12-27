@@ -1,6 +1,7 @@
 import type { Moment } from "~/lib/days";
 import type { Module } from "~/lib/model/degree-programs";
 import type { Lesson } from "~/lib/model/lesson";
+import { composed } from "~/lib/model/names";
 import type { Language } from "~/lib/ohmtools/language";
 import { dateWithWeekday, timesText } from "~/lib/time/labels";
 import type { SayLate } from "~/lib/time/say";
@@ -16,10 +17,7 @@ export const nameInFull = (
   module
     ? [
         module.name[language],
-        ...name
-          .normalize("NFC")
-          .slice(module.code.normalize("NFC").length)
-          .split("/"),
+        ...composed(name).slice(composed(module.code).length).split("/"),
       ]
         .filter(Boolean)
         .join(" / ")

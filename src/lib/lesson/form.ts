@@ -11,6 +11,7 @@ import {
   sameLesson,
   type Slot,
 } from "~/lib/model/lesson";
+import { eachTextOnce } from "~/lib/model/names";
 import { clockText } from "~/lib/time/labels";
 
 /** Times as "08:00", `""` while nothing is typed */
@@ -110,7 +111,7 @@ export const kindsInOrder = (stored: Kind[], picked: Kind[]): Kind[] =>
 
 /** What to choose from: the lesson's own stays, or an edit would drop it without a word. */
 export const programsFor = (known: string[], own: string, language: string) =>
-  [...new Set([...known, own])]
+  eachTextOnce([own, ...known])
     .filter(Boolean)
     .sort(new Intl.Collator(language).compare);
 

@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { reference } from "../../test/reference";
 import { nameInFull } from "./grid/details";
 import type { Catalog } from "./model/catalog";
-import { degreePrograms, moduleOf, spelledAsIn } from "./modules";
+import { degreePrograms, moduleOf, programOf, spelledAsIn } from "./modules";
 import { DEGREES } from "./storage";
 
 const { cases } = reference<Record<string, unknown>, unknown>("model-modules");
@@ -64,6 +64,7 @@ it("a class finds its degree program, however the umlauts of its name are stored
   const [name, inTwo] = ["B-ÜT", "B-ÜT".normalize("NFD")];
   const { modules } = known.find(({ modules }) => modules.length > 0)!;
   const [{ code }] = modules;
+  expect(programOf(inTwo, [{ name, modules }])).toBeDefined();
   expect(
     moduleOf({ name: code, degreeProgram: inTwo }, [{ name, modules }]),
   ).toBeDefined();

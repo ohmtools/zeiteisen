@@ -63,10 +63,14 @@ export function offersOf(
   namesOf: (lesson: Lesson) => string[],
 ): Offer[] {
   const found = new Map<string, Offer & { place: number }>();
+  /** What is one class to a link has one label: as the first of them is written. */
+  const labels = new Map<string, string>();
   for (const held of heldIn(profile)) {
     if (!held.isOn) continue;
     const { lesson } = held;
-    const label = labelOf(lesson);
+    const written = labelOf(lesson);
+    const label = labels.get(spelled(written)) ?? written;
+    labels.set(spelled(written), label);
     const names = [
       lesson.name,
       ...lesson.kinds,

@@ -198,6 +198,12 @@ it("comes to an end with the last days there are", async () => {
   expect(eventsOf(await textOf(planWith(), period))).toHaveLength(4);
 });
 
+it("names a class without a day once, however its umlauts are stored", () => {
+  const names = ["Übung", "Übung".normalize("NFD")];
+  const lessons = names.map((name) => lesson(name, { column: "other" }));
+  expect(undatedIn([timetable("BEI3", lessons)])).toEqual(["Übung (SU)"]);
+});
+
 it("names at most five classes that are not in the file", () => {
   const titles = ["A (SU)", "B (SU)", "C (SU)", "D (SU)", "E (SU)"];
   expect(undatedText(titles, sayTime.de)).toBe(titles.join(", "));

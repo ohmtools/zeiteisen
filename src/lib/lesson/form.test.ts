@@ -204,3 +204,8 @@ describe("the degree programs to pick", () => {
     expect(programsFor(given.known, given.own, "de")).toEqual(expected),
   );
 });
+
+it("a class's degree program is not offered twice where its umlauts are stored in two parts", () => {
+  const own = "B-ÜT".normalize("NFD");
+  expect(programsFor(["B-EI", "B-ÜT"], own, "de")).toHaveLength(2);
+});

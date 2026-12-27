@@ -1,6 +1,7 @@
 import type { Day } from "~/lib/days";
 import { writtenGroup } from "~/lib/model/groups";
 import { COLUMNS, type Lesson, type SingleDate } from "~/lib/model/lesson";
+import { spelled } from "~/lib/model/names";
 import type { Entry, Profile } from "~/lib/model/profile";
 import { clockText } from "~/lib/time/labels";
 import { columnOf } from "~/lib/time/weeks";
@@ -73,7 +74,7 @@ function placeInWeek({ when }: Lesson) {
 }
 
 const eachOnce = (all: Instead[]) => [
-  ...new Map(all.map((one) => [one.link, one])).values(),
+  ...new Map(all.map((one) => [spelled(one.link), one])).values(),
 ];
 
 /** The same class first, then all others with its name that day */
@@ -104,18 +105,20 @@ function onThatDay(link: ClassLink, classes: Held[], dates: Dates) {
 
 /** The same days for each other class of the name; with the time of the link, or else with its own */
 function onThoseDays(link: ClassLink, classes: Held[], dates: Dates) {
-  const byLabel = new Map<string, Lesson[]>();
+  const byLabel = new Map<string, { label: string; lessons: Lesson[] }>();
   for (const { lesson } of classes.toSorted(
     (a, b) => placeInWeek(a.lesson) - placeInWeek(b.lesson),
   )) {
     const label = labelOf(lesson);
-    byLabel.set(label, [...(byLabel.get(label) ?? []), lesson]);
+    const same = byLabel.get(spelled(label)) ?? { label, lessons: [] };
+    same.lessons.push(lesson);
+    byLabel.set(spelled(label), same);
   }
   const written = (
     named: ClassLink,
     timeOf: (starts: Set<string>) => string | undefined,
   ) =>
-    [...byLabel].flatMap(([label, lessons]): Instead[] => {
+    [...byLabel.values()].flatMap(({ label, lessons }): Instead[] => {
       const found = lessons.flatMap((lesson) =>
         datesNamed(named, lesson, dates),
       );

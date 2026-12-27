@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { reference } from "../../../test/reference";
-import type { Kind } from "~/lib/model/lesson";
+import type { Kind, Lesson } from "~/lib/model/lesson";
 import { lesson, timetablesIn } from "~/lib/model/testing";
 import { suggested } from "./suggested";
 import {
   endAfter,
   lessonsIn,
+  type Offered,
   offersFor,
   otherCodes,
   usualTimes,
@@ -29,6 +30,19 @@ it("what a subject itself uses comes first, however its umlauts are stored", () 
   expect(offersFor("room", lessons, { name, kinds: [] }, "de")).toEqual([
     "WE.001",
     "KA.101",
+  ]);
+});
+
+it("a text is suggested once, as it first came, however its umlauts are stored", () => {
+  const lessons = ["NFC", "NFD"].map((form) =>
+    lesson("Übung".normalize(form), { room: "Hörsaal".normalize(form) }),
+  );
+  const offered = (field: Offered, lessons: Lesson[]) =>
+    offersFor(field, lessons, { name: "", kinds: [] }, "de");
+  expect(offered("name", lessons)).toEqual(["Übung"]);
+  expect(offered("room", lessons)).toEqual(["Hörsaal"]);
+  expect(offered("name", lessons.toReversed())).toEqual([
+    "Übung".normalize("NFD"),
   ]);
 });
 

@@ -2,6 +2,7 @@ import type { Say } from "~/lib/language";
 import type texts from "~/lib/texts/model.json";
 import {
   bytesOf,
+  composed,
   FORBIDDEN,
   FORBIDDEN_CHARACTERS,
   MOST_BYTES,
@@ -44,7 +45,7 @@ function cut(name: string, most: number) {
 
 /** A name that arrives, made one that could be typed. `""`: nothing of it is left. */
 export function repaired(name: string) {
-  const allowed = name.normalize("NFC").replace(FORBIDDEN, "-").trim();
+  const allowed = composed(name).replace(FORBIDDEN, "-").trim();
   const short = cut(withoutEnd(allowed), MOST_BYTES);
   return cut(short.replace(RESERVED, "$1_"), MOST_BYTES);
 }

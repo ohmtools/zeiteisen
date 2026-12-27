@@ -193,6 +193,19 @@ it("the search finds an umlaut in two parts, as some files hold it", () => {
   expect(search(offers, "übung", today).rows).toHaveLength(1);
 });
 
+it("a class has all of its dates, however the umlauts of its name are stored", () => {
+  const plan = profile("Plan A", [
+    timetable("Eigene", [
+      lesson("Übung", { column: "monday" }),
+      lesson("Übung".normalize("NFD"), { column: "tuesday" }),
+    ]),
+  ]);
+  const offers = offersOf(plan, createDates(SEMESTER, "2026-10-25"), () => []);
+  expect(offers).toHaveLength(2);
+  const [monday, tuesday] = offers.map(({ dates }) => dates.length);
+  expect(datesOf(offers, offers[0].label)).toHaveLength(monday + tuesday);
+});
+
 describe("the calendar", () => {
   const plans = calendars as Record<
     string,

@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { reference } from "../../../test/reference";
-import { type NameProblem, sameName, typedName, wrongWith } from "./names";
+import {
+  eachTextOnce,
+  type NameProblem,
+  sameName,
+  typedName,
+  wrongWith,
+} from "./names";
 import { allNumbered, byName, messageOf, nameInFile, repaired } from "./naming";
 import { sayModel } from "~/lib/testing";
 
@@ -99,6 +105,15 @@ describe("the order of names", () => {
 it("names are the same whatever the case and the Unicode form", () => {
   expect(sameName("ÜBUNG", "übung".normalize("NFD"))).toBe(true);
   expect(sameName("ß", "SS")).toBe(false);
+});
+
+it("texts are the same whatever the Unicode form, but not the case; the first spelling stays", () => {
+  const inTwo = "Übung".normalize("NFD");
+  expect(eachTextOnce([inTwo, "A", "Übung", "übung", "A"])).toEqual([
+    inTwo,
+    "A",
+    "übung",
+  ]);
 });
 
 it("a file's name is what follows its folders, without one ending", () => {

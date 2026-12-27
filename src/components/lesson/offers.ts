@@ -11,7 +11,7 @@ import {
 } from "~/lib/lesson/suggestions";
 import type { DegreeProgram } from "~/lib/model/degree-programs";
 import type { Profile } from "~/lib/model/profile";
-import { moduleOf } from "~/lib/modules";
+import { moduleOf, programOf } from "~/lib/modules";
 import { inLanguage, language } from "~/state/language";
 
 /** What the fields of the form suggest: what the classes of all profiles have */
@@ -35,7 +35,7 @@ export function createOffers(options: {
 
   const names = createMemo<Suggestion[]>(() => {
     const used = usedAs("name");
-    const program = programs().find(({ name }) => name === degreeProgram());
+    const program = programOf(degreeProgram(), programs());
     const codes = program?.modules.map(({ code }) => code) ?? [];
     return [...used, ...otherCodes(codes, used, language())].map((name) => {
       const module = moduleOf(

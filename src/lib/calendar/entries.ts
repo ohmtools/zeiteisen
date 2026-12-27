@@ -2,6 +2,7 @@ import { addDays, type Day, daysBetween, mondayOf } from "~/lib/days";
 import { writtenGroup } from "~/lib/model/groups";
 import { hashOfRaw } from "~/lib/model/hash";
 import type { Lesson } from "~/lib/model/lesson";
+import { eachTextOnce } from "~/lib/model/names";
 import type { Profile, Timetable } from "~/lib/model/profile";
 import type { Semester } from "~/lib/model/semester";
 import { occurrencesIn, weekOf } from "~/lib/time/occurrences";
@@ -93,8 +94,8 @@ export function* entriesOf(
 }
 
 /** Classes that no calendar file can hold, as they repeat without a weekday; each once */
-export const undatedIn = (timetables: Timetable[]) => [
-  ...new Set(
+export const undatedIn = (timetables: Timetable[]) =>
+  eachTextOnce(
     timetables
       .flatMap(({ entries }) => entries)
       .filter(
@@ -102,8 +103,7 @@ export const undatedIn = (timetables: Timetable[]) => [
           isOn && when.rhythm !== "I" && when.column === "other",
       )
       .map(({ lesson }) => titleOf(lesson)),
-  ),
-];
+  );
 
 const MOST_NAMED = 5;
 

@@ -1,7 +1,22 @@
 // A name becomes a file's name, so Windows, Linux, Android and iOS have to take it.
 
-/** Two names that differ in this are the same to people and to most file systems. */
-export const spelled = (name: string) => name.normalize("NFC").toLowerCase();
+/**
+ * For subjects, degree programs, rooms and lecturers, where the case counts: some files hold an umlaut in two
+ * parts. Only to compare: what is stored, hashed or written stays as it came.
+ */
+export const composed = (text: string) => text.normalize("NFC");
+
+/** Without those that an earlier one is the same as */
+export function eachTextOnce(texts: string[]) {
+  const seen = new Set<string>();
+  return texts.filter((text) => seen.size < seen.add(composed(text)).size);
+}
+
+/**
+ * For what is typed, searched, linked to or a file's name, where the case does not count: two names that differ
+ * in this are the same to people and to most file systems.
+ */
+export const spelled = (name: string) => composed(name).toLowerCase();
 
 export const sameName = (a: string, b: string) => spelled(a) === spelled(b);
 
@@ -12,7 +27,7 @@ export function eachNameOnce<T extends { name: string }>(named: T[]): T[] {
 }
 
 /** A typed name, as it is judged and kept */
-export const typedName = (text: string) => text.normalize("NFC").trim();
+export const typedName = (text: string) => composed(text).trim();
 
 export const MOST_BYTES = 245;
 export const bytesOf = (text: string) => new TextEncoder().encode(text).length;

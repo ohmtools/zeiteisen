@@ -1,6 +1,6 @@
 import { writtenGroup } from "~/lib/model/groups";
 import type { Lesson } from "~/lib/model/lesson";
-import { spelled } from "~/lib/model/names";
+import { composed, spelled } from "~/lib/model/names";
 import type { Timetable } from "~/lib/model/profile";
 import {
   inOneLine,
@@ -24,9 +24,14 @@ const LEAST_USES = 3;
 
 export const writtenTimes = ({ start, end }: Times) => `${start}-${end}`;
 
+/** By `composed`: how often each is used, and the text as it first came */
 function counted(texts: string[]) {
-  const counts = new Map<string, number>();
-  for (const text of texts) counts.set(text, (counts.get(text) ?? 0) + 1);
+  const counts = new Map<string, { text: string; uses: number }>();
+  for (const text of texts) {
+    const key = composed(text);
+    const uses = (counts.get(key)?.uses ?? 0) + 1;
+    counts.set(key, { text: counts.get(key)?.text ?? text, uses });
+  }
   counts.delete("");
   return counts;
 }
@@ -38,12 +43,14 @@ export const lessonsIn = (timetables: Timetable[]): Lesson[] =>
 export function usualTimes(lessons: Lesson[]): Times[] {
   const usual = new Set(USUAL.map(writtenTimes));
   const others = [
-    ...counted(lessons.flatMap(slotsOf).map(timesOf).map(writtenTimes)),
+    ...counted(
+      lessons.flatMap(slotsOf).map(timesOf).map(writtenTimes),
+    ).values(),
   ]
-    .filter(([times, uses]) => uses >= LEAST_USES && !usual.has(times))
-    .sort(([a, usesA], [b, usesB]) => usesB - usesA || (a < b ? -1 : 1))
+    .filter(({ text, uses }) => uses >= LEAST_USES && !usual.has(text))
+    .sort((a, b) => b.uses - a.uses || (a.text < b.text ? -1 : 1))
     .slice(0, MOST_OTHERS)
-    .map(([times]) => times);
+    .map(({ text }) => text);
   return [...usual, ...others].sort().map((times) => {
     const [start, end] = times.split("-");
     return { start, end };
@@ -76,22 +83,24 @@ export function offersFor(
   form: Pick<LessonForm, "name" | "kinds">,
   language: string,
 ): string[] {
-  const name = form.name.trim().normalize("NFC");
+  const name = composed(form.name.trim());
   const own = lessons.filter(
     (lesson) =>
-      lesson.name.normalize("NFC") === name &&
+      composed(lesson.name) === name &&
       (field !== "group" || lesson.kinds.join() === form.kinds.join()),
   );
   const textsOf = (lessons: Lesson[]) =>
     counted(lessons.flatMap(OFFERS[field]).map(inOneLine));
   const [ofSubject, uses] = [textsOf(own), textsOf(lessons)];
   const { compare } = new Intl.Collator(language);
-  return [...uses.keys()].sort(
-    (a, b) =>
-      Number(ofSubject.has(b)) - Number(ofSubject.has(a)) ||
-      uses.get(b)! - uses.get(a)! ||
-      compare(a, b),
-  );
+  return [...uses]
+    .sort(
+      ([a, ofA], [b, ofB]) =>
+        Number(ofSubject.has(b)) - Number(ofSubject.has(a)) ||
+        ofB.uses - ofA.uses ||
+        compare(a, b),
+    )
+    .map(([, { text }]) => text);
 }
 
 /** The codes of a degree program that are not among the names, however they are written */
