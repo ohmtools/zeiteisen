@@ -653,6 +653,22 @@ describe("a browser that refuses to store", () => {
     expect(dates.value()).toEqual(OWN);
     expect(stored()).toEqual({ ...FROM_NEWER, ...only(FROM_FIRST) });
   });
+
+  it("dates of the catalog are not stored any more once another tab ignores it", async () => {
+    const refusing = refuse(DATES.key);
+    const { catalog, dates, own } = openTab();
+    await settled();
+    expect(dates.value()).toEqual(FIRST);
+
+    refusing.mockRestore();
+    byAnotherTab(CATALOG, NOTHING)();
+    byAnotherTab(CATALOG_MODE, "ignore")();
+    await settled();
+    expect(catalog.isIgnored()).toBe(true);
+    own.setLocations([{ code: "KA" }]);
+    flush();
+    expect(storedIn(DATES)).toBe(null);
+  });
 });
 
 describe("the catalog's dates again", () => {

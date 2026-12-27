@@ -121,7 +121,10 @@ export function createCatalog({ dates, timetables, own }: Options) {
     read,
   });
   createEffect(setting, (after, before) => {
-    if (before && dropsCatalog(before, after)) setAsked(null);
+    if (before && dropsCatalog(before, after)) {
+      setAsked(null);
+      held.dropRefusedDates();
+    }
     readings.beginAnew();
   });
   const remind = () => {
