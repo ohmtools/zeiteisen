@@ -94,7 +94,8 @@ export function NotesText(props: { writer: Writer }) {
     const row = parseFloat(getComputedStyle(view).lineHeight);
     const middle =
       rowOf(line, untrack(lines)[written.line], written.at) -
-      view.getBoundingClientRect().top;
+      view.getBoundingClientRect().top -
+      view.clientTop;
     if (Math.abs(middle - written.below) > row / 2)
       view.scrollTop += middle - written.below;
   }

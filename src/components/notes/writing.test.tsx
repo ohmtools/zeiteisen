@@ -55,7 +55,8 @@ function rowOf(place: number) {
   const { top, bottom } = letter.getBoundingClientRect();
   const inText = (top + bottom) / 2 - copy.getBoundingClientRect().top;
   copy.remove();
-  return area().getBoundingClientRect().top + inText - scrollTop;
+  const { top: edge } = area().getBoundingClientRect();
+  return edge + area().clientTop + inText - scrollTop;
 }
 
 describe("the line that is written stays where it is", () => {
@@ -97,7 +98,7 @@ describe("the line that is written stays where it is", () => {
     area().blur();
     flush();
     const word = page.getByText("Blatt 30").element();
-    expect(Math.abs(middleOf(word) - y)).toBeLessThan(12);
+    expect(Math.abs(middleOf(word) - y)).toBeLessThan(1);
   });
 
   it("once it is read again, also if it begins above what is seen", async () => {
