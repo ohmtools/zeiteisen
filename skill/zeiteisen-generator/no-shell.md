@@ -152,10 +152,10 @@ following steps 2-4 of `degree/instructions.md`:
 - **JSON syntax:** double quotes only, no trailing commas, no comments, `true`
   / `false` lowercase, special characters in strings escaped (`"` and `\`).
 - **Top level:** an array for timetables, an object for the other tasks.
-- **File name:** exactly the pattern from SKILL.md; none of
-  `< > : " / \ | ? *`, no trailing dot or space, no `CON`, `PRN`, `AUX`,
-  `NUL`, `COM1`-`COM9`, `LPT1`-`LPT9`, `CONIN$`, `CONOUT$` before the first
-  dot.
+- **File name:** exactly the pattern from SKILL.md; none of `< > : " / \ | ? *`,
+  no dot or space at its end or before the extension, at most 245 bytes without
+  it, no `CON`, `PRN`, `AUX`, `NUL`, `COM1`-`COM9`, `LPT1`-`LPT9`, `CONIN$`,
+  `CONOUT$` before the first dot.
 - **Degree file, most important:** go through the abbreviation list
   row by row and confirm every code is in the file, spelled exactly as
   printed, each exactly once (in any case: `ABC1` and `abc1` are one code

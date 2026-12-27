@@ -33,11 +33,12 @@ Checks, in addition to the JSON schema itself:
     LP of a study plan module that is not an elective slot (so no LP is
     invented or taken from a slot); the number of entries with LP is printed.
   * the file name saves on Windows, macOS / iOS, Linux and Android (the app
-    names a timetable after its file): none of < > : " / \\ | ? * or control
+    names a timetable after its file, without the extension, so all of this
+    holds for that part): not empty, none of < > : " / \\ | ? * or control
     characters, no trailing dot or space, no reserved Windows device name
     (CON, PRN, AUX, NUL, COM1-9, LPT1-9, CONIN$, CONOUT$, also before an
     extension), at most
-    255 bytes; and the extension the task uses.
+    245 bytes; and the extension the task uses.
 The output file must contain JSON, whatever its extension (timetables use
 `.timetable`, degree files `.degree`, all other tasks `.json`).
 Exit code 0 = valid. Anything else = do NOT deliver the file.
@@ -72,7 +73,7 @@ RESERVED_NAME = re.compile(
 
 
 def segment_problems(name):
-    """The app's file name rule for one name (a file, or a degreeProgram)."""
+    """The app's file name rule for one name (a file without its extension, or a degreeProgram)."""
     problems = []
     if not name:
         problems.append("is empty")
@@ -82,8 +83,8 @@ def segment_problems(name):
         problems.append("ends with a dot or space")
     if RESERVED_NAME.match(name.split(".")[0].rstrip()):
         problems.append("reserved on Windows")
-    if len(name.encode("utf-8")) > 255:
-        problems.append("longer than 255 bytes")
+    if len(name.encode("utf-8")) > 245:
+        problems.append("longer than 245 bytes")
     return problems
 
 
@@ -93,7 +94,8 @@ def name_problems(output_path, task):
     problems = []
     if not name.endswith(extension):
         problems.append(f"file name {name!r}: must end in {extension}")
-    problems += [f"file name {name!r}: {p}" for p in segment_problems(name)]
+    stem = name.removesuffix(extension)
+    problems += [f"file name {name!r}, without {extension}: {p}" for p in segment_problems(stem)]
     return problems
 
 

@@ -187,12 +187,11 @@ into the expected pattern.
   - `dates.json`.
   - `locations.json`.
   - Every file name must save on Windows, macOS / iOS, Linux and Android, and a
-    timetable's or degree file's name (without its extension) becomes its
-    name in the app. So
-    a name never contains `< > : " / \ | ? *` or control characters: replace
-    each run of them in a code or slug with `-` (a code printed `ABC3/4` gives
-    `timetable_ABC3-4_winter2026.timetable`) and mention the replacement in the
-    chat summary. It never ends with a dot or a space, and its part before the
-    first dot is never `CON`, `PRN`, `AUX`, `NUL`, `COM1`-`COM9`,
-    `LPT1`-`LPT9`, `CONIN$` or `CONOUT$` (any case). `validate.py` checks
-    the name too.
+    timetable's or degree file's name (without its extension) becomes its name
+    in the app. So a name never contains `< > : " / \ | ? *` or control
+    characters: replace each run of them in a code or slug with `-` (a code
+    printed `ABC3/4` gives `timetable_ABC3-4_winter2026.timetable`) and mention
+    the replacement in the chat summary. Without its extension it never ends
+    with a dot or a space and has at most 245 bytes, and its part before the
+    first dot is never `CON`, `PRN`, `AUX`, `NUL`, `COM1`-`COM9`, `LPT1`-`LPT9`,
+    `CONIN$` or `CONOUT$` (any case). `validate.py` checks the name too.

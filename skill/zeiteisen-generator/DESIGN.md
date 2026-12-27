@@ -170,6 +170,10 @@ deciding when to ask).
 
 ## 10. Change log
 
+- `validate.py` checks a file's name without its extension, as the app does:
+  `B-ABC..degree` and `.degree` passed, and so did up to 255 bytes instead of
+  245.
+
 - `parse.py` finds `bei Bedarf` in any case and with a space after its `#`. `Bei
   Bedarf` made a regular class with an instructor of that name.
 
