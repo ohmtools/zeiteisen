@@ -18,7 +18,7 @@ const utf8 = new TextDecoder("utf-8", { fatal: true });
 const wordsOf = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
 
-/** Reads a catalog's folder and says what it leaves out: links, too, since the server follows none. */
+/** Reads a catalog's folder and says what it leaves out: links, too, which `catalog-remote` would copy as links. */
 export function createReader(folder: string, say: Say) {
   const at = (below: string) => path.join(folder, below);
 
