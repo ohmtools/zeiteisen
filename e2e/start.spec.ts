@@ -236,13 +236,18 @@ test.describe("a part that cannot be loaded", () => {
       await start(site, page);
       await showsDay(app);
       if (way) await app.openSettings(way);
+      const askedAgain = async () => {
+        const before = site.requests.filter(isIt).length;
+        await expect
+          .poll(() => site.requests.filter(isIt).length, { timeout: 10_000 })
+          .toBeGreaterThan(before);
+      };
       await app.press(app.button(name));
+      // The message may be that of a miss before the press.
+      await askedAgain();
       await expect(app.toasts.getByText(NOT_LOADED)).toHaveCount(1);
-      const before = site.requests.filter(isIt).length;
       site.isMissing = () => false;
-      await expect
-        .poll(() => site.requests.filter(isIt).length, { timeout: 10_000 })
-        .toBeGreaterThan(before);
+      await askedAgain();
       await page.waitForLoadState("networkidle");
       await expect(shown(page)).toHaveCount(0);
       await app.press(app.button(name));
