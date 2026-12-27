@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { reference } from "../../../test/reference";
 import type { Kind } from "~/lib/model/lesson";
-import { timetablesIn } from "~/lib/model/testing";
+import { lesson, timetablesIn } from "~/lib/model/testing";
 import { suggested } from "./suggested";
 import {
   endAfter,
@@ -17,6 +17,19 @@ it("an umlaut in two parts is the same, as some files hold it", () => {
   const name = "Übung".normalize("NFD");
   expect(suggested([{ value: name }], "übung")).toEqual([{ value: name }]);
   expect(otherCodes(["Übung"], [name], "de")).toEqual([]);
+});
+
+it("what a subject itself uses comes first, however its umlauts are stored", () => {
+  const name = "Übung";
+  const lessons = [
+    lesson("MA3", { room: "KA.101" }),
+    lesson("MA3", { room: "KA.101" }),
+    lesson(name.normalize("NFD"), { room: "WE.001" }),
+  ];
+  expect(offersFor("room", lessons, { name, kinds: [] }, "de")).toEqual([
+    "WE.001",
+    "KA.101",
+  ]);
 });
 
 describe("what the fields suggest", () => {

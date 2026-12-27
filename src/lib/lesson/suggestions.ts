@@ -76,10 +76,10 @@ export function offersFor(
   form: Pick<LessonForm, "name" | "kinds">,
   language: string,
 ): string[] {
-  const name = form.name.trim();
+  const name = form.name.trim().normalize("NFC");
   const own = lessons.filter(
     (lesson) =>
-      lesson.name === name &&
+      lesson.name.normalize("NFC") === name &&
       (field !== "group" || lesson.kinds.join() === form.kinds.join()),
   );
   const textsOf = (lessons: Lesson[]) =>
