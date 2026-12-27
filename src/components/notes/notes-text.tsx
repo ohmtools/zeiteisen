@@ -136,10 +136,10 @@ export function NotesText(props: { writer: Writer }) {
   }
 
   function copy(event: ClipboardEvent) {
-    event.clipboardData!.setData(
-      "text/plain",
-      copiedText(view, lines(), getSelection()!),
-    );
+    const copied = copiedText(view, lines(), getSelection()!);
+    // Nothing is marked in here, though a box may have the focus.
+    if (!copied) return;
+    event.clipboardData!.setData("text/plain", copied);
     event.preventDefault();
   }
 

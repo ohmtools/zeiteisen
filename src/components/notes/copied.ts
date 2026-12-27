@@ -19,6 +19,7 @@ function partIn(marked: Range, element: Element) {
  * some of them, empty lines.
  */
 export function copiedText(view: Element, lines: Line[], selection: Selection) {
+  if (selection.isCollapsed) return "";
   const marked = selection.getRangeAt(0).cloneRange();
   // Firefox marks the text between the buttons, each in a range of its own.
   const last = selection.getRangeAt(selection.rangeCount - 1);

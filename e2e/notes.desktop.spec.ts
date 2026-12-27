@@ -174,6 +174,22 @@ test("a web link opens beside the app and does not begin to write", async ({
     context.waitForEvent("page"),
     notes.text.getByRole("link", { name: "Plan" }).click(),
   ]);
+test("Ctrl+C while nothing is marked in the view leaves the clipboard as it was", async ({
+  notes,
+  page,
+}) => {
+  await notes.open("- [ ] eins\nzwei");
+  await notes.write();
+  await notes.mark(11, 15);
+  await page.keyboard.press(`${CONTROL}+c`);
+  await notes.read();
+  await notes.task("eins").click();
+  await page.keyboard.press(`${CONTROL}+c`);
+  await notes.goToEnd();
+  await page.keyboard.press(`${CONTROL}+v`);
+  await notes.expectStored("- [x] eins\nzweizwei");
+});
+
   await expect(opened).toHaveURL("https://example.org/plan");
   await notes.isRead();
 });
