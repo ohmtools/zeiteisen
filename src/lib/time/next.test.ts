@@ -5,7 +5,7 @@ import type { Day } from "~/lib/days";
 import type { Column } from "~/lib/model/lesson";
 import type { Semester } from "~/lib/model/semester";
 import { nextAfter, nextTexts } from "./next";
-import { timetablesIn } from "~/lib/model/testing";
+import { lesson, timetable, timetablesIn } from "~/lib/model/testing";
 import { sayTime } from "~/lib/testing";
 
 type Texts = { text: string; button: string };
@@ -57,4 +57,16 @@ it("finds a class on the last day there is", () => {
     column: "friday",
     day,
   });
+});
+
+it("does not count the weeks up to semester dates with a mistyped year", () => {
+  const semester: Semester = {
+    year: 2026,
+    lectureStart: "9026-10-01",
+    lectureEnd: "9027-01-29",
+    events: [],
+  };
+  const began = performance.now();
+  nextAfter("2026-10-19", [timetable("T", [lesson("PHY")])], semester);
+  expect(performance.now() - began).toBeLessThan(1000);
 });

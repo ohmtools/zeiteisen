@@ -1,4 +1,4 @@
-import { addDays, type Day, daysBetween, mondayOf } from "~/lib/days";
+import { addDays, type Day, daysBetween, LAST_DAY, mondayOf } from "~/lib/days";
 import { columnOf } from "~/lib/grid/places";
 import { type Column, COLUMNS } from "~/lib/model/lesson";
 import type { Timetable } from "~/lib/model/profile";
@@ -55,9 +55,14 @@ export function nextAfter(
     ? (semester?.lectureEnd ?? addDays(monday, EIGHT_WEEKS))
     : sunday;
   const weeks = Math.min(
-    ...[last, listed ?? last].map((day) => daysBetween(monday, day) / 7),
+    ...[last, listed ?? last, LAST_DAY].map(
+      (day) => daysBetween(monday, day) / 7,
+    ),
   );
-  for (let i = 1; i <= weeks; i++) {
+  // Before the lectures only listed dates are held. A mistyped year would be thousands of weeks away.
+  const start = semester?.lectureStart ?? monday;
+  const first = Math.max(1, daysBetween(monday, mondayOf(start)) / 7);
+  for (let i = first; i <= weeks; i++) {
     const next = firstIn(addDays(monday, i * 7));
     if (next) return next;
   }
