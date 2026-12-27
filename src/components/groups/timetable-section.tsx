@@ -56,55 +56,57 @@ export function TimetableSection(props: { timetable: Timetable }) {
 
   return (
     <section class="flex flex-col gap-4 py-6 first:pt-2">
-      <div class="flex items-start gap-1">
-        <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-start gap-1">
+        <div class="min-w-0 flex-1 basis-40">
           <h3 class="truncate text-sm font-semibold">{name()}</h3>
           <p class="flex gap-1 text-xs text-muted-foreground">
             <Dynamic component={status().icon} class="mt-0.5 size-3 shrink-0" />
             <span class="min-w-0">{text(status().says)}</span>
           </p>
         </div>
-        <Show when={!isLocked()}>
-          <Show when={stand()?.update}>
+        <div class="ml-auto flex gap-1">
+          <Show when={!isLocked()}>
+            <Show when={stand()?.update}>
+              <SmallButton
+                name={text("updateAvailable", { name: name() })}
+                class="relative"
+                onClick={() => {
+                  const timetable = name();
+                  open.show({
+                    kind: "update",
+                    about: about(),
+                    onStored: () => focusInGroups(spots.manage(timetable)),
+                  });
+                }}
+              >
+                <RefreshCw />
+                <span class="absolute top-1 right-1 size-2 rounded-full bg-red transition-transform duration-500 ease-move starting:scale-0" />
+              </SmallButton>
+            </Show>
             <SmallButton
-              name={text("updateAvailable", { name: name() })}
-              class="relative"
-              onClick={() => {
-                const timetable = name();
+              name={text("manageTimetable", { name: name() })}
+              data-spot={spots.manage(name())}
+              onClick={() =>
                 open.show({
-                  kind: "update",
-                  about: about(),
-                  onStored: () => focusInGroups(spots.manage(timetable)),
-                });
-              }}
+                  kind: "manageTimetable",
+                  about: { ...about(), isChange: true },
+                })
+              }
             >
-              <RefreshCw />
-              <span class="absolute top-1 right-1 size-2 rounded-full bg-red transition-transform duration-500 ease-move starting:scale-0" />
+              <Pencil />
             </SmallButton>
           </Show>
           <SmallButton
-            name={text("manageTimetable", { name: name() })}
-            data-spot={spots.manage(name())}
-            onClick={() =>
-              open.show({
-                kind: "manageTimetable",
-                about: { ...about(), isChange: true },
-              })
-            }
+            name={text("downloadTimetable", { name: name() })}
+            class="-mr-2"
+            onClick={() => {
+              saveFile(timetableFile(props.timetable));
+              toast.success(text("timetableSaved"));
+            }}
           >
-            <Pencil />
+            <Download />
           </SmallButton>
-        </Show>
-        <SmallButton
-          name={text("downloadTimetable", { name: name() })}
-          class="-mr-2"
-          onClick={() => {
-            saveFile(timetableFile(props.timetable));
-            toast.success(text("timetableSaved"));
-          }}
-        >
-          <Download />
-        </SmallButton>
+        </div>
       </div>
       <For each={tree()} keyed={({ size }) => size}>
         {(category) => <CategoryRow timetable={name()} category={category()} />}

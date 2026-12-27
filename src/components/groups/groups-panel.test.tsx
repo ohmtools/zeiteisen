@@ -154,3 +154,24 @@ it("with large text the panel's own words wrap and are never cut", async () => {
     expect(scrollWidth, words).toBeLessThanOrEqual(clientWidth);
   }
 });
+
+it("with large text what the panel says of a timetable breaks between words and not within them", async () => {
+  await page.viewport(360, 800);
+  document.documentElement.style.fontSize = "32px";
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty("font-size");
+  });
+  start(FILLED);
+  const line = page.getByText("Eigener Stundenplan · keine Updates");
+  await expect.element(line).toBeVisible();
+  const words = line.element().firstChild as Text;
+  const broken = [...words.data.matchAll(/\S+/g)].filter(
+    ({ 0: word, index }) => {
+      const range = document.createRange();
+      range.setStart(words, index);
+      range.setEnd(words, index + word.length);
+      return range.getClientRects().length > 1;
+    },
+  );
+  expect(broken.map(([word]) => word)).toEqual([]);
+});
