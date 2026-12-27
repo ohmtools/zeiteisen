@@ -107,9 +107,7 @@ Spot-check the file against the PDF. A page without text (a scan) is a
 `COMPLETENESS` issue here and in the study plan, and named in the output of
 `handbook_digest.py`: look at the page and add what it holds by hand. So are
 columns right of the names in the list: of two tables side by side only the left
-one is read. Without a
-shell, read the table by hand
-(`no-shell.md`, section 3).
+one is read. Without a shell, read the table by hand (`no-shell.md`, section 3).
 
 List rules (already decided, don't ask):
 

@@ -87,17 +87,20 @@ when to ask), reading the table from the text layer:
   without `Seite` at one height on every page (faculty, date, page number).
 - A row starts with a code followed by a type (`SU`, `Pr`, `Ue`, `Tu`, `S`, `V`,
   `WF`, another short type, or combinations with `/`), then the name. A code can
-  hold a space (`MOD 2` is one code). A line without a code and type continues
-  the previous row's name (wrapped names), unless the cells are centred
-  vertically: then a name starts above its code (look at the row lines in the
-  image; ask if they don't tell). Join a line ending in `-` without a space, and
-  between two small letters without the hyphen, too (`Beispiel-` / `Fach` =
-  `Beispiel-Fach`, but `Muster-` / `technik` = `Mustertechnik`), unless it
-  starts with `und`, `oder` or the like (`Beispiel-` / `und Musterkunde` =
-  `Beispiel- und Musterkunde`).
+  hold a space (`MOD 2` is one code). A line with a type but no code is a
+  further row of the code above, or, where that stands in the middle of its
+  rows, of the one below. A line without a code and type continues the previous
+  row's name (wrapped names), unless the cells are centred vertically: then a
+  name starts above its code (look at the row lines in the image; ask if they
+  don't tell). Join a line ending in `-` without a space, and between two small
+  letters without the hyphen, too (`Beispiel-` / `Fach` = `Beispiel-Fach`, but
+  `Muster-` / `technik` = `Mustertechnik`), unless it starts with `und`, `oder`
+  or the like (`Beispiel-` / `und Musterkunde` = `Beispiel- und Musterkunde`).
 - Work through the list in order and in chunks (e.g. one page at a time),
   and keep a running count of rows and codes so nothing is skipped or
   duplicated. Mention the counts in the chat summary.
+- A page can hold two such tables side by side, or be a scan without text: read
+  both tables, and the scan from its image.
 - Look for codes that differ only in case (`101xyz` and `101XYZ`): they get
   one entry, spelled like the first; ask if their names differ.
 
@@ -106,10 +109,10 @@ when to ask), reading the table from the text layer:
 `parse_studyplan.py` can't run, so read the tables yourself, following step
 1b of `degree/instructions.md` (all rules):
 
-- Find every table with the columns `SWS` and `LP`: the semester plan
-  ("Studienverlaufsplan") and the elective catalogues. Skip the change log
-  ("Änderungsdienst"), abbreviations, footnotes and captions between the rows,
-  also with a number in front (`2 Module sind zu wählen`).
+- Find every table with the columns `SWS` and `LP` (also `Credits`, `CP`): the
+  semester plan ("Studienverlaufsplan") and the elective catalogues. Skip the
+  change log ("Änderungsdienst"), abbreviations, footnotes and captions between
+  the rows, also with a number in front (`2 Module sind zu wählen`).
 - Per row note identifier (`Nr.` / `Modul-ID`), name and the number in the `LP`
   column. A row whose identifier has no digit (`ABC`) counts too; the semester's
   number is no identifier. An `LP` cell that is no plain number (`24*`, `12+3`)
