@@ -6,6 +6,7 @@ import { nowLine } from "~/lib/grid/places";
 import type { Column } from "~/lib/model/lesson";
 import grid from "~/lib/texts/grid.json";
 import time from "~/lib/texts/time.json";
+import { columnText } from "~/lib/time/labels";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { BlockButton } from "./block";
@@ -89,6 +90,7 @@ const Blocks = (props: { blocks: Block<Meeting>[] }) => (
 const NoLectures = (props: { column: Column }) => (
   <div class="absolute inset-0 z-1 bg-surface pt-9 text-center text-xs text-muted-foreground">
     <span data-slides={props.column} class="inline-block">
+      <span class="sr-only">{columnText(props.column, sayTime)}: </span>
       {sayTime("noLectures")}
     </span>
   </div>

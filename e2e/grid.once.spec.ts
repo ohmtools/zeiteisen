@@ -582,3 +582,23 @@ test.describe("in English", () => {
     await expect(app.block("PHY Pr · 2.1")).toContainText("odd weeks");
   });
 });
+
+test("“Vorlesungsfrei” says to a screen reader which day it is, as its place says to the eye", async ({
+  app,
+}) => {
+  await app.open({ profiles: [profile("Plan A", [BEI3])] });
+  // In the second week from now Tuesday is a holiday.
+  for (let i = 0; i < 2; i++) await app.button("Nächste Woche").click();
+  await expect(app.grid.getByText("Vorlesungsfrei")).toBeVisible();
+  const lines = (await app.grid.ariaSnapshot()).split("\n");
+  const indent = (line: string) => line.search(/\S/);
+  const at = lines.findIndex((line) => line.includes("Vorlesungsfrei"));
+  // The text itself and what it stands in
+  const heard = [lines[at]];
+  for (let i = at - 1, depth = indent(lines[at]); i >= 0; i--)
+    if (indent(lines[i]) < depth) {
+      heard.push(lines[i]);
+      depth = indent(lines[i]);
+    }
+  expect(heard.join("\n")).toMatch(/\bDi\b/);
+});
