@@ -28,7 +28,7 @@ import { focusIsLost } from "~/lib/ohmtools/last-used";
 import common from "~/lib/texts/common.json";
 import details from "~/lib/texts/details.json";
 import { timesText } from "~/lib/time/labels";
-import { useApp } from "~/state/app";
+import { type App, useApp } from "~/state/app";
 import { language, textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
 import { sayTime } from "~/state/say-time";
@@ -59,7 +59,7 @@ export function Details() {
   );
   const pick = (picked: Meeting) => {
     const shown = popup.last();
-    if (shown && popup.isOpen()) open.show({ ...shown, picked });
+    if (shown) open.show({ ...shown, picked });
   };
   return (
     <GridPopup
@@ -248,40 +248,26 @@ const Out = (props: { href: string | undefined; children: JSX.Element }) => (
   </Show>
 );
 
-/** The details of a class act once: while they move out their buttons are dead. */
-function useClass(meeting: () => Meeting) {
-  const app = useApp();
-  const isOpen = () => app.open.popup()?.kind === "details";
-  return {
-    app,
-    about: () => {
-      const { timetable, place, lesson } = meeting();
-      return {
-        profile: app.profiles.open().name,
-        timetable,
-        entry: { place, lesson },
-        isChange: true as const,
-      };
-    },
-    /** What an action opens takes the place of the details, else they close first. */
-    act: (action: () => void) => () => {
-      if (isOpen()) action();
-    },
-  };
-}
+/** What is told a popup that takes the place of the details */
+const aboutOf = ({ profiles }: App, { timetable, place, lesson }: Meeting) => ({
+  profile: profiles.open().name,
+  timetable,
+  entry: { place, lesson },
+  isChange: true as const,
+});
 
 function DescriptionButton(props: { meeting: Meeting }) {
-  const { app, about, act } = useClass(() => props.meeting);
+  const app = useApp();
   return (
     <button
       type="button"
       class="rounded-xs text-left underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      onClick={act(() =>
+      onClick={() =>
         app.open.show({
           kind: "module",
-          about: { ...about(), isChange: false },
-        }),
-      )}
+          about: { ...aboutOf(app, props.meeting), isChange: false },
+        })
+      }
     >
       {text("moduleDescription")}
     </button>
@@ -289,7 +275,7 @@ function DescriptionButton(props: { meeting: Meeting }) {
 }
 
 function Actions(props: { meeting: Meeting }) {
-  const { app, about, act } = useClass(() => props.meeting);
+  const app = useApp();
   const { picks } = useLater();
   const { open, profiles } = app;
   const switchOff = () => {
@@ -305,36 +291,38 @@ function Actions(props: { meeting: Meeting }) {
     <div class="-mx-[calc(0.5rem+1px)] flex flex-col border-t pt-2">
       <MentionInNotes meeting={props.meeting} />
       <Show when={!profiles.open().isLocked}>
-        <Action icon={<EyeOff />} onClick={act(switchOff)}>
+        <Action icon={<EyeOff />} onClick={switchOff}>
           {text("switchClassOff")}
         </Action>
         <Action
           icon={<Pencil />}
-          onClick={act(() =>
+          onClick={() =>
             open.show({
               kind: "lesson",
-              about: about(),
+              about: aboutOf(app, props.meeting),
               onStored: (lesson) => focusLesson(app, lesson),
-            }),
-          )}
+            })
+          }
         >
           {text("editClass")}
         </Action>
         <Action
           icon={<Copy />}
-          onClick={act(() => open.show({ kind: "copy", about: about() }))}
+          onClick={() =>
+            open.show({ kind: "copy", about: aboutOf(app, props.meeting) })
+          }
         >
           {text("copyClass")}
         </Action>
       </Show>
       <Action
         icon={<Layers />}
-        onClick={act(() => {
+        onClick={() => {
           const { timetable, lesson } = props.meeting;
           open.hide();
           flush();
           picks.show({ timetable, group: lesson.group });
-        })}
+        }}
       >
         {text("showInGroups")}
       </Action>

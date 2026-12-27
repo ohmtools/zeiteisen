@@ -17,7 +17,6 @@ export function WeekPicker(props: PopupProps<"calendar">) {
   const isShort = createMediaQuery(QUERIES.short);
   const thisWeek = () => mondayOf(now().day);
   const goTo = (day: Day) => {
-    if (!props.isOpen) return;
     plan.goTo({ week: mondayOf(day) });
     open.hide();
   };

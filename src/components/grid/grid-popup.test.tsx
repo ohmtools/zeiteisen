@@ -1,5 +1,5 @@
 import { flush } from "solid-js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { page } from "vitest/browser";
 
 import { onWednesday } from "~/components/testing";
@@ -58,6 +58,36 @@ describe.each(SIZES)("at $width × $height", ({ is, ...size }) => {
       .element(page.getByRole("dialog", { name: "Termin", exact: true }))
       .toBeVisible();
   });
+
+  it.each(["details", "calendar"])(
+    "nothing in the %s can be pressed while they move out",
+    async (kind) => {
+      const motion = document.createElement("style");
+      motion.textContent =
+        "[data-popup][data-ending-style] { transition: all 600s !important }";
+      document.head.append(motion);
+      onTestFinished(() => motion.remove());
+      const { open, plan } = await openWhole(
+        [lesson("PHY", { column: "wednesday" })],
+        size,
+      );
+      if (kind === "details") block("PHY").click();
+      else {
+        plan.goTo({ week: "2026-10-26" });
+        open.show({ kind: "calendar", anchor: document.body });
+      }
+      const button = page.getByRole("button", {
+        name: kind === "details" ? "Termin ausschalten" : "Diese Woche",
+        exact: true,
+      });
+      await expect.element(button).toBeVisible();
+      const pressed = button.element();
+      await button.click();
+      expect(open.popup()).toBeUndefined();
+      expect(pressed.isConnected).toBe(true);
+      expect(pressed.closest("[inert]")).not.toBeNull();
+    },
+  );
 });
 
 it("the all-day list closes with its events, and stays closed when they come back", async () => {
