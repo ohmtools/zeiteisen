@@ -278,7 +278,7 @@ def reading_order(t, issues):
     centred cells a name starts above its code. A line nearer to the code below it than to the
     text above, but not surely part of that code's name, stays above and is an issue."""
     lines, (x_type, x_name) = t["lines"], t["columns"]
-    part = [{"y": line[0][2], "text": " ".join(w[0] for w in line)} for line in lines]
+    part = [{"y": line[0][2], "name": " ".join(w[0] for w in line)} for line in lines]
     for e, line in zip(part, lines):
         if line[0][1] < x_type:
             e |= {"id": line[0][0], "name": any(w[1] >= x_name for w in line)}
@@ -306,7 +306,7 @@ def reading_order(t, issues):
         below = i + 1 < len(part) and "id" not in part[i + 1]
         if nearer.get(i, -2) > (-1 if centred and below else 1):
             issues.append(
-                f"p.{t['page']}: {part[i - 1]['text']!r} was read as the end of the name above "
+                f"p.{t['page']}: {part[i - 1]['name']!r} was read as the end of the name above "
                 f"{part[i]['id']!r}, but can be the start of that code's name; look at the page"
             )
     return order + sum(lines[end:], [])
