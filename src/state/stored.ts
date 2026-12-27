@@ -9,7 +9,7 @@ export interface Step {
   key: string;
   text: string;
   isChange: boolean;
-  settle: (isStored: boolean) => void;
+  show: () => void;
 }
 
 export interface Stored<T> {
@@ -35,25 +35,47 @@ const hold = (texts: readonly Texts[]) => {
   setUnstored(texts);
 };
 
-/** By key: `look` for what another tab has stored, `take` what is stored, `note` what this tab has stored */
-const readers = new Map<
-  string,
-  { look: () => void; take: () => void; note: (text: string) => void }
->();
+/** What this tab last found or stored under each key: another text there is another tab's. */
+const known = new Map<string, string | null>();
+const found = (key: string) => {
+  const text = readText(key);
+  known.set(key, text);
+  return text;
+};
 const store = (texts: Texts) => {
   const isStored = storeTogether(texts);
   if (isStored)
-    for (const [key, text] of Object.entries(texts))
-      readers.get(key)?.note(text);
+    for (const [key, text] of Object.entries(texts)) known.set(key, text);
   return isStored;
 };
 const refusedOf = (groups: readonly Texts[]) =>
   groups.filter((texts) => !store(texts));
 
+/** By key: reads and shows what is stored under it. */
+const readers = new Map<string, () => void>();
+/** Shows what is stored under these keys, in place of what is held. What was to be stored together goes together. */
+export function takeStored(keys: string[]) {
+  const gone = held.filter((texts) => keys.some((key) => key in texts));
+  if (gone.length) {
+    hold(held.filter((texts) => !gone.includes(texts)));
+    setRefusing((before) => before && held.some(isLoss));
+  }
+  for (const key of new Set([...keys, ...gone.flatMap(Object.keys)]))
+    readers.get(key)?.();
+}
+/** Takes what another tab has stored under a key since. */
+function look(key: string) {
+  if (readText(key) === known.get(key)) return;
+  // Another tab only opened another profile: the changes held here stay, and this tab's name with them.
+  if (
+    key === ACTIVE.key &&
+    held.some((texts) => key in texts && PROFILES.key in texts)
+  )
+    found(key);
+  else takeStored([key]);
+}
 /** Before a refused change is tried again: it must not go over what another tab has stored since. */
-const lookAtHeld = () => {
-  for (const key of held.flatMap(Object.keys)) readers.get(key)?.look();
-};
+const lookAtHeld = () => held.flatMap(Object.keys).forEach(look);
 const isHeld = (key: string) => held.some((texts) => key in texts);
 
 /** Whether a reload would lose any of it: the catalog's files are a copy, and come again. */
@@ -67,10 +89,12 @@ export function storeHeld(but: string[]): boolean {
   return !held.some(isLoss);
 }
 
-/** Shows what is stored under these keys now, without a reload. */
-export const takeStored = (keys: string[]) => {
-  for (const key of keys) readers.get(key)?.take();
-};
+let isHearing = false;
+/** Only from the first refused write on: no start waits for it. */
+function hearReplaced() {
+  if (!isHearing) onReplaced(takeStored);
+  isHearing = true;
+}
 
 /** Something is in this tab only: it must not be loaded anew by itself. */
 export const hasUnstored = () => unstored().some(isLoss);
@@ -104,7 +128,8 @@ export function changeTogether(...steps: Step[]): boolean {
   const others = held.filter((texts) => !isTouched(texts));
   const isStored = store(texts);
   hold(isStored ? refusedOf(others) : [...others, texts]);
-  for (const { settle } of changes) settle(isStored);
+  if (!isStored) hearReplaced();
+  for (const { show } of changes) show();
   setRefusing((before) =>
     isLoss(texts) ? !isStored : before && held.some(isLoss),
   );
@@ -120,62 +145,31 @@ export function createStored<T>(
   { key, read, write }: Form<T>,
   adopt: (before: T, found: T) => T = (_, found) => found,
 ): Stored<T> {
-  // Signals follow later: a second change of the same press builds on these.
-  let text = readText(key);
-  let now = read(text);
+  // Signals follow later: a second change of the same press builds on this.
+  let now = read(found(key));
   const [value, setValue] = createSignal(() => now);
   const show = (next: T) => {
     now = next;
     setValue(() => next);
   };
-
-  const take = () => {
-    text = readText(key);
-    // What was to be stored together goes together.
-    const gone = held.filter((texts) => key in texts);
-    if (gone.length) {
-      hold(held.filter((texts) => !gone.includes(texts)));
-      setRefusing((before) => before && held.some(isLoss));
-    }
-    show(shared(now, adopt(now, read(text))));
-    for (const other of gone.flatMap(Object.keys))
-      if (other !== key) readers.get(other)?.take();
-  };
-  const look = () => {
-    const found = readText(key);
-    if (found === text) return;
-    // Another tab only opened another profile: the changes held here stay, and this tab's name with them.
-    if (
-      key === ACTIVE.key &&
-      held.some((texts) => key in texts && PROFILES.key in texts)
-    )
-      text = found;
-    else take();
-  };
-  readers.set(key, { look, take, note: (stored) => (text = stored) });
-  onCleanup(onOtherText(key, look));
-  /** Only from the first refused write on: no start waits for it. */
-  let stopHearing: (() => void) | undefined;
-  onCleanup(() => stopHearing?.());
+  readers.set(key, () => show(shared(now, adopt(now, read(found(key))))));
+  onCleanup(onOtherText(key, () => look(key)));
 
   const step = (change: (now: T) => T): Step => {
     lookAtHeld();
-    look();
+    look(key);
     const next = change(now);
     return {
       key,
       text: write(next),
       isChange: next !== now || isHeld(key),
-      settle: (isStored) => {
-        if (!isStored) stopHearing ??= onReplaced(key, take);
-        show(next);
-      },
+      show: () => show(next),
     };
   };
   return {
     value,
     latest: () => {
-      look();
+      look(key);
       return now;
     },
     change: (next) => changeTogether(step(next)),

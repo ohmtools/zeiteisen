@@ -43,14 +43,9 @@ export function closeStorage(replaced: string[]) {
   tellReplaced(replaced);
 }
 
-/** Tells that a tab has put other data, or the same again, under this key. The returned function ends it. */
-export function onReplaced(key: string, heard: () => void): () => void {
-  const channel = replacements();
-  channel?.addEventListener("message", ({ data }) => {
-    if (data.includes(key)) heard();
-  });
-  return () => channel?.close();
-}
+/** Tells under which keys a tab has put other data, or the same again */
+export const onReplaced = (heard: (keys: string[]) => void) =>
+  replacements()?.addEventListener("message", ({ data }) => heard(data));
 
 /** `false`: the browser refused, and the old text is still there. */
 export function storeText(key: string, text: string | null): boolean {
