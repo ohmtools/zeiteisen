@@ -45,8 +45,9 @@ export function LessonPopup() {
     profile: popup.last()?.about.profile ?? "",
   });
 
-  const agree = () => open.show({ ...popup.last()!, isAgreed: true });
-  const addToEmpty = () => {
+  const once = (press: () => void) => () => isAsked() && press();
+  const agree = once(() => open.show({ ...popup.last()!, isAgreed: true }));
+  const addToEmpty = once(() => {
     const { about, onStored } = popup.last()!;
     const done = profiles.apply(
       changed(
@@ -63,7 +64,7 @@ export function LessonPopup() {
       about: { ...about, timetable: timetables.at(-1)!.name },
       onStored,
     });
-  };
+  });
 
   return (
     <>

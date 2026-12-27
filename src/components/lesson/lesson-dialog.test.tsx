@@ -16,7 +16,7 @@ import "~/components/ui/calendar";
 import type { Lesson } from "~/lib/model/lesson";
 import type { Profile } from "~/lib/model/profile";
 import { lesson, profile, timetable } from "~/lib/model/testing";
-import { renderDialogs, seenBy } from "./testing";
+import { pressTwice, renderDialogs, seenBy } from "./testing";
 
 const form = page.getByRole("dialog", {
   name: /^(Fach hinzufügen|Termin bearbeiten)$/,
@@ -246,7 +246,7 @@ it("a second press while the form closes adds and deletes nothing more", async (
   const added = await open(profile("Plan A", [timetable("Mine", [])]));
   await field("Fach").fill("PHY");
   await button("08:00-09:30").click();
-  await button("Hinzufügen").dblClick();
+  pressTwice(button("Hinzufügen"));
   await closed();
   expect(added.stored()).toHaveLength(1);
   cleanup();
@@ -255,7 +255,7 @@ it("a second press while the form closes adds and deletes nothing more", async (
     place: 0,
     lesson: TWINS[0],
   });
-  await button("Termin löschen").dblClick();
+  pressTwice(button("Termin löschen"));
   await closed();
   expect(deleted.stored()).toHaveLength(1);
 });
@@ -315,12 +315,37 @@ describe("a timetable from the catalog", () => {
     const make = page.getByRole("button", {
       name: "Leeren Stundenplan anlegen",
     });
-    await make.dblClick();
+    await expect.element(make).toBeVisible();
+    pressTwice(make);
     await expect.element(form).toBeVisible();
     expect(app.profiles.open().timetables.map(({ name }) => name)).toEqual([
       "Mine",
       "Neuer Stundenplan",
     ]);
+  });
+
+  it("gets one copy, however often that is pressed", async () => {
+    const app = renderDialogs(given, ({ open }) =>
+      open.show({
+        kind: "copy",
+        about: {
+          profile: "Plan A",
+          timetable: "Mine",
+          entry: { place: 0, lesson: MA3 },
+          isChange: true,
+        },
+      }),
+    );
+    await opener.click();
+    await page.getByRole("button", { name: /^Mine/ }).click();
+    const copy = page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Kopieren" });
+    await expect.element(copy).toBeVisible();
+    pressTwice(copy);
+    await expect.element(copy).not.toBeInTheDocument();
+    const { timetables } = app.profiles.open();
+    expect(timetables.map(({ entries }) => entries.length)).toEqual([2]);
   });
 
   it("keeps its name in the question while that closes", async () => {

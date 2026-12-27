@@ -135,7 +135,7 @@ export function CopyDialog(props: PopupProps<"copy">) {
           profile,
         })}
         action={text("copy")}
-        onAction={() => copy(asked())}
+        onAction={once(() => copy(asked()))}
         cancel={text("cancel")}
         onCancel={() => void setAsked(undefined)}
         class="wrap-anywhere"
