@@ -1,5 +1,13 @@
 import { cleanup } from "@solidjs/testing-library";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 
 import { frames } from "~/components/testing";
@@ -47,6 +55,16 @@ it("a class is written and stored at the end", async () => {
   expect(stored().at(-1)).toEqual({ lesson: lesson("PHY"), isOn: true });
   expect(onStored).not.toHaveBeenCalled();
   await expect.element(opener).toHaveFocus();
+});
+
+it("with letters of 32 px on a phone start and end stand one below the other", async () => {
+  await page.viewport(360, 740);
+  const { style } = document.documentElement;
+  style.fontSize = "32px";
+  onTestFinished(() => void style.removeProperty("font-size"));
+  await open(profile("Plan A", [timetable("Mine", [])]));
+  const boxOf = (name: string) => field(name).element().getBoundingClientRect();
+  expect(boxOf("Ende").top).toBeGreaterThan(boxOf("Beginn").bottom);
 });
 
 it("an edited class keeps its place, and its opener hears of it", async () => {

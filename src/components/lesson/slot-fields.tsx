@@ -29,7 +29,7 @@ export function SlotFields(props: {
   return (
     <>
       <div class="flex flex-col gap-1">
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7rem),1fr))] gap-4">
           <Labelled label={text("start")} isInvalid={problem() !== undefined}>
             <PartedInput
               type="time"
