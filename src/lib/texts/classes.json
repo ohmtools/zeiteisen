@@ -75,6 +75,10 @@
     "de": "Termin entfernen",
     "en": "Remove date"
   },
+  "removeDateOf": {
+    "de": "Termin {{ date }} entfernen",
+    "en": "Remove date {{ date }}"
+  },
   "addDate": {
     "de": "Termin hinzufügen",
     "en": "Add date"
@@ -104,8 +108,8 @@
     "en": "Pick at least one kind."
   },
   "groupInvalid": {
-    "de": "Schreib die Gruppe als Kategorie.Index, z. B. 2.1, die Kategorie höchstens {{ max }}, oder lass sie leer.",
-    "en": "Write the group as category.index, e.g. 2.1, the category at most {{ max }}, or leave it empty."
+    "de": "Schreib die Gruppe als Kategorie.Index, z. B. 2.1 (Kategorie bis {{ max }}, Index von 1 bis zur Kategorie), oder lass sie leer.",
+    "en": "Write the group as category.index, e.g. 2.1 (category up to {{ max }}, index from 1 up to the category), or leave it empty."
   },
   "timesInvalid": {
     "de": "Gib Beginn und Ende an, das Ende nach dem Beginn.",

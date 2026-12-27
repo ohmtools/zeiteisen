@@ -308,6 +308,21 @@ test("what is missing is said at its field, once saving was tried, and goes as i
   await editor.expectClosed();
 });
 
+test("a group whose index is above its category is refused with a word about the index", async ({
+  app,
+  editor,
+}) => {
+  await app.open({ profiles: EMPTY });
+  await editor.add();
+  await editor.press("Hinzufügen");
+  const group = editor.field("Gruppe");
+  await editor.write("Gruppe", "2.3");
+  await expect(group).toHaveAccessibleDescription(/\S/);
+  await expect(group).toHaveAccessibleDescription(
+    /(Index|zweite Zahl)[^,;]*(höchstens|größer|über|bis)/,
+  );
+});
+
 test("a group is written as category.index, up to 99", async ({
   app,
   editor,
@@ -831,4 +846,29 @@ test.describe("with the colours of a contrast theme", () => {
     const changed = after.filter((one, i) => Math.abs(one - before[i]) > 64);
     expect(changed.length).toBeGreaterThan(100);
   });
+});
+
+test("a screen reader and voice control tell apart which date each button removes", async ({
+  app,
+  editor,
+}) => {
+  await app.open({
+    profiles: [
+      profile("Plan A", [
+        timetable("Eigene", [
+          subject("SEM", {
+            repeat: dated(["2026-10-21", "2026-10-28", "2026-11-04"]),
+          }),
+        ]),
+      ]),
+    ],
+  });
+  await editor.edit(app.block("SEM"));
+  await expect(editor.dates).toHaveCount(3);
+  const list = await editor.form
+    .getByRole("list", { name: "Termine" })
+    .ariaSnapshot();
+  const removes = list.match(/button "[^"]*entfernen[^"]*"/g) ?? [];
+  expect(removes).toHaveLength(3);
+  expect(new Set(removes).size).toBe(3);
 });

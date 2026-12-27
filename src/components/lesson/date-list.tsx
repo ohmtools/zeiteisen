@@ -6,10 +6,13 @@ import { hideMissed } from "~/components/late-popup";
 import { Expand } from "~/components/ohmtools/expand";
 import { IconButton } from "~/components/ohmtools/icon-button";
 import { Button } from "~/components/ui/button";
+import { isUsableDay } from "~/lib/days";
 import { daysOf, nextDate, withDays } from "~/lib/lesson/dates";
 import type { DateFields } from "~/lib/lesson/form";
 import { late } from "~/lib/ohmtools/late";
 import classes from "~/lib/texts/classes.json";
+import time from "~/lib/texts/time.json";
+import { dateWithDay } from "~/lib/time/labels";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { Labelled, Problem } from "./labelled";
@@ -19,6 +22,7 @@ import { PartedInput } from "~/components/parted-input";
 import { SlotFields } from "./slot-fields";
 
 const text = textsOf(classes);
+const sayTime = textsOf(time);
 const calendar = late(() => import("~/components/ui/calendar"));
 
 /** The calendar. Where it does not come, its place folds up again. */
@@ -44,6 +48,12 @@ function Days(props: {
       />
     </div>
   );
+}
+
+function nameOfRemove({ day, start }: DateFields) {
+  if (!isUsableDay(day)) return text("removeDate");
+  const date = `${dateWithDay(day, sayTime)} ${start}`.trim();
+  return text("removeDateOf", { date });
 }
 
 export function DateList(props: { form: Form; offers: Offers }) {
@@ -103,7 +113,7 @@ export function DateList(props: { form: Form; offers: Offers }) {
                     />
                   </Labelled>
                   <IconButton
-                    name={text("removeDate")}
+                    name={nameOfRemove(date())}
                     variant="ghost"
                     data-removes=""
                     onClick={() => remove(i)}

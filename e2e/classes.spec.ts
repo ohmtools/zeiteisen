@@ -157,7 +157,7 @@ test("removing dates leaves the focus among the dates", async ({
   });
   await app.showDay("Mi");
   await editor.edit(app.block("SEM"));
-  const remove = editor.button("Termin entfernen");
+  const remove = editor.button(/^Termin .*entfernen$/);
   const press = async (i: number) => {
     await remove.nth(i).focus();
     await remove.nth(i).press("Enter");

@@ -27,7 +27,7 @@ export const PROBLEMS = {
   name: "Gib den Namen des Fachs ein.",
   kinds: "Wähle mindestens eine Art.",
   group:
-    "Schreib die Gruppe als Kategorie.Index, z. B. 2.1, die Kategorie höchstens 99, oder lass sie leer.",
+    "Schreib die Gruppe als Kategorie.Index, z. B. 2.1 (Kategorie bis 99, Index von 1 bis zur Kategorie), oder lass sie leer.",
   time: "Gib Beginn und Ende an, das Ende nach dem Beginn.",
   dates: "Füge mindestens einen Termin hinzu.",
   date: "Jeder Termin braucht einen Tag mit vollem Jahr, z. B. 2026.",
