@@ -48,7 +48,7 @@ export function ProfileMenu() {
         </Button>
       </div>
       <section class="flex flex-col gap-2 border-t pt-3">
-        <h3 class="truncate text-xs text-muted-foreground">
+        <h3 class="text-xs wrap-anywhere text-muted-foreground">
           {text("exportNamed", { name: profiles.open().name })}
         </h3>
         <ProfileExport />

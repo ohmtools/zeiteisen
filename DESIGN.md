@@ -35,6 +35,8 @@ user has decided: it changes only at the user's word.
 
 ## Words and names
 
+- Buttons that share a row in a narrow place give up their side padding, so that
+  no name breaks at the usual size of letters.
 - In a text, a button or an entry that wraps, a word wider than its line breaks:
   a "…" would take along what follows the name. An entry of one line ends the
   name itself in "…", so that kinds, group and buttons stay.

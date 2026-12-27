@@ -147,3 +147,21 @@ test("a panel open since the start gives the focus to its button, too, once it i
   await expect(notes).toHaveCount(0);
   await expect(app.button("Notizen")).toBeFocused();
 });
+
+test("the three ways to export a profile each have their name in one line", async ({
+  app,
+}) => {
+  await app.open({ profiles: [profile("Plan A", [bme1()])] });
+  await openProfiles(app, "Plan A");
+  const ways = app.dialog.getByRole("group", { name: "Export" });
+  await expect(ways.getByRole("button")).toHaveCount(3);
+  const lines = await ways.getByRole("button").evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const name = document.createRange();
+      name.selectNodeContents(button.lastChild!);
+      const rows = [...name.getClientRects()].map(({ top }) => top);
+      return `${button.textContent.trim()}: ${new Set(rows).size}`;
+    }),
+  );
+  expect(lines).toEqual([".ics: 1", "Link: 1", ".profile: 1"]);
+});
