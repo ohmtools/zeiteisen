@@ -80,16 +80,11 @@ export function OtherColumn(props: {
   );
 }
 
-function Blocks(props: { blocks: Block<Meeting>[] }) {
-  const { plan } = useApp();
-  return (
-    <For each={props.blocks} keyed={({ meetings: [first] }) => first.id}>
-      {(block) => (
-        <BlockButton block={block()} isInGeneral={plan.view() === "general"} />
-      )}
-    </For>
-  );
-}
+const Blocks = (props: { blocks: Block<Meeting>[] }) => (
+  <For each={props.blocks} keyed={({ meetings: [first] }) => first.id}>
+    {(block) => <BlockButton block={block()} />}
+  </For>
+);
 
 const NoLectures = (props: { column: Column }) => (
   <div class="absolute inset-0 z-1 bg-surface pt-9 text-center text-xs text-muted-foreground">

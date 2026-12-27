@@ -17,6 +17,7 @@ import {
 import { writtenGroup } from "~/lib/model/groups";
 import type { Lesson } from "~/lib/model/lesson";
 import time from "~/lib/texts/time.json";
+import type { View } from "~/lib/time/opening";
 import { type Some, useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { ringName, useGrid } from "./grid-context";
@@ -36,11 +37,7 @@ const BLOCK =
   "flex flex-col items-center overflow-y-clip rounded-sm border px-[3px] py-1 text-center text-xs leading-4 select-none [-webkit-tap-highlight-color:transparent] transition-[opacity,scale] duration-200 hover:brightness-97 focus-visible:ring-2 focus-visible:ring-ring active:scale-97 dark:hover:brightness-125";
 
 /** One class or several that share a lane, as a button at its hours; under "Sonstige" in the list */
-export function BlockButton(props: {
-  block: Block<Meeting>;
-  /** There a class says which weeks it is in. */
-  isInGeneral: boolean;
-}) {
+export function BlockButton(props: { block: Block<Meeting> }) {
   const app = useApp();
   const grid = useGrid();
   const first = () => props.block.meetings[0];
@@ -94,12 +91,7 @@ export function BlockButton(props: {
       <Show
         when={isCollected()}
         fallback={
-          <OneClass
-            meeting={first()}
-            lines={lines()}
-            isMarked={isMarked()}
-            isInGeneral={props.isInGeneral}
-          />
+          <OneClass meeting={first()} lines={lines()} isMarked={isMarked()} />
         }
       >
         <SeveralClasses
@@ -144,14 +136,14 @@ interface Aside {
 }
 
 /** That nobody knows its dates, and in "Allgemein" the weeks it is in */
-function asideOf(lesson: Lesson, isInGeneral: boolean) {
+function asideOf(lesson: Lesson, view: View) {
   if (isUnclear(lesson))
     return {
       long: sayTime("periodUnclear"),
       short: sayTime("periodUnclearShort"),
       isWarning: true,
     };
-  const text = isInGeneral && rhythmInBlock(lesson.when.rhythm, sayTime);
+  const text = view === "general" && rhythmInBlock(lesson.when.rhythm, sayTime);
   return text ? { ...text, isWarning: false } : null;
 }
 
@@ -159,12 +151,12 @@ function OneClass(props: {
   meeting: Meeting;
   lines: number;
   isMarked: boolean;
-  isInGeneral: boolean;
 }) {
+  const { plan } = useApp();
   const { isPaper, isShort } = useGrid();
   const lesson = () => props.meeting.lesson;
   const isOther = () => props.meeting.column === "other";
-  const aside = createMemo(() => asideOf(lesson(), props.isInGeneral));
+  const aside = createMemo(() => asideOf(lesson(), plan.view()));
   const linesOfOther = () => linesUnderOther(props.meeting, sayTime);
   /** On a sheet the block itself says how many lines its name has: all but one. */
   const fits = () => isPaper() && !isOther();

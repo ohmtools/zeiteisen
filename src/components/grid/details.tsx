@@ -10,7 +10,7 @@ import {
   StickyNote,
   User,
 } from "@lucide/solid";
-import type { ComponentProps, JSX } from "@solidjs/web";
+import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, flush, For, Show } from "solid-js";
 
 import { LinesInNotes, MentionInNotes } from "~/components/notes/mentions";
@@ -344,15 +344,13 @@ function Actions(props: { meeting: Meeting }) {
 
 const Action = (props: {
   icon: JSX.Element;
-  onClick: ComponentProps<"button">["onClick"];
+  onClick: () => void;
   children: JSX.Element;
 }) => (
   <Button
     variant="ghost"
     class="w-full justify-start gap-3 px-2 [&_svg]:text-muted-foreground"
-    onClick={(event) =>
-      typeof props.onClick === "function" && props.onClick(event)
-    }
+    onClick={() => props.onClick()}
   >
     {props.icon}
     {props.children}
