@@ -62,18 +62,16 @@ export function LessonFields(props: { form: Form }) {
           suggestions={offers.names()}
         />
       </Labelled>
-      <div class="flex flex-col gap-1">
-        <LabelledSelect
-          label={text("degreeProgram")}
-          value={fields().degreeProgram}
-          onValueChange={(name) => change({ degreeProgram: name })}
-          options={[
-            { value: "", label: text("noDegreeProgram") },
-            ...programs().map((name) => ({ value: name, label: name })),
-          ]}
-        />
-        <Problem>{problem("degreeProgram")}</Problem>
-      </div>
+      <LabelledSelect
+        label={text("degreeProgram")}
+        problem={problem("degreeProgram")}
+        value={fields().degreeProgram}
+        onValueChange={(name) => change({ degreeProgram: name })}
+        options={[
+          { value: "", label: text("noDegreeProgram") },
+          ...programs().map((name) => ({ value: name, label: name })),
+        ]}
+      />
       <div class="flex flex-col gap-1">
         <span id={kindsLabel} class="text-muted-foreground">
           {text("kinds")}

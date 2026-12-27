@@ -4,6 +4,7 @@ import {
   BEI3,
   CATALOG,
   dated,
+  DEGREE,
   profile,
   slot,
   subject,
@@ -355,6 +356,27 @@ test("an apostrophe right before , ] or } is refused in every text", async ({
   await expect(editor.form.getByText(PROBLEMS.quote)).toHaveCount(0);
   await editor.press("Hinzufügen");
   await editor.expectClosed();
+});
+
+test("a refused degree program gets the focus, like every field that is refused", async ({
+  app,
+  editor,
+}) => {
+  const name = "Bachelor 'dual', 2026";
+  await app.open({
+    profiles: EMPTY,
+    raw: { "tt.degrees.v1": JSON.stringify([{ name, data: DEGREE }]) },
+  });
+  await editor.add();
+  await editor.write("Fach", "X");
+  await editor.press("08:00-09:30");
+  await editor.pick("Studiengang", name);
+  await editor.press("Hinzufügen");
+  await expect(editor.form.getByText(PROBLEMS.quote)).toBeVisible();
+  await expect(editor.field("Studiengang")).toBeFocused();
+  await expect(editor.field("Studiengang")).toHaveAccessibleDescription(
+    PROBLEMS.quote,
+  );
 });
 
 test("the very same class is not taken twice, but an unchanged copy may stay", async ({
