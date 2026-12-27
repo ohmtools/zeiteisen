@@ -26,11 +26,13 @@ export const Row = (
     <Show when={props.isBusy} fallback={<Dynamic component={props.icon} />}>
       <LoaderCircle class="animate-spin motion-reduce:animate-none" />
     </Show>
-    <span class="min-w-0 text-left wrap-anywhere">{props.label}</span>
-    <Show when={props.note}>
-      <span class="ml-auto shrink-0 pl-4 text-xs font-normal text-muted-foreground">
-        {props.note}
-      </span>
-    </Show>
+    <span class="flex min-w-0 flex-1 flex-wrap items-center gap-x-4">
+      <span class="min-w-0 text-left wrap-anywhere">{props.label}</span>
+      <Show when={props.note}>
+        <span class="ml-auto text-xs font-normal text-muted-foreground">
+          {props.note}
+        </span>
+      </Show>
+    </span>
   </Button>
 );

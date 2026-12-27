@@ -200,6 +200,19 @@ it("with text at 200 % on a phone the list of the own degree programs is there t
   expect(list.element().clientHeight).toBeGreaterThanOrEqual(row.clientHeight);
 });
 
+it("with text at 200 % on a phone what is set stands below the words of its row and breaks none", async () => {
+  await page.viewport(360, 740);
+  document.documentElement.style.fontSize = "32px";
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty("font-size");
+  });
+  start(programs("B-X")).open.settings.show("ownFiles");
+  const label = page.getByText("Studiengänge hinzufügen…", { exact: true });
+  await expect.element(label).toBeVisible();
+  const line = parseFloat(getComputedStyle(label.element()).lineHeight);
+  expect(label.element().clientHeight).toBeLessThanOrEqual(2 * line + 1);
+});
+
 it("with text at 150 % on a phone the rows of the own files say whole what they do", async () => {
   await page.viewport(360, 740);
   document.documentElement.style.fontSize = "24px";
