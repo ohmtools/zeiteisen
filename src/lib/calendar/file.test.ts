@@ -12,7 +12,7 @@ import {
   whenIn,
 } from "~/lib/model/testing";
 import { sayTime } from "~/lib/testing";
-import { inEveryZone } from "~/lib/time/testing";
+import { inEveryZone, minutesOf } from "~/lib/time/testing";
 import { entriesOf, undatedIn, undatedText } from "./entries";
 import { calendarFile } from "./file";
 import { type Period, periodOf } from "./period";
@@ -197,6 +197,20 @@ it("comes to an end with the last days there are", async () => {
   const period = { from: "9999-12-01", to: "9999-12-31" };
   expect(eventsOf(await textOf(planWith(), period))).toHaveLength(4);
 });
+
+it.each(["02:00-03:00", "02:30-03:00", "02:45-03:15"])(
+  "ends after it starts in the hour that summer time leaves out: %s",
+  async (times) => {
+    const [start, end] = times.split("-").map(minutesOf);
+    const night = lesson("MA3", { times, days: ["2027-03-28"] });
+    const period = { from: "2027-03-28", to: "2027-03-28" };
+    const [entry] = eventsOf(await textOf(planWith(night), period));
+    const [from, to] = [entry.dtstart!, entry.dtend!].map((text) =>
+      minutesOf(text.replace(/.*T(\d\d)(\d\d).*/, "$1:$2")),
+    );
+    expect(to - from).toBe(end - start);
+  },
+);
 
 it("names a class without a day once, however its umlauts are stored", () => {
   const names = ["Übung", "Übung".normalize("NFD")];

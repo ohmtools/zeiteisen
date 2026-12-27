@@ -69,6 +69,7 @@ export function* entriesOf(
         )) {
           if (!day || day < from || to < day) continue;
           const { group, when } = lesson;
+          const [begins, ends] = [instantOf(day, start), instantOf(day, end)];
           const description = [
             group && say("groupNamed", { group: writtenGroup(group) }),
             lecturer,
@@ -83,8 +84,12 @@ export function* entriesOf(
               start % 60,
             ]),
             title: `${titleOf(lesson)} · ${name}`,
-            start: instantOf(day, start),
-            end: instantOf(day, end),
+            start: begins,
+            // In the night that summer time begins, a start it leaves out moves on, past an end that stays.
+            end:
+              ends.epochMilliseconds > begins.epochMilliseconds
+                ? ends
+                : begins.add({ minutes: end - start }),
             description: description.filter(Boolean).join("\n"),
             room,
           };
