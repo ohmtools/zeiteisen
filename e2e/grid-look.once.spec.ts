@@ -471,3 +471,25 @@ test.describe("moving", () => {
     });
   });
 });
+
+test.describe("with text of 200 % on a phone", () => {
+  // All sizes there grow with the text: that is the same as a phone of 360 px that shrinks.
+  test.use({ viewport: { width: 180, height: 370 }, hasTouch: true });
+
+  test("an empty profile says that it is, and the way on can be pressed", async ({
+    app,
+  }) => {
+    await app.open({
+      profiles: [profile("Plan A", []), profile("Plan B", [BEI3])],
+    });
+    for (const one of [
+      app.page.getByRole("heading", { name: "„Plan A“ hat noch keine" }),
+      app.button("Stundenplan hinzufügen"),
+    ]) {
+      await one.scrollIntoViewIfNeeded();
+      await expect.soft(one).toBeInViewport({ ratio: 0.99 });
+      // Nothing lies over it.
+      await one.click({ trial: true });
+    }
+  });
+});

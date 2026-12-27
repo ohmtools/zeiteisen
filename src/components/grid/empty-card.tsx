@@ -66,31 +66,36 @@ const ofSwitches = ({ open }: App): Says => ({
 
 const SAYS = { profile: ofProfile, allOff: ofSwitches, week: ofWeek };
 
-/** Over the hours, beside their labels. Swipes and the wheel reach the grid around it. */
+/**
+ * Over the hours, beside their labels; where the grid is too low for that, as with large text, all over it.
+ * Swipes and the wheel reach the grid around it.
+ */
 export function EmptyCard(props: { because: Empty }) {
   const app = useApp();
   const says = createMemo(() => SAYS[props.because](app));
   return (
-    <div class="pointer-events-none absolute top-(--rows) right-0 bottom-0 left-(--labels) z-20 flex items-center justify-center p-3 [container-type:size]">
-      <div class="pointer-events-auto flex max-h-full w-full max-w-80 flex-col items-center gap-4 rounded-lg bg-background/80 p-4 text-center wrap-anywhere backdrop-blur-sm short:w-auto short:max-w-168 short:flex-row short:text-left">
-        <div class="flex size-9 items-center justify-center rounded-md bg-secondary short:hidden [@container(height<18rem)]:hidden">
-          <CalendarDays class="size-5" />
+    <div class="pointer-events-none absolute inset-0 z-40 [container-type:size]">
+      <div class="absolute top-(--rows) right-0 bottom-0 left-(--labels) flex items-center justify-center p-3 [@container(height<12rem)]:inset-0 [@container(height<12rem)]:p-0">
+        <div class="pointer-events-auto flex max-h-full w-full max-w-80 flex-col items-center gap-4 overflow-y-auto rounded-lg bg-background/80 p-4 text-center wrap-anywhere backdrop-blur-sm short:w-auto short:max-w-168 short:flex-row short:text-left [@container(height<12rem)]:size-full! [@container(height<12rem)]:max-w-none! [@container(height<12rem)]:flex-col! [@container(height<12rem)]:bg-background [@container(height<12rem)]:p-2 [@container(height<12rem)]:text-center!">
+          <div class="flex size-9 items-center justify-center rounded-md bg-secondary short:hidden [@container(height<21rem)]:hidden">
+            <CalendarDays class="size-5" />
+          </div>
+          <div class="flex min-h-16 min-w-0 flex-col gap-1 overflow-y-auto short:self-stretch [@container(height<12rem)]:my-auto [@container(height<12rem)]:min-h-auto [@container(height<12rem)]:overflow-visible">
+            <h2 class="text-base font-semibold">{says().title}</h2>
+            <p class="text-sm text-muted-foreground">{says().text}</p>
+          </div>
+          <Show when={says().button}>
+            {(button) => (
+              <FirstButton
+                look={button().look}
+                class="w-full short:w-auto [@container(height<12rem)]:mb-auto"
+                onClick={() => button().onClick()}
+              >
+                {button().name}
+              </FirstButton>
+            )}
+          </Show>
         </div>
-        <div class="flex min-h-0 min-w-0 flex-col gap-1 overflow-y-auto short:self-stretch">
-          <h2 class="text-base font-semibold">{says().title}</h2>
-          <p class="text-sm text-muted-foreground">{says().text}</p>
-        </div>
-        <Show when={says().button}>
-          {(button) => (
-            <FirstButton
-              look={button().look}
-              class="w-full short:w-auto"
-              onClick={() => button().onClick()}
-            >
-              {button().name}
-            </FirstButton>
-          )}
-        </Show>
       </div>
     </div>
   );
