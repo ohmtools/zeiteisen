@@ -26,9 +26,15 @@ export function spanText(ms: number) {
   return `${seconds}s`;
 }
 
+const PATIENCE = 5000;
+const silence = () =>
+  new Promise<never>((_, reject) =>
+    setTimeout(reject, PATIENCE, new Error("no answer")),
+  );
+
 async function linesOf({ lines }: ReportPart) {
   try {
-    return await lines();
+    return await Promise.race([lines(), silence()]);
   } catch (error) {
     return [
       `failed: ${error instanceof Error ? error.message : String(error)}`,
@@ -36,7 +42,7 @@ async function linesOf({ lines }: ReportPart) {
   }
 }
 
-/** English in both languages: it is for a bug report. A part that fails says so, the others are there. */
+/** English in both languages: it is for a bug report. A part that fails or is silent says so, the others are there. */
 export async function reportOf(parts: ReportPart[]) {
   const texts = await Promise.all(
     parts.map(async (part) =>

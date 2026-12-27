@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it, onTestFinished, vi } from "vitest";
 
 import { reportOf, sizeText, spanText } from "./report";
 
@@ -52,4 +52,17 @@ it("a part that fails says so, and the others are there", async () => {
 ## Data
   profiles: 1
 `);
+});
+
+it("a part that never answers does not keep the others back", async () => {
+  vi.useFakeTimers();
+  onTestFinished(() => void vi.useRealTimers());
+  const said = vi.fn();
+  void reportOf([
+    { title: "App", lines: () => ["version: 1.0.0"] },
+    // As a browser whose store for files hangs
+    { title: "Service worker", lines: () => new Promise(() => {}) },
+  ]).then(said);
+  await vi.advanceTimersByTimeAsync(20_000);
+  expect(said).toHaveBeenCalledWith(expect.stringContaining("version: 1.0.0"));
 });
