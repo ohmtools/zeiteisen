@@ -3,7 +3,7 @@ import { createMemo, Show } from "solid-js";
 
 import { KIND_COLOURS } from "~/components/grid/kind-colours";
 import { colourOf } from "~/lib/grid/texts";
-import type { ClassPiece, Line } from "~/lib/notes/read";
+import type { ClassPiece } from "~/lib/notes/read";
 import { chipOf, noticeOf } from "~/lib/notes/say";
 import notes from "~/lib/texts/notes.json";
 import { useApp } from "~/state/app";
@@ -20,7 +20,7 @@ const LOOKS = {
   gone: "border-dashed border-red bg-red/4 text-destructive",
 };
 
-export function ClassChip(props: { line: Line; piece: ClassPiece; at: Spot }) {
+export function ClassChip(props: { piece: ClassPiece; at: Spot }) {
   const { open } = useApp();
   const { notes } = useLater();
   const link = () => props.piece.link;
@@ -66,7 +66,7 @@ export function ClassChip(props: { line: Line; piece: ClassPiece; at: Spot }) {
         else
           open.show({
             kind: "notesNotice",
-            line: props.line,
+            text: notes.text(),
             piece: props.piece,
             at: props.at,
             anchor: event.currentTarget,

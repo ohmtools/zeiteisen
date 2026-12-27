@@ -74,7 +74,7 @@ export const Lines = (props: { lines: Line[]; lit: number | undefined }) => (
 function LineView(props: { line: Line; at: number; isLit: boolean }) {
   const { notes } = useLater();
   const tick = (box: number) =>
-    notes.changeLine(props.at, props.line, (text) => ticked(text, box));
+    notes.changeLine(notes.text(), props.at, (text) => ticked(text, box));
   return (
     <div
       class={[
@@ -161,11 +161,7 @@ const Pieces = (props: { line: Line; at: number }) => (
         </Match>
         <Match when={ofKind(piece(), "class")}>
           {(link) => (
-            <ClassChip
-              line={props.line}
-              piece={link()}
-              at={{ line: props.at, piece: i }}
-            />
+            <ClassChip piece={link()} at={{ line: props.at, piece: i }} />
           )}
         </Match>
       </Switch>

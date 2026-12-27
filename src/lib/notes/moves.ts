@@ -143,6 +143,18 @@ export function moved(before: string, after: string, marked: Range): Moved {
   };
 }
 
+/** Which line of `after` a line of `before` is, by their numbers; `undefined` if it is another one or not to be told */
+export function movedLine(before: string, after: string, line: number) {
+  const [old, now] = [before.split("\n"), after.split("\n")];
+  const from = lengthOf(old.slice(0, line));
+  const { popup } = moved(before, after, { from, to: from + old[line].length });
+  const place = popup && linesIn(after.slice(0, popup.from)) - 1;
+  if (place !== null && now[place] === old[line]) return place;
+  const isAlone = (lines: string[]) =>
+    lines.filter((one) => one === old[line]).length === 1;
+  return isAlone(old) && isAlone(now) ? now.indexOf(old[line]) : undefined;
+}
+
 /** What was typed into `before`, in the text that another tab has made of it meanwhile */
 export function joined(before: string, typed: string, now: string) {
   const { from, to, text } = changeBetween(before, typed);

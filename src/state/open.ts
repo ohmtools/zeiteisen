@@ -11,7 +11,7 @@ import {
 } from "~/lib/grid/opened";
 import type { Module } from "~/lib/model/degree-programs";
 import type { Profile, Timetable } from "~/lib/model/profile";
-import type { ClassPiece, Line } from "~/lib/notes/read";
+import type { ClassPiece } from "~/lib/notes/read";
 import { createArea, createPanels } from "~/lib/ohmtools/open-state";
 import type { WidthRange } from "~/lib/ohmtools/panel-width";
 import { currentStep } from "~/lib/ohmtools/steps";
@@ -67,10 +67,10 @@ export type Popup = { about?: About } & (
   // The insert bar's of the notes
   | { kind: "notesLink" }
   | { kind: "notesClass" }
-  /** A link that leads nowhere here: `at` finds it in the reading view. */
+  /** A link that leads nowhere here: `at` finds it in the reading view, `text` are the notes as it was pressed. */
   | {
       kind: "notesNotice";
-      line: Line;
+      text: string;
       piece: ClassPiece;
       at: { line: number; piece: number };
       anchor: Element;

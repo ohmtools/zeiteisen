@@ -1,7 +1,14 @@
 import { expect, it } from "vitest";
 
 import { reference } from "../../../test/reference";
-import { changeBetween, isQuick, joined, type Moved, moved } from "./moves";
+import {
+  changeBetween,
+  isQuick,
+  joined,
+  type Moved,
+  moved,
+  movedLine,
+} from "./moves";
 
 const { cases } = reference<
   { before: string; after: string; from: number; to: number },
@@ -76,3 +83,17 @@ it("what two tabs have typed is all there", () => {
       }
     }
 });
+
+it.each([
+  ["it stays", "a\nb\na", 2, "a\nb\na", 2],
+  ["lines come above", "a\nb\na", 2, "c\nc\na\nb\na", 4],
+  ["above and below, and no other says the same", "a\nb", 1, "c\na\nb\nd", 2],
+  ["above and below, and another says the same", "a\nb\na", 2, "c\na\nb\na\nd"],
+  ["it has gone on", "a\nb", 1, "a\nb c"],
+  ["it is gone, another says the same", "a\nb\na", 2, "a\nb"],
+] as const)(
+  "finds a line again: %s",
+  (_, before, line, after, now?: number) => {
+    expect(movedLine(before, after, line)).toBe(now);
+  },
+);

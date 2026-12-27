@@ -147,6 +147,21 @@ it("the answer to a link that leads nowhere counts, too, if another tab wrote ab
   await expect.poll(stored).toBe("oben\nBlatt XYZ SU, Do 22.10. 08:00");
 });
 
+it("the answer counts for the link that was pressed, also where another line says the same", async () => {
+  const same = "Blatt @[2026-10-22 08:00 XYZ SU]";
+  const lines = ["# Mo", same, "# Di", same];
+  await openNotes(lines.join("\n"));
+  await button(/^XYZ/).last().click();
+  await expect.element(button("Als Text behalten")).toBeVisible();
+  writeInAnotherTab(["oben", ...lines].join("\n"));
+  flush();
+  await button("Als Text behalten").click();
+  const answered = "Blatt XYZ SU, Do 22.10. 08:00";
+  await expect
+    .poll(stored)
+    .toBe(["oben", "# Mo", same, "# Di", answered].join("\n"));
+});
+
 it.each(["de", "en"] as const)(
   "on a phone turned sideways all of a refused link is in sight: %s",
   async (language) => {

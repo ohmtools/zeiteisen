@@ -17,13 +17,8 @@ import {
 import { type Lead, leadOf } from "~/lib/notes/leads";
 import { type ClassLink, labelOf, writtenLink } from "~/lib/notes/link";
 import { isMeant, isOnScreen, meansAny, mentionsOf } from "~/lib/notes/marks";
-import {
-  classLinksIn,
-  type Line,
-  linesOf,
-  placeOf,
-  startsOf,
-} from "~/lib/notes/read";
+import { movedLine } from "~/lib/notes/moves";
+import { classLinksIn, type Line, linesOf, startsOf } from "~/lib/notes/read";
 import type { SayNotes } from "~/lib/notes/say";
 import { currentStep } from "~/lib/ohmtools/steps";
 import { toast } from "~/lib/ohmtools/toasts";
@@ -123,21 +118,22 @@ export function createNotes(app: Shared) {
     today,
     dates,
     change,
-    /** Where a line is by now that was at this place: another tab may have written above it. */
-    placeOf: (line: Line, place: number) => placeOf(lines(), line, place),
-    /** Of the line that was at this place, unless another tab has changed it in between */
-    changeLine: (place: number, line: Line, next: (text: string) => string) =>
+    /** Which one a line of the notes as they were is by now: another tab may have written above it. */
+    lineNow: (before: string, line: number) =>
+      movedLine(before, stored.value(), line),
+    /** Of this line of the notes as they were, unless another tab has changed it in between */
+    changeLine: (
+      before: string,
+      line: number,
+      next: (text: string) => string,
+    ) =>
       stored.change((now) => {
+        const place = movedLine(before, now, line);
+        if (place === undefined) return now;
         const all = linesOf(now, lines());
-        const at = placeOf(all, line, place);
-        if (at === undefined) return now;
-        const start = startsOf(all)[at];
-        const { length } = line.text;
-        return edited(now, {
-          from: start,
-          to: start + length,
-          text: next(line.text),
-        });
+        const from = startsOf(all)[place];
+        const { text } = all[place];
+        return edited(now, { from, to: from + text.length, text: next(text) });
       }),
     leadOf: (link: ClassLink) => leads()(link),
 
