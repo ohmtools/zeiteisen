@@ -15,7 +15,7 @@ export interface Block<M extends Span> extends Span {
 /** A shorter class takes as much room, or nobody could read or press it. */
 export const SHORTEST = 15;
 
-/** In px */
+/** In px, for text of 16 px or less; it grows with larger text. */
 const NARROWEST = 48;
 
 const endOf = ({ start, end }: Span) => Math.max(end, start + SHORTEST);
@@ -40,12 +40,14 @@ function clustersOf<M extends Span>(meetings: M[]) {
   return clusters;
 }
 
-/** The blocks of one day in a column of `width` px, by start and lane */
+/** The blocks of one day in a column of `width` px, by start and lane. `rem`: the text size in px */
 export function blocksOf<M extends Span>(
   meetings: M[],
   width: number,
+  rem = 16,
 ): Block<M>[] {
-  const fitting = Math.max(1, Math.floor(width / NARROWEST));
+  const narrowest = NARROWEST * Math.max(1, rem / 16);
+  const fitting = Math.max(1, Math.floor(width / narrowest));
   return clustersOf(meetings).flatMap((cluster) => {
     const wished = Math.max(...cluster.map(({ lane }) => lane)) + 1;
     const lanes = Math.min(wished, fitting);

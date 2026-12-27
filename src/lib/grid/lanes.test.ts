@@ -80,3 +80,8 @@ describe("side by side", () => {
     expect(meetings.map(({ name }) => name)).toEqual(["B", "A"]);
   });
 });
+
+it("no lane is under 48 px where the text is small", () => {
+  const span = { start: 600, end: 690 };
+  expect(blocksOf([span, span, span], 100, 12)).toHaveLength(2);
+});

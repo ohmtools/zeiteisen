@@ -1,9 +1,10 @@
 import { flush } from "solid-js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { page } from "vitest/browser";
 
 import { frames, onWednesday } from "~/components/testing";
 import { lesson } from "~/lib/model/testing";
+import { shownBlocks } from "./shown-blocks";
 import { block, expectWhole, open, openWhole, seenIn } from "./testing";
 
 onWednesday();
@@ -142,3 +143,27 @@ it("a block of several classes has the notes' mark if one of them does", async (
   expect(block("FUENF").querySelector("svg")).not.toBeNull();
   expect(block("EINS").querySelector("svg")).toBeNull();
 });
+
+it.each([16, 24])(
+  "with text of %i px the rooms of classes at once do not run into each other",
+  async (size) => {
+    document.documentElement.style.fontSize = `${size}px`;
+    onTestFinished(() => {
+      document.documentElement.style.removeProperty("font-size");
+    });
+    const names = ["MA3", "PHY", "ELT", "TM"];
+    await open(names.map((name, i) => lesson(name, { room: `KA.10${i + 1}` })));
+    const rooms = shownBlocks()
+      .filter(({ meetings }) => meetings.length === 1)
+      .map(({ meetings: [{ room, lesson }] }) => {
+        const text = [
+          ...block(lesson.name).querySelectorAll<HTMLElement>("span"),
+        ].find((one) => !one.children.length && one.textContent === room)!;
+        return text.getBoundingClientRect();
+      })
+      .toSorted((one, other) => one.x - other.x);
+    expect(rooms.length).toBeGreaterThan(0);
+    for (const [i, { x }] of rooms.entries())
+      if (i) expect(x).toBeGreaterThanOrEqual(rooms[i - 1].right);
+  },
+);

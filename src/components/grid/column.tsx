@@ -23,7 +23,9 @@ export function DayColumn(props: { column: Column }) {
   const { size } = useGrid();
   const blocks = createMemo(() => {
     const now = size();
-    return now ? blocksOf(plan.grid().columns[props.column], now.column) : [];
+    return now
+      ? blocksOf(plan.grid().columns[props.column], now.column, now.rem)
+      : [];
   });
   return (
     <div class="relative border-l">
