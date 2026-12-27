@@ -1,5 +1,9 @@
+import { onCleanup } from "solid-js";
+
 import { FirstButton } from "~/components/first/buttons";
 import { CalendarDays } from "~/components/first/icons";
+import { focusGrid } from "~/components/grid/focus-grid";
+import { focusIsLost } from "~/lib/ohmtools/last-used";
 import welcome from "~/lib/texts/welcome.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
@@ -10,6 +14,8 @@ const COMES =
   "motion-safe:transition motion-safe:duration-500 starting:opacity-0";
 const RISES = `${COMES} starting:translate-y-2`;
 
+const MESSAGES = "section > ol";
+
 export function Welcome() {
   const app = useApp();
   const { open, profiles } = app;
@@ -19,6 +25,13 @@ export function Welcome() {
     const { addEmptyTimetable } = await import("./empty-timetable");
     addEmptyTimetable(app);
   };
+  // The button that was pressed goes along, or the message that brought the timetable back.
+  onCleanup(() => {
+    setTimeout(() => {
+      if (focusIsLost() || document.activeElement!.closest(MESSAGES))
+        focusGrid();
+    });
+  });
   return (
     <div class="flex flex-1 items-center justify-center p-4">
       <div class="flex w-full max-w-sm flex-col items-center gap-6 text-center">

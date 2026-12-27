@@ -253,3 +253,24 @@ test("Esc closes the popup, the panel stays", async ({ app, page }) => {
   await expect(panel(app)).toBeVisible();
   expect((await storedProfiles(app))[0].timetables).toHaveLength(2);
 });
+
+test("what takes the welcome away takes the focus over", async ({
+  app,
+  page,
+}) => {
+  const isOnPage = () =>
+    page.evaluate(() => document.activeElement === document.body);
+  await app.open();
+  await app.button("Leeren Stundenplan anlegen").press("Enter");
+  await expect(page.getByRole("heading", { name: "Gruppen" })).toBeVisible();
+  await expect.soft.poll(isOnPage).toBe(false);
+
+  await app.open({ profiles: [profile("Plan A", [BEI3])] });
+  await app.openPanel("Gruppen");
+  await app.button("BEI3 umbenennen oder entfernen").press("Enter");
+  await app.button("Stundenplan entfernen", app.dialog).press("Enter");
+  await expect(app.button("Leeren Stundenplan anlegen")).toBeVisible();
+  await app.button("Rückgängig", app.toasts).press("Enter");
+  await expect(app.button("Leeren Stundenplan anlegen")).toHaveCount(0);
+  await expect.poll(isOnPage).toBe(false);
+});
