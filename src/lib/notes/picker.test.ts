@@ -261,3 +261,17 @@ it("of two dates of a class that begin together the one that ends first is offer
     expect(offers[0].dates.map(({ room }) => room)).toEqual(["KA.5"]);
   }
 });
+
+it("a class that is called like a weekday is found by its name", () => {
+  const plan = profile("Plan A", [
+    timetable("Eigene", [
+      lesson("SAT", { column: "friday" }),
+      lesson("MA3", { column: "monday" }),
+    ]),
+  ]);
+  const today = "2026-10-25";
+  const offers = offersOf(plan, createDates(SEMESTER, today), () => []);
+  expect(offers).toHaveLength(2);
+  const names = search(offers, "sat", today).rows.map(({ label }) => label);
+  expect(names).toEqual([expect.stringContaining("SAT")]);
+});

@@ -7,7 +7,7 @@ import {
   mondayOf,
   weekdayOf,
 } from "~/lib/days";
-import { readGroup, writtenGroup } from "~/lib/model/groups";
+import { writtenGroup } from "~/lib/model/groups";
 import { COLUMNS, type Lesson, type SingleDate } from "~/lib/model/lesson";
 import { spelled } from "~/lib/model/names";
 import type { Profile } from "~/lib/model/profile";
@@ -174,23 +174,23 @@ function wantedIn(query: string, offers: Offer[], today: Day) {
   let day: Day | undefined;
   let monday: Day | undefined;
   let weekday: number | undefined;
-  const isGroup = (word: string) =>
-    !!readGroup(word) &&
+  const isNamed = (word: string) =>
     offers.some(
       ({ held: { lesson } }) =>
-        lesson.group && writtenGroup(lesson.group) === word,
+        spelled(lesson.name) === word ||
+        (lesson.group && writtenGroup(lesson.group) === word),
     );
   for (const word of spelled(query)
     .replaceAll(",", " ")
     .replace(/(?<!\S)([kc]w)\s+(?=\d?\d(?!\S))/g, "$1")
     .split(/\s+/)) {
+    if (isNamed(word)) {
+      words.push(word);
+      continue;
+    }
     const ahead = FROM_TODAY.get(word);
     const found =
-      ahead === undefined
-        ? isGroup(word)
-          ? undefined
-          : dayIn(word, today)
-        : addDays(today, ahead);
+      ahead === undefined ? dayIn(word, today) : addDays(today, ahead);
     const week = mondayIn(word, today);
     const isoDay = WEEKDAYS.get(word.replace(/\.$/, ""));
     if (found) day = found;
