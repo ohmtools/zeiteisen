@@ -28,7 +28,7 @@ import { createMotion } from "./motion";
 import { Rows, TRACKS } from "./rows";
 import { blockAt } from "./shown-blocks";
 import { swiped } from "./touches";
-// Of what the grid opens, but alone it would be one more file to load.
+// Mostly of what the grid opens, but alone it would be one more file to load.
 import "./sheet.css";
 
 /** In minutes, the first and the last included */
@@ -104,7 +104,14 @@ export function Grid() {
 
   return (
     <GridContext value={grid}>
-      <div class="flex min-h-0 flex-1 py-4 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] compact:py-6 compact:pr-[max(1.5rem,env(safe-area-inset-right))] compact:pl-[max(1.5rem,env(safe-area-inset-left))] short:py-3">
+      {/* The column of the hours is as wide as they are, also with a smallest size of letters set in the browser:
+          `ch` is that of this element, which has their letters. */}
+      <div
+        class={[
+          "flex min-h-0 flex-1 font-mono text-xs py-4 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] compact:py-6 compact:pr-[max(1.5rem,env(safe-area-inset-right))] compact:pl-[max(1.5rem,env(safe-area-inset-left))] short:py-3 compact:[--labels:max(3.5rem,5ch+0.75rem)]",
+          hasHours() ? "[--labels:max(3rem,5ch+0.5rem)]" : "[--labels:0rem]",
+        ]}
+      >
         <div
           ref={[setFrame, swiped(go)]}
           data-grid=""
@@ -119,10 +126,7 @@ export function Grid() {
           }
           onPointerLeave={() => grid.hover()}
           style={{ "--days": columns().length }}
-          class={[
-            "relative isolate min-w-0 flex-1 touch-pan-y touch-pinch-zoom overflow-clip rounded-r-lg border-y border-r outline-none [--rows:2rem] compact:[--labels:3.5rem] compact:[--rows:4.75rem]",
-            hasHours() ? "[--labels:3rem]" : "[--labels:0rem]",
-          ]}
+          class="relative isolate min-w-0 flex-1 touch-pan-y touch-pinch-zoom overflow-clip rounded-r-lg border-y border-r font-sans text-base outline-none [--rows:2rem] compact:[--rows:4.75rem]"
         >
           <div
             ref={scroller}

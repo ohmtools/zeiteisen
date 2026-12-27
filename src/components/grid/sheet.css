@@ -1,3 +1,10 @@
+/* As a length it is reckoned once, where it is set, and not anew with the letters of whatever uses it. */
+@property --labels {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 /* On a low screen what the grid opens is a sheet from the right. It stays one element with the popover and
    the drawer, so that it lives through a turn of the device. UI SDK writes its place into its `style`. */
 @media (height < 600px) and (orientation: landscape) {
