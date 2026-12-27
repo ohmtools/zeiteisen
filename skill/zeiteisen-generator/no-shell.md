@@ -119,7 +119,9 @@ when to ask), reading the table from the text layer:
   second plan (another start, a variant), and its LP are not added. A plan can
   have an `LP` column per semester side by side: then a module's LP are the sum
   of its row. In the same semester twice: ask. In catalogues, a repeated
-  identifier is the same module. Rows without LP under a group heading are the
+  identifier is the same module if its name is the same, too; with a clearly
+  different name it is another one (catalogues that each number from 1), also
+  beside the semester plan. Rows without LP under a group heading are the
   heading's parts, within the same table and semester; the heading can stand in
   the name column (`MOD2 Beispielgruppe` below row `1`), and its LP is the sum
   of its parts. Parts listed without LP below a module that has its own get

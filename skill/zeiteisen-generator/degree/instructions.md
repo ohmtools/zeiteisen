@@ -196,6 +196,9 @@ hand. More issues ask for a look at the page:
   page, write the LP there, and ask the user if the page doesn't tell;
 - a row without LP, SWS and parts was read as a group heading, but can be a
   module whose LP the parser didn't find: then write them there;
+- different names under one identifier, in any two tables: the working file
+  holds only the first, and its LP can be those of both. Two modules need an
+  entry each, with their own LP (rule "One identifier, two names");
 - a table whose header holds `LP` more than once (columns `SWS`, `LP` per
   semester side by side, or per variant of the plan): a module with a number in
   one of them has it in the working file, one with several has no LP. Read the
@@ -208,15 +211,14 @@ tables by hand (`no-shell.md`, section 3).
 Study plan rules (already decided, don't ask):
 
 - **Semester plan vs. catalogue.** In the semester plan (header starting with
-  `Sem.`), one identifier in several semesters is one module taught over
-  several semesters: its LP are **summed** (`6` with 5 LP in semester 1 and
-  2 LP in semester 2 = 7 LP; study plans often state this in a reading aid
-  such as "Lesehilfe"). Only the semesters of **one** plan add up: a study plan
-  can hold several (start in winter / summer, a dual or part-time variant,
-  specialisation plans with a `Sem.` column), and a module listed in each has
-  its LP once. In the catalogues, an identifier printed again
-  (the same elective in two specialisation plans) is the same module; don't
-  add it up.
+  `Sem.`), one identifier in several semesters is one module taught over several
+  semesters: its LP are **summed** (`6` with 5 LP in semester 1 and 2 LP in
+  semester 2 = 7 LP; study plans often state this in a reading aid such as
+  "Lesehilfe"). Only the semesters of **one** plan add up: a study plan can hold
+  several (start in winter / summer, a dual or part-time variant, specialisation
+  plans with a `Sem.` column), and a module listed in each has its LP once. In
+  the catalogues, an identifier printed again with the same name (the same
+  elective in two specialisation plans) is the same module; don't add it up.
 - **Parts.** A part with its own row (`15a`, `15b`; `MOD2/1`, `MOD2/2` under
   the group heading `MOD2`) has its own LP. A whole module whose parts are
   listed separately gets the sum of its parts (`derived`), for a list or
@@ -233,8 +235,9 @@ Study plan rules (already decided, don't ask):
 - **Page breaks.** A table that runs on to the next page without repeating
   its header keeps its columns there until a header, footnote or section
   ends it (`INFO p.N`); spot-check that page's rows.
-- A name printed slightly differently in two catalogues (`X in der Y` /
-  `X in Y`) is the same module; the parser keeps the first spelling (`INFO`).
+- **One identifier, two names.** A name printed slightly differently in two
+  tables (`X in der Y` / `X in Y`) is the same module: keep the first spelling.
+  Clearly different names are two modules (catalogues that each number from 1).
 
 ## Step 2: make the handbook readable
 

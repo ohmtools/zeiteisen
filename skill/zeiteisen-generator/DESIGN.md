@@ -170,6 +170,11 @@ deciding when to ask).
 
 ## 10. Change log
 
+- `parse_studyplan.py`: different names under one identifier are an issue, in
+  any two tables. Catalogues that each number from 1 lost a module: two
+  catalogues with an `INFO` only, a catalogue and the semester plan without a
+  word. Capitals, spaces and hyphens make no other name.
+
 - `parse_list.py`: a word divided at the end of a line loses its hyphen
   (`Muster-` / `technik`), by the same function as in `parse_studyplan.py`. The
   hyphen stood in the app's subject name. In both it stays after a capital or a

@@ -34,7 +34,9 @@ What it does (rules: instructions.md in this folder, step 1b):
      header) is not added to the first; rows that can't be told to be of
      different semesters of one plan leave the module without LP (an issue).
      All other tables are catalogues (electives); an identifier
-     repeated there is the same module and must carry the same LP.
+     repeated there is the same module and must carry the same LP. Different
+     names under one identifier, in any two tables, are an issue: they can be
+     two modules, and only the first is in the working file.
   4. Cross-checks every "Summe" line of the semester plan against the rows
      above it, up to the last "Summe" line or a header in between (a
      COMPLETENESS issue means a row was missed or misread).
@@ -310,6 +312,11 @@ def join_name(name, text):
     if re.search(r"\S-$", name) and text.split()[0].lower() not in JOIN_WORDS:
         return (name[:-1] if name[-2].islower() and text[0].islower() else name) + text
     return f"{name} {text}".strip()
+
+
+def same_name(name):
+    """A name without what a line break or the capitals of another table change, for comparing."""
+    return re.sub(r"[\s\-–]+", "", name).casefold()
 
 
 def lines_above(part):
@@ -675,8 +682,11 @@ def main():
     # group headings (no LP, no SWS) become parents of the following sub-ids
     # until their table or semester ends
     modules, order, mixed, heading, block, group = {}, [], set(), None, None, None
+    names = {}  # of every identifier: all it stands beside, with their pages
     for r in rows:
         key = r["id"]
+        if r["name"]:
+            names.setdefault(key, {}).setdefault(same_name(r["name"]), f"{r['name']!r} (p.{r['page']})")
         if r["block"] != block:
             # below a repeated header nothing tells whether the group goes on
             block, group, heading = r["block"], heading if r["cut"] else None, None
@@ -724,6 +734,13 @@ def main():
         mod.setdefault("parent", parent)
         mod["rows"].append({k: r[k] for k in ("page", "lp", "sws", "timeline", "name", "sem", "plan", "run", "several", "unread")})
 
+    for key, found in names.items():
+        if len(found) > 1:
+            issues.append(
+                f"{key}: different names under one identifier: {', '.join(found.values())}; only the first is in "
+                "the working file. Read the pages: two modules need an entry each, with their own LP"
+            )
+
     unsummed, repeated = [], []
     for key in order:
         mod = modules[key]
@@ -766,9 +783,6 @@ def main():
             elif tl and cat[0]["lp"] is not None and cat[0]["lp"] != mod["lp"]:
                 # A catalogue row without LP (a dash) leaves the semester plan's.
                 issues.append(f"{key} ({mod['name']}): semester plan says {lp_text(mod['lp'])} LP, catalogue {lp_text(cat[0]['lp'])}")
-            names = {x["name"] for x in cat}
-            if len(names) > 1:
-                issues.append(f"INFO {key}: names differ between catalogues {sorted(names)}; first kept")
         if mod["lp"] is None and not (tl and not totals):
             cell = next((f": the LP cell says {x['unread']!r}" for x in mod["rows"] if x["unread"]), "")
             issues.append(f"{key} ({mod['name']}): no LP found{cell}; read the page (p.{mod['rows'][0]['page']})")
