@@ -178,6 +178,7 @@ function wantedIn(query: string, offers: Offer[], today: Day) {
         lesson.group && writtenGroup(lesson.group) === word,
     );
   for (const word of spelled(query)
+    .replaceAll(",", " ")
     .replace(/(?<!\S)([kc]w)\s+(?=\d?\d(?!\S))/g, "$1")
     .split(/\s+/)) {
     const ahead = FROM_TODAY.get(word);
@@ -188,9 +189,10 @@ function wantedIn(query: string, offers: Offer[], today: Day) {
           : dayIn(word, today)
         : addDays(today, ahead);
     const week = mondayIn(word, today);
+    const isoDay = WEEKDAYS.get(word.replace(/\.$/, ""));
     if (found) day = found;
     else if (week) monday = week;
-    else if (WEEKDAYS.has(word)) weekday = WEEKDAYS.get(word);
+    else if (isoDay) weekday = isoDay;
     else words.push(word);
   }
   return { words, day, monday: day ? undefined : monday, weekday };

@@ -106,6 +106,14 @@ describe("a search", () => {
       expect(rowsFor(none)).toEqual([]);
   });
 
+  it.each(["Mo., 26.10.", "Mon, 10/26"])(
+    "finds a date as the details of a class write it: %s",
+    (day) => {
+      expect(rowsFor("26.10.")).not.toEqual([]);
+      expect(rowsFor(day)).toEqual(rowsFor("26.10."));
+    },
+  );
+
   it("takes a day, whatever its weekday", () => {
     expect(rowsFor("di 26.10.")).toEqual(rowsFor("26.10."));
   });
