@@ -485,6 +485,34 @@ test.describe("an app that cannot start", () => {
     expect(await app.stored("tt.notes.v1")).toContain("Blatt 3");
   });
 
+  test("says so if what the browser refused to store finds no room after a deletion either, and keeps it", async ({
+    app,
+    page,
+  }) => {
+    await app.open({ ...PLAN, notes: "Blatt 3" });
+    await refuse(page, { write: ["tt.profiles.v1"] });
+    await app.button("Profil gegen Änderungen sperren").click();
+    await expect(app.toasts.getByText(REFUSED)).toHaveCount(1);
+    // What the notes come across as they open again
+    await page.evaluate(() => {
+      window.ResizeObserver = class {
+        constructor() {
+          throw new Error("broken");
+        }
+      } as unknown as typeof ResizeObserver;
+    });
+    await app.button("Notizen").click();
+    await app.button("Notizen").click();
+    await expect(page.getByText("Etwas ist schiefgelaufen")).toBeVisible();
+    await app.button("Daten löschen…").click();
+    await page.getByRole("checkbox", { name: "Notizen" }).click();
+    await app.button("Löschen").click();
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText(REFUSED);
+    expect(await app.stored("tt.notes.v1")).toBeNull();
+    const { text } = await app.download(app.button("Sicherung speichern"));
+    expect(JSON.parse(text)).toMatchObject({ profiles: [{ locked: true }] });
+  });
+
   const isScript = (path: string) => /^\/assets\/.*entry.*\.js$/.test(path);
   const SAYS =
     "Zeiteisen startet nicht.Zeiteisen does not start.Neu laden · Reload";
