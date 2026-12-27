@@ -64,7 +64,7 @@ it.each([
   "a long name breaks inside the card at $width × $height, and its button is in reach",
   async (size) => {
     await open(null, { ...size, name: LONG });
-    const card = page.getByRole("heading").element().closest(".z-20")!;
+    const card = page.getByRole("heading").element().closest(".z-40")!;
     for (const one of card.querySelectorAll("h2, button")) {
       expect(one.scrollWidth).toBeLessThanOrEqual(one.clientWidth);
       // WebKit rounds what the box around it cuts off.
