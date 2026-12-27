@@ -63,10 +63,10 @@ function Row(props: { profile: Profile }) {
   const name = () => props.profile.name;
   const isOpen = () => profiles.open().name === name();
   return (
-    <li class="flex items-center gap-0.5 px-1">
+    <li class="flex flex-wrap items-center gap-0.5 px-1">
       <Button
         variant="ghost"
-        class="min-w-0 flex-1 justify-start px-1.5"
+        class="min-w-[min(8rem,100%)] flex-1 justify-start px-1.5"
         aria-current={isOpen() ? "true" : undefined}
         onClick={() => {
           profiles.choose(name());
@@ -83,36 +83,38 @@ function Row(props: { profile: Profile }) {
           />
         </Show>
       </Button>
-      <SmallButton
-        name={text("renameNamed", { name: name() })}
-        disabled={props.profile.isLocked}
-        onClick={() =>
-          open.show({
-            kind: "renameProfile",
-            about: { profile: name(), isChange: true },
-          })
-        }
-      >
-        <Pencil />
-      </SmallButton>
-      <SmallButton
-        name={text("duplicateNamed", { name: name() })}
-        onClick={() =>
-          open.show({ kind: "duplicateProfile", about: { profile: name() } })
-        }
-      >
-        <Copy />
-      </SmallButton>
-      <SmallButton
-        name={text("deleteNamed", { name: name() })}
-        disabled={props.profile.isLocked}
-        onClick={() => {
-          open.hide();
-          removeProfile(name());
-        }}
-      >
-        <Trash2 />
-      </SmallButton>
+      <div class="ml-auto flex gap-0.5">
+        <SmallButton
+          name={text("renameNamed", { name: name() })}
+          disabled={props.profile.isLocked}
+          onClick={() =>
+            open.show({
+              kind: "renameProfile",
+              about: { profile: name(), isChange: true },
+            })
+          }
+        >
+          <Pencil />
+        </SmallButton>
+        <SmallButton
+          name={text("duplicateNamed", { name: name() })}
+          onClick={() =>
+            open.show({ kind: "duplicateProfile", about: { profile: name() } })
+          }
+        >
+          <Copy />
+        </SmallButton>
+        <SmallButton
+          name={text("deleteNamed", { name: name() })}
+          disabled={props.profile.isLocked}
+          onClick={() => {
+            open.hide();
+            removeProfile(name());
+          }}
+        >
+          <Trash2 />
+        </SmallButton>
+      </div>
     </li>
   );
 }

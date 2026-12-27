@@ -83,6 +83,25 @@ for (const [name, viewport] of Object.entries(SIZES))
 test.describe("with large text on a small phone", () => {
   test.use({ viewport: SIZES["a small phone"] });
 
+  test("the profile menu still names each profile", async ({ app, page }) => {
+    await page.addInitScript(() =>
+      addEventListener("DOMContentLoaded", () => {
+        document.documentElement.style.fontSize = "32px";
+      }),
+    );
+    await app.open({ profiles: [profile("BEI3"), profile("BEI5", [], true)] });
+    await app.button("BEI3: Profil wechseln und exportieren").press("Enter");
+    for (const name of ["BEI3", "BEI5"]) {
+      const shown = app.dialog.getByText(name, { exact: true });
+      await expect(shown).toBeVisible();
+      const { needs, has } = await shown.evaluate((one) => ({
+        needs: one.scrollWidth,
+        has: one.clientWidth,
+      }));
+      expect(has, name).toBeGreaterThanOrEqual(needs);
+    }
+  });
+
   test("the profile menu and the import break their rows", async ({
     app,
     page,
