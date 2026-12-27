@@ -11,7 +11,7 @@ import {
   sameLesson,
   type Slot,
 } from "~/lib/model/lesson";
-import { eachTextOnce } from "~/lib/model/names";
+import { eachTextOnce, typedName } from "~/lib/model/names";
 import { clockText } from "~/lib/time/labels";
 
 /** Times as "08:00", `""` while nothing is typed */
@@ -176,7 +176,7 @@ function whenProblems({ rhythm, weekly, dates }: LessonForm): Problems {
 export function problemsOf(form: LessonForm): Problems {
   const group = form.group.trim();
   const all: Problems = {
-    name: form.name.trim() ? textProblem(form.name) : "nameMissing",
+    name: typedName(form.name) ? textProblem(form.name) : "nameMissing",
     degreeProgram: textProblem(form.degreeProgram),
     kinds: form.kinds.length > 0 ? undefined : "kindMissing",
     group: group && !readGroup(group) ? "groupInvalid" : undefined,

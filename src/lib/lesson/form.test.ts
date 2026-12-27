@@ -215,3 +215,8 @@ it("a class's degree program is not offered twice where its umlauts are stored i
   const own = "B-ÜT".normalize("NFD");
   expect(programsFor(["B-EI", "B-ÜT"], own, "de")).toHaveLength(2);
 });
+
+it("a name of which nothing can be seen is none, as with profiles and timetables", () => {
+  const typed = { ...formOf(lesson("MA3")), name: "\u200B\u2060" };
+  expect(problemsOf(typed).name).toBe("nameMissing");
+});
