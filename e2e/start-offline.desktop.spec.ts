@@ -289,6 +289,13 @@ for (const [what, isOwn, isElsewhere] of [
     await expect(page.getByRole("heading", { name: "BEI5" })).toBeVisible();
   });
 
+/** The worker answers first and keeps the file then. */
+const keeps = (page: Page, file: string) =>
+  page.evaluate(
+    async (file) => !!(await caches.match(`/catalog/${file}`)),
+    file,
+  );
+
 test("what of the catalog was read last is kept the longest, also if it was read before", async ({
   page,
   baseURL,
@@ -312,13 +319,8 @@ test("what of the catalog was read last is kept the longest, also if it was read
     }, files);
   // At most 200 are kept.
   await ask([again, ...others.slice(0, 150), again, ...others.slice(150)]);
-  const isKeptOf = (file: string) =>
-    page.evaluate(
-      async (file) => !!(await caches.match(`/catalog/${file}`)),
-      file,
-    );
-  await expect.poll(() => isKeptOf(others[249])).toBe(true);
-  await expect.poll(() => isKeptOf(others[0])).toBe(false);
+  await expect.poll(() => keeps(page, others[249])).toBe(true);
+  await expect.poll(() => keeps(page, others[0])).toBe(false);
   site.isDown = true;
   expect(await ask([again])).toBe(200);
 });
@@ -345,6 +347,7 @@ for (const [what, answer] of [
     const file = "timetables/EI/BEI5.timetable";
     const read = await asked(file);
     expect(read.status).toBe(200);
+    await expect.poll(() => keeps(page, file)).toBe(true);
     site.beforeCatalog = answer;
     expect(await asked(file)).toEqual(read);
     expect(await asked("locations.json")).toEqual({
