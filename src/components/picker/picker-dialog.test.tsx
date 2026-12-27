@@ -12,6 +12,8 @@ import { emptyProfile } from "~/lib/profiles/held";
 import { created, timetableRenamed } from "~/lib/profiles/steps";
 import { CATALOG_URL, PROFILES } from "~/lib/storage";
 import { byAnotherTab, createServer } from "~/state/catalog.testing";
+import { SettingsPopups } from "~/components/settings/settings-popups";
+import "~/components/settings/settings-dialogs";
 import { PickerPopup } from "./picker-popup";
 
 vi.mock("~/lib/model/hash", { spy: true });
@@ -246,4 +248,22 @@ it("in a window at 400 % (320 × 256) there is room for a timetable between titl
   await expect.element(row).toBeInTheDocument();
   const all = row.element().closest("[aria-busy], .overflow-y-auto")!;
   expect(all.parentElement!.clientHeight).toBeGreaterThanOrEqual(80);
+});
+
+it("whoever reads how an AI makes a timetable finds the picker as it was", async () => {
+  const app = renderApp({ profiles: [profile("Plan A")] }, () => (
+    <>
+      <PickerPopup />
+      <SettingsPopups />
+    </>
+  ));
+  app.open.show({ kind: "picker" });
+  await dialog.getByLabelText("Name").fill("Neu");
+  await button("Mit KI erstellen lassen…").click();
+  const skill = page.getByRole("dialog", {
+    name: "Eigene Dateien mit KI erstellen",
+  });
+  await skill.getByRole("button", { name: "Schließen" }).last().click();
+  await expect.element(skill).not.toBeInTheDocument();
+  await expect.element(dialog.getByLabelText("Name")).toHaveValue("Neu");
 });

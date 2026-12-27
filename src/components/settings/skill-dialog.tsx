@@ -1,7 +1,6 @@
 import { Download } from "@lucide/solid";
 import { For } from "solid-js";
 
-import type { PopupProps } from "~/components/late-popup";
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
 import { Button, buttonVariants } from "~/components/ui/button";
 import common from "~/lib/texts/common.json";
@@ -14,17 +13,19 @@ const text = textsOf({ ...data, ...common });
 const FILE = "zeiteisen-generator.zip";
 const STEPS = ["skillStepClaude", "skillStepOther", "skillStepChat"] as const;
 
-export function SkillDialog(props: PopupProps<"skill">) {
+/** Without `onClose` it is the popup of the app, with it one over another popup. */
+export function SkillDialog(props: { isOpen: boolean; onClose?: () => void }) {
   const { open } = useApp();
+  const close = () => (props.onClose ?? open.hide)();
   return (
     <PopupDialog
       open={props.isOpen}
       title={text("skillTitle")}
       description={text("skillText")}
-      onCancel={open.hide}
+      onCancel={close}
       footer={
         <>
-          <Button variant="outline" onClick={open.hide}>
+          <Button variant="outline" onClick={close}>
             {text("close")}
           </Button>
           {/* From the app's root: a link opens the app on `/s/`. */}

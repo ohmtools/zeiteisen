@@ -4,7 +4,7 @@ import { late } from "~/lib/ohmtools/late";
 const parts = late(() => import("./settings-dialogs"));
 const debug = late(() => import("./debug-dialog"));
 
-/** Above the settings; the skill's comes from the picker, too. */
+/** Above the settings. */
 export const SettingsPopups = () => (
   <>
     <LatePopup

@@ -1,18 +1,22 @@
 import { FilePlus, Sparkles, Upload } from "@lucide/solid";
-import { createSignal, flush, For, Show } from "solid-js";
+import { Dynamic } from "@solidjs/web";
+import { createMemo, createSignal, flush, For, Show } from "solid-js";
 
+import { hideMissed } from "~/components/late-popup";
 import { Button } from "~/components/ui/button";
 import { readTimetable } from "~/lib/files/own-files";
 import { messageOfRefusal } from "~/lib/files/reading";
 import { pickFiles } from "~/lib/import/pick-files";
 import type { Added } from "~/lib/picker/choices";
+import { late } from "~/lib/ohmtools/late";
 import groups from "~/lib/texts/groups.json";
 import model from "~/lib/texts/model.json";
-import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 
 const text = textsOf(groups);
 const sayModel = textsOf(model);
+
+const skill = late(() => import("~/components/settings/skill-dialog"));
 
 type Refused = ReturnType<typeof messageOfRefusal>;
 
@@ -21,10 +25,15 @@ export function AddHere(props: {
   isStillOpen: () => boolean;
   onAdd: (added: Added[]) => void;
 }) {
-  const { open } = useApp();
+  /** Over the picker, which keeps what was typed and picked. */
+  const [isSkillOpen, setSkillOpen] = createSignal(false);
+  const closeSkill = () => void setSkillOpen(false);
+  hideMissed(() => isSkillOpen() && !skill(), closeSkill);
   let reasons: HTMLDivElement | undefined;
   let count = 0;
   const nextId = () => `added ${count++}`;
+  /** It moves out, too. */
+  const skillWasOpen = createMemo<boolean>((before) => before || isSkillOpen());
   const [refused, setRefused] = createSignal<Refused[]>([]);
 
   const upload = async () => {
@@ -82,12 +91,19 @@ export function AddHere(props: {
           variant="outline"
           size="sm"
           disabled={props.isDisabled}
-          onClick={() => open.show({ kind: "skill" })}
+          onClick={() => setSkillOpen(true)}
         >
           <Sparkles />
           {text("createWithAI")}
         </Button>
       </div>
+      <Show when={skillWasOpen()}>
+        <Dynamic
+          component={skill()?.SkillDialog}
+          isOpen={isSkillOpen()}
+          onClose={closeSkill}
+        />
+      </Show>
       <Show when={refused().length > 0}>
         <div
           role="alert"
