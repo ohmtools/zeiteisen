@@ -1,4 +1,5 @@
 import { expect, test, type App } from "./app";
+import { Editor } from "./classes";
 import { CATALOG, profile, subject, timetable } from "./data";
 import {
   catalogRead,
@@ -49,6 +50,38 @@ const choose = async (app: App, content: unknown) => {
     file("sicherung.backup", content),
   );
 };
+
+test("a backup whose reading takes long does not ask over a form that was opened since", async ({
+  app,
+  page,
+}) => {
+  const editor = new Editor(app);
+  await app.open(FULL);
+  await app.openSettings("Sicherung");
+  // As from a cloud drive, which fetches the file first
+  await page.evaluate(() => {
+    const { arrayBuffer } = Blob.prototype;
+    Blob.prototype.arrayBuffer = async function () {
+      await new Promise((comes) =>
+        addEventListener("file-comes", comes, { once: true }),
+      );
+      return arrayBuffer.call(this);
+    };
+  });
+  await choose(app, FULL_BACKUP);
+  await page.keyboard.press("Escape");
+  await editor.edit(app.block("PHY SU"));
+  await editor.write("Raum", "KA.5");
+  await page.evaluate(() => dispatchEvent(new Event("file-comes")));
+  const asks = question(app).waitFor({ timeout: 1000 });
+  expect(
+    await asks.then(
+      () => "the question opens",
+      () => "nothing opens",
+    ),
+  ).toBe("nothing opens");
+  await expect(editor.field("Raum")).toHaveValue("KA.5");
+});
 
 test("a backup holds what belongs to the user, in its released form", async ({
   app,

@@ -39,6 +39,7 @@ import type { Open } from "~/state/open";
 
 import { version } from "../../../package.json";
 import { GroupHeading } from "./group-heading";
+import { askNext } from "./load-own-files";
 import { GROUP, HINT } from "./look";
 import { OwnFilesSection } from "./own-files-section";
 import { Row } from "./row";
@@ -109,7 +110,7 @@ function CatalogSection() {
 async function loadBackup(open: Open) {
   const [file] = await pickFiles(".backup");
   const backup = readBackup(file.text);
-  if (backup) open.show({ kind: "loadBackup", backup });
+  if (backup) askNext(open, { kind: "loadBackup", backup });
   else toast.error(sayModel("noBackup"));
 }
 

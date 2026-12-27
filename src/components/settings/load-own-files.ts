@@ -14,7 +14,7 @@ import data from "~/lib/texts/data.json";
 import model from "~/lib/texts/model.json";
 import type { CatalogState } from "~/state/catalog";
 import { language, textsOf } from "~/state/language";
-import type { Open } from "~/state/open";
+import type { Open, Popup } from "~/state/open";
 import type { OwnFiles } from "~/state/own-files";
 import { heldText } from "~/state/stored";
 import { sayUndoable } from "~/state/undo";
@@ -72,6 +72,11 @@ export function takeCatalogLocations(ownFiles: OwnFiles) {
   });
 }
 
+/** Asks about a file that was read, unless the settings were left or something else was opened meanwhile. */
+export function askNext(open: Open, popup: Popup) {
+  if (open.settings.open() && !open.popup()) open.show(popup);
+}
+
 /** What each is called is asked next. */
 export async function loadDegreePrograms(open: Open) {
   const picked = await pickFiles(".degree", { several: true });
@@ -82,5 +87,5 @@ export async function loadDegreePrograms(open: Open) {
     refuseFile(name, read.refusal);
     return [];
   });
-  if (files.length) open.show({ kind: "degreeProgramNames", files });
+  if (files.length) askNext(open, { kind: "degreeProgramNames", files });
 }
