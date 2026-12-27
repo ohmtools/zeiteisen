@@ -137,6 +137,8 @@ export function createCatalog({ dates, timetables, own }: Options) {
   const timer = setInterval(remind, FIVE_MINUTES);
   onCleanup(() => clearInterval(timer));
 
+  /** From which address what is there came: another catalog has no news of this one. */
+  const from = { copies: setting().url, sources: setting().url };
   createEffect(
     () => ({
       copies: copies.value(),
@@ -150,13 +152,22 @@ export function createCatalog({ dates, timetables, own }: Options) {
     }),
     (now, before) => {
       if (!before) return;
+      // Not `setting()`: another tab's address may be heard of after its copies.
+      const { url } = latestSetting();
+      const isSameCatalog = (one: keyof typeof from) => {
+        const isSame = now[one] === before[one] || from[one] === url;
+        if (now[one] !== before[one]) from[one] = url;
+        return isSame;
+      };
+      const areCopiesNews = isSameCatalog("copies") && now.areCopiesStored;
+      const areSourcesNews = isSameCatalog("sources") && now.areDatesStored;
       const files = newsIn(before.copies, now.copies, now.own);
       const news = {
         dates:
-          now.areDatesStored &&
+          areSourcesNews &&
           areDatesNews(before.sources, now.sources, now.copies.index),
-        locations: now.areCopiesStored && files.locations,
-        degreePrograms: now.areCopiesStored && files.degreePrograms,
+        locations: areCopiesNews && files.locations,
+        degreePrograms: areCopiesNews && files.degreePrograms,
       };
       if (Object.values(news).some(Boolean)) setNews(news);
     },
