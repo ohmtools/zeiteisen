@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { reference } from "../../../test/reference";
 import type { Kind, Lesson } from "~/lib/model/lesson";
 import { storedLesson } from "~/lib/model/lesson";
-import { lessonIn, lessonsIn } from "~/lib/model/testing";
+import { lesson, lessonIn, lessonsIn } from "~/lib/model/testing";
 import {
   checked,
   formOf,
@@ -22,6 +22,12 @@ describe("what stands in the form", () => {
       formIn(expected),
     ),
   );
+});
+
+it("a room with any number of spaces does not stop the form", () => {
+  const room = `KA.101${" ".repeat(60_000)}West`;
+  const filled = formOf(lesson("MA3", { room }));
+  expect(filled.weekly.room).toContain("KA.101");
 });
 
 describe("what the filled form is", () => {

@@ -66,7 +66,8 @@ export const timesOf = ({ start, end }: Slot): Times => ({
 });
 
 /** As a field shows it: it holds one line, and without its break the words on both sides would be one. */
-export const inOneLine = (text: string) => text.replace(/\s*[\n\r]\s*/g, " ");
+export const inOneLine = (text: string) =>
+  text.replace(/\s+/g, (blanks) => (/[\n\r]/.test(blanks) ? " " : blanks));
 
 const fieldsOf = (slot: Slot): SlotFields => ({
   ...timesOf(slot),
