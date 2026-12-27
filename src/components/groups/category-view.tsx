@@ -1,6 +1,7 @@
 import { createMemo, createSignal, For, Show } from "solid-js";
 
 import { SearchField } from "~/components/search-field";
+import { Status } from "~/components/status";
 import { found, listed } from "~/lib/groups/subjects";
 import type { Category } from "~/lib/groups/tree";
 import type { Entry } from "~/lib/model/profile";
@@ -36,12 +37,12 @@ export function CategoryView(props: {
         value={search()}
         onInput={setSearch}
       />
-      <Show
-        when={shown().length > 0}
-        fallback={
+      <Status>
+        <Show when={shown().length === 0}>
           <p class="text-sm text-muted-foreground">{text("nothingFound")}</p>
-        }
-      >
+        </Show>
+      </Status>
+      <Show when={shown().length > 0}>
         <ul class="-mx-2 flex flex-col gap-0.5">
           <For each={shown()} keyed={({ key }) => key}>
             {(subject) => (

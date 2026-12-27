@@ -2,6 +2,7 @@ import { createMemo, createSignal, createUniqueId, For, Show } from "solid-js";
 
 import { Checkbox } from "~/components/ui/checkbox";
 import { SearchField } from "~/components/search-field";
+import { Status } from "~/components/status";
 import { type Choice, found } from "~/lib/picker/choices";
 import { sectionsOf } from "~/lib/picker/rows";
 import groups from "~/lib/texts/groups.json";
@@ -73,9 +74,11 @@ export function ChoiceList(props: RowOf & { choices: Choice[] }) {
           </Show>
         }
       >
-        <Show when={search().trim() && !shown().some(isSearched)}>
-          <p class="text-sm text-muted-foreground">{text("nothingFound")}</p>
-        </Show>
+        <Status>
+          <Show when={search().trim() && !shown().some(isSearched)}>
+            <p class="text-sm text-muted-foreground">{text("nothingFound")}</p>
+          </Show>
+        </Status>
       </Show>
     </>
   );

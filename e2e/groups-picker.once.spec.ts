@@ -350,6 +350,34 @@ test.describe("a catalog that does not answer", () => {
     expectedErrors: /interactive-widget|status of 503/,
   });
 
+  test("that the catalog cannot be reached is said to a screen reader, also when it is asked again in vain", async ({
+    app,
+    page,
+    context,
+  }) => {
+    let answer = Promise.resolve();
+    await context.route("**/catalog/**", async (route) => {
+      await answer;
+      await route.fulfill({ status: 503 });
+    });
+    await app.open({
+      profiles: EMPTY,
+      catalogUrl: "https://plan.example.org/catalog/",
+    });
+    await app.openPanel("Gruppen");
+    await app.button("Stundenpläne hinzufügen").first().click();
+    const said = (text: string) =>
+      page.getByRole("status").filter({ hasText: text });
+    await expect(said("Katalog nicht erreichbar")).toHaveCount(1);
+    let give = () => {};
+    answer = new Promise((done) => (give = done));
+    await app.button("Erneut versuchen", app.dialog).click();
+    // What does not change is not said again.
+    await expect(said("Katalog wird geladen…")).toHaveCount(1);
+    give();
+    await expect(said("Katalog nicht erreichbar")).toHaveCount(1);
+  });
+
   test("the app's own one missing is no error: a site may have none", async ({
     app,
     context,
@@ -454,4 +482,25 @@ test("the dialog closes when another tab locks or changes the profile it is for"
   await other.button("Profil für Änderungen entsperren").click();
   await expect(app.button("Profil gegen Änderungen sperren")).toBeVisible();
   await expect(app.dialog).toHaveCount(0);
+});
+
+test("a search that finds nothing says so to a screen reader, whose focus is in the field", async ({
+  app,
+  page,
+}) => {
+  const said = page
+    .getByRole("status")
+    .or(page.getByRole("alert"))
+    .filter({ hasText: "Nichts gefunden" });
+  await openAdd(app, profile("Plan A", [bme1()]), profile("Plan B", [bme1()]));
+  await app.dialog.getByRole("searchbox").fill("gibt es nicht");
+  await expect(app.dialog.getByText("Nichts gefunden")).toBeVisible();
+  await expect.soft(said).toHaveCount(1);
+  await app.button("Abbrechen", app.dialog).click();
+  await app.button("Kategorie 2 öffnen").click();
+  await page
+    .getByRole("searchbox", { name: "Fach suchen" })
+    .fill("gibt es nicht");
+  await expect(page.getByText("Nichts gefunden")).toBeVisible();
+  await expect(said).toHaveCount(1);
 });
