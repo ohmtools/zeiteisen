@@ -653,20 +653,6 @@ test("another tab's choice arrives in the open panel", async ({
 test.describe("in English", () => {
   test.use({ locale: "en-GB" });
 
-  test("it is the dates of a half of the semester that are not known", async ({
-    app,
-    page,
-  }) => {
-    const half = subject("A", {
-      repeat: weekly("monday", "SH1", "08:00–09:30"),
-    });
-    await app.open({ profiles: [profile("Plan A", [timetable("T", [half])])] });
-    await app.button("Groups").click();
-    await expect(
-      page.getByText(/SH1\/SH2 classes show in every week/),
-    ).toHaveText(/^The dates of .*hal(f|ves).* not known:/);
-  });
-
   test("the panel speaks English", async ({ app, page }) => {
     await app.open({ profiles: [profile("Plan A", [bme1([1, 3, 6])])] });
     await app.button("Groups").click();

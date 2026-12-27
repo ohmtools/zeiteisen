@@ -229,7 +229,7 @@
   },
   "warnHalfUnknown": {
     "de": "Zeitraum der Semesterhälfte nicht bekannt: SH1/SH2-Termine stehen in jeder Woche und in der Ansicht „Allgemein“ unter „Sonstige“.",
-    "en": "The dates of the halves of the semester are not known: SH1/SH2 classes show in every week and in the “General” view under “Other”."
+    "en": "The half of the semester is not known: SH1/SH2 classes show in every week and in the “General” view under “Other”."
   },
   "manageTimetableTitle": {
     "de": "Stundenplan verwalten",
