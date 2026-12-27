@@ -87,18 +87,24 @@ export function mentionsOf(
   });
 }
 
+/** Whether a block is the very date that a link leads to */
+export const isDateOf =
+  ({ held, date }: Extract<Lead, { kind: "found" }>) =>
+  (meeting: Meeting) =>
+    meeting.timetable === held.timetable &&
+    meeting.place === held.place &&
+    meeting.start === date.start &&
+    meeting.dates.includes(date.day);
+
 /** Whether the grid may stay as it is: the date is on the screen, in "Allgemein" any block that is meant */
 export const isOnScreen = (
   link: ClassLink,
-  { held, date }: Extract<Lead, { kind: "found" }>,
+  lead: Extract<Lead, { kind: "found" }>,
   onScreen: Meeting[],
   view: View,
 ) =>
-  onScreen.some((meeting) =>
+  onScreen.some(
     view === "general"
-      ? isMeant(link, meeting, view)
-      : meeting.timetable === held.timetable &&
-        meeting.place === held.place &&
-        meeting.start === date.start &&
-        meeting.dates.includes(date.day),
+      ? (meeting) => isMeant(link, meeting, view)
+      : isDateOf(lead),
   );
