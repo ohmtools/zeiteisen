@@ -87,6 +87,26 @@ test("letters typed at once behind an @ go into the search for a class, also the
   await expect(notes.search).toHaveValue("PHY");
 });
 
+test("letters typed behind an @ before the search has loaded stay in the notes", async ({
+  notes,
+  page,
+}) => {
+  let answer = () => {};
+  const asked = new Promise<void>((resolve) => (answer = resolve));
+  await page.route("**/assets/popups-*", async (route) => {
+    await asked;
+    await route.continue();
+  });
+  await notes.open();
+  await notes.write();
+  await page.keyboard.type("@PHY", { delay: 20 });
+  answer();
+  await expect(notes.search).toBeFocused();
+  await expect(notes.search).toHaveValue("");
+  await page.keyboard.press("Escape");
+  await expect(notes.text).toHaveValue("@PHY");
+});
+
 test("closing the fields of a link gives the caret back its place", async ({
   notes,
   page,

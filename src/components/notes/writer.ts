@@ -174,7 +174,6 @@ export function createWriter() {
 
   return {
     popup,
-    hasFocus,
     isWriting,
     edition,
     write,

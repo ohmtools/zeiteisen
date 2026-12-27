@@ -23,10 +23,7 @@ export function InsertBar(props: { writer: Writer }) {
     () => props.writer.closePopup(),
   );
   // Behind an @ somebody types on at once: the field has to be there with its frame.
-  createEffect(
-    () => props.writer.hasFocus() && popups(),
-    () => {},
-  );
+  createEffect(popups, () => {});
   return (
     <div
       role="toolbar"
@@ -107,7 +104,8 @@ function BarPopup(props: {
   return (
     <PopupPopover
       title={props.title}
-      open={props.writer.popup() === props.kind}
+      // Without its fields it would take the focus, and what is typed on would be lost.
+      open={props.writer.popup() === props.kind && popups() !== undefined}
       onOpenChange={change}
       side={isShort() ? "left" : "bottom"}
       class="compact:w-80"
