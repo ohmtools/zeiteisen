@@ -2,9 +2,9 @@ import { type Offer, offersIn } from "~/lib/catalog/entries";
 import type { CatalogIndex } from "~/lib/model/catalog";
 import { hashOf } from "~/lib/model/hash";
 import type { Lesson } from "~/lib/model/lesson";
-import { spelled } from "~/lib/model/names";
 import { allNumbered, byName, repaired } from "~/lib/model/naming";
 import type { Profile, Timetable } from "~/lib/model/profile";
+import { searched } from "~/lib/search";
 
 /** Added in the dialog itself: an empty one or an uploaded file */
 export type Added = { id: string; name: string } & (
@@ -81,10 +81,9 @@ export const choicesOf = (from: {
 
 /** By name alone. What was added in the dialog stays in sight. */
 export function found(choices: Choice[], search: string) {
-  const wanted = spelled(search.trim());
+  const isWanted = searched(search);
   return choices.filter(
-    ({ kind, name }) =>
-      kind === "empty" || kind === "file" || spelled(name).includes(wanted),
+    ({ kind, name }) => kind === "empty" || kind === "file" || isWanted(name),
   );
 }
 

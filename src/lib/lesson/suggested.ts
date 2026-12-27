@@ -1,4 +1,4 @@
-import { spelled } from "~/lib/model/names";
+import { searched } from "~/lib/search";
 
 /** What a text field offers. `hint`: a word on it, by which it is found, too */
 export interface Suggestion {
@@ -10,10 +10,8 @@ const MOST = 50;
 
 /** Those that hold what is typed, wherever it stands */
 export function suggested(all: Suggestion[], typed: string): Suggestion[] {
-  const query = spelled(typed.trim());
+  const isWanted = searched(typed);
   return all
-    .filter(({ value, hint = "" }) =>
-      [value, hint].some((text) => spelled(text).includes(query)),
-    )
+    .filter(({ value, hint = "" }) => isWanted(value) || isWanted(hint))
     .slice(0, MOST);
 }
