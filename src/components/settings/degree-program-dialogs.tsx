@@ -1,13 +1,8 @@
 import { Trash2 } from "@lucide/solid";
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  createUniqueId,
-  For,
-} from "solid-js";
+import { createEffect, createMemo, createSignal, For } from "solid-js";
 
 import { whileOpen } from "~/components/closing";
+import { FormDialog } from "~/components/form-dialog";
 import type { PopupProps } from "~/components/late-popup";
 import { IconButton } from "~/components/ohmtools/icon-button";
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
@@ -40,7 +35,6 @@ export function DegreeProgramNamesDialog(
 ) {
   const { open } = useApp();
   const { catalog, ownFiles } = useLater();
-  const formId = createUniqueId();
   const { files } = props.popup;
   let first: HTMLInputElement | undefined;
   const [typed, setTyped] = createSignal(files.map(nameOf));
@@ -56,9 +50,7 @@ export function DegreeProgramNamesDialog(
     ),
   );
   const areFine = () => names().every(({ name, problem }) => name && !problem);
-  const load = (event: SubmitEvent) => {
-    event.preventDefault();
-    if (!props.isOpen || !areFine()) return;
+  const load = () => {
     const loaded = files.map(({ modules }, i): DegreeProgram => ({
       name: names()[i].name,
       modules,
@@ -70,59 +62,43 @@ export function DegreeProgramNamesDialog(
       });
   };
   return (
-    <PopupDialog
-      open={props.isOpen}
+    <FormDialog
+      isOpen={props.isOpen}
       title={text("degreeProgramNamesTitle")}
       description={text("degreeProgramNamesText")}
-      onCancel={open.hide}
+      confirm={text("load")}
+      isUsable={areFine()}
+      onConfirm={load}
       initialFocus={() => first}
-      footer={
-        <>
-          <Button variant="outline" onClick={open.hide}>
-            {text("cancel")}
-          </Button>
-          <Button type="submit" form={formId} disabled={!areFine()}>
-            {text("load")}
-          </Button>
-        </>
-      }
+      class="-m-1 flex max-h-80 min-h-17 flex-col gap-4 overflow-y-auto p-1"
     >
-      <form
-        id={formId}
-        novalidate
-        onSubmit={load}
-        class="-m-1 flex max-h-80 min-h-17 flex-col gap-4 overflow-y-auto p-1"
-      >
-        <For each={files}>
-          {(file, i) => {
-            const place = files.indexOf(file);
-            const judged = () => names()[i()];
-            return (
-              <Field class="gap-1.5" invalid={judged().problem !== undefined}>
-                <FieldLabel>
-                  {text("nameOfFile", { file: file.name })}
-                </FieldLabel>
-                <Input
-                  ref={(input) => {
-                    if (!place) first = input;
-                  }}
-                  autocomplete="off"
-                  placeholder={text("degreeProgramNameExample")}
-                  value={typed()[i()]}
-                  onValueChange={(name) =>
-                    setTyped((typed) => typed.with(place, name))
-                  }
-                />
-                <FieldDescription class="text-xs empty:hidden">
-                  {hintOn(judged())}
-                </FieldDescription>
-                <FieldError class="text-xs">{judged().problem}</FieldError>
-              </Field>
-            );
-          }}
-        </For>
-      </form>
-    </PopupDialog>
+      <For each={files}>
+        {(file, i) => {
+          const place = files.indexOf(file);
+          const judged = () => names()[i()];
+          return (
+            <Field class="gap-1.5" invalid={judged().problem !== undefined}>
+              <FieldLabel>{text("nameOfFile", { file: file.name })}</FieldLabel>
+              <Input
+                ref={(input) => {
+                  if (!place) first = input;
+                }}
+                autocomplete="off"
+                placeholder={text("degreeProgramNameExample")}
+                value={typed()[i()]}
+                onValueChange={(name) =>
+                  setTyped((typed) => typed.with(place, name))
+                }
+              />
+              <FieldDescription class="text-xs empty:hidden">
+                {hintOn(judged())}
+              </FieldDescription>
+              <FieldError class="text-xs">{judged().problem}</FieldError>
+            </Field>
+          );
+        }}
+      </For>
+    </FormDialog>
   );
 }
 

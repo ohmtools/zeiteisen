@@ -1,7 +1,7 @@
-import { createSignal, createUniqueId, untrack } from "solid-js";
+import { createSignal, untrack } from "solid-js";
 
+import { FormDialog } from "~/components/form-dialog";
 import type { PopupProps } from "~/components/late-popup";
-import { PopupDialog } from "~/components/ohmtools/popup-dialog";
 import { Button } from "~/components/ui/button";
 import { Field, FieldError, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
@@ -19,7 +19,6 @@ const text = textsOf({ ...data, ...common });
 export function CatalogAddressDialog(props: PopupProps<"catalogAddress">) {
   const { open } = useApp();
   const { catalog } = useLater();
-  const formId = createUniqueId();
   let field: HTMLInputElement | undefined;
   const inUse = () => catalog.ownAddress();
   const [typed, setTyped] = createSignal(untrack(inUse) ?? "");
@@ -35,59 +34,37 @@ export function CatalogAddressDialog(props: PopupProps<"catalogAddress">) {
       toast.success(text("catalogAddressSaved"));
   };
   return (
-    <PopupDialog
-      open={props.isOpen}
+    <FormDialog
+      isOpen={props.isOpen}
       title={text("catalogAddressTitle")}
       description={text("catalogAddressText")}
-      onCancel={open.hide}
-      initialFocus={() => field}
-      footer={
-        <>
-          <Button
-            variant="ghost"
-            class="compact:mr-auto"
-            disabled={inUse() === null}
-            onClick={() => store(null)}
-          >
-            {text("catalogAddressDefault")}
-          </Button>
-          <Button variant="outline" onClick={open.hide}>
-            {text("cancel")}
-          </Button>
-          <Button
-            type="submit"
-            form={formId}
-            disabled={address() === undefined}
-          >
-            {text("save")}
-          </Button>
-        </>
+      confirm={text("save")}
+      isUsable={address() !== undefined}
+      onConfirm={() => store(address() ?? null)}
+      beside={
+        <Button
+          variant="ghost"
+          class="compact:mr-auto"
+          disabled={inUse() === null}
+          onClick={() => store(null)}
+        >
+          {text("catalogAddressDefault")}
+        </Button>
       }
+      initialFocus={() => field}
     >
-      <form
-        id={formId}
-        novalidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          const url = address();
-          if (props.isOpen && url !== undefined) store(url);
-        }}
-      >
-        <Field class="gap-1.5" invalid={address() === undefined}>
-          <FieldLabel>{text("catalogAddressLabel")}</FieldLabel>
-          <Input
-            ref={(input) => (field = input)}
-            type="url"
-            autocomplete="off"
-            placeholder={appCatalog()}
-            value={typed()}
-            onValueChange={setTyped}
-          />
-          <FieldError class="text-xs">
-            {text("catalogAddressInvalid")}
-          </FieldError>
-        </Field>
-      </form>
-    </PopupDialog>
+      <Field class="gap-1.5" invalid={address() === undefined}>
+        <FieldLabel>{text("catalogAddressLabel")}</FieldLabel>
+        <Input
+          ref={(input) => (field = input)}
+          type="url"
+          autocomplete="off"
+          placeholder={appCatalog()}
+          value={typed()}
+          onValueChange={setTyped}
+        />
+        <FieldError class="text-xs">{text("catalogAddressInvalid")}</FieldError>
+      </Field>
+    </FormDialog>
   );
 }

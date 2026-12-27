@@ -1,6 +1,7 @@
 import { FileDown } from "@lucide/solid";
-import { createSignal, createUniqueId, For } from "solid-js";
+import { createSignal, For } from "solid-js";
 
+import { FormDialog } from "~/components/form-dialog";
 import type { PopupProps } from "~/components/late-popup";
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
 import { TipButton } from "~/components/tip-button";
@@ -79,63 +80,46 @@ export function SendFilesDialog(props: PopupProps<"sendFiles">) {
 /** Which days a calendar file covers where no semester dates say it */
 export function CalendarSpanDialog(props: PopupProps<"calendarSpan">) {
   const { open, profiles } = useApp();
-  const formId = createUniqueId();
   const [period, setPeriod] = createSignal(firstPeriod(momentNow().day));
   const problem = () => wrongWithPeriod(period());
-  const submit = (event: SubmitEvent) => {
-    event.preventDefault();
-    if (!props.isOpen || problem()) return;
+  const exportPeriod = () => {
     const { about } = props.popup;
     const profile = profiles.all().find(({ name }) => name === about.profile);
     open.hide();
     if (profile) void exportCalendar(profile, null, period());
   };
   return (
-    <PopupDialog
-      open={props.isOpen}
+    <FormDialog
+      isOpen={props.isOpen}
       title={text("calendarSpanTitle")}
       description={text("calendarSpanText")}
-      onCancel={open.hide}
-      footer={
-        <>
-          <Button variant="outline" onClick={open.hide}>
-            {text("cancel")}
-          </Button>
-          <Button type="submit" form={formId} disabled={!!problem()}>
-            {text("calendarSpanConfirm")}
-          </Button>
-        </>
-      }
+      confirm={text("calendarSpanConfirm")}
+      isUsable={!problem()}
+      onConfirm={exportPeriod}
+      // Below each other where a date would not show its year
+      class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.8rem),1fr))] items-start gap-3"
     >
-      <form
-        id={formId}
-        novalidate
-        // Below each other where a date would not show its year
-        class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.8rem),1fr))] items-start gap-3"
-        onSubmit={submit}
-      >
-        <Field class="gap-1.5">
-          <FieldLabel>{text("calendarSpanStart")}</FieldLabel>
-          <Input
-            type="date"
-            value={period().from}
-            onValueChange={(from) => setPeriod((now) => ({ ...now, from }))}
-          />
-        </Field>
-        <Field class="gap-1.5" invalid={problem() === "endBeforeStart"}>
-          <FieldLabel>{text("calendarSpanEnd")}</FieldLabel>
-          <Input
-            type="date"
-            value={period().to}
-            onValueChange={(to) => setPeriod((now) => ({ ...now, to }))}
-          />
-          <FieldError class="text-xs">
-            {problem() === "endBeforeStart"
-              ? text("calendarSpanInvalid")
-              : undefined}
-          </FieldError>
-        </Field>
-      </form>
-    </PopupDialog>
+      <Field class="gap-1.5">
+        <FieldLabel>{text("calendarSpanStart")}</FieldLabel>
+        <Input
+          type="date"
+          value={period().from}
+          onValueChange={(from) => setPeriod((now) => ({ ...now, from }))}
+        />
+      </Field>
+      <Field class="gap-1.5" invalid={problem() === "endBeforeStart"}>
+        <FieldLabel>{text("calendarSpanEnd")}</FieldLabel>
+        <Input
+          type="date"
+          value={period().to}
+          onValueChange={(to) => setPeriod((now) => ({ ...now, to }))}
+        />
+        <FieldError class="text-xs">
+          {problem() === "endBeforeStart"
+            ? text("calendarSpanInvalid")
+            : undefined}
+        </FieldError>
+      </Field>
+    </FormDialog>
   );
 }

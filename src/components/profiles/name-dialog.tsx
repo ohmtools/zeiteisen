@@ -1,18 +1,11 @@
 import type { JSX } from "@solidjs/web";
-import { createSignal, createUniqueId, untrack } from "solid-js";
+import { createSignal, untrack } from "solid-js";
 
 import { whileOpen } from "~/components/closing";
-import { PopupDialog } from "~/components/ohmtools/popup-dialog";
-import { Button } from "~/components/ui/button";
-import common from "~/lib/texts/common.json";
-import groups from "~/lib/texts/groups.json";
+import { FormDialog } from "~/components/form-dialog";
 import type { Judged } from "~/lib/profiles/names";
-import { useApp } from "~/state/app";
-import { textsOf } from "~/state/language";
 
 import { NameField } from "./name-field";
-
-const text = textsOf({ ...groups, ...common });
 
 export function NameDialog(props: {
   isOpen: boolean;
@@ -27,46 +20,26 @@ export function NameDialog(props: {
   /** Before "Abbrechen" */
   beside?: JSX.Element;
 }) {
-  const { open } = useApp();
-  const formId = createUniqueId();
   let field: HTMLInputElement | undefined;
   const [typed, setTyped] = createSignal(untrack(() => props.name));
   const judged = whileOpen(props, () => props.judge(typed()));
   return (
-    <PopupDialog
-      open={props.isOpen}
+    <FormDialog
+      isOpen={props.isOpen}
       title={props.title}
-      {...(props.description && { description: props.description })}
-      onCancel={open.hide}
+      description={props.description}
+      confirm={props.confirm}
+      isUsable={judged().isUsable}
+      onConfirm={() => props.onConfirm(judged().name)}
+      beside={props.beside}
       initialFocus={() => field}
-      footer={
-        <>
-          {props.beside}
-          <Button variant="outline" onClick={open.hide}>
-            {text("cancel")}
-          </Button>
-          <Button type="submit" form={formId} disabled={!judged().isUsable}>
-            {props.confirm}
-          </Button>
-        </>
-      }
     >
-      <form
-        id={formId}
-        novalidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          const { name, isUsable } = judged();
-          if (props.isOpen && isUsable) props.onConfirm(name);
-        }}
-      >
-        <NameField
-          ref={(input) => void (field = input)}
-          value={typed()}
-          onInput={setTyped}
-          message={judged().message}
-        />
-      </form>
-    </PopupDialog>
+      <NameField
+        ref={(input) => void (field = input)}
+        value={typed()}
+        onInput={setTyped}
+        message={judged().message}
+      />
+    </FormDialog>
   );
 }

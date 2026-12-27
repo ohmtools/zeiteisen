@@ -69,6 +69,11 @@ its hash in `static-web-server.toml`; a test says which.
 `PanelRoom` keeps the panel's room until the panel is there: nothing of the
 first picture moves.
 
+A popup that was closed still moves out: it shows what it showed, and a second
+press does nothing. What it computes from the user's data goes through
+`whileOpen` (`components/closing.ts`), and a dialog of one form is a
+`FormDialog`, which sees to the rest.
+
 ## Stored values
 
 `state/stored.ts` is the only way to the storage of the user's data. What the
