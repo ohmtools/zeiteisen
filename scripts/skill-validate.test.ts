@@ -65,3 +65,14 @@ it("a degree program's file has to have a name that the app takes, without its e
   ])
     expect(isValid(name), name).toBe(false);
 });
+
+it("no check against a list or a study plan passes that has read none", () => {
+  const list = { entries: [{ code: "MOD1", de: "Text", types: ["SU"] }] };
+  const plan = { source: "plan.pdf", modules: [{ id: "MOD1", lp: 5 }] };
+  const checks = (flag: string, given: object) =>
+    isValid("B-ABC.degree", { list: given, args: [flag, "list.json"] });
+  expect(checks("--list", list)).toBe(true);
+  expect(checks("--list", plan)).toBe(false);
+  expect(checks("--plan", plan)).toBe(true);
+  expect(checks("--plan", list)).toBe(false);
+});
