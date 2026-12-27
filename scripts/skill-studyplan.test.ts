@@ -32,15 +32,20 @@ const tableOf = (
   ]),
 ];
 
-function modulesIn(lines: Line[], tops = lines.map((_, i) => 60 + 20 * i)) {
+const wordsOf = (lines: Line[], tops = lines.map((_, i) => 60 + 20 * i)) =>
+  lines
+    .flatMap((line, i) => line.map(([left, text]) => word(left, tops[i], text)))
+    .join("");
+
+const modulesIn = (lines: Line[], tops?: number[]) =>
+  modulesOn(wordsOf(lines, tops));
+
+function modulesOn(...pages: string[]) {
   const folder = temporaryFolder();
-  const words = lines.flatMap((line, i) =>
-    line.map(([left, text]) => word(left, tops[i], text)),
-  );
   writeFiles(folder, {
     // Stands in for the program of poppler, which not every machine has.
     "bin/pdftotext": `#!/bin/sh\ncat "${folder}/words"\n`,
-    words: `<doc><page>${words.join("")}</page></doc>`,
+    words: `<doc>${pages.map((words) => `<page>${words}</page>`).join("")}</doc>`,
   });
   fs.chmodSync(path.join(folder, "bin/pdftotext"), 0o755);
   const { status, stderr } = spawnSync(
@@ -442,3 +447,20 @@ it.each(["LP*", "LP1)", "Credits", "CP", "ECTS/LP", "Punkte"])(
     expect(names.includes("Optik") || isAsked).toBe(true);
   },
 );
+
+it("a name that goes on below the repeated header of the next page is not cut without a word", () => {
+  const first = tableOf(
+    "Studienverlaufsplan",
+    [[40, "Sem."]],
+    [
+      ["1", "Statik", "5"],
+      ["2", "Optik der", "5"],
+    ],
+  );
+  const [, header, next] = tableOf("", [[40, "Sem."]], [["3", "Laser", "5"]]);
+  const { modules, isAsked } = modulesOn(
+    wordsOf(first),
+    wordsOf([header, [[140, "festen Stoffe"]], next]),
+  );
+  expect(modules[1].name === "Optik der festen Stoffe" || isAsked).toBe(true);
+});

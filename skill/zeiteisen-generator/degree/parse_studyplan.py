@@ -708,7 +708,7 @@ class Reader:
         no_numbers = sws is None and not lps and not unread
         total, sentence = is_total(line, hd), is_sentence(line)
         wrapped = {"name": text_of(line[:name_length(line, hd)]), "sws": sws, "page": self.page,
-                   "carried": self.carried, "x0": first["x0"], "y": first["y"], "h": first["h"]}
+                   "carried": self.carried, "cut": self.block["cut"], "x0": first["x0"], "y": first["y"], "h": first["h"]}
 
         def starts_at(x0):
             return x0 is not None and abs(first["x0"] - x0) < 3
@@ -791,9 +791,28 @@ class Reader:
             self.carried = False
 
 
+def ask_about_names_over_pages(parts, issues):
+    """Ask about lines in the name column above the first row of a page that the table runs on to: they can
+    be the rest of the last name before. What stands there on several pages is the header's or the page's."""
+    leading = []
+    for part in parts:
+        above = lines_above(part)
+        first = next((i - k for i, k in above.items()), len(part))
+        leading += part[:first]
+    texts = [e["name"] for e in leading]
+    for e in leading:
+        # no date or number of the page's head
+        if (e["carried"] or e["cut"]) and texts.count(e["name"]) == 1 and re.search(r"[^\W\d_]", e["name"]):
+            issues.append(
+                f"p.{e['page']}: {e['name']!r} stands above the first row of the page and was left out, but can be "
+                "the rest of the last name on the page before; read both pages"
+            )
+
+
 def read_names(parts, issues):
     """Join the names that are wrapped, and make rows of the group headings among them."""
     gaps = least_gaps(parts)
+    ask_about_names_over_pages(parts, issues)
     for part in parts:
         for i, key, name, kind in name_headings(part, *gaps):
             line = part[i]

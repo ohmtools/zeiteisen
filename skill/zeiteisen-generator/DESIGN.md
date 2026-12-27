@@ -170,6 +170,10 @@ deciding when to ask).
 
 ## 10. Change log
 
+- `parse_studyplan.py`: a line in the name column above the first row of a page
+  that a table runs on to is an issue. The rest of the last name on the page
+  before (`Technik der` / `festen Stoffe`) was left out without a word.
+
 - `parse_studyplan.py`: a table outside those that were read is an issue however
   its credits are headed: `LP*`, `Credits`, `CP`, `ECTS/LP`, or, by its rows,
   with any other word or one printed upright. It was asked about only where its
