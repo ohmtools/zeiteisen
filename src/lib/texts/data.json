@@ -238,12 +238,12 @@
     "en": "Global dates from the catalog removed."
   },
   "catalogLocationsUpdated": {
-    "de": "Rauminformationen aus dem Katalog aktualisiert.",
-    "en": "Room information updated from the catalog."
+    "de": "Standorte aus dem Katalog aktualisiert.",
+    "en": "Locations updated from the catalog."
   },
   "catalogDegreeProgramsUpdated": {
-    "de": "Fächernamen aus dem Katalog aktualisiert.",
-    "en": "Subject names updated from the catalog."
+    "de": "Studiengänge aus dem Katalog aktualisiert.",
+    "en": "Degree programs updated from the catalog."
   },
   "saveBackup": {
     "de": "Sicherung speichern",
@@ -310,8 +310,8 @@
     "en": "Dates, locations and degree programs"
   },
   "deleteFilesText": {
-    "de": "Die Semestertermine und deine eigenen Standorte und Studiengänge.",
-    "en": "The semester dates and your own locations and degree programs."
+    "de": "Die globalen Termine und deine eigenen Standorte und Studiengänge.",
+    "en": "The global dates and your own locations and degree programs."
   },
   "deleteCatalogCopies": {
     "de": "Katalog-Zwischenspeicher",

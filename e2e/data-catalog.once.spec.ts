@@ -43,8 +43,8 @@ const NEWER = {
 const OWN_URL = "https://catalog.example.org/catalog/";
 const NEWS = {
   dates: "Globale Termine aus dem Katalog aktualisiert.",
-  locations: "Rauminformationen aus dem Katalog aktualisiert.",
-  degrees: "Fächernamen aus dem Katalog aktualisiert.",
+  locations: "Standorte aus dem Katalog aktualisiert.",
+  degrees: "Studiengänge aus dem Katalog aktualisiert.",
 };
 const REFUSED = /^Dein Browser hat das Speichern abgelehnt/;
 
@@ -93,6 +93,18 @@ test.describe("reading it", () => {
       "locations.json",
     ]);
     await expect(app.toasts.getByText(/Katalog aktualisiert/)).toHaveCount(0);
+  });
+
+  test("what is newer is called what the settings call it", async ({
+    app,
+    context,
+    page,
+  }) => {
+    await visited(app);
+    await serve(context, NEWER);
+    await page.reload();
+    await toast(app, /^Standorte .*aktualisiert\.$/);
+    await toast(app, /^Studiengänge .*aktualisiert\.$/);
   });
 
   test("what is newer comes and says so, a file that did not change is not asked for again", async ({
