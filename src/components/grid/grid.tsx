@@ -9,7 +9,7 @@ import {
 
 import { addDays } from "~/lib/days";
 import { emptyBecause } from "~/lib/grid/empty";
-import { HOURS as SPAN } from "~/lib/grid/places";
+import { HOURS as SPAN, overhang } from "~/lib/grid/places";
 import type { Column } from "~/lib/model/lesson";
 import { type Direction, stepFrom } from "~/lib/swipes";
 import { clockText } from "~/lib/time/labels";
@@ -84,6 +84,14 @@ export function Grid() {
     scroller.scrollTop = list ? 0 : kept;
   });
   createMotion(frame, grid);
+  const below = createMemo(() =>
+    overhang(
+      columns()
+        .filter((column) => column !== "other")
+        .flatMap((column) => plan.grid().columns[column])
+        .map(({ start }) => start),
+    ),
+  );
 
   const empty = createMemo(() =>
     emptyBecause(profiles.open(), { view: plan.view(), grid: plan.grid() }),
@@ -119,8 +127,12 @@ export function Grid() {
             <div
               style={{
                 "--hours": `max(var(--sheet, 100cqh) - var(--rows) - 1.25rem, ${11 * grid.leastHour()}px)`,
+                "--overhang": below(),
               }}
-              class={[TRACKS, "relative min-h-[calc(var(--hours)+1.25rem)]"]}
+              class={[
+                TRACKS,
+                "relative min-h-[calc(var(--hours)*(1+var(--overhang))+1.25rem)]",
+              ]}
             >
               <div
                 ref={setTrack}

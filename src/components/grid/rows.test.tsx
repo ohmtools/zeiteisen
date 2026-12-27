@@ -87,3 +87,12 @@ it.each([
     expect(line.scrollWidth).toBeLessThanOrEqual(line.clientWidth);
   },
 );
+
+it("a short class at the end of the day stands on the ground of its day, not below it", async () => {
+  await open([lesson("KURZ", { times: "18:55-19:00" })]);
+  const one = block("KURZ");
+  const day = one.closest(".border-l")!;
+  expect(one.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+    day.getBoundingClientRect().bottom,
+  );
+});

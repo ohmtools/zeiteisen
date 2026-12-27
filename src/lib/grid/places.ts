@@ -26,6 +26,10 @@ export function placeOf({
   };
 }
 
+/** How much of the hours the shortest blocks stick out below 19:00 */
+export const overhang = (starts: number[]) =>
+  Math.max(0, ...starts.map((start) => start + SHORTEST - HOURS.end)) / LENGTH;
+
 /** How far down the hours the line of now stands, from 0 to 1 */
 export const nowLine = (minutes: number) =>
   minutes < HOURS.start || minutes > HOURS.end
