@@ -123,7 +123,7 @@ test.describe("with a catalog", () => {
     await app.button("Leerer Stundenplan", app.dialog).click();
     await app.upload(uploadButton(app), file("Hoch", BME1_CLASSES));
     await expect(rows(app)).toHaveText([
-      "Neuer StundenplanLeer, zum selbst Befüllen",
+      "Neuer StundenplanLeer, zum Selbstbefüllen",
       "HochHochgeladene Datei",
       "BEI5Katalog",
     ]);
@@ -465,7 +465,7 @@ test.describe("uploads", () => {
     await app.button("Leerer Stundenplan", app.dialog).click();
     await app.button("Leerer Stundenplan", app.dialog).click();
     await expect(rows(app).nth(1)).toHaveText(
-      "Neuer StundenplanLeer, zum selbst Befüllen · wird hinzugefügt als „Neuer Stundenplan 2“",
+      "Neuer StundenplanLeer, zum Selbstbefüllen · wird hinzugefügt als „Neuer Stundenplan 2“",
     );
   });
 });
@@ -503,6 +503,14 @@ test("a search that finds nothing says so to a screen reader, whose focus is in 
     .fill("gibt es nicht");
   await expect(page.getByText("Nichts gefunden")).toBeVisible();
   await expect(said).toHaveCount(1);
+});
+
+test("the line under an empty timetable is right German", async ({ app }) => {
+  await openAdd(app, ...EMPTY);
+  await app.button("Leerer Stundenplan", app.dialog).click();
+  await expect(app.dialog).toContainText("Neuer Stundenplan");
+  // "zum Selbstbefüllen": what follows "zum" is one noun.
+  await expect(app.dialog).not.toContainText("zum selbst Befüllen");
 });
 
 test("offline a press on “Erneut versuchen” is answered", async ({
