@@ -122,6 +122,203 @@ it.each([
   expect(names).toEqual([whole, "Optik"]);
 });
 
+/** A list of electives with these cells in its header, and its rows */
+const listOf = (header: Line, ...rows: Line[]): Line[] => [
+  [[40, "Katalog"]],
+  header,
+  ...rows,
+];
+
+it("a name is read whole below a header of several words", () => {
+  const { names } = read(
+    listOf(
+      [
+        [80, "Nr."],
+        [140, "Modul"],
+        [168, "/"],
+        [176, "Teilmodul"],
+        [400, "SWS"],
+        [440, "LP"],
+      ],
+      [
+        [80, "1"],
+        [140, "Elektronik"],
+        [193, "1"],
+        [405, "4"],
+        [442, "5"],
+      ],
+    ),
+  );
+  expect(names).toEqual(["Elektronik 1"]);
+});
+
+it("a name ends before its hours, also where the hours are wider than their header", () => {
+  const { names } = read(
+    listOf(
+      [
+        [80, "Nr."],
+        [140, "Modulname"],
+        [400, "SWS"],
+        [440, "LP"],
+      ],
+      [
+        [80, "1"],
+        [140, "Optik"],
+        [388, "4"],
+        [396, "SU,"],
+        [414, "Ü"],
+        [442, "5"],
+      ],
+    ),
+  );
+  expect(names).toEqual(["Optik"]);
+});
+
+it("a header whose “SWS” stands in two lines of a narrow column is read", () => {
+  const { names } = read(
+    listOf(
+      [
+        [80, "Nr."],
+        [140, "Modulname"],
+        [400, "SW"],
+        [440, "LP"],
+      ],
+      [[402, "S"]],
+      [
+        [80, "1"],
+        [140, "Statik"],
+        [405, "4"],
+        [442, "5"],
+      ],
+    ),
+    [60, 80, 91, 110],
+  );
+  expect(names).toEqual(["Statik"]);
+});
+
+const UNKNOWN = listOf(
+  [
+    [80, "Nr."],
+    [140, "Modulname"],
+    [400, "SWS"],
+    [440, "Leistungs-"],
+  ],
+  [[440, "punkte"]],
+  [
+    [80, "1"],
+    [140, "Statik"],
+    [405, "4"],
+    [442, "5"],
+  ],
+);
+
+it.each([
+  ["above", [...UNKNOWN, ...tableOf("3.1 Katalog", [], [["4", "Optik", "5"]])]],
+  ["below", [...tableOf("3.1 Katalog", [], [["4", "Optik", "5"]]), ...UNKNOWN]],
+])(
+  "a table with a header that is not known is asked about, %s one that is read",
+  (_, lines) => {
+    expect(read(lines)).toEqual({ names: ["Optik"], isAsked: true });
+  },
+);
+
+it.each<[string, Line]>([
+  [
+    "Modul",
+    [
+      [80, "Modul"],
+      [140, "Modul/Teilmodul"],
+    ],
+  ],
+  [
+    "Modul, close by",
+    [
+      [110, "Modul"],
+      [140, "Modul/Teilmodul"],
+    ],
+  ],
+  [
+    "Modul Nr.",
+    [
+      [80, "Modul"],
+      [108, "Nr."],
+      [140, "Modul"],
+    ],
+  ],
+])(
+  "the names stand below their own header, not below that of the numbers: %s",
+  (_, header) => {
+    const { names } = read(
+      listOf(
+        [...header, [400, "SWS"], [440, "LP"]],
+        [
+          [85, "3"],
+          [140, "Optik"],
+          [405, "4"],
+          [442, "5"],
+        ],
+      ),
+    );
+    expect(names).toEqual(["Optik"]);
+  },
+);
+
+const HEADER: Line = [
+  [80, "Nr."],
+  [140, "Modulname"],
+  [400, "SWS"],
+  [440, "LP"],
+];
+
+it("a name whose lines each have their hours is read around the module's number", () => {
+  const lines = listOf(
+    HEADER,
+    [
+      [140, "Grundlagen"],
+      [405, "3"],
+    ],
+    [
+      [80, "1"],
+      [442, "4"],
+    ],
+    [
+      [140, "der"],
+      [160, "Optik"],
+      [405, "1"],
+    ],
+  );
+  expect(read(lines, [60, 80, 100, 106, 112])).toEqual({
+    names: ["Grundlagen der Optik"],
+    isAsked: false,
+  });
+});
+
+it("a line with hours below a module is asked about: it can be one without a number", () => {
+  const lines = listOf(
+    HEADER,
+    [
+      [80, "1"],
+      [140, "Optik"],
+      [405, "4"],
+      [442, "5"],
+    ],
+    [
+      [140, "Statik"],
+      [405, "4"],
+    ],
+  );
+  expect(read(lines, [60, 80, 100, 114]).isAsked).toBe(true);
+});
+
+it("a module without a name is asked about", () => {
+  const lines = listOf(HEADER, [
+    [80, "1"],
+    [405, "4"],
+    [442, "5"],
+  ]);
+  expect(read(lines)).toEqual({ names: [""], isAsked: true });
+});
+
 it("the sum of the whole degree is no module that lacks its number", () => {
   const [title, header, row] = tableOf(
     "3.1 Katalog",

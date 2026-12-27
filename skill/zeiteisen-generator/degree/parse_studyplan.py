@@ -9,7 +9,9 @@ Usage:
 What it does (rules: instructions.md in this folder, step 1b):
   1. Reads word positions (pdftotext -bbox) and finds every table whose header
      line contains the words "SWS" and "LP"; the name column comes from a
-     header word like "Modulname" / "Modul" / "Fach" / "Lehrveranstaltung".
+     header cell like "Modulname" / "Modul / Teilmodul" / "Fach" (not "Modul
+     Nr."), and "SWS" may be broken over two lines. A page with a table header
+     or a "Summe" line that no table was read from is a COMPLETENESS issue.
      A table that runs on to the next page without repeating its header keeps
      its columns there (INFO), until a header, footnote or section ends it.
      A sentence about SWS and LP between or below the rows is skipped, as is a
@@ -76,8 +78,11 @@ STOP_RE = re.compile(r"^(\d+\)|Fußnote|Lesehilfe|Legende)", re.IGNORECASE)
 SECTION_RE = re.compile(r"^\d+(\.\d+)+$")
 SUM_RE = re.compile(r"summen?(?![a-zäöüß])", re.IGNORECASE)  # not "Summer"
 TOTAL_RE = re.compile(r"(?<!\w)((ins)?gesamt|gesamte[srnm]? studi\w+|\w*summen?)(?![a-zäöüß])|Σ", re.IGNORECASE)
+LP_HEADER_RE = re.compile(r"(ECTS-?)?LP|ECTS|Leistungs(punkte|-)?")
 # "Beispiel-" / "und Musterkunde": the hyphen is part of the name, a space follows
 JOIN_WORDS = ("und", "u.", "oder", "bzw.", "sowie", "&")
+HEADER_JOINS = ("/", *JOIN_WORDS)
+NUMBER_HEADER_RE = re.compile(r"(Nr|Nummer|ID)\b")  # "Modul Nr." heads the identifiers
 DASHES = ("-", "--", "–")
 COL_TOL = 16  # points: max distance of a number from its header column centre
 
@@ -117,9 +122,24 @@ def apart(a, b):
     return b["x0"] - a["x1"] > 0.6 * b["h"]
 
 
+def cells_of(words):
+    """The words of one line, divided at its column gaps."""
+    cells = []
+    for w in words:
+        if cells and not apart(cells[-1][-1], w):
+            cells[-1].append(w)
+        else:
+            cells.append([w])
+    return cells
+
+
+def text_of(words):
+    return " ".join(w["t"] for w in words)
+
+
 def is_text(words):
     """Whether words of one line are running text: no column gap between them."""
-    return not any(apart(a, b) for a, b in zip(words, words[1:]))
+    return len(cells_of(words)) < 2
 
 
 def is_sentence(line):
@@ -147,14 +167,67 @@ def parse_number(t):
     return int(v) if v.is_integer() else v
 
 
+def name_header(line):
+    """The first and last word that head the name column ("Modul / Teilmodul"), or None."""
+    terms = []
+    for cell in cells_of(line):
+        for i, w in enumerate(cell):
+            if i and (
+                NUMBER_HEADER_RE.match(w["t"]) or w["t"] in HEADER_JOINS or cell[i - 1]["t"] in HEADER_JOINS
+            ):
+                terms[-1].append(w)
+            else:
+                terms.append([w])
+    best = None
+    for term in terms:
+        if NUMBER_HEADER_RE.match(term[-1]["t"]):
+            continue
+        parts = re.split(r"[/ ]+", text_of(term))
+        rank = next((i for i, h in enumerate(NAME_HEADERS) if h in parts), None)
+        # "Modul" of the numbers can stand left of "Modul/Teilmodul"
+        if rank is not None and (best is None or (rank, -len(parts)) < best[0]):
+            best = (rank, -len(parts)), term
+    return best and (best[1][0], best[1][-1])
+
+
+def with_broken(line, below):
+    """A line whose words that go on in the next line ("SW" / "S") are joined, if that makes a header."""
+    if not below or below[0]["y"] - line[0]["y"] > 1.5 * line[0]["h"]:
+        return line
+    joined = []
+    for w in line:
+        rest = next((b["t"] for b in below if b["x0"] < w["x1"] and b["x1"] > w["x0"]), "")
+        whole = w["t"].rstrip("-") + rest
+        joined.append({**w, "t": whole} if rest and whole in ("SWS", *NAME_HEADERS) else w)
+    return joined
+
+
+def is_unread_header(line):
+    """Whether a line that `header_of` does not know looks like the header of a table with LP."""
+    texts = [w["t"] for w in line]
+    return (
+        not is_text(line) and not is_sentence(line) and not TOTAL_RE.search(text_of(line))
+        and any(LP_HEADER_RE.fullmatch(t) for t in texts) and ("SWS" in texts or name_header(line) is not None)
+        and not any(NUM_RE.match(t) or t.startswith("Semesterwochenstunde") for t in texts)
+    )
+
+
+def is_unread_total(line):
+    """Whether a line outside every table that was read is a "Summe" line with its numbers."""
+    return TOTAL_RE.search(text_of(line)) and any(NUM_RE.match(text_of(c)) for c in cells_of(line)[1:])
+
+
 def header_of(line):
     texts = [w["t"] for w in line]
     if "SWS" not in texts or "LP" not in texts or is_sentence(line):
         return None
-    name = next((w for h in NAME_HEADERS for w in line if w["t"] == h), None)
+    name = name_header(line)
     if name is None:
         return None
-    right = [w["x0"] for w in line if w["x0"] > name["x1"] + 2]
+    name, name_end = name
+    # the next column starts at a gap, or at one of the numbers' headers
+    right = [w["x0"] for v, w in zip(line, line[1:])
+             if w["x0"] > name_end["x0"] and (apart(v, w) or w["t"] in ("SWS", "LP"))]
     lp = next(w for w in line if w["t"] == "LP")
     # a number starting left of `sem_x1` is the semester, never an identifier
     sem_x1 = line[0]["x1"] if texts[0].lower() in ("sem", "sem.", "semester") else 0
@@ -178,9 +251,22 @@ def header_of(line):
     }
 
 
+def name_length(line, hd):
+    """How many words of a line stand left of the columns after the name. A cell that only reaches
+    below the next header ("4 SU, Ü" below "SWS") is no part of the name before it."""
+    at, before = 0, False
+    for cell in cells_of(line):
+        if before and cell[-1]["x1"] > hd["name_x1"] - 2:
+            return at
+        at += sum(w["x0"] < hd["name_x1"] - 2 for w in cell)
+        before = before or cell[0]["x0"] >= hd["name_x0"] - 12
+    return at
+
+
 def parse_row(line, hd):
     """Return (id, name_words, sws, lp) or None for lines that are no row."""
     ident, label, rest = None, None, []
+    name_x1 = max((w["x0"] for w in line[:name_length(line, hd)]), default=-1)
 
     def in_number_column(w):
         return min(abs(centre(w) - hd["sws"]), abs(centre(w) - hd["lp"])) <= COL_TOL
@@ -205,7 +291,7 @@ def parse_row(line, hd):
         rest.append(w)
     name = [
         w for w in rest
-        if w["x0"] >= hd["name_x0"] - 12 and w["x0"] < hd["name_x1"] - 2
+        if w["x0"] >= hd["name_x0"] - 12 and w["x0"] <= name_x1
         and not (parse_number(w["t"]) is not None and in_number_column(w))
     ]
     nums = [w for w in rest if w not in name and parse_number(w["t"]) is not None]
@@ -228,7 +314,7 @@ def parse_row(line, hd):
 
 def all_lp(line, lp, hd):
     """The numbers of a row under every LP column of its table; `lp`: the one under the first."""
-    nums = [(w, parse_number(w["t"])) for w in line if w["x0"] >= hd["name_x1"] - 2]
+    nums = [(w, parse_number(w["t"])) for w in line[name_length(line, hd):]]
     nums = [(w, v) for w, v in nums if v is not None]
     found = [] if lp is None else [lp]
     for col in hd["more_lp"]:
@@ -240,15 +326,10 @@ def all_lp(line, lp, hd):
 
 def unreadable_lp(line, hd):
     """The text of a cell under an LP header that is neither one number nor a dash ("24*", "12+3")."""
-    cells = []
-    for w in line:
-        if w["x0"] >= hd["name_x1"] - 2 and cells and not apart(cells[-1][-1], w):
-            cells[-1].append(w)
-        elif w["x0"] >= hd["name_x1"] - 2:
-            cells.append([w])
+    cells = cells_of(line[name_length(line, hd):])
     for col in (hd["lp"], *hd["more_lp"]):
         for cell in cells:
-            text = " ".join(w["t"] for w in cell)
+            text = text_of(cell)
             mid = (cell[0]["x0"] + cell[-1]["x1"]) / 2
             near = min(abs(centre(cell[0]) - col), abs(mid - col))
             if (
@@ -490,17 +571,19 @@ def main():
     # with the header repeated on a new page. parts: rows and wrapped name lines
     # ended: the columns of a table and the line that ended it
     hd, block, cut, parts, ended = None, 0, False, [[]], None
+    # unread_page: the page whose table without a known header is reported
     # labels: the semester numbers printed in each block; sums: the "Summe" lines so far
-    labels, sums_seen = {}, 0
+    labels, sums_seen, unread_page = {}, 0, None
     for page, ws in words_by_page(a.pdf):
         # A table still open at the end of the last page runs on here: it
         # keeps its columns until a header, footnote or section ends it.
         # `carried` notes it once a row comes of it.
         carried = hd is not None
         parts.append([])
-        for line in lines_of(ws):
+        lines = lines_of(ws)
+        for line, below in zip(lines, [*lines[1:], None]):
             first = line[0]["t"]
-            h = header_of(line)
+            h = header_of(with_broken(line, below))
             if h:
                 while rows and rows[-1]["title"] and rows[-1]["page"] == page:
                     rows.pop()  # above a header it was the title of the next table
@@ -519,10 +602,25 @@ def main():
                         f"columns has a number, and no 'Summe' line is checked; read the page"
                     )
                 continue
-            if hd is None:
-                if ended and not is_text(line) and all(v not in (None, []) for v in parse_row(line, ended[0])):
+            text = text_of(line)
+            # the lines right below a header are its own
+            own = hd is not None and not carried and line[0]["y"] - hd["y"] < 4 * line[0]["h"]
+            unread_header = not own and is_unread_header(line)
+            if unread_header or hd is None and is_unread_total(line):
+                if unread_page != page:
                     issues.append(
-                        f"COMPLETENESS p.{page}: {' '.join(w['t'] for w in line)!r} looks like a row, but "
+                        f"COMPLETENESS p.{page}: {text!r} looks like part of a table that was not read, or not to its "
+                        f"end; read the page and add its modules by hand"
+                    )
+                    unread_page = page
+                if unread_header:  # the columns of a table above do not hold for this one
+                    hd, ended = None, None
+                    parts.append([])
+                continue
+            if hd is None:
+                if unread_page != page and ended and not is_text(line) and all(v not in (None, []) for v in parse_row(line, ended[0])):
+                    issues.append(
+                        f"COMPLETENESS p.{page}: {text!r} looks like a row, but "
                         f"{ended[1]!r} above it was read as the end of the table; read the page"
                     )
                     ended = None
@@ -541,7 +639,7 @@ def main():
                 lp = None  # no part of it is the module's LP
             no_numbers = sws is None and lp is None and not several and not unread
             wrapped = {"y": line[0]["y"], "h": line[0]["h"], "x0": line[0]["x0"], "page": page, "carried": carried,
-                       "text": " ".join(w["t"] for w in line if w["x0"] < hd["name_x1"] - 2)}
+                       "text": text_of(line[:name_length(line, hd)]), "hours": sws is not None}
             # A line that starts where the names do is a wrapped name, also with a
             # number in front ("Beispiel" / "4.0 Muster"): no section, no identifier
             if (
@@ -563,7 +661,7 @@ def main():
             if STOP_RE.match(first) or (
                 SECTION_RE.match(first) and len(line) > 1 and no_numbers
             ):
-                hd, ended = None, (hd, " ".join(w["t"] for w in line))
+                hd, ended = None, (hd, text)
                 parts.append([])
                 continue
             # A sentence can stand below the table or between two rows: the table
@@ -588,18 +686,17 @@ def main():
                 starts, block, cut, sums_seen = [len(rows)], block + 1, False, sums_seen + 1
                 parts.append([])
                 continue
-            text = " ".join(w["t"] for w in name)
             if ident is None:
                 if lp is not None:
-                    if name and is_cell(line, hd) and not TOTAL_RE.search(" ".join(w["t"] for w in line)):
+                    if name and is_cell(line, hd) and not TOTAL_RE.search(text):
                         issues.append(
                             f"p.{page}: a row with {lp:g} LP has no identifier with a digit: "
                             f"{wrapped['text']!r}; read the page and add it by hand"
                         )
                 # wrapped name: text in the name column only, or from its start on
-                elif sws is None and name and (
+                elif name and not (sws is not None and TOTAL_RE.search(text)) and (
                     len(name) == len(line) or abs(line[0]["x0"] - hd["name_x0"]) < 3
-                    or unread and abs(line[0]["x0"] - (hd["left"] or 0)) < 3
+                    or (unread or sws is not None) and abs(line[0]["x0"] - (hd["left"] or 0)) < 3
                 ):
                     parts[-1].append(wrapped)
                     if unread:
@@ -608,17 +705,18 @@ def main():
                             f"{unread!r} under LP and can be a module without an identifier; read the page"
                         )
                 continue
+            name_text = text_of(name)
             title = no_numbers and is_title(line, ident, name, hd)
             caption = caption_kind(line, ident, no_numbers, hd)
             if caption:
                 sws = lp = None
-                text = " ".join(w["t"] for w in line if w["x0"] > ident["x0"])
+                name_text = text_of(w for w in line if w["x0"] > ident["x0"])
             elif name and not title:
                 hd["left"] = name[0]["x0"]
             rows.append({
-                "id": ident["t"], "name": text, "sws": sws, "lp": lp, "page": page,
+                "id": ident["t"], "name": name_text, "sws": sws, "lp": lp, "page": page,
                 "timeline": hd["timeline"], "y": line[0]["y"], "block": block, "cut": cut, "x0": line[0]["x0"],
-                "title": title, "caption": caption, "line": " ".join(w["t"] for w in line),
+                "title": title, "caption": caption, "line": text,
                 "unread": unread, "several": several if len(several) > 1 else None, "sem": sem, "table": tables, "sums": sums_seen,
             })
             parts[-1].append(rows[-1])
@@ -656,6 +754,13 @@ def main():
             else:
                 issues.append(f"{seen}the group heading of {below['id']}, but can be a caption; read the page")
         join_wrapped(part)
+        centred = {j for i, k in lines_above(part).items() for j in range(i - k, i + k + 1)}
+        for i, e in enumerate(part):
+            if e.get("hours") and i not in centred:
+                issues.append(
+                    f"p.{e['page']}: {e['text']!r} was read as the rest of the name above, but has hours of its own "
+                    f"and can be a module without an identifier; read the page"
+                )
 
     counted = {r["id"] for r in rows if r["lp"] is not None or r["sws"] is not None or r["unread"]}
     asked = set()  # rows without LP that have an issue of their own
@@ -725,6 +830,7 @@ def main():
                             "rows": [], "parts": [], "parent": parent}
             order.append(key)
         mod = modules[key]
+        mod["name"] = mod["name"] or r["name"]
         if mod.get("parent") and parent and mod["parent"] != parent:
             issues.append(f"INFO {key}: listed under {mod['parent']} and {parent}")
             if key not in modules.setdefault(parent, {"id": parent, "name": None, "lp": None,
@@ -824,6 +930,12 @@ def main():
                 modules[k].get("slot") for k in mod["parts"]
             ):
                 mod["lp"], mod["derived"] = sum(part_lp), True
+
+    nameless = [
+        f"{key} (p.{next(r['page'] for r in rows if r['id'] == key)})" for key in order if modules[key]["name"] == ""
+    ]
+    if nameless:
+        issues.append(f"no name found: {', '.join(nameless)}; read the pages and write the names in the working file")
 
     empty = [
         f"{key} ({mod['name']})" for key, mod in modules.items()

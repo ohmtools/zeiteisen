@@ -167,13 +167,18 @@ file `plan_<major>.json` (`id`, `name`, `lp`, plus `parent` / `parts` /
 `slot` / `derived`). It prints each module with its LP and a list of ISSUES
 (exit code 2 = something needs a decision; `INFO` lines are already
 decided). It checks every `Summe` line of the semester plan against the rows
-above it and looks for rows below a line that ended a table; a `COMPLETENESS`
-issue means a row was missed or misread: read the page
+above it and looks for rows below a line that ended a table and for tables whose
+header it does not know; a `COMPLETENESS` issue means that a row or a whole
+table was missed or misread: read the page
 (`pdftotext -layout -f N -l N <studyplan.pdf> -`) and fix the working file by
-hand. More issues ask for a look at the page:
+hand (all rows of a table that was not read). More issues ask for a look at the
+page:
 
 - a row with LP whose identifier has no digit (`ABC`) is not in the working
   file, add it there;
+- a module without a name: write the name in the working file;
+- a line without a number that has hours was read as the rest of the name above,
+  but can be a module of its own;
 - parts right below a table header repeated on a new page may still belong to
   the group heading on the page before (rule "Parts"), or start a table of
   their own;

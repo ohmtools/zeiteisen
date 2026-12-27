@@ -177,6 +177,14 @@ deciding when to ask).
   with the lecturers at its left and the hours at its right lost the hours of
   the exercises. Beside literature, whose text holds wide gaps, only hours stay.
 
+- `parse_studyplan.py` divides header and rows into cells at their gaps, in one
+  place. A name is whole below `Modul / Teilmodul`, the numbers' `Modul` or
+  `Modul Nr.` heads no names, and hours wider than their header are no part of
+  the name. It reads `SW` / `S`, and a name whose lines each have their hours. A
+  table it can't read is an issue of its page, whatever else the file holds, as
+  is a module without a name. `WPM` and `WPF` mark a slot, and `Gesamtes
+  Studium` is a total.
+
 - `validate.py` checks a file's name without its extension, as the app does:
   `B-ABC..degree` and `.degree` passed, and so did up to 255 bytes instead of
   245.
