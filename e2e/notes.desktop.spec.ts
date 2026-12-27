@@ -219,7 +219,11 @@ test("the view stays where it was scrolled when writing begins and ends", async 
   const scrolled = () => notes.text.evaluate((text) => text.scrollTop);
   await expect.poll(scrolled).toBeGreaterThan(900);
   await expect
-    .poll(async () => (await scrolled()) === (await scrolled()))
+    .poll(async () => {
+      const top = await scrolled();
+      await page.waitForTimeout(100);
+      return (await scrolled()) === top;
+    })
     .toBe(true);
   const before = await scrolled();
   await page.mouse.click(box.x + 150, box.y + 100);
