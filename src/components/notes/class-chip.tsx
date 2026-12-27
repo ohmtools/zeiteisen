@@ -63,21 +63,27 @@ export function ClassChip(props: { piece: ClassPiece; at: Spot }) {
         .filter(Boolean)
         .join(" ")}
       title={title()}
-      onClick={(event) => {
+      onClick={({ currentTarget }) => {
         const now = lead();
+        const popup = open.popup();
         if (now.kind === "found") {
           notes.show(link(), now);
           flush();
           // Whoever does not see the light is led there, too.
           const block = elementOf(isDateOf(now)) ?? elementOf(lit());
           if (block) focusQuietly(block);
-        } else
+        } else if (
+          popup?.kind === "notesNotice" &&
+          popup.anchor === currentTarget
+        )
+          open.hide();
+        else
           open.show({
             kind: "notesNotice",
             text: notes.text(),
             piece: props.piece,
             at: props.at,
-            anchor: event.currentTarget,
+            anchor: currentTarget,
           });
       }}
       class={[

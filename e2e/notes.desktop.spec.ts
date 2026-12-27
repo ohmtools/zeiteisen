@@ -436,3 +436,20 @@ test("Ctrl+Enter in the text does what a press on the link does in which the car
   await expect(notice).toBeVisible();
   await expect(app.button("Als Text behalten", notice)).toBeVisible();
 });
+
+test("a second press on a link that leads nowhere closes its question again", async ({
+  notes,
+  page,
+}) => {
+  await notes.open("Blatt @[WEG SU]", { profiles: [plan()] });
+  const { x, y, width, height } = (await notes.chip(/^WEG/).boundingBox())!;
+  const pressAt = (share: number) =>
+    page.mouse.click(x + width * share, y + height / 2);
+  await pressAt(0.2);
+  const question = page.getByRole("dialog").filter({ hasText: "WEG" });
+  await expect(question).toBeVisible();
+  // At another spot and later: else it is a double press.
+  await page.waitForTimeout(600);
+  await pressAt(0.8);
+  await expect(question).toHaveCount(0);
+});
