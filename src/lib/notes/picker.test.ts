@@ -6,6 +6,7 @@ import { read } from "~/lib/model/checks";
 import { ModulesSchema } from "~/lib/model/degree-programs";
 import type { Lesson } from "~/lib/model/lesson";
 import type { Semester } from "~/lib/model/semester";
+import { lesson, profile, timetable } from "~/lib/model/testing";
 import { moduleOf } from "~/lib/modules";
 import { KIND_NAMES } from "~/lib/grid/kinds";
 import type { Language } from "~/lib/ohmtools/language";
@@ -180,6 +181,16 @@ describe("what is picked is written", () => {
       }
     }
   });
+});
+
+it("the search finds an umlaut in two parts, as some files hold it", () => {
+  const plan = profile("Plan A", [
+    timetable("Eigene", [lesson("Übung".normalize("NFD"))]),
+  ]);
+  const today = "2026-10-25";
+  const offers = offersOf(plan, createDates(SEMESTER, today), () => []);
+  expect(offers).toHaveLength(1);
+  expect(search(offers, "übung", today).rows).toHaveLength(1);
 });
 
 describe("the calendar", () => {

@@ -1,5 +1,6 @@
 import { writtenGroup } from "~/lib/model/groups";
 import type { Lesson } from "~/lib/model/lesson";
+import { spelled } from "~/lib/model/names";
 import type { Timetable } from "~/lib/model/profile";
 import {
   inOneLine,
@@ -95,8 +96,8 @@ export function offersFor(
 
 /** The codes of a degree program that are not among the names, however they are written */
 export function otherCodes(codes: string[], names: string[], language: string) {
-  const known = new Set(names.map((name) => name.toLowerCase()));
+  const known = new Set(names.map(spelled));
   return codes
-    .filter((code) => !known.has(code.toLowerCase()))
+    .filter((code) => !known.has(spelled(code)))
     .sort(new Intl.Collator(language).compare);
 }

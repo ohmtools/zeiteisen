@@ -13,6 +13,12 @@ import {
   writtenTimes,
 } from "./suggestions";
 
+it("an umlaut in two parts is the same, as some files hold it", () => {
+  const name = "Übung".normalize("NFD");
+  expect(suggested([{ value: name }], "übung")).toEqual([{ value: name }]);
+  expect(otherCodes(["Übung"], [name], "de")).toEqual([]);
+});
+
 describe("what the fields suggest", () => {
   const { cases } = reference<
     { timetables: unknown; name: string; kinds: Kind[]; codes: string[] },

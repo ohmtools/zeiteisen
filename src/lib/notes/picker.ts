@@ -9,6 +9,7 @@ import {
 } from "~/lib/days";
 import { readGroup, writtenGroup } from "~/lib/model/groups";
 import { COLUMNS, type Lesson, type SingleDate } from "~/lib/model/lesson";
+import { spelled } from "~/lib/model/names";
 import type { Profile } from "~/lib/model/profile";
 import type { Language } from "~/lib/ohmtools/language";
 import { clockText, dateWithDay } from "~/lib/time/labels";
@@ -24,7 +25,7 @@ export interface Offer {
   held: Held;
   /** By time, none twice */
   dates: SingleDate[];
-  /** What a search finds it by, in small letters */
+  /** What a search finds it by, `spelled` */
   words: string;
 }
 
@@ -75,7 +76,7 @@ export function offersOf(
     for (const date of dates.of(lesson)) {
       const place = COLUMNS.indexOf(columnOf(date.day)) * 1440 + date.start;
       const key = `${place} ${label}`;
-      const words = [...names, date.room, date.lecturer].join(" ");
+      const words = spelled([...names, date.room, date.lecturer].join(" "));
       const offer = found.get(key) ?? {
         label,
         held,
@@ -84,8 +85,7 @@ export function offersOf(
         place,
       };
       offer.dates.push(date);
-      if (!offer.words.includes(words.toLowerCase()))
-        offer.words += ` ${words.toLowerCase()}`;
+      if (!offer.words.includes(words)) offer.words += ` ${words}`;
       found.set(key, offer);
     }
   }
@@ -173,8 +173,7 @@ function wantedIn(query: string, offers: Offer[], today: Day) {
       ({ held: { lesson } }) =>
         lesson.group && writtenGroup(lesson.group) === word,
     );
-  for (const word of query
-    .toLowerCase()
+  for (const word of spelled(query)
     .replace(/(?<!\S)([kc]w)\s+(?=\d?\d(?!\S))/g, "$1")
     .split(/\s+/)) {
     const ahead = FROM_TODAY.get(word);
