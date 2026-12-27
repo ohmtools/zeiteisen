@@ -3,6 +3,7 @@ import { createSignal } from "solid-js";
 import { beforeEach, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
+import "~/components/late-parts.testing";
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
 import { Button } from "~/components/ui/button";
 import { Field, FieldLabel } from "~/components/ui/field";
