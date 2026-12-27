@@ -114,6 +114,7 @@ BORDER = 5  # px of a box's outline below its content, compensates label vs box 
 BROKEN_OFF = re.compile(r"\w[-\u2010\u2011\u00ad]$")
 # "INFO " where this script writes it, not in the cell text a message quotes
 DECIDED = re.compile(r"(?:(?:\w+ )?box@\S+: )?INFO ")
+PLACEHOLDER = re.compile(r"N\.?\s?N\b|NN")  # "NN_12", "N.N."
 ON_DEMAND = re.compile(r"(?:#\s*)?\bbei\s+Bedarf", re.I)
 # characters a file name cannot hold (SKILL.md, "File names")
 FORBIDDEN_NAME = re.compile(r'[<>:"/\\|?*\x00-\x1f\x7f]+')
@@ -518,6 +519,12 @@ def parse_box(line_texts, issues, where, prefixes=PREFIXES, kinds=KINDS, room=RO
         issues.append(
             f"{where}: {odd!r} was read as instructor, but holds digits or a colon (a second title, a "
             f"wrapped group, a time or weeks?): {full!r}"
+        )
+    single = [p for p in profs[above:] if len(p.split()) == 1 and not PLACEHOLDER.match(p)]
+    if single and len(profs) - above > 1 and not odd:
+        issues.append(
+            f"{where}: {single!r} was read as an instructor of its own, but can be the start or the rest of the "
+            f"name on the line beside it: {full!r}"
         )
     if len(profs) > above and BROKEN_OFF.search(profs[-1]):
         issues.append(f"{where}: {profs[-1]!r} ends with a hyphen, but nothing follows it: {full!r}")

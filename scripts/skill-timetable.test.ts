@@ -202,3 +202,18 @@ print(json.dumps(parse.texts_in((-5, 0, 125, 200), lines)))`,
   expect(readTurned(false, ...withShort)).toEqual(withShort);
   expect(readTurned(true, ...lines)).toEqual(lines);
 });
+
+it("a lecturer's name that goes on in the next line does not become two lecturers without a word", () => {
+  const { lecturers, isAsked } = readClass(
+    "MOD1:SU",
+    "Mustermann-Beispiel",
+    "Maximilian",
+    "XY.123",
+  );
+  expect(isAsked || lecturers === "Mustermann-Beispiel Maximilian").toBe(true);
+});
+
+it("a placeholder beside a lecturer is no part of a name", () => {
+  const both = { ...READ, lecturers: "Muster Max, NN_12" };
+  expect(readClass("MOD1:SU", "Muster Max", "NN_12", "XY.123")).toEqual(both);
+});

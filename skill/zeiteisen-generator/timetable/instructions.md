@@ -263,6 +263,10 @@ intent (see "Layouts differ" above).
      `Mustermann Eva` -> `"Beispiel-Mustermann Eva"`). `parse.py` does so too;
      where the result can be two names, a word broken in two, or lack its first
      name, it is an issue.
+   - A name too long for its box can go on in the next line without a hyphen
+     (`Mustermann-Beispiel` / `Maximilian`): `parse.py` reads two instructors
+     and reports a line of a single word beside another one. Join them with a
+     space where the image shows one name.
    - Remove room codes and `#bei Bedarf` tags from the `professor` string.
 
 7. `onDemand`: `true` if the cell contains `#bei Bedarf` or `bei Bedarf`, in any
