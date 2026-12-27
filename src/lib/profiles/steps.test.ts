@@ -242,3 +242,15 @@ it("what was removed earlier and is back stands on its side of what comes back a
     ]);
   }
 });
+
+it("two deleted profiles that are taken back in the order they went stand where they stood", () => {
+  const start: Held = {
+    profiles: ["A", "B", "C"].map(emptyProfile),
+    open: "C",
+  };
+  const withoutA = deleted("A", "Profil")(start)!;
+  const withoutBoth = deleted("B", "Profil")(withoutA)!;
+  const withA = undeleted("A", start, withoutA)(withoutBoth)!;
+  const withBoth = undeleted("B", withoutA, withoutBoth)(withA)!;
+  expect(withBoth.profiles.map(({ name }) => name)).toEqual(["A", "B", "C"]);
+});

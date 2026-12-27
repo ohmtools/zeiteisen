@@ -58,6 +58,7 @@ function standIn(name: string) {
   return profile;
 }
 
+const PROFILES = "profiles";
 const timetablesOf = ({ name }: Profile) => `timetables of ${name}`;
 
 /** `empty`: the name of the one that stands in for the last */
@@ -67,6 +68,7 @@ export const deleted =
     const profile = profiles.find((one) => one.name === name);
     if (!profile || profile.isLocked) return;
     const others = profiles.filter((one) => one !== profile);
+    noteOrder(PROFILES, profiles);
     const left = others.length ? others : [standIn(empty)];
     return { profiles: left, open: open === name ? left[0].name : open };
   };
@@ -75,13 +77,13 @@ export const deleted =
 export const undeleted =
   (name: string, before: Held, after: Held): Step =>
   (now) => {
-    const place = before.profiles.findIndex((one) => one.name === name);
+    const former = before.profiles.find((one) => one.name === name)!;
     const others = now.profiles.filter((one) => !standIns.has(one));
     if (!isFree(name, others)) return;
     // Whatever opened by itself in its stead is still open.
     const isStill =
       now.open === after.open && now.profiles[0].name === after.open;
-    const profiles = others.toSpliced(place, 0, before.profiles[place]);
+    const profiles = putBack(PROFILES, others, former, before.profiles);
     const open = before.open === name && isStill ? name : now.open;
     return { profiles, open: openIn(profiles, open).name };
   };

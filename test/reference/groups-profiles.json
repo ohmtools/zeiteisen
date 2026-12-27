@@ -2741,16 +2741,16 @@
       "active": "C",
       "profiles": [
        {
-        "name": "B",
-        "timetables": {}
-       },
-       {
         "name": "A",
         "timetables": {
          "BEI3": [
           0
          ]
         }
+       },
+       {
+        "name": "B",
+        "timetables": {}
        },
        {
         "name": "C",
