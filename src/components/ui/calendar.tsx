@@ -95,7 +95,11 @@ const Calendar = (props: CalendarProps) => {
                       >
                         {isoWeek(mondayOf(week()))}
                       </th>
-                      <For each={week()} keyed={(day) => day.date}>
+                      {/* UI SDK warns of a day that leaves the month as the month is turned: it is made anew. */}
+                      <For
+                        each={week()}
+                        keyed={(day) => `${day.date} ${day.outside}`}
+                      >
                         {(cell) => (
                           <CalendarPrimitive.CalendarDay
                             value={cell().date}
