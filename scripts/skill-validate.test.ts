@@ -37,8 +37,6 @@ function isValid(
     def __init__(self, *args, **options): pass
     def iter_errors(self, data): return []
     def is_valid(self, data): return True
-class validators:
-    validator_for = staticmethod(lambda schema: Draft202012Validator)
 `,
   });
   const { status, stderr } = spawnSync(

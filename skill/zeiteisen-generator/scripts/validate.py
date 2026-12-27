@@ -58,7 +58,7 @@ except ImportError:
     sys.exit(3)
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
-VALIDATOR_CLS = jsonschema.Draft202012Validator
+VALIDATOR_CLS = jsonschema.Draft202012Validator  # the draft that every schema names
 TASKS = ("dates", "degree", "locations", "timetable")
 # The extension each task's output file ends in.
 EXTENSIONS = {"timetable": ".timetable", "degree": ".degree"}
@@ -110,54 +110,41 @@ def resolve(instance, schema):
     return schema
 
 
-def extra_keys(instance, schema, path="$"):
-    """Yield paths of keys not declared in the schema's `properties`."""
+def walk(instance, schema, path="$"):
+    """Yield (path, value, schema) for a value and all within it; the schema of a key that the
+    schema around it does not define is None."""
     schema = resolve(instance, schema)
-    errors = []
-    if isinstance(instance, dict) and "properties" in schema:
-        for key, value in instance.items():
-            if key not in schema["properties"]:
-                errors.append(f"{path}.{key}: key not defined in schema")
-            else:
-                errors += extra_keys(value, schema["properties"][key], f"{path}.{key}")
-    elif isinstance(instance, list) and "items" in schema:
-        for i, item in enumerate(instance):
-            errors += extra_keys(item, schema["items"], f"{path}[{i}]")
-    return errors
-
-
-def uri_problems(instance, schema, path="$"):
-    schema = resolve(instance, schema)
-    errors = []
-    if schema.get("format") == "uri" and isinstance(instance, str):
-        try:
-            parsed = urlparse(instance)
-            # raises on a port that is no number or out of range
-            parsed.port
-        except ValueError:
-            parsed = None
-        if (
-            parsed is None
-            or parsed.scheme not in ("http", "https")
-            or not parsed.hostname
-            # characters a browser (and the app) refuses in a host name
-            or any(c in "<>^|%\\" for c in parsed.hostname)
-        ):
-            errors.append(f"{path}: not an absolute http(s) URL")
-        if any(c.isspace() or ord(c) > 127 for c in instance):
-            errors.append(
-                f"{path}: URL contains spaces or non-ASCII characters (percent-encode them)"
-            )
+    yield path, instance, schema
     if isinstance(instance, dict) and "properties" in schema:
         for key, value in instance.items():
             if key in schema["properties"]:
-                errors += uri_problems(
-                    value, schema["properties"][key], f"{path}.{key}"
-                )
+                yield from walk(value, schema["properties"][key], f"{path}.{key}")
+            else:
+                yield f"{path}.{key}", value, None
     elif isinstance(instance, list) and "items" in schema:
         for i, item in enumerate(instance):
-            errors += uri_problems(item, schema["items"], f"{path}[{i}]")
-    return errors
+            yield from walk(item, schema["items"], f"{path}[{i}]")
+
+
+def uri_problems(url):
+    problems = []
+    try:
+        parsed = urlparse(url)
+        # raises on a port that is no number or out of range
+        parsed.port
+    except ValueError:
+        parsed = None
+    if (
+        parsed is None
+        or parsed.scheme not in ("http", "https")
+        or not parsed.hostname
+        # characters a browser (and the app) refuses in a host name
+        or any(c in "<>^|%\\" for c in parsed.hostname)
+    ):
+        problems.append("not an absolute http(s) URL")
+    if any(c.isspace() or ord(c) > 127 for c in url):
+        problems.append("URL contains spaces or non-ASCII characters (percent-encode them)")
+    return problems
 
 
 def is_number(value):
@@ -462,14 +449,18 @@ def main():
         print(f"OUTPUT ERROR: {output_path} is not valid JSON ({exc}).")
         sys.exit(1)
 
-    global VALIDATOR_CLS
-    VALIDATOR_CLS = jsonschema.validators.validator_for(schema)
     validator = VALIDATOR_CLS(schema, format_checker=VALIDATOR_CLS.FORMAT_CHECKER)
     errors = []
     for e in validator.iter_errors(data):
         errors += describe(e)
-    errors += extra_keys(data, schema)
-    errors += uri_problems(data, schema)
+    values = list(walk(data, schema))
+    errors += [f"{path}: key not defined in schema" for path, _, found in values if found is None]
+    errors += [
+        f"{path}: {problem}"
+        for path, value, found in values
+        if found and found.get("format") == "uri" and isinstance(value, str)
+        for problem in uri_problems(value)
+    ]
     errors += name_problems(output_path, task)
     if task == "timetable":
         errors += timetable_problems(data)
