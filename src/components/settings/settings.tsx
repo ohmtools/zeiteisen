@@ -146,7 +146,7 @@ function AboutSection() {
   const { open } = useApp();
   return (
     <div class={GROUP}>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <Brand isAlone />
         <span class="font-mono text-xs text-muted-foreground">
           {`v${version}`}

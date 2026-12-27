@@ -287,3 +287,19 @@ it("the dialog with what helps a bug report is called as the row that opens it",
     .getByRole("heading");
   await expect.poll(() => title.element().textContent).toBe(name);
 });
+
+it("with text at 200 % on a phone the version and the link to the source stand within the page", async () => {
+  await page.viewport(360, 740);
+  document.documentElement.style.fontSize = "32px";
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty("font-size");
+  });
+  start().open.settings.show("about");
+  const link = page.getByRole("link", { name: "Quellcode auf GitHub" });
+  await expect.element(link).toBeInTheDocument();
+  const version = link.element().parentElement!.querySelector(".font-mono")!;
+  for (const one of [version, link.element()])
+    expect
+      .soft(one.getBoundingClientRect().right)
+      .toBeLessThanOrEqual(innerWidth);
+});
