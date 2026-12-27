@@ -26,7 +26,7 @@ export function ProfileMenu() {
       title={text("profiles")}
       class="gap-3 compact:w-80"
     >
-      <ul class="-mx-2 flex flex-col compact:relative compact:max-h-[min(20rem,40dvh)] compact:overflow-y-auto">
+      <ul class="-mx-2 flex flex-col compact:relative compact:shrink-0 compact:max-h-[min(20rem,40dvh)] compact:overflow-y-auto">
         <For each={profiles.all()} keyed={({ name }) => name}>
           {(profile) => <Row profile={profile()} />}
         </For>

@@ -175,3 +175,64 @@ test.describe("on a tablet that is turned", () => {
     await expect(field).toHaveCount(0);
   });
 });
+
+for (const [name, viewport] of [
+  // All sizes there grow with the text: that is the same as a phone of 360 px that shrinks.
+  ["with text of 200 % on a small phone", { width: 180, height: 370 }],
+  ["in a window at 400 %", { width: 320, height: 256 }],
+] as const)
+  test.describe(name, () => {
+    test.use({ viewport });
+
+    test("nothing that scrolls in a popup shrinks to nothing", async ({
+      app,
+    }) => {
+      const expectRoom = async (popup: string) => {
+        await expect(app.dialog.last()).toBeVisible();
+        await expect
+          .poll(
+            () =>
+              app.dialog
+                .last()
+                .evaluate((dialog) =>
+                  [...dialog.querySelectorAll("*")]
+                    .filter(
+                      (one) =>
+                        ["auto", "scroll"].includes(
+                          getComputedStyle(one).overflowY,
+                        ) &&
+                        one.scrollHeight > one.clientHeight + 1 &&
+                        one.clientHeight < 36,
+                    )
+                    .map((one) => `${one.clientHeight} px: ${one.className}`),
+                ),
+            popup,
+          )
+          .toEqual([]);
+      };
+      const openAnew = () => app.open(FULL);
+      await openAnew();
+      await openProfiles(app, "Plan A");
+      await expectRoom("the profiles");
+      await app.button("Link", app.dialog).press("Enter");
+      await expect(popup(app, "Diese Stundenpläne mitschicken")).toBeVisible();
+      await expectRoom("the files to send");
+      await openAnew();
+      await openProfiles(app, "Plan A");
+      await app.button("Neues Profil", app.dialog).press("Enter");
+      await expect(app.dialog.getByLabel("Name")).toBeVisible();
+      await expectRoom("the picker");
+      await openAnew();
+      await app.openPanel("Notizen");
+      await app.button("Termin").press("Enter");
+      await expect(app.dialog.getByRole("textbox")).toBeVisible();
+      await expectRoom("the picker of a class");
+      await app.button("Weitere Termine", app.dialog).first().press("Enter");
+      await expectRoom("the dates of a class");
+      await openAnew();
+      await app.openSettings("Sicherung");
+      await app.button("Daten löschen…").press("Enter");
+      await expect(popup(app, "Daten löschen")).toBeVisible();
+      await expectRoom("what to delete");
+    });
+  });

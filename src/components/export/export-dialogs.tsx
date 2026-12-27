@@ -54,7 +54,7 @@ export function SendFilesDialog(props: PopupProps<"sendFiles">) {
         </>
       }
     >
-      <ul class="flex max-h-[min(18rem,calc(100dvh-16rem))] flex-col gap-2 overflow-y-auto pr-2 text-sm">
+      <ul class="flex max-h-72 min-h-9 shrink-0 flex-col gap-2 overflow-y-auto pr-2 text-sm">
         <For each={props.popup.timetables}>
           {(timetable) => (
             <li class="flex items-center justify-between gap-3">

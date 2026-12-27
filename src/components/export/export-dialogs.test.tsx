@@ -61,3 +61,21 @@ it("with text at 125 % on a phone both days of the period can be read with their
     expect(offsetWidth, name).toBeGreaterThanOrEqual(input.offsetWidth);
   }
 });
+
+it("with text at 200 % on a phone the timetables to send along are there to save", async () => {
+  await page.viewport(360, 740);
+  document.documentElement.style.fontSize = "32px";
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty("font-size");
+  });
+  start().open.show({
+    kind: "sendFiles",
+    about: { profile: "Plan A" },
+    link: "https://zeiteisen.example.org/s/#v=1&t=abc",
+    timetables: [TIMETABLE, timetable("Zweiter", [lesson("PHY")])],
+  });
+  const list = dialog.getByRole("list");
+  await expect.element(list).toBeInTheDocument();
+  const row = list.getByRole("listitem").first().element();
+  expect(list.element().clientHeight).toBeGreaterThanOrEqual(row.clientHeight);
+});
