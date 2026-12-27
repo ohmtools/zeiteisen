@@ -285,3 +285,27 @@ test("a link in the notes lets its classes light up and shows their week", async
   await expect.poll(ring).toBe(true);
   await expect.poll(ring).toBe(false);
 });
+
+test.describe("with the colours of a contrast theme", () => {
+  test.use({
+    contextOptions: {
+      ...WITHOUT_MOTION.contextOptions,
+      forcedColors: "active",
+    },
+  });
+
+  test("the hours stand on the ground of the page", async ({ app, page }) => {
+    await app.open({ profiles: PLAN_A });
+    const hour = page.getByText("10:00", { exact: true });
+    const picture = (await hour.screenshot()).toString("base64");
+    const ground = await page.evaluate(async (picture) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${picture}`;
+      await image.decode();
+      const canvas = document.createElement("canvas").getContext("2d")!;
+      canvas.drawImage(image, 0, 0);
+      return [...canvas.getImageData(1, 2, 1, 1).data];
+    }, picture);
+    expect(ground).toEqual([255, 255, 255, 255]);
+  });
+});

@@ -157,8 +157,10 @@ function Hour(props: { hour: number }) {
   return (
     <div
       style={{ top: `${shareOf(props.hour) * 100}%` }}
-      class="absolute inset-x-0 h-px bg-grid"
+      class="absolute inset-x-0 h-px"
     >
+      {/* Beside the hour: Firefox would put its ground behind the text with a contrast theme. */}
+      <div class="absolute inset-0 bg-grid" />
       <Show when={!isShort() || (props.hour / 60) % 2 === 0}>
         <span
           class={[

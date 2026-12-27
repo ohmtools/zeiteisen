@@ -117,7 +117,7 @@ test.describe("with the colours of a contrast theme", () => {
       line,
       line.locator(".bg-destructive").first(),
       app.grid.locator("[aria-current=date]"),
-      hour(app, "10:00").locator(".."),
+      hour(app, "10:00").locator("..").locator(".bg-grid"),
     ])
       expect(await groundOf(one)).not.toBe(ground);
   });
