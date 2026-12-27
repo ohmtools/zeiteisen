@@ -170,6 +170,11 @@ deciding when to ask).
 
 ## 10. Change log
 
+- `parse_studyplan.py`: a table outside those that were read is an issue however
+  its credits are headed: `LP*`, `Credits`, `CP`, `ECTS/LP`, or, by its rows,
+  with any other word or one printed upright. It was asked about only where its
+  columns stood below those of the table before.
+
 - `parse.py`: a box with a title (`MOD1:SU`) is no column label, whatever else
   it names. An instructor `Blocksberg`, `[auch Samstag]` or `n.V.` made a second
   column of the class, and the whole timetable was not recognised.

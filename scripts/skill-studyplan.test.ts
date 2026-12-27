@@ -415,3 +415,30 @@ it("a caption is no name of the module it speaks of, also where that has several
   );
   expect(names).toEqual(["Optik"]);
 });
+
+it.each(["LP*", "LP1)", "Credits", "CP", "ECTS/LP", "Punkte"])(
+  "a table is asked about, wherever its columns stand, if its credits are headed “%s”",
+  (credits) => {
+    const lines: Line[] = [
+      ...tableOf("Studienverlaufsplan", [[40, "Sem."]], [["1", "Statik", "5"]]),
+      [
+        [40, "3.1"],
+        [70, "Wahlpflichtmodule"],
+      ],
+      [
+        [40, "Nr."],
+        [80, "Modulname"],
+        [300, "SWS"],
+        [350, credits],
+      ],
+      [
+        [40, "7"],
+        [80, "Optik"],
+        [305, "4"],
+        [352, "5"],
+      ],
+    ];
+    const { names, isAsked } = read(lines);
+    expect(names.includes("Optik") || isAsked).toBe(true);
+  },
+);

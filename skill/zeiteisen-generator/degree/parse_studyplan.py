@@ -82,7 +82,8 @@ STOP_RE = re.compile(r"^(\d+\)|Fußnote|Lesehilfe|Legende)", re.IGNORECASE)
 SECTION_RE = re.compile(r"^\d+(\.\d+)+$")
 SUM_RE = re.compile(r"summen?(?![a-zäöüß])", re.IGNORECASE)  # not "Summer"
 TOTAL_RE = re.compile(r"(?<!\w)((ins)?gesamt|gesamte[srnm]? studi\w+|\w*summen?)(?![a-zäöüß])|Σ", re.IGNORECASE)
-LP_HEADER_RE = re.compile(r"(ECTS-?)?LP|ECTS|Leistungs(punkte|-)?")
+# "LP*", "ECTS/LP", "Credits", not "Leistungsnachweis"
+LP_HEADER_RE = re.compile(r"\W*(ECTS|LP|CP|Credits?|Leistungs(punkte)?)(?![^\W\d_])")
 # "Beispiel-" / "und Musterkunde": the hyphen is part of the name, a space follows
 JOIN_WORDS = ("und", "u.", "oder", "bzw.", "sowie", "&")
 HEADER_JOINS = ("/", *JOIN_WORDS)
@@ -231,8 +232,25 @@ def is_unread_header(line):
     texts = [w["t"] for w in line]
     return (
         not is_text(line) and not is_sentence(line) and not TOTAL_RE.search(text_of(line))
-        and any(LP_HEADER_RE.fullmatch(t) for t in texts) and ("SWS" in texts or name_header(line) is not None)
+        and any(LP_HEADER_RE.match(t) for t in texts) and ("SWS" in texts or name_header(line) is not None)
         and not any(NUM_RE.match(t) or t.startswith("Semesterwochenstunde") for t in texts)
+    )
+
+
+def heads_names(line):
+    """Whether a line heads a column of names, whatever its other columns are; they can be printed upright."""
+    return (
+        not is_text(line) and name_header(line) is not None and not TOTAL_RE.search(text_of(line))
+        and not any(NUM_RE.match(w["t"]) for w in line)
+    )
+
+
+def is_row_with_numbers(line):
+    """Whether a line is an identifier, a name and two numbers or more, in columns of their own."""
+    first, *others = map(text_of, cells_of(line))
+    numbers = [parse_number(t) is not None for t in others]
+    return (ID_RE.match(first) and numbers.count(True) > 1 and not numbers[0]) or (
+        NAMED_ID_RE.fullmatch(first) and numbers.count(True) > 1
     )
 
 
@@ -604,6 +622,7 @@ class Reader:
         self.ended = None  # the last table and the line that ended it
         self.starts = [0]  # the rows a "Summe" line can count from
         self.sentence_x0 = None  # where a sentence that may go on starts
+        self.unread_head = None  # a line that heads names, but is no header that was read
         self.asked_page = None  # the last page with an issue about a table that was not read
 
     def read_page(self, page, words):
@@ -611,6 +630,7 @@ class Reader:
         self.page, self.carried = page, self.table is not None
         if not words:
             self.issues.append(without_text([page]))
+        self.unread_head = None
         self.parts.append([])
         lines = lines_of(w for w in words if not is_rotated(w))
         for line, below in zip(lines, [*lines[1:], None]):
@@ -629,6 +649,7 @@ class Reader:
         # Below rows without a Summe: their semester goes on or a new plan starts
         self.starts = [*self.starts, len(rows)] if same_kind and header["timeline"] else [len(rows)]
         self.table, self.ended, self.carried, self.sentence_x0 = header, None, False, None
+        self.unread_head = None
         self.tables += 1
         self.start_block(cut=same_kind and last["block"] is self.block and last["page"] == self.page - 1)
         if header["more_lp"]:
@@ -645,6 +666,10 @@ class Reader:
     def read_line(self, line, text):
         # the lines right below a header are its own
         own = self.table and not self.carried and line[0]["y"] - self.table["y"] < 4 * line[0]["h"]
+        if not own and heads_names(line):
+            self.unread_head = text
+        if self.unread_head and is_row_with_numbers(line) and not (self.table and parse_row(line, self.table)[3]):
+            self.ask_about_table(self.unread_head)
         if not own and is_unread_header(line):
             self.ask_about_table(text)
             self.table = self.ended = None  # the columns of a table above do not hold for this one
