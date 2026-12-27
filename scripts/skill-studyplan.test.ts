@@ -373,3 +373,25 @@ it("a whole module stays, also when a part of it stood in another group before",
     isAsked: false,
   });
 });
+
+it("a group heading among the names has no credits of the row below, also where that row has several", () => {
+  const lines = listOf(
+    [...HEADER, [480, "SWS"], [520, "LP"]],
+    [
+      [140, "MOD2"],
+      [165, "Gruppe"],
+    ],
+    [
+      [80, "ABC3/1"],
+      [140, "Statik"],
+      [405, "4"],
+      [442, "5"],
+      [485, "4"],
+      [522, "2"],
+    ],
+  );
+  expect(modulesIn(lines).modules).toMatchObject([
+    { id: "MOD2", rows: 0, parts: ["ABC3/1"] },
+    { id: "ABC3/1", parent: "MOD2" },
+  ]);
+});

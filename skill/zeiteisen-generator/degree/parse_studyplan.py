@@ -746,7 +746,7 @@ def main():
                 )
                 continue
             below = next(e for e in part[i:] if "id" in e)
-            part[i] = {**below, "id": key, "name": name, "sws": None, "lp": None, "unread": None, "y": line["y"],
+            part[i] = {**below, "id": key, "name": name, "sws": None, "lp": None, "several": None, "unread": None, "y": line["y"],
                        "caption": None}
             rows.insert(next(k for k, r in enumerate(rows) if r is below), part[i])
             if kind == "own":
