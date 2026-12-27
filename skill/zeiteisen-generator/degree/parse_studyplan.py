@@ -86,10 +86,12 @@ JOIN_WORDS = ("und", "u.", "oder", "bzw.", "sowie", "&")
 HEADER_JOINS = ("/", *JOIN_WORDS)
 NUMBER_HEADER_RE = re.compile(r"(Nr|Nummer|ID)\b")  # "Modul Nr." heads the identifiers
 DASHES = ("-", "--", "–")
+FORBIDDEN_NAME = re.compile(r'[<>:"/\\|?*\x00-\x1f\x7f]+')  # what no file name may hold on Windows
 COL_TOL = 16  # points: max distance of a number from its header column centre
 
 
 def words_by_page(pdf):
+    """Every page's number and its words: text, left and right edge, top and height."""
     xml = subprocess.run(
         ["pdftotext", "-enc", "UTF-8", "-bbox", str(pdf), "-"],
         capture_output=True, encoding="utf-8", check=True,
@@ -99,10 +101,13 @@ def words_by_page(pdf):
         ws = []
         for w in page.iter("word"):
             x0, y0, x1, y1 = (float(w.get(k)) for k in ("xMin", "yMin", "xMax", "yMax"))
-            if (y1 - y0) > 2.2 * max(x1 - x0, 1) and (y1 - y0) > 14:
-                continue  # rotated label (e.g. a vertical "1. Semester")
             ws.append({"t": w.text or "", "x0": x0, "x1": x1, "y": y0, "h": y1 - y0})
         yield n, ws
+
+
+def is_rotated(w):
+    """Whether a word is a label such as a vertical "1. Semester"."""
+    return w["h"] > 2.2 * max(w["x1"] - w["x0"], 1) and w["h"] > 14
 
 
 def lines_of(ws):
@@ -588,7 +593,7 @@ class Reader:
         # a table still open keeps its columns until a header, footnote or section ends it
         self.page, self.carried = page, self.table is not None
         self.parts.append([])
-        lines = lines_of(words)
+        lines = lines_of(w for w in words if not is_rotated(w))
         for line, below in zip(lines, [*lines[1:], None]):
             header = header_of(with_broken(line, below))
             if header:
@@ -1021,8 +1026,8 @@ def main():
     for rec in records:
         print(printed(rec))
 
-    if a.major:  # as given, less what no file name may hold on Windows
-        slug = re.sub(r'[<>:"/\\|?*\x00-\x1f\x7f]+', "-", a.major)
+    if a.major:
+        slug = FORBIDDEN_NAME.sub("-", a.major)
     else:
         slug = re.sub(r"[^A-Za-z0-9-]+", "-", Path(a.pdf).stem).strip("-")
     outdir = Path(a.outdir)

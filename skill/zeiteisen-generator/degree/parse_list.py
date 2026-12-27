@@ -38,13 +38,13 @@ import re
 import shutil
 import subprocess
 import sys
-from collections import OrderedDict
 from pathlib import Path
 from statistics import median
-from xml.etree import ElementTree as ET
 
 sys.dont_write_bytecode = True  # no cache file in the skill's folder
-from parse_studyplan import JOIN_WORDS, join_name, lines_above  # noqa: E402
+from parse_studyplan import (  # noqa: E402
+    FORBIDDEN_NAME, JOIN_WORDS, join_name, lines_above, text_of, words_by_page
+)
 
 # The endings of an adjective before a course-type word, each with the words it needs before it:
 # "Begleitendes Seminar" stands alone, "begleitender Übung" only after "mit" and the like.
@@ -98,60 +98,39 @@ SEPARATOR = re.compile(r"(\s+[-–—/|]|\s*[:,;–—])+$")
 CODE_SEPARATOR = re.compile(r"\s*[:|]\s*|\s+[-–—]\s*|[-–—]\s+(?!(und|u\.|oder|bzw\.|sowie|&)\s)")
 
 
-def pages(pdf):
-    xml = subprocess.run(
-        ["pdftotext", "-enc", "UTF-8", "-bbox", str(pdf), "-"],
-        capture_output=True,
-        encoding="utf-8",
-        check=True,
-    ).stdout
-    root = ET.fromstring(re.sub(r'xmlns="[^"]+"', "", xml))
-    for page in root.iter("page"):
-        yield [
-            (
-                w.text or "",
-                float(w.get("xMin")),
-                float(w.get("yMin")),
-                float(w.get("xMax")),
-                float(w.get("yMax")),
-            )
-            for w in page.iter("word")
-        ]
-
-
 def header(words):
     """The three header words, taken from the one line that holds them all:
     "Typ" and "Fach" can stand in a subject name too."""
     for start in words:
-        if start[0] == HEADER[0]:
-            line = [w for w in words if abs(w[2] - start[2]) < 3 and w[1] >= start[1]]
-            line.sort(key=lambda w: w[1], reverse=True)  # of two "Fach" the left one counts
-            head = {w[0]: w for w in line if w[0] in HEADER}
+        if start["t"] == HEADER[0]:
+            line = [w for w in words if abs(w["y"] - start["y"]) < 3 and w["x0"] >= start["x0"]]
+            line.sort(key=lambda w: w["x0"], reverse=True)  # of two "Fach" the left one counts
+            head = {w["t"]: w for w in line if w["t"] in HEADER}
             if len(head) == len(HEADER):
                 return head
-    return {w[0]: w for w in words if w[0] in HEADER}
+    return {w["t"]: w for w in words if w["t"] in HEADER}
 
 
 def lines_of(words):
     """The words line by line from top to bottom, each line from left to right."""
     lines = []
-    for w in sorted(words, key=lambda w: w[2]):
-        if lines and w[2] - lines[-1][0][2] < 3:
+    for w in sorted(words, key=lambda w: w["y"]):
+        if lines and w["y"] - lines[-1][0]["y"] < 3:
             lines[-1].append(w)
         else:
             lines.append([w])
-    return [sorted(line, key=lambda w: w[1]) for line in lines]
+    return [sorted(line, key=lambda w: w["x0"]) for line in lines]
 
 
 def is_text(line):
     """Whether a line is running text: no gap between two words as wide as between columns."""
-    return all(b[1] - a[3] < 0.6 * (a[4] - a[2]) for a, b in zip(line, line[1:]))
+    return all(b["x0"] - a["x1"] < 0.6 * a["h"] for a, b in zip(line, line[1:]))
 
 
 def is_row(line, x_type, x_name, code_words=1):
     # a code is one word; "Fakultät: xyz" and "Stand 15.09.2026" are two
-    code = [w for w in line if w[1] < x_type]
-    typ = "".join(w[0] for w in line if x_type <= w[1] < x_name)
+    code = [w for w in line if w["x0"] < x_type]
+    typ = "".join(w["t"] for w in line if x_type <= w["x0"] < x_name)
     return 1 <= len(code) <= code_words and re.fullmatch(TYPE, typ)
 
 
@@ -163,18 +142,18 @@ def is_code(word):
 def footer(words, y_top, x_type, x_name):
     """Where the page footer ("Seite N Fakultät: ...") starts. "Seite" in the name
     column can be a name: there it needs a number after it and no row beside or below it."""
-    below = [w for w in words if w[2] > y_top]
-    last_row = max((l[0][2] for l in lines_of(below) if is_row(l, x_type, x_name)), default=y_top)
+    below = [w for w in words if w["y"] > y_top]
+    last_row = max((l[0]["y"] for l in lines_of(below) if is_row(l, x_type, x_name)), default=y_top)
     left, right = [], []
-    for word, x0, y0, *_ in below:
-        if word != "Seite":
+    for word in below:
+        if word["t"] != "Seite":
             continue
-        if x0 < x_name:
-            left.append(y0)
-        elif y0 > last_row + 3 and any(
-            w[1] > x0 and abs(w[2] - y0) < 3 and re.search(r"\d", w[0]) for w in below
+        if word["x0"] < x_name:
+            left.append(word["y"])
+        elif word["y"] > last_row + 3 and any(
+            w["x0"] > word["x0"] and abs(w["y"] - word["y"]) < 3 and re.search(r"\d", w["t"]) for w in below
         ):
-            right.append(y0)
+            right.append(word["y"])
     return min(left, default=max(right, default=1e9))
 
 
@@ -182,15 +161,15 @@ def cut_footers(tables):
     """Take page footers without the word "Seite" out of the lines of `tables` (one per page).
     Only the lines below the last row with a type are looked at. Yields (page, text, whether it
     stays in the table, whether that is sure)."""
-    heights = [w[4] - w[2] for t in tables for line in t["lines"] for w in line]
+    heights = [w["h"] for t in tables for line in t["lines"] for w in line]
     two_lines = 2 * median(heights) if heights else 0
     edges, rows_apart, lines_apart = set(), [], []
 
     def codes(t, line):
-        return [w[0] for w in line if w[1] < t["columns"][0]]
+        return [w["t"] for w in line if w["x0"] < t["columns"][0]]
 
     def name_x(t, line):
-        return next((w[1] for w in line if w[1] >= t["columns"][1]), None)
+        return next((w["x0"] for w in line if w["x0"] >= t["columns"][1]), None)
 
     def aligned(t, line, set_in=3):
         """Whether a line has a name that starts where names do."""
@@ -199,11 +178,11 @@ def cut_footers(tables):
 
     for t in tables:
         for above, line in zip([None, *t["lines"]], t["lines"]):
-            if is_row(line, *t["columns"]) and is_code(line[0][0]):
+            if is_row(line, *t["columns"]) and is_code(line[0]["t"]):
                 edges.add(name_x(t, line))
-                rows_apart += [line[0][2] - above[0][2]] if above else []
+                rows_apart += [line[0]["y"] - above[0]["y"]] if above else []
             elif above and not codes(t, line):
-                lines_apart.append(line[0][2] - above[0][2])
+                lines_apart.append(line[0]["y"] - above[0]["y"])
     edges.discard(None)
     if not edges:
         return
@@ -215,8 +194,8 @@ def cut_footers(tables):
 
     def same(a, b):
         """Whether two lines stand at one height and differ in numbers only, as a footer does."""
-        a_text, b_text = ([re.search(r"[^\W\d]", w[0]) and w[0] for w in line] for line in (a, b))
-        return abs(a[0][2] - b[0][2]) < 2 and a_text == b_text
+        a_text, b_text = ([re.search(r"[^\W\d]", w["t"]) and w["t"] for w in line] for line in (a, b))
+        return abs(a[0]["y"] - b[0]["y"]) < 2 and a_text == b_text
 
     def below(t, footers=()):
         """(line, far from the table, stays in it, sure) for the lines below the last row."""
@@ -226,12 +205,12 @@ def cut_footers(tables):
             # a code printed as two words ("ABC 1") makes a row too, if its name stands like the others
             row_like = is_row(line, *columns) or is_row(line, *columns, 9) and aligned(t, line)
             if row_like and not any(same(line, f) for f in footers):
-                gap = line[0][2] - (lines[i - 1][0][2] if i else t["y_top"])
+                gap = line[0]["y"] - (lines[i - 1][0]["y"] if i else t["y_top"])
                 if is_code(codes(t, line)[0]) or not is_far(gap):
                     last = i
-        y = lines[last][0][2] if last >= 0 else t["y_top"]
+        y = lines[last][0]["y"] if last >= 0 else t["y_top"]
         for line in lines[last + 1 :]:
-            code, gap = codes(t, line), line[0][2] - y
+            code, gap = codes(t, line), line[0]["y"] - y
             far, like_code = is_far(gap), len(code) == 1 and is_code(code[0])
             typed, named = is_row(line, *columns), aligned(t, line)
             if not like_code and any(same(line, f) for f in footers):
@@ -244,7 +223,7 @@ def cut_footers(tables):
                 stays, sure = False, far
             yield line, far, stays, sure
             if stays and (sure or not far):
-                y = line[0][2]
+                y = line[0]["y"]
 
     # a footer stands at one height on several pages, on one of them far from the table
     footers = [
@@ -259,29 +238,29 @@ def cut_footers(tables):
         for line, _, stays, sure in lines:
             t["lines"] += [line] if stays else []
             if not (stays and sure):
-                yield t["page"], " ".join(w[0] for w in line), stays, sure
+                yield t["page"], text_of(line), stays, sure
 
 
 def one_code(words, page, issues):
-    """The words of one line in the code column as one word: "MOD 2" is one code."""
-    code = " ".join(w[0] for w in words)
-    if not is_text(words) or sum(bool(re.search(r"\d", w[0])) for w in words) > 1 or re.search(r"[,;]| \W", code):
+    """The words of one line in the code column as one code: "MOD 2"."""
+    code = text_of(words)
+    if not is_text(words) or sum(bool(re.search(r"\d", w["t"])) for w in words) > 1 or re.search(r"[,;]| \W", code):
         issues.append(
             f"p.{page}: {code!r} was read as one code, but can be several, or a code and something else; "
             "look at the page"
         )
-    return (code, *words[0][1:3], *words[-1][3:])
+    return code
 
 
-def reading_order(t, issues):
-    """The words of a table in the order of its rows: a code, its type, its name. In vertically
-    centred cells a name starts above its code. A line nearer to the code below it than to the
-    text above, but not surely part of that code's name, stays above and is an issue."""
+def read_rows(t, issues):
+    """The rows of a table: code, type and name as printed. In vertically centred cells a name
+    starts above its code. A line nearer to the code below it than to the text above, but not
+    surely part of that code's name, stays above and is an issue."""
     lines, (x_type, x_name) = t["lines"], t["columns"]
-    part = [{"y": line[0][2], "name": " ".join(w[0] for w in line)} for line in lines]
+    part = [{"y": line[0]["y"], "name": text_of(line)} for line in lines]
     for e, line in zip(part, lines):
-        if line[0][1] < x_type:
-            e |= {"id": line[0][0], "name": any(w[1] >= x_name for w in line)}
+        if line[0]["x0"] < x_type:
+            e |= {"id": line[0]["t"], "name": any(w["x0"] >= x_name for w in line)}
     above = lines_above(part)
     if any(above.values()):
         codes = [part[i]["id"] for i, k in above.items() if k]
@@ -294,14 +273,15 @@ def reading_order(t, issues):
         if not k and i > 1 and "id" not in part[i - 1]
     }
     centred = any(above.values()) or any(v > 1 for v in nearer.values())
-    order, end = [], 0
-    for i, k in above.items():
-        order += sum(lines[end : i - k], [])
-        order.append(one_code([w for w in lines[i] if w[1] < x_type], t["page"], issues))
-        order += [w for w in lines[i] if x_type <= w[1] < x_name]
-        order += sum(lines[i - k : i], [])
-        order += [w for w in lines[i] if w[1] >= x_name]
-        end = i + 1
+    starts = [i - k for i, k in above.items()] + [len(lines)]
+    rows = []
+    for (i, k), end in zip(above.items(), starts[1:]):
+        code = one_code([w for w in lines[i] if w["x0"] < x_type], t["page"], issues)
+        name = ""
+        for line in [*lines[i - k : i], [w for w in lines[i] if w["x0"] >= x_name], *lines[i + 1 : end]]:
+            name = join_name(name, text_of(line)) if line else name
+        typ = "".join(w["t"] for w in lines[i] if x_type <= w["x0"] < x_name)
+        rows.append({"code": code, "type": typ, "raw": name})
         # where cells are centred, equal distances tell nothing
         below = i + 1 < len(part) and "id" not in part[i + 1]
         if nearer.get(i, -2) > (-1 if centred and below else 1):
@@ -309,7 +289,9 @@ def reading_order(t, issues):
                 f"p.{t['page']}: {part[i - 1]['name']!r} was read as the end of the name above "
                 f"{part[i]['id']!r}, but can be the start of that code's name; look at the page"
             )
-    return order + sum(lines[end:], [])
+    for w in sum(lines[: starts[0]], []):
+        issues.append(f"text before the first code on a page: {w['t']!r}")
+    return rows
 
 
 def bare(code):
@@ -431,6 +413,51 @@ def without_types(n, names=(), doubts=None):
     return n
 
 
+def chosen_name(code, rows, issues):
+    """The German name of a code, whose rows can differ."""
+    names = {r["clean"]: r for r in rows}
+    su = {r["clean"]: r for r in rows if "SU" in r["type"].split("/")}
+    chosen = next(iter(su or names))
+    if len(names) > 1:
+        issues.append(
+            (f"INFO {code}: rows differ, used the SU row: " if len(su) == 1
+             else f"{code}: rows name different subjects, no single SU row to prefer: ")
+            + " | ".join(f"{r['type']}: {r['raw']!r}" for r in rows)
+        )
+    doubts = [r["doubts"] for r in rows if r["clean"] == chosen]
+    if all(doubts):
+        doubt, word, adjective, other = doubts[0][-1]
+        issues.append(
+            f"{'INFO ' if doubt == 1 else ''}{code}: name {chosen!r} or {other!r}? {word!r} was read "
+            f"as {'an adjective' if adjective else 'a noun'}{'' if doubt == 1 else '; decide by the word'}"
+        )
+    if not chosen:
+        # decided rule: keep the name as printed ("MODX Praktikum")
+        printed = " ".join(rows[0]["raw"].split())
+        issues.append(
+            f"INFO {code}: name empty after cleaning, kept as printed: {printed!r}"
+            if printed
+            else f"{code}: no name found beside this code; look at the page"
+        )
+        return printed
+    first = chosen.split()[0]
+    if (
+        first != chosen
+        and first != code
+        and bare(first).startswith(bare(code)[:3])
+        and re.search(r"\d", first)
+        # "3D-Muster" for code "3D": a word, unlike the code "MOD2-NZ"
+        and not re.search(r"-\w*[a-zäöüß]{2}", first)
+    ):
+        # decided rule: drop the other code ("mMOD5/2B Beispielfach B" -> "Beispielfach B")
+        rest = re.sub(r"^\s*([-–—:|/,+]\s+)*", "", chosen[len(first) :])
+        issues.append(
+            f"INFO {code}: name started with a different code {first!r}, dropped it: {chosen!r} -> {rest!r}"
+        )
+        return rest
+    return chosen
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
@@ -441,21 +468,21 @@ def main():
         print("pdftotext missing: install poppler-utils and run again")
         return 3
 
-    rows, meta, issues, tables = [], {}, [], []
-    for page, words in enumerate(pages(args.pdf), 1):
+    meta, issues, tables = {}, [], []
+    for page, words in words_by_page(args.pdf):
+        if not words:
+            continue
         head = header(words)
         if len(head) < 3:
-            if words:
-                print(
-                    "Page without the header 'Fachkürzel Typ Fach'; layout differs. Work by hand."
-                )
-                return 1
-            continue
+            print(
+                "Page without the header 'Fachkürzel Typ Fach'; layout differs. Work by hand."
+            )
+            return 1
         # column boundaries: halfway between the code and type headers; a little right of the type header
-        x_type = (head["Fachkürzel"][3] + head["Typ"][1]) / 2
-        x_name = head["Typ"][3] + 15
-        y_top = max(w[2] for w in head.values()) + 5
-        text = " ".join(w[0] for w in words)
+        x_type = (head["Fachkürzel"]["x1"] + head["Typ"]["x0"]) / 2
+        x_name = head["Typ"]["x1"] + 15
+        y_top = max(w["y"] for w in head.values()) + 5
+        text = text_of(words)
         m = re.search(r"Fakultät:\s*(\S+)", text)
         if m:
             meta["faculty"] = m.group(1)
@@ -464,12 +491,12 @@ def main():
             meta["semester"] = m.group(0)
         # the "wi26/27 Stand ..." line sits above the header
         footer_y = footer(words, y_top, x_type, x_name)
-        lines = lines_of(w for w in words if y_top < w[2] < footer_y - 2)
+        lines = lines_of(w for w in words if y_top < w["y"] < footer_y - 2)
         tables.append(
             {"page": page, "lines": lines, "columns": (x_type, x_name), "y_top": y_top}
         )
 
-    footers = OrderedDict()
+    footers = {}
     for page, text, stays, sure in cut_footers(tables):
         if not stays:
             footers[text] = True
@@ -485,45 +512,18 @@ def main():
     if footers:
         issues.append(f"INFO text below the tables left out as page footers: {list(footers)}")
 
-    for t in tables:
-        x_type, x_name = t["columns"]
-        current = None
-        for text_, x0, y0, *_ in reading_order(t, issues):
-            if x0 < x_type:
-                current = {"code": text_, "type": "", "name": [], "y": y0, "ly": None}
-                rows.append(current)
-            elif current is None:
-                issues.append(f"text before the first code on a page: {text_!r}")
-            elif x0 < x_name and abs(y0 - current["y"]) < 3 and not current["name"]:
-                current["type"] += text_
-            else:
-                # wrapped names: join a line ending in "-" ("Beispiel-" + "Fach", "Muster-" + "technik")
-                if (
-                    current["name"]
-                    and current["ly"] is not None
-                    and abs(y0 - current["ly"]) > 3
-                    and current["name"][-1].endswith("-")
-                    and current["name"][-1] != "-"  # a dash: "Beispielfach -" / "Praktikum"
-                    and text_.lower() not in JOIN_WORDS
-                ):
-                    current["name"][-1] = join_name(current["name"][-1], text_)
-                else:
-                    current["name"].append(text_)
-                current["ly"] = y0
-
+    rows = [row for t in tables for row in read_rows(t, issues)]
     if not rows:
         print("No rows found; layout differs. Work by hand.")
         return 1
 
-    for r in rows:
-        r["raw"] = " ".join(r["name"])
     names = {without_code(r["code"], r["raw"]) for r in rows}
     # "Anzeige Praktikum" tells that "Anzeige" is a noun, so "Anzeige Übung" is no name either
     for r in rows:
         doubts = []
         name = clean_name(r["code"], r["raw"], (), doubts)
         names |= set() if doubts else {name}
-    by_code = OrderedDict()
+    by_code = {}
     for r in rows:
         r["doubts"] = []
         r["clean"] = clean_name(r["code"], r["raw"], names, r["doubts"])
@@ -541,57 +541,11 @@ def main():
 
     subjects = []
     for code, rs in by_code.items():
-        names = OrderedDict((r["clean"], r) for r in rs)
-        su = OrderedDict((r["clean"], r) for r in rs if "SU" in r["type"].split("/"))
-        chosen = None
-        if len(names) == 1:
-            chosen = next(iter(names))
-        elif len(su) == 1:
-            chosen = next(iter(su))
-            issues.append(
-                f"INFO {code}: rows differ, used the SU row: "
-                + " | ".join(f"{r['type']}: {r['raw']!r}" for r in rs)
-            )
-        else:
-            issues.append(
-                f"{code}: rows name different subjects, no single SU row to prefer: "
-                + " | ".join(f"{r['type']}: {r['raw']!r}" for r in rs)
-            )
-            chosen = next(iter(su or names))
-        doubts = [r["doubts"] for r in rs if r["clean"] == chosen]
-        if all(doubts):
-            doubt, word, adjective, other = doubts[0][-1]
-            issues.append(
-                f"{'INFO ' if doubt == 1 else ''}{code}: name {chosen!r} or {other!r}? {word!r} was read "
-                f"as {'an adjective' if adjective else 'a noun'}{'' if doubt == 1 else '; decide by the word'}"
-            )
-        if not chosen:
-            # decided rule: keep the name as printed ("MODX Praktikum")
-            chosen = " ".join(rs[0]["raw"].split())
-            issues.append(
-                f"INFO {code}: name empty after cleaning, kept as printed: {chosen!r}"
-                if chosen
-                else f"{code}: no name found beside this code; look at the page"
-            )
-        else:
-            first = chosen.split()[0]
-            if (
-                first != chosen
-                and first != code
-                and bare(first).startswith(bare(code)[:3])
-                and re.search(r"\d", first)
-                # "3D-Muster" for code "3D": a word, unlike the code "MOD2-NZ"
-                and not re.search(r"-\w*[a-zäöüß]{2}", first)
-            ):
-                # decided rule: drop the other code ("mMOD5/2B Beispielfach B" -> "Beispielfach B")
-                old, chosen = chosen, re.sub(r"^\s*([-–—:|/,+]\s+)*", "", chosen[len(first) :])
-                issues.append(
-                    f"INFO {code}: name started with a different code {first!r}, dropped it: {old!r} -> {chosen!r}"
-                )
-        types = list(OrderedDict.fromkeys(r["type"] for r in rs if r["type"]))
-        subjects.append({"code": code, "de": chosen or "", "types": types})
+        name = chosen_name(code, rs, issues)
+        types = list(dict.fromkeys(r["type"] for r in rs if r["type"]))
+        subjects.append({"code": code, "de": name, "types": types})
         print(
-            f"{code:14} {chosen!r:60} <- "
+            f"{code:14} {name!r:60} <- "
             + " | ".join(f"{r['type']}: {r['raw']}" for r in rs)
         )
 
@@ -601,14 +555,14 @@ def main():
         capture_output=True,
         encoding="utf-8",
     ).stdout
-    raw_codes = OrderedDict()
+    raw_codes = {}
     left_out = {norm(text) for text in footers}
     for line in layout.splitlines():
         if norm(line) in left_out:
             continue
         # the type column is followed by 2+ spaces, and so is a code with a space in it ("MOD 2")
         m = re.match(rf"^\s*(\S+(?: \S+)+(?=  )|\S+)\s+{TYPE}\s{{2,}}\S", line)
-        if m and m.group(1) not in ("Fachkürzel",):
+        if m and m.group(1) != HEADER[0]:
             raw_codes[m.group(1)] = True
     missing = [c for c in raw_codes if c not in by_code]
     extra = [c for c in by_code if c not in raw_codes]
@@ -630,9 +584,7 @@ def main():
     fac = meta.get("faculty", "faculty")
     out = Path(args.outdir)
     out.mkdir(parents=True, exist_ok=True)
-    # the faculty comes from the PDF: only what a file name may hold on Windows too
-    slug = re.sub(r'[<>:"/\\|?*\x00-\x1f\x7f]+', "-", fac)
-    path = out / f"list_{slug}.json"
+    path = out / f"list_{FORBIDDEN_NAME.sub('-', fac)}.json"
     path.write_text(
         json.dumps(
             {
