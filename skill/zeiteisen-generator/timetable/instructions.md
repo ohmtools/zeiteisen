@@ -254,13 +254,14 @@ intent (see "Layouts differ" above).
      (e.g. `XY.123`). Extract as-is.
    - `professor` is the instructor as printed ("Lastname Firstname"),
      including placeholders like `"NN_XX NN_XX"`.
-   - Several instructors: join with `", "` in the order shown. They usually
-     sit on separate lines, so don't glue lines with a plain space
-     (`Muster Max` / `Beispiel Erika` -> `"Muster Max, Beispiel Erika"`).
-     The exception is a name broken at its hyphen: join it without comma or
-     space (`Beispiel-` / `Mustermann Eva` -> `"Beispiel-Mustermann Eva"`).
-     `parse.py` does so too; where the result can be two names, a word broken in
-     two, or lack its first name, it is an issue.
+   - Several instructors: join with `", "` in the order shown. They usually sit
+     on separate lines, so don't glue lines with a plain space (`Muster Max` /
+     `Beispiel Erika` -> `"Muster Max, Beispiel Erika"`), and add no second
+     comma to one printed at the end of a line. The exception is a name broken
+     at its hyphen: join it without comma or space (`Beispiel-` /
+     `Mustermann Eva` -> `"Beispiel-Mustermann Eva"`). `parse.py` does so too;
+     where the result can be two names, a word broken in two, or lack its first
+     name, it is an issue.
    - Remove room codes and `#bei Bedarf` tags from the `professor` string.
 
 7. `onDemand`: `true` if the cell contains `#bei Bedarf` or `bei Bedarf`

@@ -454,15 +454,17 @@ def parse_box(line_texts, issues, where, prefixes=PREFIXES, kinds=KINDS, room=RO
                 )
             if title.endswith(":"):
                 issues.append(f"{where}: title {title!r} ends with ':', the rest may stand on the next line: {full!r}")
-        if toks and len(profs) > above and BROKEN_OFF.search(profs[-1]):
-            profs[-1], sure = joined_at_hyphen(profs[-1], " ".join(toks))
+        # what separates two instructors can be printed at the end of a line, too
+        text = " ".join(toks).strip(" ,;")
+        if text and len(profs) > above and BROKEN_OFF.search(profs[-1]):
+            profs[-1], sure = joined_at_hyphen(profs[-1], text)
             if not sure:
                 issues.append(
                     f"{where}: {profs[-1]!r} was joined at the hyphen at the end of a line; is it one "
                     f"whole name, spelled like that? {full!r}"
                 )
-        elif toks:
-            profs.append(" ".join(toks))
+        elif text:
+            profs.append(text)
     if (
         title is None
         and rtype == "A"

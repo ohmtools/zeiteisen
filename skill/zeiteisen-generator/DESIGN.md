@@ -170,6 +170,9 @@ deciding when to ask).
 
 ## 10. Change log
 
+- `parse.py`: a comma or semicolon at the end of an instructor's line is not
+  doubled by the one that joins the lines.
+
 - `parse_studyplan.py`: different names under one identifier are an issue, in
   any two tables. Catalogues that each number from 1 lost a module: two
   catalogues with an `INFO` only, a catalogue and the semester plan without a
