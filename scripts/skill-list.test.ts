@@ -196,3 +196,14 @@ it("a name in a faculty's list keeps its first word where a number is written on
     ]),
   ).toEqual(["Statik", "Optik"]);
 });
+
+it("a code of a faculty's list is not cut out of a longer one or of a word with a number", () => {
+  expect(
+    namesOf([
+      ["MOD1", "MOD10/2 Beispielfach"],
+      ["ELT", "ELT2-Labor"],
+      ["WEB", "Web2.0 Technik"],
+      ["ABC2", "ABC2.10 Statik"],
+    ]),
+  ).toEqual(["Beispielfach", "ELT2-Labor", "Web2.0 Technik", "Statik"]);
+});

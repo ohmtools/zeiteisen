@@ -396,6 +396,9 @@ def without_code(code, name):
             # "mMOD5/2B Beispiel..." for code "mMOD5/2": the glued "B" belongs to another code; keep
             if glued and len(rest.split()[0]) <= 2:
                 break
+            # "MOD10/2 Beispiel..." for code "MOD1", "MOD2.10" for "MOD2", "ELT2-Labor" for "ELT": a longer code or word
+            if glued and re.match(r"\.?\d", rest):
+                break
             # "Technik" for code "TEC": letters glued to letters are one word, not a code repetition
             if glued and code[-1].isalpha() and rest[0].isalpha():
                 break
