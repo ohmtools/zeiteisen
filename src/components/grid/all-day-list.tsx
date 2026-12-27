@@ -24,7 +24,6 @@ export function AllDayList() {
         ) ?? undefined
       }
       at={popup.last()?.at}
-      hangsAt="element"
       side="bottom"
       title={allDayTitle(columns(), sayTime)}
     >

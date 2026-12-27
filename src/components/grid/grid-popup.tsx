@@ -21,9 +21,8 @@ interface Props {
   isOpen: boolean;
   /** What it is about, in the grid as it is now */
   element: () => HTMLElement | undefined;
+  /** Only while the window stays as it is */
   at: PressedAt | undefined;
-  /** At the press only while the window stays as it is */
-  hangsAt: "press" | "element";
   side: "right" | "bottom";
   title: string;
   /** The content has a heading of its own. */
@@ -40,7 +39,7 @@ export function GridPopup(props: Props) {
   const [past, setPast] = createSignal<{ at: Props["at"] }>();
   const anchor = createMemo(() => {
     if (!props.isOpen) return undefined;
-    const isPast = props.hangsAt === "element" || props.at === past()?.at;
+    const isPast = props.at === past()?.at;
     return (!isPast && props.at) || props.element();
   });
   makeEventListener(window, "resize", () => {

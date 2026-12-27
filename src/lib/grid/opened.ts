@@ -10,7 +10,7 @@ export interface Page {
   week: Day;
 }
 
-/** Where the pointer pressed, `null` for the keyboard */
+/** Where the pointer pressed and the popup hangs. `null`: it hangs at the element. */
 export type PressedAt = { x: number; y: number } | null;
 
 /** A block's classes: the details of the picked one or, without it, the list of them */

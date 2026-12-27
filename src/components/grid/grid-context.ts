@@ -108,7 +108,8 @@ export function createGrid() {
     const key = what.kind === "details" ? what.block : what.columns.join();
     if (key === (start ? start.key : openKey())) return open.hide();
     const page: Page = { view: plan.view(), week: plan.week() };
-    open.show({ ...what, page, at: isKey ? null : { x, y } });
+    const isAtElement = isKey || what.kind === "allDay";
+    open.show({ ...what, page, at: isAtElement ? null : { x, y } });
   }
 
   return {

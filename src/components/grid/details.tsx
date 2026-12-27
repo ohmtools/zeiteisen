@@ -66,7 +66,6 @@ export function Details() {
       isOpen={popup.isOpen()}
       element={() => blockOf(ids())}
       at={popup.last()?.at}
-      hangsAt="press"
       side="right"
       title={
         popup.last()?.picked ? text("classDetails") : sayTime("collectedTitle")
