@@ -82,7 +82,8 @@ function Frame() {
   const isAsking = createMemo(() => {
     const popup = app.open.popup();
     const isPopup = popup !== undefined && !linkIn(popup);
-    return !app.later() && (isPopup || app.open.settings.open());
+    const isPanel = step() !== "wide" && app.open.panels.open().length > 0;
+    return !app.later() && (isPopup || isPanel || app.open.settings.open());
   });
   createEffect(isAsking, (isAsking) => {
     if (!isAsking) return;
