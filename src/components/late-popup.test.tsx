@@ -2,7 +2,7 @@ import { render } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-import { hideMissed } from "./late-popup";
+import { callOff, hideMissed } from "./late-popup";
 import { missPart } from "./testing";
 
 beforeEach(() => void vi.useFakeTimers());
@@ -12,6 +12,13 @@ const wait = (ms: number) => {
   vi.advanceTimersByTime(ms);
   flush();
 };
+
+const press = (target: Element) =>
+  target.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+  );
+const focusOn = (field: string) =>
+  document.querySelector<HTMLElement>(field)!.focus();
 
 function open() {
   const [isMissing, setMissing] = createSignal(true);
@@ -58,4 +65,32 @@ test("what is still on its way when another part is missed stays open", () => {
   come();
   wait(5000);
   expect(hide).not.toHaveBeenCalled();
+});
+
+test.each([
+  ["Escape", () => press(document.body), 1],
+  [
+    "a press elsewhere",
+    () =>
+      document.body.dispatchEvent(
+        new PointerEvent("pointerdown", { bubbles: true }),
+      ),
+    1,
+  ],
+  ["the focus in a field", () => focusOn("input"), 1],
+  ["the focus back on the button of a closed menu", () => focusOn("button"), 0],
+])("what is still on its way and %s", (_, act, times) => {
+  const hide = vi.fn<() => void>();
+  render(() => {
+    callOff(() => true, hide);
+    return (
+      <>
+        <button type="button">Menü</button>
+        <input aria-label="Feld" />
+      </>
+    );
+  });
+  flush();
+  act();
+  expect(hide).toHaveBeenCalledTimes(times);
 });

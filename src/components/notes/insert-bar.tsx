@@ -3,7 +3,7 @@ import { createMediaQuery } from "@solid-primitives/media";
 import { type ComponentProps, Dynamic, type JSX } from "@solidjs/web";
 import { createEffect, flush, omit } from "solid-js";
 
-import { hideMissed } from "~/components/late-popup";
+import { callOff, hideMissed } from "~/components/late-popup";
 import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import { Button } from "~/components/ui/button";
 import { late } from "~/lib/ohmtools/late";
@@ -11,7 +11,6 @@ import { QUERIES } from "~/lib/ohmtools/steps";
 import notes from "~/lib/texts/notes.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
-import { isEscape } from "./fields";
 import type { InsertPopup, Writer } from "./writer";
 
 const text = textsOf(notes);
@@ -21,41 +20,15 @@ const popups = late(() => import("./popups"));
 export function InsertBar(props: { writer: Writer }) {
   const { open } = useApp();
   let bar!: HTMLDivElement;
-  hideMissed(
-    () => props.writer.popup() !== undefined && !popups(),
-    () => props.writer.closePopup(),
-  );
-  /** It may still be called off, as an open popup can, or it would open later over something else. */
-  createEffect(
-    () => props.writer.popup() !== undefined && !popups(),
-    (isAwaited) => {
-      if (!isAwaited) return;
-      const listening = new AbortController();
-      const options = { capture: true, signal: listening.signal };
-      const leave = (event: Event) => {
-        if (!bar.contains(event.target as Node)) open.hide();
-      };
-      document.addEventListener("pointerdown", leave, options);
-      document.addEventListener(
-        "focusin",
-        (event) => {
-          if (!(event.target instanceof HTMLTextAreaElement)) leave(event);
-        },
-        options,
-      );
-      document.addEventListener(
-        "keydown",
-        (event) => {
-          if (!isEscape(event)) return;
-          event.preventDefault();
-          event.stopPropagation();
-          props.writer.closePopup();
-        },
-        options,
-      );
-      return () => listening.abort();
-    },
-  );
+  const isMissing = () => props.writer.popup() !== undefined && !popups();
+  const close = () => props.writer.closePopup();
+  hideMissed(isMissing, close);
+  callOff(isMissing, open.hide, {
+    isLeft: ({ type, target }) =>
+      !bar.contains(target as Node) &&
+      !(type === "focusin" && target instanceof HTMLTextAreaElement),
+    escape: close,
+  });
   // Behind an @ somebody types on at once: the field has to be there with its frame.
   createEffect(popups, () => {});
   return (
