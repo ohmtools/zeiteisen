@@ -109,6 +109,12 @@ async function clearWorkbox() {
   await caches.delete(`workbox-precache-v2-${scope}`);
 }
 
+/** What a store holds. A damaged disk refuses to open it: then it holds nothing. */
+const found = (looked: Promise<Response | undefined>) =>
+  looked.catch(() => undefined);
+const inCache = async (name: string, path: string) =>
+  (await caches.open(name)).match(path);
+
 /** The times of the last start, by the page that it became */
 let start: { page: string; times: WorkerTimes } | undefined;
 
@@ -122,13 +128,16 @@ async function page(event: FetchEvent): Promise<Response> {
     answered: 0,
   };
   start = { page: event.resultingClientId, times };
-  const cache = await caches.open(FIRST);
-  times.opened = Date.now();
   const path = addresses.get(pathOf(event.request)) ?? home;
-  const found = await cache.match(path);
+  const kept = await found(
+    caches.open(FIRST).then((cache) => {
+      times.opened = Date.now();
+      return cache.match(path);
+    }),
+  );
   times.found = Date.now();
   // Deleted by the person or the browser: the network is what is left.
-  const answer = found ?? (await fetch(event.request));
+  const answer = kept ?? (await fetch(event.request));
   times.answered = Date.now();
   return answer;
 }
@@ -141,11 +150,10 @@ async function elsewhere(event: FetchEvent): Promise<Response> {
 
 async function file(request: Request): Promise<Response> {
   const path = pathOf(request);
-  const cache = await caches.open(first.includes(path) ? FIRST : REST);
   return (
-    (await cache.match(path)) ??
+    (await found(inCache(first.includes(path) ? FIRST : REST, path))) ??
     // A tab of the version before
-    (await caches.match(path, { ignoreVary: true })) ??
+    (await found(caches.match(path, { ignoreVary: true }))) ??
     fetch(request)
   );
 }
@@ -175,7 +183,7 @@ async function catalog(event: FetchEvent): Promise<Response> {
   /** Passed on, too: that a file is gone, and all that a person gets who opens the address, such as a login page */
   const isAnswer = (answer: Response) =>
     isOfCatalog(answer) || answer.status === 404 || request.mode === "navigate";
-  const kept = () => caches.match(request, { cacheName: CATALOG });
+  const kept = () => found(caches.match(request, { cacheName: CATALOG }));
   const fresh = unlessReplaced(fetch(request));
   event.waitUntil(
     fresh.then(

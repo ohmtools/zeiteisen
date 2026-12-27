@@ -179,6 +179,39 @@ test("what was thrown away of the app's own store comes back with the next start
   await expect(page.getByRole("heading", { name: "BEI3" })).toBeVisible();
 });
 
+test("a browser that cannot open the app's own store does not keep the app from starting from its server", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  // As browsers do with a full or damaged disk, some time after the app was installed
+  site.added = (path) =>
+    path === "/sw.js"
+      ? `;addEventListener("message", ({ data, ports: [port] }) => {
+          if (data !== "break the store") return;
+          for (const name of ["open", "match", "keys"])
+            CacheStorage.prototype[name] = () =>
+              Promise.reject(new DOMException("broken", "UnknownError"));
+          port.postMessage("broken");
+        });`
+      : "";
+  await visited(site, page);
+  await page.reload();
+  await showsPlan(app);
+  await page.evaluate(
+    () =>
+      new Promise((broken) => {
+        const { port1, port2 } = new MessageChannel();
+        port1.onmessage = broken;
+        const { controller } = navigator.serviceWorker;
+        controller!.postMessage("break the store", [port2]);
+      }),
+  );
+  await page.reload().catch(() => {});
+  await showsPlan(app);
+});
+
 test("a server that never answers does not keep the app from starting", async ({
   app,
   page,
