@@ -134,3 +134,40 @@ it("a merge counts the version that a merge before it has given", () => {
   commit("d");
   expect(mergeOf(second)).toBe("1.0.5");
 });
+
+it("a merge that git makes by itself gets a version of its own, too", () => {
+  const { git, version, commit } = repository();
+  commit("base");
+  git("branch", "other");
+  const ours = commit("a");
+  git("switch", "-q", "other");
+  expect(commit("b"), "no conflict").toBe(ours);
+  git("switch", "-q", "-");
+  expect(git("merge", "-m", "both", "other").isDone).toBe(true);
+  expect(version("HEAD")).toBe("1.0.3");
+  expect(git("show", "-s", "--format=%s", "HEAD").said).toBe("both");
+  expect(git("show", "-s", "--format=%s", "HEAD^1", "HEAD^2").said).toBe(
+    "a\nb",
+  );
+  expect(git("status", "--short", changed).said).toBe("");
+
+  git("switch", "-q", "-c", "ahead");
+  expect(commit("c")).toBe("1.0.4");
+  git("switch", "-q", "-");
+  expect(git("merge", "--no-ff", "--no-edit", "ahead").isDone).toBe(true);
+  expect(version("HEAD")).toBe("1.0.5");
+});
+
+it("a merge without a commit of its own changes no version", () => {
+  const { git, version, commit } = repository();
+  commit("a");
+  git("switch", "-q", "-c", "ahead");
+  commit("b");
+  git("switch", "-q", "-");
+  git("merge", "-q", "--squash", "ahead");
+  expect(version("HEAD")).toBe("1.0.1");
+  git("reset", "-q", "--hard");
+  git("merge", "-q", "ahead");
+  expect(version("HEAD")).toBe("1.0.2");
+  expect(git("rev-parse", "HEAD").said).toBe(git("rev-parse", "ahead").said);
+});
