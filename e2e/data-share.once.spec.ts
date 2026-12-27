@@ -46,7 +46,7 @@ test.describe("the link", () => {
     await toast(app, "Link kopiert.");
     const text = await page.evaluate(() => navigator.clipboard.readText());
     expect(text).toMatch(
-      new RegExp(`^${new URL("/s/", page.url()).href}#v=1&t=[\\w-]{8}$`),
+      new RegExp(`^${new URL("/s/", page.url()).href}#t=[\\w-]{8}&v=1$`),
     );
     await expect(app.button("Kopiert", exports(app))).toBeVisible();
     await expect(link(app)).toBeVisible();
@@ -138,6 +138,30 @@ test.describe("the calendar", () => {
       .sort();
     expect([starts[0], starts.at(-1)]).toEqual(["20261005", "20270121"]);
     await expect(range(app)).toHaveCount(0);
+  });
+
+  test("pressed again before its code is there is one file", async ({
+    app,
+    context,
+  }) => {
+    const code = "**/assets/save-calendar*.js";
+    const { promise: comes, resolve: letGo } = Promise.withResolvers<void>();
+    await context.route(code, async (route) => {
+      await comes;
+      await route.continue();
+    });
+    await open(app, PLAN_A);
+    let files = 0;
+    app.page.on("download", () => files++);
+    const asked = app.page.waitForRequest(code);
+    await calendar(app).press("Enter");
+    await asked;
+    await calendar(app).press("Enter");
+    letGo();
+    const said = app.toasts.getByText(/^\d+ Kalendereinträge gespeichert\.$/);
+    await expect(said.first()).toBeVisible();
+    await expect(said).toHaveCount(1);
+    expect(files).toBe(1);
   });
 
   test("names the classes that have no date and are not in it", async ({
