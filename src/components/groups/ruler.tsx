@@ -141,7 +141,7 @@ function RulerCell(props: { timetable: string; cell: Cell }) {
         {props.cell.group?.index ?? text("allClasses")}
       </button>
       <Show when={shown()}>
-        <div class="pointer-events-none absolute inset-0 animate-pulse rounded-md ring-2 ring-foreground ring-inset motion-reduce:animate-none" />
+        <div class="pointer-events-none absolute inset-0 animate-pulse rounded-md ring-2 ring-foreground ring-inset forced-colors:outline-2 forced-colors:outline-[CanvasText] forced-colors:outline-solid motion-reduce:animate-none" />
       </Show>
     </div>
   );

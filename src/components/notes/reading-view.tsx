@@ -79,7 +79,11 @@ function LineView(props: { line: Line; at: number; isLit: boolean }) {
     <div
       class={[
         "min-h-lh rounded-sm transition-colors duration-500",
-        { "font-semibold": props.line.isHeading, "bg-accent": props.isLit },
+        {
+          "font-semibold": props.line.isHeading,
+          "bg-accent forced-colors:outline-2 forced-colors:outline-[Highlight] forced-colors:outline-solid":
+            props.isLit,
+        },
       ]}
     >
       <Show

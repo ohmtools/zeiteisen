@@ -680,3 +680,33 @@ test.describe("in English", () => {
     ).toBeChecked();
   });
 });
+
+test.describe("with the colours of a contrast theme", () => {
+  test.use({
+    contextOptions: {
+      ...WITHOUT_MOTION.contextOptions,
+      forcedColors: "active",
+    },
+  });
+
+  test("the group that a class's details have led to is marked", async ({
+    app,
+    page,
+  }) => {
+    await open(app, [bme1(BME1_CLASSES.map((_, i) => i))]);
+    const group = app.button("2.1");
+    await expect(group).toBeVisible();
+    const { x, y, width, height } = (await group.boundingBox())!;
+    const clip = { x: x - 3, y: y - 3, width: width + 6, height: height + 6 };
+    const before = await page.screenshot({ clip });
+    await app.block("TM Ue · 2.1").first().click();
+    await app.button("In der Gruppenwahl zeigen", app.dialog).click();
+    await expect(app.dialog).toHaveCount(0);
+    await expect
+      .poll(async () => (await page.screenshot({ clip })).equals(before), {
+        timeout: 1500,
+        intervals: [50],
+      })
+      .toBe(false);
+  });
+});

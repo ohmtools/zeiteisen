@@ -781,3 +781,30 @@ test.describe("as long as the fields of the insert bar do not load", () => {
       }).toPass();
     });
 });
+
+test.describe("with the colours of a contrast theme", () => {
+  test.use({
+    contextOptions: {
+      ...WITHOUT_MOTION.contextOptions,
+      forcedColors: "active",
+    },
+  });
+
+  test("the line that “Zur Notiz” has led to is marked", async ({
+    app,
+    notes,
+    page,
+  }) => {
+    await notes.open("# Übungen\nBlatt 3 @[MA3 Ue 2.1]\nlesen");
+    const line = notes.text.getByText("Blatt 3");
+    await expect(line).toBeVisible();
+    const clip = (await line.boundingBox())!;
+    const before = await page.screenshot({ clip });
+    await app.block("MA3 Ue · 2.1").click();
+    await app.button(/Zur Notiz$/).click();
+    await expect(app.dialog).toHaveCount(0);
+    await expect
+      .poll(async () => (await page.screenshot({ clip })).equals(before))
+      .toBe(false);
+  });
+});
