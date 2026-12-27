@@ -553,6 +553,244 @@ def join_wrapped(part):
         row["name"], row["parts"] = names[0][1], names[1:]
 
 
+def read_names(parts, rows, issues):
+    """Join the names that are wrapped, and make rows of the group headings among them."""
+    gaps = least_gaps(parts)
+    for part in parts:
+        for i, key, name, kind in name_headings(part, *gaps):
+            line = part[i]
+            seen = f"p.{line['page']}: {line['text']!r} in the name column was read as "
+            if kind == "open":
+                issues.append(
+                    f"{seen}the rest of the name above, but can be a group heading or a caption; read the page"
+                )
+                continue
+            below = next(e for e in part[i:] if "id" in e)
+            part[i] = {**below, "id": key, "name": name, "sws": None, "lp": None, "several": None, "unread": None,
+                       "y": line["y"], "caption": None}
+            rows.insert(next(k for k, r in enumerate(rows) if r is below), part[i])
+            if kind == "own":
+                issues.append(f"INFO {seen}a group heading")
+            else:
+                issues.append(f"{seen}the group heading of {below['id']}, but can be a caption; read the page")
+        join_wrapped(part)
+        centred = {j for i, k in lines_above(part).items() for j in range(i - k, i + k + 1)}
+        for i, e in enumerate(part):
+            if e.get("hours") and i not in centred:
+                issues.append(
+                    f"p.{e['page']}: {e['text']!r} was read as the rest of the name above, but has hours of its own "
+                    f"and can be a module without an identifier; read the page"
+                )
+
+
+def without_captions(rows, issues):
+    """The rows that are no caption, and the identifiers of those without LP that it asked about."""
+    counted = {r["id"] for r in rows if r["lp"] is not None or r["sws"] is not None or r["unread"]}
+    kept, asked, seen = [], set(), []
+    below, after = "", None  # below: the identifier of the next row that is no caption
+    for r in reversed(rows):
+        if after and after["block"] != r["block"] and not after["cut"]:
+            below = ""
+        after, kind = r, r["caption"]
+        if not kind or kind == "number" and r["name"] or is_part(below, r["id"]):
+            below = r["id"]  # a caption with its own part below is a heading
+        elif kind != "number" and (re.search("[/.]", below) or kind == "open" and r["id"] not in counted):
+            asked.add(r["id"])
+            seen.append(
+                f"p.{r['page']}: {r['line']!r} was read as module {r['id']} without LP, but can be a "
+                f"caption; read the page and take it out if it is one"
+            )
+        else:
+            seen.append(f"INFO p.{r['page']}: {r['line']!r} read as text between the rows, not as module {r['id']}")
+            continue
+        kept.append(r)
+    issues += seen[::-1]
+    return kept[::-1], asked
+
+
+def ask_about_shared_identifiers(rows, issues):
+    names = {}  # of every identifier: all it stands beside, with their pages
+    for r in rows:
+        if r["name"]:
+            names.setdefault(r["id"], {}).setdefault(same_name(r["name"]), f"{r['name']!r} (p.{r['page']})")
+    for key, found in names.items():
+        if len(found) > 1:
+            issues.append(
+                f"{key}: different names under one identifier: {', '.join(found.values())}; only the first is in "
+                "the working file. Read the pages: two modules need an entry each, with their own LP"
+            )
+
+
+def new_module(key, name, parents=()):
+    return {"id": key, "name": name, "lp": None, "sws": None, "rows": [], "parts": [], "parents": [*parents]}
+
+
+def modules_of(rows, issues):
+    """The modules by identifier, with their rows and the wholes they are listed under. A group heading
+    (no LP, no SWS) is the whole of the parts below it, until its table or semester ends."""
+    modules, mixed, heading, block, group = {}, set(), None, None, None
+    for r in rows:
+        key = r["id"]
+        if r["block"] != block:
+            # below a repeated header nothing tells whether the group goes on
+            block, group, heading = r["block"], heading if r["cut"] else None, None
+        mod = modules.setdefault(key, new_module(key, r["name"]))
+        if r["lp"] is None and r["sws"] is None and not r["several"] and not r["unread"]:
+            heading, group = key, None
+            continue
+        parent = None
+        m = re.match(r"^(.*\d)[a-z]$", key)
+        sub = "/" in key or "." in key
+        if heading and sub:
+            parent = heading  # a part listed under a group heading belongs to it
+            if heading not in mixed and not is_part(key, heading) and any(is_part(k, heading) for k in modules):
+                mixed.add(heading)
+                issues.append(
+                    f"p.{r['page']} {key} ({r['name']}): read as a part of {heading} like the rows above, but "
+                    "can be a module of its own below that group; read the page"
+                )
+        elif sub:
+            parent = re.split(r"[/.]", key)[0]
+            if group and parent != group:
+                issues.append(
+                    f"p.{r['page']} {key} ({r['name']}): right below a repeated table header; it and "
+                    f"the parts after it may still belong to {group} on the page before; read both pages"
+                )
+                group = None
+        elif m:
+            parent = m.group(1)
+        if not sub:
+            heading = group = None
+        mod["name"] = mod["name"] or r["name"]
+        mod["rows"].append(r)
+        if parent and parent not in mod["parents"]:
+            mod["parents"].append(parent)
+        if parent and parent != mod["parents"][0]:
+            issues.append(f"INFO {key}: listed under {mod['parents'][0]} and {parent}")
+    return modules
+
+
+def with_parts(modules, rows):
+    """The modules with those that have no row of their own: the parts that a row lists in its name
+    cell (without numbers, so without LP) behind its other parts, a whole before its first part."""
+    order = list(modules)
+    for r in rows:
+        for key, name in r["parts"]:
+            if key not in modules:
+                at = order.index(r["id"]) + 1
+                while at < len(order) and r["id"] in modules[order[at]]["parents"][:1]:
+                    at += 1
+                order.insert(at, key)
+                modules[key] = new_module(key, name, [r["id"]])
+    for key in list(order):
+        for whole in modules[key]["parents"]:
+            if whole not in modules:
+                modules[whole] = new_module(whole, None)
+                order.insert(order.index(key), whole)
+            modules[whole]["parts"].append(key)
+    return {key: modules[key] for key in order}
+
+
+def read_credits(modules, issues):
+    """Give every module the LP and SWS that its rows tell."""
+    unsummed, repeated = [], []
+    for key, mod in modules.items():
+        if not mod["rows"]:
+            continue
+        who = f"{key} ({mod['name']})"
+        pairs = [r for r in mod["rows"] if r["several"]]
+        if pairs:
+            shown = "; ".join(" and ".join(map(lp_text, r["several"])) for r in pairs)
+            issues.append(
+                f"{who}: LP in several columns ({shown}), left without LP; add them up only if "
+                "the columns are semesters of one plan"
+            )
+            continue
+        planned = [r for r in mod["rows"] if r["timeline"]]
+        listed = [r for r in mod["rows"] if not r["timeline"]]
+        totals = plan_totals(planned) if planned else []
+        if planned:
+            lps = [r["lp"] for r in planned]
+            if None in lps:
+                issues.append(f"{who}: a semester-plan row has no readable LP; read the page")
+            if totals is None:
+                unsummed.append(f"{who}: {' and '.join(map(lp_text, lps))} LP")
+            else:
+                own = [r["sws"] for r in planned if r["plan"] == planned[0]["plan"] and r["sws"] is not None]
+                mod["lp"] = totals[0] if any(v is not None for v in lps) else None
+                mod["sws"] = sum(own) or None
+                if len(totals) > 1:
+                    repeated.append(key)
+                elif len(planned) > 1:
+                    issues.append(f"INFO {who}: {len(planned)} semester rows summed to {lp_text(mod['lp'])} LP")
+        if listed:
+            first, found = listed[0], {r["lp"] for r in listed}
+            if len(found) > 1:
+                shown = ", ".join(lp_text(v) for v in sorted(found, key=lambda v: (v is None, v or 0)))
+                issues.append(f"{who}: catalogue rows disagree on LP ({shown})")
+            elif totals is None:
+                pass
+            elif mod["lp"] is None:
+                mod["lp"], mod["sws"] = first["lp"], first["sws"]
+            elif first["lp"] not in (None, mod["lp"]):  # a dash leaves the semester plan's
+                issues.append(f"{who}: semester plan says {lp_text(mod['lp'])} LP, catalogue {lp_text(first['lp'])}")
+        if mod["lp"] is None and totals is not None:
+            cell = next((f": the LP cell says {r['unread']!r}" for r in mod["rows"] if r["unread"]), "")
+            issues.append(f"{who}: no LP found{cell}; read the page (p.{mod['rows'][0]['page']})")
+        if SLOT_RE.search(mod["name"]):
+            mod["slot"] = True
+            issues.append(f"INFO {who}: elective slot, LP not transferred to catalogue modules")
+
+    if unsummed:
+        issues.append(
+            "more than one row in the semester plan, but not surely in different semesters of one plan, so "
+            f"left without LP: {'; '.join(unsummed)}. Read the pages: add up only the semesters of one plan"
+        )
+    if repeated:
+        issues.append(f"INFO listed in several semester plans with the same LP, counted once: {', '.join(repeated)}")
+
+
+def add_up_parts(modules):
+    for mod in modules.values():
+        parts = [modules[key] for key in mod["parts"]]
+        if parts and mod["lp"] is None and all(p["lp"] is not None and not p.get("slot") for p in parts):
+            mod["lp"], mod["derived"] = sum(p["lp"] for p in parts), True
+
+
+def ask_about_gaps(modules, rows, asked, issues):
+    """Ask about modules without a name or, but for the identifiers `asked` about before, without any number."""
+    first_page = {r["id"]: r["page"] for r in reversed(rows)}
+    nameless = [f"{key} (p.{first_page[key]})" for key, mod in modules.items() if mod["name"] == ""]
+    if nameless:
+        issues.append(f"no name found: {', '.join(nameless)}; read the pages and write the names in the working file")
+    empty = [
+        f"{key} ({mod['name']})" for key, mod in modules.items()
+        if not mod["rows"] and not mod["parts"] and not mod["parents"] and key not in asked
+    ]
+    if empty:
+        issues.append(
+            f"neither LP nor SWS nor parts, so read as group headings: {'; '.join(empty)}. They can be modules "
+            "whose LP was not found; read the pages"
+        )
+
+
+def record_of(mod):
+    """A module as the working file holds it."""
+    rec = {key: mod[key] for key in ("id", "name", "lp", "sws")} | {"rows": len(mod["rows"])}
+    if mod["parents"]:
+        rec["parent"] = mod["parents"][0]
+    return rec | {key: mod[key] for key in ("slot", "derived", "parts") if mod.get(key)}
+
+
+def printed(rec):
+    flags = ",".join(f for f in ("slot", "derived") if f in rec)
+    parts = f" parts={','.join(rec['parts'])}" if "parts" in rec else ""
+    return (
+        f"  {rec['id']:<10} {lp_text(rec['lp']):>4} LP  {rec['name'] or '(no name)'}{parts}"
+        f"{f' [{flags}]' if flags else ''}"
+    )
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
@@ -735,237 +973,24 @@ def main():
         else:
             print("NOT RECOGNISED: no table with the header columns SWS and LP and a name column.")
         sys.exit(1)
-    gaps = least_gaps(parts)
-    for part in parts:
-        for i, key, name, kind in name_headings(part, *gaps):
-            line = part[i]
-            seen = f"p.{line['page']}: {line['text']!r} in the name column was read as "
-            if kind == "open":
-                issues.append(
-                    f"{seen}the rest of the name above, but can be a group heading or a caption; read the page"
-                )
-                continue
-            below = next(e for e in part[i:] if "id" in e)
-            part[i] = {**below, "id": key, "name": name, "sws": None, "lp": None, "several": None, "unread": None, "y": line["y"],
-                       "caption": None}
-            rows.insert(next(k for k, r in enumerate(rows) if r is below), part[i])
-            if kind == "own":
-                issues.append(f"INFO {seen}a group heading")
-            else:
-                issues.append(f"{seen}the group heading of {below['id']}, but can be a caption; read the page")
-        join_wrapped(part)
-        centred = {j for i, k in lines_above(part).items() for j in range(i - k, i + k + 1)}
-        for i, e in enumerate(part):
-            if e.get("hours") and i not in centred:
-                issues.append(
-                    f"p.{e['page']}: {e['text']!r} was read as the rest of the name above, but has hours of its own "
-                    f"and can be a module without an identifier; read the page"
-                )
 
-    counted = {r["id"] for r in rows if r["lp"] is not None or r["sws"] is not None or r["unread"]}
-    asked = set()  # rows without LP that have an issue of their own
-    seen, below, after = [], "", None  # below: the identifier of the next row that is no caption
-    for r in reversed(rows):
-        if after and after["block"] != r["block"] and not after["cut"]:
-            below = ""
-        after, kind = r, r["caption"]
-        if not kind or kind == "number" and r["name"] or is_part(below, r["id"]):
-            below = r["id"]  # a caption with its own part below is a heading
-        elif kind != "number" and (re.search("[/.]", below) or kind == "open" and r["id"] not in counted):
-            asked.add(r["id"])
-            seen.append(
-                f"p.{r['page']}: {r['line']!r} was read as module {r['id']} without LP, but can be a "
-                f"caption; read the page and take it out if it is one"
-            )
-        else:
-            r["skip"] = True
-            seen.append(f"INFO p.{r['page']}: {r['line']!r} read as text between the rows, not as module {r['id']}")
-    issues += seen[::-1]
-    rows = [r for r in rows if not r.get("skip")]
+    read_names(parts, rows, issues)
+    rows, asked = without_captions(rows, issues)
     mark_plans(rows, labels)
-
-    # group headings (no LP, no SWS) become parents of the following sub-ids
-    # until their table or semester ends
-    modules, order, mixed, heading, block, group = {}, [], set(), None, None, None
-    names = {}  # of every identifier: all it stands beside, with their pages
-    for r in rows:
-        key = r["id"]
-        if r["name"]:
-            names.setdefault(key, {}).setdefault(same_name(r["name"]), f"{r['name']!r} (p.{r['page']})")
-        if r["block"] != block:
-            # below a repeated header nothing tells whether the group goes on
-            block, group, heading = r["block"], heading if r["cut"] else None, None
-        if r["lp"] is None and r["sws"] is None and not r["several"] and not r["unread"]:
-            heading, group = key, None
-            if key not in modules:
-                modules[key] = {"id": key, "name": r["name"], "lp": None, "sws": None,
-                                "rows": [], "parts": [], "parents": [], "heading": True}
-                order.append(key)
-            continue
-        parent = None
-        m = re.match(r"^(.*\d)[a-z]$", key)
-        sub = "/" in key or "." in key
-        if heading and sub:
-            parent = heading  # a part listed under a group heading belongs to it
-            if heading not in mixed and not is_part(key, heading) and any(is_part(k, heading) for k in order):
-                mixed.add(heading)
-                issues.append(
-                    f"p.{r['page']} {key} ({r['name']}): read as a part of {heading} like the rows above, but "
-                    "can be a module of its own below that group; read the page"
-                )
-        elif sub:
-            parent = re.split(r"[/.]", key)[0]
-            if group and parent != group:
-                issues.append(
-                    f"p.{r['page']} {key} ({r['name']}): right below a repeated table header; it and "
-                    f"the parts after it may still belong to {group} on the page before; read both pages"
-                )
-                group = None
-        elif m:
-            parent = m.group(1)
-        if not sub:
-            heading = group = None
-        if key not in modules:
-            modules[key] = {"id": key, "name": r["name"], "lp": None, "sws": None,
-                            "rows": [], "parts": [], "parents": []}
-            order.append(key)
-        mod = modules[key]
-        mod["name"] = mod["name"] or r["name"]
-        if parent and parent not in mod["parents"]:
-            mod["parents"].append(parent)
-        if parent and parent != mod["parents"][0]:
-            issues.append(f"INFO {key}: listed under {mod['parents'][0]} and {parent}")
-        mod["rows"].append({k: r[k] for k in ("page", "lp", "sws", "timeline", "name", "sem", "plan", "run", "several", "unread")})
-
-    for key, found in names.items():
-        if len(found) > 1:
-            issues.append(
-                f"{key}: different names under one identifier: {', '.join(found.values())}; only the first is in "
-                "the working file. Read the pages: two modules need an entry each, with their own LP"
-            )
-
-    unsummed, repeated = [], []
-    for key in order:
-        mod = modules[key]
-        if mod.get("heading") and not mod["rows"]:
-            continue
-        pairs = [x for x in mod["rows"] if x["several"]]
-        if pairs:
-            shown = "; ".join(" and ".join(map(lp_text, x["several"])) for x in pairs)
-            issues.append(
-                f"{key} ({mod['name']}): LP in several columns ({shown}), left without LP; add them up only if "
-                "the columns are semesters of one plan"
-            )
-            continue
-        tl = [x for x in mod["rows"] if x["timeline"]]
-        cat = [x for x in mod["rows"] if not x["timeline"]]
-        if tl:
-            lps = [x["lp"] for x in tl]
-            if None in lps:
-                issues.append(f"{key} ({mod['name']}): a semester-plan row has no readable LP; read the page")
-            totals = plan_totals(tl)
-            own = [x for x in tl if x["plan"] == tl[0]["plan"]] if totals else []
-            mod["lp"] = totals[0] if totals and any(v is not None for v in lps) else None
-            mod["sws"] = sum(x["sws"] for x in own if x["sws"] is not None) or None
-            if not totals:
-                unsummed.append(f"{key} ({mod['name']}): {' and '.join(map(lp_text, lps))} LP")
-            elif len(totals) > 1:
-                repeated.append(key)
-            elif len(tl) > 1:
-                issues.append(f"INFO {key} ({mod['name']}): {len(tl)} semester rows summed to {lp_text(mod['lp'])} LP")
-        if cat:
-            vals = {x["lp"] for x in cat}
-            if len(vals) > 1:
-                shown = ", ".join(lp_text(v) for v in sorted(vals, key=lambda v: (v is None, v or 0)))
-                issues.append(f"{key} ({mod['name']}): catalogue rows disagree on LP ({shown})")
-            elif tl and not totals:
-                pass
-            elif mod["lp"] is None:
-                mod["lp"] = cat[0]["lp"]
-                mod["sws"] = cat[0]["sws"]
-            elif tl and cat[0]["lp"] is not None and cat[0]["lp"] != mod["lp"]:
-                # A catalogue row without LP (a dash) leaves the semester plan's.
-                issues.append(f"{key} ({mod['name']}): semester plan says {lp_text(mod['lp'])} LP, catalogue {lp_text(cat[0]['lp'])}")
-        if mod["lp"] is None and not (tl and not totals):
-            cell = next((f": the LP cell says {x['unread']!r}" for x in mod["rows"] if x["unread"]), "")
-            issues.append(f"{key} ({mod['name']}): no LP found{cell}; read the page (p.{mod['rows'][0]['page']})")
-        if SLOT_RE.search(mod["name"]):
-            mod["slot"] = True
-            issues.append(f"INFO {key} ({mod['name']}): elective slot, LP not transferred to catalogue modules")
-
-    if unsummed:
-        issues.append(
-            "more than one row in the semester plan, but not surely in different semesters of one plan, so "
-            f"left without LP: {'; '.join(unsummed)}. Read the pages: add up only the semesters of one plan"
-        )
-    if repeated:
-        issues.append(f"INFO listed in several semester plans with the same LP, counted once: {', '.join(repeated)}")
-
-    for r in rows:
-        for key, name in r["parts"]:
-            if key not in modules:  # listed without numbers, so without LP
-                at = order.index(r["id"]) + 1
-                while at < len(order) and r["id"] in modules[order[at]]["parents"][:1]:
-                    at += 1
-                order.insert(at, key)
-                modules[key] = {"id": key, "name": name, "lp": None, "sws": None, "rows": [],
-                                "parts": [], "parents": [r["id"]], "heading": True}
-    for key in order:
-        for p in modules[key]["parents"]:
-            if p not in modules:
-                modules[p] = {"id": p, "name": None, "lp": None, "sws": None, "rows": [],
-                              "parts": [], "parents": [], "heading": True}
-                order.insert(order.index(key), p)
-            if key not in modules[p]["parts"]:
-                modules[p]["parts"].append(key)
-    for key in order:
-        mod = modules[key]
-        if mod["parts"] and mod["lp"] is None:
-            part_lp = [modules[k]["lp"] for k in mod["parts"]]
-            if all(v is not None for v in part_lp) and not any(
-                modules[k].get("slot") for k in mod["parts"]
-            ):
-                mod["lp"], mod["derived"] = sum(part_lp), True
-
-    nameless = [
-        f"{key} (p.{next(r['page'] for r in rows if r['id'] == key)})" for key in order if modules[key]["name"] == ""
-    ]
-    if nameless:
-        issues.append(f"no name found: {', '.join(nameless)}; read the pages and write the names in the working file")
-
-    empty = [
-        f"{key} ({mod['name']})" for key, mod in modules.items()
-        if mod.get("heading") and not mod["rows"] and not mod["parts"] and not mod["parents"] and key not in asked
-    ]
-    if empty:
-        issues.append(
-            f"neither LP nor SWS nor parts, so read as group headings: {'; '.join(empty)}. They can be modules "
-            "whose LP was not found; read the pages"
-        )
-
-    out_mods = []
-    for key in order:
-        mod = modules[key]
-        rec = {"id": key, "name": mod["name"], "lp": mod["lp"], "sws": mod["sws"],
-               "rows": len(mod["rows"])}
-        if mod["parents"]:
-            rec["parent"] = mod["parents"][0]
-        for k in ("slot", "derived"):
-            if mod.get(k):
-                rec[k] = mod[k]
-        if mod["parts"]:
-            rec["parts"] = mod["parts"]
-        out_mods.append(rec)
-
-    print(f"tables: {tables}, rows: {len(rows)}, modules: {len(out_mods)}, "
-          f"'Summe' lines checked: {len(checked)}")
+    modules = modules_of(rows, issues)
+    ask_about_shared_identifiers(rows, issues)
+    modules = with_parts(modules, rows)
+    read_credits(modules, issues)
+    add_up_parts(modules)
+    ask_about_gaps(modules, rows, asked, issues)
     if not checked:
         issues.append("INFO no 'Summe' line found: LP not cross-checked, compare with the PDF by hand")
-    for m in out_mods:
-        flags = [f for f in ("slot", "derived") if m.get(f)]
-        parts = f" parts={','.join(m['parts'])}" if m.get("parts") else ""
-        lp = lp_text(m["lp"])
-        print(f"  {m['id']:<10} {lp:>4} LP  {m['name'] or '(no name)'}{parts}{' [' + ','.join(flags) + ']' if flags else ''}")
+
+    records = [record_of(mod) for mod in modules.values()]
+    print(f"tables: {tables}, rows: {len(rows)}, modules: {len(records)}, "
+          f"'Summe' lines checked: {len(checked)}")
+    for rec in records:
+        print(printed(rec))
 
     if a.major:  # as given, less what no file name may hold on Windows
         slug = re.sub(r'[<>:"/\\|?*\x00-\x1f\x7f]+', "-", a.major)
@@ -974,7 +999,7 @@ def main():
     outdir = Path(a.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     out = outdir / f"plan_{slug}.json"
-    out.write_text(json.dumps({"source": Path(a.pdf).name, "modules": out_mods},
+    out.write_text(json.dumps({"source": Path(a.pdf).name, "modules": records},
                               ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"written: {out}")
 
