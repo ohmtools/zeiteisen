@@ -250,12 +250,31 @@ test.describe("the calendar file", () => {
     ).toBeVisible();
     await expect(
       app.toasts.getByText(
-        "1 Veranstaltung hat keinen festen Wochentag und fehlt in der Datei.",
+        "1 Lehrveranstaltung hat keinen festen Wochentag und fehlt in der Datei.",
       ),
     ).toBeVisible();
     await expect(
       app.toasts.getByText(/Block, n\. V\. oder Samstag: BLK \(SU\)\./),
     ).toBeVisible();
+  });
+
+  test("says of a single class without a weekday how it gets into the file, in the singular", async ({
+    app,
+  }) => {
+    await app.open({
+      profiles: [
+        profile("Plan A", [
+          timetable("T", [
+            subject("SEM", { repeat: dated(["2026-10-24"]) }),
+            subject("BLK", { repeat: weekly("other", "A", "08:00–09:30") }),
+          ]),
+        ]),
+      ],
+    });
+    await exportCalendar(app, "Plan A");
+    await expect(app.toasts.getByText(/BLK \(SU\)\./)).toHaveText(
+      /Mit festem Datum .* kommt sie in die Datei\.$/,
+    );
   });
 
   test("without anything in it is not written, a message says so", async ({

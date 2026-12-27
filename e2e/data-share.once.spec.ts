@@ -155,7 +155,7 @@ test.describe("the calendar", () => {
     await app.download(calendar(app));
     await toast(
       app,
-      "1 Veranstaltung hat keinen festen Wochentag und fehlt in der Datei.",
+      "1 Lehrveranstaltung hat keinen festen Wochentag und fehlt in der Datei.",
     );
     await toast(app, /^Block, n\. V\. oder Samstag: BLO/);
   });

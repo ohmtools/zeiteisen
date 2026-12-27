@@ -589,8 +589,8 @@
   },
   "calendarUndated": {
     "de": {
-      "one": "{{ count }} Veranstaltung hat keinen festen Wochentag und fehlt in der Datei.",
-      "other": "{{ count }} Veranstaltungen haben keinen festen Wochentag und fehlen in der Datei."
+      "one": "{{ count }} Lehrveranstaltung hat keinen festen Wochentag und fehlt in der Datei.",
+      "other": "{{ count }} Lehrveranstaltungen haben keinen festen Wochentag und fehlen in der Datei."
     },
     "en": {
       "one": "{{ count }} class has no fixed weekday and is not in the file.",
@@ -598,8 +598,14 @@
     }
   },
   "calendarUndatedHint": {
-    "de": "Block, n. V. oder Samstag: {{ classes }}. Mit festem Datum („Termin bearbeiten“) kommen sie in die Datei.",
-    "en": "Block, by arrangement or Saturday: {{ classes }}. Give them dates (“Edit class”) to include them."
+    "de": {
+      "one": "Block, n. V. oder Samstag: {{ classes }}. Mit festem Datum („Termin bearbeiten“) kommt sie in die Datei.",
+      "other": "Block, n. V. oder Samstag: {{ classes }}. Mit festem Datum („Termin bearbeiten“) kommen sie in die Datei."
+    },
+    "en": {
+      "one": "Block, by arrangement or Saturday: {{ classes }}. Give it dates (“Edit class”) to include it.",
+      "other": "Block, by arrangement or Saturday: {{ classes }}. Give them dates (“Edit class”) to include them."
+    }
   },
   "calendarSpanTitle": {
     "de": "Kalender exportieren",

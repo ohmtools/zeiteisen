@@ -25,6 +25,7 @@ export async function saveCalendar(
   if (undated.length)
     toast.warning(text("calendarUndated", { count: undated.length }), {
       description: text("calendarUndatedHint", {
+        count: undated.length,
         classes: undatedText(undated, sayTime),
       }),
     });
