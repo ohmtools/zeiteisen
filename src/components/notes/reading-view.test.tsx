@@ -32,6 +32,39 @@ describe("long notes", () => {
     expect(counts[0]).toBeLessThan(500);
   });
 
+  it("are not made as a whole either when they come after something was written", async () => {
+    const notes = await openNotes("kurz");
+    writeAt(notes, 4);
+    area().blur();
+    flush();
+    const counts: number[] = [];
+    new MutationObserver(() => counts.push(face().children.length)).observe(
+      face(),
+      { childList: true },
+    );
+    writeInAnotherTab(linesOf(1500).join("\n"));
+    flush();
+    await expect.poll(() => face().children.length).toBe(1500);
+    expect(counts[0]).toBeLessThan(500);
+  });
+
+  it("that were pasted come in portions, too, and lead to the line that was written", async () => {
+    const notes = await openNotes("kurz");
+    writeAt(notes, 4);
+    area().value = `kurz\n${LONG}`;
+    area().dispatchEvent(new InputEvent("input", { bubbles: true }));
+    flush();
+    const { length } = area().value;
+    area().setSelectionRange(length, length);
+    area().scrollTop = area().scrollHeight;
+    area().blur();
+    flush();
+    expect(face().children.length).toBeLessThan(500);
+    await expect.poll(() => face().children.length).toBe(1001);
+    const box = page.getByRole("checkbox", { name: "Aufgabe: Blatt 999" });
+    await expect.element(box).toBeInViewport();
+  });
+
   it("lead to their last line at once", async () => {
     const notes = await openNotes("kurz");
     writeInAnotherTab(LONG);
@@ -69,13 +102,6 @@ it("a box that is ticked stays the same one, as does the focus on it", async () 
   await expect.element(box).toBeChecked();
 });
 
-it("only one of the two faces is there for screen readers", async () => {
-  const notes = await openNotes("eins");
-  const texts = page.getByRole("textbox");
-  expect(texts.elements()).toHaveLength(1);
-  writeAt(notes, 0);
-  expect(texts.elements()).toEqual([area()]);
-});
 it("a press on any part of a box ticks that one, also above another task", async () => {
   await openNotes("- [ ] eins\n- [ ] zwei");
   const box = page.getByRole("checkbox").first().element();
@@ -84,3 +110,10 @@ it("a press on any part of a box ticks that one, also above another task", async
     expect(document.elementFromPoint(left + width / 2, y)).toBe(box);
 });
 
+it("only one of the two faces is there for screen readers", async () => {
+  const notes = await openNotes("eins");
+  const texts = page.getByRole("textbox");
+  expect(texts.elements()).toHaveLength(1);
+  writeAt(notes, 0);
+  expect(texts.elements()).toEqual([area()]);
+});

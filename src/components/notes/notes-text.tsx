@@ -24,6 +24,7 @@ import {
   showCaret,
   type Sight,
   sightOf,
+  type Written,
   writtenLine,
 } from "./caret";
 import { copiedText } from "./copied";
@@ -69,18 +70,26 @@ export function NotesText(props: { writer: Writer }) {
     () => ({ isWriting: isWriting(), top: scrolled() }),
     ({ isWriting, top }, before) => {
       if (!before) return;
+      awaited = undefined;
       if (isWriting) area.scrollTop = top;
       else {
         view.scrollTop = top;
-        keepLine();
+        const written = writtenLine(area);
+        if (written) keepLine(written);
       }
     },
   );
+  /** The line that was written, as long as it is not made yet, and where the view stood meanwhile */
+  let awaited: (Written & { top: number }) | undefined;
   /** Links take fewer rows here: the same `scrollTop` may be another line. */
-  function keepLine() {
-    const written = writtenLine(area);
-    const line = written && view.children[written.line];
-    if (!line) return;
+  function keepLine(written: Written) {
+    const line = view.children[written.line];
+    if (!line) {
+      view.scrollTop = view.scrollHeight;
+      awaited = { ...written, top: view.scrollTop };
+      return;
+    }
+    awaited = undefined;
     const row = parseFloat(getComputedStyle(view).lineHeight);
     const middle =
       line.getBoundingClientRect().top +
@@ -89,6 +98,10 @@ export function NotesText(props: { writer: Writer }) {
     if (Math.abs(middle - written.below) > row / 2)
       view.scrollTop += middle - written.below;
   }
+  createEffect(lines, () => {
+    // Whoever has scrolled since stays there.
+    if (awaited && view.scrollTop === awaited.top) keepLine(awaited);
+  });
 
   let sight: Sight | undefined;
   const { observe } = makeResizeObserver(() => {

@@ -37,27 +37,25 @@ export function createLines(isWriting: Accessor<boolean>) {
   const all = createMemo<Line[]>((before) =>
     before && isWriting() ? before : notes.lines(),
   );
-  const [count, setCount] = createSignal(PORTION);
-  const wasWritten = createMemo<boolean>((was) => was || isWriting());
+  /** How many more come next. Each time it is set, they do. */
+  const [more, setMore] = createSignal(PORTION, { equals: false });
   const lines = createMemo<Line[]>((before) =>
-    // Back from writing, the line that was written has to be there.
-    before && !isWriting() && wasWritten()
-      ? all()
-      : all().slice(0, Math.max(count(), before?.length ?? 0)),
+    all().slice(0, (before?.length ?? 0) + more()),
   );
   createEffect(
     () => lines().length < all().length && lines().length,
     (made) => {
       if (made === false) return;
-      const next = setTimeout(() => void setCount(made + PORTION));
+      const next = setTimeout(() => void setMore(PORTION));
       return () => clearTimeout(next);
     },
   );
   return {
     lines,
     makeAll() {
-      setCount(Infinity);
+      setMore(Infinity);
       flush();
+      setMore(PORTION);
     },
   };
 }
