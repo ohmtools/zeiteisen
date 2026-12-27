@@ -238,3 +238,26 @@ describe("the calendar", () => {
         ).toEqual(expected[label][language]);
   });
 });
+
+it("of two dates of a class that begin together the one that ends first is offered, as in its details", () => {
+  const [long, short] = [
+    ["10:00", "WE.001"],
+    ["09:30", "KA.5"],
+  ].map(([end, room]) => {
+    const { when } = lesson("X", {
+      days: ["2026-10-24"],
+      times: `08:00-${end}`,
+      room,
+    });
+    return when.rhythm === "I" ? when.dates : [];
+  });
+  for (const dates of [
+    [...long, ...short],
+    [...short, ...long],
+  ]) {
+    const x = lesson("X", { when: { rhythm: "I", dates } });
+    const plan = profile("Plan A", [timetable("Eigene", [x])]);
+    const offers = offersOf(plan, createDates(null, "2026-10-20"), () => []);
+    expect(offers[0].dates.map(({ room }) => room)).toEqual(["KA.5"]);
+  }
+});

@@ -5,6 +5,7 @@ import type { Entry } from "~/lib/model/profile";
 import { searched } from "~/lib/search";
 import { clockText, columnText, dateWithWeekday } from "~/lib/time/labels";
 import type { SayLate } from "~/lib/time/say";
+import { byTime } from "~/lib/time/when";
 import { subjectKey } from "./keys";
 import { type Category, type Cell, cellOf, treeOf } from "./tree";
 
@@ -100,9 +101,7 @@ export function lineOf({ when }: Lesson, say: SayLate) {
       rhythmInBlock(when.rhythm, say)?.long,
       when.room,
     );
-  const [first] = when.dates.toSorted(
-    (a, b) => a.day.localeCompare(b.day) || a.start - b.start,
-  );
+  const [first] = when.dates.toSorted(byTime);
   const count = when.dates.length;
   const start = `${dateWithWeekday(first.day, say)} ${clockText(first.start)}`;
   return joined(

@@ -5,7 +5,8 @@ import { spelled } from "~/lib/model/names";
 import type { Entry, Profile } from "~/lib/model/profile";
 import { clockText } from "~/lib/time/labels";
 import { columnOf } from "~/lib/time/weeks";
-import { byTime, type Dates } from "./dates";
+import { byTime } from "~/lib/time/when";
+import type { Dates } from "./dates";
 import { type ClassLink, type Label, labelOf, writtenLink } from "./link";
 import { hasName, isEveryDate, isOneDate, labelFor, namesDate } from "./means";
 

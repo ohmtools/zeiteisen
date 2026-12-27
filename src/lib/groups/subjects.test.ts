@@ -114,3 +114,25 @@ it("classes whose name is stored in one part and in two are one subject", () => 
   );
   expect(listed(treeOf(entries)[0], entries)).toHaveLength(1);
 });
+
+it("of two dates that begin together the line names the room of the one that ends first, as the details do", () => {
+  const room = (end: string, room: string) => {
+    const { when } = lesson("X", {
+      days: ["2026-10-24"],
+      times: `08:00-${end}`,
+      room,
+    });
+    return when.rhythm === "I" ? when.dates : [];
+  };
+  const [long, short] = [room("10:00", "WE.001"), room("09:30", "KA.5")];
+  const lines = [
+    [...long, ...short],
+    [...short, ...long],
+  ].map((dates) =>
+    lineOf(lesson("X", { when: { rhythm: "I", dates } }), sayTime.de),
+  );
+  expect(lines).toEqual([
+    "2 Termine ab Sa., 24.10. 08:00 · KA.5",
+    "2 Termine ab Sa., 24.10. 08:00 · KA.5",
+  ]);
+});

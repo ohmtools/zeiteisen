@@ -14,7 +14,8 @@ import type { Profile } from "~/lib/model/profile";
 import type { Language } from "~/lib/ohmtools/language";
 import { clockText, dateWithDay } from "~/lib/time/labels";
 import { columnOf } from "~/lib/time/weeks";
-import { byTime, type Dates } from "./dates";
+import { byTime } from "~/lib/time/when";
+import type { Dates } from "./dates";
 import { type Held, heldIn } from "./leads";
 import { labelOf, writtenLink } from "./link";
 import type { SayNotes } from "./say";
@@ -47,11 +48,13 @@ export interface Found {
 export const pickOf = (label: string, { day, start }: SingleDate) =>
   writtenLink({ days: [day], time: clockText(start), label });
 
-const uniqueByTime = (dates: SingleDate[]) => [
-  ...new Map(
-    dates.toSorted(byTime).map((date) => [`${date.day} ${date.start}`, date]),
-  ).values(),
-];
+const uniqueByTime = (dates: SingleDate[]) =>
+  dates
+    .toSorted(byTime)
+    .filter(
+      ({ day, start }, i, all) =>
+        day !== all[i - 1]?.day || start !== all[i - 1].start,
+    );
 
 /**
  * The classes of a profile that are on and have a date, by weekday, start and name.

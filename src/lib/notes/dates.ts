@@ -9,6 +9,7 @@ import {
 import type { Lesson, SingleDate } from "~/lib/model/lesson";
 import type { Semester } from "~/lib/model/semester";
 import { occurrencesIn, type Week, weekOf } from "~/lib/time/occurrences";
+import { byTime } from "~/lib/time/when";
 
 /** When classes are held. A weekly one on "other" has no date, so no link can lead to it. */
 export interface Dates {
@@ -17,9 +18,6 @@ export interface Dates {
   /** On any day, however far */
   on: (lesson: Lesson, day: Day) => SingleDate[];
 }
-
-export const byTime = (a: SingleDate, b: SingleDate) =>
-  a.day === b.day ? a.start - b.start : a.day < b.day ? -1 : 1;
 
 /** Keeps what it has computed: one for as long as semester and today stay the same. */
 export function createDates(semester: Semester | null, today: Day): Dates {

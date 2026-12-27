@@ -7,7 +7,8 @@ import type { SayLate } from "./say";
 
 // What only opened things say: not in the first load.
 
-const byTime = (one: SingleDate, other: SingleDate) =>
+/** Of dates that begin together the one that ends first */
+export const byTime = (one: SingleDate, other: SingleDate) =>
   one.day === other.day
     ? one.start - other.start || one.end - other.end
     : one.day < other.day
