@@ -512,3 +512,24 @@ it("a table with a sum that lists a module twice is asked about where its first 
   ];
   expect(modulesIn([...plan, sum]).isAsked).toBe(true);
 });
+
+it("the sum of the whole plan below that of the last semester is no sign of a missing row", () => {
+  const sum = (credits: string, ...words: [left: number, text: string][]) =>
+    [[140, "Summe"], ...words, [405, "8"], [442, credits]] as Line;
+  const semester = (number: string, first: number): Line[] => [
+    ...["Statik", "Optik"].map((name, i): Line => [
+      [40, number],
+      [80, String(first + i)],
+      [140, `${name}${number}`],
+      [405, "4"],
+      [442, "5"],
+    ]),
+    sum("10"),
+  ];
+  const [title, header] = tableOf("Studienverlaufsplan", [[40, "Sem."]], []);
+  const plan = [title, header, ...semester("1", 1), ...semester("2", 3)];
+  expect(modulesIn(plan).isAsked).toBe(false);
+  expect(modulesIn([...plan, sum("20", [168, "gesamt"])]).isAsked).toBe(false);
+  // The rows of a third semester were not read.
+  expect(modulesIn([...plan, sum("10")]).isAsked).toBe(true);
+});

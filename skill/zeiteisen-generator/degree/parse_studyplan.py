@@ -43,8 +43,9 @@ What it does (rules: instructions.md in this folder, step 1b):
      names under one identifier, in any two tables, are an issue: they can be
      two modules, and only the first is in the working file.
   4. Cross-checks every "Summe" line of the semester plan against the rows
-     above it, up to the last "Summe" line or a header in between (a
-     COMPLETENESS issue means a row was missed or misread).
+     above it, up to the last "Summe" line or a header in between; right below
+     another one it can be the sum of several semesters (a COMPLETENESS issue
+     means a row was missed or misread).
   5. Prints every module with its LP, and ISSUES; writes
      <outdir>/plan_<major>.json: {"source", "modules": [{"id", "name", "lp",
      "sws", "rows", "parent", "parts", "slot"}]}. A working file, not a
@@ -640,6 +641,7 @@ class Reader:
         self.carried = False  # whether the table runs on from the page before, until its first row is read
         self.ended = None  # the last table and the line that ended it
         self.starts = [0]  # the rows a "Summe" line can count from
+        self.summed = []  # those of every "Summe" line of the semester plan with rows above it
         self.sentence_x0 = None  # where a sentence that may go on starts
         self.unread_head = None  # a line that heads names, but is no header that was read
         self.asked_page = None  # the last page with an issue about a table that was not read
@@ -781,7 +783,10 @@ class Reader:
     def read_total(self, lp):
         rows = rows_of(self.parts)
         if lp is not None and self.table["timeline"] and not self.table["more_lp"]:
-            sums = [sum(r["lp"] or 0 for r in rows[s:]) for s in self.starts]
+            # below another "Summe" line it can be the sum of several semesters, never that of the last one again:
+            # then the rows of a semester were missed
+            several = [] if self.starts[0] < len(rows) else [s for starts in self.summed[:-1] for s in starts]
+            sums = [sum(r["lp"] or 0 for r in rows[s:] if in_plan(r)) for s in [*self.starts, *several]]
             got = min(sums, key=lambda v: abs(v - lp))
             if abs(got - lp) > 1e-9:
                 self.issues.append(
@@ -797,6 +802,8 @@ class Reader:
                     f"p.{self.page}: a table with a 'Summe' line was read as a catalogue, but lists {', '.join(twice)} "
                     f"more than once; if it is a semester plan, add up the LP of its semesters by hand"
                 )
+        if self.table["timeline"] and self.starts[0] < len(rows):
+            self.summed.append(self.starts)
         self.sums += 1
         self.starts = [len(rows)]
         self.start_block(cut=False)
