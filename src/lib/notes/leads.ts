@@ -1,14 +1,20 @@
 import type { Day } from "~/lib/days";
 import { writtenGroup } from "~/lib/model/groups";
 import { COLUMNS, type Lesson, type SingleDate } from "~/lib/model/lesson";
-import { spelled } from "~/lib/model/names";
+import { spelled as spelledName } from "~/lib/model/names";
 import type { Entry, Profile } from "~/lib/model/profile";
 import { clockText } from "~/lib/time/labels";
 import { columnOf } from "~/lib/time/weeks";
 import { byTime } from "~/lib/time/when";
 import type { Dates } from "./dates";
-import { type ClassLink, type Label, labelOf, writtenLink } from "./link";
-import { hasName, isEveryDate, isOneDate, labelFor, namesDate } from "./means";
+import {
+  type ClassLink,
+  type Label,
+  labelOf,
+  spelled,
+  writtenLink,
+} from "./link";
+import { isEveryDate, isOneDate, labelFor, namesDate } from "./means";
 
 /** A class where it stands in a profile */
 export interface Held extends Entry {
@@ -43,6 +49,28 @@ export const heldIn = ({ timetables }: Profile): Held[] =>
     entries.map((entry, place) => ({ ...entry, timetable: name, place })),
   );
 
+type Named = Map<string, { held: Held; at: number }[]>;
+const NAMED = new WeakMap<Profile, Named>();
+
+function byName(profile: Profile) {
+  let known = NAMED.get(profile);
+  if (!known) {
+    const all = heldIn(profile).map((held, at) => ({ held, at }));
+    known = Map.groupBy(all, ({ held }) => spelled(held.lesson.name));
+    NAMED.set(profile, known);
+  }
+  return known;
+}
+
+/** Those of a profile with the name that the link says, in their order: notes may hold hundreds of links. */
+export function heldNamed({ readings }: ClassLink, profile: Profile): Held[] {
+  const names = new Set(readings.map(({ name }) => spelled(name)));
+  return [...names]
+    .flatMap((name) => byName(profile).get(name) ?? [])
+    .sort((a, b) => a.at - b.at)
+    .map(({ held }) => held);
+}
+
 /** The dates of this class that the link names, whatever its label says */
 export function datesNamed(link: ClassLink, lesson: Lesson, dates: Dates) {
   const { days, since, until } = link;
@@ -75,7 +103,7 @@ function placeInWeek({ when }: Lesson) {
 }
 
 const eachOnce = (all: Instead[]) => [
-  ...new Map(all.map((one) => [spelled(one.link), one])).values(),
+  ...new Map(all.map((one) => [spelledName(one.link), one])).values(),
 ];
 
 /** The same class first, then all others with its name that day */
@@ -108,7 +136,7 @@ function onThatDay(link: ClassLink, classes: Held[], dates: Dates) {
 function onThoseDays(link: ClassLink, classes: Held[], dates: Dates) {
   const byLabel = Map.groupBy(
     classes.toSorted((a, b) => placeInWeek(a.lesson) - placeInWeek(b.lesson)),
-    ({ lesson }) => spelled(labelOf(lesson)),
+    ({ lesson }) => spelledName(labelOf(lesson)),
   );
   const written = (
     named: ClassLink,
@@ -136,10 +164,9 @@ function onThoseDays(link: ClassLink, classes: Held[], dates: Dates) {
       );
 }
 
+/** `open`, `all`: the classes of its name in the profile that is open, and in all */
 function gone(link: ClassLink, open: Held[], all: Held[], dates: Dates): Lead {
-  const sameName = open.filter(
-    ({ isOn, lesson }) => isOn && hasName(link, lesson),
-  );
+  const sameName = open.filter(({ isOn }) => isOn);
   if (isOneDate(link)) {
     const instead = onThatDay(link, sameName, dates);
     const [first] = instead;
@@ -175,7 +202,7 @@ export function leadOf(
       dates,
       today,
     );
-  const open = heldIn(shown);
+  const open = heldNamed(link, shown);
   const found = find(open, true);
   if (found)
     return {
@@ -188,7 +215,10 @@ export function leadOf(
 
   const others = profiles
     .filter(({ name }) => name !== shown.name)
-    .map((profile) => ({ profile: profile.name, classes: heldIn(profile) }));
+    .map((profile) => ({
+      profile: profile.name,
+      classes: heldNamed(link, profile),
+    }));
   for (const isOn of [true, false])
     for (const { profile, classes } of others) {
       const found = find(classes, isOn);

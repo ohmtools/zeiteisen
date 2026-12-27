@@ -15,9 +15,6 @@ export const isEveryDate = ({ days, since, until }: ClassLink) =>
 const sameGroup = (a: Lesson["group"], b: Lesson["group"]) =>
   (a && writtenGroup(a)) === (b && writtenGroup(b));
 
-export const hasName = ({ readings }: ClassLink, { name }: Label) =>
-  readings.some((label) => spelled(label.name) === spelled(name));
-
 /** What the label is read as for this class; a link to one date has to say all of its kinds and its group. */
 export const labelFor = (
   link: ClassLink,

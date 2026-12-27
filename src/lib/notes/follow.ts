@@ -2,14 +2,8 @@ import { type Lesson, sameLesson } from "~/lib/model/lesson";
 import type { Entry, Profile } from "~/lib/model/profile";
 import { clockText } from "~/lib/time/labels";
 import type { Dates } from "./dates";
-import { datesNamed, heldIn, leadsTo } from "./leads";
-import {
-  type ClassLink,
-  labelOf,
-  readLink,
-  spelled,
-  writtenLink,
-} from "./link";
+import { datesNamed, heldNamed, leadsTo } from "./leads";
+import { type ClassLink, labelOf, readLink, writtenLink } from "./link";
 import { labelFor } from "./means";
 import { type ClassPiece, linesOf } from "./read";
 
@@ -110,30 +104,25 @@ function linkAfter(link: ClassLink, changes: Became[], dates: Dates) {
 }
 
 /** Whether a link leads anywhere, on or off */
-function leadingIn(profiles: Profile[], dates: Dates) {
-  const byName = Map.groupBy(profiles.flatMap(heldIn), ({ lesson }) =>
-    spelled(lesson.name),
+const leadsIn = (link: ClassLink, profiles: Profile[], dates: Dates) =>
+  profiles.some((profile) =>
+    heldNamed(link, profile).some(({ lesson }) => leadsTo(link, lesson, dates)),
   );
-  return (link: ClassLink) =>
-    link.readings.some(({ name }) =>
-      byName
-        .get(spelled(name))
-        ?.some(({ lesson }) => leadsTo(link, lesson, dates)),
-    );
-}
 
 /** Links go along with a class that changed, and those that lead nowhere now are counted. */
 export function follow(text: string, change: Change, dates: Dates): Followed {
   const changes = changesIn(change);
-  const didLead = leadingIn(change.before, dates);
-  const leads = leadingIn(change.after, dates);
   let moved = 0;
   let lost = 0;
   const after = ({ link }: ClassPiece, written: string) => {
     const next = linkAfter(link, changes, dates);
     if (next !== undefined) moved++;
     const now = next === undefined ? link : readLink(next.slice(2, -1))!;
-    if (didLead(link) && !leads(now)) lost++;
+    if (
+      leadsIn(link, change.before, dates) &&
+      !leadsIn(now, change.after, dates)
+    )
+      lost++;
     return next ?? written;
   };
   const lines = linesOf(text).map(({ text, pieces }) => {

@@ -94,3 +94,39 @@ it("a class that can take a link's place is offered once, however its umlauts ar
     expect(lead.kind === "gone" && lead.instead, text).toHaveLength(1);
   }
 });
+
+it("a link is looked for among the classes of its name, not among all of every profile", () => {
+  const [PROFILES, CLASSES, LINKS] = [12, 100, 300];
+  let asked = 0;
+  const counted = (name: string) =>
+    Object.defineProperty(lesson(name), "name", {
+      enumerable: true,
+      get: () => {
+        asked++;
+        return name;
+      },
+    });
+  const profiles = Array.from({ length: PROFILES }, (_, p) =>
+    profile(`Plan ${p}`, [
+      timetable(
+        "Eigene",
+        Array.from({ length: CLASSES }, (_, i) => counted(`F${p}X${i}`)),
+      ),
+    ]),
+  );
+  const text = Array.from(
+    { length: LINKS },
+    (_, i) => `@[2025-10-${10 + (i % 20)} 10:00 ALT${i} Ue 2.1]`,
+  ).join("\n");
+  const today = "2026-10-25";
+  const dates = createDates(SEMESTER, today);
+  asked = 0;
+  for (const { pieces } of linesOf(text))
+    for (const piece of pieces)
+      if (piece.kind === "class")
+        expect(
+          leadOf(piece.link, profiles[0], profiles, dates, today).kind,
+        ).toBe("gone");
+  // A few looks at each class, however many links there are
+  expect(asked).toBeLessThan(20 * PROFILES * CLASSES);
+});

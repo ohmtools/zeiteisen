@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 
 import { lesson } from "~/lib/model/testing";
 import { minutesOf } from "~/lib/time/testing";
-import { hasName, labelFor, namesDayOf } from "./means";
+import { labelFor, namesDayOf } from "./means";
 import { classLinksIn, linesOf } from "./read";
 
 const isNamed = (link: string, day: string, clock: string) =>
@@ -29,7 +29,6 @@ it.each([
 ])("a link in %s means its class in %s", (typed, stored) => {
   const [link] = classLinksIn(linesOf(`@[ÜT Ue 2.1]`.normalize(typed)));
   const named = lesson("Üt".normalize(stored), { kinds: ["Ue"], group: "2.1" });
-  expect(hasName(link, named)).toBe(true);
   expect(labelFor(link, named)).toBeDefined();
   expect(link.label).toBe("ÜT Ue 2.1".normalize(typed));
 });
