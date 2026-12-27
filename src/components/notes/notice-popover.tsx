@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { flush, For, Show, untrack } from "solid-js";
 
 import type { PopupProps } from "~/components/late-popup";
+import { focusInGroups } from "~/components/groups/spots";
 import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import { Button } from "~/components/ui/button";
 import { edited } from "~/lib/notes/insert";
@@ -22,7 +23,7 @@ const text = textsOf({ ...notes, ...common });
 export function NoticePopover(props: PopupProps<"notesNotice">) {
   const { open, profiles } = useApp();
   const { notes, picks } = useLater();
-  const { line, piece, at, anchor } = props.popup;
+  const { text: before, piece, at, anchor } = props.popup;
   const { link, from, to } = piece;
   const view = anchor.closest<HTMLElement>("[role=textbox]")!;
   const lead = untrack(() => notes.leadOf(link)) as Exclude<
@@ -33,7 +34,7 @@ export function NoticePopover(props: PopupProps<"notesNotice">) {
 
   /** The focus goes to the link that stands there then, else to the notes. */
   const answer = (act: () => void) => () => {
-    const place = notes.placeOf(line, at.line);
+    const place = notes.lineNow(before, at.line);
     act();
     closePopup(open, () => {
       const answered =
@@ -43,15 +44,17 @@ export function NoticePopover(props: PopupProps<"notesNotice">) {
   };
   const replaceBy = (next: string) =>
     answer(() =>
-      notes.changeLine(at.line, line, (now) =>
+      notes.changeLine(before, at.line, (now) =>
         edited(now, { from, to, text: next }),
       ),
     );
 
   const showInGroups = ({ held }: Extract<Lead, { kind: "off" }>) => {
-    open.hide();
-    flush();
-    picks.show({ timetable: held.timetable, group: held.lesson.group });
+    closePopup(open, () => {
+      picks.show({ timetable: held.timetable, group: held.lesson.group });
+      flush();
+      focusInGroups();
+    });
   };
   return (
     <PopupPopover

@@ -411,6 +411,22 @@ test.describe("links to a class", () => {
     await notes.expectStored(CLASS);
   });
 
+  test("to a class that is switched off lead the keyboard into the groups, not to the edge that sets their width", async ({
+    app,
+    notes,
+    page,
+  }) => {
+    await notes.open(CLASS, { profiles: [plan(SUBJECTS, [1])] });
+    await notes.chip("MA3 Ue 2.1 Di 27.10.").press("Enter");
+    const show = app.button("In der Gruppenwahl zeigen");
+    await expect(show).toBeFocused();
+    await show.press("Enter");
+    const panel = page.getByRole("region", { name: "Gruppen" });
+    await expect(panel).toBeVisible();
+    await expect(panel.locator(":focus")).toHaveCount(1);
+    await expect(panel.getByRole("separator")).not.toBeFocused();
+  });
+
   test("to a class of another profile lead there", async ({
     app,
     notes,
