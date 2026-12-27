@@ -57,3 +57,11 @@ it("an update keeps what is remembered of a group, unless one of its classes is 
     true,
   ]);
 });
+
+it("an update that only stores an umlaut in two parts leaves a class off", () => {
+  const off = timetable("T", [], {
+    entries: [{ lesson: lesson("Übung"), isOn: false }],
+  });
+  const now = lesson("Übung".normalize("NFD"));
+  expect(updated(off, [now]).entries).toEqual([{ lesson: now, isOn: false }]);
+});

@@ -5,6 +5,7 @@ import {
   storedLesson,
   type Weekly,
 } from "./model/lesson";
+import { composed } from "./model/names";
 import type { SayModel } from "./model/naming";
 import { columnText, timesText } from "./time/labels";
 import type { SayLate } from "./time/say";
@@ -24,9 +25,12 @@ interface Differences {
   removed: Lesson[];
 }
 
-/** All that a lesson says. An empty note is none. */
+/** All that a lesson says, however its umlauts are stored. An empty note is none. */
 const contentOf = ({ note, ...lesson }: Lesson) =>
-  JSON.stringify(storedLesson(note ? { ...lesson, note } : lesson));
+  composed(JSON.stringify(storedLesson(note ? { ...lesson, note } : lesson)));
+
+const datesIn = (lesson: Lesson) =>
+  composed(JSON.stringify(storedLesson(lesson).repeat));
 
 /**
  * Where each lesson of the new version stood in the old one, `undefined` if it is new. Of several that
@@ -51,7 +55,7 @@ export const titleOf = ({ name, kinds, group }: Lesson) =>
 function singles(lessons: Lesson[]) {
   const all = new Map<string, Lesson | undefined>();
   for (const lesson of lessons) {
-    const title = titleOf(lesson);
+    const title = composed(titleOf(lesson));
     all.set(title, all.has(title) ? undefined : lesson);
   }
   return all;
@@ -92,7 +96,7 @@ export function linesOf({ before, after }: Change, say: SayDifferences) {
     to: string,
     key: Parameters<SayModel>[0] = "changedFromTo",
   ) => {
-    if (from !== to)
+    if (composed(from) !== composed(to))
       lines.push(say.model(key, { from: from || "–", to: to || "–" }));
   };
   const rhythmOf = ({ rhythm }: Weekly | Dated) => rhythmName(rhythm, say.time);
@@ -104,14 +108,10 @@ export function linesOf({ before, after }: Change, say: SayDifferences) {
     compare(timesText(old), timesText(now));
     compare(old.room, now.room, "changedRoom");
     compare(old.lecturer, now.lecturer, "changedLecturer");
-  } else if (
-    old.rhythm === now.rhythm &&
-    JSON.stringify(storedLesson(before).repeat) !==
-      JSON.stringify(storedLesson(after).repeat)
-  )
+  } else if (old.rhythm === now.rhythm && datesIn(before) !== datesIn(after))
     lines.push(say.model("changedDates"));
 
-  if ((before.note ?? "") !== (after.note ?? ""))
+  if (composed(before.note ?? "") !== composed(after.note ?? ""))
     lines.push(say.model("changedNote"));
   if (before.isOnDemand !== after.isOnDemand)
     lines.push(say.model("changedOnDemand"));

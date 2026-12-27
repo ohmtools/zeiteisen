@@ -4,7 +4,7 @@ import { reference } from "../../test/reference";
 import { differencesOf, linesOf, titleOf } from "./differences";
 import type { Lesson } from "./model/lesson";
 import { sayModel, sayTime } from "./testing";
-import { lessonsIn } from "./model/testing";
+import { lesson, lessonsIn } from "./model/testing";
 
 interface Expected {
   same: number;
@@ -46,5 +46,44 @@ describe("differencesOf", () => {
         en: linesOf(change, { model: sayModel.en, time: sayTime.en }),
       })),
     }).toEqual(expected);
+  });
+});
+
+describe("umlauts that the new version stores in two parts", () => {
+  const say = { model: sayModel.de, time: sayTime.de };
+  const texts = {
+    room: "Hörsaal",
+    lecturer: "Müller",
+    note: "für alle",
+    degreeProgram: "B-ÜT",
+  };
+  const inTwo = Object.fromEntries(
+    Object.entries(texts).map(([key, text]) => [key, text.normalize("NFD")]),
+  );
+  const before = lesson("Übung", texts);
+  const name = "Übung".normalize("NFD");
+
+  it("are no change", () =>
+    expect(differencesOf([before], [lesson(name, inTwo)])).toEqual({
+      same: 1,
+      added: [],
+      changed: [],
+      removed: [],
+    }));
+
+  it("are not named beside a real one", () => {
+    const after = lesson(name, { ...inTwo, times: "10:00-11:30" });
+    const { added, changed, removed } = differencesOf([before], [after]);
+    expect([added, removed]).toEqual([[], []]);
+    expect(changed.flatMap((change) => linesOf(change, say))).toHaveLength(1);
+  });
+
+  it("are not named as other dates", () => {
+    const days = ["2026-10-24"];
+    const [old, now] = [
+      lesson("Übung", { ...texts, days }),
+      lesson(name, { ...inTwo, days, isOnDemand: true }),
+    ];
+    expect(linesOf({ before: old, after: now }, say)).toHaveLength(1);
   });
 });
