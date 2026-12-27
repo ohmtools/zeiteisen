@@ -6,7 +6,7 @@ import type { Entry, Profile } from "~/lib/model/profile";
 import { clockText } from "~/lib/time/labels";
 import { columnOf } from "~/lib/time/weeks";
 import { byTime } from "~/lib/time/when";
-import type { Dates } from "./dates";
+import type { Dates, LecturePeriod } from "./dates";
 import {
   type ClassLink,
   type Label,
@@ -14,7 +14,13 @@ import {
   spelled,
   writtenLink,
 } from "./link";
-import { isEveryDate, isOneDate, labelFor, namesDate } from "./means";
+import {
+  isEveryDate,
+  isOneDate,
+  isOutside,
+  labelFor,
+  namesDate,
+} from "./means";
 
 /** A class where it stands in a profile */
 export interface Held extends Entry {
@@ -35,6 +41,8 @@ export type Lead =
   | { kind: "found"; held: Held; date: SingleDate; label: Label }
   | { kind: "off"; held: Held; date: SingleDate }
   | { kind: "elsewhere"; profile: string; held: Held; date: SingleDate }
+  /** Nothing is known of its days, as after a change of the semester: it need not be deleted. */
+  | { kind: "outside"; period: LecturePeriod }
   | {
       kind: "gone";
       /** At another time that day, not held that day, no date that fits, no such class */
@@ -165,7 +173,12 @@ function onThoseDays(link: ClassLink, classes: Held[], dates: Dates) {
 }
 
 /** `open`, `all`: the classes of its name in the profile that is open, and in all */
-function gone(link: ClassLink, open: Held[], all: Held[], dates: Dates): Lead {
+function gone(
+  link: ClassLink,
+  open: Held[],
+  all: Held[],
+  dates: Dates,
+): Extract<Lead, { kind: "gone" }> {
   const sameName = open.filter(({ isOn }) => isOn);
   if (isOneDate(link)) {
     const instead = onThatDay(link, sameName, dates);
@@ -224,10 +237,14 @@ export function leadOf(
       const found = find(classes, isOn);
       if (found) return { kind: "elsewhere", profile, ...found };
     }
-  return gone(
+  const lost = gone(
     link,
     open,
     [...open, ...others.flatMap(({ classes }) => classes)],
     dates,
   );
+  const { period } = dates;
+  return period && !lost.instead.length && isOutside(link, period)
+    ? { kind: "outside", period }
+    : lost;
 }

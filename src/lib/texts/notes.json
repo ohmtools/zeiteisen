@@ -211,6 +211,14 @@
     "de": "Am {{ date }} ist „{{ label }}“ um {{ time }} statt {{ old }}.",
     "en": "On {{ date }}, “{{ label }}” is at {{ time }} instead of {{ old }}."
   },
+  "outsideTitle": {
+    "de": "Außerhalb der Vorlesungszeit",
+    "en": "Outside the lecture period"
+  },
+  "outsideText": {
+    "de": "Die aktuelle Vorlesungszeit geht vom {{ from }} bis {{ to }}",
+    "en": "The current lecture period is from {{ from }} to {{ to }}."
+  },
   "noDateFitsTitle": {
     "de": "Kein passender Termin",
     "en": "No matching date"

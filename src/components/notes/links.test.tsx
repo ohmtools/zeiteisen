@@ -147,6 +147,26 @@ it("the answer to a link that leads nowhere counts, too, if another tab wrote ab
   await expect.poll(stored).toBe("oben\nBlatt XYZ SU, Do 22.10. 08:00");
 });
 
+it("a link to a day of another semester is quiet, not red, and says how far this one goes", async () => {
+  await openNotes("@[2025-10-23 08:00 XYZ SU] und @[2026-10-22 08:00 XYZ SU]");
+  const [old, gone] = button(/^XYZ/).elements();
+  const colourOf = (chip: Element) => getComputedStyle(chip).color;
+  expect(colourOf(old)).not.toBe(colourOf(gone));
+  await button(/^XYZ/).first().click();
+  const said = page.getByRole("dialog", {
+    name: "Außerhalb der Vorlesungszeit",
+  });
+  await expect
+    .element(
+      said.getByText("Die aktuelle Vorlesungszeit geht vom 1.10. bis 22.1."),
+    )
+    .toBeVisible();
+  await said.getByRole("button", { name: "Als Text behalten" }).click();
+  await expect
+    .poll(stored)
+    .toBe("XYZ SU, Do 23.10. 08:00 und @[2026-10-22 08:00 XYZ SU]");
+});
+
 it("the answer counts for the link that was pressed, also where another line says the same", async () => {
   const same = "Blatt @[2026-10-22 08:00 XYZ SU]";
   const lines = ["# Mo", same, "# Di", same];

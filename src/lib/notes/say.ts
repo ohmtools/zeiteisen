@@ -99,6 +99,11 @@ export function noticeOf(
       label,
       profile: lead.profile,
     });
+  if (lead.kind === "outside")
+    return said("outsideTitle", "outsideText", {
+      from: dateText(lead.period.lectureStart, say.time),
+      to: dateText(lead.period.lectureEnd, say.time),
+    });
   if (lead.why === "noDateFits")
     return said("noDateFitsTitle", "noDateFitsText");
   if (lead.why === "noClass")

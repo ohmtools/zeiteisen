@@ -2,6 +2,7 @@ import type { Day } from "~/lib/days";
 import { writtenGroup } from "~/lib/model/groups";
 import type { Lesson } from "~/lib/model/lesson";
 import { clockText } from "~/lib/time/labels";
+import type { LecturePeriod } from "./dates";
 import { type ClassLink, type Label, spelled } from "./link";
 
 // [format] Which class and which of its dates a link means
@@ -11,6 +12,22 @@ export const isOneDate = ({ days, since, until, time }: ClassLink) =>
 
 export const isEveryDate = ({ days, since, until }: ClassLink) =>
   !days.length && !since && !until;
+
+/** Whether all days it names lie before or after the lecture period */
+export function isOutside(
+  link: ClassLink,
+  { lectureStart, lectureEnd }: LecturePeriod,
+) {
+  if (isEveryDate(link)) return false;
+  const { days, since, until } = link;
+  const isBefore = !!until && until < lectureStart;
+  const isAfter = !!since && since > lectureEnd;
+  const isSpan = since && until && since <= until;
+  return (
+    days.every((day) => day < lectureStart || day > lectureEnd) &&
+    (isSpan ? isBefore || isAfter : (!until || isBefore) && (!since || isAfter))
+  );
+}
 
 const sameGroup = (a: Lesson["group"], b: Lesson["group"]) =>
   (a && writtenGroup(a)) === (b && writtenGroup(b));

@@ -17,9 +17,11 @@ import type { Spot } from "./pressed";
 
 const text = textsOf(notes);
 
+const QUIET = "border-dashed border-muted-foreground/50 text-muted-foreground";
 const LOOKS = {
-  off: "border-dashed border-muted-foreground/50 text-muted-foreground",
-  elsewhere: "border-dashed border-muted-foreground/50 text-muted-foreground",
+  off: QUIET,
+  elsewhere: QUIET,
+  outside: QUIET,
   gone: "border-dashed border-red bg-red/4 text-destructive",
 };
 

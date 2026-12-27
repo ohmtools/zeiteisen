@@ -11,8 +11,12 @@ import type { Semester } from "~/lib/model/semester";
 import { occurrencesIn, type Week, weekOf } from "~/lib/time/occurrences";
 import { byTime } from "~/lib/time/when";
 
+export type LecturePeriod = Pick<Semester, "lectureStart" | "lectureEnd">;
+
 /** When classes are held. A weekly one on "other" has no date, so no link can lead to it. */
 export interface Dates {
+  /** None without the dates of a semester */
+  period?: LecturePeriod;
   /** By day and start: of the lecture period, without one from 8 weeks ago to 26 ahead; listed ones all */
   of: (lesson: Lesson) => SingleDate[];
   /** On any day, however far */
@@ -55,6 +59,7 @@ export function createDates(semester: Semester | null, today: Day): Dates {
       ? lesson.when.dates.filter(({ day }) => isUsableDay(day)).toSorted(byTime)
       : mondaysOfRange().flatMap((monday) => inWeek(lesson, monday));
   return {
+    period: semester ?? undefined,
     of: (lesson) => {
       const dates = known.get(lesson) ?? find(lesson);
       known.set(lesson, dates);
