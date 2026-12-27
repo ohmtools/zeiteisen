@@ -27,7 +27,7 @@ function readClass(...lines: string[]) {
       "-c",
       `import json, sys, parse
 asked = []
-_, _, lecturers, room, on_demand, _ = parse.parse_box(sys.argv[1:], asked, "here")
+_, _, lecturers, room, on_demand, _ = parse.parse_box(parse.joined_wraps(sys.argv[1:]), asked, "here")
 print(json.dumps([lecturers, room, on_demand, len(asked) > 0]))`,
       ...lines,
     ],
@@ -51,4 +51,29 @@ it("a comma at the end of a line between two lecturers stays one comma", () => {
   expect(
     readClass("MOD1:SU", "Muster Max,", "Beispiel Erika", "XY.123"),
   ).toEqual(both);
+});
+
+it("a class on demand is one however “bei Bedarf” begins, and that is no lecturer", () => {
+  const onDemand = { ...READ, isOnDemand: true, lecturers: "Muster Max" };
+  for (const words of [
+    "#bei Bedarf",
+    "bei Bedarf",
+    "Bei Bedarf",
+    "# bei Bedarf",
+  ])
+    expect(readClass("MOD1:SU", "Muster Max", "XY.123", words)).toEqual(
+      onDemand,
+    );
+});
+
+it("a class is on demand where “bei Bedarf” goes on in the next line, too", () => {
+  const onDemand = { ...READ, isOnDemand: true, lecturers: "Muster Max" };
+  for (const words of [
+    ["#bei", "Bedarf"],
+    ["Bei", "Bedarf"],
+    ["#", "bei Bedarf"],
+  ])
+    expect(readClass("MOD1:SU", "Muster Max", "XY.123", ...words)).toEqual(
+      onDemand,
+    );
 });

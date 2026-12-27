@@ -264,9 +264,9 @@ intent (see "Layouts differ" above).
      name, it is an issue.
    - Remove room codes and `#bei Bedarf` tags from the `professor` string.
 
-7. `onDemand`: `true` if the cell contains `#bei Bedarf` or `bei Bedarf`
-   (or an equivalent on-demand marker explained in the legend), otherwise
-   `false`.
+7. `onDemand`: `true` if the cell contains `#bei Bedarf` or `bei Bedarf`, in any
+   case (`Bei Bedarf`) and also with a space after the `#` (or an equivalent
+   on-demand marker explained in the legend), otherwise `false`.
 
 8. `note`:
    - All bracketed hints in the cell joined by `"; "` without the outer

@@ -170,6 +170,9 @@ deciding when to ask).
 
 ## 10. Change log
 
+- `parse.py` finds `bei Bedarf` in any case and with a space after its `#`. `Bei
+  Bedarf` made a regular class with an instructor of that name.
+
 - `parse.py`: a comma or semicolon at the end of an instructor's line is not
   doubled by the one that joins the lines.
 

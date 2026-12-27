@@ -111,6 +111,7 @@ PRINTED_DATE = re.compile(
 BROKEN_OFF = re.compile(r"\w[-\u2010\u2011\u00ad]$")
 # "INFO " where this script writes it, not in the cell text a message quotes
 DECIDED = re.compile(r"(?:(?:\w+ )?box@\S+: )?INFO ")
+ON_DEMAND = re.compile(r"(?:#\s*)?\bbei\s+Bedarf", re.I)
 # characters a file name cannot hold (SKILL.md, "File names")
 FORBIDDEN_NAME = re.compile(r'[<>:"/\\|?*\x00-\x1f\x7f]+')
 # A bracket hint with a trailing programme code (another timetable), e.g. "MOD:SU XYZ4".
@@ -391,11 +392,12 @@ def joined_wraps(line_texts):
     its line: the lines are read one by one below."""
     out = []
     for ln in line_texts:
-        if out and (
-            out[-1].count("[") > out[-1].count("]")
-            or (re.search(r"(^|\s)#?bei$", out[-1].rstrip()) and ln.lstrip().startswith("Bedarf"))
+        before = out[-1].rstrip() if out else ""
+        joined = f"{before} {ln.lstrip()}"
+        if before.count("[") > before.count("]") or any(
+            m.start() < len(before) < m.end() for m in ON_DEMAND.finditer(joined)
         ):
-            out[-1] = out[-1].rstrip() + " " + ln.lstrip()
+            out[-1] = joined
         else:
             out.append(ln)
     return out
@@ -426,7 +428,7 @@ def split_at_titles(line_texts, title):
 def parse_box(line_texts, issues, where, prefixes=PREFIXES, kinds=KINDS, room=ROOM):
     """line_texts: text-layer lines of one class, top to bottom."""
     full = " ".join(line_texts)
-    on_demand = "bei Bedarf" in full
+    on_demand = bool(ON_DEMAND.search(full))
     brackets = [b.strip() for b in re.findall(r"\[([^\]]*)\]", full)]
     rooms = room.findall(full)
     if len(rooms) != 1:
@@ -440,7 +442,7 @@ def parse_box(line_texts, issues, where, prefixes=PREFIXES, kinds=KINDS, room=RO
     rtype, title, profs, above = "A", None, [], 0
     for i, ln in enumerate(line_texts):
         t = re.sub(r"\[[^\]]*\]", " ", ln)
-        t = t.replace("#bei Bedarf", " ").replace("bei Bedarf", " ")
+        t = ON_DEMAND.sub(" ", t)
         t = room.sub(" ", t)
         toks = t.split()
         if title is None and i == 0 and toks and toks[0] in prefixes:
