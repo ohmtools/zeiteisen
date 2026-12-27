@@ -35,10 +35,11 @@ export const labelFor = (
 
 /** Whether a class at this time on this day is one of its dates */
 export function namesDate(
-  { days, since, until, time }: ClassLink,
+  link: ClassLink,
   { day, start }: { day: Day; start: number },
 ) {
-  if (!days.length && !since && !until) return true;
+  if (isEveryDate(link)) return true;
+  const { days, since, until, time } = link;
   const clock = clockText(start);
   if (days.includes(day)) return !time || time === clock;
   // The time counts on the first and the last day of a span alone.
