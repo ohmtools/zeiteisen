@@ -447,6 +447,29 @@ test.describe("an app that cannot start", () => {
     expect(await app.stored("tt.profiles.v1")).toContain("Plan A");
   });
 
+  test("tells a screen reader, too, that it starts anew after a deletion", async ({
+    app,
+    page,
+  }) => {
+    await breakApp(page);
+    await app.open({ ...PLAN, notes: "Blatt 3" });
+    await app.button("Daten löschen…").click();
+    await page.getByRole("checkbox", { name: "Notizen" }).click();
+    // While a page is awaited only the page itself can tell.
+    await page.evaluate(() => {
+      new MutationObserver(() => {
+        for (const said of document.querySelectorAll("[role=alert]"))
+          if (!said.closest("[inert]")) sessionStorage.heard = said.textContent;
+      }).observe(document, { subtree: true, childList: true });
+    });
+    const loaded = page.waitForEvent("load");
+    await app.button("Löschen").click();
+    await loaded;
+    expect(await page.evaluate(() => sessionStorage.heard as string)).toBe(
+      "Die App startet neu…",
+    );
+  });
+
   test("saves a backup also where the stand-in for `Temporal` is what does not come", async ({
     app,
     page,
