@@ -145,6 +145,10 @@
     "de": "Eigene Studiengänge entfernt; es gelten wieder die des Katalogs.",
     "en": "Own degree programs removed; the catalog's apply again."
   },
+  "degreeProgramsRemovedIgnored": {
+    "de": "Eigene Studiengänge entfernt.",
+    "en": "Own degree programs removed."
+  },
   "degreeProgramNamesTitle": {
     "de": "Namen deiner Studiengänge",
     "en": "Names of your degree programs"
@@ -353,6 +357,14 @@
     "de": "Dein Browser hat das Löschen abgelehnt.",
     "en": "Your browser refused to delete the data."
   },
+  "deleteNoServer": {
+    "de": "Der Server der App antwortet nicht: Ohne die Offline-App-Dateien würde sie nicht mehr starten. Es wurde nichts gelöscht.",
+    "en": "The app's server does not answer: without the offline app files the app would not start any more. Nothing was deleted."
+  },
+  "startsAnew": {
+    "de": "Die App startet neu…",
+    "en": "The app starts again…"
+  },
   "importTitle": {
     "de": "Profil importieren",
     "en": "Import profile"
@@ -410,6 +422,10 @@
   "importMissing": {
     "de": "Stundenplandatei fehlt",
     "en": "Timetable file missing"
+  },
+  "importMore": {
+    "de": "… und {{ count }} weitere",
+    "en": "… and {{ count }} more"
   },
   "importMissingHint": {
     "de": "Lass dir die fehlenden Dateien von der Person schicken, die dir den Link gegeben hat. Sie lädt sie über den Button neben dem Namen des Stundenplans herunter.",

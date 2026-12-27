@@ -166,3 +166,17 @@ test("the way back out of the app is one step, not one more for the link", async
   await page.goBack();
   await expect(page).toHaveURL("about:blank");
 });
+
+test("a link made to do harm, that names thousands of timetables, does not stop the app", async ({
+  app,
+  page,
+}) => {
+  await app.open({ profiles: [profile("Plan A", [BEI3])] });
+  await expect(app.button(/^Plan A/)).toBeVisible();
+  await page.evaluate(() => {
+    const names = Array.from({ length: 3000 }, (_, i) => `t=none${i}`);
+    location.hash = `v=1&${names.join("&")}`;
+  });
+  // Whether it asks or refuses: it answers.
+  await expect(app.dialog.or(app.toasts.getByRole("listitem"))).toBeVisible();
+});

@@ -28,6 +28,9 @@ const SOURCES = {
   missing: { icon: CircleAlert, text: "importMissing" },
 } as const;
 
+/** More than any link of the app names. One made to do harm may name thousands, which would stop the browser. */
+const MOST_ROWS = 200;
+
 const textOf = ({ source, found }: Row) =>
   text(SOURCES[source].text, { name: found?.name ?? "" });
 
@@ -89,7 +92,7 @@ export function ReviewFields(props: {
           </TipButton>
         </div>
         <ul class="flex flex-col divide-y rounded-lg border">
-          <For each={review.rows()} keyed={false}>
+          <For each={review.rows().slice(0, MOST_ROWS)} keyed={false}>
             {(row, place) => (
               <li>
                 <label class="flex items-start gap-3 px-3 py-2.5 text-sm">
@@ -117,6 +120,11 @@ export function ReviewFields(props: {
               </li>
             )}
           </For>
+          <Show when={review.rows().length > MOST_ROWS}>
+            <li class="px-3 py-2.5 text-sm text-muted-foreground">
+              {text("importMore", { count: review.rows().length - MOST_ROWS })}
+            </li>
+          </Show>
         </ul>
         <Show when={review.isMissing()}>
           <p class="text-xs text-muted-foreground">
