@@ -399,3 +399,39 @@ it("own dates can be brought back from the catalog's", async () => {
     true,
   );
 });
+
+it("own locations, dates and degree programs can be brought back also where the browser refuses to store that they are gone", async () => {
+  createServer({ "dates.json": SEMESTER });
+  const own = { ...SEMESTER, lectureEnd: "2027-02-05" };
+  const app = renderApp(
+    {
+      mode: "freeze",
+      semester: own,
+      texts: {
+        [LOCATIONS.key]: LOCATIONS.write([]),
+        [SOURCES.key]: SOURCES.write({ dates: null, datesManual: true }),
+        ...programs("B-X", "B-Y"),
+      },
+    },
+    Settings,
+  );
+  const { catalog, ownFiles } = app.later()!;
+  const undo = async () => {
+    await button("Rückgängig").click();
+    await expect.element(button("Rückgängig")).not.toBeInTheDocument();
+  };
+  app.open.settings.show("ownFiles");
+  const refusal = refuse();
+  onTestFinished(() => void refusal.mockRestore());
+  await button(/^Katalog-Standorte verwenden/).click();
+  expect(ownFiles.locations()).toBeNull();
+  await undo();
+  expect(ownFiles.locations()).toEqual([]);
+  await button(/^Katalog-Termine verwenden/).click();
+  await undo();
+  expect(catalog.sources().datesManual).toBe(true);
+  app.open.show({ kind: "ownDegreePrograms" });
+  await button("B-X entfernen").click();
+  await undo();
+  expect(ownFiles.degreePrograms()).toHaveLength(2);
+});

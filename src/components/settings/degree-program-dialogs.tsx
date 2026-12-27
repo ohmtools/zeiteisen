@@ -24,7 +24,7 @@ import model from "~/lib/texts/model.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
-import { OFFERED_FOR, undoAction } from "~/state/undo";
+import { sayUndoable } from "~/state/undo";
 
 const text = textsOf({ ...data, ...common });
 const sayModel = textsOf(model);
@@ -133,10 +133,9 @@ export function OwnDegreeProgramsDialog(
   });
   const take = (gone: DegreeProgram[], title: string) => {
     const before = ownFiles.degreePrograms();
-    if (!ownFiles.removeDegreePrograms(gone)) return;
-    toast.success(title, {
-      duration: OFFERED_FOR,
-      action: undoAction(() => ownFiles.returnDegreePrograms(gone, before)),
+    sayUndoable(title, {
+      isStored: ownFiles.removeDegreePrograms(gone),
+      undo: () => ownFiles.returnDegreePrograms(gone, before),
     });
   };
   const removeAll = () => {

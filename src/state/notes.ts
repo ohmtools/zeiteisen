@@ -39,7 +39,7 @@ import type { Open } from "./open";
 import type { Plan } from "./plan";
 import type { Profiles } from "./profiles";
 import type { Stored } from "./stored";
-import { OFFERED_FOR, undoAction } from "./undo";
+import { OFFERED_FOR, sayUndoable, undoAction } from "./undo";
 
 const text = textsOf(notes);
 
@@ -97,15 +97,14 @@ export function createNotes(app: Shared) {
 
   const change = (next: (now: string) => string) => stored.change(next);
   /** Offers to go back to the text as it was, unless it has changed since. */
-  const undo = (before: string, after: string) =>
-    undoAction(() => {
-      let isSame = false;
-      change((now) => {
-        isSame = now === after;
-        return isSame ? before : now;
-      });
-      return isSame;
+  const undo = (before: string, after: string) => () => {
+    let isSame = false;
+    change((now) => {
+      isSame = now === after;
+      return isSame ? before : now;
     });
+    return isSame;
+  };
 
   const endPulse = debounce(() => app.light(), PULSE);
 
@@ -161,11 +160,10 @@ export function createNotes(app: Shared) {
         before = now;
         return next;
       });
-      if (!isStored) return;
-      toast.success(text("notesReplaced", { file }), {
-        duration: OFFERED_FOR,
-        action: before && before !== next ? undo(before, next) : undefined,
-      });
+      const title = text("notesReplaced", { file });
+      if (before && before !== next)
+        sayUndoable(title, { isStored, undo: undo(before, next) });
+      else if (isStored) toast.success(title);
     },
 
     isMentioned: createMemo(() => meansAny(links(), plan.view())),
@@ -229,7 +227,7 @@ export function createNotes(app: Shared) {
         toast.success(text("linksMoved", { count: moved }), {
           description: lostText,
           duration: OFFERED_FOR,
-          action: undo(old, stored.value()),
+          action: undoAction(undo(old, stored.value())),
         });
       } else if (lostText) toast.warning(lostText);
     },

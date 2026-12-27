@@ -23,6 +23,10 @@
     "de": "Rückgängig",
     "en": "Undo"
   },
+  "changedHereOnly": {
+    "de": "Nur in diesem Tab geändert, nicht gespeichert.",
+    "en": "Changed in this tab only, not stored."
+  },
   "undoRefused": {
     "de": "Lässt sich nicht mehr rückgängig machen: Inzwischen wurde etwas geändert.",
     "en": "Cannot be undone any more: something was changed since."

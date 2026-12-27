@@ -234,6 +234,21 @@ it("where a link leads is asked again on another day, with other classes", () =>
   expect(day()).toBe("gone");
 });
 
+it("notes that a file replaced can be brought back also where the browser refuses to store the file's", () => {
+  const { notes } = start("eins");
+  const refusal = refuse(NOTES.key);
+  notes.replace("zwei", "notizen.txt");
+  flush();
+  refusal.mockRestore();
+  const offers = [toast, toast.success, toast.warning, toast.error]
+    .flatMap((say) => vi.mocked(say).mock.calls)
+    .flatMap(([, options]) => options?.action ?? []);
+  expect(offers).toHaveLength(1);
+  offers[0].onAction?.({} as never, {} as never);
+  flush();
+  expect(notes.text()).toBe("eins");
+});
+
 it("a file that the browser refuses to store in place of the notes is not told as loaded", () => {
   const { notes } = start("eins");
   const refusal = refuse(NOTES.key);

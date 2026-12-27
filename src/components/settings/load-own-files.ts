@@ -17,7 +17,7 @@ import { language, textsOf } from "~/state/language";
 import type { Open } from "~/state/open";
 import type { OwnFiles } from "~/state/own-files";
 import { heldText } from "~/state/stored";
-import { OFFERED_FOR, undoAction } from "~/state/undo";
+import { sayUndoable } from "~/state/undo";
 
 const text = textsOf({ ...data, ...common });
 const sayModel = textsOf(model);
@@ -40,14 +40,14 @@ export async function loadDates(catalog: CatalogState) {
 export async function takeCatalogDates(catalog: CatalogState) {
   const own = DATES.read(heldText(DATES.key));
   const done = await catalog.takeDates();
-  if (done === "taken")
-    toast.success(text("catalogDatesUpdated"), {
-      duration: OFFERED_FOR,
-      action: undoAction(() => {
+  if (done === "taken" || done === "refused")
+    sayUndoable(text("catalogDatesUpdated"), {
+      isStored: done === "taken",
+      undo() {
         if (!own || catalog.sources().datesManual) return false;
         catalog.setOwnDates(own);
         return true;
-      }),
+      },
     });
   else if (typeof done === "object")
     toast.error(text("catalogFileNotLoaded", { file: done.missing }));
@@ -65,11 +65,11 @@ export async function loadLocations(ownFiles: OwnFiles) {
 
 export function takeCatalogLocations(ownFiles: OwnFiles) {
   const own = ownFiles.locations();
-  if (own && ownFiles.setLocations(null))
-    toast.success(text("catalogLocationsAgain"), {
-      duration: OFFERED_FOR,
-      action: undoAction(() => ownFiles.returnLocations(own)),
-    });
+  if (!own) return;
+  sayUndoable(text("catalogLocationsAgain"), {
+    isStored: ownFiles.setLocations(null),
+    undo: () => ownFiles.returnLocations(own),
+  });
 }
 
 /** What each is called is asked next. */
