@@ -568,11 +568,11 @@
        "rows": [
         {
          "name": "Neuer Stundenplan",
-         "status": "Leer, zum selbst Befüllen"
+         "status": "Leer, zum Selbstbefüllen"
         },
         {
          "name": "Neuer Stundenplan",
-         "status": "Leer, zum selbst Befüllen"
+         "status": "Leer, zum Selbstbefüllen"
         },
         {
          "name": "Hoch",
@@ -1112,11 +1112,11 @@
        "rows": [
         {
          "name": "Neuer Stundenplan",
-         "status": "Leer, zum selbst Befüllen"
+         "status": "Leer, zum Selbstbefüllen"
         },
         {
          "name": "Neuer Stundenplan",
-         "status": "Leer, zum selbst Befüllen · wird hinzugefügt als „Neuer Stundenplan 2“"
+         "status": "Leer, zum Selbstbefüllen · wird hinzugefügt als „Neuer Stundenplan 2“"
         }
        ]
       }
@@ -1667,7 +1667,7 @@
        "rows": [
         {
          "name": "Neuer Stundenplan",
-         "status": "Leer, zum selbst Befüllen"
+         "status": "Leer, zum Selbstbefüllen"
         },
         {
          "name": "Hoch",
