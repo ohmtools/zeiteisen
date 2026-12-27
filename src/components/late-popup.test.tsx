@@ -35,6 +35,22 @@ test("what does not come is closed, also while other parts are missed again and 
   expect(hide).toHaveBeenCalledOnce();
 });
 
+test("what comes neither nor is missed, as the server holds it back, is closed after a while", () => {
+  const { hide } = open();
+  wait(14_000);
+  expect(hide).not.toHaveBeenCalled();
+  wait(2000);
+  expect(hide).toHaveBeenCalledOnce();
+});
+
+test("what comes late, but comes, stays open", () => {
+  const { hide, come } = open();
+  wait(14_000);
+  come();
+  wait(20_000);
+  expect(hide).not.toHaveBeenCalled();
+});
+
 test("what is still on its way when another part is missed stays open", () => {
   const { hide, come } = open();
   missPart();

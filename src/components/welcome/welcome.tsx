@@ -22,8 +22,9 @@ export function Welcome() {
   /** Pressed again before its code is there, it is the same press. */
   let adding: Promise<void> | undefined;
   const addEmpty = async () => {
-    const { addEmptyTimetable } = await import("./empty-timetable");
-    addEmptyTimetable(app);
+    // That it did not come is said by `state/missed.ts`.
+    const parts = await import("./empty-timetable").catch(() => undefined);
+    parts?.addEmptyTimetable(app);
   };
   // The button that was pressed goes along, or the message that brought the timetable back.
   onCleanup(() => {

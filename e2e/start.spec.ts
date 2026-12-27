@@ -363,3 +363,58 @@ test.describe("a dark device", () => {
     site.release();
   });
 });
+
+test("a part that the server holds back does not open long after the press either, and it is said", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  await using site = await Site.start(baseURL!);
+  await start(site, page);
+  await showsDay(app);
+  await expect(
+    app.button("Plan A: Profil wechseln und exportieren"),
+  ).toBeEnabled();
+  // Till the part that says it is there, too
+  await expect(page.getByRole("alert")).toBeAttached();
+  await page.waitForLoadState("networkidle");
+  site.hold(() => true);
+  await app.press(app.button(/KW 43/));
+  // Twice as long as the app waits for a file of the catalog
+  await expect(
+    app.toasts.getByText(/^Ein Teil der App konnte nicht geladen werden/),
+  ).toBeVisible({ timeout: 30_000 });
+  site.release();
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByRole("grid")).toHaveCount(0);
+});
+
+test.describe("without the code of the welcome", () => {
+  test.use({ expectedErrors: NO_ANSWER });
+
+  test("its third button leaves no error unhandled", async ({
+    app,
+    page,
+    baseURL,
+  }) => {
+    const unhandled: string[] = [];
+    page.on("pageerror", ({ message }) => unhandled.push(message));
+    await using site = await Site.start(baseURL!);
+    site.isMissing = await lateParts(site);
+    await page.goto(site.url, { waitUntil: "commit" });
+    const empty = app.button("Leeren Stundenplan anlegen");
+    await app.press(empty);
+    await expect
+      .poll(() =>
+        site.requests.some((path) => path.includes("empty-timetable")),
+      )
+      .toBe(true);
+    // Asked for once more, so the answer to the first time has come
+    const isLater = (path: string) => path.startsWith("/assets/Later-");
+    const asked = () => site.requests.filter(isLater).length;
+    const before = asked();
+    await expect.poll(asked, { timeout: 15_000 }).toBeGreaterThan(before);
+    expect(unhandled).toEqual([]);
+  });
+});
