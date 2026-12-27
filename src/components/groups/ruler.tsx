@@ -1,4 +1,4 @@
-import { createEffect, createMemo, For, Show } from "solid-js";
+import { createEffect, createMemo, For, onCleanup, Show } from "solid-js";
 
 import { groupKey } from "~/lib/groups/keys";
 import { pressed } from "~/lib/groups/picks";
@@ -79,7 +79,17 @@ function RulerCell(props: { timetable: string; cell: Cell }) {
     return group ? writtenGroup(group) : text("allClassesWithoutGroup");
   };
   const place = () => ({ timetable: props.timetable, group: props.cell.group });
-  const point = () => picks.point(isEmpty() ? undefined : place());
+  let hasPointed = false;
+  const point = () => {
+    hasPointed = true;
+    picks.point(isEmpty() ? undefined : place());
+  };
+  const unpoint = () => {
+    hasPointed = false;
+    picks.point(undefined);
+  };
+  // What goes sends no "leave".
+  onCleanup(() => hasPointed && unpoint());
 
   const shown = createMemo(() => {
     const now = picks.shown();
@@ -105,7 +115,7 @@ function RulerCell(props: { timetable: string; cell: Cell }) {
     <div
       class="relative"
       onPointerEnter={(event) => event.pointerType === "mouse" && point()}
-      onPointerLeave={() => picks.point(undefined)}
+      onPointerLeave={unpoint}
     >
       <button
         ref={(cell) => void (button = cell)}
@@ -120,7 +130,7 @@ function RulerCell(props: { timetable: string; cell: Cell }) {
           )
         }
         onFocus={() => button.matches(":focus-visible") && point()}
-        onBlur={() => picks.point(undefined)}
+        onBlur={unpoint}
         class={[
           "flex h-7.5 w-full items-center justify-center rounded-md border outline-none transition-all duration-200 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95",
           props.cell.group && "font-mono",

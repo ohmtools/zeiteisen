@@ -39,8 +39,10 @@ export function createPicks({ profiles, open, dim }: Shared) {
   const [dimsCategory, setDimsCategory] = createSignal<boolean>(
     (now) => isOpen() && now === true,
   );
-  const [pointed, setPointed] = createSignal<GroupPlace | undefined>((now) =>
-    isOpen() ? now : undefined,
+  const [pointed, setPointed] = createSignal<GroupPlace | undefined>(
+    (now) => (isOpen() ? now : undefined),
+    // By a cell that goes
+    { ownedWrite: true },
   );
   const standsOut = createMemo(() =>
     step() === "wide" && isOpen()
