@@ -320,3 +320,18 @@ test("an all-day event has the room of the hours, too", async ({ app }) => {
   const hours = await resting(hour(app, "08:00"));
   expect(chip.x).toBeLessThanOrEqual(hours.x);
 });
+
+test("“Zu heute springen” says to a screen reader what it did, also where only the day changes", async ({
+  app,
+  page,
+}) => {
+  await app.open({ profiles: [profile("Plan A", [BEI3])] });
+  await app.tab(/^Do/).click();
+  await app.press(app.button("Zu heute springen"));
+  await expect(app.tab(/^Mi/)).toHaveAttribute("aria-selected", "true");
+  await expect(
+    page.locator("[role=status], [role=alert], :focus").filter({
+      hasText: /\b(Mi|Mittwoch|heute)\b/i,
+    }),
+  ).not.toHaveCount(0);
+});

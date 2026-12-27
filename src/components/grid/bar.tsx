@@ -201,6 +201,12 @@ function Week() {
         {relativeWeek(plan.week(), now().day, sayTime)}{" "}
         {weekNumber(plan.week(), sayTime)} · {weekRange(plan.week(), sayTime)}
       </span>
+      {/* A jump to today within the week changes only the day. */}
+      <span class="sr-only" role="status">
+        {step() === "narrow" && !plan.isMoved(true)
+          ? columnText(plan.column(), sayTime)
+          : ""}
+      </span>
     </div>
   );
 }
