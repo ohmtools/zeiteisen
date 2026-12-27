@@ -170,6 +170,24 @@ deciding when to ask).
 
 ## 10. Change log
 
+- `parse_studyplan.py`, `parse_list.py`, `parse.py`: a sign without a meaning in
+  the text layer stopped them. Alone, as a bullet, it is skipped; in a word it
+  is `U+FFFD` and an issue, since a letter can be missing.
+
+- `parse_studyplan.py`: a first column headed `FS`, `Fachsemester` or the like
+  makes a semester plan, too. A module twice in another table with a `Summe`
+  line is an issue. A `Summe` line right below another one counts several
+  semesters; one that only repeats the last semester's sum stays an issue, as
+  the rows between can be missing.
+
+- `parse_list.py`: a word with a number (`Muster4.0`) is no other code at the
+  start of a name, and a code followed by a digit (`MOD10/2` for `MOD1`) no
+  repetition of the code.
+
+- `parse.py`: something behind a title's group is an issue, as is an instructor
+  of a single word beside another one: a name can go on in the next line. The
+  longest line of a turned box tells which way it is read.
+
 - `parse_studyplan.py`: a line in the name column above the first row of a page
   that a table runs on to is an issue. The rest of the last name on the page
   before (`Technik der` / `festen Stoffe`) was left out without a word.

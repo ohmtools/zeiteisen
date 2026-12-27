@@ -642,6 +642,7 @@ class Reader:
         self.ended = None  # the last table and the line that ended it
         self.starts = [0]  # the rows a "Summe" line can count from
         self.summed = []  # those of every "Summe" line of the semester plan with rows above it
+        self.repeats_in = None  # the last table asked about because it lists a module twice
         self.sentence_x0 = None  # where a sentence that may go on starts
         self.unread_head = None  # a line that heads names, but is no header that was read
         self.asked_page = None  # the last page with an issue about a table that was not read
@@ -794,10 +795,11 @@ class Reader:
                     f"{got:g} LP, the plan says {lp:g}; a row was missed or misread"
                 )
             self.checked += 1
-        elif lp is not None and not self.table["timeline"]:
+        elif lp is not None and not self.table["timeline"] and self.repeats_in is not self.table:
             ids = [r["id"] for r in rows if r["block"]["table"] is self.table and has_numbers(r)]
             twice = sorted({i for i in ids if ids.count(i) > 1})
             if twice:
+                self.repeats_in = self.table
                 self.issues.append(
                     f"p.{self.page}: a table with a 'Summe' line was read as a catalogue, but lists {', '.join(twice)} "
                     f"more than once; if it is a semester plan, add up the LP of its semesters by hand"
