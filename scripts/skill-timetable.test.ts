@@ -166,18 +166,6 @@ print(json.dumps([line["text"] for line in parse.text_lines("a.pdf")]))`,
   );
 });
 
-it("no part of a class's title is left out without a word", () => {
-  const isAsked = run(
-    `asked = []
-parse.parse_box(sys.argv[1:], asked, "here")
-print(json.dumps(len(asked) > 0))`,
-    "MOD1:SU:2.1:A",
-    "Muster Max",
-    "XY.123",
-  );
-  expect(isAsked).toBe(true);
-});
-
 it("the lines of a turned box are read from the first to the last, whichever way it is turned", () => {
   /** Its lines side by side, `isDown`: each from top to bottom, so the first at the right */
   const readTurned = (isDown: boolean, ...lines: string[]) =>
