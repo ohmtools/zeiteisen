@@ -15,7 +15,7 @@ const loadAnew=async()=>{await letIn();location.reload()}`;
 /** Where the app's own script does not come or breaks, only the page itself can say so. */
 const BROKEN = `addEventListener("error",({target})=>target.rel||addEventListener("load",()=>{
 if(document.querySelector("main"))return;
-document.body.insertAdjacentHTML("beforeend",'<main class="flex min-h-dvh flex-col items-center justify-center gap-4 p-4 text-center"><p>Zeiteisen startet nicht.<br><span lang="en">Zeiteisen does not start.</span></p><button class="h-9 rounded-md border px-4">Neu laden · <span lang="en">Reload</span></button></main>');
+document.body.insertAdjacentHTML("beforeend",'<main class="flex min-h-dvh flex-col items-center justify-center gap-4 p-4 text-center"><p>Zeiteisen startet nicht.<br><span lang="en">Zeiteisen does not start.</span></p><button class="min-h-9 rounded-md border px-4 py-1.5">Neu laden · <span lang="en">Reload</span></button></main>');
 document.querySelector("main button").onclick=loadAnew;
 letIn()
 }),true)`;

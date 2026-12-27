@@ -543,6 +543,29 @@ test.describe("an app that cannot start", () => {
     await page.goto(site.url);
     await expect(page.getByRole("main")).toHaveText(SAYS);
   });
+
+  test("the button of that page holds its words with text of 200 % on a phone", async ({
+    app,
+    page,
+    baseURL,
+  }) => {
+    // All sizes there grow with the text: that is the same as a phone of 360 px that shrinks.
+    await page.setViewportSize({ width: 180, height: 370 });
+    await using site = await Site.start(baseURL!);
+    site.isMissing = isScript;
+    await page.goto(site.url);
+    const sticksOut = await app
+      .button("Neu laden · Reload")
+      .evaluate((button) => {
+        const words = document.createRange();
+        words.selectNodeContents(button);
+        return (
+          words.getBoundingClientRect().height -
+          button.getBoundingClientRect().height
+        );
+      });
+    expect(sticksOut).toBeLessThanOrEqual(0);
+  });
 });
 
 test.describe("what others see of it", () => {
