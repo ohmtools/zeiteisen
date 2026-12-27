@@ -299,6 +299,44 @@ test.describe("the offline app files", () => {
     expect(["Übungsblatt 3", "Übungsblatt 3 und 4"]).toContain(seen);
   });
 
+  test("a screen reader, too, is told that the app starts anew", async ({
+    app,
+    page,
+    baseURL,
+  }) => {
+    await using site = await Site.start(baseURL!);
+    await site.remember(page.context(), FULL);
+    await page.goto(site.url);
+    await isKept(page);
+    await page.reload();
+    await choose(app, "Offline-App-Dateien");
+    // While a page is awaited only the page itself can tell.
+    await page.evaluate(() => {
+      const look = () => {
+        const said = [...document.querySelectorAll("*")].filter(
+          ({ textContent }) => textContent === "Die App startet neu…",
+        );
+        if (!said.length) return;
+        sessionStorage.said = "yes";
+        if (said.some((one) => !one.closest("[inert], [aria-hidden=true]")))
+          sessionStorage.heard = "yes";
+      };
+      setInterval(look, 20);
+    });
+    // The first time it is asked only whether it is there.
+    let asked = 0;
+    site.hold((path) => path === "/" && ++asked > 1);
+    await app.button("Löschen", dialog(app)).focus();
+    await page.keyboard.press("Enter");
+    await new Promise((over) => setTimeout(over, 2500));
+    const loaded = page.waitForEvent("load");
+    site.release();
+    await loaded;
+    const { said, heard } = await page.evaluate(() => ({ ...sessionStorage }));
+    expect(said).toBe("yes");
+    expect(heard).toBe("yes");
+  });
+
   for (const [locale, settings, section, open, part, reason] of [
     [
       "de-DE",

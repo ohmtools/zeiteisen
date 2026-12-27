@@ -1,6 +1,7 @@
 import { createSignal, Show } from "solid-js";
 
 import { DeleteParts } from "~/components/settings/delete-parts";
+import { announceStart } from "~/components/settings/say-starts-anew";
 import { Button } from "~/components/ui/button";
 import type { Part } from "~/lib/backup/parts";
 import { saveFile } from "~/lib/export/save-file";
@@ -29,7 +30,11 @@ export function CrashTools() {
         return undefined;
     }
   };
-  const deleteChosen = async () => void setResult(await remove(chosen()));
+  const deleteChosen = async () => {
+    const result = await remove(chosen());
+    if (result === "done") announceStart();
+    setResult(result);
+  };
   return (
     <>
       <p class="text-sm text-muted-foreground">{text("crashedHelp")}</p>

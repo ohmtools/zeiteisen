@@ -16,12 +16,9 @@ import { heldBackup, remove, restore } from "~/state/backup";
 import { textsOf } from "~/state/language";
 
 import { DeleteParts } from "./delete-parts";
+import { sayStartsAnew } from "./say-starts-anew";
 
 const text = textsOf({ ...data, ...common, ...startLate });
-
-/** For a slow line: mostly the new page is there before it. */
-const sayStartsAnew = () =>
-  setTimeout(() => toast(text("startsAnew"), { duration: 30_000 }), 500);
 
 const SaveFirst = () => (
   <Button
