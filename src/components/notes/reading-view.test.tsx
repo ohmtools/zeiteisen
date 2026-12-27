@@ -76,3 +76,11 @@ it("only one of the two faces is there for screen readers", async () => {
   writeAt(notes, 0);
   expect(texts.elements()).toEqual([area()]);
 });
+it("a press on any part of a box ticks that one, also above another task", async () => {
+  await openNotes("- [ ] eins\n- [ ] zwei");
+  const box = page.getByRole("checkbox").first().element();
+  const { left, width, top, bottom } = box.getBoundingClientRect();
+  for (const y of [top + 1, bottom - 1])
+    expect(document.elementFromPoint(left + width / 2, y)).toBe(box);
+});
+

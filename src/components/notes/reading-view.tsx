@@ -126,7 +126,7 @@ const TaskBox = (props: {
     aria-label={props["aria-label"]}
     tabindex={-1}
     onClick={props.onClick}
-    class="relative flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-foreground/50 shadow-xs outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-checked:border-primary aria-checked:bg-primary aria-checked:text-primary-foreground dark:not-aria-checked:bg-input/30"
+    class="relative flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-foreground/50 shadow-xs outline-none after:absolute after:-inset-x-3 after:top-1/2 after:h-lh after:-translate-y-1/2 focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-checked:border-primary aria-checked:bg-primary aria-checked:text-primary-foreground dark:not-aria-checked:bg-input/30"
   >
     <Show when={props.isDone}>
       <Check class="size-3.5" />
