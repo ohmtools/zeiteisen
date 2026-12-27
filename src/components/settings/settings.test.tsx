@@ -435,3 +435,19 @@ it("own locations, dates and degree programs can be brought back also where the 
   await undo();
   expect(ownFiles.degreePrograms()).toHaveLength(2);
 });
+
+it("the list of what can be deleted says that dates from an own catalog go with the settings", async () => {
+  const app = start({
+    [CATALOG_URL.key]: CATALOG_URL.write("https://example.org/catalog/"),
+    [DATES.key]: DATES.write(SEMESTER),
+    [SOURCES.key]: SOURCES.write({
+      dates: { path: "dates.json", hash: "a" },
+      datesManual: false,
+    }),
+  });
+  app.open.show({ kind: "deleteData" });
+  const settings = dialog("Daten löschen")
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("checkbox", { name: /^Einstellungen/ }) });
+  await expect.poll(() => settings.element().textContent).toContain("Termine");
+});

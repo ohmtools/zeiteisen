@@ -330,8 +330,8 @@
     "en": "Settings"
   },
   "deleteSettingsText": {
-    "de": "Katalog-Modus und -URL (samt Katalog-Zwischenspeicher) und bereits gezeigte Hinweise.",
-    "en": "Catalog mode and URL (the catalog cache with them) and hints already shown."
+    "de": "Katalog-Modus und -URL (samt Katalog-Zwischenspeicher und den Terminen eines eigenen Katalogs) und bereits gezeigte Hinweise.",
+    "en": "Catalog mode and URL (with them the catalog cache and the dates of a catalog of your own) and hints already shown."
   },
   "deleteAppFiles": {
     "de": "Offline-App-Dateien",
