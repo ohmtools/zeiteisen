@@ -7,6 +7,7 @@ import {
   For,
 } from "solid-js";
 
+import { whileOpen } from "~/components/closing";
 import type { PopupProps } from "~/components/late-popup";
 import { IconButton } from "~/components/ohmtools/icon-button";
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
@@ -44,17 +45,15 @@ export function DegreeProgramNamesDialog(
   let first: HTMLInputElement | undefined;
   const [typed, setTyped] = createSignal(files.map(nameOf));
   // While it moves out, the loaded ones are the user's own already.
-  const names = createMemo<ReturnType<typeof degreeProgramNames>>((last) =>
-    last && !props.isOpen
-      ? last
-      : degreeProgramNames(
-          typed(),
-          {
-            own: ownFiles.degreePrograms().map(nameOf),
-            catalog: degreeProgramsIn(catalog.index()).map(nameOf),
-          },
-          sayModel,
-        ),
+  const names = whileOpen(props, () =>
+    degreeProgramNames(
+      typed(),
+      {
+        own: ownFiles.degreePrograms().map(nameOf),
+        catalog: degreeProgramsIn(catalog.index()).map(nameOf),
+      },
+      sayModel,
+    ),
   );
   const areFine = () => names().every(({ name, problem }) => name && !problem);
   const load = (event: SubmitEvent) => {

@@ -9,6 +9,7 @@ import {
   Show,
 } from "solid-js";
 
+import { whileOpen } from "~/components/closing";
 import type { PopupProps } from "~/components/late-popup";
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
 import { Button } from "~/components/ui/button";
@@ -59,9 +60,7 @@ export function ImportDialog(props: PopupProps<"import">) {
     given === undefined ? undefined : readLink(given),
   );
   /** Once the dialog is closed it keeps what it showed: the new profile's own name would be taken. */
-  const known = createMemo<Profile[]>((before) =>
-    before && !props.isOpen ? before : profiles.all(),
-  );
+  const known = whileOpen(props, profiles.all);
   const review = createMemo(() => {
     const now = linked();
     return now && createReview(now, { profiles: known, catalog });

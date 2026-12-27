@@ -1,4 +1,4 @@
-import { flush } from "solid-js";
+import { createMemo, flush } from "solid-js";
 
 import type { Open } from "~/state/open";
 
@@ -8,3 +8,9 @@ export function closePopup(open: Open, then: () => void) {
   flush();
   queueMicrotask(then);
 }
+
+/** What a popup computes, and once it is closed what it showed last: by then its own work may have changed the answer. */
+export const whileOpen = <T extends object>(
+  popup: { isOpen: boolean },
+  compute: () => T,
+) => createMemo<T>((last) => (last && !popup.isOpen ? last : compute()));
