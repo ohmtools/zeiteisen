@@ -395,3 +395,23 @@ it("a group heading among the names has no credits of the row below, also where 
     { id: "ABC3/1", parent: "MOD2" },
   ]);
 });
+
+it("a caption is no name of the module it speaks of, also where that has several credits", () => {
+  const { names } = read(
+    listOf(
+      [...HEADER, [480, "SWS"], [520, "LP"]],
+      [
+        [80, "MOD7"],
+        [103, "oder"],
+        [126, "MOD8"],
+      ],
+      [
+        [80, "MOD7"],
+        [140, "Optik"],
+        [442, "5"],
+        [522, "2"],
+      ],
+    ),
+  );
+  expect(names).toEqual(["Optik"]);
+});

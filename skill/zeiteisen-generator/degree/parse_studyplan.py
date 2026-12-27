@@ -561,6 +561,11 @@ def in_plan(row):
     return row["block"]["table"]["timeline"]
 
 
+def has_numbers(row):
+    """Whether a row has SWS or LP, also where it stays open which LP are its module's."""
+    return any(row[key] is not None for key in ("sws", "lp", "several", "unread"))
+
+
 class Reader:
     """Reads the lines of a study plan from top to bottom.
 
@@ -768,7 +773,7 @@ def read_names(parts, issues):
 
 def ask_about_captions(rows, issues):
     """Take out the rows that are captions. Returns the identifiers of those that can be one."""
-    counted = {r["id"] for r in rows if r["lp"] is not None or r["sws"] is not None or r["unread"]}
+    counted = {r["id"] for r in rows if has_numbers(r)}
     asked, seen = set(), []
     below, after = "", None  # below: the identifier of the next row that is no caption
     for r in reversed(rows):
@@ -817,7 +822,7 @@ def modules_of(rows, issues):
             # below a repeated header nothing tells whether the group goes on
             block, group, heading = r["block"], heading if r["block"]["cut"] else None, None
         mod = modules.setdefault(key, new_module(key, r["name"]))
-        if r["lp"] is None and r["sws"] is None and not r["several"] and not r["unread"]:
+        if not has_numbers(r):
             heading, group = key, None
             continue
         parent = None
