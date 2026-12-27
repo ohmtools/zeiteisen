@@ -46,6 +46,22 @@ test("a second press on a class closes its details, one on another shows that on
   await expect(details(app)).toHaveCount(0);
 });
 
+for (const [what, opener] of [
+  ["the weeks", /KW \d+/],
+  ["the profiles", "Plan A: Profil wechseln und exportieren"],
+] as const)
+  test(`a second press on the button of ${what} closes what the first has opened`, async ({
+    app,
+  }) => {
+    await app.open({ profiles: PLAN_A });
+    const button = app.button(opener);
+    await button.click();
+    await expect(app.dialog).toBeVisible();
+    await expect(button).toHaveAttribute("aria-expanded", "true");
+    await button.click();
+    await expect(app.dialog).toHaveCount(0);
+  });
+
 test("pressed with the mouse, the details leave the focus where it is", async ({
   app,
   page,

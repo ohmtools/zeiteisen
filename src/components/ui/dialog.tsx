@@ -51,7 +51,7 @@ const DialogFooter = (props: ComponentProps<"div">) => (
     data-slot="dialog-footer"
     {...props}
     class={cn(
-      "flex flex-col-reverse gap-2 pt-2 empty:hidden compact:flex-row compact:flex-wrap compact:justify-end compact:pt-0 narrow:*:min-h-11",
+      "flex flex-col-reverse gap-2 pt-2 empty:hidden compact:flex-row compact:flex-wrap compact:justify-end compact:pt-0 narrow:*:min-h-11 pointer-coarse:*:min-h-11",
       props.class,
     )}
   />
