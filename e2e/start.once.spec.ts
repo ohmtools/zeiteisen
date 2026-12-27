@@ -681,6 +681,24 @@ test.describe("what others see of it", () => {
   });
 });
 
+test("a tab has its icon in Safari before 26, too, which draws none from an SVG", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+  const icons = await page
+    .locator("link[rel~=icon]")
+    .evaluateAll((links: HTMLLinkElement[]) => links.map(({ href }) => href));
+  const types = await Promise.all(
+    icons.map(
+      async (icon) => (await request.get(icon)).headers()["content-type"],
+    ),
+  );
+  expect(types).toContainEqual(
+    expect.stringMatching(/^image\/(png|x-icon|vnd\.microsoft\.icon)/),
+  );
+});
+
 test("it can be installed, and is the same app for who has it already", async ({
   page,
   request,
