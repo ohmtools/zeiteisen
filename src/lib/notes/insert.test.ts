@@ -106,6 +106,18 @@ describe("inserting", () => {
     }
   });
 
+  it("writes an address that does not go on into the text behind it", () => {
+    const address = "https://a.de/x";
+    for (const behind of [":Kapitel 3", ",morgen", ".zwei"]) {
+      const text = `Folien${behind}`;
+      const edit = insertLink(text, webLink(address, ""), { from: 6, to: 6 });
+      const [{ pieces }] = linesOf(edited(text, edit));
+      expect(pieces).toContainEqual(
+        expect.objectContaining({ kind: "web", address }),
+      );
+    }
+  });
+
   it("stops at the longest notes there may be", () => {
     const text = "a".repeat(MOST - 7);
     expect(hasRoom(text, insertLine(text, "task", null))).toBe(true);

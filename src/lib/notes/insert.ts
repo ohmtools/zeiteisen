@@ -95,8 +95,13 @@ export function insertLink(
   }
   const range = replacedBy(text, marked);
   const before = /(^|[\s(])$/.test(text.slice(0, range.from).slice(-1));
-  const behind = /^[\s.,;:!?)\]]/.test(text.slice(range.to, range.to + 1));
-  return edit(range, `${before ? "" : " "}${link}${behind ? "" : " "}`);
+  const [word] = /^\S*/.exec(text.slice(range.to))!;
+  const isApart =
+    range.to < text.length &&
+    /^([.,;:!?)\]]|$)/.test(word) &&
+    // An address alone may go on behind the mark.
+    linesOf(link + word)[0].pieces[0].to === link.length;
+  return edit(range, `${before ? "" : " "}${link}${isApart ? "" : " "}`);
 }
 
 /** What somebody typed as an address, as the browser writes it: `undefined` if it is none of the web */
