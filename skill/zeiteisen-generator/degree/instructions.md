@@ -444,14 +444,15 @@ python3 <skill-dir>/scripts/validate.py degree <drafts-dir>/<major>.degree --lis
 
 The validator also checks unique codes, the 100-word limit and single-line plain
 text, and that every `lp` is the LP of a study plan module that is not a slot.
-In the chat summary per file: the list (faculty, semester, `Stand`), handbook
-(programme, edition) and study plan (programme, `Ausgabe`, `gültig ab`) used;
-entry counts (total, matched, list-only,
-handbook-only); handbook modules skipped for lack of a code (by name); how many
-entries used the SWS lecture fallback, were limited by their course types, or
-have no SWS; how many have LP and how many don't (and which study plan
-modules no entry used); LP differences between handbook and study plan; how
-many have no stated exam; which language you translated. If the
+It refuses a `--list` or `--plan` file that holds no codes or modules (the two
+swapped): then nothing was checked. In the chat summary per file: the list
+(faculty, semester, `Stand`), handbook (programme, edition) and study plan
+(programme, `Ausgabe`, `gültig ab`) used; entry counts (total, matched,
+list-only, handbook-only); handbook modules skipped for lack of a code (by
+name); how many entries used the SWS lecture fallback, were limited by their
+course types, or have no SWS; how many have LP and how many don't (and which
+study plan modules no entry used); LP differences between handbook and study
+plan; how many have no stated exam; which language you translated. If the
 request included timetables, list timetable codes missing from the file (don't
 invent entries for them).
 

@@ -170,6 +170,9 @@ deciding when to ask).
 
 ## 10. Change log
 
+- `validate.py` refuses a `--list` or `--plan` file without codes or modules.
+  With the two swapped it checked nothing and said `VALID`.
+
 - `validate.py` checks a file's name without its extension, as the app does:
   `B-ABC..degree` and `.degree` passed, and so did up to 255 bytes instead of
   245.

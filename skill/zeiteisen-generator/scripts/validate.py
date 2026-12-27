@@ -357,10 +357,19 @@ def pick_branch(error, kind):
     return None
 
 
+def working_list(path, key):
+    """The list `key` of a working file; empty where another file was given."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    found = data.get(key) if isinstance(data, dict) else None
+    return found if isinstance(found, list) else []
+
+
 def list_coverage(data, list_path):
     """Every code of the abbreviation list must be in the output (exact spelling),
     or another code of the list that is the same to the app."""
-    entries = json.loads(Path(list_path).read_text(encoding="utf-8")).get("entries", [])
+    entries = working_list(list_path, "entries")
+    if not entries:
+        return [f"--list {list_path}: no codes in it, so nothing was checked; give the file of parse_list.py"]
     # a code that is no string is reported by the schema
     subjects = [s for _, s in subjects_of(data) if isinstance(s.get("code"), str)]
     have = {s["code"] for s in subjects} & {e["code"] for e in entries}
@@ -396,7 +405,9 @@ def list_coverage(data, list_path):
 
 def plan_check(data, plan_path):
     """Every lp value must be the LP of a non-slot study plan module."""
-    modules = json.loads(Path(plan_path).read_text(encoding="utf-8")).get("modules", [])
+    modules = working_list(plan_path, "modules")
+    if not modules:
+        return [f"--plan {plan_path}: no modules in it, so nothing was checked; give the file of parse_studyplan.py"]
     allowed = {m["lp"] for m in modules if m.get("lp") is not None and not m.get("slot")}
     subjects = [s for _, s in subjects_of(data)]
     with_lp = [s for s in subjects if "lp" in s]
