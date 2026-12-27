@@ -24,6 +24,9 @@ import { closePopup } from "~/components/closing";
 
 export type InsertPopup = "notesLink" | "notesClass";
 
+/** WebKit takes a step for undone also if the page has refused it, and nothing tells: "redo" may be enabled anyway. */
+const COUNTS_REFUSED = navigator.vendor.startsWith("Apple");
+
 /** What the text area and the bar share: who has the caret, and where an insert goes to */
 export function createWriter() {
   const { open } = useApp();
@@ -60,8 +63,8 @@ export function createWriter() {
   const [edition, setEdition] = createSignal(1);
   let canUndo = false;
   /**
-   * How many steps back were refused while the text had no focus. WebKit counts them as undone all the same, and the
-   * older ones would write in wrong places.
+   * How many steps back were refused while the text had no focus. Where they count as undone all the same, the older
+   * ones would write in wrong places.
    */
   let refused = 0;
   let isTaking = false;
@@ -208,11 +211,7 @@ export function createWriter() {
       },
       onFocus() {
         setFocus(true);
-        if (
-          refused &&
-          document.queryCommandEnabled(refused > 0 ? "redo" : "undo")
-        )
-          renew(stay(area.value));
+        if (refused && COUNTS_REFUSED) renew(stay(area.value));
         refused = 0;
       },
       onBlur({ relatedTarget }: FocusEvent) {

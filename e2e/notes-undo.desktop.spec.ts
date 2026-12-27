@@ -211,6 +211,28 @@ test.describe("undo leads back through all that was typed, and redo forth again,
   });
 });
 
+test("undo pressed too often in a field leaves what was written before to be undone", async ({
+  begin,
+  browserName,
+  notes,
+  page,
+}) => {
+  test.skip(
+    browserName === "webkit",
+    "it counts a refused step as undone: the notes begin anew",
+  );
+  const past = await begin();
+  await notes.write("Blatt");
+  await past.changed(...typed("", "Blatt"));
+  await notes.insert("Link");
+  await notes.field("Text").pressSequentially("a");
+  for (let i = 0; i < 2; i++) await page.keyboard.press(`${CONTROL}+z`);
+  await notes.expectStored("Blatt");
+  await page.keyboard.press("Escape");
+  await expect(notes.text).toBeFocused();
+  expect(await past.undo()).toBe(true);
+});
+
 test.describe("undo and redo write nothing that nobody wrote, after", () => {
   test("another tab wrote behind the fields of a link", async ({
     app,
