@@ -3,6 +3,7 @@ import type { Locator } from "@playwright/test";
 import { expect, WITHOUT_MOTION } from "./app";
 import { SUBJECTS } from "./data";
 import { CLASS, plan, test, TWICE_A_DAY } from "./notes";
+import { comeBackAt } from "./time";
 
 test.use(WITHOUT_MOTION);
 
@@ -44,6 +45,18 @@ test("says what a search with a date means", async ({ notes }) => {
   await expect(notes.row("MA3")).toHaveCount(1);
   await notes.search.fill("gibt es nicht");
   await expect(notes.picker).toContainText("Kein Termin gefunden");
+});
+
+test("“heute” is the day it is, also in a picker left open over night", async ({
+  app,
+  notes,
+}) => {
+  await notes.open();
+  await notes.insert("Termin");
+  await notes.search.fill("heute");
+  await expect(notes.picker).toContainText("1 Termin am Mi 21.10.");
+  await comeBackAt(app, "2026-10-22T08:00:00+02:00");
+  await expect(notes.picker).toContainText("am Do 22.10.");
 });
 
 test("return inserts the first row with its next date", async ({ notes }) => {

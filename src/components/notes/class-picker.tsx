@@ -47,7 +47,6 @@ export function ClassPicker(props: { writer: Writer }) {
   const { profiles } = useApp();
   const { notes, catalog } = useLater();
   // What it offers is what was there as it opened.
-  const today = untrack(notes.today);
   const offers = untrack(() =>
     offersOf(profiles.open(), notes.dates(), (lesson) => [
       moduleOf(lesson, catalog.degreePrograms())?.name[language()] ?? "",
@@ -58,7 +57,7 @@ export function ClassPicker(props: { writer: Writer }) {
   const [picks, setPicks] = createSignal<Picks>(new Set());
   /** The row whose class shows all its dates, and that class */
   const [opened, setOpened] = createSignal<{ row: number; offer: Offer }>();
-  const found = createMemo(() => search(offers, query(), today));
+  const found = createMemo(() => search(offers, query(), notes.today()));
   let content!: HTMLDivElement;
 
   const toggle = (...some: string[]) =>
@@ -112,7 +111,7 @@ export function ClassPicker(props: { writer: Writer }) {
                 {(row, i) => (
                   <ClassRow
                     row={row()}
-                    today={today}
+                    today={notes.today()}
                     isPicked={picks().has(pickOf(row().label, row().date))}
                     isForEnter={i === 0 && !picks().size}
                     onPick={() => toggle(pickOf(row().label, row().date))}
@@ -128,7 +127,7 @@ export function ClassPicker(props: { writer: Writer }) {
           <ClassDates
             offer={offer()}
             offers={offers}
-            today={today}
+            today={notes.today()}
             picks={picks()}
             onPick={toggle}
             onBack={goBack}
