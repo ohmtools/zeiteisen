@@ -167,3 +167,26 @@ it.each([16, 24])(
       if (i) expect(x).toBeGreaterThanOrEqual(rooms[i - 1].right);
   },
 );
+
+it("with text of 24 px the times of a class under “Sonstige” are not cut off", async () => {
+  document.documentElement.style.fontSize = "24px";
+  onTestFinished(() => {
+    document.documentElement.style.fontSize = "";
+  });
+  await open([lesson("BLOCK", { column: "other", times: "10:00-11:30" })], {
+    width: 700,
+    height: 900,
+  });
+  const { right } = document
+    .querySelector("[data-grid]")!
+    .getBoundingClientRect();
+  const ends = [...block("BLOCK").querySelectorAll("*:not(.sr-only)")]
+    .filter((one) => !one.children.length && /\d/.test(one.textContent))
+    .map((one) => {
+      const text = document.createRange();
+      text.selectNodeContents(one);
+      return text.getBoundingClientRect().right;
+    });
+  expect(ends).not.toEqual([]);
+  expect(Math.max(...ends)).toBeLessThanOrEqual(right);
+});

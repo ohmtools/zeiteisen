@@ -195,12 +195,12 @@ function OneClass(props: {
         >
           <span class="@container flex flex-col items-center self-stretch">
             <AsideText aside={aside()?.isWarning ? aside() : null} />
-            <span class="flex flex-wrap justify-center gap-x-1 font-mono whitespace-nowrap text-block-room">
+            <span class="flex flex-wrap justify-center gap-x-1 font-mono text-block-room">
               <For each={linesOfOther()} keyed={false}>
                 {(line) => <span>{line()}</span>}
               </For>
             </span>
-            <Room room={props.meeting.room} />
+            <Room room={props.meeting.room} wraps />
             <AsideText aside={aside()?.isWarning ? null : aside()} />
           </span>
         </Show>
@@ -218,10 +218,15 @@ function OneClass(props: {
   );
 }
 
-/** Never cut: a wider one runs out on both sides alike. */
-const Room = (props: { room: string }) => (
+/** Never cut: a wider one runs out on both sides alike, or wraps where there is room below. */
+const Room = (props: { room: string; wraps?: boolean }) => (
   <Show when={props.room}>
-    <span class="shrink-0 font-mono whitespace-nowrap text-block-room">
+    <span
+      class={[
+        "shrink-0 font-mono text-block-room",
+        props.wraps ? "max-w-full wrap-anywhere" : "whitespace-nowrap",
+      ]}
+    >
       {props.room}
     </span>
   </Show>
