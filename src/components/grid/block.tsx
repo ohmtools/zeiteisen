@@ -235,7 +235,7 @@ const AsideText = (props: { aside: Aside | null }) => (
         class={[
           "order-first shrink-0 whitespace-nowrap",
           aside().isWarning
-            ? "text-warning"
+            ? "text-[color-mix(in_oklab,var(--warning)_85%,var(--foreground))] dark:text-warning"
             : "text-muted-foreground [@container(height>=1.97rem)]:order-none",
         ]}
       >

@@ -93,6 +93,34 @@ for (const colorScheme of ["light", "dark"] as const)
       await expect(details(app)).toBeVisible();
       expect(await look()).toEqual([]);
     });
+
+    test("that the weeks of a class are not clear is readable on each kind", async ({
+      app,
+      page,
+    }) => {
+      const days = ["monday", "tuesday", "friday"] as const;
+      await app.open({
+        profiles: plan(
+          KINDS.map(([kind], i) =>
+            subject(`K${i}`, {
+              kind: [kind],
+              repeat: weekly(
+                days[i % 3]!,
+                "SH1",
+                i < 3 ? "08:00–09:30" : "12:00–13:30",
+              ),
+            }),
+          ),
+        ),
+      });
+      await expect(app.block("K5 WF Zeitraum unklar")).toBeVisible();
+      const { violations } = await new AxeBuilder({ page })
+        .withRules("color-contrast")
+        .analyze();
+      expect(
+        violations.flatMap(({ nodes }) => nodes.map(({ html }) => html)),
+      ).toEqual([]);
+    });
   });
 
 test.describe("with the colours of a contrast theme", () => {
