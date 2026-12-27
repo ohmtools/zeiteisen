@@ -83,6 +83,8 @@ PLAIN = re.compile(
 )
 NOUN = re.compile(r"(w|wochen)endes?$|[^e]ie$", re.IGNORECASE)  # "Energiewende", "Kategorie"
 
+WORD = re.compile(r"(-\w*|[A-ZÄÖÜ])[a-zäöüß]{2}")  # in a code only where codes look like that: "Mod2"
+
 HEADER = ("Fachkürzel", "Typ", "Fach")
 
 # Any short type token (not only the known SU/Pr/Ue/...): a type this script has
@@ -483,8 +485,8 @@ def chosen_name(code, rows, issues):
         and first != code
         and bare(first).startswith(bare(code)[:3])
         and re.search(r"\d", first)
-        # "3D-Muster" for code "3D": a word, unlike the code "MOD2-NZ"
-        and not re.search(r"-\w*[a-zäöüß]{2}", first)
+        # "3D-Muster" for code "3D", "Muster4.0" for "MUST": a word, unlike the codes "MOD2-NZ" and "101xyz"
+        and (WORD.search(code) or not WORD.search(first))
     ):
         # decided rule: drop the other code ("mMOD5/2B Beispielfach B" -> "Beispielfach B")
         rest = re.sub(r"^\s*([-–—:|/,+]\s+)*", "", chosen[len(first) :])

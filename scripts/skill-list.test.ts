@@ -184,3 +184,15 @@ it("a sign that stands for nothing in the PDF of a faculty's list does not stop 
   expect(listWith("\u000F Statik")).toMatchObject(read);
   expect(listWith("Sto\u000Fe").isAsked).toBe(true);
 });
+
+it("a name in a faculty's list keeps its first word where a number is written onto it", () => {
+  expect(namesOf([["MUST", "Muster1 der Technik"]])).toEqual([
+    "Muster1 der Technik",
+  ]);
+  expect(
+    namesOf([
+      ["101xyz", "101xya Statik"],
+      ["Mod1", "Mod2 Optik"],
+    ]),
+  ).toEqual(["Statik", "Optik"]);
+});
