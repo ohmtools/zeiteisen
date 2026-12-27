@@ -55,7 +55,9 @@ export function createWriter() {
   });
   /** The popup was opened out of the text, and closes into it. */
   let leadsBack = false;
-  const place = () => (isInText() ? markedIn(area) : kept);
+  /** What is marked while the notes are read */
+  let markedInView: () => Range | null = () => null;
+  const place = () => (isInText() ? markedIn(area) : (kept ?? markedInView()));
 
   /** The text that `kept` is a place in */
   let known = "";
@@ -133,6 +135,8 @@ export function createWriter() {
   };
   function begin({ from, to }: Range) {
     // Invisible it takes no focus.
+    // Firefox would keep it beside the caret.
+    if (!isInText()) getSelection()?.removeAllRanges();
     const { style } = area;
     style.visibility = "visible";
     focus();
@@ -162,8 +166,8 @@ export function createWriter() {
   }
 
   function openPopup(kind: InsertPopup, at = place()) {
+    leadsBack = isInText() || kept !== null;
     kept = at;
-    leadsBack = at !== null;
     open.show({ kind });
   }
   function closeInto(then: () => void) {
@@ -190,12 +194,16 @@ export function createWriter() {
       if (notes.isFitting(edit)) put(edit);
     },
     openPopup,
+    askView(marked: () => Range | null) {
+      markedInView = marked;
+    },
     closePopup() {
       if (leadsBack) closeInto(focus);
       else open.hide();
     },
-    /** The words that a web link takes the place of */
-    markedWords: () => offeredWords(notes.text(), kept),
+    /** The words that a web link takes the place of. A field would drop the breaks between lines. */
+    markedWords: () =>
+      offeredWords(notes.text(), kept).replace(/\s*\n\s*/g, " "),
     /** Closes the popup, unless there is no room for the link. */
     insert(link: string) {
       const edit = insertLink(notes.text(), link, kept);

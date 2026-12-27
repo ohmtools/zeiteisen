@@ -1,6 +1,14 @@
 import { expect, WITHOUT_MOTION } from "./app";
 import { SUBJECTS } from "./data";
-import { CLASS, CONTROL, later, placeOf, plan, test } from "./notes";
+import {
+  CLASS,
+  CONTROL,
+  later,
+  placeOf,
+  plan,
+  type Notes,
+  test,
+} from "./notes";
 
 test.use(WITHOUT_MOTION);
 
@@ -106,6 +114,39 @@ test("letters typed behind an @ before the search has loaded stay in the notes",
   await page.keyboard.press("Escape");
   await expect(notes.text).toHaveValue("@PHY");
 });
+
+for (const [how, callOff] of Object.entries({
+  "Escape was pressed": async ({ page }: Notes["app"]) =>
+    page.keyboard.press("Escape"),
+  "another place was pressed": async ({ page }: Notes["app"]) =>
+    page.getByRole("heading", { name: "Notizen", exact: true }).click(),
+}))
+  test(`the search behind an @ does not open any more once ${how} while it loaded`, async ({
+    app,
+    notes,
+    page,
+  }) => {
+    let answer = () => {};
+    const asked = new Promise<void>((resolve) => (answer = resolve));
+    await page.route("**/assets/popups-*", async (route) => {
+      await asked;
+      await route.continue();
+    });
+    await notes.open();
+    await notes.write("bis 10 @");
+    await callOff(app);
+    const came = page.waitForEvent("requestfinished", (request) =>
+      request.url().includes("/assets/popups-"),
+    );
+    answer();
+    await came;
+    await page.evaluate(() => new Promise((done) => setTimeout(done, 300)));
+    await expect(notes.picker).toHaveCount(0);
+    await expect(app.button("Termin", notes.bar)).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  });
 
 test("closing the fields of a link gives the caret back its place", async ({
   notes,
@@ -295,7 +336,7 @@ test("“Zur Notiz” leads to the line also while the notes are being written",
   await notes.goToEnd();
   await notes.mark(3);
   await app.block("MA3 Ue · 2.1").click();
-  await app.button(/^Blatt.*Zur Notiz$/).click();
+  await app.button(/^\w+ Blatt.*Zur Notiz$/).click();
   await notes.isRead();
   await expect(notes.text).toBeFocused();
   await expect(notes.task("Blatt MA3 Ue 2.1")).toBeInViewport({ ratio: 1 });
@@ -325,4 +366,73 @@ test("a press on an empty place of the header leaves the text", async ({
   expect(await page.evaluate(() => document.activeElement?.tagName)).toBe(
     "BODY",
   );
+});
+
+test("the names of the buttons that insert something stand in one line each, no word is broken", async ({
+  app,
+  page,
+}) => {
+  await app.open({ profiles: [plan()] });
+  const bar = page.getByRole("toolbar", { name: "Einfügen" });
+  await expect(bar.getByRole("button")).toHaveCount(4);
+  const lines = await bar.getByRole("button").evaluateAll(async (buttons) => {
+    await document.fonts.ready;
+    return buttons.map((button) => {
+      const name = [...button.childNodes].find((node) => node instanceof Text)!;
+      const words = document.createRange();
+      words.selectNode(name);
+      const tops = [...words.getClientRects()].map(({ top }) => top);
+      return `${name.textContent}: ${new Set(tops).size}`;
+    });
+  });
+  expect(lines).toEqual([
+    "Aufgabe: 1",
+    "Überschrift: 1",
+    "Link: 1",
+    "Termin: 1",
+  ]);
+});
+
+test("Ctrl+Enter in the text does what a press on the link does in which the caret stands", async ({
+  notes,
+  app,
+  page,
+}) => {
+  await page
+    .context()
+    .route("https://example.org/", (route) =>
+      route.fulfill({ body: "Skript" }),
+    );
+  const web = "[Skript](https://example.org/)";
+  const text = `${web} und @[PHY SU], @[WEG SU] Ende`;
+  await notes.open(text);
+  await notes.goToEnd();
+  await expect(notes.text).toHaveAttribute(
+    "aria-keyshortcuts",
+    "n Control+Enter Meta+Enter",
+  );
+  // Beside a link nothing happens.
+  await page.keyboard.press("ControlOrMeta+Enter");
+  await expect(notes.text).toHaveValue(text);
+  await expect(notes.text).toBeFocused();
+
+  await notes.mark(3);
+  const [opened] = await Promise.all([
+    page.waitForEvent("popup"),
+    page.keyboard.press("ControlOrMeta+Enter"),
+  ]);
+  await expect(opened).toHaveURL("https://example.org/");
+  await opened.close();
+  await expect(notes.text).toHaveValue(text);
+
+  await notes.mark(text.indexOf("PHY"));
+  await page.keyboard.press("ControlOrMeta+Enter");
+  await expect(app.block("PHY SU")).toBeFocused();
+
+  await notes.goToEnd();
+  await notes.mark(text.indexOf("WEG"));
+  await page.keyboard.press("ControlOrMeta+Enter");
+  const notice = page.getByRole("dialog").filter({ hasText: "WEG" });
+  await expect(notice).toBeVisible();
+  await expect(app.button("Als Text behalten", notice)).toBeVisible();
 });

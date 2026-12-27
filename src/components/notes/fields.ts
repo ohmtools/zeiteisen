@@ -8,3 +8,7 @@ export function focusFirst(field: HTMLElement) {
 /** 229: the key belongs to the list of an input method. Phone keyboards send 13 while they compose. */
 export const isEnter = ({ key, keyCode }: KeyboardEvent) =>
   key === "Enter" && keyCode !== 229;
+
+/** Not one that closes the list of an input method */
+export const isEscape = ({ key, keyCode, isComposing }: KeyboardEvent) =>
+  key === "Escape" && !isComposing && keyCode !== 229;

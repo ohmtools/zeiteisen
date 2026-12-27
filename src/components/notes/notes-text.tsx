@@ -20,8 +20,9 @@ import notes from "~/lib/texts/notes.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
 import { useLater } from "~/state/later";
-import { copiedText } from "./copied";
-import { placeOfPress } from "./pressed";
+import { copiedText, markedPlaces } from "./copied";
+import { isEnter, isEscape } from "./fields";
+import { pieceAt, placeOfPress } from "./pressed";
 import { createLines, Lines } from "./reading-view";
 import {
   isCaretIn,
@@ -121,6 +122,9 @@ export function NotesText(props: { writer: Writer }) {
     endLit();
     focusQuietly(view);
   }
+  props.writer.askView(() =>
+    isWriting() ? null : markedPlaces(view, lines(), getSelection()),
+  );
   onSettled(() =>
     notes.answerWith((wish) => {
       if (wish.kind === "write") write();
@@ -146,10 +150,29 @@ export function NotesText(props: { writer: Writer }) {
     event.preventDefault();
   }
 
+  /** Does what a press on the link does in which the caret stands. */
+  function openLink(event: KeyboardEvent) {
+    const caret = area.selectionStart;
+    const all = notes.lines();
+    const starts = startsOf(all);
+    const line = starts.findLastIndex((start) => start <= caret);
+    const at = caret - starts[line];
+    const piece = all[line].pieces.findIndex(
+      ({ kind, from, to }) => kind !== "text" && from <= at && at <= to,
+    );
+    const link = all[line].pieces[piece];
+    if (!link) return;
+    event.preventDefault();
+    if (link.kind === "web")
+      return void window.open(link.address, "_blank", "noopener");
+    props.writer.read();
+    makeAll();
+    focusQuietly(view);
+    pieceAt(view, { line, piece })?.click();
+  }
+
   function leave(event: KeyboardEvent) {
-    // 229: it belongs to the list of an input method.
-    if (event.key !== "Escape" || event.isComposing || event.keyCode === 229)
-      return;
+    if (!isEscape(event)) return;
     // It closes what lies over the notes, and the text goes on.
     if (open.popup()) return;
     // The next one closes the panel.
@@ -195,7 +218,17 @@ export function NotesText(props: { writer: Writer }) {
           ]}
           placeholder={text("placeholder")}
           maxlength={MOST}
-          onKeyDown={leave}
+          aria-keyshortcuts={[
+            shared["aria-keyshortcuts"],
+            "Control+Enter Meta+Enter",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          onKeyDown={(event) => {
+            leave(event);
+            if (isEnter(event) && (event.ctrlKey || event.metaKey))
+              openLink(event);
+          }}
           onScroll={noteScroll}
           // Not `hidden`: Firefox would forget what can be undone. `z-0`: a face without its content lies above the other.
           class={[FACE, "z-0", { invisible: !isWriting() }]}

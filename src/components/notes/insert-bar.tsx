@@ -11,6 +11,7 @@ import { QUERIES } from "~/lib/ohmtools/steps";
 import notes from "~/lib/texts/notes.json";
 import { useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
+import { isEscape } from "./fields";
 import type { InsertPopup, Writer } from "./writer";
 
 const text = textsOf(notes);
@@ -18,14 +19,48 @@ const popups = late(() => import("./popups"));
 
 /** Inserts at the caret; a press takes neither it nor the focus from the text. */
 export function InsertBar(props: { writer: Writer }) {
+  const { open } = useApp();
+  let bar!: HTMLDivElement;
   hideMissed(
     () => props.writer.popup() !== undefined && !popups(),
     () => props.writer.closePopup(),
+  );
+  /** It may still be called off, as an open popup can, or it would open later over something else. */
+  createEffect(
+    () => props.writer.popup() !== undefined && !popups(),
+    (isAwaited) => {
+      if (!isAwaited) return;
+      const listening = new AbortController();
+      const options = { capture: true, signal: listening.signal };
+      const leave = (event: Event) => {
+        if (!bar.contains(event.target as Node)) open.hide();
+      };
+      document.addEventListener("pointerdown", leave, options);
+      document.addEventListener(
+        "focusin",
+        (event) => {
+          if (!(event.target instanceof HTMLTextAreaElement)) leave(event);
+        },
+        options,
+      );
+      document.addEventListener(
+        "keydown",
+        (event) => {
+          if (!isEscape(event)) return;
+          event.preventDefault();
+          event.stopPropagation();
+          props.writer.closePopup();
+        },
+        options,
+      );
+      return () => listening.abort();
+    },
   );
   // Behind an @ somebody types on at once: the field has to be there with its frame.
   createEffect(popups, () => {});
   return (
     <div
+      ref={(element) => void (bar = element)}
       role="toolbar"
       aria-label={text("insert")}
       onFocusOut={({ currentTarget, relatedTarget }) => {
@@ -34,7 +69,7 @@ export function InsertBar(props: { writer: Writer }) {
       }}
       class="@container shrink-0 narrow:order-last narrow:-mx-4 narrow:border-t narrow:px-4 narrow:pt-2"
     >
-      <div class="grid grid-cols-2 gap-1 @min-[15.75rem]:grid-cols-4">
+      <div class="grid grid-cols-2 gap-1 @min-[16.75rem]:grid-cols-4">
         <BarButton
           icon={SquareCheck}
           onClick={() => props.writer.startLine("task")}
@@ -77,7 +112,7 @@ const BarButton = (
     variant="ghost"
     {...omit(props, "icon")}
     onMouseDown={(event) => event.preventDefault()}
-    class="h-11 min-w-11 flex-col gap-0.5 px-1 py-0 text-xs font-normal"
+    class="h-11 min-w-11 flex-col gap-0.5 px-0 py-0 text-xs font-normal"
   >
     <Dynamic component={props.icon} />
     {props.children}
