@@ -55,10 +55,11 @@ for (const [what, opener] of [
   }) => {
     await app.open({ profiles: PLAN_A });
     const button = app.button(opener);
-    await button.click();
+    // Two quick presses on one spot would be a double press.
+    await button.click({ position: { x: 10, y: 10 } });
     await expect(app.dialog).toBeVisible();
     await expect(button).toHaveAttribute("aria-expanded", "true");
-    await button.click();
+    await button.click({ position: { x: 40, y: 10 } });
     await expect(app.dialog).toHaveCount(0);
   });
 
