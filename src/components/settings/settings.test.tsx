@@ -4,6 +4,7 @@ import { page } from "vitest/browser";
 
 import { renderApp } from "~/components/testing";
 import { backupIn } from "~/lib/files/backup";
+import { toast } from "~/lib/ohmtools/toasts";
 import { CATALOG_URL, DATES, DEGREES, SOURCES } from "~/lib/storage";
 import { byAnotherTab, createServer, refuse } from "~/state/catalog.testing";
 import { chooseLanguage } from "~/state/language";
@@ -13,7 +14,11 @@ const button = (name: string | RegExp) =>
   page.getByRole("button", { name, exact: true });
 const dialog = (name: string) => page.getByRole("dialog", { name });
 
-beforeEach(() => page.viewport(1200, 800));
+beforeEach(async () => {
+  // Those of the test before would lie over the buttons.
+  toast.dismiss();
+  await page.viewport(1200, 800);
+});
 
 const start = (texts: Record<string, string> = {}) =>
   renderApp({ texts }, Settings);
