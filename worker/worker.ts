@@ -162,11 +162,15 @@ async function catalog(event: FetchEvent): Promise<Response> {
     fresh.then(
       async (answer) => {
         if (!isOfCatalog(answer)) return;
-        const copy = answer.clone();
+        // Whole before anything is touched, and put before the old one goes: no network, no room, and it stays.
+        const body = await answer.clone().blob();
         const cache = await caches.open(CATALOG);
+        await cache.put(request, anew(body, answer));
         // WebKit leaves an answer that is put again at its old place, but the order says what was read last.
-        await cache.delete(request);
-        await cache.put(request, copy);
+        if ((await cache.keys()).at(-1)?.url !== request.url) {
+          await cache.delete(request);
+          await cache.put(request, anew(body, answer));
+        }
         const old = (await cache.keys()).slice(0, -CATALOG_ANSWERS);
         await Promise.all(old.map((one) => cache.delete(one)));
       },

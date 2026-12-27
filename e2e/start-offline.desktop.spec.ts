@@ -325,6 +325,27 @@ test("what of the catalog was read last is kept the longest, also if it was read
   expect(await ask([again])).toBe(200);
 });
 
+test("what the catalog has said is still there if the network is lost amid the next answer", async ({
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await visited(site, page);
+  await page.reload();
+  const file = "timetables/EI/BEI5.timetable";
+  const asked = () =>
+    page.evaluate(async (file) => {
+      const answer = await fetch(`/catalog/${file}`, { cache: "no-cache" });
+      return (await answer.text()).length;
+    }, file);
+  const read = await asked();
+  await expect.poll(() => keeps(page, file)).toBe(true);
+  site.isCutOff = (path) => path.endsWith(file);
+  await expect(asked()).rejects.toThrow();
+  site.isDown = true;
+  expect(await asked()).toBe(read);
+});
+
 for (const [what, answer] of [
   [
     "a login page",

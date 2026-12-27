@@ -110,6 +110,8 @@ export class Site {
   /** What to add to the end of a file, by its path */
   added = (_path: string) => "";
   isMissing = (_path: string) => false;
+  /** The network is lost amid this file. */
+  isCutOff = (_path: string) => false;
   /** Of what the server does not say what it is */
   isTypeless = (_path: string) => false;
   /** Everything it was asked for, by path */
@@ -169,6 +171,8 @@ export class Site {
       ...(type && !this.isTypeless(name) && { "content-type": type }),
       ...this.headers,
     });
+    if (this.isCutOff(name))
+      return response.write(body.slice(0, 1), () => response.destroy());
     if (status !== 200) return response.end(body);
     const isNew = this.isOtherVersion && name === "/sw.js";
     response.end(
@@ -238,7 +242,7 @@ export const lookForUpdate = (page: Page) =>
 
 /** What browsers write to the console about a server that does not answer */
 export const NO_ANSWER =
-  /interactive-widget|ERR_|Failed to load resource|Load failed|NetworkError|network connection was lost|Could not connect|due to access control checks|service ?worker|module script|dynamically imported module|disallowed MIME type|FetchEvent|Fetch API cannot load/i;
+  /interactive-widget|ERR_|Failed to load resource|Load failed|NetworkError|network connection was lost|Connection terminated|Could not connect|due to access control checks|service ?worker|module script|dynamically imported module|disallowed MIME type|FetchEvent|Fetch API cannot load/i;
 
 /** All that lies in the storage of the browser */
 export const storage = (page: Page) =>
