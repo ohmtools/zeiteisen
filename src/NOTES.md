@@ -57,7 +57,9 @@ press asks again. `LatePopup` does so for its own part, `hideFrameless` for the
 part of the design that draws a popup: a kind of popup that is not a dialog has
 to stand in its table `FRAMES`. Whoever shows something late in another way
 calls `hideMissed` himself, as the settings do. What a press may have asked for
-elsewhere is said by `App.tsx`, only the first time that it is missed.
+elsewhere is said by `App.tsx`, only the first time that it is missed; as long
+as `Later.tsx` itself is missing, it takes back all that a press can ask for:
+popup, settings, panels, the key of the notes.
 
 `loadAnew()` is defined by the page itself (`head-script.ts`), so that it is
 there when nothing else came. It lets a version that waits in first: a mere
@@ -71,7 +73,8 @@ first picture moves.
 
 `state/stored.ts` is the only way to the storage of the user's data. What the
 browser refuses holds in the tab and is stored later, together with what belongs
-to it. While something is only in the tab, the page never loads itself anew.
+to it. While something is only in the tab, the page never loads itself anew,
+not even after data was deleted.
 Each key has one `createStored`: two in one tab do not hear of each other.
 
 ## The service worker

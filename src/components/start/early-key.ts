@@ -2,7 +2,10 @@ import { createEffect, onSettled } from "solid-js";
 
 import type { App } from "~/state/app";
 
-/** The key of the notes, pressed before their code is there, is heard again once it is. */
+/**
+ * The key of the notes, pressed before their code is there, is heard again once it is. The returned function
+ * forgets it.
+ */
 export function keepEarlyKey(app: App) {
   let early: KeyboardEvent | undefined;
   onSettled(() => {
@@ -19,4 +22,5 @@ export function keepEarlyKey(app: App) {
     // What it opens cannot be drawn within an effect.
     queueMicrotask(() => target?.dispatchEvent(again));
   });
+  return () => void (early = undefined);
 }

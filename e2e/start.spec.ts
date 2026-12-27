@@ -276,6 +276,39 @@ test.describe("a part that cannot be loaded", () => {
     await expect(settings(page)).toHaveCount(0);
   });
 
+  test("does not open or focus a panel long after the press", async ({
+    app,
+    page,
+    baseURL,
+  }) => {
+    await using site = await Site.start(baseURL!);
+    site.isMissing = await lateParts(site);
+    await start(site, page);
+    await showsDay(app);
+    // On a wide screen the notes have their room from the start, and the key leads into them.
+    if (app.phone) await app.press(app.button("Gruppen"));
+    else await page.keyboard.press("n");
+    const isLater = (path: string) => path.startsWith("/assets/Later-");
+    const misses = () => site.requests.filter(isLater).length;
+    const before = misses();
+    await expect.poll(misses, { timeout: 15_000 }).toBeGreaterThan(before + 1);
+    site.isMissing = () => false;
+    await expect(
+      app.button("Plan A: Profil wechseln und exportieren"),
+    ).toBeEnabled({ timeout: 15_000 });
+    await expect(app.toasts.getByText(NOT_LOADED)).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await expect(app.button("Gruppen")).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    await expect(app.button("Notizen")).toHaveAttribute(
+      "aria-pressed",
+      app.phone ? "false" : "true",
+    );
+    if (!app.phone) await expect(app.notes).not.toBeFocused();
+  });
+
   test("that nobody asked for is no failed press: the app only offers, once, to load the page anew", async ({
     app,
     page,

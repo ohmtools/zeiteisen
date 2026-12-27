@@ -63,7 +63,7 @@ function Frame() {
   const { isFirstVisit } = app;
   const step = createStep();
   const isLinkRead = followLinks(app);
-  keepEarlyKey(app);
+  const forgetEarlyKey = keepEarlyKey(app);
   createEffect(missed, (miss) => {
     // Of the first load a press may ask for anything as long as nothing else is there. The popups speak for themselves.
     if (miss?.isPressed && (miss.isNew || !untrack(app.later))) {
@@ -71,6 +71,9 @@ function Frame() {
         if (untrack(app.later)) return;
         if (!linkIn(untrack(app.open.popup))) app.open.hide();
         app.open.settings.hide();
+        forgetEarlyKey();
+        // On a wide screen a panel only fills the room that it already has.
+        if (untrack(step) !== "wide") app.open.panels.hideAll();
       }, GRACE);
       sayMissed();
     }
