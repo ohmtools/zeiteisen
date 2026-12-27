@@ -11,7 +11,8 @@ What it does (rules: instructions.md in this folder, step 1b):
      line contains the words "SWS" and "LP"; the name column comes from a
      header cell like "Modulname" / "Modul / Teilmodul" / "Fach" (not "Modul
      Nr."), and "SWS" may be broken over two lines. A page with a table header
-     or a "Summe" line that no table was read from is a COMPLETENESS issue.
+     or a "Summe" line that no table was read from is a COMPLETENESS issue, as
+     is a page without text (a scan).
      A table that runs on to the next page without repeating its header keeps
      its columns there (INFO), until a header, footnote or section ends it.
      A sentence about SWS and LP between or below the rows is skipped, as is a
@@ -103,6 +104,14 @@ def words_by_page(pdf):
             x0, y0, x1, y1 = (float(w.get(k)) for k in ("xMin", "yMin", "xMax", "yMax"))
             ws.append({"t": w.text or "", "x0": x0, "x1": x1, "y": y0, "h": y1 - y0})
         yield n, ws
+
+
+def without_text(pages):
+    """The issue about pages without any word, or None."""
+    return pages and (
+        f"COMPLETENESS p.{', '.join(map(str, pages))}: no text on the page (a scan?), so nothing of it was read; "
+        "look at it and add what it holds by hand"
+    )
 
 
 def is_rotated(w):
@@ -592,6 +601,8 @@ class Reader:
     def read_page(self, page, words):
         # a table still open keeps its columns until a header, footnote or section ends it
         self.page, self.carried = page, self.table is not None
+        if not words:
+            self.issues.append(without_text([page]))
         self.parts.append([])
         lines = lines_of(w for w in words if not is_rotated(w))
         for line, below in zip(lines, [*lines[1:], None]):

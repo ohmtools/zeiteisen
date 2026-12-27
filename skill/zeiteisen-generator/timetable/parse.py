@@ -222,6 +222,15 @@ def text_lines(pdf):
     return lines
 
 
+def ask_about_later_pages(pages, class_title, issues):
+    """Only the first page is read; `pages`: the plain text of the others."""
+    for n, text in enumerate(pages, 2):
+        if not text.strip():
+            issues.append(f"page {n} has no text (a scan?) and was not read; look at it, it may hold classes")
+        elif class_title.search(text):
+            issues.append(f"page {n} holds classes too, but only page 1 is read; do that page by hand")
+
+
 def later_pages(pdf):
     """The plain text of every page after the first."""
     text = subprocess.run(
@@ -230,7 +239,7 @@ def later_pages(pdf):
         encoding="utf-8",
         check=True,
     ).stdout
-    return text.split("\f")[1:]
+    return text.rstrip("\n").removesuffix("\f").split("\f")[1:]
 
 
 def inside(line, box):
@@ -694,11 +703,7 @@ def main():
         starts_class = re.compile(
             r"(?:(?:%s)\s+)?[^\s:]+:(?:%s)\b" % ("|".join(map(re.escape, prefixes)), any_kind)
         )
-        for n, text in enumerate(later_pages(args.pdf), 2):
-            if class_title.search(text):
-                issues.append(
-                    f"page {n} holds classes too, but only page 1 is read; do that page by hand"
-                )
+        ask_about_later_pages(later_pages(args.pdf), class_title, issues)
 
         words = [w for l in lines for w in l["words"]]
         # Classify boxes: time labels, day headers, subjects

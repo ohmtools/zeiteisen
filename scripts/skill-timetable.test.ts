@@ -93,3 +93,16 @@ it.each([
     ).toEqual([code, half, year]);
   },
 );
+
+it("a later page of a timetable without text is asked about like one with classes", () => {
+  expect(
+    run(
+      `asked = []
+parse.ask_about_later_pages(sys.argv[1:], parse.re.compile(":SU"), asked)
+print(json.dumps([text.split()[1] for text in asked]))`,
+      "Legende",
+      " \n",
+      "MOD1:SU",
+    ),
+  ).toEqual(["3", "4"]);
+});

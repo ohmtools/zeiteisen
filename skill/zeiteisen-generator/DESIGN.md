@@ -170,6 +170,10 @@ deciding when to ask).
 
 ## 10. Change log
 
+- All four PDF scripts name a page without text (a scan). Its codes, modules or
+  classes were missing without a word, and the recount of `parse_list.py` reads
+  the same text layer, so it agreed.
+
 - `parse_studyplan.py` keeps a whole module whose part stood in another group
   before (`MOD2/1` under `MOD1`, then again in the table of `MOD2`). It was
   missing in the working file without a word.

@@ -83,7 +83,8 @@ the boxes you see.
    something needs a decision (lines marked `INFO` are already decided but worth
    a glance), 1 = the layout was not recognised, 3 = a Python package or
    poppler-utils is missing (install what it names and run it again). An issue
-   about text in no detected box or about a later page means the draft may lack
+   about text in no detected box or about a later page, also one without text (a
+   scan), means the draft may lack
    classes: add them by hand (steps 1-4). Time rows merged into one box (their
    labels share a line) are missing from its grid, so every class beside them
    needs its times measured by hand (rule 3). An issue about text that ran from

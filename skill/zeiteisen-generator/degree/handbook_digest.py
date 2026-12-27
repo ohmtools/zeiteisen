@@ -15,7 +15,8 @@ This script keeps the text and its label/value layout but:
     lines that can be a module title stay, as do further columns of a table
     beside a dropped field ("Ü  2  Präsenz  75" beside the lecturers),
   * marks each PDF page as `=== p.N ===`,
-  * prints the table of contents (lines with dotted leaders) as an index.
+  * prints the table of contents (lines with dotted leaders) as an index,
+  * names the pages without text (scans): what they hold is not in the digest.
 
 It does NOT decide which text belongs to which module: layouts differ too
 much between faculties. Use the index and `grep -n` on the digest to find
@@ -30,6 +31,9 @@ import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
+
+sys.dont_write_bytecode = True  # no cache file in the skill's folder
+from parse_studyplan import without_text  # noqa: E402
 
 DROP_LABEL = re.compile(
     r"^(\s*)((?:Empfohlene )?Literatur(?:angaben?|hinweise?|verzeichnis|listen?|empfehlung(?:en)?|quellen?)?"
@@ -252,11 +256,13 @@ def main():
     if pages and not "".join(pages[-1]).strip():
         pages.pop()
 
-    toc, digest = [], Digest(outermost_labels(pages))
+    toc, digest, unread = [], Digest(outermost_labels(pages)), []
     for no, page in enumerate(without_running_lines(pages), 1):
         digest.lines.append(f"=== p.{no} ===")
         entries, text = contents_and_text(no, page)
         toc += entries
+        if not entries and not text:
+            unread.append(no)
         for line, gap in text:
             digest.add(line, gap)
 
@@ -271,6 +277,8 @@ def main():
         f"(~{len(kept) // 4} tokens); {digest.dropped} literature/staff/contact lines dropped"
     )
     print(f"digest written to {target}")
+    if unread:
+        print(without_text(unread))
     if toc:
         print(f"\nTABLE OF CONTENTS ({len(toc)} entries; page numbers as printed):")
         print("\n".join(toc))

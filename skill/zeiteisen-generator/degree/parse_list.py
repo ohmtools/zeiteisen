@@ -8,7 +8,8 @@ Usage:
 
 What it does (rules: instructions.md in this folder, step 1):
   1. Reads word positions (pdftotext -bbox) and finds the three columns from
-     the header line "Fachkürzel Typ Fach" on each page.
+     the header line "Fachkürzel Typ Fach" on each page. A page without text
+     (a scan) is a COMPLETENESS issue.
   2. Rebuilds rows: a line with text in the code column starts a new row, all of
      that text is its code ("MOD 2"; an issue where it can be two); name words
      below it (wrapped names) belong to the same row, in vertically centred
@@ -43,7 +44,7 @@ from statistics import median
 
 sys.dont_write_bytecode = True  # no cache file in the skill's folder
 from parse_studyplan import (  # noqa: E402
-    FORBIDDEN_NAME, JOIN_WORDS, join_name, lines_above, text_of, words_by_page
+    FORBIDDEN_NAME, JOIN_WORDS, join_name, lines_above, text_of, without_text, words_by_page
 )
 
 # The endings of an adjective before a course-type word, each with the words it needs before it:
@@ -475,6 +476,7 @@ def main():
     meta, issues, tables = {}, [], []
     for page, words in words_by_page(args.pdf):
         if not words:
+            issues.append(without_text([page]))
             continue
         head = header(words)
         if len(head) < 3:

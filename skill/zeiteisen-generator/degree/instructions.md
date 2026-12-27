@@ -103,7 +103,10 @@ table that can be a row, the end of a name or the page footer, a name line
 between two codes that can belong to either, and a row whose code can be two
 (`MOD1 MOD2`; both then get an entry) or has no name (look at the page; the
 issue says how it was read; ask the user where the page doesn't tell).
-Spot-check the file against the PDF. Without a shell, read the table by hand
+Spot-check the file against the PDF. A page without text (a scan) is a
+`COMPLETENESS` issue here and in the study plan, and named in the output of
+`handbook_digest.py`: look at the page and add what it holds by hand. Without a
+shell, read the table by hand
 (`no-shell.md`, section 3).
 
 List rules (already decided, don't ask):
