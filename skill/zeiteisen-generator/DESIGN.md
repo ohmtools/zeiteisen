@@ -173,6 +173,10 @@ deciding when to ask).
 - `validate.py` refuses a `--list` or `--plan` file without codes or modules.
   With the two swapped it checked nothing and said `VALID`.
 
+- `handbook_digest.py` keeps the columns beside a dropped field. A module table
+  with the lecturers at its left and the hours at its right lost the hours of
+  the exercises. Beside literature, whose text holds wide gaps, only hours stay.
+
 - `validate.py` checks a file's name without its extension, as the app does:
   `B-ABC..degree` and `.degree` passed, and so did up to 255 bytes instead of
   245.

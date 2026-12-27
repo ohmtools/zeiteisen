@@ -12,7 +12,8 @@ This script keeps the text and its label/value layout but:
   * compresses layout whitespace and drops blank lines,
   * drops literature lists (label "Literatur..." up to the next field label or
     a centred module title); "Literatur" within the value of another field and
-    lines that can be a module title stay,
+    lines that can be a module title stay, as do further columns of a table
+    beside a dropped field ("Ü  2  Präsenz  75" beside the lecturers),
   * marks each PDF page as `=== p.N ===`,
   * prints the table of contents (lines with dotted leaders) as an index.
 
@@ -35,6 +36,11 @@ DROP_LABEL = re.compile(
     r"|Literature|Reading list|Kontakt"
     r"|Dozent\S*|Modulverantwort\w*|Kursniveau|Frist des Moduls"
     r"|Datum der letzten Änderung)(:|\s{2,}|\s*$|\s*\()"
+)
+LITERATURE = re.compile(r"\s*(\w+ )?Literatur|\s*Reading")
+# hours of a class or of study, in a column of their own
+HOURS = re.compile(
+    r"(?:^|(?<=\s\s))(?:SU|Ü|Pr|V|S|P|Präsenz\w*|Eigenstudium|Selbststudium|Gesamt)\s+(?:\d|[-–](?=\s|$))"
 )
 PAGE_NO = re.compile(
     r"^\s*(-\s*\d+\s*-|\d+\s*(von|of)\s*\d+|Seite\s+\d+(\s*(von|/)\s*\d+)?)\s*$"
@@ -90,6 +96,19 @@ class ValueColumn:
         else:
             self.label, self.value = ind, gap.end() if gap else None
         self.usual = self.value or self.usual
+
+
+def other_columns(line, start=0, staff=False):
+    """What stands on a dropped line in the columns after the field's own value, which starts at
+    `start`. Beside the staff every further column is kept, beside literature, whose text can hold
+    wide gaps, and below the first line only hours."""
+    text = line[start:]
+    hours = HOURS.search(text)
+    at = hours.start() if hours else len(text)
+    if staff:
+        gap = re.search(r"\S\s{2,}(?=\S)", text)
+        at = min(at, gap.end() if gap else at)
+    return re.sub(r"\s{3,}", "   ", text[at:].strip())
 
 
 def put_back(blocks, out):
@@ -197,6 +216,8 @@ def main():
                     if blocks:
                         blocks[-1][1].append(text)
                     dropped += 1
+                    if beside := other_columns(line):
+                        out.append(beside)
                     continue
             blocks = []
             d = DROP_LABEL.match(line)
@@ -208,12 +229,15 @@ def main():
             column.read(line)
             if d:
                 rest = line[d.end() :]
+                start = len(line) - len(rest.lstrip())
                 label_col = len(d.group(1))
                 if rest.strip():
-                    drop_col = len(line) - len(rest.lstrip())
+                    drop_col = start
                 else:
                     pending = label_col
                 dropped += 1
+                if beside := other_columns(line, start, not LITERATURE.match(d.group(2))):
+                    out.append(beside)
                 continue
             out.append(text)
 
