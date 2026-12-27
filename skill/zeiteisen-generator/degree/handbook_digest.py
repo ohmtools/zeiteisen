@@ -65,6 +65,39 @@ def edge_lines(page):
     return {last: ("bottom", norm(page[last])), first: ("top", norm(page[first]))}
 
 
+def without_running_lines(pages):
+    """The pages without their running headers and footers: lines (digits normalised) at the very
+    top or bottom of >= 85 % of pages, removed only there. Strict on purpose: repeated field lines
+    such as "Umfang: 4 SWS" (one module per page puts them on every page) must never disappear; a
+    missed header line (a second one, one above the page number) only costs a few tokens."""
+    edges = [edge_lines(page) for page in pages]
+    seen = Counter(edge for page in edges for edge in set(page.values()))
+    running = {edge for edge, count in seen.items() if len(edge[1]) >= 15 and count >= max(3, 0.85 * len(pages))}
+    return [
+        [line for i, line in enumerate(page) if edge.get(i) not in running]
+        for page, edge in zip(pages, edges)
+    ]
+
+
+def contents_and_text(no, page):
+    """What a page holds beside its number: the entries of a table of contents, and the other lines,
+    each with the number of blank lines above it; a page break counts as one."""
+    entries, text = [], []
+    filled = [i for i, line in enumerate(page) if line.strip()]
+    blank = 0
+    for i, line in enumerate(page):
+        if not line.strip():
+            blank += 1
+        elif PAGE_NO.match(line) or i in (filled[0], filled[-1]) and BARE_NO.match(line):
+            continue
+        elif no <= 8 and (m := TOC_LINE.match(line)):
+            entries.append(f"p.{no}: {' '.join(m.group(1).split())} ... {m.group(2)}")
+        else:
+            text.append((line, blank if text else 1))
+            blank = 0
+    return entries, text
+
+
 def indent(line):
     return len(line) - len(line.lstrip())
 
@@ -111,15 +144,92 @@ def other_columns(line, start=0, staff=False):
     return re.sub(r"\s{3,}", "   ", text[at:].strip())
 
 
-def put_back(blocks, out):
-    """Write the last dropped blocks that can be a title to their places; returns their number of lines."""
-    count = 0
-    for at, block in reversed(blocks):
-        if count + len(block) > TITLE_LINES:
-            break
-        out[at:at] = block
-        count += len(block)
-    return count
+def outermost_labels(pages):
+    """The labels' column: the leftmost where several names come again and again."""
+    names = Counter((indent(line), field_name(line)) for page in pages for line in page if line.strip())
+    columns = Counter(ind for (ind, _), count in names.items() if count > 2)
+    return min((ind for ind, count in columns.items() if count > 1), default=None)
+
+
+class Digest:
+    """The lines of a handbook less the fields with literature, staff and contact."""
+
+    def __init__(self, outer):
+        self.lines, self.dropped = [], 0
+        self.outer = outer  # see outermost_labels
+        self.column = ValueColumn()
+        self.fields = set()  # of the current module: one that comes again starts the next
+        # the field being dropped (can span pages): (column of its label, column where its values
+        # start; None while the next line has to tell)
+        self.field = None
+        # its lines that stand below a blank line or page break, as (place in `lines`, lines); the
+        # last can turn out to be the title of a module
+        self.blocks = []
+
+    def add(self, line, gap):
+        """Read the next line, with `gap` blank lines above it."""
+        ind = indent(line)
+        text = " " * min(ind // 4, 10) + re.sub(r" {3,}", "   ", line.strip())
+        if self.field and self.goes_on(line, ind, gap):
+            if gap:
+                self.blocks.append((len(self.lines), []))
+            if self.blocks:
+                self.blocks[-1][1].append(text)
+            self.drop(other_columns(line))
+            return
+        self.field, self.blocks = None, []
+        label = DROP_LABEL.match(line)
+        if self.column.holds(line):
+            if ind != self.outer and not re.match(r"\s*\S+( \S+)*\s{3,}\S", line):
+                label = None
+        else:
+            name = field_name(line)
+            self.fields = {name} if name in self.fields else self.fields | {name}
+        self.column.read(line)
+        if not label:
+            self.lines.append(text)
+            return
+        rest = line[label.end() :]
+        start = len(line) - len(rest.lstrip())
+        self.field = len(label.group(1)), start if rest.strip() else None
+        self.drop(other_columns(line, start, not LITERATURE.match(label.group(2))))
+
+    def goes_on(self, line, ind, gap):
+        """Whether a line is part of the field being dropped. Where a module starts instead, the
+        dropped lines that can be its title are put back."""
+        label, value = self.field
+        if value is None:
+            # an indented next line holds the value; one at the label's column means that there is none
+            if ind <= label + 3:
+                return False
+            value = gap and self.column.usual or ind
+            self.field = label, value
+        # a line starting clearly left of the value column, or no further in than
+        # the label itself (values set in little), is the next field's label
+        if ind <= label or ind < value - 6:
+            if field_name(line) in self.fields:
+                self.put_back()
+            return False
+        # a centred module title: it stands apart and starts elsewhere
+        if gap > 1 or gap and abs(ind - value) > 3:
+            self.put_back()
+            return False
+        return True
+
+    def drop(self, beside):
+        self.dropped += 1
+        if beside:
+            self.lines.append(beside)
+
+    def put_back(self):
+        """Write the last dropped blocks that can be a title to their places."""
+        count = 0
+        for at, block in reversed(self.blocks):
+            if count + len(block) > TITLE_LINES:
+                break
+            self.lines[at:at] = block
+            count += len(block)
+        self.dropped -= count
 
 
 def main():
@@ -142,114 +252,23 @@ def main():
     if pages and not "".join(pages[-1]).strip():
         pages.pop()
 
-    # running headers/footers: lines (digits normalised) at the very top or
-    # bottom of >= 85 % of pages, removed only there. Strict on purpose:
-    # repeated field lines such as "Umfang: 4 SWS" (one module per page puts
-    # them on every page) must never disappear; a missed header line (a
-    # second one, one above the page number) only costs a few tokens.
-    edges = [edge_lines(p) for p in pages]
-    seen = Counter()
-    for edge in edges:
-        seen.update(set(edge.values()))
-    running = {
-        k
-        for k, c in seen.items()
-        if len(k[1]) >= 15 and c >= max(3, 0.85 * len(pages))
-    }
+    toc, digest = [], Digest(outermost_labels(pages))
+    for no, page in enumerate(without_running_lines(pages), 1):
+        digest.lines.append(f"=== p.{no} ===")
+        entries, text = contents_and_text(no, page)
+        toc += entries
+        for line, gap in text:
+            digest.add(line, gap)
 
-    # the labels' column: the leftmost where several names come again and again
-    names = Counter((indent(line), field_name(line)) for p in pages for line in p if line.strip())
-    columns = Counter(ind for (ind, _), count in names.items() if count > 2)
-    outer = min((ind for ind, count in columns.items() if count > 1), default=None)
-
-    toc, out, dropped = [], [], 0
-    # while dropping a block: the column its values start in (can span pages);
-    # pending = label column of a label line without a value (next line decides);
-    # label_col = label column of the block being dropped
-    drop_col, pending, label_col = None, None, 0
-    # blocks: the dropped lines that stand below a blank line or page break, as
-    # (place in out, lines); the last can turn out to be the title of a module
-    blocks, column = [], ValueColumn()
-    fields = set()  # of the current module: one that comes again starts the next
-    for no, (p, edge) in enumerate(zip(pages, edges), 1):
-        out.append(f"=== p.{no} ===")
-        filled = [i for i, line in enumerate(p) if line.strip() and edge.get(i) not in running]
-        ends = {filled[0], filled[-1]} if filled else set()
-        blank, top = 0, True
-        for i, line in enumerate(p):
-            if not line.strip():
-                blank += 1
-                continue
-            if edge.get(i) in running:
-                continue
-            if PAGE_NO.match(line) or (i in ends and BARE_NO.match(line)):
-                continue
-            m = TOC_LINE.match(line)
-            if m and no <= 8:
-                toc.append(f"p.{no}: {' '.join(m.group(1).split())} ... {m.group(2)}")
-                continue
-            ind = indent(line)
-            gap = 1 if top else blank  # blank lines above; a page break counts as one
-            blank, top = 0, False
-            text = " " * min(ind // 4, 10) + re.sub(r" {3,}", "   ", line.strip())
-            if pending is not None:
-                # label without a value: an indented next line holds its value;
-                # a line at the label column means the field was empty
-                drop_col = ind if ind > pending + 3 else None
-                if drop_col is not None and gap:
-                    drop_col = column.usual or drop_col
-                pending = None
-            if drop_col is not None:
-                # a line starting clearly left of the value column, or no further in
-                # than the label itself (values set in little), is the next field label
-                if ind <= label_col or ind < drop_col - 6:
-                    drop_col = None
-                    if field_name(line) in fields:
-                        dropped -= put_back(blocks, out)
-                # a centred module title: it stands apart and starts elsewhere
-                elif gap > 1 or gap and abs(ind - drop_col) > 3:
-                    drop_col = None
-                    dropped -= put_back(blocks, out)
-                else:
-                    if gap:
-                        blocks.append((len(out), []))
-                    if blocks:
-                        blocks[-1][1].append(text)
-                    dropped += 1
-                    if beside := other_columns(line):
-                        out.append(beside)
-                    continue
-            blocks = []
-            d = DROP_LABEL.match(line)
-            if d and column.holds(line) and ind != outer and not re.match(r"\s*\S+( \S+)*\s{3,}\S", line):
-                d = None
-            if not column.holds(line):
-                name = field_name(line)
-                fields = {name} if name in fields else fields | {name}
-            column.read(line)
-            if d:
-                rest = line[d.end() :]
-                start = len(line) - len(rest.lstrip())
-                label_col = len(d.group(1))
-                if rest.strip():
-                    drop_col = start
-                else:
-                    pending = label_col
-                dropped += 1
-                if beside := other_columns(line, start, not LITERATURE.match(d.group(2))):
-                    out.append(beside)
-                continue
-            out.append(text)
-
-    digest = "\n".join(out) + "\n"
+    kept = "\n".join(digest.lines) + "\n"
     target = (
         Path(args.out) if args.out else Path(args.pdf).with_suffix(".digest.txt").name
     )
-    Path(target).write_text(digest, encoding="utf-8")
+    Path(target).write_text(kept, encoding="utf-8")
 
     print(
-        f"{len(pages)} pages; {len(raw)} -> {len(digest)} chars "
-        f"(~{len(digest) // 4} tokens); {dropped} literature/staff/contact lines dropped"
+        f"{len(pages)} pages; {len(raw)} -> {len(kept)} chars "
+        f"(~{len(kept) // 4} tokens); {digest.dropped} literature/staff/contact lines dropped"
     )
     print(f"digest written to {target}")
     if toc:
