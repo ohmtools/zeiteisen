@@ -70,12 +70,12 @@ export function ProfileExport() {
       <div
         role="group"
         aria-label={text("export")}
-        class="flex flex-wrap gap-2 *:min-w-0 *:flex-1 *:basis-22 *:px-1.5"
+        class="flex flex-wrap gap-1.5 *:min-w-0 *:flex-1 *:basis-22"
       >
         <TipButton
           variant="secondary"
           tip={text("exportCalendar")}
-          class="font-mono text-xs"
+          class="gap-1 px-1 font-mono text-xs"
           onClick={saveCalendar}
         >
           <CalendarDays />
@@ -84,6 +84,7 @@ export function ProfileExport() {
         <TipButton
           variant="secondary"
           tip={text("shareLinkHint")}
+          class="gap-1 px-1"
           aria-disabled={link() === undefined || isLong() ? "true" : undefined}
           onClick={() => void shareLink()}
         >
@@ -95,7 +96,7 @@ export function ProfileExport() {
         <TipButton
           variant={isLong() ? "default" : "secondary"}
           tip={text("exportProfile")}
-          class="font-mono text-xs"
+          class="gap-1 px-1 font-mono text-xs"
           onClick={saveProfile}
         >
           <FileDown />
