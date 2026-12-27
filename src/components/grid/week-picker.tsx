@@ -44,6 +44,7 @@ export function WeekPicker(props: PopupProps<"calendar">) {
         onValueChange={(days) =>
           goTo(days.find((day) => mondayOf(day) !== plan.week()) ?? plan.week())
         }
+        today={now().day}
         defaultMonth={plan.week().slice(0, 7)}
         dayClass={lookOf}
       />

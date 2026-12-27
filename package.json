@@ -1,6 +1,6 @@
 {
   "name": "zeiteisen",
-  "version": "2.3.605",
+  "version": "2.3.606",
   "private": true,
   "license": "BSD-3-Clause",
   "type": "module",
@@ -35,7 +35,6 @@
     "solid-js": "^2.0.6",
     "tailwind-merge": "^3.7.3",
     "temporal-polyfill": "^1.0.9",
-    "tw-animate-css": "^1.5.0",
     "valibot": "^1.6.0"
   },
   "devDependencies": {

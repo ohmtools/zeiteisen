@@ -2,6 +2,7 @@
 import { Dynamic, type JSX } from "@solidjs/web";
 import { ChevronDown } from "@lucide/solid";
 import { createMemo } from "solid-js";
+import { FIELD_LOOK } from "~/components/ui/field-look";
 import { late } from "~/lib/ohmtools/late";
 import { cn } from "~/lib/utils";
 import { LatePlace } from "./late-place";
@@ -16,7 +17,7 @@ export type SelectOption = {
 };
 
 export type SelectProps = {
-  /** The name of the list and, without `id`, of the field */
+  /** The name of the list and, without `id` or a `Field` around it, of the field */
   title: string;
   /** For a `<label>` that names the field */
   id?: string;
@@ -50,7 +51,8 @@ export function PopupSelect(props: SelectProps) {
         data-placeholder={picked() ? undefined : ""}
         {...trigger}
         class={cn(
-          "flex h-9 min-h-9 w-full min-w-0 items-center justify-between gap-1.5 rounded-md border border-input bg-transparent px-2.5 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-placeholder:text-muted-foreground dark:bg-input/30 dark:hover:bg-input/50",
+          FIELD_LOOK,
+          "flex h-9 min-h-9 min-w-0 items-center justify-between gap-1.5 text-sm data-placeholder:text-muted-foreground dark:hover:bg-input/50",
           props.class,
         )}
       >

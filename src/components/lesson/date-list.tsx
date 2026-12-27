@@ -27,6 +27,7 @@ function Days(props: {
   onPick: (days: string[], place: HTMLElement) => void;
   fold: () => void;
 }) {
+  const { now } = useApp();
   let place!: HTMLDivElement;
   hideMissed(() => !calendar(), props.fold);
   return (
@@ -36,6 +37,7 @@ function Days(props: {
         mode="multiple"
         value={props.picked}
         onValueChange={(days: string[]) => props.onPick(days, place)}
+        today={now().day}
         defaultMonth={props.picked.at(-1)?.slice(0, 7)}
         // Its eight columns fit the page with large text, too.
         class="p-0 whitespace-nowrap [--cell-size:min(--spacing(8),calc((100vw-2rem)/8))]"

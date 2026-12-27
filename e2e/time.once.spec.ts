@@ -87,6 +87,17 @@ test.describe("on a Sunday", () => {
   });
 });
 
+test("the calendar of the weeks left open over night says that today is today", async ({
+  app,
+}) => {
+  await app.open({ profiles: [PLAN_A] });
+  await weekButton(app, /KW 43/).click();
+  const today = app.dialog.locator("[aria-current=date]");
+  await expect(today).toHaveText("21");
+  await comeBackAt(app, "2026-10-22T07:30:00+02:00");
+  await expect(today).toHaveText("22");
+});
+
 test("a week picked holds until Sunday, also for an app left open", async ({
   app,
 }) => {

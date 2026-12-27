@@ -12,7 +12,7 @@ import { QUERIES } from "~/lib/ohmtools/steps";
  * tailwind-merge along, 13 kB for the first load.
  */
 const ALL =
-  "group/button rounded-md border border-transparent bg-clip-padding text-sm font-medium focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg:not([class*='size-'])]:size-4 inline-flex max-w-full shrink-0 items-center justify-center transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 aria-pressed:bg-accent aria-pressed:hover:bg-accent dark:aria-pressed:bg-accent dark:aria-pressed:hover:bg-accent [&_svg]:pointer-events-none [&_svg]:shrink-0";
+  "rounded-md border border-transparent bg-clip-padding text-sm font-medium focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg:not([class*='size-'])]:size-4 inline-flex max-w-full shrink-0 items-center justify-center wrap-anywhere transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 aria-pressed:bg-accent aria-pressed:hover:bg-accent dark:aria-pressed:bg-accent dark:aria-pressed:hover:bg-accent [&_svg]:pointer-events-none [&_svg]:shrink-0";
 const LOOKS = {
   ghost:
     "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
@@ -21,7 +21,7 @@ const LOOKS = {
     "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
 };
 const TEXT =
-  "h-fit min-h-9 gap-1.5 px-2.5 py-1.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2";
+  "h-fit min-h-9 gap-1.5 px-2.5 py-1.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2";
 /** With large text on a phone a row of them would leave no room for names: there they grow with the page alone. */
 const ICON = "size-9 max-[20rem]:w-[7.5vw]";
 

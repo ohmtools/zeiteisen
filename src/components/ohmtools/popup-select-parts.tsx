@@ -21,7 +21,7 @@ export function List(
   const [trigger, setTrigger] = createSignal<HTMLElement>();
   const popup = createPopup({
     place: "anchored",
-    open: () => trigger() !== undefined && props.isOpen(),
+    open: () => props.isOpen(),
     onOpenChange: (open, event) => props.onOpenChange(open, event),
     anchor: trigger,
   });
@@ -45,7 +45,6 @@ export function List(
       <SelectPrimitive.SelectTrigger
         ref={setTrigger}
         id={props.id}
-        aria-label={props.id === undefined ? props.title : undefined}
         render={props.renderTrigger}
       />
       <PopupPlace popup={popup}>

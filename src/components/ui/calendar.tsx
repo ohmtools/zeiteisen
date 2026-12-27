@@ -21,6 +21,8 @@ type CalendarProps = (
       onValueChange: (days: string[]) => void;
     }
 ) & {
+  /** For an app that stays open over midnight; without it the day on which the calendar appeared */
+  today?: string;
   /** The month shown first; without it that of the picked day, or today's */
   defaultMonth?: string;
   /** A look of its own for a day, with a ground */
@@ -37,6 +39,7 @@ const Calendar = (props: CalendarProps) => {
       onValueChange={(value) =>
         (props.onValueChange as (value: unknown) => void)(value)
       }
+      today={props.today}
       defaultMonth={props.defaultMonth}
       locale={words().locale}
       weekStartsOn={1}

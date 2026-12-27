@@ -1,9 +1,8 @@
 import type { ComponentProps, JSX } from "@solidjs/web";
-import { createEffect, createUniqueId, omit } from "solid-js";
+import { omit } from "solid-js";
 
 import { PopupSelect } from "~/components/ohmtools/popup-select";
 import { Field, FieldError, FieldLabel } from "~/components/ui/field";
-import { Label } from "~/components/ui/label";
 import { cn } from "~/lib/utils";
 
 export const Labelled = (props: {
@@ -36,45 +35,17 @@ export const Problem = (props: {
   </p>
 );
 
-export function LabelledSelect(
+export const LabelledSelect = (
   props: Omit<ComponentProps<typeof PopupSelect>, "title" | "id" | "class"> & {
     label: string;
     problem?: string | undefined;
     class?: string;
   },
-) {
-  const id = createUniqueId();
-  const problemId = createUniqueId();
-  let field!: HTMLDivElement;
-  // The design's select takes no such attributes.
-  createEffect(
-    () => props.problem !== undefined,
-    (isInvalid) => {
-      const button = field.querySelector("[role=combobox]")!;
-      if (!isInvalid) {
-        button.removeAttribute("aria-invalid");
-        button.removeAttribute("aria-describedby");
-        return;
-      }
-      button.setAttribute("aria-invalid", "true");
-      button.setAttribute("aria-describedby", problemId);
-    },
-  );
-  return (
-    <div
-      ref={(element) => (field = element)}
-      class={cn("flex min-w-0 flex-col gap-1", props.class)}
-    >
-      <Label for={id} class="leading-5 font-normal text-muted-foreground">
-        {props.label}
-      </Label>
-      <PopupSelect
-        {...omit(props, "label", "problem", "class")}
-        id={id}
-        title={props.label}
-        class="aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40"
-      />
-      <Problem id={problemId}>{props.problem}</Problem>
-    </div>
-  );
-}
+) => (
+  <Labelled label={props.label} problem={props.problem} class={props.class}>
+    <PopupSelect
+      {...omit(props, "label", "problem", "class")}
+      title={props.label}
+    />
+  </Labelled>
+);

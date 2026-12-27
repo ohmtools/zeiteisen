@@ -1,4 +1,5 @@
 // ohmtools/design: solid/src/components/ohmtools/popup-dialog-parts.tsx (copied by `ohmtools-design add`, do not edit)
+import { createResizeObserver } from "@solid-primitives/resize-observer";
 import type { JSX } from "@solidjs/web";
 import { ChevronLeft, X } from "@lucide/solid";
 import { createSignal, Loading, Show, useContext } from "solid-js";
@@ -49,6 +50,12 @@ export function PopupDialog(props: {
     popup.opening();
     return false;
   });
+  const [footer, setFooter] = createSignal<HTMLElement>();
+  createResizeObserver(footer, (_, element) =>
+    element
+      .closest<HTMLElement>("[data-popup-scroller]")
+      ?.style.setProperty("--footer-height", `${element.offsetHeight}px`),
+  );
   return (
     <Dialog {...popup.root}>
       <PopupPlace popup={popup}>
@@ -60,9 +67,9 @@ export function PopupDialog(props: {
             popup={popup}
             onScroll={(top) => setIsScrolled(top > 0)}
             class={cn(
-              "flex flex-col gap-4 compact:grid compact:w-md compact:grid-cols-[minmax(0,1fr)] compact:gap-6 compact:p-6",
+              "flex flex-col gap-4 w-md compact:grid compact:grid-cols-[minmax(0,1fr)] compact:gap-6 compact:p-6",
               popup.page() &&
-                "narrow:scroll-pt-14 narrow:scroll-pb-32 narrow:pt-0 narrow:has-[>[data-slot=dialog-footer]:not(:empty)]:pb-0",
+                "narrow:scroll-pt-14 narrow:scroll-pb-[calc(var(--footer-height,0px)+0.5rem)] narrow:pt-0 narrow:has-[>[data-slot=dialog-footer]:not(:empty)]:pb-0",
               props.class,
             )}
           >
@@ -104,6 +111,7 @@ export function PopupDialog(props: {
             </DialogHeader>
             <Loading>{props.children}</Loading>
             <DialogFooter
+              ref={setFooter}
               class={cn(
                 popup.page() && [
                   "narrow:sticky narrow:bottom-0 narrow:z-10 narrow:-mx-4 narrow:mt-auto narrow:border-t narrow:bg-background narrow:px-4 narrow:pt-4 narrow:pb-[max(1rem,env(safe-area-inset-bottom))]",

@@ -334,6 +334,33 @@ test.describe("a second tab", () => {
     ).toBeVisible();
     expect(await isMarked(other.page)).toBe(true);
   });
+
+  test("that is just starting gets the new version offered, too", async ({
+    app,
+    page,
+    baseURL,
+  }) => {
+    await using site = await Site.start(baseURL!);
+    await installed(site, page);
+    await showsPlan(app);
+    const other = app.inTab(await page.context().newPage());
+    // A slow device: the page stands, but has not asked for its worker yet.
+    await other.page.addInitScript(() => {
+      const { serviceWorker } = navigator;
+      const register = serviceWorker.register.bind(serviceWorker);
+      serviceWorker.register = async (...given) => {
+        await new Promise((go) => addEventListener("slow", go));
+        return register(...given);
+      };
+    });
+    await other.page.goto(site.url);
+    await showsPlan(other);
+    await other.button("Plan A: Profil wechseln und exportieren").click();
+    await other.button("„Plan A“ umbenennen", other.dialog).click();
+    await update(site, app);
+    await other.page.evaluate(() => dispatchEvent(new Event("slow")));
+    await expect(offer(other)).toBeVisible({ timeout: 10_000 });
+  });
 });
 
 test.describe("a version that does not even start", () => {
