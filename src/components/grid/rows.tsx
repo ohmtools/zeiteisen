@@ -45,7 +45,10 @@ function Head(props: { column: Column }) {
         { "bg-surface": props.column === "other" },
       ]}
     >
-      <span data-slides={props.column} class="flex items-center gap-2">
+      <span
+        data-slides={props.column}
+        class="flex items-center gap-2 @max-[4rem]:flex-col @max-[4rem]:gap-0 @max-[4rem]:leading-tight"
+      >
         <span class={{ "text-foreground": isToday() }}>
           <Show
             when={props.column === "other"}

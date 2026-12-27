@@ -96,3 +96,15 @@ it("a short class at the end of the day stands on the ground of its day, not bel
     day.getBoundingClientRect().bottom,
   );
 });
+
+it("in a window at 400 % (320 × 256) the names and numbers of the days stand apart", async () => {
+  // Less by what header and bar take
+  await open([lesson("MA3")], { width: 320, height: 170 });
+  const heads = [
+    ...document.querySelectorAll("[data-grid] span[data-slides]"),
+  ].filter((head) => /^(Mo|Di|Mi|Do|Fr)/.test(head.textContent));
+  expect(heads).toHaveLength(5);
+  const places = heads.map((head) => head.getBoundingClientRect());
+  for (const [i, { left }] of places.entries())
+    if (i) expect.soft(left).toBeGreaterThanOrEqual(places[i - 1].right);
+});
