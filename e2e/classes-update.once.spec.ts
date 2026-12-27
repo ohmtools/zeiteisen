@@ -45,7 +45,7 @@ test.use({ catalog: { [FILE]: AFTER } });
 
 const from = (subjects: Subject[], given = {}) =>
   timetable("BEI3", subjects, { origin: FROM_CATALOG, ...given });
-const offer = (app: App) => app.button("Aktualisierung für BEI3 verfügbar");
+const offer = (app: App) => app.button("Update für BEI3 verfügbar");
 const dialog = (app: App) =>
   app.page.getByRole("dialog", { name: "Update für BEI3" });
 const openUpdate = async (app: App) => {
@@ -55,6 +55,18 @@ const openUpdate = async (app: App) => {
 };
 const line = (app: App, text: string) =>
   dialog(app).getByText(text, { exact: true });
+
+test("the button of an update has the name of what it opens", async ({
+  app,
+}) => {
+  await app.open({ profiles: [profile("Plan A", [from(BEFORE)])] });
+  await app.openPanel("Gruppen");
+  await app.press(app.button(/ für BEI3 verfügbar$/));
+  const title = dialog(app).getByRole("heading", { level: 2 });
+  await expect(title).toHaveText("Update für BEI3");
+  await title.press("Escape");
+  await expect(app.button("Update für BEI3 verfügbar")).toBeVisible();
+});
 
 test("an update says what is new, different and gone", async ({ app }) => {
   await app.open({ profiles: [profile("Plan A", [from(BEFORE)])] });

@@ -34,7 +34,7 @@ const REFUSED = { ...CATALOG, [PATH]: SUBJECTS.slice(1) };
 const open = (app: App, raw: Texts) => app.open({ dates: null, raw });
 const profileMenu = (app: App, name: string) =>
   app.button(`${name}: Profil wechseln und exportieren`);
-const offer = (app: App) => app.button("Aktualisierung für BEI3 verfügbar");
+const offer = (app: App) => app.button("Update für BEI3 verfügbar");
 
 /** Without the copies of the catalog, which may be written anew, and a key that is given up */
 const kept = ({

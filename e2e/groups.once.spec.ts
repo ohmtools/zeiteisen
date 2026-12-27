@@ -493,8 +493,8 @@ test.describe("where a timetable comes from", () => {
     await line(page, "Aus dem Katalog · aktuell");
     await line(page, "Aus dem Katalog · veraltet");
     await line(page, "Nicht mehr im Katalog");
-    await expect(app.button(/^Aktualisierung für/)).toHaveCount(1);
-    await app.button("Aktualisierung für Alt verfügbar").click();
+    await expect(app.button(/^Update für/)).toHaveCount(1);
+    await app.button("Update für Alt verfügbar").click();
     await expect(
       app.dialog.getByRole("heading", { name: "Update für Alt" }),
     ).toBeVisible();
@@ -509,7 +509,7 @@ test.describe("where a timetable comes from", () => {
     await line(page, "Aus dem Katalog · veraltet");
     await context.setOffline(true);
     await line(page, "Aus dem Katalog · Katalog nicht erreichbar");
-    await expect(app.button(/^Aktualisierung für/)).toHaveCount(0);
+    await expect(app.button(/^Update für/)).toHaveCount(0);
   });
 
   test.describe("a catalog that fails", () => {

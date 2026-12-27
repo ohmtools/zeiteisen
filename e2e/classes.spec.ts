@@ -288,7 +288,7 @@ test.describe("closed, the dialog of an update gives the focus back", () => {
   test.use({ catalog: CATALOG });
 
   const offer = (app: App) =>
-    app.button("Aktualisierung für BEI3 verfügbar", panel(app));
+    app.button("Update für BEI3 verfügbar", panel(app));
   const update = (app: App) =>
     app.page.getByRole("dialog", { name: "Update für BEI3" });
   const pencil = (app: App) =>
@@ -477,7 +477,7 @@ test.describe("an update of long names", () => {
       ],
     });
     await app.openPanel("Gruppen");
-    await app.press(app.button("Aktualisierung für BEI3 verfügbar"));
+    await app.press(app.button("Update für BEI3 verfügbar"));
     const update = app.page.getByRole("dialog", { name: "Update für BEI3" });
     await expect(update.getByRole("list")).toHaveCount(3);
     expect(await widerThanItself(editor)).toBe(0);

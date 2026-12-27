@@ -155,7 +155,7 @@ test.describe("an update with long names", () => {
       ],
     });
     await app.openPanel("Gruppen");
-    await app.press(app.button(`Aktualisierung für ${long} verfügbar`));
+    await app.press(app.button(`Update für ${long} verfügbar`));
     await expect(app.dialog.getByText(/^TI:SU/)).toBeVisible();
     const cut = await app.dialog.evaluate((dialog) => {
       const { right } = dialog.getBoundingClientRect();

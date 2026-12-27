@@ -168,7 +168,7 @@
     "en": "Download {{ name }}"
   },
   "updateAvailable": {
-    "de": "Aktualisierung für {{ name }} verfügbar",
+    "de": "Update für {{ name }} verfügbar",
     "en": "Update available for {{ name }}"
   },
   "editClass": {
