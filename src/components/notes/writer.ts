@@ -59,6 +59,11 @@ export function createWriter() {
   /** Each number is a text area of its own, which begins with nothing to undo. */
   const [edition, setEdition] = createSignal(1);
   let canUndo = false;
+  /**
+   * How many steps back were refused while the text had no focus. WebKit counts them as undone all the same, and the
+   * older ones would write in wrong places.
+   */
+  let refused = 0;
   let isTaking = false;
   let inNewArea: (() => void) | undefined;
 
@@ -161,12 +166,12 @@ export function createWriter() {
 
   return {
     popup,
+    hasFocus,
     isWriting,
     edition,
     write,
     /** Shows the text for reading, whatever was open. */
     read() {
-    hasFocus,
       if (popup()) open.hide();
       area.blur();
       setFocus(false);
@@ -199,8 +204,17 @@ export function createWriter() {
       ref(element: HTMLTextAreaElement) {
         area = element;
         canUndo = false;
+        refused = 0;
       },
-      onFocus: () => void setFocus(true),
+      onFocus() {
+        setFocus(true);
+        if (
+          refused &&
+          document.queryCommandEnabled(refused > 0 ? "redo" : "undo")
+        )
+          renew(stay(area.value));
+        refused = 0;
+      },
       onBlur({ relatedTarget }: FocusEvent) {
         // The window alone has lost it, or a new text area is about to have it.
         if (isInText() || inNewArea) return;
@@ -212,7 +226,9 @@ export function createWriter() {
       },
       /** An undo in a popup's field would go on in the text behind it. */
       onBeforeInput(event: InputEvent) {
-        if (!isInText()) event.preventDefault();
+        if (isInText()) return;
+        event.preventDefault();
+        refused += event.inputType === "historyRedo" ? -1 : 1;
       },
       onInput(event: Event & { inputType?: string }) {
         canUndo = true;

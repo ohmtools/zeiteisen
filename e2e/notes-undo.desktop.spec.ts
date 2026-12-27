@@ -234,6 +234,29 @@ test.describe("undo and redo write nothing that nobody wrote, after", () => {
     expect(past.now).toContain("example.org");
   });
 
+  test("the keys were pressed more often in a field than something was typed there", async ({
+    begin,
+    notes,
+    page,
+  }) => {
+    const past = await begin();
+    await notes.write("Mitte Ende");
+    await past.changed(...typed("", "Mitte Ende"));
+    await notes.mark(0);
+    await notes.text.pressSequentially("Oben ");
+    await past.changed(
+      ...typed("", "Oben ").map((text) => `${text}Mitte Ende`),
+    );
+    await notes.insert("Link");
+    await notes.field("Text").pressSequentially("a");
+    for (let i = 0; i < 3; i++) await page.keyboard.press(`${CONTROL}+z`);
+    await notes.expectStored("Oben Mitte Ende");
+    await page.keyboard.press("Escape");
+    await expect(notes.text).toBeFocused();
+    for (let i = 0; i < 3; i++) await past.undo();
+    for (let i = 0; i < 3; i++) await past.redo();
+  });
+
   test("the panel was closed and the notes changed", async ({
     app,
     begin,
@@ -265,6 +288,7 @@ test.describe("undo and redo write nothing that nobody wrote, after", () => {
     const other = await otherTab(page);
     await notes.read();
     await other.write("");
+    await notes.isWritten();
     await expect(notes.text).toHaveValue("");
     await past.changed("");
     await notes.write("zwei");
