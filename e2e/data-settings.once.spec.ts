@@ -69,6 +69,8 @@ test("a language the browser refuses to store holds in this tab, which says so",
   page,
 }) => {
   await app.open({ profiles: [PLAN_A] });
+  // Else what the catalog answers is refused first, and said in German.
+  await expect.poll(() => app.stored("tt.sources.v1")).not.toBeNull();
   await app.button("Einstellungen").click();
   await refuse(page, { write: ["*"] });
   await app.tab("English").click();

@@ -21,6 +21,7 @@ import {
   state,
   storedProfiles,
 } from "./groups";
+import { NO_ANSWER } from "./start";
 
 test.use(WITHOUT_MOTION);
 
@@ -500,16 +501,16 @@ test.describe("where a timetable comes from", () => {
     ).toBeVisible();
   });
 
-  test("offline the catalog is not within reach", async ({
-    app,
-    page,
-    context,
-  }) => {
-    await open(app, [older]);
-    await line(page, "Aus dem Katalog · veraltet");
-    await context.setOffline(true);
-    await line(page, "Aus dem Katalog · Katalog nicht erreichbar");
-    await expect(app.button(/^Update für/)).toHaveCount(0);
+  test.describe("offline", () => {
+    test.use({ expectedErrors: NO_ANSWER });
+
+    test("the catalog is not within reach", async ({ app, page, context }) => {
+      await open(app, [older]);
+      await line(page, "Aus dem Katalog · veraltet");
+      await context.setOffline(true);
+      await line(page, "Aus dem Katalog · Katalog nicht erreichbar");
+      await expect(app.button(/^Update für/)).toHaveCount(0);
+    });
   });
 
   test.describe("a catalog that fails", () => {
