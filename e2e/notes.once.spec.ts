@@ -400,7 +400,7 @@ test.describe("links to a class", () => {
     await notes.chip("MA3 Ue 2.1 Di 27.10.").click();
     const popup = page.getByRole("dialog", { name: "Termin ausgeschaltet" });
     await expect(popup).toContainText(
-      "MA3 Ue 2.1 ist in diesem Profil ausgeschaltet.",
+      "„MA3 Ue 2.1“ ist in diesem Profil ausgeschaltet.",
     );
     await expect(popup.getByRole("button")).toHaveText([
       "In der Gruppenwahl zeigen",
@@ -421,7 +421,9 @@ test.describe("links to a class", () => {
     });
     await notes.chip("MA3 Ue 2.1 Di 27.10.").click();
     const popup = page.getByRole("dialog", { name: "Nicht in diesem Profil" });
-    await expect(popup).toContainText("MA3 Ue 2.1 steht im Profil „Plan „B““.");
+    await expect(popup).toContainText(
+      "„MA3 Ue 2.1“ steht im Profil „Plan „B““.",
+    );
     await app.button("Zu „Plan „B““ wechseln", popup).click();
     await expect(notes.chip("MA3 Ue Di 27.10.")).toBeVisible();
   });
@@ -435,7 +437,7 @@ test.describe("links to a class", () => {
     await notes.chip("MA3 Ue 2.1 Di 27.10.").click();
     const popup = page.getByRole("dialog", { name: "Termin nicht gefunden" });
     await expect(popup).toContainText(
-      "Am Di 27.10. ist MA3 Ue 2.1 um 10:15 statt 10:00.",
+      "Am Di 27.10. ist „MA3 Ue 2.1“ um 10:15 statt 10:00.",
     );
     await expect(popup.getByRole("button")).toHaveText([
       "Neu verknüpfenUe 2.1 10:15",
@@ -470,13 +472,15 @@ test.describe("links to a class", () => {
     await expect(
       page.getByRole("dialog", { name: "Kein passender Termin" }),
     ).toContainText(
-      "MA3 Ue 2.1 gibt es noch, aber keinen Termin, der zu diesem Link passt.",
+      "„MA3 Ue 2.1“ gibt es noch, aber keinen Termin, der zu diesem Link passt.",
     );
     await page.keyboard.press("Escape");
     await notes.chip("MA4 jeder Termin").click();
     await expect(
       page.getByRole("dialog", { name: "Fach nicht gefunden" }),
-    ).toContainText("MA4 steht in keinem Profil mehr: geändert oder gelöscht.");
+    ).toContainText(
+      "„MA4“ steht in keinem Profil mehr: geändert oder gelöscht.",
+    );
   });
 
   test("that lead nowhere say so before they are pressed", async ({

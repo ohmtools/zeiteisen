@@ -204,40 +204,40 @@
     "en": "On {{ date }} this class no longer exists: changed or removed."
   },
   "movedText": {
-    "de": "Am {{ date }} ist {{ label }} um {{ time }} statt {{ old }}.",
-    "en": "On {{ date }}, {{ label }} is at {{ time }} instead of {{ old }}."
+    "de": "Am {{ date }} ist „{{ label }}“ um {{ time }} statt {{ old }}.",
+    "en": "On {{ date }}, “{{ label }}” is at {{ time }} instead of {{ old }}."
   },
   "noDateFitsTitle": {
     "de": "Kein passender Termin",
     "en": "No matching date"
   },
   "noDateFitsText": {
-    "de": "{{ label }} gibt es noch, aber keinen Termin, der zu diesem Link passt.",
-    "en": "{{ label }} still exists, but none of its dates fits this link."
+    "de": "„{{ label }}“ gibt es noch, aber keinen Termin, der zu diesem Link passt.",
+    "en": "“{{ label }}” still exists, but none of its dates fits this link."
   },
   "subjectGoneTitle": {
     "de": "Fach nicht gefunden",
     "en": "Subject not found"
   },
   "subjectGoneText": {
-    "de": "{{ label }} steht in keinem Profil mehr: geändert oder gelöscht.",
-    "en": "{{ label }} is in no profile any more: changed or removed."
+    "de": "„{{ label }}“ steht in keinem Profil mehr: geändert oder gelöscht.",
+    "en": "“{{ label }}” is in no profile any more: changed or removed."
   },
   "switchedOffTitle": {
     "de": "Termin ausgeschaltet",
     "en": "Class switched off"
   },
   "switchedOffText": {
-    "de": "{{ label }} ist in diesem Profil ausgeschaltet.",
-    "en": "{{ label }} is switched off in this profile."
+    "de": "„{{ label }}“ ist in diesem Profil ausgeschaltet.",
+    "en": "“{{ label }}” is switched off in this profile."
   },
   "otherProfileTitle": {
     "de": "Nicht in diesem Profil",
     "en": "Not in this profile"
   },
   "otherProfileText": {
-    "de": "{{ label }} steht im Profil „{{ profile }}“.",
-    "en": "{{ label }} is in the profile “{{ profile }}”."
+    "de": "„{{ label }}“ steht im Profil „{{ profile }}“.",
+    "en": "“{{ label }}” is in the profile “{{ profile }}”."
   },
   "linkAgain": {
     "de": "Neu verknüpfen",
