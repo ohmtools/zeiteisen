@@ -29,6 +29,9 @@ const CATALOG = "catalog";
 const CATALOG_ANSWERS = 200;
 const PATIENCE = 5000;
 
+/** For answers that are on their way as a new version is let in */
+const LAST_PATIENCE = 1000;
+
 /** What takes longer counts as no answer. */
 const late = () =>
   new Promise<undefined>((resolve) => setTimeout(resolve, PATIENCE));
@@ -150,6 +153,22 @@ async function file(request: Request): Promise<Response> {
 /** Not a login page before the server, nor its error */
 const isOfCatalog = (answer: Response) => answer.ok && !isPage(answer);
 
+const waiting = new Set<(why: Error) => void>();
+/**
+ * The answer, or none if a new version is let in before it begins: the browser lets no worker go that still
+ * answers something, and a silent catalog would keep the old version. An answer that has begun comes to its end.
+ */
+async function unlessReplaced(answer: Promise<Response>) {
+  let giveUp!: (why: Error) => void;
+  const replaced = new Promise<never>((_, reject) => (giveUp = reject));
+  waiting.add(giveUp);
+  try {
+    return await Promise.race([answer, replaced]);
+  } finally {
+    waiting.delete(giveUp);
+  }
+}
+
 /** The network first; what the catalog once said stands in when it says nothing in time. */
 async function catalog(event: FetchEvent): Promise<Response> {
   const { request } = event;
@@ -157,7 +176,7 @@ async function catalog(event: FetchEvent): Promise<Response> {
   const isAnswer = (answer: Response) =>
     isOfCatalog(answer) || answer.status === 404 || request.mode === "navigate";
   const kept = () => caches.match(request, { cacheName: CATALOG });
-  const fresh = fetch(request);
+  const fresh = unlessReplaced(fetch(request));
   event.waitUntil(
     fresh.then(
       async (answer) => {
@@ -210,7 +229,14 @@ self.addEventListener("fetch", (event) => {
 });
 
 self.addEventListener("message", (event) => {
-  if (event.data?.type === "SKIP_WAITING") void self.skipWaiting();
+  if (event.data?.type === "SKIP_WAITING") {
+    self.registration.active?.postMessage({ type: "REPLACED" });
+    void self.skipWaiting();
+  }
+  if (event.data?.type === "REPLACED")
+    setTimeout(() => {
+      for (const giveUp of waiting) giveUp(new Error("Another version"));
+    }, LAST_PATIENCE);
   // The page has its first picture: time to look after what is missing or over.
   if (event.data?.type === "STARTED") {
     const isOf = start?.page === (event.source as Client | null)?.id;

@@ -85,6 +85,57 @@ test("a new version waits until it is wanted, then the page is the new one", asy
   await expect(offer(app)).toHaveCount(0);
 });
 
+test("one press lets the new version in, also while the catalog does not answer", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await installed(site, page);
+  site.hold((path) => path.startsWith("/catalog/"));
+  await page.reload();
+  await showsPlan(app);
+  publish(site);
+  await lookForUpdate(page);
+  await expect(offer(app)).toBeVisible();
+  await mark(page);
+  await accept(app);
+  await expect.poll(() => isMarked(page), { timeout: 10_000 }).toBe(false);
+  await showsPlan(app);
+  await expect.poll(() => isWaiting(page)).toBe(false);
+});
+
+test("what of the catalog is arriving as the new version is let in is kept all the same", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await installed(site, page);
+  await showsPlan(app);
+  const file = "/catalog/timetables/EI/BEI5.timetable";
+  site.isSlow = (path) => path === file;
+  await page.evaluate(
+    async (file) => void (await fetch(file, { cache: "no-cache" })),
+    file,
+  );
+  publish(site);
+  await lookForUpdate(page);
+  await expect(offer(app)).toBeVisible();
+  await accept(app);
+  // Longer than an answer that has not begun is waited for
+  await page.waitForTimeout(1500);
+  site.release();
+  await expect
+    .poll(() =>
+      page
+        .evaluate(async (file) => !!(await caches.match(file)), file)
+        // It is being loaded.
+        .catch(() => false),
+    )
+    .toBe(true);
+});
+
 test.describe("a version that cannot start", () => {
   test.use({ expectedErrors: /./ });
 

@@ -112,6 +112,8 @@ export class Site {
   isMissing = (_path: string) => false;
   /** The network is lost amid this file. */
   isCutOff = (_path: string) => false;
+  /** Of this file only the beginning comes until `release`. */
+  isSlow = (_path: string) => false;
   /** Of what the server does not say what it is */
   isTypeless = (_path: string) => false;
   /** Everything it was asked for, by path */
@@ -173,6 +175,11 @@ export class Site {
     });
     if (this.isCutOff(name))
       return response.write(body.slice(0, 1), () => response.destroy());
+    if (this.isSlow(name)) {
+      response.write(body.slice(0, 1));
+      await new Promise<void>((go) => this.#waiting.push(go));
+      return response.end(body.slice(1));
+    }
     if (status !== 200) return response.end(body);
     const isNew = this.isOtherVersion && name === "/sw.js";
     response.end(

@@ -83,6 +83,9 @@ Each key has one `createStored`: two in one tab do not hear of each other.
 list of files into it.
 
 - A new version is fetched whole and waits. Nothing takes over by itself.
+- No worker takes over while the one before still answers something. So the new
+  one, let in, tells it, and that gives up the catalog's answers that have not
+  begun a second later (what is kept stands in).
 - Two caches for each version: one holds what the first picture needs, so that a
   start opens a small one.
 - No static routes (`addRoutes`): on an iPhone with Safari 27.2 such a start
