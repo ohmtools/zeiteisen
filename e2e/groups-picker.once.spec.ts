@@ -504,3 +504,17 @@ test("a search that finds nothing says so to a screen reader, whose focus is in 
   await expect(page.getByText("Nichts gefunden")).toBeVisible();
   await expect(said).toHaveCount(1);
 });
+
+test("offline a press on “Erneut versuchen” is answered", async ({
+  app,
+  page,
+  context,
+}) => {
+  await openAdd(app, ...EMPTY);
+  await page.waitForLoadState("networkidle");
+  await context.setOffline(true);
+  const warnings = app.toasts.getByText(/^Du bist offline/);
+  await expect(warnings).toHaveCount(1);
+  await app.button("Erneut versuchen", app.dialog).click();
+  await expect(warnings).toHaveCount(2);
+});

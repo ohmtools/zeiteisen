@@ -3,6 +3,7 @@ import { Show } from "solid-js";
 
 import { Status } from "~/components/status";
 import { Button } from "~/components/ui/button";
+import { toast } from "~/lib/ohmtools/toasts";
 import common from "~/lib/texts/common.json";
 import groups from "~/lib/texts/groups.json";
 import { textsOf } from "~/state/language";
@@ -15,6 +16,11 @@ export function CatalogNotice(props: { isOffline: boolean }) {
   const { catalog } = useLater();
   /** Asking again may take as long as the server is silent. */
   const isBusy = () => !props.isOffline && catalog.isSearching();
+  const askAgain = () => {
+    if (isBusy()) return;
+    if (props.isOffline) toast.warning(text("offlineWarning"));
+    catalog.ask();
+  };
   return (
     <Status>
       <Show
@@ -43,7 +49,7 @@ export function CatalogNotice(props: { isOffline: boolean }) {
             size="sm"
             aria-busy={isBusy() ? "true" : undefined}
             aria-disabled={isBusy() ? "true" : undefined}
-            onClick={() => !isBusy() && catalog.ask()}
+            onClick={askAgain}
           >
             <Show when={isBusy()}>
               <LoaderCircle class="animate-spin motion-reduce:animate-none" />
