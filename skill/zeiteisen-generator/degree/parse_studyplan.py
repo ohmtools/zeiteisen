@@ -67,6 +67,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -91,6 +92,13 @@ FORBIDDEN_NAME = re.compile(r'[<>:"/\\|?*\x00-\x1f\x7f]+')  # what no file name 
 COL_TOL = 16  # points: max distance of a number from its header column centre
 
 
+def plain(text):
+    """Text as it reads: umlauts and ligatures that a PDF writes in parts or as one sign, and hyphens that
+    only look like "-". A soft hyphen counts as printed: one that isn't is not in the PDF."""
+    text = re.sub("[\ufb00-\ufb06]", lambda m: unicodedata.normalize("NFKC", m[0]), text)
+    return re.sub("[\u00ad\u2010\u2011]", "-", unicodedata.normalize("NFC", text))
+
+
 def words_by_page(pdf):
     """Every page's number and its words: text, left and right edge, top and height."""
     xml = subprocess.run(
@@ -102,7 +110,7 @@ def words_by_page(pdf):
         ws = []
         for w in page.iter("word"):
             x0, y0, x1, y1 = (float(w.get(k)) for k in ("xMin", "yMin", "xMax", "yMax"))
-            ws.append({"t": w.text or "", "x0": x0, "x1": x1, "y": y0, "h": y1 - y0})
+            ws.append({"t": plain(w.text or ""), "x0": x0, "x1": x1, "y": y0, "h": y1 - y0})
         yield n, ws
 
 

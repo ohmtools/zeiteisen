@@ -170,6 +170,12 @@ deciding when to ask).
 
 ## 10. Change log
 
+- All four PDF scripts read a ligature (`ﬁ`), an umlaut written in two parts and
+  a typographic or soft hyphen as what they mean (`plain`), before any rule
+  looks at the text. A subject's name kept `Muster­ technik` and its type word
+  `Übung`, and no search found `Graﬁk`. Codes too, so that list and timetable
+  agree. Not by NFKC, which changes `²` and `½`.
+
 - All four PDF scripts name a page without text (a scan). Its codes, modules or
   classes were missing without a word, and the recount of `parse_list.py` reads
   the same text layer, so it agreed.

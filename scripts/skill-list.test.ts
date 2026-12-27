@@ -91,3 +91,23 @@ it("a hyphen in a faculty's list divides no word where the next text is hardly l
   expect(namesOf(rows, 3)).toEqual(["Muster- technik"]);
   expect(namesOf(rows, 4)).toEqual(["Mustertechnik"]);
 });
+
+it("a soft hyphen or a typographic one divides a word in a faculty's list like a plain one", () => {
+  expect(
+    namesOf([
+      ["MOD1", "Muster\u00AD", "technik"],
+      ["MOD2", "Muster\u2010", "technik"],
+      ["MOD3", "Beispiel\u2010", "Fach"],
+    ]),
+  ).toEqual(["Mustertechnik", "Mustertechnik", "Beispiel-Fach"]);
+});
+
+it("umlauts in two parts and letters joined to one sign are read as what they mean in a faculty's list", () => {
+  expect(
+    namesOf([
+      ["MOD1", "Statik"],
+      ["MOD2", "Optik U\u0308bung"],
+      ["MOD3", "Gra\uFB01k"],
+    ]),
+  ).toEqual(["Statik", "Optik", "Grafik"]);
+});

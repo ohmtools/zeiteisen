@@ -33,7 +33,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # no cache file in the skill's folder
-from parse_studyplan import without_text  # noqa: E402
+from parse_studyplan import plain, without_text  # noqa: E402
 
 DROP_LABEL = re.compile(
     r"^(\s*)((?:Empfohlene )?Literatur(?:angaben?|hinweise?|verzeichnis|listen?|empfehlung(?:en)?|quellen?)?"
@@ -252,7 +252,7 @@ def main():
         encoding="utf-8",
         check=True,
     ).stdout
-    pages = [p.split("\n") for p in raw.split("\f")]
+    pages = [p.split("\n") for p in plain(raw).split("\f")]
     if pages and not "".join(pages[-1]).strip():
         pages.pop()
 

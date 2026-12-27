@@ -42,6 +42,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -201,6 +202,13 @@ def line_of(words):
     }
 
 
+def plain(text):
+    """Text as it reads (as in degree/parse_studyplan.py): umlauts and ligatures that a PDF writes in
+    parts or as one sign, and hyphens that only look like "-"."""
+    text = re.sub("[\ufb00-\ufb06]", lambda m: unicodedata.normalize("NFKC", m[0]), text)
+    return re.sub("[\u00ad\u2010\u2011]", "-", unicodedata.normalize("NFC", text))
+
+
 def text_lines(pdf):
     xml = subprocess.run(
         ["pdftotext", "-enc", "UTF-8", "-bbox-layout", "-f", "1", "-l", "1", str(pdf), "-"],
@@ -215,7 +223,7 @@ def text_lines(pdf):
         if not ws:
             continue
         words = [
-            {"text": w.text, **{b: float(w.get(k)) * SCALE for b, k in BOUNDS.items()}}
+            {"text": plain(w.text or ""), **{b: float(w.get(k)) * SCALE for b, k in BOUNDS.items()}}
             for w in ws
         ]
         lines.append(line_of(words))
@@ -239,7 +247,7 @@ def later_pages(pdf):
         encoding="utf-8",
         check=True,
     ).stdout
-    return text.rstrip("\n").removesuffix("\f").split("\f")[1:]
+    return plain(text).rstrip("\n").removesuffix("\f").split("\f")[1:]
 
 
 def inside(line, box):

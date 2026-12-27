@@ -44,7 +44,7 @@ from statistics import median
 
 sys.dont_write_bytecode = True  # no cache file in the skill's folder
 from parse_studyplan import (  # noqa: E402
-    FORBIDDEN_NAME, JOIN_WORDS, join_name, lines_above, text_of, without_text, words_by_page
+    FORBIDDEN_NAME, JOIN_WORDS, join_name, lines_above, plain, text_of, without_text, words_by_page
 )
 
 # The endings of an adjective before a course-type word, each with the words it needs before it:
@@ -563,7 +563,7 @@ def main():
     ).stdout
     raw_codes = {}
     left_out = {norm(text) for text in footers}
-    for line in layout.splitlines():
+    for line in plain(layout).splitlines():
         if norm(line) in left_out:
             continue
         # the type column is followed by 2+ spaces, and so is a code with a space in it ("MOD 2")

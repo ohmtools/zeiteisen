@@ -106,3 +106,13 @@ print(json.dumps([text.split()[1] for text in asked]))`,
     ),
   ).toEqual(["3", "4"]);
 });
+
+it("a timetable's codes and names are read as those of a faculty's list, however the PDF writes them", () => {
+  const written = ["MOD2\u2010NZ:SU", "Mu\u0308ller", "Sto\uFB00", "m\u00B2"];
+  expect(
+    run(
+      "print(json.dumps([parse.plain(text) for text in sys.argv[1:]]))",
+      ...written,
+    ),
+  ).toEqual(["MOD2-NZ:SU", "M\u00FCller", "Stoff", "m\u00B2"]);
+});
