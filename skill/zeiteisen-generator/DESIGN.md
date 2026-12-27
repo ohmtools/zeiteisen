@@ -170,6 +170,11 @@ deciding when to ask).
 
 ## 10. Change log
 
+- `parse_list.py`: a line with a type and a name but no code is a further row of
+  the code above, which is printed once for several rows. Its type and name
+  stood in the name of the row above (`Technik Pr Technik`). An issue where the
+  names differ: a code centred in its cell stands below its first row.
+
 - All four PDF scripts read a ligature (`ﬁ`), an umlaut written in two parts and
   a typographic or soft hyphen as what they mean (`plain`), before any rule
   looks at the text. A subject's name kept `Muster­ technik` and its type word

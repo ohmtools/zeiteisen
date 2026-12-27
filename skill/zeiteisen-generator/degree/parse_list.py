@@ -11,7 +11,9 @@ What it does (rules: instructions.md in this folder, step 1):
      the header line "Fachkürzel Typ Fach" on each page. A page without text
      (a scan) is a COMPLETENESS issue.
   2. Rebuilds rows: a line with text in the code column starts a new row, all of
-     that text is its code ("MOD 2"; an issue where it can be two); name words
+     that text is its code ("MOD 2"; an issue where it can be two), and so does
+     one with a type and a name below a code printed once for several rows (an
+     issue where the name differs); name words
      below it (wrapped names) belong to the same row, in vertically centred
      cells those above it too; a line that can be either is an issue. Page headers and
      footers are skipped; a footer without the word "Seite" is told by its
@@ -128,11 +130,19 @@ def is_text(line):
     return all(b["x0"] - a["x1"] < 0.6 * a["h"] for a, b in zip(line, line[1:]))
 
 
+def type_in(line, x_type, x_name):
+    return "".join(w["t"] for w in line if x_type <= w["x0"] < x_name)
+
+
 def is_row(line, x_type, x_name, code_words=1):
     # a code is one word; "Fakultät: xyz" and "Stand 15.09.2026" are two
     code = [w for w in line if w["x0"] < x_type]
-    typ = "".join(w["t"] for w in line if x_type <= w["x0"] < x_name)
-    return 1 <= len(code) <= code_words and re.fullmatch(TYPE, typ)
+    return 1 <= len(code) <= code_words and re.fullmatch(TYPE, type_in(line, x_type, x_name))
+
+
+def is_further_row(line, x_type, x_name):
+    """Whether a line has a type and a name, but no code: its code is printed once for several rows."""
+    return line[0]["x0"] >= x_type and line[-1]["x0"] >= x_name and re.fullmatch(TYPE, type_in(line, x_type, x_name))
 
 
 def is_code(word):
@@ -182,7 +192,7 @@ def cut_footers(tables):
             if is_row(line, *t["columns"]) and is_code(line[0]["t"]):
                 edges.add(name_x(t, line))
                 rows_apart += [line[0]["y"] - above[0]["y"]] if above else []
-            elif above and not codes(t, line):
+            elif above and not codes(t, line) and not is_further_row(line, *t["columns"]):
                 lines_apart.append(line[0]["y"] - above[0]["y"])
     edges.discard(None)
     if not edges:
@@ -217,7 +227,9 @@ def cut_footers(tables):
             if not like_code and any(same(line, f) for f in footers):
                 stays, sure = False, True
             elif not code:  # a wrapped line can be set in a little
-                stays, sure = not far, far or gap <= wrap and aligned(t, line, 20)
+                stays, sure = not far, far or aligned(t, line, 20) and (
+                    gap <= wrap or is_further_row(line, *columns)
+                )
             elif like_code or typed or named and not is_text(line):
                 stays, sure = True, len(code) == 1 and not far or like_code and (typed or named)
             else:
@@ -259,9 +271,14 @@ def read_rows(t, issues):
     surely part of that code's name, stays above and is an issue."""
     lines, (x_type, x_name) = t["lines"], t["columns"]
     part = [{"y": line[0]["y"], "name": text_of(line)} for line in lines]
-    for e, line in zip(part, lines):
+    printed = {}  # of every row: the line that holds its code
+    for i, (e, line) in enumerate(zip(part, lines)):
         if line[0]["x0"] < x_type:
+            printed[i] = i
             e |= {"id": line[0]["t"], "name": any(w["x0"] >= x_name for w in line)}
+        elif printed and is_further_row(line, x_type, x_name):
+            printed[i] = max(printed.values())
+            e |= {"id": part[printed[i]]["id"], "name": True}
     above = lines_above(part)
     if any(above.values()):
         codes = [part[i]["id"] for i, k in above.items() if k]
@@ -277,16 +294,22 @@ def read_rows(t, issues):
     starts = [i - k for i, k in above.items()] + [len(lines)]
     rows = []
     for (i, k), end in zip(above.items(), starts[1:]):
-        code = one_code([w for w in lines[i] if w["x0"] < x_type], t["page"], issues)
-        name, y = "", 0
+        further = printed[i] != i
+        code = (
+            rows[-1]["code"] if further else one_code([w for w in lines[i] if w["x0"] < x_type], t["page"], issues)
+        )
+        name, y, typ = "", 0, type_in(lines[i], x_type, x_name)
         named = [w for w in lines[i] if w["x0"] >= x_name]
         for line in filter(None, [*lines[i - k : i], named, *lines[i + 1 : end]]):
+            more = type_in(line, x_type, x_name)
+            if line is not named and line[0]["x0"] >= x_type and line[-1]["x0"] < x_name and re.fullmatch(TYPE, more):
+                typ = f"{typ.rstrip('/')}/{more}".lstrip("/")  # a further type of the same name
+                continue
             # text that is hardly lower goes on in the same line, where a hyphen divides no word
             lower = not name or abs(line[0]["y"] - y) > 3
             name = join_name(name, text_of(line)) if lower else f"{name} {text_of(line)}"
             y = line[-1]["y"]
-        typ = "".join(w["t"] for w in lines[i] if x_type <= w["x0"] < x_name)
-        rows.append({"code": code, "type": typ, "raw": name})
+        rows.append({"code": code, "type": typ, "raw": name, "page": t["page"], "further": further})
         # where cells are centred, equal distances tell nothing
         below = i + 1 < len(part) and "id" not in part[i + 1]
         if nearer.get(i, -2) > (-1 if centred and below else 1):
@@ -534,6 +557,11 @@ def main():
         r["doubts"] = []
         r["clean"] = clean_name(r["code"], r["raw"], names, r["doubts"])
         by_code.setdefault(r["code"], []).append(r)
+        if r["further"] and r["clean"] != by_code[r["code"]][0]["clean"]:
+            issues.append(
+                f"p.{r['page']}: {r['type']} {r['raw']!r} has no code beside it and was read as a further row of "
+                f"{r['code']}; look at the page, it can belong to the next code"
+            )
 
     lower = {}
     for code in by_code:

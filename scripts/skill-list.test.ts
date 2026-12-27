@@ -111,3 +111,14 @@ it("umlauts in two parts and letters joined to one sign are read as what they me
     ]),
   ).toEqual(["Statik", "Optik", "Grafik"]);
 });
+
+it("a code printed once for several rows of a faculty's list keeps its name", () => {
+  expect(
+    namesOf([
+      ["MOD1", "Statik"],
+      ["MOD2", "Laser"],
+      ["", "Laser Praktikum"],
+      ["MOD3", "Optik"],
+    ]),
+  ).toEqual(["Statik", "Laser", "Optik"]);
+});
