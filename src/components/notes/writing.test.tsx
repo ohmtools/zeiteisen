@@ -449,10 +449,10 @@ it.each([
   [...PHONE_ON_ITS_SIDE, 16, 1],
   [...TABLET, 16, 1],
   [1440, 900, 16, 1],
-  [1440, 900, 24, 2],
+  [1440, 900, 24, 1],
   [390, 844, 32, 2],
 ])(
-  "at %i × %i with letters of %i px the bar has its buttons in %i rows, of one width that holds their words",
+  "at %i × %i with letters of %i px the bar has its buttons in as many rows as they need (%i), of one width that holds their words",
   async (width, height, letters, rows) => {
     withLetters(letters);
     await openNotes("", { size: [width, height] });
