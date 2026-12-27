@@ -12,7 +12,7 @@ function partIn(marked: Range, element: Element) {
     part.setStart(marked.startContainer, marked.startOffset);
   if (marked.compareBoundaryPoints(Range.END_TO_END, part) < 0)
     part.setEnd(marked.endContainer, marked.endOffset);
-  return part.toString();
+  return part;
 }
 
 function allOf(selection: Selection) {
@@ -23,7 +23,7 @@ function allOf(selection: Selection) {
   return marked;
 }
 
-/** What is marked in the reading view, as places in the text; a link that is touched counts whole. */
+/** What is marked in the reading view, as places in the text; a link of which something is marked counts whole. */
 export function markedPlaces(
   view: Element,
   lines: Line[],
@@ -32,48 +32,31 @@ export function markedPlaces(
   if (!selection || selection.isCollapsed) return null;
   const marked = allOf(selection);
   // Else the whole page is marked, not words of the notes.
-  if (!view.contains(marked.startContainer)) return null;
-  const touched = lines.flatMap((line, i) =>
-    marked.intersectsNode(view.children[i]) ? [{ line, i }] : [],
-  );
-  if (touched.length === 0) return null;
+  if (
+    !view.contains(marked.startContainer) &&
+    !view.contains(marked.endContainer)
+  )
+    return null;
   const starts = startsOf(lines);
-  const piecesIn = ({ line, i }: (typeof touched)[number]) => {
-    const elements = view.children[i].querySelectorAll(PIECE);
-    return line.pieces.flatMap((piece, j) =>
-      marked.intersectsNode(elements[j])
-        ? [{ piece, element: elements[j] }]
-        : [],
-    );
-  };
-  /** How much of a piece lies before one end of what is marked */
-  const lengthTo = (element: Element, end: "start" | "end") => {
-    const before = new Range();
-    before.selectNodeContents(element);
-    const container = marked[`${end}Container`];
-    if (element.contains(container))
-      before.setEnd(container, marked[`${end}Offset`]);
-    else if (end === "start") return 0;
-    return before.toString().length;
-  };
-  const [first, last] = [touched[0], touched.at(-1)!];
-  const begin = piecesIn(first)[0];
-  const end = piecesIn(last).at(-1);
-  return {
-    from:
-      starts[first.i] +
-      (begin
-        ? begin.piece.from +
-          (begin.piece.kind === "text" ? lengthTo(begin.element, "start") : 0)
-        : first.line.text.length),
-    to:
-      starts[last.i] +
-      (!end
-        ? 0
-        : end.piece.kind === "text"
-          ? end.piece.from + lengthTo(end.element, "end")
-          : end.piece.to),
-  };
+  const places = lines.flatMap(({ pieces }, i) => {
+    const line = view.children[i];
+    if (!marked.intersectsNode(line)) return [];
+    const elements = line.querySelectorAll(PIECE);
+    return pieces.flatMap((piece, j) => {
+      const part = partIn(marked, elements[j]);
+      const { length } = part.toString();
+      if (!length) return [];
+      const from = starts[i] + piece.from;
+      if (piece.kind !== "text") return { from, to: starts[i] + piece.to };
+      const before = new Range();
+      before.selectNodeContents(elements[j]);
+      before.setEnd(part.startContainer, part.startOffset);
+      const begin = from + before.toString().length;
+      return { from: begin, to: begin + length };
+    });
+  });
+  const [first, last] = [places[0], places.at(-1)];
+  return last ? { from: first.from, to: last.to } : null;
 }
 
 /**
@@ -84,10 +67,10 @@ export function copiedText(view: Element, lines: Line[], selection: Selection) {
   if (selection.isCollapsed) return "";
   const marked = allOf(selection);
   const said = (piece: Piece, element: Element) => {
-    if (!marked.intersectsNode(element)) return "";
-    return piece.kind === "class"
+    const shown = partIn(marked, element).toString();
+    return shown && piece.kind === "class"
       ? textInstead(piece.link, sayNotes)
-      : partIn(marked, element);
+      : shown;
   };
   const isMarked = (_: Line, i: number) =>
     marked.intersectsNode(view.children[i]);
