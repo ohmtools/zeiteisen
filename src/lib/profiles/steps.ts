@@ -2,7 +2,13 @@ import { withoutMemory } from "~/lib/groups/memory";
 import { sameName } from "~/lib/model/names";
 import { allNumbered } from "~/lib/model/naming";
 import type { Profile, Timetable } from "~/lib/model/profile";
-import { type Change, emptyProfile, type Held, type Step } from "./held";
+import {
+  type Change,
+  emptyProfile,
+  type Held,
+  openIn,
+  type Step,
+} from "./held";
 import { timetableIn, withTimetable } from "./timetables";
 
 const isFree = (name: string, among: { name: string }[]) =>
@@ -43,6 +49,14 @@ export const renamed =
     };
   };
 
+/** Those that came for the last one deleted; who changes one makes another object of it. */
+const standIns = new WeakSet<Profile>();
+function standIn(name: string) {
+  const profile = emptyProfile(name);
+  standIns.add(profile);
+  return profile;
+}
+
 /** `empty`: the name of the one that stands in for the last */
 export const deleted =
   (name: string, empty: string): Step =>
@@ -50,7 +64,7 @@ export const deleted =
     const profile = profiles.find((one) => one.name === name);
     if (!profile || profile.isLocked) return;
     const others = profiles.filter((one) => one !== profile);
-    const left = others.length ? others : [emptyProfile(empty)];
+    const left = others.length ? others : [standIn(empty)];
     return { profiles: left, open: open === name ? left[0].name : open };
   };
 
@@ -59,16 +73,14 @@ export const undeleted =
   (name: string, before: Held, after: Held): Step =>
   (now) => {
     const place = before.profiles.findIndex((one) => one.name === name);
-    const standIn = before.profiles.length === 1 ? after.profiles[0] : null;
-    const others = now.profiles.filter((one) => one !== standIn);
+    const others = now.profiles.filter((one) => !standIns.has(one));
     if (!isFree(name, others)) return;
     // Whatever opened by itself in its stead is still open.
     const isStill =
       now.open === after.open && now.profiles[0].name === after.open;
-    return {
-      profiles: others.toSpliced(place, 0, before.profiles[place]),
-      open: before.open === name && isStill ? name : now.open,
-    };
+    const profiles = others.toSpliced(place, 0, before.profiles[place]);
+    const open = before.open === name && isStill ? name : now.open;
+    return { profiles, open: openIn(profiles, open).name };
   };
 
 export const timetableRenamed =

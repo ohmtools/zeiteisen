@@ -180,3 +180,32 @@ describe.each(["groups-profiles", "groups-picks"])("%s", (file) => {
     expect(after(given)).toEqual(expected);
   });
 });
+
+it("the empty profile that came for the last one goes with whichever deletion is taken back", () => {
+  const start: Held = {
+    profiles: [emptyProfile("A"), emptyProfile("B")],
+    open: "A",
+  };
+  const withoutA = deleted("A", "Profil")(start)!;
+  const withoutBoth = deleted("B", "Profil")(withoutA)!;
+
+  const withA = undeleted("A", start, withoutA)(withoutBoth)!;
+  expect(shown(withA)).toEqual(
+    shown({ profiles: [emptyProfile("A")], open: "A" }),
+  );
+  const withBoth = undeleted("B", withoutA, withoutBoth)(withA)!;
+  expect(withBoth.profiles.map(({ name }) => name).toSorted()).toEqual([
+    "A",
+    "B",
+  ]);
+  expect(["A", "B"], "one that exists is open").toContain(withBoth.open);
+});
+
+it("a stand-in's name is free for the profile that it stands in for", () => {
+  const start: Held = { profiles: [emptyProfile("Profil")], open: "Profil" };
+  const once = deleted("Profil", "Profil")(start)!;
+  const twice = deleted("Profil", "Profil")(once)!;
+  const back = undeleted("Profil", start, once)(twice)!;
+  expect(back.profiles[0]).toBe(start.profiles[0]);
+  expect(back.profiles).toHaveLength(1);
+});
