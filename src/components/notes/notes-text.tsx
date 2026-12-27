@@ -63,20 +63,16 @@ export function NotesText(props: { writer: Writer }) {
 
   const { lines, makeAll } = createLines(isWriting);
 
-  // A memo runs before the document changes: the face that goes forgets where it was.
-  const scrolled = createMemo((before: number | undefined) =>
-    before === undefined
-      ? (isWriting(), 0)
-      : ((isWriting() ? view : area)?.scrollTop ?? 0),
-  );
+  /** Where the view stood as writing began: it forgets that, but a memo runs before the document changes. */
+  const left = createMemo(() => (isWriting() && view?.scrollTop) || 0);
   createEffect(
-    () => ({ isWriting: isWriting(), top: scrolled() }),
+    () => ({ isWriting: isWriting(), top: left() }),
     ({ isWriting, top }, before) => {
       if (!before) return;
       awaited = undefined;
       if (isWriting) area.scrollTop = top;
       else {
-        view.scrollTop = top;
+        view.scrollTop = area.scrollTop;
         const written = writtenPlace(area);
         if (written) keepPlace(written);
       }
