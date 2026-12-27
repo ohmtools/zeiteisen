@@ -23,7 +23,7 @@ it("the second press on “Link trotzdem kopieren”, while the dialog moves out
   start().open.show({
     kind: "sendFiles",
     about: { profile: "Plan A" },
-    link: "https://zeiteisen.example.org/s/#v=1&t=abc",
+    link: "https://zeiteisen.example.org/s/#t=abc&v=1",
     timetables: [TIMETABLE],
   });
   const copy = dialog.getByRole("button", { name: "Link trotzdem kopieren" });
@@ -71,7 +71,7 @@ it("with text at 200 % on a phone the timetables to send along are there to save
   start().open.show({
     kind: "sendFiles",
     about: { profile: "Plan A" },
-    link: "https://zeiteisen.example.org/s/#v=1&t=abc",
+    link: "https://zeiteisen.example.org/s/#t=abc&v=1",
     timetables: [TIMETABLE, timetable("Zweiter", [lesson("PHY")])],
   });
   const list = dialog.getByRole("list");

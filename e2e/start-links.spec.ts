@@ -131,6 +131,7 @@ test.describe("a link with something new", () => {
 for (const [what, link] of [
   ["a broken one", "/s/#v=9&t=nonsense"],
   ["one without anything", "/s/#v=1"],
+  ["one whose end a program cut off", "/s/#t=3GeMotOw.2"],
 ])
   test(`a link that is none is named as such and leaves all as it is: ${what}`, async ({
     app,

@@ -13,7 +13,7 @@ function partOf(text: string) {
 
 /** [format] The timetables of the first link in a text, of an address or its end; `undefined`: there is none. */
 export function readLink(text: string): Linked[] | undefined {
-  const link = /#(?=v=)(.*)/s.exec(text) ?? /#(.*)/s.exec(text);
+  const link = /#(?=[tv]=)(.*)/s.exec(text) ?? /#(.*)/s.exec(text);
   const said = new URLSearchParams(partOf(link ? link[1] : text.trim()));
   const versions = said.getAll("v");
   if (versions.length !== 1 || Number(versions[0]) !== 1) return undefined;

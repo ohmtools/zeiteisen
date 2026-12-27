@@ -50,7 +50,7 @@ test("a copied link, pasted, brings the timetables with the same classes chosen"
   const field = importDialog(app).getByLabel("Link", { exact: true });
   await field.focus();
   await page.keyboard.press("ControlOrMeta+v");
-  await expect(field).toHaveValue(/\/s\/#v=1&t=/);
+  await expect(field).toHaveValue(/\/s\/#t=.+&v=1$/);
   await expect(
     importDialog(app).getByText("Link mit 1 Stundenplan erkannt"),
   ).toBeVisible();

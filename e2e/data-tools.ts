@@ -142,9 +142,9 @@ export const popup = ({ page }: App, name: string) =>
 
 /** A share link that names timetables with all of their classes */
 export const linkTo = (...timetables: Subject[][]) =>
-  `https://zeiteisen.example.org/s/#v=1&${timetables
+  `https://zeiteisen.example.org/s/#${timetables
     .map((subjects) => `t=${hashOf(subjects)}`)
-    .join("&")}`;
+    .join("&")}&v=1`;
 
 export const importDialog = (app: App) => popup(app, "Profil importieren");
 

@@ -45,6 +45,13 @@ describe("a link that is written", () => {
     expect(linkedOf(entries).bits ?? null).toBe(expected);
   });
 
+  it("ends with a letter or a digit: Android and Markdown leave a - or _ at the end out of a link", () => {
+    const links = Array.from({ length: 300 }, (_, i) =>
+      linkOf(profile("P", [timetable("T", [lesson(`A${i}`)])]), ROOT)!,
+    );
+    expect(links.filter((link) => !/[a-z\d]$/i.test(link))).toEqual([]);
+  });
+
   it("is too long from 137 timetables on", () => {
     const linkWith = (count: number) => {
       const timetables = Array.from({ length: count }, () =>
@@ -62,6 +69,29 @@ it.each(reference<string, Linked[] | null>("model-links-read").cases)(
   "a link that is read: $name",
   ({ given, expected }) => expect(readLink(given) ?? null).toEqual(expected),
 );
+
+describe("a link that is read, with its version first as before or last", () => {
+  const LINKED = [{ hash: "3GeMotO-", bits: "2A" }, { hash: "mzxJ4p__" }];
+  const TIMETABLES = "t=3GeMotO-.2A&t=mzxJ4p__";
+
+  it.each([`v=1&${TIMETABLES}`, `${TIMETABLES}&v=1`])("%s", (query) => {
+    for (const text of [
+      `${ROOT}s/#${query}`,
+      `#${query}`,
+      query,
+      `Zu #1: ${ROOT}s/#${query}`,
+      `Mein #Plan: ${ROOT}s/#${query}. Bis #morgen!`,
+      `[Plan](${ROOT}s/#${query})`,
+    ])
+      expect(readLink(text), text).toEqual(LINKED);
+  });
+
+  it("is none once a program has cut its end off", () => {
+    const link = `${ROOT}s/#${TIMETABLES}&v=1`;
+    for (let end = link.indexOf("#"); end < link.length; end++)
+      expect(readLink(link.slice(0, end)), link.slice(0, end)).toBeUndefined();
+  });
+});
 
 it.each(
   reference<

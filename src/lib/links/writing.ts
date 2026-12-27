@@ -8,13 +8,16 @@ const LONGEST = 1500;
 export const textOf = ({ hash, bits }: Linked) =>
   bits === undefined ? hash : `${hash}.${bits}`;
 
-/** [format] `root`: the app's address up to the last `/`. A profile without timetables has no link. */
+/**
+ * [format] The version ends it: programs that find a link in a text leave a - or _ out at its end, and one that
+ * was cut off is no link any more. `root`: the app's address up to the last `/`. A profile without timetables has no link.
+ */
 export const linkOf = ({ timetables }: Profile, root: string) =>
   timetables.length
-    ? [
-        `${root}s/#v=1`,
+    ? `${root}s/#${[
         ...timetables.map(({ entries }) => `t=${textOf(linkedOf(entries))}`),
-      ].join("&")
+        "v=1",
+      ].join("&")}`
     : undefined;
 
 export const isTooLong = (link: string) =>
