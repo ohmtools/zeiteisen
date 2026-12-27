@@ -97,6 +97,15 @@ describe("inserting", () => {
       }
   });
 
+  it("writes a web link as one also if its address holds what a link to a class looks like", () => {
+    const address = addressIn("https://a.de/@[b]/c")!;
+    for (const words of ["", "Folien"]) {
+      const [{ pieces }] = linesOf(webLink(address, words));
+      expect(pieces).toHaveLength(1);
+      expect(pieces[0]).toMatchObject({ kind: "web" });
+    }
+  });
+
   it("stops at the longest notes there may be", () => {
     const text = "a".repeat(MOST - 7);
     expect(hasRoom(text, insertLine(text, "task", null))).toBe(true);

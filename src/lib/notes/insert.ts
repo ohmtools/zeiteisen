@@ -114,7 +114,9 @@ const inWords = (text: string) =>
   text.replace(/\s+/g, " ").trim().replaceAll("[", "(").replaceAll("]", ")");
 
 /** [format] `[words](address)`, without words the address alone if reading does not cut it */
-export function webLink(address: string, words: string) {
+export function webLink(url: string, words: string) {
+  // A link to a class would be read in the middle of it.
+  const address = url.replaceAll("@[", "@%5B");
   const shown = inWords(words);
   if (!shown) {
     const [{ pieces }] = linesOf(address);
