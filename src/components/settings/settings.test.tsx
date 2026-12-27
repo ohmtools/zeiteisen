@@ -262,7 +262,10 @@ it("says once what the catalog has anew, also when the language changes then", a
   await expect.poll(() => catalog.locations()[0]?.name).toBe("Kesslerplatz");
   server.serve(places("Keßlerplatz"));
   catalog.ask();
-  const news = page.getByText(/aus dem Katalog aktualisiert|from the catalog/);
+  // Not what a screen reader is told of it
+  const news = page
+    .getByRole("listitem")
+    .getByText(/aus dem Katalog aktualisiert|from the catalog/);
   await expect.element(news).toBeVisible();
   app.open.settings.show("general");
   chooseLanguage("en");
