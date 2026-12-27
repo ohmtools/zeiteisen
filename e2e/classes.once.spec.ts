@@ -795,3 +795,40 @@ test.describe("in English", () => {
     ).toBeVisible();
   });
 });
+
+test.describe("with the colours of a contrast theme", () => {
+  test.use({ contextOptions: { forcedColors: "active" } });
+
+  test("the suggestion that Enter would take is marked", async ({
+    app,
+    page,
+    editor,
+  }) => {
+    await app.open({ profiles: [profile("Plan A", [BEI3])] });
+    await editor.add();
+    await editor.field("Fach").click();
+    const option = page.getByRole("option").first();
+    await expect(option).toBeVisible();
+    const box = (await option.boundingBox())!;
+    const pixels = async () =>
+      page.evaluate(
+        async (png) => {
+          const answer = await fetch(`data:image/png;base64,${png}`);
+          const image = await createImageBitmap(await answer.blob());
+          const canvas = new OffscreenCanvas(image.width, image.height);
+          const context = canvas.getContext("2d")!;
+          context.drawImage(image, 0, 0);
+          return [
+            ...context.getImageData(0, 0, image.width, image.height).data,
+          ];
+        },
+        (await page.screenshot({ clip: box })).toString("base64"),
+      );
+    const before = await pixels();
+    await editor.field("Fach").press("ArrowDown");
+    await expect(option).toHaveAttribute("aria-selected", "true");
+    const after = await pixels();
+    const changed = after.filter((one, i) => Math.abs(one - before[i]) > 64);
+    expect(changed.length).toBeGreaterThan(100);
+  });
+});

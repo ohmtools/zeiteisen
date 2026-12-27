@@ -53,7 +53,7 @@ export function SuggestInput(
       />
       <AutocompleteContent
         sideOffset={6}
-        class="max-h-[min(18rem,var(--available-height))] w-(--anchor-width) overflow-y-auto overscroll-contain rounded-md popup-glass p-1.5 text-popover-foreground ring-1 ring-foreground/30 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0"
+        class="max-h-[min(18rem,var(--available-height))] w-(--anchor-width) overflow-y-auto overscroll-contain rounded-md popup-glass p-1.5 text-popover-foreground ring-1 ring-foreground/30 forced-colors:border transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0"
       >
         <AutocompleteList>
           <For each={found()} keyed={({ value }) => value}>
@@ -61,7 +61,7 @@ export function SuggestInput(
               <AutocompleteItem
                 value={one().value}
                 label={one().value}
-                class="flex cursor-default items-baseline gap-2 rounded-sm px-3 py-2 text-sm select-none data-highlighted:bg-accent"
+                class="flex cursor-default items-baseline gap-2 rounded-sm px-3 py-2 text-sm select-none data-highlighted:bg-accent forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2 forced-colors:data-highlighted:outline-[Highlight]"
               >
                 <span class="min-w-0 wrap-anywhere">{one().value}</span>
                 <span class="min-w-0 flex-[0_9999_auto] truncate text-xs text-muted-foreground empty:hidden">
