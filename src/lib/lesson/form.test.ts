@@ -220,3 +220,21 @@ it("a name of which nothing can be seen is none, as with profiles and timetables
   const typed = { ...formOf(lesson("MA3")), name: "\u200B\u2060" };
   expect(problemsOf(typed).name).toBe("nameMissing");
 });
+
+it("each date keeps its own text of several lines while something else is edited", () => {
+  const rooms = ["KA\n1", "KA 1"];
+  const SEM = lesson("SEM", {
+    when: {
+      rhythm: "I",
+      dates: rooms.map((room, i) => ({
+        day: `2026-10-0${i + 5}`,
+        start: 480,
+        end: 570,
+        room,
+        lecturer: "",
+      })),
+    },
+  });
+  const { lesson: read } = readForm({ ...formOf(SEM), note: "neu" }, SEM);
+  expect(read).toEqual({ ...SEM, note: "neu" });
+});

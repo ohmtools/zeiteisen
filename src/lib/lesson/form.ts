@@ -210,6 +210,13 @@ const slotIn = (fields: SlotFields, own: Slot[]): Slot => ({
 export const slotsOf = ({ when }: Lesson): Slot[] =>
   when.rhythm === "I" ? when.dates : [when];
 
+/** Those of the date's own day and start first: two texts may read the same in one line. */
+const nearestTo = (date: DateFields, own: Slot[]) => {
+  const ofDay = own.filter((slot) => "day" in slot && slot.day === date.day);
+  const ofStart = ofDay.filter(({ start }) => clockText(start) === date.start);
+  return [...ofStart, ...ofDay, ...own];
+};
+
 /** The lesson a form without problems stands for. `edited`: what its fields were filled with */
 function lessonIn(form: LessonForm, edited?: Lesson): Lesson {
   const degreeProgram = storedText(form.degreeProgram, [edited?.degreeProgram]);
@@ -232,7 +239,7 @@ function lessonIn(form: LessonForm, edited?: Lesson): Lesson {
             dates: inOrderOfDates(
               form.dates.map((date) => ({
                 day: date.day,
-                ...slotIn(date, own),
+                ...slotIn(date, nearestTo(date, own)),
               })),
             ),
           }
