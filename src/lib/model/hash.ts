@@ -1,4 +1,4 @@
-import { digest, hash, serialize } from "ohash";
+import { digest, serialize } from "ohash";
 
 import { type Lesson, storedLesson } from "./lesson";
 
@@ -17,12 +17,16 @@ export function inOrder<T extends { lesson: Lesson }>(entries: T[]): T[] {
 /** Links and catalogs hold the first characters only. */
 const short = (hash: string) => hash.slice(0, 8);
 
+/** Half an emoji stops the `ohash` of browsers; the one of Node, with it the catalog, takes this sign for it. */
+const digestOf = (text: string) =>
+  short(digest(text.replace(/\p{Surrogate}/gu, "\ufffd")));
+
 /** [format] What links, the catalog and `rejected` call a timetable with these lessons */
 export const hashOf = (lessons: Lesson[]) =>
-  short(digest(`[${lessons.map(textOf).sort().join(",")}]`));
+  digestOf(`[${lessons.map(textOf).sort().join(",")}]`);
 
 /** [format] What the catalog calls a small file: of its JSON as it came, unknown fields included */
-export const hashOfRaw = (json: unknown) => short(hash(json));
+export const hashOfRaw = (json: unknown) => digestOf(serialize(json));
 
 /** `undefined`: `ohash` cannot read it, as with JSON that is nested thousands deep or names a `constructor`. */
 export function hashOfFile(json: unknown) {

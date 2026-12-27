@@ -120,3 +120,17 @@ for (const [language, texts] of Object.entries({
       ).toHaveCount(i < 2 ? 1 : 0);
     await expect(page.getByRole("checkbox")).toHaveCount(0);
   });
+
+// Whoever cuts a text at a number of characters cuts an emoji in two: JSON can hold the half.
+test("a file with half an emoji is taken or refused, and the app goes on", async ({
+  app,
+}) => {
+  await openPicker(app);
+  await app.upload(app.button("Datei hochladen…", app.dialog), {
+    name: "Halb.timetable",
+    text: JSON.stringify([subject("Projekt \ud83d", {})]),
+  });
+  const refused = app.dialog.getByText(/^Halb\.timetable: /);
+  const taken = app.dialog.getByRole("checkbox", { name: /^Halb/ });
+  await expect(refused.or(taken)).toBeVisible();
+});
