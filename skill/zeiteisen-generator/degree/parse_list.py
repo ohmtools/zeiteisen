@@ -9,7 +9,8 @@ Usage:
 What it does (rules: instructions.md in this folder, step 1):
   1. Reads word positions (pdftotext -bbox) and finds the three columns from
      the header line "Fachkürzel Typ Fach" on each page. A page without text
-     (a scan) is a COMPLETENESS issue.
+     (a scan) is a COMPLETENESS issue, as are columns right of the names (a
+     second table?), which are not read.
   2. Rebuilds rows: a line with text in the code column starts a new row, all of
      that text is its code ("MOD 2"; an issue where it can be two), and so does
      one with a type and a name below a code printed once for several rows (an
@@ -112,6 +113,14 @@ def header(words):
             if len(head) == len(HEADER):
                 return head
     return {w["t"]: w for w in words if w["t"] in HEADER}
+
+
+def further_columns(words, name):
+    """The header words right of the names' column; `name`: its header."""
+    line = [w for w in words if abs(w["y"] - name["y"]) < 3 and w["x0"] >= name["x0"]]
+    line.sort(key=lambda w: w["x0"])
+    at = next((i for i, (a, b) in enumerate(zip(line, line[1:]), 1) if not is_text([a, b])), len(line))
+    return line[at:]
 
 
 def lines_of(words):
@@ -520,6 +529,13 @@ def main():
             meta["semester"] = m.group(0)
         # the "wi26/27 Stand ..." line sits above the header
         footer_y = footer(words, y_top, x_type, x_name)
+        further = further_columns(words, head["Fach"])
+        if further:
+            issues.append(
+                f"COMPLETENESS p.{page}: columns right of the names were not read: {text_of(further)!r}; if they hold "
+                "codes, add them by hand, and check that no name ends too early"
+            )
+            words = [w for w in words if w["x0"] < further[0]["x0"] - 2]
         lines = lines_of(w for w in words if y_top < w["y"] < footer_y - 2)
         tables.append(
             {"page": page, "lines": lines, "columns": (x_type, x_name), "y_top": y_top}

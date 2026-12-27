@@ -24,36 +24,20 @@ const lineOf = (top: number, columns: [number, string][]) =>
     })
     .join("");
 
-/** The names that the skill reads from a faculty's list; a name of two lines stands in two. */
-function namesOf(rows: [code: string, ...name: string[]][], apart = 11) {
+type Line = [left: number, text: string][];
+
+/** What the skill reads from a faculty's list with these lines, and whether it asks about it */
+function readList(lines: { top: number; columns: Line; layout: string }[]) {
   const folder = temporaryFolder();
-  const table = [["Fachkürzel", "Fach"], ...rows].flatMap(
-    ([code, ...lines], row) =>
-      lines.map((text, line) => ({
-        top: 70 + 30 * row + apart * line,
-        code: line ? "" : code,
-        type: line ? "" : row ? "SU" : "Typ",
-        text,
-      })),
-  );
-  const words = table.map(({ top, code, type, text }) =>
-    lineOf(top, [
-      ...(code ? ([[50, code]] as [number, string][]) : []),
-      ...(type ? ([[150, type]] as [number, string][]) : []),
-      [200, text],
-    ]),
-  );
-  const layout = table.map(
-    ({ code, type, text }) => code.padEnd(20) + type.padEnd(10) + text,
-  );
+  const words = lines.map(({ top, columns }) => lineOf(top, columns));
   writeFiles(folder, {
     // Stands in for the program of poppler, which not every machine has.
     "bin/pdftotext": `#!/bin/sh\ncase "$*" in *-layout*) cat "${folder}/layout" ;; *) cat "${folder}/words" ;; esac\n`,
     words: `<doc><page>${words.join("")}</page></doc>`,
-    layout: layout.join("\n"),
+    layout: lines.map(({ layout }) => layout).join("\n"),
   });
   fs.chmodSync(path.join(folder, "bin/pdftotext"), 0o755);
-  const { stderr } = spawnSync(
+  const { status, stderr } = spawnSync(
     "python3",
     ["-B", SCRIPT, "list.pdf", "--outdir", folder],
     {
@@ -65,7 +49,40 @@ function namesOf(rows: [code: string, ...name: string[]][], apart = 11) {
   const { entries } = JSON.parse(
     fs.readFileSync(path.join(folder, "list_faculty.json"), "utf8"),
   );
-  return entries.map(({ de }: { de: string }) => de);
+  return {
+    codes: entries.map(({ code }: { code: string }) => code),
+    names: entries.map(({ de }: { de: string }) => de),
+    isAsked: status === 2,
+  };
+}
+
+/** A row as it is printed; an empty cell has no word. */
+const rowOf = (top: number, code: string, type: string, name: string) => ({
+  top,
+  columns: (
+    [
+      [50, code],
+      [150, type],
+      [200, name],
+    ] as Line
+  ).filter(([, words]) => words),
+  layout: code.padEnd(20) + type.padEnd(10) + name,
+});
+
+/** The names that the skill reads from a faculty's list; a name of two lines stands in two. */
+function namesOf(rows: [code: string, ...name: string[]][], apart = 11) {
+  const table = [["Fachkürzel", "Fach"], ...rows].flatMap(
+    ([code, ...lines], row) =>
+      lines.map((text, line) => ({
+        top: 70 + 30 * row + apart * line,
+        code: line ? "" : code,
+        type: line ? "" : row ? "SU" : "Typ",
+        text,
+      })),
+  );
+  return readList(
+    table.map(({ top, code, type, text }) => rowOf(top, code, type, text)),
+  ).names;
 }
 
 it("a word divided at the end of a line in a faculty's list is one word again", () => {
@@ -121,4 +138,38 @@ it("a code printed once for several rows of a faculty's list keeps its name", ()
       ["MOD3", "Optik"],
     ]),
   ).toEqual(["Statik", "Laser", "Optik"]);
+});
+
+it("no code of a faculty's list is lost without a word where two tables stand side by side", () => {
+  const rows = [
+    ["Fachkürzel", "Typ", "Fach"],
+    ["MOD1", "SU", "Statik"],
+    ["MOD2", "SU", "Optik"],
+  ];
+  const others = [rows[0], ["MOD8", "SU", "Laser"], ["MOD9", "SU", "Robotik"]];
+  const { codes, isAsked } = readList(
+    rows.map((row, i) => ({
+      top: 70 + 30 * i,
+      columns: [50, 110, 140, 300, 360, 390].map((left, column) => [
+        left,
+        [...row, ...others[i]][column],
+      ]),
+      layout: [...row, ...others[i]].map((text) => text.padEnd(14)).join(""),
+    })),
+  );
+  expect(codes.includes("MOD9") || isAsked).toBe(true);
+});
+
+it("a code in the middle of its rows in a faculty's list is asked about", () => {
+  const { codes, isAsked } = readList([
+    rowOf(70, "Fachkürzel", "Typ", "Fach"),
+    rowOf(100, "MOD1", "SU", "Statik"),
+    rowOf(130, "", "SU", "Laser"),
+    rowOf(145, "MOD2", "", ""),
+    rowOf(160, "", "Pr", "Laser Praktikum"),
+  ]);
+  expect({ codes, isAsked }).toEqual({
+    codes: ["MOD1", "MOD2"],
+    isAsked: true,
+  });
 });

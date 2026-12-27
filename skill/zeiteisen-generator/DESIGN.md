@@ -170,6 +170,10 @@ deciding when to ask).
 
 ## 10. Change log
 
+- `parse_list.py`: columns right of the names are a `COMPLETENESS` issue and no
+  part of the names. Of two tables side by side the right one was lost without a
+  word, as the recount takes one code a line, too.
+
 - `parse_list.py`: a line with a type and a name but no code is a further row of
   the code above, which is printed once for several rows. Its type and name
   stood in the name of the row above (`Technik Pr Technik`). An issue where the
