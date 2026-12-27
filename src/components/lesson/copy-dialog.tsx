@@ -1,6 +1,7 @@
 import { FilePlus } from "@lucide/solid";
 import { createMemo, createSignal, For } from "solid-js";
 
+import { whileOpen } from "~/components/closing";
 import type { PopupProps } from "~/components/late-popup";
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
 import { PopupQuestion } from "~/components/ohmtools/popup-question";
@@ -8,7 +9,6 @@ import { Button } from "~/components/ui/button";
 import { isStillThere } from "~/lib/about";
 import { lessonAdded } from "~/lib/lesson/changes";
 import { byName } from "~/lib/model/naming";
-import type { Timetable } from "~/lib/model/profile";
 import { labelOf } from "~/lib/notes/link";
 import { toast } from "~/lib/ohmtools/toasts";
 import { changed } from "~/lib/profiles/held";
@@ -28,16 +28,15 @@ export function CopyDialog(props: PopupProps<"copy">) {
   const { open, profiles } = useApp();
   const { profile, entry } = props.popup.about;
   const { lesson } = entry;
-  /** By name; while it moves out, those of before */
-  const timetables = createMemo<Timetable[]>((before = []) => {
-    if (!props.isOpen) return before;
-    return (
+  /** By name */
+  const timetables = whileOpen(
+    props,
+    () =>
       profiles
         .all()
         .find(({ name }) => name === profile)
-        ?.timetables.toSorted((a, b) => byName(a.name, b.name)) ?? []
-    );
-  });
+        ?.timetables.toSorted((a, b) => byName(a.name, b.name)) ?? [],
+  );
 
   /** One from the catalog, which would get no more updates */
   const [asked, setAsked] = createSignal<string>();

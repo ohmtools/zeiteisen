@@ -10,7 +10,7 @@ import {
   untrack,
 } from "solid-js";
 
-import { closePopup } from "~/components/closing";
+import { closePopup, whileOpen } from "~/components/closing";
 import type { PopupProps } from "~/components/late-popup";
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
 import { NameField } from "~/components/profiles/name-field";
@@ -20,7 +20,6 @@ import type { Timetable } from "~/lib/model/profile";
 import { toast } from "~/lib/ohmtools/toasts";
 import {
   type Added,
-  type Choice,
   choicesOf,
   contentOf,
   isBlocked,
@@ -32,7 +31,7 @@ import {
 import { statusOf } from "~/lib/picker/rows";
 import { takenFrom } from "~/lib/picker/taken";
 import { emptyProfile } from "~/lib/profiles/held";
-import { type Judged, judged } from "~/lib/profiles/names";
+import { judged } from "~/lib/profiles/names";
 import { created, timetablesAdded } from "~/lib/profiles/steps";
 import common from "~/lib/texts/common.json";
 import groups from "~/lib/texts/groups.json";
@@ -69,10 +68,8 @@ export function PickerDialog(props: PopupProps<"picker">) {
   const [typed, setTyped] = createSignal(
     untrack(() => numbered(text("defaultProfileName"), names())),
   );
-  const newName = createMemo<Judged>((left) =>
-    left && !props.isOpen
-      ? left
-      : judged(typed(), names(), sayModel, { taken: text("profileNameTaken") }),
+  const newName = whileOpen(props, () =>
+    judged(typed(), names(), sayModel, { taken: text("profileNameTaken") }),
   );
 
   const isOffline = () => !catalog.isOnline() && !catalog.isIgnored();
@@ -89,19 +86,17 @@ export function PickerDialog(props: PopupProps<"picker">) {
     },
   );
 
-  const choices = createMemo<Choice[]>((left = []) =>
-    props.isOpen
-      ? choicesOf({
-          added: added(),
-          index: isOffline() ? null : catalog.index(),
-          profiles: profiles.all().filter(({ name }) => name !== target()),
-        })
-      : left,
+  const choices = whileOpen(props, () =>
+    choicesOf({
+      added: added(),
+      index: isOffline() ? null : catalog.index(),
+      profiles: profiles.all().filter(({ name }) => name !== target()),
+    }),
   );
-  const present = createMemo<Timetable[]>((left = []) =>
-    props.isOpen
-      ? (profiles.all().find(({ name }) => name === target())?.timetables ?? [])
-      : left,
+  const present = whileOpen(
+    props,
+    () =>
+      profiles.all().find(({ name }) => name === target())?.timetables ?? [],
   );
   const held = createMemo(() => present().map(contentOf));
   const picking = () => ({
@@ -198,7 +193,7 @@ export function PickerDialog(props: PopupProps<"picker">) {
           class="contents"
           onSubmit={(event) => {
             event.preventDefault();
-            if (props.isOpen && isReady()) void confirm();
+            if (isReady()) void confirm();
           }}
         >
           <Show when={target() === undefined}>
