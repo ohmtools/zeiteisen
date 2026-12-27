@@ -53,6 +53,8 @@ export default defineConfig({
   server: { port: 3000 },
   build: {
     target: "esnext",
+    // Without it the prefixed names go that this Safari needs.
+    cssTarget: ["esnext", "safari17.4"],
     assetsInlineLimit: 0,
     modulePreload: { polyfill: false },
   },
