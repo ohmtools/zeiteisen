@@ -602,3 +602,45 @@ test("“Vorlesungsfrei” says to a screen reader which day it is, as its place
     }
   expect(heard.join("\n")).toMatch(/\bDi\b/);
 });
+
+test("beside the open groups, where the last class was switched off, the card offers no button that does nothing", async ({
+  app,
+  page,
+}) => {
+  const PHY = subject("PHY", {
+    repeat: weekly("wednesday", "A", "09:00–10:30"),
+  });
+  await app.open({ profiles: [profile("Plan A", [timetable("BEI3", [PHY])])] });
+  await app.openPanel("Gruppen");
+  await app.button("Alle Termine ohne Gruppe").click();
+  await expect(
+    app.grid.getByText("Alle Termine sind ausgeschaltet"),
+  ).toBeVisible();
+  const way = app.button("Gruppen öffnen", app.grid);
+  // Either it is not there, or it leads into the panel.
+  if (await way.count()) {
+    await way.click();
+    const focused = page
+      .getByRole("region", { name: "Gruppen" })
+      .locator(":focus");
+    await expect(focused).toHaveCount(1);
+  }
+});
+
+test("the way to the groups goes with its press, but not the focus", async ({
+  app,
+  page,
+}) => {
+  const PHY = subject("PHY", {
+    repeat: weekly("wednesday", "A", "09:00–10:30"),
+  });
+  await app.open({ profiles: [profile("Plan A", [timetable("BEI3", [PHY])])] });
+  await app.openPanel("Gruppen");
+  await app.button("Alle Termine ohne Gruppe").click();
+  await app.button("Gruppen").first().click();
+  const way = app.button("Gruppen öffnen", app.grid);
+  await way.press("Enter");
+  await expect(way).toHaveCount(0);
+  await expect(page.locator("body")).not.toBeFocused();
+  await expect(page.locator(":focus")).toHaveCount(1);
+});

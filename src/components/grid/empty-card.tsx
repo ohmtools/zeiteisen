@@ -3,6 +3,7 @@ import { createMemo, flush, Show } from "solid-js";
 import { FirstButton } from "~/components/first/buttons";
 import { CalendarDays } from "~/components/first/icons";
 import type { Empty } from "~/lib/grid/empty";
+import { createStep, type Step } from "~/lib/ohmtools/steps";
 import grid from "~/lib/texts/grid.json";
 import time from "~/lib/texts/time.json";
 import { nextAfter, nextTexts } from "~/lib/time/next";
@@ -54,14 +55,21 @@ function ofProfile({ profiles, open }: App): Says {
   };
 }
 
-const ofSwitches = ({ open }: App): Says => ({
+const ofSwitches = ({ open }: App, step: Step): Says => ({
   title: text("allOffTitle"),
   text: text("allOffText"),
-  button: {
-    name: text("allOffButton"),
-    look: "secondary",
-    onClick: () => open.panels.show("groups"),
-  },
+  // Beside the card the groups are in sight already.
+  ...(!(step === "wide" && open.panels.isOpen("groups")) && {
+    button: {
+      name: text("allOffButton"),
+      look: "secondary",
+      onClick: () => {
+        // The button goes with the press.
+        if (step === "wide") focusGrid();
+        open.panels.show("groups");
+      },
+    },
+  }),
 });
 
 const SAYS = { profile: ofProfile, allOff: ofSwitches, week: ofWeek };
@@ -72,7 +80,8 @@ const SAYS = { profile: ofProfile, allOff: ofSwitches, week: ofWeek };
  */
 export function EmptyCard(props: { because: Empty }) {
   const app = useApp();
-  const says = createMemo(() => SAYS[props.because](app));
+  const step = createStep();
+  const says = createMemo(() => SAYS[props.because](app, step()));
   return (
     <div class="pointer-events-none absolute inset-0 z-40 [container-type:size]">
       <div class="absolute top-(--rows) right-0 bottom-0 left-(--labels) flex items-center justify-center p-3 [@container(height<12rem)]:inset-0 [@container(height<12rem)]:p-0">
