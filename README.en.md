@@ -24,7 +24,8 @@ Vite, Solid 2, TypeScript, Tailwind 4 and Valibot. Look and components come from
 
 ## Development
 
-It needs [Bun](https://bun.sh).
+It needs [Bun](https://bun.sh), and for the tests Git, Bash, Python 3, jq and
+unzip.
 
 ```sh
 bun install

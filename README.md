@@ -26,7 +26,8 @@ aus [ohmtools/design](https://github.com/ohmtools/design).
 
 ## Entwicklung
 
-Gebraucht wird [Bun](https://bun.sh).
+Gebraucht wird [Bun](https://bun.sh), für die Tests außerdem Git, Bash,
+Python 3, jq und unzip.
 
 ```sh
 bun install
