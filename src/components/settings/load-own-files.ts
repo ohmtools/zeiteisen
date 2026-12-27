@@ -49,7 +49,7 @@ export async function takeCatalogDates(catalog: CatalogState) {
         return true;
       }),
     });
-  else if (done !== "dropped")
+  else if (typeof done === "object")
     toast.error(text("catalogFileNotLoaded", { file: done.missing }));
 }
 

@@ -10,6 +10,7 @@ import { withoutReturns } from "~/lib/notes/returns";
 import { toast } from "~/lib/ohmtools/toasts";
 import { NOTES } from "~/lib/storage";
 
+import { refuse } from "./catalog.testing";
 import { chooseLanguage } from "./language";
 import { createNotes } from "./notes";
 import { createPlan } from "./plan";
@@ -193,6 +194,31 @@ it("a link leads the grid to its week and lights its classes up for a while", ()
   vi.useRealTimers();
 });
 
+it("a link to the later one of two dates on a day leads a phone to where that one stands", () => {
+  const twice = {
+    ...lesson("SEM"),
+    when: {
+      rhythm: "I" as const,
+      dates: ["14:00-16:00", "18:00-20:00"].flatMap((times) => {
+        const { when } = lesson("SEM", { times, days: ["2026-10-30"] });
+        return when.rhythm === "I" ? when.dates : [];
+      }),
+    },
+  };
+  const { notes, plan, edit } = start("@[2026-10-30 18:00 SEM SU]");
+  edit(planOf(twice));
+  const [piece] = notes.lines()[0].pieces;
+  if (piece.kind !== "class") throw new Error(piece.kind);
+  const lead = notes.leadOf(piece.link);
+  if (lead.kind !== "found") throw new Error(lead.kind);
+  expect(lead.date.start).toBe(18 * 60);
+  notes.show(piece.link, lead);
+  flush();
+  expect(plan.week()).toBe("2026-10-26");
+  // Outside the hours it stands under "Sonstige".
+  expect(plan.column()).toBe("other");
+});
+
 it("where a link leads is asked again on another day, with other classes", () => {
   const { notes, edit, setNow } = start("@[MA3]");
   const day = () => {
@@ -206,4 +232,13 @@ it("where a link leads is asked again on another day, with other classes", () =>
   expect(day()).toBe("2026-11-02");
   edit(planOf());
   expect(day()).toBe("gone");
+});
+
+it("a file that the browser refuses to store in place of the notes is not told as loaded", () => {
+  const { notes } = start("eins");
+  refuse(NOTES.key);
+  notes.replace("zwei", "notizen.txt");
+  expect(notes.text()).toBe("zwei");
+  expect(stored()).toBe("eins");
+  expect(toast.success).not.toHaveBeenCalled();
 });

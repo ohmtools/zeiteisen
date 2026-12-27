@@ -16,7 +16,13 @@ import {
 } from "~/lib/notes/insert";
 import { type Lead, leadOf } from "~/lib/notes/leads";
 import { type ClassLink, labelOf, writtenLink } from "~/lib/notes/link";
-import { isMeant, isOnScreen, meansAny, mentionsOf } from "~/lib/notes/marks";
+import {
+  isDateOf,
+  isMeant,
+  isOnScreen,
+  meansAny,
+  mentionsOf,
+} from "~/lib/notes/marks";
 import { movedLine } from "~/lib/notes/moves";
 import { classLinksIn, type Line, linesOf, startsOf } from "~/lib/notes/read";
 import type { SayNotes } from "~/lib/notes/say";
@@ -151,10 +157,11 @@ export function createNotes(app: Shared) {
 
     replace(next: string, file: string) {
       let before = "";
-      change((now) => {
+      const isStored = change((now) => {
         before = now;
         return next;
       });
+      if (!isStored) return;
       toast.success(text("notesReplaced", { file }), {
         duration: OFFERED_FOR,
         action: before && before !== next ? undo(before, next) : undefined,
@@ -192,15 +199,9 @@ export function createNotes(app: Shared) {
         plan.goTo({ view: "week", week: mondayOf(day), column: columnOf(day) });
         flush();
         // Outside the hours it stands under "Sonstige".
-        const { timetable, place } = lead.held;
         const block = Object.values(plan.grid().columns)
           .flat()
-          .find(
-            (meeting) =>
-              meeting.timetable === timetable &&
-              meeting.place === place &&
-              meeting.dates.includes(day),
-          );
+          .find(isDateOf(lead));
         if (block) plan.goTo({ column: block.column });
       }
       const view = plan.view();

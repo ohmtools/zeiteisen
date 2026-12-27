@@ -117,6 +117,31 @@ it("the way back to the catalog's dates shows that they are on their way", async
   expect(DATES.read(localStorage.getItem(DATES.key))).toEqual(SEMESTER);
 });
 
+it("the way back to the catalog's dates is not told as done where the browser refuses to store it", async () => {
+  createServer({ "dates.json": SEMESTER });
+  const app = renderApp(
+    {
+      mode: "freeze",
+      semester: { ...SEMESTER, lectureEnd: "2027-02-05" },
+      texts: {
+        [SOURCES.key]: SOURCES.write({ dates: null, datesManual: true }),
+      },
+    },
+    Settings,
+  );
+  app.open.settings.show("ownFiles");
+  const row = button(/^Katalog-Termine verwenden/);
+  await expect.element(row).toBeVisible();
+  refuse(DATES.key, SOURCES.key);
+  await row.click();
+  // It holds in this tab.
+  await expect.element(button("Termine laden…")).toBeEnabled();
+  expect(app.dates.value()).toEqual(SEMESTER);
+  expect(
+    page.getByText("Globale Termine aus dem Katalog aktualisiert.").elements(),
+  ).toEqual([]);
+});
+
 it("the dialog for the names says while it moves out what it said before", async () => {
   const app = start();
   const names = dialog("Namen deiner Studiengänge");

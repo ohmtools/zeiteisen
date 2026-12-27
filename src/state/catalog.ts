@@ -247,8 +247,10 @@ export function createCatalog({ dates, timetables, own }: Options) {
     change: held.change,
     setOwnDates: held.setOwnDates,
 
-    /** The catalog's dates again, asked for anew. `"dropped"`: something else was wanted meanwhile. */
-    async takeDates(): Promise<"taken" | "dropped" | { missing: string }> {
+    /** The catalog's dates again, asked for anew. `"dropped"`: something else was wanted meanwhile. `"refused"`: by the browser. */
+    async takeDates(): Promise<
+      "taken" | "refused" | "dropped" | { missing: string }
+    > {
       const before = held.now();
       if (before.setting.mode === "ignore") return "dropped";
       const file = firstOf("dates", await indexAt(before.setting));
@@ -257,8 +259,7 @@ export function createCatalog({ dates, timetables, own }: Options) {
       if (!held.isSettingOf(before) || !held.areDatesOf(before))
         return "dropped";
       if (!semester) return { missing: file?.path ?? "dates.json" };
-      held.keepDates(semester, file);
-      return "taken";
+      return held.keepDates(semester, file) ? "taken" : "refused";
     },
   };
 }
