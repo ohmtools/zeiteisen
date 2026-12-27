@@ -513,6 +513,31 @@ test.describe("an app that cannot start", () => {
     expect(JSON.parse(text)).toMatchObject({ profiles: [{ locked: true }] });
   });
 
+  test("does not call the data safe on this device while a refused change is only in this tab", async ({
+    app,
+    page,
+  }) => {
+    await app.open({ ...PLAN, notes: "Blatt 3" });
+    await refuse(page, { write: ["tt.profiles.v1"] });
+    await app.button("Profil gegen Änderungen sperren").click();
+    await expect(app.toasts.getByText(REFUSED)).toHaveCount(1);
+    await page.evaluate(() => {
+      window.ResizeObserver = class {
+        constructor() {
+          throw new Error("broken");
+        }
+      } as unknown as typeof ResizeObserver;
+    });
+    await app.button("Notizen").click();
+    await app.button("Notizen").click();
+    await expect(page.getByText("Etwas ist schiefgelaufen")).toBeVisible();
+    // “Neu laden” stands right below, and the change is gone with it.
+    await expect(app.button("Neu laden")).toBeVisible();
+    await expect(page.getByRole("main")).not.toContainText(
+      "Deine Daten sind auf diesem Gerät sicher",
+    );
+  });
+
   const isScript = (path: string) => /^\/assets\/.*entry.*\.js$/.test(path);
   const SAYS =
     "Zeiteisen startet nicht.Zeiteisen does not start.Neu laden · Reload";
