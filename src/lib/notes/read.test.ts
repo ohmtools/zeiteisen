@@ -74,6 +74,17 @@ describe("reading", () => {
     expect(addressesIn(text)).toEqual(addresses),
   );
 
+  it.each([
+    ["ask @[the team](https://a.de/x)", "the team"],
+    ["@[see [Script](https://a.de/x)", "Script"],
+  ])(
+    "a named link behind an @[ that begins no link to a class: %s",
+    (text, shows) =>
+      expect(linesOf(text)[0].pieces).toContainEqual(
+        expect.objectContaining({ kind: "web", shows }),
+      ),
+  );
+
   it("loses no character of the text", () => {
     for (const { given } of cases) {
       const lines = linesOf(given);

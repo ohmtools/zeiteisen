@@ -97,7 +97,7 @@ function webPieces(text: string, offset: number): WebPiece[] {
   });
 }
 
-/** The links, in their order. What looks like one to a class and is none stays text. */
+/** The links, in their order. What looks like one to a class and is none is read like any other text. */
 function linksIn(text: string, start: number): Piece[] {
   const links: Piece[] = [];
   let from = start;
@@ -106,9 +106,10 @@ function linksIn(text: string, start: number): Piece[] {
     .matchAll(CLASS)) {
     const at = start + index;
     const link = readLink(content);
+    if (!link) continue;
     links.push(...webPieces(text.slice(from, at), from));
     from = at + all.length;
-    if (link) links.push({ kind: "class", from: at, to: from, link });
+    links.push({ kind: "class", from: at, to: from, link });
   }
   return [...links, ...webPieces(text.slice(from), from)];
 }
