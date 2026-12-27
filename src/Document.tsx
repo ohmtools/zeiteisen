@@ -110,7 +110,13 @@ export default function Document(props: ParentProps) {
         />
         <link rel="apple-touch-icon" href={`${BASE}apple-touch-icon.png`} />
       </head>
-      <body>{props.children}</body>
+      <body>
+        <noscript>
+          <p>Zeiteisen braucht JavaScript.</p>
+          <p lang="en">Zeiteisen needs JavaScript.</p>
+        </noscript>
+        {props.children}
+      </body>
     </html>
   );
 }

@@ -865,3 +865,12 @@ test("what was off, partly on and in which week is there again after a reload", 
   await expect(app.block("PHY SU")).toBeVisible();
   await expect(app.block("MA3 SU")).toHaveCount(0);
 });
+
+test.describe("a browser without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("is told that the app needs it", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("noscript p").first()).toBeVisible();
+  });
+});
