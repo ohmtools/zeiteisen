@@ -95,22 +95,24 @@ export function showCaretAt(area: HTMLTextAreaElement, y: number) {
     area.scrollTop += away;
 }
 
-/** The line of the text with the caret, and how far below the upper edge of the sight the middle of its first row lies */
+/** A place in a line of the text, and how far below the upper edge of the sight the middle of its row lies */
 export interface Written {
   line: number;
+  /** In the line */
+  at: number;
   below: number;
 }
 
-/** Unless all or none of it is seen */
-export function writtenLine(area: HTMLTextAreaElement): Written | undefined {
+/** The caret, or else the start of its line, if one of them is seen and not all */
+export function writtenPlace(area: HTMLTextAreaElement): Written | undefined {
   if (isAllSeen(area)) return;
   const { value, selectionEnd, clientHeight, scrollTop } = area;
   const before = value.slice(0, selectionEnd).split("\n");
-  const from = selectionEnd - before.at(-1)!.length;
-  const belowEdge = (place: number) => lineOf(area, place).middle - scrollTop;
-  const isSeen = (below: number) => below > 0 && below < clientHeight;
-  const below = belowEdge(from);
-  return isSeen(below) || isSeen(belowEdge(selectionEnd))
-    ? { line: before.length - 1, below }
-    : undefined;
+  const caret = before.at(-1)!.length;
+  for (const at of [caret, 0]) {
+    const { middle } = lineOf(area, selectionEnd - caret + at);
+    const below = middle - scrollTop;
+    if (below > 0 && below < clientHeight)
+      return { line: before.length - 1, at, below };
+  }
 }

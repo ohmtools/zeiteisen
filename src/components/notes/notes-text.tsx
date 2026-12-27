@@ -6,6 +6,7 @@ import {
   createSignal,
   onSettled,
   Show,
+  untrack,
 } from "solid-js";
 
 import { returnToGrid } from "~/components/grid/focus";
@@ -25,10 +26,10 @@ import {
   type Sight,
   sightOf,
   type Written,
-  writtenLine,
+  writtenPlace,
 } from "./caret";
 import { copiedText } from "./copied";
-import { placeOfPress } from "./pressed";
+import { placeOfPress, rowOf } from "./pressed";
 import { createLines, Lines } from "./reading-view";
 import type { Writer } from "./writer";
 
@@ -74,15 +75,15 @@ export function NotesText(props: { writer: Writer }) {
       if (isWriting) area.scrollTop = top;
       else {
         view.scrollTop = top;
-        const written = writtenLine(area);
-        if (written) keepLine(written);
+        const written = writtenPlace(area);
+        if (written) keepPlace(written);
       }
     },
   );
-  /** The line that was written, as long as it is not made yet, and where the view stood meanwhile */
+  /** The place that was written, as long as its line is not made yet, and where the view stood meanwhile */
   let awaited: (Written & { top: number }) | undefined;
   /** Links take fewer rows here: the same `scrollTop` may be another line. */
-  function keepLine(written: Written) {
+  function keepPlace(written: Written) {
     const line = view.children[written.line];
     if (!line) {
       view.scrollTop = view.scrollHeight;
@@ -92,15 +93,14 @@ export function NotesText(props: { writer: Writer }) {
     awaited = undefined;
     const row = parseFloat(getComputedStyle(view).lineHeight);
     const middle =
-      line.getBoundingClientRect().top +
-      row / 2 -
+      rowOf(line, untrack(lines)[written.line], written.at) -
       view.getBoundingClientRect().top;
     if (Math.abs(middle - written.below) > row / 2)
       view.scrollTop += middle - written.below;
   }
   createEffect(lines, () => {
     // Whoever has scrolled since stays there.
-    if (awaited && view.scrollTop === awaited.top) keepLine(awaited);
+    if (awaited && view.scrollTop === awaited.top) keepPlace(awaited);
   });
 
   let sight: Sight | undefined;

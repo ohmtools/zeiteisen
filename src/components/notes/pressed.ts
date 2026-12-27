@@ -64,6 +64,26 @@ function placeInLine(line: Line, element: Element, point: Point) {
     : piece.to;
 }
 
+/** The middle of the row in which a place of a line stands, in the window */
+export function rowOf(element: Element, line: Line, at: number) {
+  const last = line.pieces.length - 1;
+  const i = line.pieces.findIndex(({ to }) => at <= to);
+  const piece = line.pieces[i < 0 ? last : i];
+  const shown = element.querySelectorAll(PIECE)[i < 0 ? last : i];
+  let boxes = shown?.getClientRects();
+  if (piece?.kind === "text") {
+    const letter = new Range();
+    const from = within(at - piece.from, 0, piece.shows.length - 1);
+    letter.setStart(shown.firstChild!, from);
+    letter.setEnd(shown.firstChild!, from + 1);
+    boxes = letter.getClientRects();
+  }
+  const box = boxes?.[piece && at >= piece.to ? boxes.length - 1 : 0];
+  if (box) return (box.top + box.bottom) / 2;
+  const { lineHeight } = getComputedStyle(element);
+  return element.getBoundingClientRect().top + parseFloat(lineHeight) / 2;
+}
+
 /** Where the caret goes in the notes for a press in the reading view; below them to their end */
 export function placeOfPress(view: Element, lines: Line[], point: Point) {
   const elements = [...view.children];
