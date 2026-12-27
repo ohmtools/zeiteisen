@@ -36,3 +36,12 @@ it("without a name a timetable says so", () =>
     isUsable: false,
     message: "Leer",
   }));
+
+it("a name of which nothing can be seen is none", () => {
+  // Zero width spaces and marks of direction, as they come along with a copied text
+  for (const typed of ["\u200b", "\u200e\u2060 "])
+    expect(
+      judged(typed, [], sayModel.de, { taken: "" }).isUsable,
+      JSON.stringify(typed),
+    ).toBe(false);
+});

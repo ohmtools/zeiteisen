@@ -26,8 +26,12 @@ export function eachNameOnce<T extends { name: string }>(named: T[]): T[] {
   return named.filter(({ name }) => seen.size < seen.add(spelled(name)).size);
 }
 
+/** Such as the marks of direction that come along with copied text */
+const NOTHING_TO_SEE = /^[\s\p{Default_Ignorable_Code_Point}]*$/u;
+
 /** A typed name, as it is judged and kept */
-export const typedName = (text: string) => composed(text).trim();
+export const typedName = (text: string) =>
+  NOTHING_TO_SEE.test(text) ? "" : composed(text).trim();
 
 export const MOST_BYTES = 245;
 export const bytesOf = (text: string) => new TextEncoder().encode(text).length;
