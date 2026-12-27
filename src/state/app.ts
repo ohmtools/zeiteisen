@@ -43,6 +43,7 @@ export function createApp() {
     shown: () => ({
       page: { view: plan.view(), week: plan.week() },
       grid: plan.grid(),
+      events: plan.events(),
     }),
   });
 

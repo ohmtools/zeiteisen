@@ -2,11 +2,10 @@ import { type Accessor, createMemo, createSignal } from "solid-js";
 
 import { type About, isStillThere } from "~/lib/about";
 import type { Backup } from "~/lib/files/backup";
-import type { Grid } from "~/lib/grid/grid";
 import {
+  type OnGrid,
   type OpenAllDay,
   type OpenDetails,
-  type Page,
   stillOpen,
 } from "~/lib/grid/opened";
 import type { Module } from "~/lib/model/degree-programs";
@@ -100,8 +99,7 @@ export function createOpen(options: {
   /** At the start: then no panel is open. */
   isFirstVisit: boolean;
   profiles: Accessor<Profile[]>;
-  /** What the grid shows just now */
-  shown: Accessor<{ page: Page; grid: Grid }>;
+  shown: Accessor<OnGrid>;
 }) {
   const panels = createPanels<PanelName>({
     open: currentStep() === "wide" && !options.isFirstVisit ? ["notes"] : [],

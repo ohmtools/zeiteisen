@@ -1,5 +1,6 @@
 import type { Day } from "~/lib/days";
 import { type Column, sameLesson } from "~/lib/model/lesson";
+import type { SemesterEvent } from "~/lib/model/semester";
 import type { View } from "~/lib/time/opening";
 import type { Grid, Meeting } from "./grid";
 
@@ -31,6 +32,13 @@ export interface OpenAllDay {
   at: PressedAt;
 }
 
+/** What the grid shows just now */
+export interface OnGrid {
+  page: Page;
+  grid: Grid;
+  events: Record<Column, SemesterEvent[]>;
+}
+
 const isSamePage = (one: Page, other: Page) =>
   one.view === other.view &&
   (one.view === "general" || one.week === other.week);
@@ -41,10 +49,11 @@ const isSamePage = (one: Page, other: Page) =>
  */
 export function stillOpen<Open extends OpenDetails | OpenAllDay>(
   open: Open,
-  { page, grid }: { page: Page; grid: Grid },
+  { page, grid, events }: OnGrid,
 ): Open | undefined {
   if (!isSamePage(open.page, page)) return undefined;
-  if (open.kind === "allDay") return open;
+  if (open.kind === "allDay")
+    return events[open.columns[0]].length ? open : undefined;
   const shown = new Map(
     Object.values(grid.columns)
       .flat()

@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 
 import type { Lesson } from "~/lib/model/lesson";
 import type { Timetable } from "~/lib/model/profile";
+import { eventsIn } from "~/lib/time/events";
 import { gridOf } from "./grid";
 import { type OpenDetails, type Page, stillOpen } from "./opened";
 import { lesson, timetable } from "~/lib/model/testing";
@@ -18,6 +19,7 @@ const shown = (timetables: Timetable[], page = PAGE) => ({
       ? { view: "week", week: page.week, semester: null }
       : { view: "general", filter: "all" },
   ),
+  events: eventsIn([], null),
 });
 
 /** The block of all classes on Monday, one of them picked */

@@ -1,4 +1,4 @@
-import { createEffect, createMemo, For } from "solid-js";
+import { createMemo, For } from "solid-js";
 
 import { allDayTitle } from "~/lib/grid/texts";
 import { eventNote } from "~/lib/time/when";
@@ -15,12 +15,6 @@ export function AllDayList() {
     const [first] = columns();
     return first ? plan.events()[first] : [];
   });
-  createEffect(
-    () => popup.isOpen() && !events().length,
-    (isEmpty) => {
-      if (isEmpty) open.hide();
-    },
-  );
   return (
     <GridPopup
       isOpen={popup.isOpen()}
