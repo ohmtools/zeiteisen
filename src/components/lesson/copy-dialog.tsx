@@ -96,7 +96,7 @@ export function CopyDialog(props: PopupProps<"copy">) {
         </Button>
       }
     >
-      <div class="-m-1 flex max-h-80 flex-col gap-1 overflow-y-auto p-1">
+      <div class="-m-1 flex max-h-80 min-h-24 flex-col gap-1 overflow-y-auto p-1">
         <For each={timetables()} keyed={({ name }) => name}>
           {(timetable) => {
             const isOfCatalog = () => timetable().origin.kind === "catalog";

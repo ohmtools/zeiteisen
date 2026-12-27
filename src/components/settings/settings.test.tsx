@@ -213,6 +213,26 @@ it("with text at 200 % on a phone what is set stands below the words of its row 
   expect(label.element().clientHeight).toBeLessThanOrEqual(2 * line + 1);
 });
 
+it("in a window at 400 % (320 × 256) one of the own degree programs, and the field for a name, can be seen", async () => {
+  await page.viewport(320, 256);
+  const app = start(programs("B-X", "B-Y"));
+  app.open.show({ kind: "ownDegreePrograms" });
+  const row = dialog("Eigene Studiengänge").getByRole("listitem").first();
+  await expect.element(row).toBeInTheDocument();
+  expect(row.element().parentElement!.clientHeight).toBeGreaterThanOrEqual(
+    row.element().clientHeight,
+  );
+  app.open.show({
+    kind: "degreeProgramNames",
+    files: ["B-V", "B-W"].map((name) => ({ name, modules: [] })),
+  });
+  const field = dialog("Namen deiner Studiengänge").getByRole("textbox");
+  await expect.element(field.first()).toBeInTheDocument();
+  expect(
+    field.first().element().closest("form")!.clientHeight,
+  ).toBeGreaterThanOrEqual(60);
+});
+
 it("with text at 150 % on a phone the rows of the own files say whole what they do", async () => {
   await page.viewport(360, 740);
   document.documentElement.style.fontSize = "24px";

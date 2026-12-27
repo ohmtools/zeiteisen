@@ -227,6 +227,19 @@ describe.each([
   });
 });
 
+it("in a window at 400 % (320 × 256) there is room for a field between title and buttons", async () => {
+  await page.viewport(320, 256);
+  await open(profile("Plan A", [timetable("Mine", [lesson("MA3")])]), {
+    place: 0,
+    lesson: lesson("MA3"),
+  });
+  await expect.element(button("Speichern")).toBeInTheDocument();
+  const fields = field("Fach").element().closest("form")!;
+  expect(fields.clientHeight).toBeGreaterThanOrEqual(
+    field("Fach").element().clientHeight,
+  );
+});
+
 const TWINS = [lesson("MA3"), lesson("MA3")];
 
 it("a second press while the form closes adds and deletes nothing more", async () => {

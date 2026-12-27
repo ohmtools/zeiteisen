@@ -238,3 +238,12 @@ it("what another tab has added while the files were loading is not added again",
   await expect.element(dialog).not.toBeInTheDocument();
   expect(app.profiles.all()[0].timetables).toHaveLength(1);
 });
+
+it("in a window at 400 % (320 × 256) there is room for a timetable between title and buttons", async () => {
+  await page.viewport(320, 256);
+  add(start());
+  const row = dialog.getByRole("checkbox", { name: "A" });
+  await expect.element(row).toBeInTheDocument();
+  const all = row.element().closest("[aria-busy], .overflow-y-auto")!;
+  expect(all.parentElement!.clientHeight).toBeGreaterThanOrEqual(80);
+});

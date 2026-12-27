@@ -92,7 +92,7 @@ export function DegreeProgramNamesDialog(
         id={formId}
         novalidate
         onSubmit={load}
-        class="-m-1 flex max-h-80 flex-col gap-4 overflow-y-auto p-1"
+        class="-m-1 flex max-h-80 min-h-17 flex-col gap-4 overflow-y-auto p-1"
       >
         <For each={files}>
           {(file, i) => {
@@ -189,7 +189,7 @@ export function OwnDegreeProgramsDialog(
         </>
       }
     >
-      <ul class="max-h-72 shrink-0 divide-y overflow-y-auto">
+      <ul class="max-h-72 min-h-14 shrink-0 divide-y overflow-y-auto">
         <For each={shown()}>
           {({ name, modules }) => (
             <li class="flex items-center gap-3 py-2">

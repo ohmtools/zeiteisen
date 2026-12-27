@@ -103,7 +103,7 @@ export function LessonDialog(props: {
       description={text("changesApplyTo", { timetable: name })}
       onCancel={open.hide}
       page
-      class="wrap-anywhere compact:grid-rows-[auto_minmax(0,1fr)_auto] compact:overflow-hidden"
+      class="wrap-anywhere compact:grid-rows-[auto_minmax(auto,1fr)_auto]"
       footer={
         <>
           <Show when={found}>
@@ -131,7 +131,7 @@ export function LessonDialog(props: {
         </>
       }
     >
-      <div class="flex flex-col gap-4 compact:min-h-0">
+      <div class="flex flex-col gap-4 compact:min-h-32">
         <form
           ref={(form) => (shown = form)}
           id={formId}
