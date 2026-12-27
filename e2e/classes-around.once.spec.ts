@@ -394,6 +394,8 @@ test.describe("another tab", () => {
       }
       await editor.expectClosed();
       await write(profile("Plan A", [OWN]));
+      // A class that is still to change would close what the press opens.
+      await expect(app.page.getByText("KA.7")).toHaveCount(0);
       await expect(app.block("MA3")).toBeVisible();
       await app.block("MA3").click();
       await expect(app.button("Termin bearbeiten")).toBeVisible();

@@ -372,6 +372,7 @@ test.describe("its mode", () => {
       raw: { "tt.catalogmode.v1": '"ignore"' },
     });
     await app.openPanel("Gruppen");
+    await app.page.waitForLoadState("networkidle");
     await context.setOffline(true);
     await app.button("Stundenpläne hinzufügen").first().click();
     await expect(
