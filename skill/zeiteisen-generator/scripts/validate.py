@@ -64,7 +64,7 @@ TASKS = ("dates", "degree", "locations", "timetable")
 EXTENSIONS = {"timetable": ".timetable", "degree": ".degree"}
 MAX_DESCRIPTION_WORDS = 100
 
-# The app's own file name rule (`src/lib/primitives/name.ts`): Windows / FAT
+# The app's own file name rule (`src/lib/model/names.ts`): Windows / FAT
 # are the strictest of the systems the files land on, so theirs apply.
 FORBIDDEN_NAME = re.compile(r'[<>:"/\\|?*\x00-\x1f\x7f]')
 RESERVED_NAME = re.compile(
@@ -341,7 +341,7 @@ def describe(error):
             f'`type` must be "I" (with `dates`) or a weekly value (with `day`)'
         ]
     if error.validator == "pattern" and "'(?!" in str(error.validator_value):
-        # the app's fingerprint rule (`breaksHash` in src/lib/primitives/subject.ts)
+        # the app's fingerprint rule (`isHashable` in src/lib/model/lesson.ts)
         return [
             f"{jpath(error)}: {error.instance!r} has an apostrophe ' right before , ] or }}; "
             f"the app refuses it (write ’ or leave the apostrophe out)"
