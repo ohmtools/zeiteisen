@@ -170,6 +170,10 @@ deciding when to ask).
 
 ## 10. Change log
 
+- `parse.py`: a box with a title (`MOD1:SU`) is no column label, whatever else
+  it names. An instructor `Blocksberg`, `[auch Samstag]` or `n.V.` made a second
+  column of the class, and the whole timetable was not recognised.
+
 - `parse_list.py`: columns right of the names are a `COMPLETENESS` issue and no
   part of the names. Of two tables side by side the right one was lost without a
   word, as the recount takes one code a line, too.

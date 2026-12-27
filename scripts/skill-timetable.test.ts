@@ -94,6 +94,27 @@ it.each([
   },
 );
 
+it("a class that names a block, a Saturday or “n.V.” is no column of the timetable", () => {
+  const daysOf = (...texts: string[]) =>
+    run(
+      "print(json.dumps([parse.day_of(text) for text in sys.argv[1:]]))",
+      ...texts,
+    );
+  expect(daysOf("Montag", "Block/n.V./Samstag", "Saturday", "Block")).toEqual([
+    "monday",
+    "other",
+    "other",
+    "other",
+  ]);
+  expect(
+    daysOf(
+      "MOD1:SU Blocksberg Eva XY.123",
+      "MOD1:SU [auch Samstag] Muster Max XY.123",
+      "MOD1:SU Muster Max n.V.",
+    ),
+  ).toEqual([null, null, null]);
+});
+
 it("a later page of a timetable without text is asked about like one with classes", () => {
   expect(
     run(

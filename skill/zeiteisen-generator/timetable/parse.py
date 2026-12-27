@@ -76,6 +76,7 @@ DAYS = {
     "fr": "friday",
 }
 OTHER_DAY = re.compile(r"samstag|saturday|block|n\.\s*v\.", re.I)
+TITLE = re.compile(r"\S:[^\W\d]")  # "MOD1:SU"
 DAY_ORDER = ["monday", "tuesday", "wednesday", "thursday", "friday", "other"]
 
 
@@ -124,7 +125,7 @@ def day_of(label):
     t = label.strip().lower().rstrip(".")
     if t in DAYS:
         return DAYS[t]
-    if OTHER_DAY.search(label):
+    if OTHER_DAY.search(label) and not TITLE.search(label):
         return "other"
     return None
 
