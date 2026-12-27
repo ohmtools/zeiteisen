@@ -5,7 +5,7 @@ import type { Meeting } from "~/lib/grid/grid";
 import type { Block } from "~/lib/grid/lanes";
 import type { OpenAllDay, OpenDetails, Page } from "~/lib/grid/opened";
 import { hourHeight } from "~/lib/grid/places";
-import { type Column, COLUMNS } from "~/lib/model/lesson";
+import { type Column, COLUMNS, type Lesson } from "~/lib/model/lesson";
 import { createStep, QUERIES } from "~/lib/ohmtools/steps";
 import { useApp } from "~/state/app";
 
@@ -27,6 +27,10 @@ const PRESS = 10;
 
 type Pressed =
   Omit<OpenDetails, "page" | "at"> | Omit<OpenAllDay, "page" | "at">;
+
+/** What the mouse rings has it in common, however its umlauts are stored. */
+export const ringName = ({ name }: Pick<Lesson, "name">) =>
+  name.normalize("NFC");
 
 export function createGrid() {
   const { plan, open } = useApp();
@@ -57,7 +61,8 @@ export function createGrid() {
   const [hovered, setHovered] = createSignal<Block<Meeting>>();
   /** A block that goes away under a resting mouse sends no "leave": it is looked for in the grid of now. */
   const ringed = createMemo<ReadonlySet<string>>(() => {
-    const names = hovered()?.meetings.map(({ lesson }) => lesson.name) ?? [];
+    const names =
+      hovered()?.meetings.map(({ lesson }) => ringName(lesson)) ?? [];
     const [first] = hovered()?.meetings ?? [];
     const isThere =
       first &&

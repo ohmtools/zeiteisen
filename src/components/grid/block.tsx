@@ -19,7 +19,7 @@ import type { Lesson } from "~/lib/model/lesson";
 import time from "~/lib/texts/time.json";
 import { type Some, useApp } from "~/state/app";
 import { textsOf } from "~/state/language";
-import { useGrid } from "./grid-context";
+import { ringName, useGrid } from "./grid-context";
 import { KIND_COLOURS } from "./kind-colours";
 import { showsBlock } from "./shown-blocks";
 
@@ -52,7 +52,7 @@ export function BlockButton(props: {
   const isMarked = createMemo(() => any(app.marks()));
   const isDimmed = createMemo(() => props.block.meetings.every(app.dimmed()));
   const isRinged = createMemo(() =>
-    any(({ lesson }) => grid.ringed().has(lesson.name)),
+    any(({ lesson }) => grid.ringed().has(ringName(lesson))),
   );
   const isOpen = createMemo(() => grid.openKey() === first().id);
 

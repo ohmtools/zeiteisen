@@ -102,6 +102,16 @@ describe("only what changes is drawn anew", () => {
     expect(isRinged()).toBe(false);
   });
 
+  it("the mouse rings a class of the same name, however its umlauts are stored", async () => {
+    const [name, inTwo] = ["NFC", "NFD"].map((form) => "ÜT".normalize(form));
+    await open([lesson(name), lesson(inTwo, { column: "tuesday" })]);
+    block(name).dispatchEvent(
+      new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" }),
+    );
+    flush();
+    expect(block(inTwo).className).toContain("ring-1");
+  });
+
   it("another week keeps its columns, and the classes that are in both", async () => {
     const app = await open(WEEK);
     const [physics, column] = [
