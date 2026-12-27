@@ -24,7 +24,7 @@ import {
   standingOf,
 } from "~/lib/catalog/state";
 import { lessonsIn } from "~/lib/catalog/timetables";
-import type { CatalogFile } from "~/lib/model/catalog";
+import { type CatalogFile, NOTHING } from "~/lib/model/catalog";
 import { hashOf } from "~/lib/model/hash";
 import type { Lesson } from "~/lib/model/lesson";
 import type { Timetable } from "~/lib/model/profile";
@@ -32,7 +32,7 @@ import type { Semester } from "~/lib/model/semester";
 import { degreePrograms } from "~/lib/modules";
 import { updateFor } from "~/lib/updates";
 
-import { createHeld, NOTHING } from "./catalog-held";
+import { createHeld } from "./catalog-held";
 import { createOnline } from "./online";
 import type { OwnFiles } from "./own-files";
 import type { Stored } from "./stored";

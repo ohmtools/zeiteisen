@@ -6,6 +6,8 @@ import {
   type CatalogMode,
   CatalogModeSchema,
   CatalogSchema,
+  NO_DATES,
+  NOTHING,
   type Sources,
   SourcesSchema,
 } from "./model/catalog";
@@ -39,10 +41,7 @@ export const DEGREES = json<DegreeProgram[]>(
   storedDegreePrograms,
 );
 
-export const SOURCES = json<Sources>("tt.sources.v1", SourcesSchema, {
-  dates: null,
-  datesManual: false,
-});
+export const SOURCES = json<Sources>("tt.sources.v1", SourcesSchema, NO_DATES);
 
 export const CATALOG_MODE = json<CatalogMode>(
   "tt.catalogmode.v1",
@@ -57,10 +56,7 @@ export const CATALOG_URL = json<string | null>(
   null,
 );
 
-export const CATALOG = json<Catalog>(CATALOG_KEY, CatalogSchema, {
-  index: null,
-  files: {},
-});
+export const CATALOG = json<Catalog>(CATALOG_KEY, CatalogSchema, NOTHING);
 
 /** Whether the hint to install was seen on iOS */
 export const IOS_HINT: Form<boolean> = {

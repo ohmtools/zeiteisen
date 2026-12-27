@@ -27,11 +27,15 @@ export interface Catalog {
   files: Record<string, { hash: string; data: unknown }>;
 }
 
+export const NOTHING: Catalog = { index: null, files: {} };
+
 /** Which dates of the catalog are stored, and whether the user's own are there instead */
 export interface Sources {
   dates: { path: string; hash: string } | null;
   datesManual: boolean;
 }
+
+export const NO_DATES: Sources = { dates: null, datesManual: false };
 
 function isInstant(text: string) {
   const [, day] =

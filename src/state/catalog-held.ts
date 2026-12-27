@@ -5,11 +5,13 @@ import { refreshed } from "~/lib/catalog/refresh";
 import { dropsCatalog, isSameSetting, type Setting } from "~/lib/catalog/state";
 import { forgetCopies } from "~/lib/catalog/worker";
 import { readText, storeTogether } from "~/lib/device";
-import type {
-  Catalog,
-  CatalogFile,
-  CatalogIndex,
-  Sources,
+import {
+  type Catalog,
+  type CatalogFile,
+  type CatalogIndex,
+  NO_DATES,
+  NOTHING,
+  type Sources,
 } from "~/lib/model/catalog";
 import type { Semester } from "~/lib/model/semester";
 import { shared } from "~/lib/shared";
@@ -27,9 +29,6 @@ import {
   type Stored,
   takeStored,
 } from "./stored";
-
-export const NOTHING: Catalog = { index: null, files: {} };
-const NO_DATES: Sources = { dates: null, datesManual: false };
 
 /** What the device holds of the catalog and which one is asked for, with every change of it */
 export function createHeld(dates: Stored<Semester | null>) {

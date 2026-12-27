@@ -10,6 +10,7 @@ import {
 import { momentNow } from "~/lib/days";
 import { type Backup, backupIn, rawBackup, textsOf } from "~/lib/files/backup";
 import { backupFile, type SavedFile } from "~/lib/files/saved";
+import { NOTHING } from "~/lib/model/catalog";
 import { forgetAppFiles } from "~/lib/start/app-files";
 import { CATALOG, CATALOG_URL } from "~/lib/storage";
 
@@ -39,7 +40,7 @@ export function restore(backup: Backup): boolean {
   const texts = textsOf(backup);
   const emptied = {
     ...texts,
-    [CATALOG.key]: CATALOG.write({ index: null, files: {} }),
+    [CATALOG.key]: CATALOG.write(NOTHING),
   };
   // Together, for the room that the copies take. The backup counts also if they cannot be emptied.
   if (!(drops && storeTogether(emptied)) && !storeTogether(texts)) return false;
