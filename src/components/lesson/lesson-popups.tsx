@@ -1,7 +1,7 @@
 import { Dynamic } from "@solidjs/web";
 import { Show } from "solid-js";
 
-import { hideMissed, LatePopup } from "~/components/late-popup";
+import { callOff, hideMissed, LatePopup } from "~/components/late-popup";
 import { late } from "~/lib/ohmtools/late";
 import { useApp } from "~/state/app";
 
@@ -18,7 +18,9 @@ const parts = late(async () => {
 
 export function LessonPopups() {
   const written = useApp().open.popupOf("lesson");
-  hideMissed(() => written.isOpen() && !parts());
+  const isMissing = () => written.isOpen() && !parts();
+  hideMissed(isMissing);
+  callOff(isMissing);
   return (
     <>
       <Show when={written.last()}>

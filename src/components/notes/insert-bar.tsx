@@ -3,7 +3,7 @@ import { createMediaQuery } from "@solid-primitives/media";
 import { type ComponentProps, Dynamic, type JSX } from "@solidjs/web";
 import { createEffect, flush, omit } from "solid-js";
 
-import { hideMissed } from "~/components/late-popup";
+import { callOff, hideMissed } from "~/components/late-popup";
 import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import { Button } from "~/components/ui/button";
 import { late } from "~/lib/ohmtools/late";
@@ -18,14 +18,22 @@ const popups = late(() => import("./popups"));
 
 /** Inserts at the caret; a press takes neither it nor the focus from the text. */
 export function InsertBar(props: { writer: Writer }) {
-  hideMissed(
-    () => props.writer.popup() !== undefined && !popups(),
-    () => props.writer.closePopup(),
-  );
+  const { open } = useApp();
+  let bar!: HTMLDivElement;
+  const isMissing = () => props.writer.popup() !== undefined && !popups();
+  const close = () => props.writer.closePopup();
+  hideMissed(isMissing, close);
+  callOff(isMissing, open.hide, {
+    isLeft: ({ type, target }) =>
+      !bar.contains(target as Node) &&
+      !(type === "focusin" && target instanceof HTMLTextAreaElement),
+    escape: close,
+  });
   // Behind an @ somebody types on at once: the field has to be there with its frame.
   createEffect(popups, () => {});
   return (
     <div
+      ref={(element) => void (bar = element)}
       role="toolbar"
       aria-label={text("insert")}
       onFocusOut={({ currentTarget, relatedTarget }) => {

@@ -1,6 +1,7 @@
 import { Dynamic } from "@solidjs/web";
 import { type Component, createEffect, onCleanup, Show } from "solid-js";
 
+import { isEscape } from "~/components/notes/fields";
 import { linkIn } from "~/components/start/follow-links";
 import { late } from "~/lib/ohmtools/late";
 import { useApp } from "~/state/app";
@@ -44,6 +45,37 @@ export function hideMissed(
   );
 }
 
+const isElsewhere = ({ type, target }: Event) =>
+  type === "pointerdown" ||
+  (target as Element).matches("input, textarea, [contenteditable]");
+
+/** What was asked for and is still on its way can be called off as if it were open, or it would open later over something else. */
+export function callOff(
+  isAwaited: () => boolean,
+  hide: () => void = useApp().open.hide,
+  { isLeft = isElsewhere, escape = hide } = {},
+) {
+  createEffect(isAwaited, (isAwaited) => {
+    if (!isAwaited) return;
+    const listening = new AbortController();
+    const options = { capture: true, signal: listening.signal };
+    const leave = (event: Event) => isLeft(event) && hide();
+    document.addEventListener("pointerdown", leave, options);
+    document.addEventListener("focusin", leave, options);
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (!isEscape(event)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        escape();
+      },
+      options,
+    );
+    return () => listening.abort();
+  });
+}
+
 const dialog = late(() => import("~/components/ohmtools/popup-dialog-parts"));
 const popover = late(() => import("~/components/ohmtools/popup-popover-parts"));
 const question = late(
@@ -71,6 +103,12 @@ const isWithoutFrame = (popup: Popup | undefined) =>
 export const hideFrameless = () => {
   const { popup } = useApp().open;
   hideMissed(() => isWithoutFrame(popup()));
+  // The insert bar has its own way.
+  callOff(
+    () =>
+      isWithoutFrame(popup()) &&
+      !["notesLink", "notesClass"].includes(popup()!.kind),
+  );
 };
 
 /** The popup of one kind: its code comes with the first press, and it is made anew for each opening. */
@@ -79,7 +117,9 @@ export function LatePopup<Kind extends PopupKind>(props: {
   part: () => Component<PopupProps<Kind>> | undefined;
 }) {
   const popup = useApp().open.popupOf(props.kind);
-  hideMissed(() => popup.isOpen() && !props.part());
+  const isMissing = () => popup.isOpen() && !props.part();
+  hideMissed(isMissing);
+  callOff(() => isMissing() && !linkIn(popup.last()));
   return (
     <Show when={popup.last()} keyed>
       {(opened) => (

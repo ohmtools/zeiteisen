@@ -1,6 +1,14 @@
 import { expect, WITHOUT_MOTION } from "./app";
 import { SUBJECTS } from "./data";
-import { CLASS, CONTROL, later, placeOf, plan, test } from "./notes";
+import {
+  CLASS,
+  CONTROL,
+  later,
+  placeOf,
+  plan,
+  type Notes,
+  test,
+} from "./notes";
 
 test.use(WITHOUT_MOTION);
 
@@ -106,6 +114,39 @@ test("letters typed behind an @ before the search has loaded stay in the notes",
   await page.keyboard.press("Escape");
   await expect(notes.text).toHaveValue("@PHY");
 });
+
+for (const [how, callOff] of Object.entries({
+  "Escape was pressed": async ({ page }: Notes["app"]) =>
+    page.keyboard.press("Escape"),
+  "another place was pressed": async ({ page }: Notes["app"]) =>
+    page.getByRole("heading", { name: "Notizen", exact: true }).click(),
+}))
+  test(`the search behind an @ does not open any more once ${how} while it loaded`, async ({
+    app,
+    notes,
+    page,
+  }) => {
+    let answer = () => {};
+    const asked = new Promise<void>((resolve) => (answer = resolve));
+    await page.route("**/assets/popups-*", async (route) => {
+      await asked;
+      await route.continue();
+    });
+    await notes.open();
+    await notes.write("bis 10 @");
+    await callOff(app);
+    const came = page.waitForEvent("requestfinished", (request) =>
+      request.url().includes("/assets/popups-"),
+    );
+    answer();
+    await came;
+    await page.evaluate(() => new Promise((done) => setTimeout(done, 300)));
+    await expect(notes.picker).toHaveCount(0);
+    await expect(app.button("Termin", notes.bar)).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  });
 
 test("closing the fields of a link gives the caret back its place", async ({
   notes,
