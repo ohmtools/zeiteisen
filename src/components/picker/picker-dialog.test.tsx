@@ -10,8 +10,8 @@ import type { CatalogMode } from "~/lib/model/catalog";
 import { hashOf } from "~/lib/model/hash";
 import { emptyProfile } from "~/lib/profiles/held";
 import { created, timetableRenamed } from "~/lib/profiles/steps";
-import { CATALOG_URL, PROFILES } from "~/lib/storage";
-import { byAnotherTab, createServer } from "~/state/catalog.testing";
+import { CATALOG_URL } from "~/lib/storage";
+import { createServer } from "~/state/catalog.testing";
 import { SettingsPopups } from "~/components/settings/settings-popups";
 import "~/components/settings/settings-dialogs";
 import { PickerPopup } from "./picker-popup";
@@ -178,24 +178,6 @@ it("offline it says once why nothing of the catalog is there", async () => {
   expect(warnings.elements()).toHaveLength(1);
 });
 
-it("two that were picked and hold the same by now go into the profile once", async () => {
-  const app = start();
-  add(app);
-  for (const name of ["A", "B"])
-    await dialog.getByRole("checkbox", { name }).click();
-  const [target, other] = app.profiles.all();
-  byAnotherTab(PROFILES, [
-    target,
-    profile("Plan B", [other.timetables[0], timetable("B", [lesson("TM")])]),
-  ])();
-  await button("Hinzufügen").click();
-  await expect.element(dialog).not.toBeInTheDocument();
-  const [{ timetables }] = app.profiles.all();
-  expect(timetables.map(({ entries }) => entries[0].lesson.name)).toEqual([
-    "TM",
-  ]);
-});
-
 it("“Erneut versuchen” shows that it is under way", async () => {
   const server = createServer({});
   const app = renderApp(
@@ -221,24 +203,6 @@ it("“Erneut versuchen” shows that it is under way", async () => {
       .elements()
       .some((one) => one.matches(":enabled:not([aria-busy='true'])"));
   await expect.poll(isAtRest).toBe(false);
-});
-
-it("what another tab has added while the files were loading is not added again", async () => {
-  const PATH = "timetables/BEI3.timetable";
-  const ma3 = lesson("MA3");
-  const server = createServer({
-    [PATH]: JSON.parse(timetableFile(timetable("", [ma3])).text),
-  });
-  server.hold(PATH);
-  const app = start("auto");
-  add(app);
-  await dialog.getByRole("checkbox", { name: "BEI3" }).click();
-  await button("Hinzufügen").click();
-  await expect.poll(() => server.asked).toContain(PATH);
-  byAnotherTab(PROFILES, [profile("Plan A", [timetable("BEI3", [ma3])])])();
-  await server.letGo();
-  await expect.element(dialog).not.toBeInTheDocument();
-  expect(app.profiles.all()[0].timetables).toHaveLength(1);
 });
 
 it("in a window at 400 % (320 × 256) there is room for a timetable between title and buttons", async () => {

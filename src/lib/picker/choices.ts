@@ -98,17 +98,12 @@ export interface Picking {
 export const isHeld = ({ hash }: Choice, { held }: Picking) =>
   hash !== null && held.includes(hash);
 
-/** Those that are picked and still there. Of two that hold the same by now, the first. */
-export function pickedOf(picking: Picking) {
-  const hashes = new Set<string>();
-  return picking.picked.flatMap((id) => {
+/** Those that are picked and still there */
+export const pickedOf = (picking: Picking) =>
+  picking.picked.flatMap((id) => {
     const choice = picking.choices.find((one) => one.id === id);
-    if (!choice || isHeld(choice, picking)) return [];
-    const { hash } = choice;
-    if (hash === null) return [choice];
-    return hashes.size < hashes.add(hash).size ? [choice] : [];
+    return choice && !isHeld(choice, picking) ? [choice] : [];
   });
-}
 
 /** The same content goes into a profile once. */
 export const isBlocked = (choice: Choice, picking: Picking) =>
