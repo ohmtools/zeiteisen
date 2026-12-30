@@ -221,28 +221,6 @@ it("two removed timetables that are taken back in the order they went stand wher
   expect(withBoth.timetables.map(({ name }) => name)).toEqual(["A", "B", "C"]);
 });
 
-it("what was removed earlier and is back stands on its side of what comes back after it", () => {
-  const start: Profile = {
-    ...emptyProfile("Profil"),
-    timetables: ["A", "B", "C", "D"].map(emptyTimetable),
-  };
-  for (const [first, second] of [
-    ["B", "C"],
-    ["C", "B"],
-  ]) {
-    const one = timetableRemoved(first)(start);
-    const both = timetableRemoved(second)(one);
-    const back = timetableReturned(first, start)(both);
-    const all = timetableReturned(second, one)(back);
-    expect(all.timetables.map(({ name }) => name)).toEqual([
-      "A",
-      "B",
-      "C",
-      "D",
-    ]);
-  }
-});
-
 it("two deleted profiles that are taken back in the order they went stand where they stood", () => {
   const start: Held = {
     profiles: ["A", "B", "C"].map(emptyProfile),
@@ -270,34 +248,6 @@ it("a deleted profile or timetable that is taken back stands where it stood, als
     profile,
   )(timetableRenamed("A", "Z")(timetableRemoved("B")(profile)));
   expect(timetables.map(({ name }) => name)).toEqual(["Z", "B"]);
-});
-
-it("what is taken back stands where it stood, whatever was renamed, deleted and taken back since, here or in another tab", () => {
-  const namesOf = (named: { name: string }[]) => named.map(({ name }) => name);
-  const start: Held = {
-    profiles: ["A", "B", "C", "D"].map(emptyProfile),
-    open: "A",
-  };
-  const withoutC = deleted("C", "Profil")(start)!;
-  const withoutBoth = deleted("B", "Profil")(withoutC)!;
-  const withE = renamed("A", "E")(withoutBoth)!;
-  const withC = undeleted("C", start, withoutC)(withE)!;
-  expect(namesOf(withC.profiles)).toEqual(["E", "C", "D"]);
-  const withF = renamed("C", "F")(withC)!;
-  const all = undeleted("B", withoutC, withoutBoth)(withF)!;
-  expect(namesOf(all.profiles)).toEqual(["E", "B", "F", "D"]);
-
-  const withoutF = deleted("F", "Profil")(all)!;
-  const inAnotherTab = [
-    ["E", "G", "D"],
-    ["G", "D"],
-    ["H", "D"],
-  ].reduce<Held>(
-    (now, names) => adopted(now, names.map(emptyProfile)),
-    withoutF,
-  );
-  const back = undeleted("F", all, withoutF)(inAnotherTab)!;
-  expect(namesOf(back.profiles)).toEqual(["H", "F", "D"]);
 });
 
 it("a removed timetable stands where it stood also when its profile got a new name since, here or in another tab", () => {

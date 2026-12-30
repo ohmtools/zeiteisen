@@ -1,6 +1,5 @@
 import { forgetting, remembering } from "~/lib/groups/memory";
 import type { Profile, Timetable } from "~/lib/model/profile";
-import { followList, renameList } from "~/lib/put-back";
 
 /** What a tab works with */
 export interface Held {
@@ -24,10 +23,6 @@ export const emptyProfile = (name: string): Profile => ({
 
 export const openIn = (profiles: Profile[], open: string | null) =>
   profiles.find(({ name }) => name === open) ?? profiles[0];
-
-/** What `lib/put-back.ts` calls the lists */
-export const PROFILES = "profiles";
-export const timetablesOf = (profile: string) => `timetables of ${profile}`;
 
 type Entries = Timetable["entries"];
 
@@ -61,13 +56,6 @@ function formerly<T extends { name: string }>(before: T[], now: T[]) {
 /** Another tab has stored these profiles. The open one and what is remembered go along with a new name. */
 export function adopted(before: Held, profiles: Profile[]): Held {
   const former = formerly(before.profiles, profiles);
-  followList(PROFILES, before.profiles, profiles);
-  for (const profile of profiles) {
-    const { name, timetables } = former(profile) ?? profile;
-    const list = timetablesOf(profile.name);
-    if (name !== profile.name) renameList(timetablesOf(name), list);
-    followList(list, timetables, profile.timetables);
-  }
   const open =
     profiles.find((profile) => former(profile)?.name === before.open) ??
     profiles[0];

@@ -2,15 +2,13 @@ import { withoutMemory } from "~/lib/groups/memory";
 import { sameName } from "~/lib/model/names";
 import { allNumbered } from "~/lib/model/naming";
 import type { Profile, Timetable } from "~/lib/model/profile";
-import { followList, putBack, renameList } from "~/lib/put-back";
+import { putBack } from "~/lib/put-back";
 import {
   type Change,
   emptyProfile,
   type Held,
   openIn,
-  PROFILES,
   type Step,
-  timetablesOf,
 } from "./held";
 import { timetableIn, withTimetable } from "./timetables";
 
@@ -44,7 +42,6 @@ export const renamed =
     const profile = profiles.find(({ name }) => name === from);
     const others = profiles.filter((one) => one !== profile);
     if (!profile || profile.isLocked || !isFree(to, others)) return;
-    if (from !== to) renameList(timetablesOf(from), timetablesOf(to));
     return {
       profiles: profiles.map((one) =>
         one === profile ? { ...profile, name: to } : one,
@@ -68,7 +65,6 @@ export const deleted =
     const profile = profiles.find((one) => one.name === name);
     if (!profile || profile.isLocked) return;
     const others = profiles.filter((one) => one !== profile);
-    followList(PROFILES, profiles, others);
     const left = others.length ? others : [standIn(empty)];
     return { profiles: left, open: open === name ? left[0].name : open };
   };
@@ -80,11 +76,10 @@ export const undeleted =
     const former = before.profiles.find((one) => one.name === name)!;
     const others = now.profiles.filter((one) => !standIns.has(one));
     if (!isFree(name, others)) return;
-    followList(PROFILES, now.profiles, others);
     // Whatever opened by itself in its stead is still open.
     const isStill =
       now.open === after.open && now.profiles[0].name === after.open;
-    const profiles = putBack(PROFILES, others, former, before.profiles);
+    const profiles = putBack(others, former, before.profiles);
     const open = before.open === name && isStill ? name : now.open;
     return { profiles, open: openIn(profiles, open).name };
   };
@@ -102,9 +97,9 @@ export const timetableRemoved =
   (name: string): Change =>
   (profile) => {
     const timetables = profile.timetables.filter((one) => one.name !== name);
-    if (timetables.length === profile.timetables.length) return profile;
-    followList(timetablesOf(profile.name), profile.timetables, timetables);
-    return { ...profile, timetables };
+    return timetables.length < profile.timetables.length
+      ? { ...profile, timetables }
+      : profile;
   };
 
 /** Back to its place in the profile it was removed from, which was `before` */
@@ -113,12 +108,7 @@ export const timetableReturned =
   (profile) => {
     const former = timetableIn(before, name);
     if (!former || !isFree(name, profile.timetables)) return profile;
-    const timetables = putBack(
-      timetablesOf(profile.name),
-      profile.timetables,
-      former,
-      before.timetables,
-    );
+    const timetables = putBack(profile.timetables, former, before.timetables);
     return { ...profile, timetables };
   };
 
