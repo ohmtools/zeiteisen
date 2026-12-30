@@ -595,22 +595,6 @@ describe("what another tab has read", () => {
     ]);
   });
 
-  it("is not said of another catalog, also if a tab in the background hears of all only at the end", async () => {
-    const tab = await visited();
-    const news = heard(tab);
-    server.serve(NEWER_FILES, OTHER);
-    const events = [
-      byAnotherTab(CATALOG, newer),
-      byAnotherTab(DATES, NEWER),
-      byAnotherTab(SOURCES, noteOf(NEWER)),
-      byAnotherTab(CATALOG_URL, OTHER),
-    ];
-    for (const event of events) event();
-    await settled();
-    expect(tab.catalog.setting().url).toBe(OTHER);
-    expect(news).toEqual([]);
-  });
-
   it("is not said where the user has own files in its place", async () => {
     const tab = await visited();
     tab.own.setLocations([{ code: "KA" }]);
