@@ -1,5 +1,5 @@
 import { flush } from "solid-js";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { page } from "vitest/browser";
 
 import { storedLesson } from "~/lib/model/lesson";
@@ -7,8 +7,10 @@ import { lesson, profile, timetable } from "~/lib/model/testing";
 import { PROFILES } from "~/lib/storage";
 import {
   byAnotherTab,
+  closeTabs,
   createServer,
   indexFor,
+  refuse,
   settled,
 } from "~/state/catalog.testing";
 import { renderDialogs, seenBy } from "./testing";
@@ -126,3 +128,27 @@ it("taken in another tab it closes, and stays closed when that is undone", async
   expect(app.open.popup()).toBeUndefined();
   await expect.element(dialog).not.toBeInTheDocument();
 });
+
+it.fails(
+  "an update that the browser refuses to store is not told as done",
+  async () => {
+    const { app } = await open(createServer({ [PATH]: NEWER }));
+    await expect.element(button("Übernehmen")).toBeEnabled();
+    onTestFinished(closeTabs);
+    refuse();
+    await button("Übernehmen").click();
+    await expect.element(dialog).not.toBeInTheDocument();
+    expect(app.profiles.open().timetables[0].entries).toHaveLength(2);
+    await expect
+      .element(
+        page.getByText("Nur in diesem Tab geändert, nicht gespeichert."),
+        {
+          timeout: 3000,
+        },
+      )
+      .toBeVisible();
+    await expect
+      .element(page.getByText("„BEI3“ aktualisiert."))
+      .not.toBeInTheDocument();
+  },
+);

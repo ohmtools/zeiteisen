@@ -1,5 +1,5 @@
 import { flush } from "solid-js";
-import { beforeEach, expect, it, vi } from "vitest";
+import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import "~/components/late-parts.testing";
@@ -11,7 +11,7 @@ import { hashOf } from "~/lib/model/hash";
 import { emptyProfile } from "~/lib/profiles/held";
 import { created, timetableRenamed } from "~/lib/profiles/steps";
 import { CATALOG_URL } from "~/lib/storage";
-import { createServer } from "~/state/catalog.testing";
+import { closeTabs, createServer, refuse } from "~/state/catalog.testing";
 import { SettingsPopups } from "~/components/settings/settings-popups";
 import "~/components/settings/settings-dialogs";
 import { PickerPopup } from "./picker-popup";
@@ -231,3 +231,29 @@ it("whoever reads how an AI makes a timetable finds the picker as it was", async
   await expect.element(skill).not.toBeInTheDocument();
   await expect.element(dialog.getByLabelText("Name")).toHaveValue("Neu");
 });
+
+it.fails(
+  "timetables that the browser refuses to store are not told as added",
+  async () => {
+    const app = start();
+    add(app);
+    await dialog.getByRole("checkbox", { name: "A" }).click();
+    await dialog.getByRole("checkbox", { name: "B" }).click();
+    onTestFinished(closeTabs);
+    refuse();
+    await button("Hinzufügen").click();
+    await expect.element(dialog).not.toBeInTheDocument();
+    expect(app.profiles.all()[0].timetables).toHaveLength(2);
+    await expect
+      .element(
+        page.getByText("Nur in diesem Tab geändert, nicht gespeichert."),
+        {
+          timeout: 3000,
+        },
+      )
+      .toBeVisible();
+    await expect
+      .element(page.getByText("2 Stundenpläne hinzugefügt."))
+      .not.toBeInTheDocument();
+  },
+);
