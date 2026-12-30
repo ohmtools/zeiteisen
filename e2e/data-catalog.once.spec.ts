@@ -481,6 +481,13 @@ test.describe("its address", () => {
     expect(await app.stored("tt.catalogurl.v1")).toBeNull();
   });
 
+  test.fail("keeps a space that is typed in it", async ({ app }) => {
+    await app.open({ profiles: [PLAN_A] });
+    await open(app);
+    await field(app).pressSequentially("https://example.org/Mein Katalog");
+    await expect(field(app)).toHaveValue("https://example.org/Mein Katalog");
+  });
+
   test("a new one drops what the old catalog brought and reads the new one, without a word about dates", async ({
     app,
     context,
