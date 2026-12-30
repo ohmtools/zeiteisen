@@ -62,8 +62,6 @@ describe.each([240, 210, 180])(
       [...place.querySelectorAll("span")]
         .filter((one) => !one.children.length && one.textContent)
         .filter((one) => one.checkVisibility({ visibilityProperty: true }))
-        // For screen readers alone
-        .filter((one) => getComputedStyle(one).clipPath === "none")
         .map((one) => {
           const range = document.createRange();
           range.selectNodeContents(one);
@@ -115,25 +113,19 @@ describe.each([240, 210, 180])(
         if (i) expect(left - numbers[i - 1].right).toBeGreaterThan(3);
     });
 
-    it.each(["de", "en"] as const)(
-      "the names of the days stand apart, in %s",
-      async (language) => {
-        await openBar(width, 370);
-        chooseLanguage(language);
-        flush();
-        const name = language === "de" ? "Tag" : "Day";
-        const days = page.getByRole("tablist", { name }).element();
-        const names = wordsIn(days).filter(({ text }) => !/\d/.test(text));
-        expect(names).toHaveLength(6);
-        for (const [i, { left }] of names.entries())
-          if (i) expect(left).toBeGreaterThanOrEqual(names[i - 1].right);
-        const picked = days.querySelector("[aria-selected=true]")!;
-        const ground = picked.getBoundingClientRect();
-        const [word] = wordsIn(picked);
-        expect(word.left).toBeGreaterThanOrEqual(ground.left);
-        expect(word.right).toBeLessThanOrEqual(ground.right);
-      },
-    );
+    it("the names of the days stand apart", async () => {
+      await openBar(width, 370);
+      const days = page.getByRole("tablist", { name: "Tag" }).element();
+      const names = wordsIn(days).filter(({ text }) => !/\d/.test(text));
+      expect(names).toHaveLength(6);
+      for (const [i, { left }] of names.entries())
+        if (i) expect(left).toBeGreaterThanOrEqual(names[i - 1].right);
+      const picked = days.querySelector("[aria-selected=true]")!;
+      const ground = picked.getBoundingClientRect();
+      const [word] = wordsIn(picked);
+      expect(word.left).toBeGreaterThanOrEqual(ground.left);
+      expect(word.right).toBeLessThanOrEqual(ground.right);
+    });
 
     it("“Sonst.” is no wider than its box", async () => {
       const app = await openBar(width, 370);

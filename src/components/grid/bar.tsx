@@ -140,14 +140,11 @@ function Days() {
     >
       {(column) => (
         <>
-          <DayName
-            name={
-              column === "other"
-                ? sayTime("otherDaysShort")
-                : columnText(column, sayTime)
-            }
-            isDay={column !== "other"}
-          />
+          <span>
+            {column === "other"
+              ? sayTime("otherDaysShort")
+              : columnText(column, sayTime)}
+          </span>
           <Show when={plan.dayOf(column)}>
             {(day) => (
               <span class="font-mono text-base max-[13rem]:text-sm text-foreground in-aria-selected:text-red-foreground">
@@ -160,19 +157,6 @@ function Days() {
     </FirstTabs>
   );
 }
-
-/** Two letters where large text leaves no room for the English three */
-const DayName = (props: { name: string; isDay: boolean }) => (
-  <Show
-    when={props.isDay && props.name.length > 2}
-    fallback={<span>{props.name}</span>}
-  >
-    <span class="max-[15rem]:sr-only">{props.name}</span>
-    <span aria-hidden="true" class="hidden max-[15rem]:inline">
-      {props.name.slice(0, 2)}
-    </span>
-  </Show>
-);
 
 function Week() {
   const { plan, now } = useApp();
