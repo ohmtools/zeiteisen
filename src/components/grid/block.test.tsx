@@ -56,6 +56,16 @@ describe("a block with one line left under the group", () => {
     expect(room.x).toBeGreaterThan(rhythm.right);
   });
 
+  it.fails(
+    "says the rhythm in short where only that fits beside the room",
+    async () => {
+      await inGeneral([lesson("ELT", LOW), lesson("PHY", LOW)], {
+        height: 640,
+      });
+      await expectWhole("ELT", "KA.101");
+    },
+  );
+
   it("else the rhythm alone, not half of the room", async () => {
     await inGeneral([lesson("ELT", LOW), lesson("PHY", LOW)], {
       ...TABLET,
