@@ -1,5 +1,5 @@
 import type { Column } from "~/lib/model/lesson";
-import { type Block, endOf, lengthOf, type Span } from "./lanes";
+import { type Block, lengthOf, type Span } from "./lanes";
 
 /** The hours of the grid: 08:00 to 19:00 */
 export const HOURS: Span = { start: 8 * 60, end: 19 * 60 };
@@ -28,10 +28,6 @@ export function placeOf(block: Omit<Block<Span>, "meetings">) {
     right: part((lanes - lane - 1) / lanes, lane === lanes - 1 ? 2 : 1),
   };
 }
-
-/** How much of the hours the shortest blocks stick out below 19:00 */
-export const overhang = (spans: Span[]) =>
-  Math.max(0, ...spans.map((span) => endOf(span) - HOURS.end)) / LENGTH;
 
 /** How far down the hours the line of now stands */
 export const nowLine = (minutes: number) =>
