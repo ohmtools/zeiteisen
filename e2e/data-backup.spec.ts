@@ -7,7 +7,6 @@ import {
   leaveRoom,
   PLAN_A,
   popup,
-  refuse,
 } from "./data-tools";
 import { storage } from "./start";
 
@@ -90,29 +89,6 @@ test("a second tab goes along with a loaded backup and writes nothing old over i
   );
   expect(await app.stored("tt.active.v1")).toBe('"Aus der Sicherung"');
   expect(await app.stored("tt.notes.v1")).toBe('"neu"');
-});
-
-test("a second tab lets go of what it could not store, also where the backup holds the same as before", async ({
-  app,
-  context,
-}) => {
-  await app.open(FULL);
-  const other = app.inTab(await context.newPage());
-  await other.page.goto("/");
-  await expect(other.block("PHY SU")).toBeVisible();
-  await refuse(other.page, { write: ["*"] });
-  await other.press(other.button("Profil gegen Änderungen sperren"));
-  const unlock = other.button("Profil für Änderungen entsperren");
-  await expect(unlock).toBeVisible();
-
-  await app.openSettings("Sicherung");
-  const { text } = await app.download(app.button("Sicherung speichern"));
-  await app.upload(app.button("Sicherung laden…"), {
-    name: "gleich.backup",
-    text,
-  });
-  await app.press(app.button("Laden und ersetzen"));
-  await expect(unlock).toHaveCount(0);
 });
 
 test("a second tab keeps its profiles when a backup is refused", async ({

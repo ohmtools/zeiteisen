@@ -19,33 +19,12 @@ export function allTexts(): Texts {
   }
 }
 
-/** Tells of keys that were `replaced`, also by the same text: of that no `storage` event comes. */
-function replacements(): BroadcastChannel | undefined {
-  try {
-    return new BroadcastChannel("zeiteisen replaced");
-  } catch {
-    // No access to the storage: Firefox gives none to this either.
-    return undefined;
-  }
-}
-
-/** Other data was put into the storage under these keys: what a tab still holds must not go over them. */
-export function tellReplaced(keys: string[]) {
-  const channel = replacements();
-  channel?.postMessage(keys);
-  channel?.close();
-}
-
 let isClosed = false;
-/** From now on nothing is written: these keys were `replaced`, and the page is about to load anew. */
-export function closeStorage(replaced: string[]) {
-  isClosed = true;
-  tellReplaced(replaced);
-}
-
-/** Tells under which keys a tab has put other data, or the same again */
-export const onReplaced = (heard: (keys: string[]) => void) =>
-  replacements()?.addEventListener("message", ({ data }) => heard(data));
+/**
+ * From now on nothing is written: other data was put into the storage, the page is about to load anew, and
+ * whatever it still holds or gets must not go over them.
+ */
+export const closeStorage = () => void (isClosed = true);
 
 /** `false`: the browser refused, and the old text is still there. */
 export function storeText(key: string, text: string | null): boolean {

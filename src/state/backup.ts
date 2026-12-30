@@ -1,12 +1,6 @@
 import { hasCopies, keysOf, type Part } from "~/lib/backup/parts";
 import { forgetCopies } from "~/lib/catalog/worker";
-import {
-  allTexts,
-  closeStorage,
-  readText,
-  storeTogether,
-  tellReplaced,
-} from "~/lib/device";
+import { allTexts, closeStorage, readText, storeTogether } from "~/lib/device";
 import { momentNow } from "~/lib/days";
 import { type Backup, backupIn, rawBackup, textsOf } from "~/lib/files/backup";
 import { backupFile, type SavedFile } from "~/lib/files/saved";
@@ -46,7 +40,7 @@ export function restore(backup: Backup): boolean {
   // Together, for the room that the copies take. The backup counts also if they cannot be emptied.
   if (!(drops && storeTogether(emptied)) && !storeTogether(texts)) return false;
   if (drops) void forgetCopies();
-  closeStorage(Object.keys(drops ? emptied : texts));
+  closeStorage();
   holdStill();
   startAnew();
   return true;
@@ -84,10 +78,8 @@ async function removeAll(parts: ReadonlySet<Part>): Promise<Removed> {
   if (!storeTogether(Object.fromEntries(keys.map((key) => [key, null]))))
     return "refused";
   const isAllStored = storeHeld(keys);
-  if (!isAllStored) {
-    takeStored(keys);
-    tellReplaced(keys);
-  } else if (keys.length) closeStorage(keys);
+  if (!isAllStored) takeStored(keys);
+  else if (keys.length) closeStorage();
   if (hasCopies(parts)) void forgetCopies();
   if (parts.has("appFiles")) await forgetAppFiles(home);
   return isAllStored ? "done" : "unstored";

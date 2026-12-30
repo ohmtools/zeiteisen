@@ -1,6 +1,6 @@
 import { type Accessor, createRoot, createSignal, onCleanup } from "solid-js";
 
-import { onOtherText, onReplaced, readText, storeTogether } from "~/lib/device";
+import { onOtherText, readText, storeTogether } from "~/lib/device";
 import { shared } from "~/lib/shared";
 import { ACTIVE, CATALOG_KEY, type Form, PROFILES } from "~/lib/storage-first";
 
@@ -18,7 +18,7 @@ export interface Stored<T> {
   latest: () => T;
   /**
    * Works on what is stored now; who returns the same changes nothing. `false`: the browser refused. Then
-   * the change holds in this tab, until a write works, another tab stores the same key or a backup is loaded.
+   * the change holds in this tab, until a write works or another tab stores the same key.
    */
   change: (next: (now: T) => T) => boolean;
   /** The same as a part of `changeTogether` */
@@ -89,13 +89,6 @@ export function storeHeld(but: string[]): boolean {
   return !held.some(isLoss);
 }
 
-let isHearing = false;
-/** Only from the first refused write on: no start waits for it. */
-function hearReplaced() {
-  if (!isHearing) onReplaced(takeStored);
-  isHearing = true;
-}
-
 /** Something is in this tab only: it must not be loaded anew by itself. */
 export const hasUnstored = () => unstored().some(isLoss);
 
@@ -128,7 +121,6 @@ export function changeTogether(...steps: Step[]): boolean {
   const others = held.filter((texts) => !isTouched(texts));
   const isStored = store(texts);
   hold(isStored ? refusedOf(others) : [...others, texts]);
-  if (!isStored) hearReplaced();
   for (const { show } of changes) show();
   setRefusing((before) =>
     isLoss(texts) ? !isStored : before && held.some(isLoss),
