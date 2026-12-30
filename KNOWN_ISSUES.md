@@ -54,3 +54,5 @@ What comes from the shared components stands in the
   another tab ignores the catalog by now. (`05d5342`)
 - A tab in the background may say once that dates or places are new as another
   tab changes the catalog's address. (`7db04e1`)
+- A form of a class closes, and what was typed is gone, if another tab deletes a
+  class before it in the same timetable. (`6483bc0`)
