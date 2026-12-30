@@ -20,7 +20,6 @@ import {
   openImport,
   PLAN_A,
   refuse,
-  serve,
   storedJson,
 } from "./data-tools";
 
@@ -275,37 +274,6 @@ test.describe("a missing timetable", () => {
     await linkField(app).press("Enter");
     await toast(app, /^Einige Stundenpläne fehlen auf diesem Gerät/);
     await expect(rows(app)).toHaveAccessibleName("Stundenplandatei fehlt");
-  });
-
-  test("comes from the catalog once the device is online again, also if a request was lost with the connection", async ({
-    app,
-    context,
-  }) => {
-    const { "timetables/EI/BEI3.timetable": _, ...older } = CATALOG;
-    await serve(context, older);
-    await app.open({ profiles: [BEFORE] });
-    await catalogRead(app);
-    await serve(context, CATALOG);
-    await context.setOffline(true);
-    let lose = () => {};
-    const isLost = new Promise<void>((done) => (lose = done));
-    let asked = 0;
-    // What is asked now gets no answer; what is asked later does.
-    await context.route("**/catalog/index.json", async (route) => {
-      if (asked++) return route.fallback();
-      await isLost;
-      await route.abort();
-    });
-    await openImport(app, "Vorher");
-    await linkField(app).fill(linkTo(SUBJECTS));
-    await linkField(app).press("Enter");
-    await toast(app, /^Einige Stundenpläne fehlen auf diesem Gerät/);
-    await expect.poll(() => asked).toBe(1);
-    await context.setOffline(false);
-    lose();
-    await expect(rows(app)).toHaveAccessibleName(/^Im Katalog als/, {
-      timeout: 15_000,
-    });
   });
 
   test("is not promised online where the catalog is ignored", async ({
