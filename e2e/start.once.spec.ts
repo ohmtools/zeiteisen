@@ -6,12 +6,13 @@ import {
   BEI3,
   CATALOG,
   profile,
+  storedEntries,
   SUBJECTS,
   timetable,
   type Stored,
 } from "./data";
 import { refuse } from "./data-tools";
-import { breakApp, NO_ANSWER, Site } from "./start";
+import { breakApp, isKept, NO_ANSWER, Site } from "./start";
 
 test.use(WITHOUT_MOTION);
 
@@ -929,6 +930,40 @@ test.describe("on a network that loses a file", () => {
     await expect(app.block("PHY SU")).toBeVisible();
     await expect(app.toasts.getByRole("listitem")).toHaveCount(0);
     expect(site.requests.filter((path) => path === "/")).toHaveLength(1);
+  });
+});
+
+test.describe("a catalog on the person's own computer", () => {
+  test.use({ serviceWorkers: "allow", expectedErrors: NO_ANSWER });
+
+  // Chrome asks for leave to reach this computer, but only when the page itself wants to.
+  test("is asked by the page, not by the service worker", async ({
+    app,
+    page,
+    baseURL,
+  }) => {
+    await using site = await Site.start(baseURL!);
+    await using own = await Site.start(baseURL!);
+    own.headers = { "access-control-allow-origin": "*" };
+    // A name that is not this computer's, though it leads here
+    const origin = site.origin.replace("127.0.0.1", "zeiteisen.localhost");
+    const catalogUrl = `${own.url}catalog/`;
+    await page.context().unroute("**/catalog/**");
+    await page.context().setStorageState({
+      cookies: [],
+      origins: [
+        { origin, localStorage: storedEntries({ ...PLAN, catalogUrl }) },
+      ],
+    });
+    await page.goto(origin);
+    await isKept(page);
+    const asked = page.waitForResponse(`${catalogUrl}index.json`);
+    await page.reload();
+    await expect(app.block("PHY SU")).toBeVisible();
+    expect(
+      await page.evaluate(() => !!navigator.serviceWorker.controller),
+    ).toBe(true);
+    expect((await asked).fromServiceWorker()).toBe(false);
   });
 });
 
