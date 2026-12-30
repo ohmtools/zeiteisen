@@ -205,3 +205,52 @@ it("a placeholder beside a lecturer is no part of a name", () => {
   const both = { ...READ, lecturers: "Muster Max, NN_12" };
   expect(readClass("MOD1:SU", "Muster Max", "NN_12", "XY.123")).toEqual(both);
 });
+
+/** What two boxes side by side, the second from 100 on, hold of these lines, and whether it is asked about */
+function readBoxes(...lines: [left: number, right: number, text: string][][]) {
+  const [first, second, isAsked] = run(
+    `asked, boxes = [], [(0, 0, 98, 50), (100, 0, 198, 50)]
+lines = [parse.line_of([{"text": text, "x0": x0, "x1": x1, "y0": 10, "y1": 20} for x0, x1, text in words])
+         for words in json.loads(sys.argv[1])]
+lines = parse.lines_by_box(lines, boxes, asked)
+print(json.dumps([*(parse.texts_in(box, lines) for box in boxes), len(asked) > 0]))`,
+    JSON.stringify(lines),
+  );
+  return { first, second, isAsked };
+}
+
+it.fails(
+  "a name that runs over the one in the next box is not mixed with it without a word",
+  () => {
+    // As pdftotext gives "Muster-Beispielmann Anna Maria" and "Beispiel Erika"
+    const { second, isAsked } = readBoxes(
+      [[5, 115, "Muster-Beispielmann"]],
+      [[103, 146, "Beispiel"]],
+      [
+        [118, 147, "Anna"],
+        [149, 177, "Erika"],
+      ],
+      [[150, 181, "Maria"]],
+    );
+    expect(isAsked || second.join(" ") === "Beispiel Erika").toBe(true);
+  },
+);
+
+it("names side by side in two boxes are told apart without a question", () => {
+  expect(
+    readBoxes(
+      [
+        [5, 40, "Muster"],
+        [43, 96, "Maximilian"],
+      ],
+      [
+        [103, 146, "Beispiel"],
+        [149, 177, "Erika"],
+      ],
+    ),
+  ).toEqual({
+    first: ["Muster Maximilian"],
+    second: ["Beispiel Erika"],
+    isAsked: false,
+  });
+});
