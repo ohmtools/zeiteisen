@@ -100,12 +100,15 @@ export function ImportDialog(props: PopupProps<"import">) {
 
   /** `false`: another tab has taken the name meanwhile. */
   const add = (profile: Profile) => {
-    if (!profiles.apply(created(profile))) {
+    const done = profiles.apply(created(profile));
+    if (!done) {
       toast.error(sayGroups("profileNameTaken"));
       return false;
     }
     open.hide();
-    toast.success(text("importDone", { name: profile.name }));
+    if (done.isStored)
+      toast.success(text("importDone", { name: profile.name }));
+    else toast(text("changedHereOnly"));
     return true;
   };
 

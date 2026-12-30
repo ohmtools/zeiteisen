@@ -232,28 +232,22 @@ it("whoever reads how an AI makes a timetable finds the picker as it was", async
   await expect.element(dialog.getByLabelText("Name")).toHaveValue("Neu");
 });
 
-it.fails(
-  "timetables that the browser refuses to store are not told as added",
-  async () => {
-    const app = start();
-    add(app);
-    await dialog.getByRole("checkbox", { name: "A" }).click();
-    await dialog.getByRole("checkbox", { name: "B" }).click();
-    onTestFinished(closeTabs);
-    refuse();
-    await button("Hinzufügen").click();
-    await expect.element(dialog).not.toBeInTheDocument();
-    expect(app.profiles.all()[0].timetables).toHaveLength(2);
-    await expect
-      .element(
-        page.getByText("Nur in diesem Tab geändert, nicht gespeichert."),
-        {
-          timeout: 3000,
-        },
-      )
-      .toBeVisible();
-    await expect
-      .element(page.getByText("2 Stundenpläne hinzugefügt."))
-      .not.toBeInTheDocument();
-  },
-);
+it("timetables that the browser refuses to store are not told as added", async () => {
+  const app = start();
+  add(app);
+  await dialog.getByRole("checkbox", { name: "A" }).click();
+  await dialog.getByRole("checkbox", { name: "B" }).click();
+  onTestFinished(closeTabs);
+  refuse();
+  await button("Hinzufügen").click();
+  await expect.element(dialog).not.toBeInTheDocument();
+  expect(app.profiles.all()[0].timetables).toHaveLength(2);
+  await expect
+    .element(page.getByText("Nur in diesem Tab geändert, nicht gespeichert."), {
+      timeout: 3000,
+    })
+    .toBeVisible();
+  await expect
+    .element(page.getByText("2 Stundenpläne hinzugefügt."))
+    .not.toBeInTheDocument();
+});

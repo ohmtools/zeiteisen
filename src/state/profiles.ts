@@ -42,8 +42,13 @@ export interface Profiles {
   /** The same for one that need not be open. `false`, too, if it is gone */
   changeIn: (name: string, change: Change) => boolean;
   toggleLock: () => void;
-  /** For all of `lib/profiles/steps.ts`. What was and what is, to undo it; `undefined`: nothing was done. */
-  apply: (step: Step) => { before: Held; after: Held } | undefined;
+  /**
+   * For all of `lib/profiles/steps.ts`. What was and what is, to undo it, and whether the browser stored it;
+   * `undefined`: nothing was done.
+   */
+  apply: (
+    step: Step,
+  ) => { before: Held; after: Held; isStored: boolean } | undefined;
 }
 
 export function createProfiles(): Profiles {
@@ -93,11 +98,11 @@ export function createProfiles(): Profiles {
     if (!before || !after) return;
     show(after.open);
     // Together, so that the stored name is always that of a stored profile.
-    changeTogether(
+    const isStored = changeTogether(
       profiles,
       active.step(() => after.open),
     );
-    return { before, after };
+    return { before, after, isStored };
   };
   const all = createMemo(() => withFirst(stored.value()));
   const open = createMemo(() => openIn(all(), shown()));

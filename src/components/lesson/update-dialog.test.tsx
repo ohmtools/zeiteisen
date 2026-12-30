@@ -129,26 +129,20 @@ it("taken in another tab it closes, and stays closed when that is undone", async
   await expect.element(dialog).not.toBeInTheDocument();
 });
 
-it.fails(
-  "an update that the browser refuses to store is not told as done",
-  async () => {
-    const { app } = await open(createServer({ [PATH]: NEWER }));
-    await expect.element(button("Übernehmen")).toBeEnabled();
-    onTestFinished(closeTabs);
-    refuse();
-    await button("Übernehmen").click();
-    await expect.element(dialog).not.toBeInTheDocument();
-    expect(app.profiles.open().timetables[0].entries).toHaveLength(2);
-    await expect
-      .element(
-        page.getByText("Nur in diesem Tab geändert, nicht gespeichert."),
-        {
-          timeout: 3000,
-        },
-      )
-      .toBeVisible();
-    await expect
-      .element(page.getByText("„BEI3“ aktualisiert."))
-      .not.toBeInTheDocument();
-  },
-);
+it("an update that the browser refuses to store is not told as done", async () => {
+  const { app } = await open(createServer({ [PATH]: NEWER }));
+  await expect.element(button("Übernehmen")).toBeEnabled();
+  onTestFinished(closeTabs);
+  refuse();
+  await button("Übernehmen").click();
+  await expect.element(dialog).not.toBeInTheDocument();
+  expect(app.profiles.open().timetables[0].entries).toHaveLength(2);
+  await expect
+    .element(page.getByText("Nur in diesem Tab geändert, nicht gespeichert."), {
+      timeout: 3000,
+    })
+    .toBeVisible();
+  await expect
+    .element(page.getByText("„BEI3“ aktualisiert."))
+    .not.toBeInTheDocument();
+});

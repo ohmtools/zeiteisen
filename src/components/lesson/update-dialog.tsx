@@ -108,7 +108,9 @@ export function UpdateDialog(props: PopupProps<"update">) {
     const done = answer(updateTaken(about.timetable, file, lessons));
     if (!done) return open.hide();
     close();
-    toast.success(text("updateApplied", { name: about.timetable }));
+    if (done.isStored)
+      toast.success(text("updateApplied", { name: about.timetable }));
+    else toast(text("changedHereOnly"));
     notes.follow(done.before.profiles, about.profile);
   };
   const isDecidable = () => !!loaded() && !profile()?.isLocked;

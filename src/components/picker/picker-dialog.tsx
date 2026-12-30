@@ -30,7 +30,7 @@ import {
 } from "~/lib/picker/choices";
 import { statusOf } from "~/lib/picker/rows";
 import { takenFrom } from "~/lib/picker/taken";
-import { emptyProfile } from "~/lib/profiles/held";
+import { changed, emptyProfile } from "~/lib/profiles/held";
 import { judged } from "~/lib/profiles/names";
 import { created, timetablesAdded } from "~/lib/profiles/steps";
 import common from "~/lib/texts/common.json";
@@ -138,17 +138,22 @@ export function PickerDialog(props: PopupProps<"picker">) {
     const count = timetables.length;
     if (failed.length > 0 && count === 0) return;
     // Refused, because another tab was faster: the dialog has followed it.
-    if (!store(timetables)) return;
+    const done = store(timetables);
+    if (!done) return;
     closePopup(open, () => props.popup.onStored?.());
-    if (count > 0) toast.success(text("timetablesAdded", { count }));
+    if (count === 0) return;
+    if (done.isStored) toast.success(text("timetablesAdded", { count }));
+    else toast(text("changedHereOnly"));
   }
 
   function store(timetables: Timetable[]) {
     const add = timetablesAdded(timetables);
     const profile = target();
-    return profile === undefined
-      ? profiles.apply(created(add(emptyProfile(newName().name))))
-      : profiles.changeIn(profile, add);
+    return profiles.apply(
+      profile === undefined
+        ? created(add(emptyProfile(newName().name)))
+        : changed(profile, add),
+    );
   }
 
   const isReady = () =>

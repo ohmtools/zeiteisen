@@ -75,9 +75,7 @@ it("a profile whose name is taken by now does not come back, and it says so", as
   ]);
 });
 
-it.fails.for<
-  [string, string, (removing: ReturnType<typeof useRemoving>) => void]
->([
+it.for<[string, string, (removing: ReturnType<typeof useRemoving>) => void]>([
   [
     "profile",
     "Profil „Plan C“ gelöscht.",

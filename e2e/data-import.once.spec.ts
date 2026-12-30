@@ -379,16 +379,16 @@ test.describe("a profile file", () => {
     expect(await profilesOf(app)).toEqual([BEFORE]);
   });
 
-  test.fail(
-    "is not told as imported where it cannot be stored",
-    async ({ app, page }) => {
-      await app.open({ profiles: [BEFORE] });
-      await openImport(app, "Vorher");
-      await refuse(page, { write: ["*"] });
-      await app.upload(choose(app), file("Von Mia.profile", content));
-      await expect(app.block("PHY SU")).toBeVisible();
-      await toast(app, "Nur in diesem Tab geändert, nicht gespeichert.");
-      await expect(app.toasts.getByText(/importiert\.$/)).toHaveCount(0);
-    },
-  );
+  test("is not told as imported where it cannot be stored", async ({
+    app,
+    page,
+  }) => {
+    await app.open({ profiles: [BEFORE] });
+    await openImport(app, "Vorher");
+    await refuse(page, { write: ["*"] });
+    await app.upload(choose(app), file("Von Mia.profile", content));
+    await expect(app.block("PHY SU")).toBeVisible();
+    await toast(app, "Nur in diesem Tab geändert, nicht gespeichert.");
+    await expect(app.toasts.getByText(/importiert\.$/)).toHaveCount(0);
+  });
 });
