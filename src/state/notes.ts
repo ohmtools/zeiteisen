@@ -23,7 +23,6 @@ import {
   meansAny,
   mentionsOf,
 } from "~/lib/notes/marks";
-import { movedLine } from "~/lib/notes/moves";
 import { classLinksIn, type Line, linesOf, startsOf } from "~/lib/notes/read";
 import type { SayNotes } from "~/lib/notes/say";
 import { currentStep } from "~/lib/ohmtools/steps";
@@ -123,21 +122,17 @@ export function createNotes(app: Shared) {
     today,
     dates,
     change,
-    /** Which one a line of the notes as they were is by now: another tab may have written above it. */
-    lineNow: (before: string, line: number) =>
-      movedLine(before, stored.value(), line),
-    /** Of this line of the notes as they were, unless another tab has changed it in between */
+    /** Of this line of the notes as they were, unless another tab has written there or above it in between */
     changeLine: (
       before: string,
       line: number,
       next: (text: string) => string,
     ) =>
       stored.change((now) => {
-        const place = movedLine(before, now, line);
-        if (place === undefined) return now;
         const all = linesOf(now, lines());
-        const from = startsOf(all)[place];
-        const { text } = all[place];
+        const { text } = linesOf(before, all)[line];
+        if (all[line]?.text !== text) return now;
+        const from = startsOf(all)[line];
         return edited(now, { from, to: from + text.length, text: next(text) });
       }),
     leadOf: (link: ClassLink) => leads()(link),

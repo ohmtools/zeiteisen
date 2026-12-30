@@ -34,13 +34,8 @@ export function NoticePopover(props: PopupProps<"notesNotice">) {
 
   /** The focus goes to the link that stands there then, else to the notes. */
   const answer = (act: () => void) => () => {
-    const place = notes.lineNow(before, at.line);
     act();
-    closePopup(open, () => {
-      const answered =
-        place === undefined ? undefined : pieceAt(view, { ...at, line: place });
-      focusQuietly(answered ?? view);
-    });
+    closePopup(open, () => focusQuietly(pieceAt(view, at) ?? view));
   };
   const replaceBy = (next: string) =>
     answer(() =>

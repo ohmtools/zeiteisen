@@ -5,14 +5,7 @@ import { page, userEvent } from "vitest/browser";
 import { frames, onWednesday } from "~/components/testing";
 import { lesson } from "~/lib/model/testing";
 import { chooseLanguage } from "~/state/language";
-import {
-  face,
-  openNotes,
-  planOf,
-  stored,
-  withLetters,
-  writeInAnotherTab,
-} from "./testing";
+import { face, openNotes, planOf, stored, withLetters } from "./testing";
 
 onWednesday();
 
@@ -136,17 +129,6 @@ describe.each([
   });
 });
 
-it("the answer to a link that leads nowhere counts, too, if another tab wrote above it meanwhile", async () => {
-  const text = "Blatt @[2026-10-22 08:00 XYZ SU]";
-  await openNotes(text);
-  await button(/^XYZ/).click();
-  await expect.element(button("Als Text behalten")).toBeVisible();
-  writeInAnotherTab(`oben\n${text}`);
-  flush();
-  await button("Als Text behalten").click();
-  await expect.poll(stored).toBe("oben\nBlatt XYZ SU, Do 22.10. 08:00");
-});
-
 it("a link to a day of another semester is quiet, not red, and says how far this one goes", async () => {
   await openNotes("@[2025-10-23 08:00 XYZ SU] und @[2026-10-22 08:00 XYZ SU]");
   const [old, gone] = button(/^XYZ/).elements();
@@ -169,17 +151,11 @@ it("a link to a day of another semester is quiet, not red, and says how far this
 
 it("the answer counts for the link that was pressed, also where another line says the same", async () => {
   const same = "Blatt @[2026-10-22 08:00 XYZ SU]";
-  const lines = ["# Mo", same, "# Di", same];
-  await openNotes(lines.join("\n"));
+  await openNotes([same, "# Di", same].join("\n"));
   await button(/^XYZ/).last().click();
-  await expect.element(button("Als Text behalten")).toBeVisible();
-  writeInAnotherTab(["oben", ...lines].join("\n"));
-  flush();
   await button("Als Text behalten").click();
   const answered = "Blatt XYZ SU, Do 22.10. 08:00";
-  await expect
-    .poll(stored)
-    .toBe(["oben", "# Mo", same, "# Di", answered].join("\n"));
+  await expect.poll(stored).toBe([same, "# Di", answered].join("\n"));
 });
 
 it.each(["de", "en"] as const)(
