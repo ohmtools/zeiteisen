@@ -119,8 +119,10 @@ List rules (already decided, don't ask):
   hints at the course types when the handbook has no entry.
 - Clean each name: drop a leading repetition of its own code, also with spaces
   or glued on (`101xyz Beispielfach`, `mMOD6/2Beispielfach`), but not when the
-  code is just the start of a word (`TEC Technik`, `ABC ABC-Technik`). Drop
-  trailing course-type words (`Praktikum`, `Pr`, `Übung`, `Übungen`, `Uebung`,
+  code is just the start of a word (`TEC Technik`, `ABC ABC-Technik`), or where
+  the rest would start with a small word, a bracket or a number (`ABC für
+  Beispiele`, `ABC (Einführung)`, `ABC 1`): there the code is part of the name.
+  Drop trailing course-type words (`Praktikum`, `Pr`, `Übung`, `Übungen`, `Uebung`,
   `Seminar`, `Vorlesung`), unless an adjective makes them the name
   (`Experimentelles Praktikum`, `Begleitendes Seminar`, `Freies Praktikum`,
   `Beispielfach mit begleitender Übung`); a noun that only ends like one doesn't
