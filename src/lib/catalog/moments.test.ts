@@ -11,17 +11,22 @@ afterEach(() => void vi.useRealTimers());
 function started(isWanted: () => boolean = () => true) {
   const began: number[] = [];
   const start = Date.now();
-  let end = () => {};
+  let end = (_hasCome?: boolean) => {};
   const isCurrent: (() => boolean)[] = [];
   const readings = createReadings({
     isWanted,
     read(mayGoOn) {
       began.push((Date.now() - start) / 1000);
       isCurrent.push(mayGoOn);
-      return new Promise<void>((done) => (end = done));
+      return new Promise((done) => (end = (hasCome = true) => done(hasCome)));
     },
   });
-  return { readings, began, isCurrent, end: () => end() };
+  return {
+    readings,
+    began,
+    isCurrent,
+    end: (hasCome?: boolean) => end(hasCome),
+  };
 }
 
 type Event = "answer" | "visible" | "timer" | "online" | "dialog" | "setting";
@@ -34,10 +39,10 @@ it.each(
 )("$name", async ({ given, expected }) => {
   const { readings, began, end } = started(() => given.mode !== "ignore");
   const happens: Record<Event, () => void> = {
-    answer: end,
+    answer: () => end(),
     visible: readings.remind,
     timer: readings.remind,
-    online: readings.ask,
+    online: readings.reconnect,
     dialog: readings.ask,
     setting: readings.beginAnew,
   };
@@ -82,3 +87,22 @@ it("a clock that is set back does not stop the reminders", async () => {
   readings.remind();
   expect(began).toHaveLength(2);
 });
+
+it.each([
+  ["is lost with the connection", false, 2],
+  ["comes all the same", true, 1],
+])(
+  "back online while a reading is under way that %s",
+  async (_, hasCome, times) => {
+    const { readings, began, end } = started();
+    readings.beginAnew();
+    readings.reconnect();
+    expect(began).toHaveLength(1);
+    end(hasCome);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(began).toHaveLength(times);
+    end(false);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(began, "once").toHaveLength(times);
+  },
+);

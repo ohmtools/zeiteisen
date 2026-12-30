@@ -90,7 +90,7 @@ export function createCatalog({ dates, timetables, own }: Options) {
   const isOnline = createOnline();
 
   /** Whoever has changed something meanwhile, here or in another tab, is right against the answer. */
-  async function read(isCurrent: () => boolean) {
+  async function read(isCurrent: () => boolean): Promise<boolean> {
     const before = held.now();
     const { setting } = before;
     const isStillAsked = () => isCurrent() && held.isSettingOf(before);
@@ -98,22 +98,24 @@ export function createCatalog({ dates, timetables, own }: Options) {
     setAsking(true);
     const index = await indexAt(setting);
     // Another reading has begun, or is about to.
-    if (!isStillAsked()) return;
+    if (!isStillAsked()) return true;
     // The timetables can be offered before the small files are there.
     const listed =
       index && held.keepFiles(before.copies, index, new Map(), setting);
     setAsked({ url: setting.url, ok: !!index });
     setAsking(false);
-    if (!index || !listed) return;
+    if (!index) return false;
+    if (!listed) return true;
 
     const paths = wantedFiles(listed, index, setting.mode);
     const files = await Promise.all(paths.map((path) => at(path, setting)));
     const came = files.flatMap((file, i) =>
       file === undefined ? [] : [[paths[i], file] as const],
     );
-    if (!isStillAsked()) return;
+    if (!isStillAsked()) return true;
     const catalog = held.keepFiles(listed, index, new Map(came), setting);
     if (catalog && held.areDatesOf(before)) held.keepDatesOf(catalog, setting);
+    return came.length === paths.length;
   }
 
   const readings = createReadings({
@@ -127,7 +129,7 @@ export function createCatalog({ dates, timetables, own }: Options) {
   const remind = () => {
     if (document.visibilityState === "visible") readings.remind();
   };
-  makeEventListener(window, "online", readings.ask);
+  makeEventListener(window, "online", readings.reconnect);
   makeEventListener(document, "visibilitychange", remind);
   const timer = setInterval(remind, FIVE_MINUTES);
   onCleanup(() => clearInterval(timer));
