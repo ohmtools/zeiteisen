@@ -27,6 +27,24 @@ const inGeneral = async (...given: Parameters<typeof open>) => {
   return app;
 };
 
+describe("a name of two lines", () => {
+  const LONG = "Einführung in die Informatik";
+
+  it.fails("in a low window gives way to the room", async () => {
+    await open([lesson(LONG, { room: "KA.102" })], {
+      width: 1026,
+      height: 593,
+    });
+    await expectWhole(LONG, "KA.102");
+  });
+
+  it("stands above the room where there is height for both", async () => {
+    await open([lesson(LONG, { room: "KA.102" })], { width: 1026 });
+    expect(nameIn(LONG).clientHeight).toBe(32);
+    await expectWhole(LONG, "KA.102");
+  });
+});
+
 describe("a block with one line left under the group", () => {
   const LOW = { room: "KA.101", rhythm: "G", times: "08:00-08:45" } as const;
 
