@@ -6,6 +6,7 @@ import { createEffect, flush, omit } from "solid-js";
 import { callOff, hideMissed } from "~/components/late-popup";
 import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import { Button } from "~/components/ui/button";
+import { BOTTOM_BAR } from "~/lib/ohmtools/bottom-bar";
 import { late } from "~/lib/ohmtools/late";
 import { QUERIES } from "~/lib/ohmtools/steps";
 import notes from "~/lib/texts/notes.json";
@@ -40,7 +41,10 @@ export function InsertBar(props: { writer: Writer }) {
         if (!currentTarget.contains(relatedTarget as Node | null))
           props.writer.forgetPlace();
       }}
-      class="@container shrink-0 narrow:order-last narrow:-mx-4 narrow:border-t narrow:px-4 narrow:pt-2"
+      class={[
+        BOTTOM_BAR,
+        "@container shrink-0 narrow:order-last narrow:-mx-4 narrow:border-t narrow:px-4 narrow:pt-2",
+      ]}
     >
       <div class="grid grid-cols-2 gap-1 @min-[16.75rem]:grid-cols-4">
         <BarButton

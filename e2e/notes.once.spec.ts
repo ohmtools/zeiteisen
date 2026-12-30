@@ -258,14 +258,14 @@ test.describe("files", () => {
   test.describe("on a phone", () => {
     test.use({ viewport: { width: 360, height: 740 } });
 
-    test.fail(
-      "what is said about an upload stands above the insert bar, not over it",
-      async ({ app, notes }) => {
-        const bottom = await uploaded(app, notes);
-        const bar = (await notes.bar.boundingBox())!;
-        await expect.poll(bottom, { timeout: 2000 }).toBeLessThanOrEqual(bar.y);
-      },
-    );
+    test("what is said about an upload stands above the insert bar, not over it", async ({
+      app,
+      notes,
+    }) => {
+      const bottom = await uploaded(app, notes);
+      const bar = (await notes.bar.boundingBox())!;
+      await expect.poll(bottom, { timeout: 2000 }).toBeLessThanOrEqual(bar.y);
+    });
   });
 
   test("on a wide screen, where the bar is not at the lower edge, it stands at that edge", async ({
