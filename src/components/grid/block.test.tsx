@@ -99,6 +99,22 @@ it("a room wider than its block runs out on both sides alike and is not cut", as
   expect(text.x + text.width / 2).toBeCloseTo(x + width / 2, 0);
 });
 
+describe("a long room with free lines below it", () => {
+  const room = "KA.101/102/103";
+
+  it.fails("does not run into the class beside it", async () => {
+    await open([lesson("ELT", { room }), lesson("PHY")], { width: 1100 });
+    const text = await expectWhole("ELT", room);
+    const { right } = block("ELT").getBoundingClientRect();
+    expect(text.right).toBeLessThanOrEqual(right);
+  });
+
+  it("stays on one line where it fits", async () => {
+    await open([lesson("ELT", { room })], { width: 1100 });
+    expect((await expectWhole("ELT", room)).height).toBe(16);
+  });
+});
+
 it("the kinds give way in a narrow block, the group is not cut", async () => {
   const crowded = lesson("ELT", { kinds: ["SU", "Ue", "Pr"], group: "12.10" });
   await open([crowded, lesson("PHY")], TABLET);
