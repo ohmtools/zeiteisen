@@ -2,7 +2,6 @@ import { CalendarPlus, CalendarRange, Trash2 } from "@lucide/solid";
 import { Dynamic } from "@solidjs/web";
 import { createUniqueId, flush, For, Show } from "solid-js";
 
-import { hideMissed } from "~/components/late-popup";
 import { Expand } from "~/components/ohmtools/expand";
 import { IconButton } from "~/components/ohmtools/icon-button";
 import { Button } from "~/components/ui/button";
@@ -25,15 +24,12 @@ const text = textsOf(classes);
 const sayTime = textsOf(time);
 const calendar = late(() => import("~/components/ui/calendar"));
 
-/** The calendar. Where it does not come, its place folds up again. */
 function Days(props: {
   picked: string[];
   onPick: (days: string[], place: HTMLElement) => void;
-  fold: () => void;
 }) {
   const { now } = useApp();
   let place!: HTMLDivElement;
-  hideMissed(() => !calendar(), props.fold);
   return (
     <div ref={place} class="min-h-64">
       <Dynamic
@@ -155,12 +151,6 @@ export function DateList(props: { form: Form; offers: Offers }) {
           picked={daysOf(dates())}
           onPick={(days, place) =>
             changeAbove(place, withDays(props.form.fields(), days))
-          }
-          // `Expand` keeps to itself whether it is open.
-          fold={() =>
-            list!
-              .querySelector<HTMLElement>("button[aria-expanded=true]")
-              ?.click()
           }
         />
       </Expand>
