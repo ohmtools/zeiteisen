@@ -59,7 +59,7 @@ to stand in its table `FRAMES`. Whoever shows something late in another way
 calls `hideMissed` himself, as the settings do. What a press may have asked for
 elsewhere is said by `App.tsx`, only the first time that it is missed; as long
 as `Later.tsx` itself is missing, it takes back all that a press can ask for:
-popup, settings, panels, the key of the notes.
+popup, settings, panels.
 
 `loadAnew()` is defined by the page itself (`head-script.ts`), so that it is
 there when nothing else came. It lets a version that waits in first: a mere

@@ -874,26 +874,3 @@ test.describe("a browser without JavaScript", () => {
     await expect(page.locator("noscript p").first()).toBeVisible();
   });
 });
-
-test("settings opened after the key of the notes stay open once the late code is there", async ({
-  app,
-  page,
-  context,
-}) => {
-  const code = "**/assets/Later*.js";
-  const { promise: comes, resolve: letGo } = Promise.withResolvers<void>();
-  await context.route(code, async (route) => {
-    await comes;
-    await route.continue();
-  });
-  const asked = page.waitForRequest(code);
-  await app.open(PLAN);
-  await asked;
-  await expect(app.block("MA3 SU")).toBeVisible();
-  await page.keyboard.press("n");
-  await app.button("Einstellungen").click();
-  letGo();
-  await expect(
-    page.getByRole("navigation", { name: "Einstellungen" }),
-  ).toBeVisible();
-});

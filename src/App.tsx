@@ -19,7 +19,6 @@ import {
 import { ProfileButton } from "~/components/header/profile-button";
 import { AppShell } from "~/components/ohmtools/app-shell";
 import { Crashed } from "~/components/start/crashed";
-import { keepEarlyKey } from "~/components/start/early-key";
 import { followLinks, linkIn } from "~/components/start/follow-links";
 import { PanelRoom } from "~/components/start/panel-room";
 import { Welcome } from "~/components/welcome/welcome";
@@ -70,12 +69,10 @@ function Frame() {
   const { isFirstVisit } = app;
   const step = createStep();
   const isLinkRead = followLinks(app);
-  const forgetEarlyKey = keepEarlyKey(app);
   /** Before `Later` is there it is the one thing that is missing. */
   const takeBack = () => {
     if (!linkIn(untrack(app.open.popup))) app.open.hide();
     app.open.settings.hide();
-    forgetEarlyKey();
     // On a wide screen a panel only fills the room that it already has.
     if (untrack(step) !== "wide") app.open.panels.hideAll();
   };
