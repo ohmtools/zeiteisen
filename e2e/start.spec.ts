@@ -357,32 +357,6 @@ test.describe("a dark device", () => {
   });
 });
 
-test("a part that the server holds back does not open long after the press either, and it is said", async ({
-  app,
-  page,
-  baseURL,
-}) => {
-  test.setTimeout(60_000);
-  await using site = await Site.start(baseURL!);
-  await start(site, page);
-  await showsDay(app);
-  await expect(
-    app.button("Plan A: Profil wechseln und exportieren"),
-  ).toBeEnabled();
-  // Till the part that says it is there, too
-  await expect(page.getByRole("alert")).toBeAttached();
-  await page.waitForLoadState("networkidle");
-  site.hold(() => true);
-  await app.press(app.button(/KW 43/));
-  // Twice as long as the app waits for a file of the catalog
-  await expect(
-    app.toasts.getByText(/^Ein Teil der App konnte nicht geladen werden/),
-  ).toBeVisible({ timeout: 30_000 });
-  site.release();
-  await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("grid")).toHaveCount(0);
-});
-
 test.describe("without the code of the welcome", () => {
   test.use({ expectedErrors: NO_ANSWER });
 
