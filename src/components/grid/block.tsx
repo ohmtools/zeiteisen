@@ -158,12 +158,15 @@ function OneClass(props: {
   const isOther = () => props.meeting.column === "other";
   const aside = createMemo(() => asideOf(lesson(), plan.view()));
   const linesOfOther = () => linesUnderOther(props.meeting, sayTime);
+  /** The room keeps its line, the name gives way. */
+  const linesOfName = () =>
+    Math.max(1, props.lines - (props.meeting.room && !isShort() ? 2 : 1));
   return (
     <>
       <Line isMarked={props.isMarked}>
         <span
           // Without any number a word that is too wide would end without its "…".
-          style={{ "-webkit-line-clamp": isOther() ? 99 : props.lines - 1 }}
+          style={{ "-webkit-line-clamp": isOther() ? 99 : linesOfName() }}
           class={`line-clamp-1 font-semibold text-ellipsis wrap-normal text-foreground ${IN_LINE}`}
         >
           {lesson().name}

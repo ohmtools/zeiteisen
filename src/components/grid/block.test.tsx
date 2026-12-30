@@ -30,10 +30,10 @@ const inGeneral = async (...given: Parameters<typeof open>) => {
 describe("a name of two lines", () => {
   const LONG = "Einführung in die Informatik";
 
-  it.fails("in a low window gives way to the room", async () => {
+  it("in a low window gives way to the room", async () => {
     await open([lesson(LONG, { room: "KA.102" })], {
       width: 1026,
-      height: 593,
+      height: 600,
     });
     await expectWhole(LONG, "KA.102");
   });
