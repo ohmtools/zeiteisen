@@ -284,17 +284,17 @@ test("“In der Gruppenwahl zeigen” opens the groups beside the grid", async (
   await expect(app.block("MA3 Ue · 2.2")).toBeVisible();
 });
 
-test.fail(
-  "“In der Gruppenwahl zeigen” leads the keyboard into the groups",
-  async ({ app, page }) => {
-    await app.open({ profiles: PLAN_A });
-    await app.block("MA3 Ue · 2.2").press("Enter");
-    await app.button("In der Gruppenwahl zeigen").press("Enter");
-    const panel = page.getByRole("region", { name: "Gruppen" });
-    await expect(panel).toBeVisible();
-    await expect(panel.locator(":focus")).toHaveCount(1);
-  },
-);
+test("“In der Gruppenwahl zeigen” leads the keyboard into the groups", async ({
+  app,
+  page,
+}) => {
+  await app.open({ profiles: PLAN_A });
+  await app.block("MA3 Ue · 2.2").press("Enter");
+  await app.button("In der Gruppenwahl zeigen").press("Enter");
+  const panel = page.getByRole("region", { name: "Gruppen" });
+  await expect(panel).toBeVisible();
+  await expect(panel.locator(":focus")).toHaveCount(1);
+});
 
 test("a link in the notes lets its classes light up and shows their week", async ({
   app,
