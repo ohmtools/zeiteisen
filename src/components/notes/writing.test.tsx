@@ -123,29 +123,6 @@ describe("the line that is written stays where it is", () => {
     expect(Math.abs((top + bottom) / 2 - y)).toBeLessThan(12);
   });
 
-  it("once it is read again, also behind links that take fewer rows then", async () => {
-    const link = `[Folien](https://example.org/${"a1b2c3d4".repeat(12)})`;
-    const line = `${`${link} `.repeat(6)}geschrieben ${"Wort ".repeat(40)}`;
-    const text = [TASKS, line, TASKS].join("\n");
-    const notes = await openNotes(text);
-    const place = text.indexOf("geschrieben");
-    writeAt(notes, place);
-    area().scrollTop += rowOf(place) - area().getBoundingClientRect().top - 60;
-    area().blur();
-    flush();
-    const element = [...face().querySelectorAll("span")].find((one) =>
-      one.textContent.includes("geschrieben"),
-    )!;
-    const word = new Range();
-    const at = element.textContent.indexOf("geschrieben");
-    word.setStart(element.firstChild!, at);
-    word.setEnd(element.firstChild!, at + "geschrieben".length);
-    const seen = face().getBoundingClientRect();
-    const { top, bottom } = word.getBoundingClientRect();
-    expect(top).toBeGreaterThanOrEqual(seen.top);
-    expect(bottom).toBeLessThanOrEqual(seen.bottom);
-  });
-
   it("from a press right before a link whose address takes several rows", async () => {
     const address = `https://example.org/${"a1b2c3d4".repeat(25)}`;
     const text = Array.from(

@@ -1,15 +1,5 @@
 import { Check } from "@lucide/solid";
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  flush,
-  For,
-  Match,
-  Show,
-  Switch,
-} from "solid-js";
+import { For, Match, Show, Switch } from "solid-js";
 
 import { plainText } from "~/lib/notes/marks";
 import {
@@ -24,41 +14,6 @@ import { useLater } from "~/state/later";
 import { ClassChip } from "./class-chip";
 
 const text = textsOf(notes);
-
-/** So many fill any screen. */
-const PORTION = 150;
-
-/**
- * The lines to show, for notes of any length: first a screenful, then the others, with room for what somebody does
- * in between. While they are written they stay as they were.
- */
-export function createLines(isWriting: Accessor<boolean>) {
-  const { notes } = useLater();
-  const all = createMemo<Line[]>((before) =>
-    before && isWriting() ? before : notes.lines(),
-  );
-  /** How many more come next. Each time it is set, they do. */
-  const [more, setMore] = createSignal(PORTION, { equals: false });
-  const lines = createMemo<Line[]>((before) =>
-    all().slice(0, (before?.length ?? 0) + more()),
-  );
-  createEffect(
-    () => lines().length < all().length && lines().length,
-    (made) => {
-      if (made === false) return;
-      const next = setTimeout(() => void setMore(PORTION));
-      return () => clearTimeout(next);
-    },
-  );
-  return {
-    lines,
-    makeAll() {
-      setMore(Infinity);
-      flush();
-      setMore(PORTION);
-    },
-  };
-}
 
 /** A ticked line is the same one: its box keeps the focus, and all other lines stay when one is put in between. */
 const keyOf = ({ text, task }: Line) =>

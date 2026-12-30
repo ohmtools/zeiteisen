@@ -17,54 +17,6 @@ const LINES = linesOf(1000);
 const LONG = LINES.join("\n");
 
 describe("long notes", () => {
-  it("are not made as a whole before anything is seen, but all of it comes", async () => {
-    const notes = await openNotes("kurz");
-    const counts: number[] = [];
-    new MutationObserver(() => counts.push(face().children.length)).observe(
-      face(),
-      { childList: true },
-    );
-    writeInAnotherTab(linesOf(1500).join("\n"));
-    flush();
-    expect(notes.lines()).toHaveLength(1500);
-    await expect.poll(() => face().children.length).toBe(1500);
-    expect(counts[0]).toBeGreaterThan(50);
-    expect(counts[0]).toBeLessThan(500);
-  });
-
-  it("are not made as a whole either when they come after something was written", async () => {
-    const notes = await openNotes("kurz");
-    writeAt(notes, 4);
-    area().blur();
-    flush();
-    const counts: number[] = [];
-    new MutationObserver(() => counts.push(face().children.length)).observe(
-      face(),
-      { childList: true },
-    );
-    writeInAnotherTab(linesOf(1500).join("\n"));
-    flush();
-    await expect.poll(() => face().children.length).toBe(1500);
-    expect(counts[0]).toBeLessThan(500);
-  });
-
-  it("that were pasted come in portions, too, and lead to the line that was written", async () => {
-    const notes = await openNotes("kurz");
-    writeAt(notes, 4);
-    area().value = `kurz\n${LONG}`;
-    area().dispatchEvent(new InputEvent("input", { bubbles: true }));
-    flush();
-    const { length } = area().value;
-    area().setSelectionRange(length, length);
-    area().scrollTop = area().scrollHeight;
-    area().blur();
-    flush();
-    expect(face().children.length).toBeLessThan(500);
-    await expect.poll(() => face().children.length).toBe(1001);
-    const box = page.getByRole("checkbox", { name: "Aufgabe: Blatt 999" });
-    await expect.element(box).toBeInViewport();
-  });
-
   it("lead to their last line at once", async () => {
     const notes = await openNotes("kurz");
     writeInAnotherTab(LONG);

@@ -1,4 +1,3 @@
-import type { Line } from "~/lib/notes/read";
 import { PIECE } from "./pressed";
 
 // A row is told by its middle, in px from the upper edge of the whole text: as `scrollTop` counts, in both faces.
@@ -10,14 +9,6 @@ export interface Sight {
   top: number;
   fontSize: string;
   lineHeight: string;
-}
-
-/** A place in a line of the text, and how far its row lies below the upper edge of what is seen */
-export interface Written {
-  line: number;
-  /** In the line */
-  at: number;
-  below: number;
 }
 
 export function sightOf(area: HTMLTextAreaElement): Sight {
@@ -77,31 +68,6 @@ function rowInArea(
   return row;
 }
 
-/** The row of a place in the reading view, `undefined` as long as its line is not made */
-export function rowInView(
-  view: HTMLElement,
-  lines: Line[],
-  { line, at }: Omit<Written, "below">,
-) {
-  const element = view.children[line];
-  if (!element) return;
-  const { pieces } = lines[line];
-  // -1 behind them all: `at` takes the last one.
-  const i = pieces.findIndex(({ to }) => at <= to);
-  const piece = pieces.at(i);
-  const shown = [...element.querySelectorAll(PIECE)].at(i) ?? element;
-  const part =
-    piece?.kind === "text"
-      ? letterAt(
-          shown.firstChild!,
-          Math.min(Math.max(at - piece.from, 0), piece.shows.length - 1),
-        )
-      : shown;
-  // A link may take several rows.
-  const box = [...part.getClientRects()].at(piece && at >= piece.to ? -1 : 0)!;
-  return middleOf(box) - edgeOf(view) + view.scrollTop;
-}
-
 const isSeen = (row: number, { top, height }: Sight) =>
   top < row && row < top + height;
 
@@ -112,30 +78,35 @@ export const isCaretIn = (area: HTMLTextAreaElement, sight: Sight) =>
 const isAllSeen = (area: HTMLTextAreaElement) =>
   area.scrollHeight <= area.clientHeight;
 
-/** The caret, or else the start of its line, if one of them is seen and not all */
-export function writtenPlace(area: HTMLTextAreaElement): Written | undefined {
-  if (isAllSeen(area)) return;
+/** The line of the caret, if that is seen and not all; `below`: how far its first row lies below the upper edge */
+export function writtenLine(area: HTMLTextAreaElement) {
   const sight = sightOf(area);
+  if (isAllSeen(area) || !isCaretIn(area, sight)) return;
   const { value, selectionEnd } = area;
   const before = value.slice(0, selectionEnd).split("\n");
-  const caret = before.at(-1)!.length;
-  for (const at of [caret, 0]) {
-    const row = rowInArea(area, selectionEnd - caret + at, sight);
-    if (isSeen(row, sight))
-      return { line: before.length - 1, at, below: row - sight.top };
-  }
+  const start = selectionEnd - before.at(-1)!.length;
+  return {
+    line: before.length - 1,
+    below: rowInArea(area, start, sight) - sight.top,
+  };
 }
 
-/** Scrolls until a row lies so far `below` the upper edge of what is seen, if another one does. */
-export function putRow(face: HTMLElement, row: number, below: number) {
-  const away = row - face.scrollTop - below;
-  if (Math.abs(away) > halfRow(face)) face.scrollTop += away;
+/** Scrolls the reading view until this line lies as far below its upper edge. */
+export function putLine(
+  view: HTMLElement,
+  { line, below }: { line: number; below: number },
+) {
+  const element = view.children[line];
+  const [row] = (element.querySelector(PIECE) ?? element).getClientRects();
+  view.scrollTop += middleOf(row) - edgeOf(view) - below;
 }
 
-/** The same for the row of the caret and a `y` of the window */
+/** Scrolls until the row of the caret lies at a `y` of the window, if another one does. */
 export function showCaretAt(area: HTMLTextAreaElement, y: number) {
   if (isAllSeen(area)) return;
-  putRow(area, rowInArea(area, area.selectionEnd), y - edgeOf(area));
+  const row = rowInArea(area, area.selectionEnd);
+  const away = row - area.scrollTop - (y - edgeOf(area));
+  if (Math.abs(away) > halfRow(area)) area.scrollTop += away;
 }
 
 /** Scrolls no farther than it has to. */

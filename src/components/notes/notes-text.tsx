@@ -6,12 +6,11 @@ import {
   createSignal,
   onSettled,
   Show,
-  untrack,
 } from "solid-js";
 
 import { returnToGrid } from "~/components/grid/focus";
 import { MOST } from "~/lib/notes/insert";
-import { startsOf } from "~/lib/notes/read";
+import { type Line, startsOf } from "~/lib/notes/read";
 import { controlAt } from "~/lib/ohmtools/controls";
 import { focusQuietly } from "~/lib/ohmtools/last-used";
 import { createStep, currentStep } from "~/lib/ohmtools/steps";
@@ -23,16 +22,14 @@ import { useLater } from "~/state/later";
 import { copiedText, markedPlaces } from "./copied";
 import { isEnter, isEscape } from "./fields";
 import { pieceAt, placeOfPress } from "./pressed";
-import { createLines, Lines } from "./reading-view";
+import { Lines } from "./reading-view";
 import {
   isCaretIn,
-  putRow,
-  rowInView,
+  putLine,
   showCaret,
   type Sight,
   sightOf,
-  type Written,
-  writtenPlace,
+  writtenLine,
 } from "./rows";
 import type { Writer } from "./writer";
 
@@ -62,7 +59,10 @@ export function NotesText(props: { writer: Writer }) {
     },
   };
 
-  const { lines, makeAll } = createLines(isWriting);
+  /** While they are written they stay as they were: a letter typed draws nothing. */
+  const lines = createMemo<Line[]>((before) =>
+    before && isWriting() ? before : notes.lines(),
+  );
 
   /** Where the view stood as writing began: it forgets that, but a memo runs before the document changes. */
   const left = createMemo(() => (isWriting() && view?.scrollTop) || 0);
@@ -70,29 +70,16 @@ export function NotesText(props: { writer: Writer }) {
     () => ({ isWriting: isWriting(), top: left() }),
     ({ isWriting, top }, before) => {
       if (!before) return;
-      awaited = undefined;
-      if (isWriting) area.scrollTop = top;
-      else {
-        view.scrollTop = area.scrollTop;
-        const written = writtenPlace(area);
-        if (written) keepPlace(written);
+      if (isWriting) {
+        area.scrollTop = top;
+        return;
       }
+      // Links take fewer rows here: the same `scrollTop` may be another line.
+      const written = writtenLine(area);
+      if (written) putLine(view, written);
+      else view.scrollTop = area.scrollTop;
     },
   );
-  /** The place that was written, as long as its line is not made yet, and where the view stood meanwhile */
-  let awaited: (Written & { top: number }) | undefined;
-  /** Links take fewer rows here: the same `scrollTop` may be another line. */
-  function keepPlace(written: Written) {
-    const row = rowInView(view, untrack(lines), written);
-    awaited = undefined;
-    if (row !== undefined) return putRow(view, row, written.below);
-    view.scrollTop = view.scrollHeight;
-    awaited = { ...written, top: view.scrollTop };
-  }
-  createEffect(lines, () => {
-    // Whoever has scrolled since stays there.
-    if (awaited && view.scrollTop === awaited.top) keepPlace(awaited);
-  });
 
   let sight: Sight | undefined;
   const { observe } = makeResizeObserver(() => {
@@ -112,7 +99,6 @@ export function NotesText(props: { writer: Writer }) {
   const endLit = debounce(() => setLit(undefined), SHOWN_FOR);
   function show(from: number) {
     props.writer.read();
-    makeAll();
     const place = startsOf(lines()).indexOf(from);
     const [all, line] = [view, view.children[place]].map((one) =>
       one.getBoundingClientRect(),
@@ -166,7 +152,6 @@ export function NotesText(props: { writer: Writer }) {
     if (link.kind === "web")
       return void window.open(link.address, "_blank", "noopener");
     props.writer.read();
-    makeAll();
     focusQuietly(view);
     pieceAt(view, { line, piece })?.click();
   }
