@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { reference } from "../../../test/reference";
 import { writtenGroup } from "~/lib/model/groups";
-import type { Lesson } from "~/lib/model/lesson";
 import { lesson, timetable, timetablesIn } from "~/lib/model/testing";
 import { sayGroups, sayTime } from "~/lib/testing";
 import { groupKey } from "./keys";
@@ -136,56 +135,4 @@ it("of two dates that begin together the line names the room of the one that end
     "2 Termine ab Sa., 24.10. 08:00 · KA.5",
     "2 Termine ab Sa., 24.10. 08:00 · KA.5",
   ]);
-});
-
-it("two classes that differ only in their end or in later dates read differently, with no more than it takes", () => {
-  const dated = (...dates: [string, string][]) =>
-    lesson("X", {
-      when: {
-        rhythm: "I",
-        dates: dates.flatMap(([day, times]) => {
-          const { when } = lesson("X", { days: [day], times });
-          return when.rhythm === "I" ? when.dates : [];
-        }),
-      },
-    });
-  const linesOf = (...lessons: Lesson[]) =>
-    lessons.map((one) => lineOf(one, sayTime.de, lessons));
-  const weekly = ["08:00-09:30", "08:00-11:15", "10:00-11:30"].map((times) =>
-    lesson("X", { column: "monday", times, room: "KA.1" }),
-  );
-  expect(linesOf(...weekly, weekly[2])).toEqual([
-    "Mo 08:00–09:30 · KA.1",
-    "Mo 08:00–11:15 · KA.1",
-    "Mo 10:00 · KA.1",
-    "Mo 10:00 · KA.1",
-  ]);
-  const first: [string, string] = ["2026-10-24", "08:00-09:30"];
-  const [one, other] = linesOf(
-    dated(first, ["2026-10-31", "08:00-09:30"]),
-    dated(first, ["2026-11-07", "10:00-11:30"]),
-  );
-  expect(one).toMatch(
-    /^2 Termine ab Sa\., 24\.10\. 08:00–09:30 · 31\.10\. 08:00–09:30/,
-  );
-  expect(other).toMatch(
-    /^2 Termine ab Sa\., 24\.10\. 08:00–09:30 · 7\.11\. 10:00–11:30/,
-  );
-});
-
-it("two classes that differ only in the room of a later date read differently", () => {
-  const inRooms = (...rooms: string[]) =>
-    lesson("X", {
-      when: {
-        rhythm: "I",
-        dates: rooms.flatMap((room, i) => {
-          const days = [`2026-10-${10 + 7 * i}`];
-          const { when } = lesson("X", { days, times: "08:00-09:30", room });
-          return when.rhythm === "I" ? when.dates : [];
-        }),
-      },
-    });
-  const lessons = [inRooms("KA.1", "KA.1"), inRooms("KA.1", "WE.2")];
-  const lines = lessons.map((one) => lineOf(one, sayTime.de, lessons));
-  expect(new Set(lines).size, lines.join("\n")).toBe(2);
 });

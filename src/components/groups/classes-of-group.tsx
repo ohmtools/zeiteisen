@@ -64,7 +64,6 @@ export function ClassesOfGroup(
 
 function Line(
   props: OfSubject & {
-    cell: Cell;
     place: number;
     onSwitched: (line: HTMLElement) => void;
   },
@@ -73,12 +72,7 @@ function Line(
   const { picks } = useLater();
   let element!: HTMLLIElement;
   const entry = () => props.entries[props.place];
-  const line = () =>
-    lineOf(
-      entry().lesson,
-      sayTime,
-      props.cell.places.map((place) => props.entries[place].lesson),
-    );
+  const line = () => lineOf(entry().lesson, sayTime);
   const isLocked = () => profiles.open().isLocked;
   const edit = () => {
     const { place, timetable } = props;

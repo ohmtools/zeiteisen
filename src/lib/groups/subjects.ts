@@ -1,15 +1,9 @@
 import { rhythmInBlock } from "~/lib/grid/texts";
 import type { Group } from "~/lib/model/groups";
-import type { Kind, Lesson, Slot } from "~/lib/model/lesson";
+import type { Kind, Lesson } from "~/lib/model/lesson";
 import type { Entry } from "~/lib/model/profile";
 import { searched } from "~/lib/search";
-import {
-  clockText,
-  columnText,
-  dateText,
-  dateWithWeekday,
-  timesText,
-} from "~/lib/time/labels";
+import { clockText, columnText, dateWithWeekday } from "~/lib/time/labels";
 import type { SayLate } from "~/lib/time/say";
 import { byTime } from "~/lib/time/when";
 import { subjectKey } from "./keys";
@@ -99,43 +93,19 @@ export function problemOf(subject: Subject) {
 const joined = (...parts: (string | undefined)[]) =>
   parts.filter(Boolean).join(" · ");
 
-/** How much a line says: the start, the end too, all dates */
-type Detail = 0 | 1 | 2;
-
-function lineWith(detail: Detail, { when }: Lesson, say: SayLate) {
-  const clock = (slot: Slot) =>
-    detail > 0 ? timesText(slot) : clockText(slot.start);
+/** "Mo 08:00 · gerade KW · KA.101", "3 Termine ab Sa., 24.10. 08:00 · KA.101" */
+export function lineOf({ when }: Lesson, say: SayLate) {
   if (when.rhythm !== "I")
     return joined(
-      `${columnText(when.column, say)} ${clock(when)}`,
+      `${columnText(when.column, say)} ${clockText(when.start)}`,
       rhythmInBlock(when.rhythm, say)?.long,
       when.room,
     );
-  const [first, ...later] = when.dates.toSorted(byTime);
+  const [first] = when.dates.toSorted(byTime);
   const count = when.dates.length;
-  const start = `${dateWithWeekday(first.day, say)} ${clock(first)}`;
+  const start = `${dateWithWeekday(first.day, say)} ${clockText(first.start)}`;
   return joined(
     count > 1 ? say("dateCountFrom", { count, start }) : start,
     first.room,
-    ...(detail > 1
-      ? later.flatMap((date) => [
-          `${dateText(date.day, say)} ${clock(date)}`,
-          date.room,
-        ])
-      : []),
   );
-}
-
-/**
- * "Mo 08:00 · gerade KW · KA.101", "3 Termine ab Sa., 24.10. 08:00 · KA.101". It says more only where one of `others`,
- * beside which it stands, would read the same.
- */
-export function lineOf(lesson: Lesson, say: SayLate, others: Lesson[] = []) {
-  const reads = (detail: Detail, one: Lesson) => lineWith(detail, one, say);
-  const different = others.filter(
-    (other) => reads(2, other) !== reads(2, lesson),
-  );
-  const isAlone = (detail: Detail) =>
-    different.every((other) => reads(detail, other) !== reads(detail, lesson));
-  return reads(isAlone(0) ? 0 : isAlone(1) ? 1 : 2, lesson);
 }
