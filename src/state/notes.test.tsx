@@ -1,5 +1,5 @@
 import { createRoot, createSignal, flush } from "solid-js";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 
 import type { Moment } from "~/lib/days";
 import type { Lesson } from "~/lib/model/lesson";
@@ -10,7 +10,7 @@ import { withoutReturns } from "~/lib/notes/returns";
 import { toast } from "~/lib/ohmtools/toasts";
 import { NOTES } from "~/lib/storage";
 
-import { refuse } from "./catalog.testing";
+import { closeTabs, refuse } from "./catalog.testing";
 import { chooseLanguage } from "./language";
 import { createNotes } from "./notes";
 import { createPlan } from "./plan";
@@ -125,6 +125,23 @@ it("links follow a class, and the undo gives back the links alone", () => {
   (options!.action as unknown as { onAction: () => void }).onAction();
   expect(stored()).toBe(`Blatt ${LINK}`);
   expect(toast.warning).not.toHaveBeenCalled();
+});
+
+it("links that follow a class in this tab only are not told as done, and can be undone", () => {
+  const { notes, edit } = start(LINK);
+  onTestFinished(closeTabs);
+  refuse(NOTES.key);
+  notes.follow(edit(LATE), "Plan A");
+  expect(notes.text()).toBe("@[2026-10-26 10:00 MA3 SU]");
+  expect(toast.success).not.toHaveBeenCalled();
+  const [text, options] = vi.mocked(toast).mock.lastCall!;
+  expect(text).toBe("1 Link in den Notizen angepasst.");
+  expect(options?.description).toBe(
+    "Nur in diesem Tab geändert, nicht gespeichert.",
+  );
+  (options!.action as unknown as { onAction: () => void }).onAction();
+  flush();
+  expect(notes.text()).toBe(LINK);
 });
 
 it("an undo of the links goes over nothing that was written since", () => {

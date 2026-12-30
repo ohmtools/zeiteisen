@@ -27,6 +27,7 @@ import { classLinksIn, type Line, linesOf, startsOf } from "~/lib/notes/read";
 import type { SayNotes } from "~/lib/notes/say";
 import { currentStep } from "~/lib/ohmtools/steps";
 import { toast } from "~/lib/ohmtools/toasts";
+import common from "~/lib/texts/common.json";
 import notes from "~/lib/texts/notes.json";
 import time from "~/lib/texts/time.json";
 import { clockText } from "~/lib/time/labels";
@@ -40,7 +41,7 @@ import type { Profiles } from "./profiles";
 import type { Stored } from "./stored";
 import { OFFERED_FOR, sayUndoable, undoAction } from "./undo";
 
-const text = textsOf(notes);
+const text = textsOf({ ...notes, ...common });
 
 /** For all that `lib/notes/` says */
 export const sayNotes: SayNotes = { notes: text, time: textsOf(time) };
@@ -210,7 +211,7 @@ export function createNotes(app: Shared) {
       flush();
       const change = { before, after: profiles.all(), editedIn: profile };
       let [old, moved, lost] = ["", 0, 0];
-      stored.change((now) => {
+      const isStored = stored.change((now) => {
         const followed = follow(now, change, dates());
         old = now;
         ({ moved, lost } = followed);
@@ -219,8 +220,12 @@ export function createNotes(app: Shared) {
       const lostText = lost ? text("linksLost", { count: lost }) : undefined;
       if (moved) {
         flush();
-        toast.success(text("linksMoved", { count: moved }), {
-          description: lostText,
+        // The title stays: this undo takes back the links alone, not the edit.
+        const say = isStored ? toast.success : toast;
+        const hereOnly = isStored ? undefined : text("changedHereOnly");
+        say(text("linksMoved", { count: moved }), {
+          description:
+            [hereOnly, lostText].filter(Boolean).join(" ") || undefined,
           duration: OFFERED_FOR,
           action: undoAction(undo(old, stored.value())),
         });

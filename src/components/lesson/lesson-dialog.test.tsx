@@ -16,6 +16,7 @@ import "~/components/ui/calendar";
 import type { Lesson } from "~/lib/model/lesson";
 import type { Profile } from "~/lib/model/profile";
 import { lesson, profile, timetable } from "~/lib/model/testing";
+import { closeTabs, refuse } from "~/state/catalog.testing";
 import { renderDialogs, seenBy } from "./testing";
 
 const form = page.getByRole("dialog", {
@@ -112,6 +113,27 @@ it("a deleted class is told to its opener, too", async () => {
   await closed();
   expect(stored()).toEqual([]);
   expect(onStored).toHaveBeenCalledWith();
+});
+
+it("a deletion that the browser refuses to store is not told as done, but can be undone", async () => {
+  const MA3 = lesson("MA3");
+  const { stored } = await open(profile("Plan A", [timetable("Mine", [MA3])]), {
+    place: 0,
+    lesson: MA3,
+  });
+  onTestFinished(closeTabs);
+  refuse();
+  await button("Termin löschen").click();
+  await closed();
+  await expect
+    .element(page.getByText("Nur in diesem Tab geändert, nicht gespeichert."))
+    .toBeVisible();
+  await expect
+    .element(page.getByText("Termin aus „Mine“ gelöscht."))
+    .not.toBeInTheDocument();
+  expect(stored()).toEqual([]);
+  await page.getByRole("button", { name: "Rückgängig" }).click();
+  await expect.poll(stored).toHaveLength(1);
 });
 
 it("a refused press leads to the first field that is wrong", async () => {

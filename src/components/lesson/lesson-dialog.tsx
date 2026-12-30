@@ -84,7 +84,10 @@ export function LessonDialog(props: {
         name,
       )!,
     );
-    toast(text("classDeleted", { timetable: name }), {
+    const title = done.isStored
+      ? text("classDeleted", { timetable: name })
+      : text("changedHereOnly");
+    toast(title, {
       description: notes.lostSince(done.before.profiles),
       duration: OFFERED_FOR,
       action: undoAction(() =>
