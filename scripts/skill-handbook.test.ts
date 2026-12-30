@@ -61,7 +61,7 @@ it("a handbook's hours stay, also beside the second line of the lecturers", () =
   expect(digest).not.toContain("Max");
 });
 
-it.fails("a handbook's form of exam stays whole beside the lecturers", () => {
+it("a handbook's form of exam stays whole beside the lecturers", () => {
   const digest = digestOf(`     Musterkunde
      Leistungspunkte   5
      Dozent*in         Beispiel, Eva       Prüfung   Klausur (90 Minuten) und
