@@ -23,12 +23,7 @@ import {
   SOURCES,
 } from "~/lib/storage";
 
-import {
-  changeTogether,
-  createStored,
-  type Stored,
-  takeStored,
-} from "./stored";
+import { changeTogether, createStored, type Stored } from "./stored";
 
 /** What the device holds of the catalog and which one is asked for, with every change of it */
 export function createHeld(dates: Stored<Semester | null>) {
@@ -100,12 +95,6 @@ export function createHeld(dates: Stored<Semester | null>) {
     return areGone && semester !== null;
   }
 
-  /** Another tab has dropped the catalog: its dates that only this tab holds, as the browser refused them, go, too. */
-  function dropRefusedDates() {
-    const { dates, datesManual } = sources.latest();
-    if (dates && !datesManual) takeStored([DATES.key, SOURCES.key]);
-  }
-
   /** Where the browser has refused the user's own the catalog's still lie, and would be back at the next start. */
   function dropDatesBelow(semester: Semester | null, noted: Sources) {
     const { datesManual } = SOURCES.read(readText(SOURCES.key));
@@ -136,7 +125,6 @@ export function createHeld(dates: Stored<Semester | null>) {
     keepFiles,
     keepDates,
     keepDatesOf,
-    dropRefusedDates,
 
     /**
      * Takes away what the old setting has brought, if it does not fit any more. `hasRemovedDates`: the user
