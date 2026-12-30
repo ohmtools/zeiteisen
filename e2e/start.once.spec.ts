@@ -11,7 +11,7 @@ import {
   type Stored,
 } from "./data";
 import { refuse } from "./data-tools";
-import { breakApp, Site } from "./start";
+import { breakApp, NO_ANSWER, Site } from "./start";
 
 test.use(WITHOUT_MOTION);
 
@@ -864,6 +864,42 @@ test("what was off, partly on and in which week is there again after a reload", 
   await page.reload();
   await expect(app.block("PHY SU")).toBeVisible();
   await expect(app.block("MA3 SU")).toHaveCount(0);
+});
+
+test.describe("on a network that loses a file", () => {
+  test.use({ expectedErrors: NO_ANSWER });
+
+  test.fail(
+    "the app gets its look once the style sheet can be had, without a reload by hand",
+    async ({ app, page, baseURL }) => {
+      await using site = await Site.start(baseURL!);
+      await site.remember(page.context(), PLAN);
+      site.isCutOff = (path) => path.endsWith(".css");
+      await page.goto(site.url);
+      await expect(app.block("SEM")).toBeVisible();
+      await expect(app.grid).toHaveCSS("display", "block");
+      site.isCutOff = () => false;
+      await expect(app.grid).toHaveCSS("display", "flex", { timeout: 10_000 });
+    },
+  );
+
+  test("a font that does not come changes nothing: the app starts, once, and says nothing", async ({
+    app,
+    page,
+    baseURL,
+  }) => {
+    await using site = await Site.start(baseURL!);
+    await site.remember(page.context(), PLAN);
+    site.isCutOff = (path) => path.endsWith(".woff2");
+    await page.goto(site.url);
+    await expect(
+      app.button("Plan A: Profil wechseln und exportieren"),
+    ).toBeEnabled();
+    await page.waitForLoadState("networkidle");
+    await expect(app.block("PHY SU")).toBeVisible();
+    await expect(app.toasts.getByRole("listitem")).toHaveCount(0);
+    expect(site.requests.filter((path) => path === "/")).toHaveLength(1);
+  });
 });
 
 test.describe("a browser without JavaScript", () => {
