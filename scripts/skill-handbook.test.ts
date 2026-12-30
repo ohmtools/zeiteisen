@@ -86,3 +86,22 @@ it("more lecturers and literature of a handbook go, also below their first line"
   expect(digest).toContain("Lehrform");
   expect(digest).not.toMatch(/Eva|Max|Band/);
 });
+
+it("a handbook's codes at the top of each page stay, its running header and page numbers go", () => {
+  const pages = (top: (page: number) => string) =>
+    digestOf(
+      ...[1, 2, 3, 4].map(
+        (page) => `${top(page)}
+Lehrform        SU
+Inhalt          Muster und Beispiele
+Modulhandbuch Musterkunde    Seite ${page} von 4
+`,
+      ),
+    );
+  const codes = pages((page) => `Modulkürzel: MOD${page}`);
+  expect(codes).toMatch(/MOD1[^]*MOD2[^]*MOD3[^]*MOD4/);
+  expect(codes).not.toContain("Seite");
+  expect(
+    pages((page) => `Fakultät für Beispiele, Stand 2026    ${page}/4`),
+  ).not.toContain("Fakultät");
+});

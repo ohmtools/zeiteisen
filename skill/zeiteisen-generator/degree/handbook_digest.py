@@ -56,7 +56,8 @@ TOC_LINE = re.compile(r"^(.*?\S)\s*\.{4,}\s*(\d+)\s*$")
 
 
 def norm(line):
-    return re.sub(r"\d+", "#", " ".join(line.split()))
+    """A line without its numbers, but with those in a code, which can be all that tells a module: "MOD1"."""
+    return " ".join(w if re.search(r"[^\W\d_]", w) else re.sub(r"\d+", "#", w) for w in line.split())
 
 
 def edge_lines(page):
