@@ -3,7 +3,8 @@ import { createMediaQuery } from "@solid-primitives/media";
 import { type ComponentProps, Dynamic, type JSX } from "@solidjs/web";
 import { createEffect, flush, omit } from "solid-js";
 
-import { callOff, hideMissed } from "~/components/late-popup";
+import { callOff } from "~/components/call-off";
+import { hideMissed } from "~/components/late-popup";
 import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import { Button } from "~/components/ui/button";
 import { BOTTOM_BAR } from "~/lib/ohmtools/bottom-bar";

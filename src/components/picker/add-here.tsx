@@ -2,7 +2,8 @@ import { FilePlus, Sparkles, Upload } from "@lucide/solid";
 import { Dynamic } from "@solidjs/web";
 import { createMemo, createSignal, flush, For, Show } from "solid-js";
 
-import { callOff, hideMissed } from "~/components/late-popup";
+import { callOff } from "~/components/call-off";
+import { hideMissed } from "~/components/late-popup";
 import { Button } from "~/components/ui/button";
 import { readTimetable } from "~/lib/files/own-files";
 import { messageOfRefusal } from "~/lib/files/reading";
