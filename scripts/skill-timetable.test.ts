@@ -219,22 +219,19 @@ print(json.dumps([*(parse.texts_in(box, lines) for box in boxes), len(asked) > 0
   return { first, second, isAsked };
 }
 
-it.fails(
-  "a name that runs over the one in the next box is not mixed with it without a word",
-  () => {
-    // As pdftotext gives "Muster-Beispielmann Anna Maria" and "Beispiel Erika"
-    const { second, isAsked } = readBoxes(
-      [[5, 115, "Muster-Beispielmann"]],
-      [[103, 146, "Beispiel"]],
-      [
-        [118, 147, "Anna"],
-        [149, 177, "Erika"],
-      ],
-      [[150, 181, "Maria"]],
-    );
-    expect(isAsked || second.join(" ") === "Beispiel Erika").toBe(true);
-  },
-);
+it("a name that runs over the one in the next box is not mixed with it without a word", () => {
+  // As pdftotext gives "Muster-Beispielmann Anna Maria" and "Beispiel Erika"
+  const { second, isAsked } = readBoxes(
+    [[5, 115, "Muster-Beispielmann"]],
+    [[103, 146, "Beispiel"]],
+    [
+      [118, 147, "Anna"],
+      [149, 177, "Erika"],
+    ],
+    [[150, 181, "Maria"]],
+  );
+  expect(isAsked || second.join(" ") === "Beispiel Erika").toBe(true);
+});
 
 it("names side by side in two boxes are told apart without a question", () => {
   expect(
