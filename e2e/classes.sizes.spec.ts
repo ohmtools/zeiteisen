@@ -55,56 +55,6 @@ for (const [from, to] of [
       await editor.expectPicked("Wiederholung", REPEATS.G1);
     });
 
-    test("keeps the field in sight before anything more is typed", async ({
-      app,
-      editor,
-      page,
-    }) => {
-      await app.open({ profiles: [profile("Plan A", [BEI3])] });
-      await editor.add();
-      const note = editor.field("Notiz");
-      await note.click();
-      await page.setViewportSize(to);
-      await expect.poll(() => isInSight(note)).toBe(true);
-      await twoFrames(page);
-      await expect(note).toBeInViewport({ ratio: 1 });
-      await expect(note).toBeFocused();
-    });
-
-    test("keeps the place it was scrolled to", async ({
-      app,
-      editor,
-      page,
-    }) => {
-      await app.open({ profiles: [DATES] });
-      if (from === UPRIGHT)
-        await page.getByRole("tab", { name: /^Mi/ }).click();
-      await editor.edit(app.block("SEM"));
-      // WebKit tells of it a while later, and nobody turns a device that fast.
-      await editor.field("Notiz").evaluate(
-        (one) =>
-          new Promise((told) => {
-            document.addEventListener("scroll", told, {
-              capture: true,
-              once: true,
-            });
-            one.scrollIntoView();
-          }),
-      );
-      await twoFrames(page);
-      const fields = editor.form.locator("input:not([type=checkbox])");
-      const middle = await fields.evaluateAll((all) => {
-        const away = all.map((one) => {
-          const { top, bottom } = one.getBoundingClientRect();
-          return Math.abs((top + bottom) / 2 - innerHeight / 2);
-        });
-        return away.indexOf(Math.min(...away));
-      });
-      expect(middle).toBeGreaterThan(1);
-      await page.setViewportSize(to);
-      await expect.poll(() => isInSight(fields.nth(middle))).toBe(true);
-    });
-
     test("puts the focus into no field", async ({ app, editor, page }) => {
       await app.open({ profiles: [profile("Plan A", [BEI3])] });
       await editor.add();
