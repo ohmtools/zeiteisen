@@ -1,12 +1,5 @@
-import { makeEventListener } from "@solid-primitives/event-listener";
 import { createMediaQuery } from "@solid-primitives/media";
-import {
-  createContext,
-  createMemo,
-  createSignal,
-  flush,
-  useContext,
-} from "solid-js";
+import { createContext, createMemo, createSignal, useContext } from "solid-js";
 
 import type { Meeting } from "~/lib/grid/grid";
 import type { Block } from "~/lib/grid/lanes";
@@ -27,9 +20,6 @@ interface Size {
   rem: number;
 }
 
-/** In px, of a day on A4 upright */
-const PAPER = 100;
-
 const remNow = () =>
   parseFloat(getComputedStyle(document.documentElement).fontSize);
 
@@ -45,16 +35,8 @@ export const ringName = ({ name }: Pick<Lesson, "name">) => composed(name);
 export function createGrid() {
   const { plan, open } = useApp();
   const step = createStep();
-  const isShortWindow = createMediaQuery(QUERIES.short);
-  /** Set before the browser counts the sheets. Nothing depends on the window then: no observer speaks for a sheet. */
-  const [isPaper, setIsPaper] = createSignal(false);
-  for (const event of ["beforeprint", "afterprint"] as const)
-    makeEventListener(window, event, () => {
-      setIsPaper(event === "beforeprint");
-      flush();
-    });
-  const isShort = createMemo(() => !isPaper() && isShortWindow());
-  const isOneDay = createMemo(() => !isPaper() && step() === "narrow");
+  const isShort = createMediaQuery(QUERIES.short);
+  const isOneDay = createMemo(() => step() === "narrow");
   const columns = createMemo<readonly Column[]>(() =>
     isOneDay() ? [plan.column()] : COLUMNS,
   );
@@ -71,7 +53,6 @@ export function createGrid() {
   const size = createMemo<Size | undefined>(() => {
     const measured = track();
     if (!measured) return;
-    if (isPaper()) return { column: PAPER, hour: leastHour(), rem: rem() };
     return {
       // Less the line at its left
       column: measured.width / columns().length - 1,
@@ -113,7 +94,6 @@ export function createGrid() {
   }
 
   return {
-    isPaper,
     isShort,
     isOneDay,
     columns,

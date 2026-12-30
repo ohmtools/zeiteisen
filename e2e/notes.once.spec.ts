@@ -132,23 +132,6 @@ test("reading changes nothing in the storage, a task only its own box", async ({
   await notes.isRead();
 });
 
-test("long notes beside the timetable add no empty sheets to it on paper", async ({
-  notes,
-  page,
-}) => {
-  const sheets = async () => {
-    const file = await page.pdf({ format: "A4" });
-    return file.toString("latin1").match(/\/Type\s*\/Page\b/g)?.length;
-  };
-  await notes.open("kurz");
-  expect(await sheets()).toBe(1);
-  await notes.open(
-    Array.from({ length: 200 }, (_, i) => `Zeile ${i}`).join("\n"),
-  );
-  await expect(notes.text.getByText("Zeile 199")).toBeAttached();
-  expect(await sheets()).toBe(1);
-});
-
 test("notes in the storage that are no text count as none", async ({
   notes,
 }) => {

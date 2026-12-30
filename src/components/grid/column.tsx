@@ -103,7 +103,7 @@ function NowLine() {
     <Show when={share() !== null}>
       <div
         aria-hidden="true"
-        class={[HOURS, "pointer-events-none inset-x-0 z-10 print:hidden"]}
+        class={[HOURS, "pointer-events-none inset-x-0 z-10"]}
       >
         <div
           style={{ top: `${share()! * 100}%` }}

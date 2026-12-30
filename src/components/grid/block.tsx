@@ -153,28 +153,17 @@ function OneClass(props: {
   isMarked: boolean;
 }) {
   const { plan } = useApp();
-  const { isPaper, isShort } = useGrid();
+  const { isShort } = useGrid();
   const lesson = () => props.meeting.lesson;
   const isOther = () => props.meeting.column === "other";
   const aside = createMemo(() => asideOf(lesson(), plan.view()));
   const linesOfOther = () => linesUnderOther(props.meeting, sayTime);
-  /** On a sheet the block itself says how many lines its name has: all but one. */
-  const fits = () => isPaper() && !isOther();
   return (
     <>
-      <Line
-        isMarked={props.isMarked}
-        class={
-          fits()
-            ? "max-h-[max(1rem,round(down,100%-1rem+0.5px,1rem))] overflow-y-clip"
-            : undefined
-        }
-      >
+      <Line isMarked={props.isMarked}>
         <span
           // Without any number a word that is too wide would end without its "…".
-          style={{
-            "-webkit-line-clamp": isOther() || fits() ? 99 : props.lines - 1,
-          }}
+          style={{ "-webkit-line-clamp": isOther() ? 99 : props.lines - 1 }}
           class={`line-clamp-1 font-semibold text-ellipsis wrap-normal text-foreground ${IN_LINE}`}
         >
           {lesson().name}
