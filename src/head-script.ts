@@ -12,6 +12,9 @@ return next&&new Promise((go)=>{next.onstatechange=()=>next.state=="activated"&&
 };
 const loadAnew=async()=>{await letIn();location.reload()}`;
 
+/** Without its style sheet the app starts, but cannot be used. A link asks only once: a new one has to. */
+const STYLES = `addEventListener("error",({target})=>target.rel=="stylesheet"&&setTimeout(()=>target.replaceWith(target.cloneNode()),2000),true)`;
+
 /** Where the app's own script does not come or breaks, only the page itself can say so. */
 const BROKEN = `addEventListener("error",({target})=>target.rel||addEventListener("load",()=>{
 if(document.querySelector("main"))return;
@@ -28,4 +31,6 @@ letIn()
 const TEMPORAL = `globalThis.Temporal||document.write('<script defer src="'+document.currentScript.dataset.temporal+'"><\\/script>')`;
 
 /** Stands in the page itself. `static-web-server.toml` allows exactly these signs by their hash. */
-export const HEAD_SCRIPT = [COLOURS, LOAD_ANEW, BROKEN, TEMPORAL].join(";\n");
+export const HEAD_SCRIPT = [COLOURS, LOAD_ANEW, STYLES, BROKEN, TEMPORAL].join(
+  ";\n",
+);
