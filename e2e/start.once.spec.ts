@@ -853,6 +853,34 @@ test.describe("with a timetable on an iPhone", () => {
   });
 });
 
+for (const [way, callOff] of [
+  ["Escape", (app: App) => app.page.keyboard.press("Escape")],
+  ["a press elsewhere", (app: App) => app.grid.getByText("08").first().click()],
+] as const)
+  test.fail(
+    `a class called off with ${way} before the rest of the app is there does not open later`,
+    async ({ app, page, baseURL }) => {
+      await using site = await Site.start(baseURL!);
+      const html = await (await fetch(site.url)).text();
+      site.hold((path) => path.startsWith("/assets/") && !html.includes(path));
+      await site.remember(page.context(), PLAN);
+      await page.goto(site.url, { waitUntil: "commit" });
+      await app.block("PHY SU").click();
+      await callOff(app);
+      site.release();
+      await expect(
+        app.button("Plan A: Profil wechseln und exportieren"),
+      ).toBeEnabled();
+      const opens = app.dialog.waitFor({ timeout: 2000 });
+      expect(
+        await opens.then(
+          () => "the class opens",
+          () => "nothing opens",
+        ),
+      ).toBe("nothing opens");
+    },
+  );
+
 test("what was off, partly on and in which week is there again after a reload", async ({
   app,
   page,
