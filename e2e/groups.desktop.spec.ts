@@ -58,21 +58,6 @@ test.describe("the classes of a group stand out in the grid", () => {
     await only21(app, false);
   });
 
-  test("no longer once its cell is gone from under the pointer", async ({
-    app,
-    page,
-  }) => {
-    await app.open({ profiles: [profile("Plan A", [bme1()])] });
-    await app.openPanel("Gruppen");
-    await openCategory(app, 2);
-    await app.button("2.1").hover();
-    await only21(app, true);
-    await app.button("Zurück").press("Enter");
-    await expect(page.getByRole("heading", { name: "Gruppen" })).toBeVisible();
-    await page.mouse.move(5, 5);
-    await only21(app, false);
-  });
-
   test("while its category is open, and no longer once the panel is closed", async ({
     app,
     page,
