@@ -1,5 +1,12 @@
 import { Dynamic } from "@solidjs/web";
-import { createEffect, Errored, onSettled, Show, untrack } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  Errored,
+  onSettled,
+  Show,
+  untrack,
+} from "solid-js";
 
 import { Bar } from "~/components/grid/bar";
 import { Grid } from "~/components/grid/grid";
@@ -25,7 +32,7 @@ import { RETIRED_KEY } from "~/lib/storage-first";
 import header from "~/lib/texts/header.json";
 import { AppContext, createApp } from "~/state/app";
 import { language, textsOf } from "~/state/language";
-import { GRACE, missed, sayMissed } from "~/state/missed";
+import { GRACE, missed, PATIENCE, sayMissed } from "~/state/missed";
 
 import "./App.css";
 
@@ -62,16 +69,32 @@ function Frame() {
   const { isFirstVisit } = app;
   const step = createStep();
   const isLinkRead = followLinks(app);
+  /** Before `Later` is there it is the one thing that is missing. */
+  const takeBack = () => {
+    if (!linkIn(untrack(app.open.popup))) app.open.hide();
+    app.open.settings.hide();
+    // On a wide screen a panel only fills the room that it already has.
+    if (untrack(step) !== "wide") app.open.panels.hideAll();
+  };
+  const isAsking = createMemo(() => {
+    const popup = app.open.popup();
+    const isPopup = popup !== undefined && !linkIn(popup);
+    const isPanel = step() !== "wide" && app.open.panels.open().length > 0;
+    return !app.later() && (isPopup || isPanel || app.open.settings.open());
+  });
+  createEffect(isAsking, (isAsking) => {
+    if (!isAsking) return;
+    const waiting = setTimeout(() => {
+      takeBack();
+      sayMissed(0);
+    }, PATIENCE);
+    return () => clearTimeout(waiting);
+  });
   createEffect(missed, (miss) => {
     // Of the first load a press may ask for anything as long as nothing else is there. The popups speak for themselves.
     if (miss?.isPressed && (miss.isNew || !untrack(app.later))) {
       setTimeout(() => {
-        // Before `Later` is there it is the one thing that is missing.
-        if (untrack(app.later)) return;
-        if (!linkIn(untrack(app.open.popup))) app.open.hide();
-        app.open.settings.hide();
-        // On a wide screen a panel only fills the room that it already has.
-        if (untrack(step) !== "wide") app.open.panels.hideAll();
+        if (!untrack(app.later)) takeBack();
       }, GRACE);
       sayMissed();
     }

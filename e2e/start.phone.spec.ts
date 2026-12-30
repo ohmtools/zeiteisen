@@ -1,5 +1,6 @@
 import { expect, test } from "./app";
 import { BEI3, profile } from "./data";
+import { Site } from "./start";
 
 test.use({ contextOptions: { reducedMotion: "no-preference" } });
 
@@ -38,4 +39,28 @@ test("the app opens on the day, not on the panel that was open last", async ({
   await page.reload();
   await expect(app.block("PHY SU")).toBeInViewport({ ratio: 1 });
   await expect(app.button("Gruppen")).toHaveAttribute("aria-pressed", "false");
+});
+
+test("a panel whose code the server holds back does not open long after the press either", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  await using site = await Site.start(baseURL!);
+  const html = await (await fetch(site.url)).text();
+  site.hold((path) => path.startsWith("/assets/") && !html.includes(path));
+  await site.remember(page.context(), {
+    profiles: [profile("Plan A", [BEI3])],
+  });
+  await page.goto(site.url, { waitUntil: "commit" });
+  await app.press(app.button("Notizen"));
+  await expect(app.button("Notizen")).toHaveAttribute("aria-pressed", "true");
+  // Longer than a popup is waited for
+  await expect(app.button("Notizen")).toHaveAttribute("aria-pressed", "false", {
+    timeout: 25_000,
+  });
+  site.release();
+  await expect(page.getByRole("region", { name: "Meldungen" })).toBeAttached();
+  await expect(app.notes).toHaveCount(0);
 });
