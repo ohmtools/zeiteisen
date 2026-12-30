@@ -186,7 +186,10 @@ function OneClass(props: {
             <span class="min-h-0 flex-1 self-stretch [container-type:size]">
               <span class="hidden h-4 flex-wrap justify-center gap-x-1.5 overflow-y-clip [@container(height>=0.97rem)]:flex [@container(height>=1.97rem)]:h-auto [@container(height>=1.97rem)]:flex-col [@container(height>=1.97rem)]:flex-nowrap [@container(height>=1.97rem)]:items-center">
                 <Room room={props.meeting.room} />
-                <AsideText aside={aside()} />
+                <AsideText
+                  aside={aside()}
+                  isBesideRoom={!!props.meeting.room}
+                />
               </span>
             </span>
           }
@@ -230,7 +233,7 @@ const Room = (props: { room: string; wraps?: boolean }) => (
   </Show>
 );
 
-const AsideText = (props: { aside: Aside | null }) => (
+const AsideText = (props: { aside: Aside | null; isBesideRoom?: boolean }) => (
   <Show when={props.aside}>
     {(aside) => (
       <span
@@ -243,20 +246,24 @@ const AsideText = (props: { aside: Aside | null }) => (
         ]}
       >
         <span
-          class={
+          class={[
             aside().isWarning
               ? "[@container(width<5.5rem)]:hidden"
-              : "[@container(width<4.75rem)]:hidden"
-          }
+              : "[@container(width<4.75rem)]:hidden",
+            props.isBesideRoom &&
+              "[@container(height<1.97rem)_and_(width<8rem)]:hidden",
+          ]}
         >
           {aside().long}
         </span>
         <span
-          class={
+          class={[
             aside().isWarning
               ? "hidden [@container(width<5.5rem)]:inline"
-              : "hidden [@container(width<4.75rem)]:inline"
-          }
+              : "hidden [@container(width<4.75rem)]:inline",
+            props.isBesideRoom &&
+              "[@container(height<1.97rem)_and_(width<8rem)]:inline",
+          ]}
         >
           {aside().short}
         </span>
