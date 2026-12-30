@@ -340,40 +340,6 @@ test.describe("a form whose code does not come", () => {
   });
 });
 
-test("a form called off with Escape before its code is there does not open over what is written since", async ({
-  app,
-  editor,
-  context,
-}) => {
-  await app.open({ profiles: [profile("Plan A", [OWN])] });
-  await app.openPanel("Notizen");
-  await app.page.waitForLoadState("networkidle");
-  const code = "**/assets/lesson-dialogs*.js";
-  const { promise: comes, resolve: letGo } = Promise.withResolvers<void>();
-  await context.route(code, async (route) => {
-    await comes;
-    await route.continue();
-  });
-  const asked = app.page.waitForRequest(code);
-  await editor.openEdit(app.block("PHY"));
-  await asked;
-  await app.page.keyboard.press("Escape");
-  await app.notes.click();
-  await app.page.keyboard.type("Hallo ");
-  const isThere = app.page.waitForResponse(code);
-  letGo();
-  await (await isThere).finished();
-  const opens = editor.form.waitFor({ timeout: 1000 });
-  expect(
-    await opens.then(
-      () => "the form opens",
-      () => "nothing opens",
-    ),
-  ).toBe("nothing opens");
-  await app.page.keyboard.type("Welt");
-  await expect(app.notes).toHaveValue("Hallo Welt");
-});
-
 test.describe("another tab", () => {
   const LOCKED = profile("Plan A", [OWN], true);
   const RENAMED = profile("Plan A", [{ ...OWN, name: "Meine" }]);

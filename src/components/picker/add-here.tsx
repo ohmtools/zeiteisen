@@ -2,7 +2,7 @@ import { FilePlus, Sparkles, Upload } from "@lucide/solid";
 import { Dynamic } from "@solidjs/web";
 import { createMemo, createSignal, flush, For, Show } from "solid-js";
 
-import { callOff, hideMissed } from "~/components/late-popup";
+import { hideMissed } from "~/components/late-popup";
 import { Button } from "~/components/ui/button";
 import { readTimetable } from "~/lib/files/own-files";
 import { messageOfRefusal } from "~/lib/files/reading";
@@ -28,9 +28,7 @@ export function AddHere(props: {
   /** Over the picker, which keeps what was typed and picked. */
   const [isSkillOpen, setSkillOpen] = createSignal(false);
   const closeSkill = () => void setSkillOpen(false);
-  const isMissing = () => isSkillOpen() && !skill();
-  hideMissed(isMissing, closeSkill);
-  callOff(isMissing, closeSkill);
+  hideMissed(() => isSkillOpen() && !skill(), closeSkill);
   let reasons: HTMLDivElement | undefined;
   let count = 0;
   const nextId = () => `added ${count++}`;
