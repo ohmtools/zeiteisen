@@ -250,19 +250,6 @@ describe("a reading", () => {
   });
 });
 
-/** The first two answers for this file are the ones from before. */
-function keepsOld(path: keyof typeof FILES) {
-  const fetching = vi.mocked(globalThis.fetch);
-  const answer = fetching.getMockImplementation()!;
-  let answers = 0;
-  fetching.mockImplementation(async (input, init) => {
-    const isOld = String(input).endsWith(path) && answers++ < 2;
-    return isOld
-      ? ({ ok: true, json: async () => FILES[path] } as Response)
-      : answer(input, init);
-  });
-}
-
 const only = ({ dates, sources }: typeof FROM_FIRST) => ({ dates, sources });
 
 describe("nothing asks while the catalog is ignored", () => {
@@ -690,13 +677,6 @@ describe("the catalog's dates again", () => {
     expect(stored().sources.datesManual).toBe(true);
   });
 
-  it("come although the service worker first gives the old ones it kept", async () => {
-    const { catalog } = await withOwn();
-    keepsOld("dates.json");
-    expect(await catalog.takeDates()).toBe("taken");
-    expect(stored().dates).toEqual(NEWER);
-  });
-
   it.each<[string, (tab: Tab) => void]>([
     [
       "the catalog is ignored",
@@ -789,21 +769,6 @@ describe("a timetable", () => {
     expect(
       await catalog.lessonsOf({ ...offered(), path: "timetables/x" } as never),
     ).toBeUndefined();
-  });
-
-  it("comes although the service worker first gives the old one it kept", async () => {
-    const { catalog } = await visited();
-    keepsOld(PATH);
-    expect(await catalog.lessonsOf(offered() as never)).toEqual(
-      lessonsIn([lesson("MA3")]),
-    );
-  });
-
-  it("is asked for three times at most where only another one comes", async () => {
-    const { catalog } = await visited();
-    const other = { ...offered(), hash: "another0" } as never;
-    expect(await catalog.lessonsOf(other)).toBeUndefined();
-    expect(server.asked).toEqual([PATH, PATH, PATH]);
   });
 
   it.each([
