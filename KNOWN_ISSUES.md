@@ -45,6 +45,9 @@ What comes from the shared components stands in the
 
 ## Several tabs, full storage
 
+- That the browser refuses to store is said once, in red, with the first change
+  it refuses. An import or a deletion is told as done all the same, and so are
+  the changes after it. (`c018811`)
 - Two tabs that add the same timetable at once give the profile two of it.
   (`1dd66a3`)
 - A change that the full storage refused stays in its tab, and is stored once
