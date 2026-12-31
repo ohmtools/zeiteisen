@@ -31,10 +31,12 @@ const attempt = async <T>(work: () => Promise<T>): Promise<T | undefined> => {
 };
 
 const SERVER_PATIENCE = 5000;
-/** Being online says nothing: a Wi-Fi may lead nowhere. The worker does not answer a `HEAD`. */
+/**
+ * Being online says nothing: a Wi-Fi may lead nowhere. Asked for as the browser itself asks for it, since a
+ * server may refuse a `HEAD`; the worker does not answer for its own file.
+ */
 export const isServerThere = (home: string): Promise<boolean> =>
-  fetch(home, {
-    method: "HEAD",
+  fetch(`${home}sw.js`, {
     cache: "no-store",
     signal: AbortSignal.timeout(SERVER_PATIENCE),
   }).then(

@@ -104,7 +104,8 @@ const unregister = vi.fn(async () => true);
 /** Of another app below the same address */
 const unregisterOther = vi.fn(async () => true);
 const reload = vi.fn();
-const server = vi.fn<() => Promise<{ ok: boolean }>>();
+const server =
+  vi.fn<(address: string, how: RequestInit) => Promise<{ ok: boolean }>>();
 const body = { inert: false };
 let state: typeof import("./backup");
 let device: typeof import("~/lib/device");
@@ -353,6 +354,14 @@ describe("deleting", () => {
       expect(body.inert).toBe(false);
     },
   );
+
+  it("takes the app's files also where the server refuses a HEAD", async () => {
+    server.mockImplementation(async (_, { method = "GET" }) => ({
+      ok: method === "GET",
+    }));
+    expect(await remove("appFiles")).toBe("done");
+    expect(unregister).toHaveBeenCalledOnce();
+  });
 
   it("lets nothing be used from the press on, and tries again where the page does not come", async () => {
     vi.useFakeTimers();

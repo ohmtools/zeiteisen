@@ -273,9 +273,7 @@ test.describe("the offline app files", () => {
       };
       setInterval(look, 20);
     });
-    // The first time it is asked only whether it is there.
-    let asked = 0;
-    site.hold((path) => path === "/" && ++asked > 1);
+    site.hold((path) => path === "/");
     const pause = (ms: number) => new Promise((over) => setTimeout(over, ms));
     // `click` would wait for the new page.
     await app.button("Löschen", dialog(app)).focus();
@@ -323,9 +321,7 @@ test.describe("the offline app files", () => {
       };
       setInterval(look, 20);
     });
-    // The first time it is asked only whether it is there.
-    let asked = 0;
-    site.hold((path) => path === "/" && ++asked > 1);
+    site.hold((path) => path === "/");
     await app.button("Löschen", dialog(app)).focus();
     await page.keyboard.press("Enter");
     await new Promise((over) => setTimeout(over, 2500));
