@@ -157,6 +157,7 @@ export function OwnDegreeProgramsDialog(
       title={text("ownDegreePrograms")}
       description={text("ownDegreeProgramsText")}
       onCancel={open.hide}
+      class="compact:auto-rows-auto"
       footer={
         <>
           <Button
