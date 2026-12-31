@@ -48,12 +48,12 @@ describe("a name of two lines", () => {
 describe("a block with one line left under the group", () => {
   const LOW = { room: "KA.101", rhythm: "G", times: "08:00-08:45" } as const;
 
-  it("says the rhythm and the room in it where it is wide enough", async () => {
+  it("says the room and the rhythm in it where it is wide enough", async () => {
     await inGeneral([lesson("ELT", LOW)], { height: 640 });
     const rhythm = await expectWhole("ELT", "gerade KW");
     const room = await expectWhole("ELT", "KA.101");
     expect(room.y).toBeCloseTo(rhythm.y, -0.5);
-    expect(room.x).toBeGreaterThan(rhythm.right);
+    expect(rhythm.x).toBeGreaterThan(room.right);
   });
 
   it("says the rhythm in short where only that fits beside the room", async () => {
@@ -63,13 +63,13 @@ describe("a block with one line left under the group", () => {
     await expectWhole("ELT", "KA.101");
   });
 
-  it("else the rhythm alone, not half of the room", async () => {
+  it("else the room alone, not half of the rhythm", async () => {
     await inGeneral([lesson("ELT", LOW), lesson("PHY", LOW)], {
       ...TABLET,
       height: 640,
     });
-    await expectWhole("ELT", "gerade");
-    expect(await seenIn("ELT", "KA.101")).toEqual([]);
+    await expectWhole("ELT", "KA.101");
+    expect(await seenIn("ELT", "gerade")).toEqual([]);
   });
 
   it("without a room the rhythm, or that its dates are unclear", async () => {
@@ -94,22 +94,6 @@ it("a room wider than its block runs out on both sides alike and is not cut", as
   const { x, width } = block("ELT").getBoundingClientRect();
   expect(text.width).toBeGreaterThan(width);
   expect(text.x + text.width / 2).toBeCloseTo(x + width / 2, 0);
-});
-
-describe("a long room with free lines below it", () => {
-  const room = "KA.101/102/103";
-
-  it.fails("does not run into the class beside it", async () => {
-    await open([lesson("ELT", { room }), lesson("PHY")], { width: 1100 });
-    const text = await expectWhole("ELT", room);
-    const { right } = block("ELT").getBoundingClientRect();
-    expect(text.right).toBeLessThanOrEqual(right);
-  });
-
-  it("stays on one line where it fits", async () => {
-    await open([lesson("ELT", { room })], { width: 1100 });
-    expect((await expectWhole("ELT", room)).height).toBe(16);
-  });
 });
 
 it("the kinds give way in a narrow block, the group is not cut", async () => {

@@ -239,10 +239,11 @@ const AsideText = (props: { aside: Aside | null; isBesideRoom?: boolean }) => (
       <span
         aria-hidden="true"
         class={[
-          "order-first shrink-0 whitespace-nowrap",
+          "shrink-0 whitespace-nowrap",
+          // On one line the first stays, and what has no room beside it goes.
           aside().isWarning
-            ? "text-[color-mix(in_oklab,var(--warning)_85%,var(--foreground))] dark:text-warning"
-            : "text-muted-foreground [@container(height>=1.97rem)]:order-none",
+            ? "order-first text-[color-mix(in_oklab,var(--warning)_85%,var(--foreground))] dark:text-warning"
+            : "text-muted-foreground",
         ]}
       >
         <span
