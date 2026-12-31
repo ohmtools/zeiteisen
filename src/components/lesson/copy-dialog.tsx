@@ -88,14 +88,14 @@ export function CopyDialog(props: PopupProps<"copy">) {
       title={text("copyTitle")}
       description={text("copyText", { subject: labelOf(lesson) })}
       onCancel={open.hide}
-      class="wrap-anywhere"
+      class="wrap-anywhere compact:auto-rows-auto"
       footer={
         <Button variant="outline" onClick={open.hide}>
           {text("cancel")}
         </Button>
       }
     >
-      <div class="-m-1 flex max-h-80 min-h-24 flex-col gap-1 overflow-y-auto p-1">
+      <div class="-m-1 flex max-h-80 min-h-24 shrink flex-col gap-1 overflow-y-auto p-1">
         <For each={timetables()} keyed={({ name }) => name}>
           {(timetable) => {
             const isOfCatalog = () => timetable().origin.kind === "catalog";

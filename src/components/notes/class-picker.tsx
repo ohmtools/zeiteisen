@@ -96,7 +96,7 @@ export function ClassPicker(props: { writer: Writer }) {
   return (
     <div
       ref={(element) => (content = element)}
-      class="group/picker flex min-h-0 flex-col gap-3 short:gap-2"
+      class="group/picker flex min-h-0 shrink flex-col gap-3 short:gap-2"
     >
       <Show
         when={opened()?.offer}

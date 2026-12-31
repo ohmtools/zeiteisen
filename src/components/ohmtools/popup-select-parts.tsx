@@ -10,7 +10,7 @@ import {
 } from "~/components/ui/select";
 import { lastInput } from "~/lib/ohmtools/last-used";
 import type { Opening } from "~/lib/ohmtools/opening";
-import { scrollToMiddle } from "./popup-focus";
+import { PICKED, scrollToMiddle } from "./popup-focus";
 import { DrawerTitle, LIST, PopupFrame, PopupPlace } from "./popup-frame";
 import { createPopup } from "./popup-root";
 import type { SelectOption, SelectProps } from "./popup-select";
@@ -53,12 +53,8 @@ export function List(
           {...popup.content}
           align="start"
           sideOffset={4}
-          // A finger needs no entry to go on from, and it would look picked.
-          initialFocus={
-            props.value === undefined && lastInput() === "touch"
-              ? "content"
-              : undefined
-          }
+          // After a touch UI SDK gives it to no entry. The list gets it if none is picked: the first would look so.
+          initialFocus={lastInput() === "touch" ? PICKED : undefined}
           onFocusIn={scrollOnce}
           class="compact:min-w-[max(9rem,var(--anchor-width))]"
         >
