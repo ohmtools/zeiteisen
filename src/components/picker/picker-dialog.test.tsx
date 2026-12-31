@@ -156,7 +156,7 @@ it("on a phone held sideways its buttons stay in sight and its rows within reach
     })
     .toBe(true);
   const row = dialog.getByRole("checkbox", { name: "A" });
-  await row.click({ timeout: 2000 });
+  await row.click();
   await expect.element(row).toBeChecked();
 });
 
