@@ -19,6 +19,11 @@ What comes from the shared components stands in the
   same in the groups, though their end or later dates differ. (`dcaa12e`)
 - The classes of a group stand out a moment longer if the keyboard closes its
   category while the mouse rests on it. (`e5fc0d1`)
+- A room of more than about ten characters, such as "KA.101/102/103", runs into
+  the class beside it where two share a day's width. The details name it whole.
+  (`547857e`)
+- Where a class has unclear dates and its block one line left, the warning takes
+  the place of the room. (`800e181`)
 
 ## Class form
 
