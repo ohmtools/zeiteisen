@@ -6,12 +6,13 @@ import {
   BEI3,
   CATALOG,
   profile,
+  storedEntries,
   SUBJECTS,
   timetable,
   type Stored,
 } from "./data";
 import { refuse } from "./data-tools";
-import { breakApp, Site } from "./start";
+import { breakApp, isKept, NO_ANSWER, Site } from "./start";
 
 test.use(WITHOUT_MOTION);
 
@@ -853,6 +854,35 @@ test.describe("with a timetable on an iPhone", () => {
   });
 });
 
+for (const [way, callOff] of [
+  ["Escape", (app: App) => app.page.keyboard.press("Escape")],
+  ["a press elsewhere", (app: App) => app.grid.getByText("08").first().click()],
+] as const)
+  test(`a class called off with ${way} before the rest of the app is there does not open later`, async ({
+    app,
+    page,
+    baseURL,
+  }) => {
+    await using site = await Site.start(baseURL!);
+    const html = await (await fetch(site.url)).text();
+    site.hold((path) => path.startsWith("/assets/") && !html.includes(path));
+    await site.remember(page.context(), PLAN);
+    await page.goto(site.url, { waitUntil: "commit" });
+    await app.block("PHY SU").click();
+    await callOff(app);
+    site.release();
+    await expect(
+      app.button("Plan A: Profil wechseln und exportieren"),
+    ).toBeEnabled();
+    const opens = app.dialog.waitFor({ timeout: 2000 });
+    expect(
+      await opens.then(
+        () => "the class opens",
+        () => "nothing opens",
+      ),
+    ).toBe("nothing opens");
+  });
+
 test("what was off, partly on and in which week is there again after a reload", async ({
   app,
   page,
@@ -864,6 +894,77 @@ test("what was off, partly on and in which week is there again after a reload", 
   await page.reload();
   await expect(app.block("PHY SU")).toBeVisible();
   await expect(app.block("MA3 SU")).toHaveCount(0);
+});
+
+test.describe("on a network that loses a file", () => {
+  test.use({ expectedErrors: NO_ANSWER });
+
+  test("the app gets its look once the style sheet can be had, without a reload by hand", async ({
+    app,
+    page,
+    baseURL,
+  }) => {
+    await using site = await Site.start(baseURL!);
+    await site.remember(page.context(), PLAN);
+    site.isCutOff = (path) => path.endsWith(".css");
+    await page.goto(site.url);
+    await expect(app.block("SEM")).toBeVisible();
+    await expect(app.grid).toHaveCSS("display", "block");
+    site.isCutOff = () => false;
+    await expect(app.grid).toHaveCSS("display", "flex", { timeout: 10_000 });
+  });
+
+  test("a font that does not come changes nothing: the app starts, once, and says nothing", async ({
+    app,
+    page,
+    baseURL,
+  }) => {
+    await using site = await Site.start(baseURL!);
+    await site.remember(page.context(), PLAN);
+    site.isCutOff = (path) => path.endsWith(".woff2");
+    await page.goto(site.url);
+    await expect(
+      app.button("Plan A: Profil wechseln und exportieren"),
+    ).toBeEnabled();
+    await page.waitForLoadState("networkidle");
+    await expect(app.block("PHY SU")).toBeVisible();
+    await expect(app.toasts.getByRole("listitem")).toHaveCount(0);
+    expect(site.requests.filter((path) => path === "/")).toHaveLength(1);
+  });
+});
+
+test.describe("a catalog on the person's own computer", () => {
+  test.use({ serviceWorkers: "allow", expectedErrors: NO_ANSWER });
+
+  // Chrome asks for leave to reach this computer, but only when the page itself wants to.
+  test("is asked by the page, not by the service worker", async ({
+    app,
+    page,
+    baseURL,
+  }) => {
+    await using site = await Site.start(baseURL!);
+    await using own = await Site.start(baseURL!);
+    own.headers = { "access-control-allow-origin": "*" };
+    // A name that is not this computer's, though it leads here
+    const origin = site.origin.replace("127.0.0.1", "zeiteisen.localhost");
+    const catalogUrl = `${own.url}catalog/`;
+    await page.context().unroute("**/catalog/**");
+    await page.context().setStorageState({
+      cookies: [],
+      origins: [
+        { origin, localStorage: storedEntries({ ...PLAN, catalogUrl }) },
+      ],
+    });
+    await page.goto(origin);
+    await isKept(page);
+    const asked = page.waitForResponse(`${catalogUrl}index.json`);
+    await page.reload();
+    await expect(app.block("PHY SU")).toBeVisible();
+    expect(
+      await page.evaluate(() => !!navigator.serviceWorker.controller),
+    ).toBe(true);
+    expect((await asked).fromServiceWorker()).toBe(false);
+  });
 });
 
 test.describe("a browser without JavaScript", () => {

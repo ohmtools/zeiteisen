@@ -100,6 +100,8 @@ list of files into it.
   comes from. Whatever else lies on its server opens as itself (`elsewhere()`).
 - A catalog of one's own may lie at any address. The worker knows its files by
   how the app asks for them: `cache: "no-cache"`, and nothing else asks so.
+- A catalog on this computer is asked by the page itself and not
+  kept: Chrome asks for leave to reach it, but only when a page wants to.
 - Kept of a catalog is only what it said itself: no error, no page (that is a
   login before the server). For both, what is kept stands in; a 404 is passed
   on, the file is gone.

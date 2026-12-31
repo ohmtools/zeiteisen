@@ -34,6 +34,7 @@ export function FormDialog(props: {
       title={props.title}
       {...(props.description && { description: props.description })}
       onCancel={open.hide}
+      class="compact:auto-rows-auto"
       {...(props.initialFocus && { initialFocus: props.initialFocus })}
       footer={
         <>

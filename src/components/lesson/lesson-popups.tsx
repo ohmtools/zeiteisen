@@ -1,7 +1,8 @@
 import { Dynamic } from "@solidjs/web";
 import { Show } from "solid-js";
 
-import { callOff, hideMissed, LatePopup } from "~/components/late-popup";
+import { callOff } from "~/components/call-off";
+import { hideMissed, LatePopup } from "~/components/late-popup";
 import { late } from "~/lib/ohmtools/late";
 import { useApp } from "~/state/app";
 

@@ -46,6 +46,7 @@ export function SendFilesDialog(props: PopupProps<"sendFiles">) {
         catalog.ownAddress() ? "sendFilesOwnCatalogText" : "sendFilesText",
       )}
       onCancel={open.hide}
+      class="compact:auto-rows-auto"
       footer={
         <>
           <Button variant="outline" onClick={open.hide}>

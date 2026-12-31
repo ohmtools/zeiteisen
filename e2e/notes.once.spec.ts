@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator } from "@playwright/test";
 
-import { expect, WITHOUT_MOTION } from "./app";
+import { expect, WITHOUT_MOTION, type App } from "./app";
 import { Editor } from "./classes";
 import { profile, subject, SUBJECTS, timetable, weekly } from "./data";
 import { CLASS, later, LIMIT, Notes, plan, test } from "./notes";
@@ -240,6 +240,42 @@ test.describe("files", () => {
     ).toBeVisible();
     await app.button("Rückgängig", app.toasts).click();
     await notes.expectStored("alt");
+  });
+
+  const uploaded = async (app: App, notes: Notes) => {
+    await notes.open("alt");
+    // On a phone the button lies where the notes were opened: at once, it would be a double press.
+    await notes.write();
+    await app.upload(app.button(upload), { name: "neu.txt", text: "neu" });
+    const toast = app.toasts.getByRole("listitem");
+    await expect(toast).toContainText("Notizen durch neu.txt ersetzt.");
+    return async () => {
+      const { y, height } = (await toast.boundingBox())!;
+      return y + height;
+    };
+  };
+
+  test.describe("on a phone", () => {
+    test.use({ viewport: { width: 360, height: 740 } });
+
+    test("what is said about an upload stands above the insert bar, not over it", async ({
+      app,
+      notes,
+    }) => {
+      const bottom = await uploaded(app, notes);
+      const bar = (await notes.bar.boundingBox())!;
+      await expect.poll(bottom, { timeout: 2000 }).toBeLessThanOrEqual(bar.y);
+    });
+  });
+
+  test("on a wide screen, where the bar is not at the lower edge, it stands at that edge", async ({
+    app,
+    notes,
+    page,
+  }) => {
+    const bottom = await uploaded(app, notes);
+    const { height } = page.viewportSize()!;
+    await expect.poll(bottom, { timeout: 2000 }).toBeGreaterThan(height - 40);
   });
 
   test("undoing an upload never overwrites what was written since", async ({

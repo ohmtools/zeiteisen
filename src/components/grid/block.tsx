@@ -158,12 +158,15 @@ function OneClass(props: {
   const isOther = () => props.meeting.column === "other";
   const aside = createMemo(() => asideOf(lesson(), plan.view()));
   const linesOfOther = () => linesUnderOther(props.meeting, sayTime);
+  /** The room keeps its line, the name gives way. */
+  const linesOfName = () =>
+    Math.max(1, props.lines - (props.meeting.room && !isShort() ? 2 : 1));
   return (
     <>
       <Line isMarked={props.isMarked}>
         <span
           // Without any number a word that is too wide would end without its "…".
-          style={{ "-webkit-line-clamp": isOther() ? 99 : props.lines - 1 }}
+          style={{ "-webkit-line-clamp": isOther() ? 99 : linesOfName() }}
           class={`line-clamp-1 font-semibold text-ellipsis wrap-normal text-foreground ${IN_LINE}`}
         >
           {lesson().name}
@@ -183,7 +186,10 @@ function OneClass(props: {
             <span class="min-h-0 flex-1 self-stretch [container-type:size]">
               <span class="hidden h-4 flex-wrap justify-center gap-x-1.5 overflow-y-clip [@container(height>=0.97rem)]:flex [@container(height>=1.97rem)]:h-auto [@container(height>=1.97rem)]:flex-col [@container(height>=1.97rem)]:flex-nowrap [@container(height>=1.97rem)]:items-center">
                 <Room room={props.meeting.room} />
-                <AsideText aside={aside()} />
+                <AsideText
+                  aside={aside()}
+                  isBesideRoom={!!props.meeting.room}
+                />
               </span>
             </span>
           }
@@ -227,33 +233,38 @@ const Room = (props: { room: string; wraps?: boolean }) => (
   </Show>
 );
 
-const AsideText = (props: { aside: Aside | null }) => (
+const AsideText = (props: { aside: Aside | null; isBesideRoom?: boolean }) => (
   <Show when={props.aside}>
     {(aside) => (
       <span
         aria-hidden="true"
         class={[
-          "order-first shrink-0 whitespace-nowrap",
+          "shrink-0 whitespace-nowrap",
+          // On one line the first stays, and what has no room beside it goes.
           aside().isWarning
-            ? "text-[color-mix(in_oklab,var(--warning)_85%,var(--foreground))] dark:text-warning"
-            : "text-muted-foreground [@container(height>=1.97rem)]:order-none",
+            ? "order-first text-[color-mix(in_oklab,var(--warning)_85%,var(--foreground))] dark:text-warning"
+            : "text-muted-foreground",
         ]}
       >
         <span
-          class={
+          class={[
             aside().isWarning
               ? "[@container(width<5.5rem)]:hidden"
-              : "[@container(width<4.75rem)]:hidden"
-          }
+              : "[@container(width<4.75rem)]:hidden",
+            props.isBesideRoom &&
+              "[@container(height<1.97rem)_and_(width<8rem)]:hidden",
+          ]}
         >
           {aside().long}
         </span>
         <span
-          class={
+          class={[
             aside().isWarning
               ? "hidden [@container(width<5.5rem)]:inline"
-              : "hidden [@container(width<4.75rem)]:inline"
-          }
+              : "hidden [@container(width<4.75rem)]:inline",
+            props.isBesideRoom &&
+              "[@container(height<1.97rem)_and_(width<8rem)]:inline",
+          ]}
         >
           {aside().short}
         </span>

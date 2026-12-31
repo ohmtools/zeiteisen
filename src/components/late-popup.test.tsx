@@ -2,7 +2,8 @@ import { render } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-import { callOff, hideMissed } from "./late-popup";
+import { callOff } from "./call-off";
+import { hideMissed } from "./late-popup";
 import { missPart } from "./testing";
 
 beforeEach(() => void vi.useFakeTimers());

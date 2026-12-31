@@ -8,6 +8,7 @@ import {
   untrack,
 } from "solid-js";
 
+import { callOff } from "~/components/call-off";
 import { Bar } from "~/components/grid/bar";
 import { Grid } from "~/components/grid/grid";
 import { Brand } from "~/components/header/brand";
@@ -76,11 +77,17 @@ function Frame() {
     // On a wide screen a panel only fills the room that it already has.
     if (untrack(step) !== "wide") app.open.panels.hideAll();
   };
-  const isAsking = createMemo(() => {
+  const isPopupAsked = () => {
     const popup = app.open.popup();
-    const isPopup = popup !== undefined && !linkIn(popup);
+    return !app.later() && popup !== undefined && !linkIn(popup);
+  };
+  // Not a panel: the press on its own button would close it and open it again.
+  callOff(isPopupAsked, app.open.hide);
+  const isAsking = createMemo(() => {
     const isPanel = step() !== "wide" && app.open.panels.open().length > 0;
-    return !app.later() && (isPopup || isPanel || app.open.settings.open());
+    return (
+      isPopupAsked() || (!app.later() && (isPanel || app.open.settings.open()))
+    );
   });
   createEffect(isAsking, (isAsking) => {
     if (!isAsking) return;

@@ -159,7 +159,7 @@ export function PickerDialog(props: PopupProps<"picker">) {
     <PopupDialog
       open={props.isOpen}
       page
-      class="compact:w-xl"
+      class="compact:w-xl compact:auto-rows-auto"
       title={text(target() === undefined ? "newProfile" : "addTimetables")}
       description={text(
         target() === undefined ? "pickerNewText" : "pickerAddText",

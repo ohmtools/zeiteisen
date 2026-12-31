@@ -42,7 +42,7 @@ export function DeleteParts(props: {
   );
   return (
     <>
-      <ul class="min-h-48 divide-y overflow-y-auto">
+      <ul class="min-h-48 shrink divide-y overflow-y-auto">
         <For each={PARTS}>
           {(part) => (
             <li>

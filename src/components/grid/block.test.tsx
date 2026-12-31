@@ -27,24 +27,49 @@ const inGeneral = async (...given: Parameters<typeof open>) => {
   return app;
 };
 
+describe("a name of two lines", () => {
+  const LONG = "Einführung in die Informatik";
+
+  it("in a low window gives way to the room", async () => {
+    await open([lesson(LONG, { room: "KA.102" })], {
+      width: 1026,
+      height: 600,
+    });
+    await expectWhole(LONG, "KA.102");
+  });
+
+  it("stands above the room where there is height for both", async () => {
+    await open([lesson(LONG, { room: "KA.102" })], { width: 1026 });
+    expect(nameIn(LONG).clientHeight).toBe(32);
+    await expectWhole(LONG, "KA.102");
+  });
+});
+
 describe("a block with one line left under the group", () => {
   const LOW = { room: "KA.101", rhythm: "G", times: "08:00-08:45" } as const;
 
-  it("says the rhythm and the room in it where it is wide enough", async () => {
+  it("says the room and the rhythm in it where it is wide enough", async () => {
     await inGeneral([lesson("ELT", LOW)], { height: 640 });
     const rhythm = await expectWhole("ELT", "gerade KW");
     const room = await expectWhole("ELT", "KA.101");
     expect(room.y).toBeCloseTo(rhythm.y, -0.5);
-    expect(room.x).toBeGreaterThan(rhythm.right);
+    expect(rhythm.x).toBeGreaterThan(room.right);
   });
 
-  it("else the rhythm alone, not half of the room", async () => {
+  it("says the rhythm in short where only that fits beside the room", async () => {
+    await inGeneral([lesson("ELT", LOW), lesson("PHY", LOW)], {
+      height: 640,
+    });
+    await expectWhole("ELT", "KA.101");
+  });
+
+  it("else the room alone, not half of the rhythm", async () => {
     await inGeneral([lesson("ELT", LOW), lesson("PHY", LOW)], {
       ...TABLET,
       height: 640,
     });
-    await expectWhole("ELT", "gerade");
-    expect(await seenIn("ELT", "KA.101")).toEqual([]);
+    await expectWhole("ELT", "KA.101");
+    expect(await seenIn("ELT", "gerade")).toEqual([]);
   });
 
   it("without a room the rhythm, or that its dates are unclear", async () => {

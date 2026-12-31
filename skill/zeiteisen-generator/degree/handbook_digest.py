@@ -56,7 +56,8 @@ TOC_LINE = re.compile(r"^(.*?\S)\s*\.{4,}\s*(\d+)\s*$")
 
 
 def norm(line):
-    return re.sub(r"\d+", "#", " ".join(line.split()))
+    """A line without its numbers, but with those in a code, which can be all that tells a module: "MOD1"."""
+    return " ".join(w if re.search(r"[^\W\d_]", w) else re.sub(r"\d+", "#", w) for w in line.split())
 
 
 def edge_lines(page):
@@ -135,15 +136,15 @@ class ValueColumn:
         self.usual = self.value or self.usual
 
 
-def other_columns(line, start=0, staff=False):
+def other_columns(line, start, literature):
     """What stands on a dropped line in the columns after the field's own value, which starts at
-    `start`. Beside the staff every further column is kept, beside literature, whose text can hold
-    wide gaps, and below the first line only hours."""
+    `start`: every further column, but beside literature, whose text can hold wide gaps, only hours."""
     text = line[start:]
     hours = HOURS.search(text)
     at = hours.start() if hours else len(text)
-    if staff:
-        gap = re.search(r"\S\s{2,}(?=\S)", text)
+    if not literature:
+        # a line that starts further in than the value has text in the other columns only
+        gap = re.search(r"\S\s{2,}(?=\S)|^\s{4,}", text)
         at = min(at, gap.end() if gap else at)
     return re.sub(r"\s{3,}", "   ", text[at:].strip())
 
@@ -164,7 +165,7 @@ class Digest:
         self.column = ValueColumn()
         self.fields = set()  # of the current module: one that comes again starts the next
         # the field being dropped (can span pages): (column of its label, column where its values
-        # start; None while the next line has to tell)
+        # start; None while the next line has to tell, whether it is literature)
         self.field = None
         # its lines that stand below a blank line or page break, as (place in `lines`, lines); the
         # last can turn out to be the title of a module
@@ -179,7 +180,7 @@ class Digest:
                 self.blocks.append((len(self.lines), []))
             if self.blocks:
                 self.blocks[-1][1].append(text)
-            self.drop(other_columns(line))
+            self.drop(other_columns(line, *self.field[1:]))
             return
         self.field, self.blocks = None, []
         label = DROP_LABEL.match(line)
@@ -195,19 +196,20 @@ class Digest:
             return
         rest = line[label.end() :]
         start = len(line) - len(rest.lstrip())
-        self.field = len(label.group(1)), start if rest.strip() else None
-        self.drop(other_columns(line, start, not LITERATURE.match(label.group(2))))
+        literature = bool(LITERATURE.match(label.group(2)))
+        self.field = len(label.group(1)), start if rest.strip() else None, literature
+        self.drop(other_columns(line, start, literature))
 
     def goes_on(self, line, ind, gap):
         """Whether a line is part of the field being dropped. Where a module starts instead, the
         dropped lines that can be its title are put back."""
-        label, value = self.field
+        label, value, literature = self.field
         if value is None:
             # an indented next line holds the value; one at the label's column means that there is none
             if ind <= label + 3:
                 return False
             value = gap and self.column.usual or ind
-            self.field = label, value
+            self.field = label, value, literature
         # a line starting clearly left of the value column, or no further in than
         # the label itself (values set in little), is the next field's label
         if ind <= label or ind < value - 6:

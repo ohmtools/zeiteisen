@@ -294,6 +294,13 @@ def height_span(line, way):
     return (line["y0"], line["y1"]) if way == "right" else (line["x0"], line["x1"])
 
 
+def overlap(a, b, way):
+    """Whether two words of one height lie over each other by more than rounding."""
+    (low, high), (b_low, b_high) = height_span(a, way), height_span(b, way)
+    (start, end), (b_start, b_end) = reading_span(a, way), reading_span(b, way)
+    return abs(low + high - b_low - b_high) < high - low and min(end, b_end) - max(start, b_start) > 3
+
+
 def lines_by_box(lines, boxes, issues):
     """The lines as the boxes hold them. pdftotext makes one line of words that stand close
     together, also across the edge of a box, and can then leave the rest of a name on a line of
@@ -361,6 +368,14 @@ def lines_by_box(lines, boxes, issues):
             issues.append(
                 f"text {word['text']!r} runs into box@x{box[0]},y{box[1]}, which has no text of its own "
                 f"there; it may hold text of both, check the image"
+            )
+    for box in boxes:
+        words = [(w, way) for l, way in out if inside(l, box) for w in l["words"]]
+        mixed = [a["text"] for a, way in words if any(b is not a and overlap(a, b, way) for b, _ in words)]
+        if mixed:
+            issues.append(
+                f"words {mixed} lie over each other in box@x{box[0]},y{box[1]}; text of the box beside it "
+                f"can have run into it, check the names in both by the image"
             )
     return [l for l, _ in out]
 

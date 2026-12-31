@@ -80,6 +80,7 @@ export function DeleteDataDialog(props: PopupProps<"deleteData">) {
       title={text("deleteDataTitle")}
       description={text("deleteDataText")}
       onCancel={open.hide}
+      class="compact:auto-rows-auto"
       footer={
         <>
           <Button variant="outline" onClick={open.hide}>

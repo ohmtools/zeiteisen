@@ -207,3 +207,17 @@ it("a code of a faculty's list is not cut out of a longer one or of a word with 
     ]),
   ).toEqual(["Beispielfach", "ELT2-Labor", "Web2.0 Technik", "Statik"]);
 });
+
+it("a name in a faculty's list keeps its code where the rest is no name", () => {
+  expect(
+    namesOf([
+      ["ABC", "ABC für Beispiele"],
+      ["DEF", "DEF 1"],
+      ["GHI", "GHI (Einführung)"],
+    ]),
+  ).toEqual(["ABC für Beispiele", "DEF 1", "GHI (Einführung)"]);
+});
+
+it("a code repeated before a name in a faculty's list is no part of it", () => {
+  expect(namesOf([["MOD1", "MOD1 Statik"]])).toEqual(["Statik"]);
+});

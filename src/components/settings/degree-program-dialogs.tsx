@@ -71,7 +71,7 @@ export function DegreeProgramNamesDialog(
       isUsable={areFine()}
       onConfirm={load}
       initialFocus={() => first}
-      class="-m-1 flex max-h-80 min-h-17 flex-col gap-4 overflow-y-auto p-1"
+      class="-m-1 flex max-h-80 min-h-17 shrink flex-col gap-4 overflow-y-auto p-1"
     >
       <For each={files}>
         {(file, i) => {
@@ -157,6 +157,7 @@ export function OwnDegreeProgramsDialog(
       title={text("ownDegreePrograms")}
       description={text("ownDegreeProgramsText")}
       onCancel={open.hide}
+      class="compact:auto-rows-auto"
       footer={
         <>
           <Button

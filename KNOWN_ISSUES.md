@@ -19,6 +19,11 @@ What comes from the shared components stands in the
   same in the groups, though their end or later dates differ. (`dcaa12e`)
 - The classes of a group stand out a moment longer if the keyboard closes its
   category while the mouse rests on it. (`e5fc0d1`)
+- A room of more than about ten characters, such as "KA.101/102/103", runs into
+  the class beside it where two share a day's width. The details name it whole.
+  (`547857e`)
+- Where a class has unclear dates and its block one line left, the warning takes
+  the place of the room. (`800e181`)
 
 ## Class form
 
@@ -45,6 +50,9 @@ What comes from the shared components stands in the
 
 ## Several tabs, full storage
 
+- That the browser refuses to store is said once, in red, with the first change
+  it refuses. An import or a deletion is told as done all the same, and so are
+  the changes after it. (`c018811`)
 - Two tabs that add the same timetable at once give the profile two of it.
   (`1dd66a3`)
 - A change that the full storage refused stays in its tab, and is stored once
@@ -54,3 +62,5 @@ What comes from the shared components stands in the
   another tab ignores the catalog by now. (`05d5342`)
 - A tab in the background may say once that dates or places are new as another
   tab changes the catalog's address. (`7db04e1`)
+- A form of a class closes, and what was typed is gone, if another tab deletes a
+  class before it in the same timetable. (`6483bc0`)

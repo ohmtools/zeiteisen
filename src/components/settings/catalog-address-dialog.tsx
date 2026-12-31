@@ -57,8 +57,11 @@ export function CatalogAddressDialog(props: PopupProps<"catalogAddress">) {
         <FieldLabel>{text("catalogAddressLabel")}</FieldLabel>
         <Input
           ref={(input) => (field = input)}
-          type="url"
+          // With `type="url"` the browser keeps a space at the end to itself, and it would be lost while typing.
+          inputmode="url"
           autocomplete="off"
+          autocapitalize="off"
+          spellcheck={false}
           placeholder={appCatalog()}
           value={typed()}
           onValueChange={setTyped}

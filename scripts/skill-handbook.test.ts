@@ -60,3 +60,48 @@ it("a handbook's hours stay, also beside the second line of the lecturers", () =
   expect(digest).not.toContain("Eva");
   expect(digest).not.toContain("Max");
 });
+
+it("a handbook's form of exam stays whole beside the lecturers", () => {
+  const digest = digestOf(`     Musterkunde
+     Leistungspunkte   5
+     Dozent*in         Beispiel, Eva       Prüfung   Klausur (90 Minuten) und
+                                                     Projektarbeit mit Vortrag
+     Lehrform          SU                  Zulassung keine
+`);
+  expect(digest).toMatch(
+    /Klausur \(90 Minuten\) und\s+Projektarbeit mit Vortrag/,
+  );
+});
+
+it("more lecturers and literature of a handbook go, also below their first line", () => {
+  const digest = digestOf(`     Musterkunde
+     Leistungspunkte   5
+     Dozent*in         Beispiel, Eva und   Prüfung   Klausur
+                       Muster, Max
+     Literatur         Muster: Technik     Band 1
+                       Beispiel: Optik     Band 2
+     Lehrform          SU                  Zulassung keine
+`);
+  expect(digest).toMatch(/Prüfung +Klausur/);
+  expect(digest).toContain("Lehrform");
+  expect(digest).not.toMatch(/Eva|Max|Band/);
+});
+
+it("a handbook's codes at the top of each page stay, its running header and page numbers go", () => {
+  const pages = (top: (page: number) => string) =>
+    digestOf(
+      ...[1, 2, 3, 4].map(
+        (page) => `${top(page)}
+Lehrform        SU
+Inhalt          Muster und Beispiele
+Modulhandbuch Musterkunde    Seite ${page} von 4
+`,
+      ),
+    );
+  const codes = pages((page) => `Modulkürzel: MOD${page}`);
+  expect(codes).toMatch(/MOD1[^]*MOD2[^]*MOD3[^]*MOD4/);
+  expect(codes).not.toContain("Seite");
+  expect(
+    pages((page) => `Fakultät für Beispiele, Stand 2026    ${page}/4`),
+  ).not.toContain("Fakultät");
+});

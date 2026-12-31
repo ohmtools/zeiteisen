@@ -13,6 +13,8 @@ import {
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, flush, For, Show } from "solid-js";
 
+import { closePopup } from "~/components/closing";
+import { focusInGroups } from "~/components/groups/spots";
 import { LinesInNotes, MentionInNotes } from "~/components/notes/mentions";
 import { Button } from "~/components/ui/button";
 import { buildingOf } from "~/lib/buildings";
@@ -319,9 +321,11 @@ function Actions(props: { meeting: Meeting }) {
         icon={<Layers />}
         onClick={() => {
           const { timetable, lesson } = props.meeting;
-          open.hide();
-          flush();
-          picks.show({ timetable, group: lesson.group });
+          closePopup(open, () => {
+            picks.show({ timetable, group: lesson.group });
+            flush();
+            focusInGroups();
+          });
         }}
       >
         {text("showInGroups")}

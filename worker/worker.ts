@@ -36,6 +36,9 @@ const LAST_PATIENCE = 1000;
 const late = () =>
   new Promise<undefined>((resolve) => setTimeout(resolve, PATIENCE));
 
+const isThisComputer = (hostname: string) =>
+  ["localhost", "127.0.0.1"].includes(hostname);
+
 const pathOf = ({ url }: Request) => new URL(url).pathname;
 
 /** Without what the server says of the way to the browser */
@@ -221,8 +224,11 @@ self.addEventListener("activate", (event) => event.waitUntil(clearWorkbox()));
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  const { origin, pathname } = new URL(request.url);
+  const { origin, hostname, pathname } = new URL(request.url);
   if (request.method !== "GET") return;
+  // Chrome lets a page of the web ask the person whether it may reach their computer; a worker it refuses unasked.
+  if (isThisComputer(hostname) && !isThisComputer(self.location.hostname))
+    return;
   if (pathname.includes("/catalog/")) return event.respondWith(catalog(event));
   const isHere = origin === self.location.origin;
   if (isHere && (files.has(pathname) || pathname.includes("/assets/")))

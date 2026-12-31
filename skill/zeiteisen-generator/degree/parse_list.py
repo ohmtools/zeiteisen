@@ -405,6 +405,10 @@ def without_code(code, name):
             # "ABC-Technik" for code "ABC": the code is part of a hyphenated compound
             if glued and rest[0] in "-–—":
                 break
+            # "ABC für Beispiele", "ABC 1", "ABC (Einführung)": the rest is no name of its own
+            first = next(iter(rest.split()), "")
+            if first and (first.islower() or first[0] in "([" or not re.search(r"[^\W\d]", first)):
+                break
             n = rest.lstrip()
             break
         if not c.startswith(squashed):
