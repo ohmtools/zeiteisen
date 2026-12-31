@@ -561,6 +561,18 @@
     "de": "Skill herunterladen",
     "en": "Download skill"
   },
+  "updateApp": {
+    "de": "App aktualisieren",
+    "en": "Update the app"
+  },
+  "upToDate": {
+    "de": "Du hast die neueste Version.",
+    "en": "You have the latest version."
+  },
+  "updateNoServer": {
+    "de": "Aktualisieren fehlgeschlagen. Der Server der App antwortet nicht.",
+    "en": "Update failed. The app's server does not answer."
+  },
   "debugInfo": {
     "de": "Debug-Infos",
     "en": "Debug info"

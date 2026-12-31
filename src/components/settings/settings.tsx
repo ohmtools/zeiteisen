@@ -6,11 +6,12 @@ import {
   Info,
   Library,
   Link,
+  RefreshCw,
   Save,
   Settings2,
   Trash2,
 } from "@lucide/solid";
-import { createEffect, For } from "solid-js";
+import { createEffect, createSignal, For } from "solid-js";
 
 import { Brand } from "~/components/header/brand";
 import { hideMissed } from "~/components/late-popup";
@@ -27,6 +28,7 @@ import { languageName } from "~/lib/ohmtools/language-name";
 import { late } from "~/lib/ohmtools/late";
 import { createStep } from "~/lib/ohmtools/steps";
 import { toast } from "~/lib/ohmtools/toasts";
+import { updateNow } from "~/lib/start/update-now";
 import data from "~/lib/texts/data.json";
 import header from "~/lib/texts/header.json";
 import model from "~/lib/texts/model.json";
@@ -145,6 +147,15 @@ function BackupSection() {
 
 function AboutSection() {
   const { open } = useApp();
+  const [isUpdating, setUpdating] = createSignal(false);
+  const update = async () => {
+    setUpdating(true);
+    const result = await updateNow();
+    if (result === "loadsAnew") return;
+    setUpdating(false);
+    if (result === "upToDate") toast.success(text("upToDate"));
+    else toast.error(text("updateNoServer"));
+  };
   return (
     <div class={GROUP}>
       <div class="flex flex-wrap items-center gap-2">
@@ -158,6 +169,12 @@ function AboutSection() {
         />
       </div>
       <p class="text-sm">{text("dataStaysHere")}</p>
+      <Row
+        icon={RefreshCw}
+        label={text("updateApp")}
+        isBusy={isUpdating()}
+        onClick={() => void update()}
+      />
       <Row
         icon={Bug}
         label={text("debugInfo")}

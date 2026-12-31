@@ -85,6 +85,36 @@ test("a new version waits until it is wanted, then the page is the new one", asy
   await expect(offer(app)).toHaveCount(0);
 });
 
+test("the button in the settings fetches a new version and loads the page as it", async ({
+  app,
+  page,
+  baseURL,
+}) => {
+  await using site = await Site.start(baseURL!);
+  await installed(site, page);
+  await app.openSettings("Über");
+  const button = app.button("App aktualisieren");
+  await mark(page);
+  await button.click();
+  await expect(
+    app.toasts.getByText("Du hast die neueste Version."),
+  ).toBeVisible();
+
+  site.isDown = true;
+  await button.click();
+  await expect(
+    app.toasts.getByText(/^Aktualisieren fehlgeschlagen/),
+  ).toBeVisible();
+  site.isDown = false;
+  expect(await isMarked(page), "there was nothing new").toBe(true);
+
+  publish(site);
+  await button.click();
+  await expect.poll(() => isMarked(page)).toBe(false);
+  await showsPlan(app);
+  await expect.poll(() => isWaiting(page)).toBe(false);
+});
+
 test("one press lets the new version in, also while the catalog does not answer", async ({
   app,
   page,
