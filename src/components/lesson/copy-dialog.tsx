@@ -59,8 +59,8 @@ export function CopyDialog(props: PopupProps<"copy">) {
           : lessonAdded(into, lesson),
       ),
     );
-    if (!done) return;
-    const now = done.after.profiles.find(({ name }) => name === profile)!;
+    const now = done?.after.profiles.find(({ name }) => name === profile);
+    if (!now) return;
     const { name, entries } =
       into === undefined ? now.timetables.at(-1)! : timetableIn(now, into)!;
     const about = {
@@ -69,10 +69,7 @@ export function CopyDialog(props: PopupProps<"copy">) {
       entry: { place: entries.length - 1, lesson },
       isChange: true as const,
     };
-    const title = done.isStored
-      ? text("classCopied", { timetable: name })
-      : text("changedHereOnly");
-    toast(title, {
+    toast(text("classCopied", { timetable: name }), {
       duration: OFFERED_FOR,
       action: {
         label: text("edit"),
